@@ -145,6 +145,8 @@ export type LinkProposal = {
 type FilerView = {
   readonly filer: StateFiler;
   readonly chamber: Chamber | null;
+  /** The statewide office type its office text names; null for any other office. */
+  readonly officeType: string | null;
   readonly district: number | null;
   readonly variants: readonly NameVariant[];
   readonly tokens: ReadonlySet<string>;
@@ -198,8 +200,42 @@ function fullNameMatch(person: StatePerson, view: FilerView): boolean {
 
 function sameSeat(person: StatePerson, view: FilerView): boolean {
   return (
-    view.chamber === person.chamber && person.district !== null && view.district === person.district
+    person.chamber !== null &&
+    view.chamber === person.chamber &&
+    person.district !== null &&
+    view.district === person.district
   );
+}
+
+/** A statewide person's office type is the one the filer's office text names. */
+function sameStatewideOffice(person: StatePerson, view: FilerView): boolean {
+  return (
+    person.chamber === null &&
+    person.officeTypeId !== undefined &&
+    view.officeType !== null &&
+    view.officeType === person.officeTypeId
+  );
+}
+
+/**
+ * The tiers a person is tried on, in the profile's order. A legislator is never tried on
+ * office_full_name; a statewide person only on office_full_name and full_name, or, where the
+ * profile matches by name, office and district, on that one tier with no district.
+ */
+function tiersFor(person: StatePerson, profile: StateAdapterProfile): readonly JoinTier[] {
+  if (person.chamber !== null) {
+    if (profile.statewideOnly === true) {
+      return [];
+    }
+    return profile.tiers.filter((tier) => tier !== 'office_full_name');
+  }
+  if (profile.tiers.includes('name_office_district_unique')) {
+    return ['name_office_district_unique'];
+  }
+  const listed = profile.tiers.filter(
+    (tier) => tier === 'office_full_name' || tier === 'full_name',
+  );
+  return listed.includes('office_full_name') ? listed : ['office_full_name', ...listed];
 }
 
 function satisfiesTier(
@@ -212,12 +248,24 @@ function satisfiesTier(
     case 'chamber_district_family':
       return sameSeat(person, view) && familyMatch(person, view);
     case 'chamber_full_name':
-      return view.chamber === person.chamber && fullNameMatch(person, view);
+      return (
+        person.chamber !== null && view.chamber === person.chamber && fullNameMatch(person, view)
+      );
     case 'full_name':
+      // Never cross office groups when the filer's office group is known.
+      if (person.chamber !== null && view.officeType !== null) return false;
+      if (person.chamber === null && view.chamber !== null) return false;
       return fullNameMatch(person, view);
     case 'name_office_district_unique':
       return (
-        sameSeat(person, view) &&
+        (person.chamber === null ? sameStatewideOffice(person, view) : sameSeat(person, view)) &&
+        familyMatch(person, view) &&
+        givenNameRule(person.firstName, view.variants, pairs) !== 'none'
+      );
+    case 'office_full_name':
+      // The family name in full, and the given name or a listed nickname of it.
+      return (
+        sameStatewideOffice(person, view) &&
         familyMatch(person, view) &&
         givenNameRule(person.firstName, view.variants, pairs) !== 'none'
       );
@@ -245,6 +293,7 @@ export function proposeLinks(input: {
       return {
         filer,
         chamber: profile.chamberOf(filer.officeText),
+        officeType: profile.statewideOfficeOf?.(filer.officeText) ?? null,
         district: districtNumber(filer.district),
         variants,
         tokens: new Set(variants.flatMap((variant) => variant.tokens)),
@@ -299,7 +348,7 @@ export function proposeLinks(input: {
           (v) => v.filer.electionYear === null || v.filer.electionYear <= currentYear,
         );
     let decided = false;
-    for (const tier of profile.tiers) {
+    for (const tier of tiersFor(person, profile)) {
       if (tier === 'name_office_district_unique') {
         // Every filer that satisfies the tier counts; the latest-campaign rule is not applied.
         const matched = eligible.filter((view) => satisfiesTier(tier, person, view, pairs));

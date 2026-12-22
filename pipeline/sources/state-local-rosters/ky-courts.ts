@@ -76,7 +76,7 @@ export function kyCourtFact(
     !p.last ||
     p.full !== full ||
     !nameKey(p.first, p.last) ||
-    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     /\b(?:elect|vacan\w*|deputy|clerk|judge|chief|justice|staff|acting|interim|retir\w*|resigned|deceased|former|pending|office|unknown|unfilled|not|available|tbd|unavailable|contact|open|or|and|senior|assigned|court|temporary|appointed|honorable)\b/iu.test(
       full,
     )

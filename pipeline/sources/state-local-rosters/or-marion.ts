@@ -167,7 +167,7 @@ export function marionPage(items: readonly PdfItem[], p: Party): Entry[] | null 
     if (near.filter((t) => t.x === f.column).length !== 1) return null;
     const cell = (x: number) => {
       const values = near.filter((t) => t.x === x);
-      return values.length === 1 ? (values[0]?.str ?? '') : '';
+      return values.length === 1 ? words(values[0]?.str ?? '') : '';
     };
     entries.push({ code: code[1], tag: code[2], first: cell(20), last: cell(f.last) });
   }

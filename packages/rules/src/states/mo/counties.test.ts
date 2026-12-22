@@ -221,6 +221,8 @@ describe('Missouri counties family rules', () => {
     ]);
     expect(track.closesTime?.citation.citation).toBe('RSMo 115.349.1');
     expect(track.whereToFile?.value).toBe('County election authority');
+    expect(track.withdrawalDeadline?.value).toBe('2026-05-19');
+    expect(track.withdrawalDeadline?.citation.citation).toBe('RSMo 115.359.1');
   });
 
   it('the last Tuesday in February of a leap year', () => {
@@ -256,11 +258,14 @@ describe('Missouri counties family rules', () => {
     // Worked by hand: 8:00 a.m. on 6 November 2024, the day after the 2024 general election, to
     // 5:00 p.m. on the fifteenth Monday before 3 November 2026, which is 27 July 2026.
     const track = trackOf(SHERIFF, GENERAL_2026, 'independent');
-    expect([track.opensOn?.value, track.closesOn.value, track.petitionDue?.value]).toEqual([
-      '2024-11-06',
-      '2026-07-27',
-      '2026-07-27',
-    ]);
+    expect([
+      track.opensOn?.value,
+      track.petitionOpens?.value,
+      track.closesOn.value,
+      track.petitionDue?.value,
+      track.withdrawalDeadline?.value,
+    ]).toEqual(['2024-11-06', '2024-11-06', '2026-07-27', '2026-07-27', '2026-08-18']);
+    expect(track.withdrawalDeadline?.citation.citation).toBe('RSMo 115.359.1');
     expect(track.signatures?.value).toEqual({ kind: 'fixed', count: 10_000 });
     expect(track.fee?.value).toEqual({ kind: 'none' });
   });

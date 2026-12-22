@@ -35,7 +35,9 @@ import { PIPELINE_STATES } from '../lib/states.ts';
 import { readDiscovery } from '../ops/collection/discovery.ts';
 import { prioritizeBodies } from '../ops/office-priority.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
-import { DatasetFileMissingError } from '../sources/dataset.ts';
+import { DatasetFileMissingError, datasetEntry } from '../sources/dataset.ts';
+import { DOTGOV_DATASET, storedUnitDomains } from '../sources/dotgov.ts';
+import { unitDomains } from './unit-domains.ts';
 import { baseSchoolAgencies } from '../sources/school-agencies.ts';
 import type { SchoolAgencies } from '../sources/school-agencies.ts';
 import { listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
@@ -210,12 +212,13 @@ function isBodyUnitKind(kind: string): kind is BodyUnitKind {
 
 /** Office types a special district's governing board can hold, by its function or name. */
 const SPECIAL_DISTRICT_TYPES: readonly (readonly [RegExp, string])[] = [
+  [/\bsoil\b|\bresource\s+conservation\b/i, 'soil-water-conservation-board'],
   [/\bfire\b/i, 'fire-district-board'],
   [/\b(?:water|sewer|sanitat\w*|irrigat\w*|drainage|flood|reclamation)\b/i, 'water-district-board'],
   [/\b(?:hospital|health)\b/i, 'hospital-district-board'],
   [/\b(?:transit|transportation)\b/i, 'transit-board'],
   [/\b(?:electric\w*|power)\b/i, 'public-power-board'],
-  [/\b(?:soil|conservation)\b/i, 'soil-water-conservation-board'],
+  [/\bconservation\b/i, 'soil-water-conservation-board'],
 ];
 
 /** The office types of the unit's governing body. */
@@ -270,6 +273,15 @@ export function safeHttpsUrl(raw: string): string | null {
   url.hash = '';
   const out = url.href;
   return SafeUrlSchema.safeParse(out).success && personalMatch(out) === null ? out : null;
+}
+
+function onRegisteredHost(url: string, domain: string) {
+  const host = hostOf(url);
+  return host === domain || host.endsWith('.' + domain);
+}
+
+function safePrior(attempt: BodyTry) {
+  return ['not_unit', 'not_html', 'unreachable'].includes(attempt.result);
 }
 
 function schoolHost(url: string): string {
@@ -334,6 +346,7 @@ export function planBodyUnits(
   listing: ReadonlyMap<string, ListingFacts>,
   legistar: readonly LegistarDiscoveryClient[],
   extra: ReadonlyMap<string, readonly SiteCandidate[]>,
+  registered: ReadonlyMap<string, string> = new Map(),
 ): readonly BodyUnit[] {
   const paths = activeDirectoryPaths(state, jurisdictions);
   const clients = new Map<string, string>();
@@ -396,6 +409,15 @@ export function planBodyUnits(
     ) {
       candidates.push({ url: school.url, found_via: 'nces' });
       candidates.sort((a, b) => order(a.found_via) - order(b.found_via));
+    }
+    const gov = registered.get(unit.source_key);
+    if (
+      gov &&
+      unit.website === null &&
+      candidates.length < TRIES_MAX &&
+      !candidates.some((c) => onRegisteredHost(c.url, hostOf(gov)))
+    ) {
+      candidates.push({ url: gov, found_via: 'dotgov' });
     }
     units.push({
       key: unit.source_key,
@@ -1241,6 +1263,15 @@ export async function discoverUnit(
   for (const candidate of unit.candidates) {
     if (budget.remaining < 1) break;
     const host = hostOf(candidate.url);
+    const registry = candidate.found_via === 'dotgov';
+    // This last resort is restricted to the exact HTTPS root named in
+    // the directory. A held or deferred source stops the supplement.
+    if (
+      registry &&
+      (!/^https:\/\/[a-z0-9][a-z0-9-]*\.gov\/$/u.test(candidate.url) ||
+        tried.some((t) => !safePrior(t) || onRegisteredHost(t.url, host)))
+    )
+      continue;
     const blocked = forbiddenPlatformOf(host);
     if (blocked !== null) {
       forbiddenSeen ??= blocked;
@@ -1252,11 +1283,13 @@ export async function discoverUnit(
       schoolSite !== undefined &&
       candidate.found_via === 'nces' &&
       candidate.url === schoolSite.url;
-    const alias = fromDirectory
-      ? host === schoolSite.host
-        ? 'www.' + host
-        : schoolSite.host
-      : null;
+    const alias = registry
+      ? 'www.' + host
+      : fromDirectory
+        ? host === schoolSite.host
+          ? 'www.' + host
+          : schoolSite.host
+        : null;
     if (registers.excludedHosts.has(host) || (alias && registers.excludedHosts.has(alias))) {
       note(candidate, 'excluded');
       continue;
@@ -1273,6 +1306,11 @@ export async function discoverUnit(
       !isSignInUrl(url) &&
       crawlable(url) &&
       (!directoryOnly || new URL(url).origin === new URL(candidate.url).origin) &&
+      (!registry ||
+        (new URL(url).protocol === 'https:' &&
+          !new URL(url).port &&
+          safeHttpsUrl(url) !== null &&
+          schoolHost(url) === host)) &&
       forbiddenPlatformOf(hostOf(url)) === null &&
       (!fromDirectory ||
         (schoolHost(url) === schoolSite.host &&
@@ -1285,6 +1323,7 @@ export async function discoverUnit(
     }
     if (
       answer.html === null ||
+      (registry && (answer.status !== 200 || !homeFollow(answer.finalUrl))) ||
       (directoryOnly &&
         (answer.status !== 200 ||
           safeHttpsUrl(answer.finalUrl) === null ||
@@ -1318,7 +1357,7 @@ export async function discoverUnit(
     const bounds: SiteBounds = {
       hosts: new Set([finalHost, host]),
       domains: new Set(
-        fromDirectory ? [] : [registrableDomain(finalHost), registrableDomain(host)],
+        fromDirectory || registry ? [] : [registrableDomain(finalHost), registrableDomain(host)],
       ),
     };
     const follow = (url: string): boolean =>
@@ -1356,15 +1395,17 @@ export async function discoverUnit(
             candidate.found_via === 'unit_website' ? candidate.directory : undefined,
             directoryOnly,
           );
-    const named = [...(candidate.pages ?? []), ...unit.legistarPages].filter((page) => {
-      const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
-      return (
-        pageHost !== null &&
-        forbiddenPlatformOf(pageHost) === null &&
-        !registers.excludedHosts.has(pageHost) &&
-        (inBounds(page.url, bounds) || meetingPlatformOf(pageHost) !== null)
-      );
-    });
+    const named = registry
+      ? []
+      : [...(candidate.pages ?? []), ...unit.legistarPages].filter((page) => {
+          const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
+          return (
+            pageHost !== null &&
+            forbiddenPlatformOf(pageHost) === null &&
+            !registers.excludedHosts.has(pageHost) &&
+            (inBounds(page.url, bounds) || meetingPlatformOf(pageHost) !== null)
+          );
+        });
     const found = [...walked.pages, ...walked.platformLinks];
     const pages = selectBodyPages(found, named);
     const linkHosts = new Set(walked.linkHosts);
@@ -1649,6 +1690,7 @@ export async function discoverBodies(
     else if (recentHosts.get(host) !== owner) recentHosts.set(host, null);
   };
   const rechecked = new Set<string>();
+  const registeredSupplements = new Set<string>();
   for (const row of opts.previous.units) {
     if (row.read_on !== null && ageDays(ctx.today, row.read_on) > opts.refreshDays) continue;
     for (const attempt of row.tried) markHost(attempt.url, row.unit_key);
@@ -1659,7 +1701,23 @@ export async function discoverBodies(
     if (body.terms.url) markHost(body.terms.url, body.unit_key);
     for (const page of body.pages) markHost(page.url, body.unit_key);
   }
-  for (const unit of units) {
+  // Check all prior uses (including subdomains) and namesake candidates
+  // before starting parallel work. An existing host cannot be a first visit.
+  const otherHosts = new Map<string, string | null>();
+  const remember = (name: string, owner: string | null) => {
+    const domain = name.split('.').slice(-2).join('.');
+    if (!otherHosts.has(domain)) otherHosts.set(domain, owner);
+    else if (otherHosts.get(domain) !== owner) otherHosts.set(domain, null);
+  };
+  for (const [host, owner] of recentHosts) remember(host, owner);
+  for (const u of units) for (const c of u.candidates) remember(hostOf(c.url), u.key);
+  for (const original of units) {
+    const unit = {
+      ...original,
+      candidates: original.candidates.filter(
+        (c) => c.found_via !== 'dotgov' || otherHosts.get(hostOf(c.url)) === original.key,
+      ),
+    };
     if (opts.registers.verifiedUnits.has(unit.key)) {
       results.set(unit.key, {
         body: null,
@@ -1717,7 +1775,23 @@ export async function discoverBodies(
         if (owner === unit.key) rechecked.add(unit.key);
         supplement.set(unit.key, before);
         due.push(firstSite);
-      } else keep(unit, 'not_reached');
+      } else {
+        const gov = unit.candidates.find((c) => c.found_via === 'dotgov');
+        if (
+          gov &&
+          before.outcome === 'no_site' &&
+          !previousBody.has(unit.key) &&
+          before.kind === unit.kind &&
+          before.read_on !== null &&
+          before.read_on <= ctx.today &&
+          before.tried.length < TRIES_MAX &&
+          before.tried.every((t) => safePrior(t) && !onRegisteredHost(t.url, hostOf(gov.url)))
+        ) {
+          registeredSupplements.add(unit.key);
+          supplement.set(unit.key, before);
+          due.push({ ...unit, candidates: [gov], legistarPages: [] });
+        } else keep(unit, 'not_reached');
+      }
     } else {
       due.push(unit);
     }
@@ -1739,6 +1813,10 @@ export async function discoverBodies(
           .map((unit) => ({ unit_key: unit.key, unit }));
         return prioritizeBodies(tier, ranks).map((row) => row.unit);
       });
+  let govReads = 0,
+    govBodies = 0,
+    govKept = 0,
+    govMembers = 0;
   let read = 0;
   let priorityRead = 0,
     directoryReads = 0,
@@ -1773,6 +1851,15 @@ export async function discoverBodies(
       results.set(unit.key, joined);
       return;
     }
+    const receipt = result.unit.tried.find((t) => t.found_via === 'dotgov');
+    if (receipt) {
+      govReads++;
+      if (receipt.result === 'kept') govKept++;
+      if (result.body?.found_via === 'dotgov') {
+        govBodies++;
+        if (result.body.pages.some((page) => page.role === 'members')) govMembers++;
+      }
+    }
     const earlier = supplement.get(unit.key);
     // A rate deferral before a visit retains the prior result. If the new
     // home page answered but its terms did not, retain no_site and record
@@ -1784,7 +1871,7 @@ export async function discoverBodies(
     }
     if (earlier) {
       if (rechecked.has(unit.key)) schoolNameRechecks++;
-      else schoolSitesRead++;
+      else if (!registeredSupplements.has(unit.key)) schoolSitesRead++;
       // read_on is the day the unit was last checked. The older attempts
       // remain in the history so even a negative result is not re-requested.
       results.set(unit.key, {
@@ -1797,13 +1884,22 @@ export async function discoverBodies(
       });
     } else results.set(unit.key, result);
   });
+  ctx.log.info('bodies.registered_domains', {
+    state,
+    candidate_units: units.filter((u) => u.candidates.some((c) => c.found_via === 'dotgov')).length,
+    supplemental_units: registeredSupplements.size,
+    tried: govReads,
+    kept: govKept,
+    bodies: govBodies,
+    with_members: govMembers,
+  });
   ctx.log.info('bodies.priority', {
     directory_reviews_due: directories.size,
     directory_reviews_started: directoryReads,
     directory_pages_added: directoryAdded,
     school_name_rechecks_due: rechecked.size,
     school_name_rechecks: schoolNameRechecks,
-    new_school_sites_due: supplement.size - rechecked.size,
+    new_school_sites_due: supplement.size - rechecked.size - registeredSupplements.size,
     new_school_sites_checked: schoolSitesRead,
     state,
     requested: ranks.size,
@@ -1933,7 +2029,18 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
         options.extraCandidates === undefined
           ? new Map<string, readonly SiteCandidate[]>()
           : await options.extraCandidates(ctx, state);
-      const units = planBodyUnits(state, jurisdictions, listing, registers.legistarClients, extra);
+      const directory = await storedUnitDomains(ctx);
+      const registered = directory
+        ? unitDomains(state, jurisdictions, directory.rows)
+        : new Map<string, string>();
+      const units = planBodyUnits(
+        state,
+        jurisdictions,
+        listing,
+        registers.legistarClients,
+        extra,
+        registered,
+      );
       const previous = {
         bodies: (await loadStoredBodies(ctx, state)) ?? [],
         units:
@@ -1966,7 +2073,14 @@ export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModu
           Object.entries(found.counts.byPlatform).map(([key, value]) => [`platform_${key}`, value]),
         ),
       });
-      return { files, checks: [], datasets: {} };
+      return {
+        files,
+        checks: [],
+        datasets:
+          directory && registered.size
+            ? { [DOTGOV_DATASET]: datasetEntry(ctx, DOTGOV_DATASET, directory.edition) }
+            : {},
+      };
     },
   };
 }

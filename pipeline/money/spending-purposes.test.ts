@@ -67,8 +67,10 @@ describe('purposeOf', () => {
 });
 
 describe('the purpose map data file', () => {
-  it('starts empty and loads', () => {
-    expect(loadSpendingPurposes(dataDir()).size).toBe(0);
+  it('loads the reviewed map, one purpose per text', () => {
+    const map = loadSpendingPurposes(dataDir());
+    expect(map.size).toBeGreaterThan(0);
+    for (const purpose of map.values()) expect(purpose).not.toBe('not_categorised');
   });
 
   it('refuses a text that is not normalised, holds personal data or repeats, and not_categorised', () => {

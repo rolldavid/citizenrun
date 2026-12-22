@@ -307,10 +307,10 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, rule.writeIn),
     alternatives: [],
     whereToFile: computed('the clerk of the political subdivision', rule.writeIn),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(withdrawal, rule.withdrawalCitation),
   };
   return [petition, writeIn];
 }

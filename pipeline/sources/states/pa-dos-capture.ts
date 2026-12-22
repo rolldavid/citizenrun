@@ -1,7 +1,8 @@
 // The `pa-dos` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/pa-dos-capture.ts <mode> ...
 // Modes: `fixtures --out <dir>` (the adapter's saved samples, the export's codes and the totals
-// check counts), `check-sum` (the totals check counts alone), `check-headers --from <year> --to
+// check counts), `statewide --out <dir>` (one statewide campaign's saved rows and reports beside
+// them, and the statewide office codes' counts), `check-sum` (the totals check counts alone), `check-headers --from <year> --to
 // <year>` (each year's two headers against the columns the adapter reads) and `check-links` (the
 // status of the PA scope's search page; the adapter links no report page). Test and capture code
 // only: no command imports it. Every request goes through the pipeline's fetcher (`stream`), with
@@ -33,6 +34,7 @@ import {
   PA_DATE_PAIRS,
   PA_FILER_COLUMNS,
   PA_IN_KIND_SECTIONS,
+  PA_STATEWIDE_OFFICES,
   PA_TEXT_COLUMNS,
   PA_ZIP_MAX_BYTES,
   cleanAmount,
@@ -40,6 +42,7 @@ import {
   memberFile,
   paContribMember,
   paDosEntry,
+  paDosProfile,
   paFilerMember,
   paFilersOf,
   paZipUrl,
@@ -59,6 +62,19 @@ const HOME_BUCKET = 'data';
 const ROWS_MAX = 20;
 /** The chamber filers per chamber whose contributions the fixture choice looks at. */
 const POOL_PER_CHAMBER = 15;
+/** The statewide filers whose contributions the statewide fixture choice looks at. */
+const POOL_STATEWIDE = 15;
+/** The statewide fixture's rows: organisations' and individuals'. */
+const STATEWIDE_ROWS_MAX = 8;
+
+/** The fixture files `statewide` writes beside the fixtures mode's, each with its sidecar. */
+export const PA_STATEWIDE_FIXTURE_NAMES = [
+  'statewide-codes.json',
+  'statewide-contrib_2023.txt',
+  'statewide-contrib_2024.txt',
+  'statewide-filer_2023.txt',
+  'statewide-filer_2024.txt',
+] as const;
 
 /** The words that mark a name as an organisation's; a committee row whose name holds none is not kept by name. */
 export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
@@ -746,8 +762,11 @@ function redactedLines(redaction: Redaction): string[] {
 // ---------------------------------------------------------------------------------------------
 // The fixtures mode
 
-/** Both years of the period, read in memory: the filers, the pool and the codes. */
-async function readPeriod(ctx: RunContext, pool: boolean) {
+/**
+ * Both years of the period, read in memory: the filers, the pool and the codes. The pool is the
+ * chamber filers' (the fixtures mode), the statewide filers' (the statewide mode) or none.
+ */
+async function readPeriod(ctx: RunContext, pool: 'chamber' | 'statewide' | null) {
   const period = lastCompletePeriod(ctx.today);
   const yearNumbers = [period.cycle - 1, period.cycle];
   const zips = new Map<number, Buffer[]>();
@@ -758,19 +777,35 @@ async function readPeriod(ctx: RunContext, pool: boolean) {
     years.push(await readYearFilers(zip, year));
   }
   const built = paFilersOf(years.flatMap((year) => year.reports));
-  const chamberOf = new Map(built.filers.map((filer) => [filer.filerId, filer.officeText ?? '']));
+  const chamberOf = new Map(
+    built.filers
+      .filter((filer) => paDosProfile.chamberOf(filer.officeText) !== null)
+      .map((filer) => [filer.filerId, filer.officeText ?? '']),
+  );
   const chamberFilers = new Set(chamberOf.keys());
-  // The pool: per chamber, the filers with most reports in the period.
+  const statewideOf = new Map(
+    built.filers
+      .filter((filer) => (paDosProfile.statewideOfficeOf?.(filer.officeText) ?? null) !== null)
+      .map((filer) => [filer.filerId, filer.officeText ?? '']),
+  );
+  // The pool: per chamber (or of the statewide filers), the filers with most reports in the period.
   const reportsPer = new Map<string, number>();
   for (const year of years) {
     for (const report of year.reports) {
-      if (chamberFilers.has(report.filerId)) {
+      if (chamberFilers.has(report.filerId) || statewideOf.has(report.filerId)) {
         reportsPer.set(report.filerId, (reportsPer.get(report.filerId) ?? 0) + 1);
       }
     }
   }
   const poolFilers = new Set<string>();
-  if (pool) {
+  if (pool === 'statewide') {
+    [...reportsPer]
+      .filter(([filerId]) => statewideOf.has(filerId))
+      .sort(([a, x], [b, y]) => y - x || byteOrder(a, b))
+      .slice(0, POOL_STATEWIDE)
+      .forEach(([filerId]) => poolFilers.add(filerId));
+  }
+  if (pool === 'chamber') {
     for (const office of Object.keys(PA_CHAMBER_OFFICES)) {
       [...reportsPer]
         .filter(([filerId]) => chamberOf.get(filerId) === office)
@@ -786,13 +821,13 @@ async function readPeriod(ctx: RunContext, pool: boolean) {
       await readYearContribs(zips.get(year.year) ?? [], year, chamberFilers, poolFilers),
     );
   }
-  return { period, years, contribs, chamberOf, chamberFilers, poolFilers, built };
+  return { period, years, contribs, chamberOf, chamberFilers, statewideOf, poolFilers, built };
 }
 
 async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void> {
   const out = resolve(need(args, 'out'));
   await mkdir(out, { recursive: true });
-  const { period, years, contribs, chamberOf, chamberFilers } = await readPeriod(ctx, true);
+  const { period, years, contribs, chamberOf, chamberFilers } = await readPeriod(ctx, 'chamber');
   const sums = new Map<string, { monetary: number; inKind: number }>();
   for (const read of contribs.values()) for (const [id, sum] of read.sums) sums.set(id, sum);
   for (const line of totalsCounts(years, sums, chamberFilers)) print(line);
@@ -952,10 +987,201 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
 }
 
 // ---------------------------------------------------------------------------------------------
+// The statewide mode
+
+/**
+ * The statewide fixture's filer and at most STATEWIDE_ROWS_MAX of its rows of the period's latest
+ * reports: organisations' rows by an organisation word and individuals' rows. The filer is the
+ * pool's one with most such organisations' rows (then the lowest id).
+ */
+export function chooseStatewideRows(
+  pool: readonly Contribution[],
+  latest: (row: Contribution) => boolean,
+  statewide: ReadonlyMap<string, string>,
+  period: { from: string; to: string },
+  classes: Readonly<Record<string, string>>,
+): { filer: string; rows: Contribution[]; unmet: string[] } {
+  const usable = (row: Contribution): boolean =>
+    latest(row) &&
+    row.cents !== null &&
+    row.date !== null &&
+    row.date >= period.from &&
+    row.date <= period.to;
+  const orgRow = (row: Contribution): boolean =>
+    usable(row) && classes[row.section] === 'organisation' && hasOrganisationWord(row.name);
+  const byFiler = new Map<string, Contribution[]>();
+  for (const row of pool) {
+    if (!statewide.has(row.filerId)) continue;
+    byFiler.set(row.filerId, [...(byFiler.get(row.filerId) ?? []), row]);
+  }
+  const best = [...byFiler]
+    .map(([filerId, own]) => ({ filerId, own, orgs: own.filter(orgRow).length }))
+    .sort((a, b) => b.orgs - a.orgs || idOrder(a.filerId, b.filerId))[0];
+  if (best === undefined) {
+    throw new CaptureUsageError('no statewide filer with contributions in the period');
+  }
+  const unmet: string[] = [];
+  const orgs = best.own.filter(orgRow).slice(0, 4);
+  if (orgs.length === 0) unmet.push("an organisation's row");
+  const people = best.own
+    .filter((row) => usable(row) && classes[row.section] === 'individual')
+    .slice(0, 4);
+  if (people.length === 0) unmet.push("an individual's row");
+  return {
+    filer: best.filerId,
+    rows: [...orgs, ...people].slice(0, STATEWIDE_ROWS_MAX),
+    unmet,
+  };
+}
+
+/**
+ * One statewide campaign's rows and reports, redacted as the fixtures mode's, in files of their own
+ * beside them (`statewide-contrib_<year>.txt`, `statewide-filer_<year>.txt`), and the counts of the
+ * filer file's statewide office codes.
+ */
+async function captureStatewide(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  await mkdir(out, { recursive: true });
+  const { period, years, contribs, statewideOf } = await readPeriod(ctx, 'statewide');
+  const classes = paDosEntry.profile.classes;
+  const indexOf = new Map(years.map((year) => [year.year, year.index]));
+  const latest = (row: Contribution): boolean =>
+    indexOf.get(row.year)?.get(row.reportId)?.latest === true;
+  const pool = [...contribs.values()].flatMap((read) => read.rows);
+  const choice = chooseStatewideRows(pool, latest, statewideOf, period, classes);
+  for (const unmet of choice.unmet) fail(`statewide contributions: no row found for ${unmet}`);
+  const fetchedAt = ctx.now.toISOString();
+  const keptName = (row: Contribution): boolean =>
+    classes[row.section] === 'organisation' && hasOrganisationWord(row.name);
+  const kept =
+    (row: Contribution) =>
+    (column: string): boolean =>
+      CONTRIB_KEPT.has(column) || (column === PA_COUNT_COLUMNS.name && keptName(row));
+  const nameFor = (row: Contribution): string =>
+    classes[row.section] === 'organisation' ? 'Fixture Organisation' : 'Fixture Person';
+  let written = 0;
+  for (const year of years) {
+    const read = contribs.get(year.year);
+    if (read === undefined) continue;
+    const url = paZipUrl(year.year);
+    const rows = choice.rows.filter((row) => row.year === year.year);
+    const redaction: Redaction = { replaced: new Set(), emptied: new Set() };
+    const outRows = rows.map((row) =>
+      redactCells(read.header, row.values, kept(row), nameFor(row), redaction),
+    );
+    const originals = originalTokens(
+      read.header,
+      rows.map((row) => row.values),
+      (r, column) => {
+        const row = rows[r];
+        return row !== undefined && kept(row)(column);
+      },
+    );
+    const isPublic = (r: number, c: number): boolean => {
+      const row = rows[r];
+      return row !== undefined && kept(row)(read.header[c] ?? '');
+    };
+    if (remaining(outRows, isPublic, originals) > 0) {
+      throw new CaptureUsageError(
+        `statewide contributions ${String(year.year)}: an original value remains; nothing written`,
+      );
+    }
+    const contribLines = redactedLines(redaction);
+    await writeFixture(
+      join(out, `statewide-${paContribMember(year.year)}`),
+      csv(read.header, outRows),
+      {
+        url,
+        fetchedAt,
+        contentType: 'text/csv',
+        originalSha256: read.sha256,
+        transformations: [
+          `cut to ${String(outRows.length)} rows of statewide filer ${choice.filer} (period ${period.from} to ${period.to})`,
+          ...(contribLines.length > 0 ? contribLines : ['redacted: no row of this year']),
+          'committee names with an organisation word, ids, sections, dates and amounts are as filed',
+        ],
+      },
+    );
+    written += 1;
+
+    // The filer's reports of the year: the chosen rows' first, then its others, in id order.
+    const chosenReports = new Set(rows.map((row) => row.reportId));
+    const filerOut = year.reports
+      .filter((report) => report.filerId === choice.filer)
+      .sort(
+        (a, b) => Number(!chosenReports.has(a.reportId)) - Number(!chosenReports.has(b.reportId)),
+      )
+      .slice(0, ROWS_MAX)
+      .sort((a, b) => idOrder(a.reportId, b.reportId))
+      .map((report) => year.filerRows.get(report.reportId) ?? []);
+    const filerRedaction: Redaction = { replaced: new Set(), emptied: new Set() };
+    const filerKept = (column: string): boolean => FILER_KEPT.has(column);
+    const filerRedacted = filerOut.map((row) =>
+      redactCells(year.filerHeader, row, filerKept, 'Fixture Person', filerRedaction),
+    );
+    const filerOriginals = originalTokens(year.filerHeader, filerOut, (_, c) => filerKept(c));
+    if (
+      remaining(filerRedacted, (_, c) => filerKept(year.filerHeader[c] ?? ''), filerOriginals) > 0
+    ) {
+      throw new CaptureUsageError(
+        `statewide filers ${String(year.year)}: an original value remains; nothing written`,
+      );
+    }
+    const filerLines = redactedLines(filerRedaction);
+    await writeFixture(
+      join(out, `statewide-${paFilerMember(year.year)}`),
+      csv(year.filerHeader, filerRedacted),
+      {
+        url,
+        fetchedAt,
+        contentType: 'text/csv',
+        originalSha256: year.filerSha,
+        transformations: [
+          `cut to the ${String(filerRedacted.length)} reports of statewide filer ${choice.filer} in ${String(year.year)}`,
+          ...(filerLines.length > 0 ? filerLines : ['redacted: no report of this year']),
+          'filer names, offices, districts, codes, dates and totals are as filed',
+        ],
+      },
+    );
+    written += 1;
+  }
+  // The statewide office codes' reports in the filer files, and the statewide filers per code.
+  const offices: Record<string, number> = {};
+  for (const year of years) {
+    for (const code of Object.keys(PA_STATEWIDE_OFFICES)) {
+      const n = year.codes.filerOffice?.[code];
+      if (n !== undefined) count(offices, code, n);
+    }
+  }
+  const filers: Record<string, number> = {};
+  for (const office of statewideOf.values()) count(filers, office);
+  await writeFixture(
+    join(out, 'statewide-codes.json'),
+    Buffer.from(
+      `${JSON.stringify(
+        {
+          years: years.map((y) => y.year),
+          statewideOfficeReports: sorted(offices),
+          statewideFilers: sorted(filers),
+        },
+        null,
+        2,
+      )}\n`,
+      'utf8',
+    ),
+    { url: paZipUrl(period.cycle), fetchedAt, contentType: 'application/json' },
+  );
+  written += 1;
+  print(
+    `wrote ${String(written)} fixtures: ${String(choice.rows.length)} rows of statewide filer ${choice.filer}, ${String(choice.unmet.length)} unmet`,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // The check-sum mode
 
 async function checkSum(ctx: RunContext): Promise<void> {
-  const { years, contribs, chamberFilers } = await readPeriod(ctx, false);
+  const { years, contribs, chamberFilers } = await readPeriod(ctx, null);
   const sums = new Map<string, { monetary: number; inKind: number }>();
   for (const read of contribs.values()) for (const [id, sum] of read.sums) sums.set(id, sum);
   for (const line of totalsCounts(years, sums, chamberFilers)) print(line);
@@ -1080,7 +1306,7 @@ export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
     throw new CaptureUsageError(
-      'usage: pa-dos-capture.ts <fixtures|check-sum|check-headers|check-links> ...',
+      'usage: pa-dos-capture.ts <fixtures|statewide|check-sum|check-headers|check-links> ...',
     );
   }
   const flags = new Map<string, string>();
@@ -1105,6 +1331,7 @@ function need(args: CaptureArgs, name: string): string {
 
 const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Promise<void>>> = {
   fixtures: captureFixtures,
+  statewide: captureStatewide,
   'check-sum': checkSum,
   'check-headers': checkHeaders,
   'check-links': checkLinks,

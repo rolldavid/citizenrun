@@ -766,18 +766,37 @@ describe('New York statute pass, county', () => {
         'low',
       ]),
     );
-    // New York County's district attorney: the County Law does not reach a county wholly within a
-    // city (§ 2(a)), so no section read is quoted and the type's default stays.
-    expect(entry('city', 'nyc-district-attorney-new-york').powers).toEqual([]);
+    // New York County's district attorney carries the NYC-specific County Law § 927 prosecutorial duty.
+    expect(
+      entry('city', 'nyc-district-attorney-new-york').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+      ]),
+    ).toEqual([['charging-decisions', 3, 'N.Y. County Law § 927']]);
     const nycDa = powersOf(mergedOffice(NEW_YORK_CITY, 'New York County District Attorney').slug);
-    expect(nycDa.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual([
-      ['charging-decisions', 3, null, 'low'],
+    expect(nycDa.map((r) => [r.power_id, r.relevance, r.source_url, r.quote !== null])).toEqual([
+      ['charging-decisions', 3, 'https://legislation.nysenate.gov/pdf/laws/CNT927', true],
     ]);
-    // The county executive's powers are each charter's; its type has no national default, so the
-    // office has no power rows.
-    expect(entry('county', 'county-executive').powers).toEqual([]);
+    // Elected county executives frame the executive budget across charter counties (N.Y. Department
+    // of State, Local Government Handbook (2024), § 5.5.1.2).
+    expect(entry('county', 'county-executive').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['property-tax-levy', 2],
+      ['police-jail-budget', 2],
+      ['public-health-programs', 2],
+    ]);
     expect(defaults.get('county-executive')).toBeUndefined();
-    expect(powersOf(mergedOffice(ERIE, 'Erie County Executive').slug)).toEqual([]);
+    expect(
+      powersOf(mergedOffice(ERIE, 'Erie County Executive').slug).map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote !== null,
+      ]),
+    ).toEqual([
+      ['police-jail-budget', 2, true],
+      ['property-tax-levy', 2, true],
+      ['public-health-programs', 2, true],
+    ]);
   });
 
   it('terms start as the law says', () => {

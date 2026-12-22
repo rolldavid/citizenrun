@@ -149,6 +149,18 @@ const TABULATION = title21A(
   'Within 20 days after an election, the Secretary of State shall tabulate the election returns and submit a certified copy of the tabulation to the Governor.',
   SERVED_FROM,
 );
+const PRIMARY_WITHDRAWAL = title21A(
+  '371',
+  '371(4)',
+  'The Secretary of State shall remove the name of a candidate for nomination from the primary election ballot but is not required to declare a vacancy if, 70 days or more before the primary election, the candidate dies, becomes disqualified or withdraws and another candidate from the same political party will appear on the ballot for that office.',
+  SERVED_FROM,
+);
+const GENERAL_WITHDRAWAL = title21A(
+  '374-A',
+  '374-A(3)(A)',
+  'A. The name of a candidate for an office on the general election ballot who withdraws for any reason 70 days or more before the general election must be removed from the ballot.',
+  SERVED_FROM,
+);
 
 /** The signature ranges of 21-A M.R.S. § 335(5) (party) and § 354(5) (non-party), by office type. */
 type Range = { readonly min: number; readonly max: number; readonly citation: Citation };
@@ -374,7 +386,11 @@ function track(
 /** The declaration of write-in candidacy: the 60th, from 26 June 2023 the 70th, day before. */
 function writeIn(contest: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
   const { days, citation } = selectVersion(WRITE_IN_DUE, contest.date);
-  return [track('write_in', rolled(daysBefore(contest.date, days), holidays, citation), {})];
+  return [
+    track('write_in', rolled(daysBefore(contest.date, days), holidays, citation), {
+      signatures: computed({ kind: 'none' }, citation),
+    }),
+  ];
 }
 
 function partyTracks(
@@ -390,6 +406,7 @@ function partyTracks(
         petitionOpens: computed(dateIn(year, 1, 1), PRIMARY_PETITION_SIGNED),
         petitionDue: filed,
         signatures: signatures(PARTY_SIGNATURES, office),
+        withdrawalDeadline: rolled(daysBefore(contest.date, 70), holidays, PRIMARY_WITHDRAWAL),
       }),
       ...writeIn(contest, holidays),
     ];
@@ -400,6 +417,7 @@ function partyTracks(
         petitionOpens: computed(dateIn(year, 1, 1), NOMINATION_PETITION_SIGNED),
         petitionDue: rolled(dateIn(year, 5, 25), holidays, NOMINATION_PETITION_CERTIFIED),
         signatures: signatures(NON_PARTY_SIGNATURES, office),
+        withdrawalDeadline: rolled(daysBefore(contest.date, 70), holidays, GENERAL_WITHDRAWAL),
       }),
       ...writeIn(contest, holidays),
     ];

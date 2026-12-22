@@ -1,0 +1,12 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2026-reports.zip",
+  "fetchedAt": "2026-12-21T08:25:11.801Z",
+  "sha256": "e92ad0c92bf944885f5c4a90ee422056abb54e924ff391d9c956472535ede1d5",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "17f8e31c49382f9343701a81fc15d6c65332580eab54f02db63b3ca496a79e12",
+  "transformations": [
+    "cut to the header and the 1 reports of statewide filer 15710's fixture items and its newest of 2026",
+    "amounts written with two decimals where the last two of four are zero; line ends written as LF",
+    "candidate and committee names, offices, districts, dates, totals and report ids are as filed"
+  ]
+}

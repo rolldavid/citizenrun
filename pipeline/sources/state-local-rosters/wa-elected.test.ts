@@ -40,9 +40,13 @@ describe('Washington official county primary election status', () => {
       });
     }
   });
-  it('collapses whitespace but preserves punctuation and blocks a repeated seat', () => {
-    const first = winner.replace('02-101', '  001  CP3  ');
-    expect(read(first)?.map((r) => r.seat)).toEqual(['001 CP3']);
+  it('collapses whitespace in seat and name while preserving punctuation and blocking a repeated seat', () => {
+    const first = winner
+      .replace('02-101', '  001  CP3  ')
+      .replace('Avery Example', '  Avery  Example ');
+    expect(read(first)?.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['001 CP3', 'Avery Example'],
+    ]);
     expect(
       read(first, winner.replace('02-101', '001 CP3').replace('Avery Example', 'Jules Example')),
     ).toEqual([]);

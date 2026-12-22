@@ -301,7 +301,7 @@ function consolidatedTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('12:00', NONPARTISAN_QUALIFYING),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      fee: computed({ kind: 'percent_of_annual_pay', percent: 3 }, MUNICIPAL_FEE),
       signatures: null,
       alternatives: [
         {
@@ -330,6 +330,11 @@ const WHERE_TO_QUALIFY = cite(
   'O.C.G.A. § 21-2-132(c)(3)(A)',
   CODE_2025,
   "Each candidate for a nonpartisan municipal office or a designee shall file a notice of candidacy in the office of the municipal superintendent of such candidate's municipality during the municipality's nonpartisan qualifying period.",
+);
+const MUNICIPAL_FEE = cite(
+  'O.C.G.A. § 21-2-131(a)(1)(A)',
+  CODE_2023,
+  'The governing authority of any county or municipality, not later than February 1 of any year in which a general primary, nonpartisan election, or general election is to be held, and at least 35 days prior to the special primary or election in the case of a special primary or special election, shall fix and publish a qualifying fee for each county or municipal office to be filled in the upcoming primary or election. Except as otherwise provided in subparagraph (B) of this paragraph, such fee shall be 3 percent of the total gross salary of the office paid in the preceding calendar year including all supplements authorized by law if a salaried office.',
 );
 const PAUPER_PETITION = cite(
   'O.C.G.A. § 21-2-132(h)(1)',
@@ -401,7 +406,7 @@ function filingTracks(input: {
     closesTime: computed(QUALIFYING_CLOSES, QUALIFYING),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'percent_of_annual_pay', percent: 3 }, MUNICIPAL_FEE),
     signatures: null,
     alternatives: [
       {

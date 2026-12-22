@@ -219,6 +219,28 @@ describe('archive sites', () => {
       place: null,
     });
     expect(
+      archiveSiteOf('https://app.enhancedvoting.com/results/public/Arizona/elections/2024General'),
+    ).toEqual({
+      host: 'enhanced_voting',
+      siteUrl: 'https://app.enhancedvoting.com/results/public/Arizona/elections/2024General',
+      pathState: 'AZ',
+      place: null,
+    });
+    expect(
+      archiveSiteOf(
+        'https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/2024General',
+      ),
+    ).toEqual({
+      host: 'enhanced_voting',
+      siteUrl:
+        'https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/2024General',
+      pathState: 'OH',
+      place: 'cuyahoga-county',
+    });
+    expect(
+      archiveSiteOf('https://app.enhancedvoting.com/results/public/Arizona/elections'),
+    ).toBeNull();
+    expect(
       archiveSiteOf(
         'https://results.saccounty.gov/results/public/api/elections/sacramento-county-ca/2022-General',
       ),

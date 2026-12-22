@@ -604,7 +604,17 @@ legislature:
     pay: null
     schedule: 'pa_primary_general'
     track_set: 'pa_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'The legislative power of this Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and a House of Representatives.'
+        citation: 'Pa. Const. art. II, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'The legislative power of this Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and a House of Representatives.'
+        citation: 'Pa. Const. art. II, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -673,7 +683,17 @@ legislature:
     pay: null
     schedule: 'pa_primary_general'
     track_set: 'pa_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'The legislative power of this Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and a House of Representatives.'
+        citation: 'Pa. Const. art. II, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'The legislative power of this Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and a House of Representatives.'
+        citation: 'Pa. Const. art. II, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

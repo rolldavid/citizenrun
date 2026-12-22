@@ -633,4 +633,30 @@ describe('Louisiana statutory qualifying fee evidence', () => {
     expect(fee?.citation.quote.length).toBeLessThanOrEqual(2000);
     expect(fee?.citation.citation).toContain('party charges');
   });
+
+  it('petition-only unaffiliated filers pay no fee and party committees file with the parish clerk', () => {
+    const general = laRules
+      .contests({ office: US_SENATE, year: 2026 })
+      .find((c) => c.kind === 'general');
+    expect(general).toBeDefined();
+    if (general !== undefined) {
+      const [ind] = laRules.filingTracks({ office: US_SENATE, contest: general });
+      expect(ind?.track).toBe('independent');
+      expect(ind?.fee?.value).toEqual({ kind: 'none' });
+      expect(ind?.fee?.citation.citation).toBe('R.S. 18:461(A)(1)');
+    }
+    const committeeOffice = office('party-committee', 'la_party_committee', 'la_party_committee', {
+      jurisdictionKind: 'party',
+      templateKey: 'parish-executive-committee',
+    });
+    const committeeContest = laRules.contests({ office: committeeOffice, year: 2028 })[0];
+    expect(committeeContest).toBeDefined();
+    if (committeeContest !== undefined) {
+      const [track] = laRules.filingTracks({ office: committeeOffice, contest: committeeContest });
+      expect(track?.whereToFile?.value).toBe(
+        'the clerk of court for the parish in which the candidate is registered to vote',
+      );
+      expect(track?.whereToFile?.citation.citation).toBe('R.S. 18:446(A)');
+    }
+  });
 });

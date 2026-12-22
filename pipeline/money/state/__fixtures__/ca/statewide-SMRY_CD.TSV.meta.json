@@ -1,0 +1,10 @@
+{
+  "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+  "fetchedAt": "2026-12-21T07:57:09.442Z",
+  "sha256": "bbcbda01f35f2fa16a45800d322967376a070387eecf2f83c62bb8ff79132525",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "056990d748679ec0cd34ddb1a4c80082f647d9f8ad023249ba3257e6ad0c61b4",
+  "transformations": [
+    "cut to the 16 lines F460 1 and A 1 to 3 (every amendment) of the statewide fixture receipts' filings"
+  ]
+}

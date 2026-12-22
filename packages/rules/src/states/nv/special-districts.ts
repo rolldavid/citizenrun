@@ -79,6 +79,12 @@ const WINDOW = cite(
   'NRS 293.177(1)(b)',
   'For all other candidates, the first Monday in March of the year in which the election is to be held and not later than 5 p.m. on the second Friday after the first Monday in March.',
 );
+const NO_PETITION = cite(
+  '293',
+  '177',
+  'NRS 293.177(1)',
+  'a name may not be printed on a ballot to be used at a primary election unless the person named has filed a declaration of candidacy with the appropriate filing officer and paid the filing fee required by NRS 293.193',
+);
 const WITHDRAWAL = cite(
   '293',
   '202',
@@ -167,7 +173,7 @@ function nonpartisanTracks(contestRef: ContestRef, holidays: StateHolidays): rea
       // 293.193(1) lists $30 for a district office and 293.193(2) waives it for an unpaid one;
       // which applies depends on the board's compensation, so no fee is computed.
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, NO_PETITION),
       alternatives: [],
       whereToFile: computed('the county clerk', WHERE_TO_FILE),
       withdrawalDeadline: computed(withdrawalDeadline(closes, holidays), WITHDRAWAL),

@@ -139,6 +139,8 @@ describe('NV statewide part', () => {
       expect(track?.closesOn.citation.citation).toBe('NRS 293.177(1)(b)');
       expect(track?.withdrawalDeadline?.value).toBe('2026-03-24');
       expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 10000 });
+      expect(track?.signatures?.value).toEqual({ kind: 'none' });
+      expect(track?.signatures?.citation.citation).toBe('NRS 293.177(1)');
       expect(track?.whereToFile?.citation.citation).toBe('NRS 293.185(2)');
       expect(track?.petitionDue).toBeNull();
     });

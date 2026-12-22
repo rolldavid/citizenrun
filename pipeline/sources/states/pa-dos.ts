@@ -2,7 +2,8 @@
 // adapter. It streams the Department's "Full Campaign Finance Report Export", one zip a year of
 // comma-separated files, through the fetcher without storing it. The filer file lists one row per
 // report filed (its filer, year, report cycle, office and district); the filers whose reports name a
-// seat in the House or the Senate are the campaigns read. The contributions file gives each
+// seat in the House or the Senate, or one of the statewide offices of PA_STATEWIDE_OFFICES, are the
+// campaigns read. The contributions file gives each
 // report's itemised contributions with the report form's section: Schedule I Parts A and C
 // (contributions received from political committees) are organisations, named as filed; Parts B and
 // D (all other contributions) are individuals, summed in memory per filer, class and category: the
@@ -22,7 +23,7 @@
 import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
 import { parse } from 'csv-parse';
-import { IsoDateSchema } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -92,13 +93,49 @@ export const PA_CHAMBER_OFFICES: Readonly<Record<string, Chamber>> = {
   STH: 'house',
   STS: 'senate',
 };
+/**
+ * The filer file's office codes of the statewide offices, as the Department's office code table
+ * names them, each with the office type the Pennsylvania templates give the office
+ * (STATE_SCOPE_STATEWIDE_TYPES): the Governor, the Lieutenant Governor, the Attorney General, the
+ * Auditor General, the State Treasurer, and the justices and judges of the Supreme, Superior and
+ * Commonwealth Courts. A judge of the Courts of Common Pleas or of a municipal or traffic court
+ * sits on a trial court, and Philadelphia's offices are a city's: none is listed.
+ */
+export const PA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  GOV: 'governor',
+  LTG: 'statewide-executive-other',
+  ATT: 'attorney-general',
+  AUD: 'statewide-executive-other',
+  TRE: 'state-treasurer',
+  SPM: 'state-appellate-judge',
+  SPR: 'state-appellate-judge',
+  CCJ: 'state-appellate-judge',
+};
 /** The report cycles of the Department's reporting calendar, Cycle 1 to Cycle 7: one report a year each. */
 export const PA_REGULAR_CYCLES: readonly string[] = ['1', '2', '3', '4', '5', '6', '7'];
-/** The report form's Schedule II, Parts F and G: in-kind contributions, which are not read. */
+/** The special election report cycles in the Department's codes table. */
+export const PA_SPECIAL_CYCLES: readonly string[] = ['8', '9'];
+/** Every valid report cycle present in the Department's official codes table (`1` through `9`). */
+export const PA_VALID_CYCLES: ReadonlySet<string> = new Set([
+  ...PA_REGULAR_CYCLES,
+  ...PA_SPECIAL_CYCLES,
+]);
+/** The report form's Schedule II, Parts F and G: in-kind contributions, counted as unclassified receipts. */
 export const PA_IN_KIND_SECTIONS: readonly string[] = ['IIF', 'IIG'];
 
 export const PA_CONTRIB_COLUMNS = [
   'CampaignFinanceID',
+  'FilerID',
+  'Section',
+  'CONTRIBUTOR',
+  'CONTDATE1',
+  'CONTAMT1',
+  'CONTDATE2',
+  'CONTAMT2',
+  'CONTDATE3',
+  'CONTAMT3',
+] as const;
+const PA_CONTRIB_CORE_COLUMNS = [
   'FilerID',
   'Section',
   'CONTRIBUTOR',
@@ -117,11 +154,19 @@ export const PA_DATE_PAIRS: readonly (readonly [string, string])[] = [
 ];
 /**
  * The columns of an expense row the adapter reads. `EXPDESC` goes only to the run's purpose lookup;
- * the payee's name and ZIP code go only to the run's payee test (A1b). The payee's street address,
- * city and state are never read.
+ * the payee's name and ZIP code go only to the run's payee test. The payee's street address, city
+ * and state are never read.
  */
 export const PA_EXPENSE_COLUMNS = [
   'CampaignFinanceID',
+  'FILERID',
+  'EXPNAME',
+  'ZIPCODE',
+  'EXPDATE',
+  'EXPAMT',
+  'EXPDESC',
+] as const;
+const PA_EXPENSE_CORE_COLUMNS = [
   'FILERID',
   'EXPNAME',
   'ZIPCODE',
@@ -144,6 +189,78 @@ export const PA_FILER_COLUMNS = [
   'DISTRICT',
   'BEGINNING',
 ] as const;
+const PA_FILER_CORE_COLUMNS = [
+  'FILERID',
+  'EYEAR',
+  'CYCLE',
+  'FILERNAME',
+  'OFFICE',
+  'DISTRICT',
+  'BEGINNING',
+] as const;
+/** Canonical 2017–2022 layouts lacking `CampaignFinanceID` and `SubmittedDate`. */
+const PA_LEGACY_FILER_HEADER = [
+  'FILERID',
+  'EYEAR',
+  'CYCLE',
+  'AMMEND',
+  'TERMINATE',
+  'FILERTYPE',
+  'FILERNAME',
+  'OFFICE',
+  'DISTRICT',
+  'PARTY',
+  'ADDRESS1',
+  'ADDRESS2',
+  'CITY',
+  'STATE',
+  'ZIPCODE',
+  'COUNTY',
+  'PHONE',
+  'BEGINNING',
+  'MONETARY',
+  'INKIND',
+] as const;
+const PA_LEGACY_CONTRIB_HEADER = [
+  'FilerID',
+  'EYEAR',
+  'CYCLE',
+  'Section',
+  'CONTRIBUTOR',
+  'ADDRESS1',
+  'ADDRESS2',
+  'CITY',
+  'STATE',
+  'ZIPCODE',
+  'OCCUPATION',
+  'ENAME',
+  'EADDRESS1',
+  'EADDRESS2',
+  'ECITY',
+  'ESTATE',
+  'EZIPCODE',
+  'CONTDATE1',
+  'CONTAMT1',
+  'CONTDATE2',
+  'CONTAMT2',
+  'CONTDATE3',
+  'CONTAMT3',
+  'CONTDESC',
+] as const;
+const PA_LEGACY_EXPENSE_HEADER = [
+  'FILERID',
+  'EYEAR',
+  'CYCLE',
+  'EXPNAME',
+  'ADDRESS1',
+  'ADDRESS2',
+  'CITY',
+  'STATE',
+  'ZIPCODE',
+  'EXPDATE',
+  'EXPAMT',
+  'EXPDESC',
+] as const;
 
 /** Which optional columns a read may take: the counting columns and the classifier's texts. */
 export type PaReadable = {
@@ -159,13 +276,18 @@ export function paReadable(
   header: readonly string[],
   recorded: readonly string[] | null,
 ): PaReadable {
-  const present = new Set(header);
+  const present = new Set(header.map((c) => c.trim().toUpperCase()));
+  const recordedUpper = recorded === null ? null : recorded.map((c) => c.trim().toUpperCase());
   return {
     count:
-      countColumnReadable(PA_COUNT_COLUMNS.name, present, recorded) &&
-      countColumnReadable(PA_COUNT_COLUMNS.zip, present, recorded),
-    employer: textColumnReadable(PA_TEXT_COLUMNS.employer, present, recorded),
-    occupation: textColumnReadable(PA_TEXT_COLUMNS.occupation, present, recorded),
+      countColumnReadable(PA_COUNT_COLUMNS.name.toUpperCase(), present, recordedUpper) &&
+      countColumnReadable(PA_COUNT_COLUMNS.zip.toUpperCase(), present, recordedUpper),
+    employer: textColumnReadable(PA_TEXT_COLUMNS.employer.toUpperCase(), present, recordedUpper),
+    occupation: textColumnReadable(
+      PA_TEXT_COLUMNS.occupation.toUpperCase(),
+      present,
+      recordedUpper,
+    ),
   };
 }
 
@@ -231,17 +353,20 @@ export class PaDosError extends Error {
 // The profile
 
 /**
- * The contributions file's `Section`, the part of the report form a contribution is itemised in
- * (INV-76): Schedule I Parts A and C, contributions received from political committees, are
- * organisations; Parts B and D, all other contributions (the form's instructions call Part D's
- * contributors individuals), are individuals. A row that files no section is `unclassified`: its
- * dollars count in the total only and are never named.
+ * The contributions file's `Section`, the part of the report form a contribution is itemised in:
+ * Schedule I Parts A and C, contributions received from political committees, are organisations;
+ * Parts B and D, all other monetary contributions, are treated conservatively as individuals so
+ * personal names are never published; Schedule II Parts F and G (in-kind contributions, which mix
+ * individual and committee donors with no donor-type column) and rows with no section are
+ * `unclassified`, counted in total receipts with no published name.
  */
 const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   IA: 'organisation',
   IB: 'individual',
   IC: 'organisation',
   ID: 'individual',
+  IIF: 'unclassified',
+  IIG: 'unclassified',
   '': 'unclassified',
 };
 
@@ -254,6 +379,13 @@ export const paDosProfile: StateAdapterProfile = {
     }
     const code = officeText.trim().toUpperCase();
     return Object.hasOwn(PA_CHAMBER_OFFICES, code) ? (PA_CHAMBER_OFFICES[code] ?? null) : null;
+  },
+  statewideOfficeOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const code = officeText.trim().toUpperCase();
+    return Object.hasOwn(PA_STATEWIDE_OFFICES, code) ? (PA_STATEWIDE_OFFICES[code] ?? null) : null;
   },
   termYears: null,
   duplicateRule: 'superseded_original',
@@ -320,21 +452,43 @@ function submittedDate(text: string): string | null {
   return IsoDateSchema.safeParse(value).success && realDate(value) ? value : null;
 }
 
-/** A file's column positions; the first named column the header lacks, or null. */
+/** A file's column positions (matched case-insensitively); the first named column the header lacks, or null. */
 export type Columns = { readonly at: (column: string) => number; readonly missing: string | null };
 
 export function columnsOf(header: readonly string[], named: readonly string[]): Columns {
   const positions = new Map<string, number>();
   header.forEach((column, i) => {
-    const name = column.trim();
+    const name = column.trim().toUpperCase();
     if (!positions.has(name)) {
       positions.set(name, i);
     }
   });
   return {
-    at: (column) => positions.get(column) ?? -1,
-    missing: named.find((column) => !positions.has(column)) ?? null,
+    at: (column) => positions.get(column.trim().toUpperCase()) ?? -1,
+    missing: named.find((column) => !positions.has(column.trim().toUpperCase())) ?? null,
   };
+}
+
+/**
+ * Resolves either a 2023+ header (with `CampaignFinanceID` and `SubmittedDate`) or a 2017–2022
+ * header lacking both (joined by `FILERID`, `EYEAR`, and `CYCLE`). Still fails closed when any
+ * core column is absent.
+ */
+function paColumnsOf(
+  header: readonly string[],
+  modernNamed: readonly string[],
+  coreNamed: readonly string[],
+): Columns {
+  const core = columnsOf(header, coreNamed);
+  if (core.missing !== null) {
+    return core;
+  }
+  const hasId = core.at('CampaignFinanceID') >= 0;
+  const hasSubmitted = core.at('SubmittedDate') >= 0;
+  if (hasId || hasSubmitted) {
+    return columnsOf(header, modernNamed);
+  }
+  return columnsOf(header, [...coreNamed, 'EYEAR', 'CYCLE']);
 }
 
 function cell(record: readonly string[], index: number): string {
@@ -353,6 +507,8 @@ export type PaReport = {
   readonly year: number;
   readonly cycle: string;
   readonly submitted: string | null;
+  /** True when the filer row carries `AMMEND = Y` (used to order legacy 2017–2022 rows). */
+  readonly amended?: boolean;
   readonly name: string | null;
   readonly office: string | null;
   readonly district: string | null;
@@ -362,22 +518,33 @@ export type PaReport = {
 
 export type ReportOutcome = { kind: 'report'; report: PaReport } | { kind: 'drop'; reason: string };
 
-/** One filer row: a report, or a drop when its ids or year are unreadable. */
+/** One filer row: a report, or a drop when its ids, year, or cycle are unreadable or unlisted. */
 export function parsePaReport(record: readonly string[], cols: Columns): ReportOutcome {
-  const reportId = cell(record, cols.at('CampaignfinanceID'));
   const filerId = cell(record, cols.at('FILERID'));
   const year = cell(record, cols.at('EYEAR'));
-  if (!REPORT_ID.test(reportId) || !FILER_ID.test(filerId) || !YEAR.test(year)) {
+  const cycle = cell(record, cols.at('CYCLE'));
+  const hasReportIdCol = cols.at('CampaignfinanceID') >= 0;
+  const rawReportId = cell(record, cols.at('CampaignfinanceID'));
+  if (
+    !FILER_ID.test(filerId) ||
+    !YEAR.test(year) ||
+    (hasReportIdCol && !REPORT_ID.test(rawReportId))
+  ) {
     return { kind: 'drop', reason: 'report_invalid' };
   }
+  if (!PA_VALID_CYCLES.has(cycle)) {
+    return { kind: 'drop', reason: 'cycle_invalid' };
+  }
+  const reportId = hasReportIdCol ? rawReportId : `${filerId}-${year}-${cycle}`;
   return {
     kind: 'report',
     report: {
       reportId,
       filerId,
       year: Number.parseInt(year, 10),
-      cycle: cell(record, cols.at('CYCLE')),
+      cycle,
       submitted: submittedDate(cell(record, cols.at('SubmittedDate'))),
+      amended: cell(record, cols.at('AMMEND')).toUpperCase() === 'Y',
       name: optional(record, cols.at('FILERNAME')),
       office: optional(record, cols.at('OFFICE'))?.toUpperCase() ?? null,
       district: optional(record, cols.at('DISTRICT')),
@@ -386,8 +553,12 @@ export function parsePaReport(record: readonly string[], cols: Columns): ReportO
   };
 }
 
-/** A report of the index: its filer and whether no later report of the same slot supersedes it. */
-export type PaIndexed = { readonly filerId: string; readonly latest: boolean };
+/** A report of the index: its filer, whether it is its slot's latest, and whether it is a special cycle. */
+export type PaIndexed = {
+  readonly filerId: string;
+  readonly latest: boolean;
+  readonly special: boolean;
+};
 
 /**
  * The slot a report fills: one per filer, year and calendar cycle, where the later filed supersedes
@@ -402,18 +573,24 @@ export function reportSlot(report: PaReport): string {
     : `${base}|${report.opening === null ? '' : String(report.opening)}`;
 }
 
-/** True when report `a` was filed after `b`: a later submitted date, then a greater report id. */
+/** True when report `a` was filed after `b`: a later submitted date, an amendment flag on equal synthetic ids, else a greater report id. */
 function filedAfter(a: PaReport, b: PaReport): boolean {
   const as = a.submitted ?? '';
   const bs = b.submitted ?? '';
   if (as !== bs) {
     return as > bs;
   }
+  if (a.reportId === b.reportId) {
+    if (a.amended !== b.amended) {
+      return a.amended === true;
+    }
+    return true;
+  }
   return idOrder(a.reportId, b.reportId) > 0;
 }
 
-/** Each report by id, marked latest when no later report of its slot supersedes it. */
-export function reportIndex(reports: readonly PaReport[]): Map<string, PaIndexed> {
+/** Winning report per slot using `filedAfter`. */
+function latestReportsOf(reports: readonly PaReport[]): Map<string, PaReport> {
   const newest = new Map<string, PaReport>();
   for (const report of reports) {
     const slot = reportSlot(report);
@@ -422,12 +599,23 @@ export function reportIndex(reports: readonly PaReport[]): Map<string, PaIndexed
       newest.set(slot, report);
     }
   }
+  return newest;
+}
+
+/** Each report by id, marked latest when no later report of its slot supersedes it. */
+export function reportIndex(reports: readonly PaReport[]): Map<string, PaIndexed> {
+  const newest = latestReportsOf(reports);
   const index = new Map<string, PaIndexed>();
   for (const report of reports) {
-    index.set(report.reportId, {
-      filerId: report.filerId,
-      latest: newest.get(reportSlot(report)) === report,
-    });
+    const isLatest = newest.get(reportSlot(report)) === report;
+    const existing = index.get(report.reportId);
+    if (existing === undefined || isLatest) {
+      index.set(report.reportId, {
+        filerId: report.filerId,
+        latest: isLatest || existing?.latest === true,
+        special: PA_SPECIAL_CYCLES.includes(report.cycle),
+      });
+    }
   }
   return index;
 }
@@ -437,17 +625,27 @@ function newerReport(a: PaReport, b: PaReport): boolean {
   return a.year !== b.year ? a.year > b.year : filedAfter(a, b);
 }
 
+/** True when a filer file's office code names a House or Senate seat or a statewide office. */
+export function paSeatOffice(office: string | null): boolean {
+  return (
+    office !== null &&
+    (Object.hasOwn(PA_CHAMBER_OFFICES, office) || Object.hasOwn(PA_STATEWIDE_OFFICES, office))
+  );
+}
+
 /**
- * The filers whose reports name a House or Senate seat: one per FILERID, its office and district
- * those of its newest report that names a seat, named by the filer name its reports carry most
- * (the newest on a tie). Ascending `filerId`.
+ * The filers whose latest named office is a House or Senate seat or a statewide office: one per
+ * FILERID, using only the latest non-superseded report per slot so superseded mistakes or stale
+ * earlier state seats (after a move to a federal or local office) do not clobber the current seat.
+ * Named by the filer name its active reports carry most (the newest on a tie). Ascending `filerId`.
  */
 export function paFilersOf(reports: Iterable<PaReport>): {
   filers: StateFiler[];
   variants: number;
 } {
+  const active = [...latestReportsOf([...reports]).values()];
   const byFiler = new Map<string, PaReport[]>();
-  for (const report of reports) {
+  for (const report of active) {
     const list = byFiler.get(report.filerId) ?? [];
     list.push(report);
     byFiler.set(report.filerId, list);
@@ -455,12 +653,14 @@ export function paFilersOf(reports: Iterable<PaReport>): {
   const filers: StateFiler[] = [];
   let variants = 0;
   for (const [filerId, list] of byFiler) {
-    let seat: PaReport | null = null;
+    let latestOffice: PaReport | null = null;
     let newest: { report: PaReport; name: string } | null = null;
     const names = new Map<string, number>();
     for (const report of list) {
-      if (report.office !== null && Object.hasOwn(PA_CHAMBER_OFFICES, report.office)) {
-        if (seat === null || newerReport(report, seat)) seat = report;
+      if (report.office !== null) {
+        if (latestOffice === null || newerReport(report, latestOffice)) {
+          latestOffice = report;
+        }
       }
       if (report.name !== null) {
         names.set(report.name, (names.get(report.name) ?? 0) + 1);
@@ -469,7 +669,7 @@ export function paFilersOf(reports: Iterable<PaReport>): {
         }
       }
     }
-    if (seat === null || newest === null) {
+    if (latestOffice === null || !paSeatOffice(latestOffice.office) || newest === null) {
       continue;
     }
     variants += names.size - 1;
@@ -483,8 +683,8 @@ export function paFilersOf(reports: Iterable<PaReport>): {
     }
     filers.push({
       filerId,
-      officeText: seat.office,
-      district: seat.district,
+      officeText: latestOffice.office,
+      district: latestOffice.district,
       candidateName: name,
       electionYear: null,
     });
@@ -497,7 +697,13 @@ export function paFilersOf(reports: Iterable<PaReport>): {
 export type PaReader = { readonly classifier: StateClassifier; readonly readable: PaReadable };
 
 export type PaPartOutcome =
-  | { kind: 'named'; row: StateContributionRow }
+  | {
+      kind: 'named';
+      row: StateContributionRow;
+      special: boolean;
+      txKey: string;
+      personalNameGuarded?: boolean;
+    }
   | {
       kind: 'individual';
       filerId: string;
@@ -510,6 +716,8 @@ export type PaPartOutcome =
       classified: boolean;
       contributor: ContributorHash | null;
       counted: boolean;
+      special: boolean;
+      txKey: string;
     }
   | { kind: 'superseded' }
   | { kind: 'drop'; reason: string };
@@ -520,14 +728,26 @@ export type PaWanted = {
   readonly filerIds: ReadonlySet<string>;
 };
 
+/** Resolves a row's report id from `CampaignFinanceID`, or from `(filerId, EYEAR, CYCLE)` in legacy 2017–2022 files. */
+function recordReportId(record: readonly string[], cols: Columns, filerColumn: string): string {
+  if (cols.at('CampaignFinanceID') >= 0) {
+    return cell(record, cols.at('CampaignFinanceID'));
+  }
+  const filerId = cell(record, cols.at(filerColumn));
+  const year = cell(record, cols.at('EYEAR'));
+  const cycle = cell(record, cols.at('CYCLE'));
+  return filerId !== '' && year !== '' && cycle !== '' ? `${filerId}-${year}-${cycle}` : '';
+}
+
 /**
  * One contributions row of a wanted filer, as one outcome per contribution on its line: a
  * contribution dated outside the window adds nothing; in the window, a report a later report
- * supersedes adds nothing, an in-kind contribution is dropped, an organisation's row is named with
- * the classifier's proposal, an individual's is a total's part with no name (its name and ZIP code
- * hashed and its employer and occupation classified here, then dropped), a row that files no section
- * is a total's part with no category, and any other section is yielded with no name so the run
- * reports the code. A row of a filer the read does not want gives nothing.
+ * supersedes adds nothing, Schedule II in-kind and blank-section rows count as unclassified
+ * receipts with no name, an organisation's row is named with the classifier's proposal (guarded
+ * against personal names), an individual's is a total's part with no name (its name and ZIP code
+ * hashed and its employer and occupation classified here, then dropped), and any other section is
+ * yielded with no name so the run reports the code. A row of a filer the read does not want gives
+ * nothing.
  */
 export function parsePaContribution(
   record: readonly string[],
@@ -536,7 +756,7 @@ export function parsePaContribution(
   wanted: PaWanted,
   reader: PaReader = { classifier: unclassifiedStateClassifier(), readable: NOTHING_READABLE },
 ): PaPartOutcome[] {
-  const reportId = cell(record, cols.at('CampaignFinanceID'));
+  const reportId = recordReportId(record, cols, 'FilerID');
   const report = wanted.reports.get(reportId);
   if (report === undefined) {
     return wanted.filerIds.has(cell(record, cols.at('FilerID')))
@@ -549,6 +769,14 @@ export function parsePaContribution(
   const section = cell(record, cols.at('Section')).toUpperCase();
   const category = Object.hasOwn(CLASSES, section) ? CLASSES[section] : undefined;
   const outcomes: PaPartOutcome[] = [];
+  let txDigest: string | null = null;
+  const digestOf = (): string => {
+    txDigest ??= reader.classifier.hash(
+      cell(record, cols.at('CONTRIBUTOR')),
+      optional(record, cols.at(PA_COUNT_COLUMNS.zip)),
+    );
+    return txDigest;
+  };
   let individual: {
     contributor: ContributorHash | null;
     employer: string | null;
@@ -573,10 +801,7 @@ export function parsePaContribution(
       outcomes.push({ kind: 'superseded' });
       continue;
     }
-    if (PA_IN_KIND_SECTIONS.includes(section)) {
-      outcomes.push({ kind: 'drop', reason: 'in_kind' });
-      continue;
-    }
+    const txKey = `${report.filerId}\u0000${section}\u0000${date}\u0000${String(amountCents)}\u0000${digestOf()}`;
     if (category === 'unclassified') {
       outcomes.push({
         kind: 'individual',
@@ -589,6 +814,8 @@ export function parsePaContribution(
         classified: false,
         contributor: null,
         counted: false,
+        special: report.special,
+        txKey,
       });
       continue;
     }
@@ -624,15 +851,23 @@ export function parsePaContribution(
         classified: true,
         contributor: individual.contributor,
         counted: readable.count,
+        special: report.special,
+        txKey,
       });
       continue;
     }
-    const organisationName =
+    const filed =
       category === 'organisation' || category === 'party_caucus'
         ? optional(record, cols.at('CONTRIBUTOR'))
         : null;
+    const personalNameGuarded =
+      filed !== null && (looksPersonal(filed) || looksLikePersonName(filed));
+    const organisationName = personalNameGuarded ? null : filed;
     outcomes.push({
       kind: 'named',
+      special: report.special,
+      txKey,
+      personalNameGuarded,
       row: {
         filerId: report.filerId,
         reportId,
@@ -652,7 +887,7 @@ export function parsePaContribution(
 const UNREADABLE_DATE = '';
 
 export type PaExpenseOutcome =
-  | { kind: 'row'; row: StateExpenditureRow; unreadable: boolean }
+  | { kind: 'row'; row: StateExpenditureRow; unreadable: boolean; special: boolean }
   | { kind: 'superseded' }
   | { kind: 'drop'; reason: string }
   | { kind: 'skip' };
@@ -671,7 +906,7 @@ export function parsePaExpense(
   window: StateWindow,
   wanted: PaWanted,
 ): PaExpenseOutcome {
-  const reportId = cell(record, cols.at('CampaignFinanceID'));
+  const reportId = recordReportId(record, cols, 'FILERID');
   const report = wanted.reports.get(reportId);
   if (report === undefined) {
     return wanted.filerIds.has(cell(record, cols.at('FILERID')))
@@ -692,6 +927,7 @@ export function parsePaExpense(
   return {
     kind: 'row',
     unreadable: date === null || amountCents === null,
+    special: report.special,
     row: {
       filerId: report.filerId,
       reportId,
@@ -750,14 +986,18 @@ export type CsvCounts = { malformed: number; csvErrors: number };
 
 /**
  * The records of one member: `onHeader` sees the header first and returns the column it lacks, or
- * null; a lacking column ends the read with that column. A record whose field count is not the
- * header's is counted and skipped, as is one the parser cannot read.
+ * null; a lacking column ends the read with that column. When `legacyHeader` is supplied and the
+ * first line matches the headerless 2017–2022 layout (exact column count with valid filer id, year
+ * and cycle in the first three cells), `legacyHeader` is used and line 0 is processed as data. A
+ * record whose field count is not the header's is counted and skipped, as is one the parser cannot
+ * read.
  */
 export async function readPaCsv(
   body: Readable,
   counts: CsvCounts,
   onHeader: (header: readonly string[]) => string | null,
   onRecord: (record: readonly string[]) => void,
+  legacyHeader?: readonly string[],
 ): Promise<string | null> {
   const parser = parse({
     bom: true,
@@ -774,11 +1014,20 @@ export async function readPaCsv(
   let width = -1;
   for await (const record of records as AsyncIterable<string[]>) {
     if (width < 0) {
+      const headerless =
+        legacyHeader !== undefined &&
+        record.length === legacyHeader.length &&
+        FILER_ID.test((record[0] ?? '').trim()) &&
+        YEAR.test((record[1] ?? '').trim()) &&
+        PA_VALID_CYCLES.has((record[2] ?? '').trim());
       width = record.length;
-      const missing = onHeader(record.map((column) => column.trim()));
+      const missing = onHeader(headerless ? legacyHeader : record.map((column) => column.trim()));
       if (missing !== null) {
         body.destroy();
         return missing;
+      }
+      if (headerless) {
+        onRecord(record);
       }
       continue;
     }
@@ -845,8 +1094,56 @@ function windowKey(window: StateWindow): string {
   return `${window.rule}|${String(window.cycle)}|${window.from}|${window.to}|${window.chamber ?? ''}|${window.filerIds.join(',')}`;
 }
 
+/** One captured expenditure row with its report kind, for special-vs-regular deduplication. */
+type CapturedExpense = {
+  readonly row: StateExpenditureRow;
+  readonly special: boolean;
+  readonly unreadable: boolean;
+};
+
 /** What the reads of a window's expense members kept, and their counts. */
-type ExpenseRead = { rows: StateExpenditureRow[]; read: number; unreadable: number };
+type ExpenseRead = { entries: CapturedExpense[]; read: number; unreadable: number };
+
+function expenseTxKey(row: StateExpenditureRow): string {
+  return [
+    row.filerId,
+    row.date,
+    String(row.amountCents),
+    (row.payeeName ?? '').trim().toUpperCase(),
+    (row.payeeZip ?? '').trim(),
+    (row.purposeText ?? '').trim().toUpperCase(),
+  ].join('\u0000');
+}
+
+/** Drops special-report expenditures that duplicate a regular-report expenditure of the same filer. */
+function dedupeSpecialExpenses(
+  entries: readonly CapturedExpense[],
+  dropped: Record<string, number>,
+): { rows: StateExpenditureRow[]; duplicates: number } {
+  const regularCounts = new Map<string, number>();
+  for (const entry of entries) {
+    if (!entry.special && !entry.unreadable) {
+      const key = expenseTxKey(entry.row);
+      regularCounts.set(key, (regularCounts.get(key) ?? 0) + 1);
+    }
+  }
+  const rows: StateExpenditureRow[] = [];
+  let duplicates = 0;
+  for (const entry of entries) {
+    if (entry.special && !entry.unreadable) {
+      const key = expenseTxKey(entry.row);
+      const remaining = regularCounts.get(key) ?? 0;
+      if (remaining > 0) {
+        regularCounts.set(key, remaining - 1);
+        duplicates += 1;
+        bump(dropped, 'expense_special_regular_duplicate');
+        continue;
+      }
+    }
+    rows.push(entry.row);
+  }
+  return { rows, duplicates };
+}
 
 /** A member reader of one pass: it reads the member and returns the column its header lacked, or null. */
 type MemberReader = (open: () => Readable) => Promise<string | null>;
@@ -897,9 +1194,9 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
       }
       return;
     }
-    const listed = new Set(recorded);
+    const listed = new Set(recorded.map((c) => c.trim().toUpperCase()));
     for (const column of columns) {
-      if (!listed.has(column)) {
+      if (!listed.has(column.trim().toUpperCase())) {
         throw new PaFieldsChanged(PA_DATASET_ID, column);
       }
     }
@@ -1008,7 +1305,7 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
               open(),
               counts,
               (header) => {
-                cols = columnsOf(header, PA_FILER_COLUMNS);
+                cols = paColumnsOf(header, PA_FILER_COLUMNS, PA_FILER_CORE_COLUMNS);
                 return cols.missing;
               },
               (record) => {
@@ -1023,6 +1320,7 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
                   reports.push(parsed.report);
                 }
               },
+              PA_LEGACY_FILER_HEADER,
             );
           },
         ],
@@ -1070,7 +1368,7 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
         open(),
         counts,
         (header) => {
-          cols = columnsOf(header, PA_EXPENSE_COLUMNS);
+          cols = paColumnsOf(header, PA_EXPENSE_COLUMNS, PA_EXPENSE_CORE_COLUMNS);
           return cols.missing;
         },
         (record) => {
@@ -1091,10 +1389,15 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
               break;
             case 'row':
               if (outcome.unreadable) into.unreadable += 1;
-              into.rows.push(outcome.row);
+              into.entries.push({
+                row: outcome.row,
+                special: outcome.special,
+                unreadable: outcome.unreadable,
+              });
               break;
           }
         },
+        PA_LEGACY_EXPENSE_HEADER,
       );
     };
 
@@ -1110,12 +1413,17 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
     return { reports, filerIds };
   };
 
-  const logExpenses = (ctx: RunContext, window: StateWindow, read: ExpenseRead): void => {
+  const logExpenses = (
+    ctx: RunContext,
+    window: StateWindow,
+    read: ExpenseRead,
+    keptCount: number,
+  ): void => {
     ctx.log.info('pa_dos.expenditures', {
       dataset: PA_DATASET_ID,
       cycle: window.cycle,
       rows_read: read.read,
-      rows_kept: read.rows.length,
+      rows_kept: keptCount,
       rows_unreadable: read.unreadable,
     });
   };
@@ -1130,7 +1438,7 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
   ): Promise<StateExpenditureRow[]> => {
     await checkRecorded(ctx, RECORDED_EXPENSE, 'expense', PA_EXPENSE_COLUMNS);
     const filerIds = new Set(window.filerIds);
-    const read: ExpenseRead = { rows: [], read: 0, unreadable: 0 };
+    const read: ExpenseRead = { entries: [], read: 0, unreadable: 0 };
     for (const year of windowYears(window, ctx.today)) {
       const { index } = await readYear(ctx, year);
       const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
@@ -1144,8 +1452,9 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
       bump(dropped, 'malformed_line', counts.malformed);
       bump(dropped, 'csv_error', counts.csvErrors);
     }
-    logExpenses(ctx, window, read);
-    return read.rows;
+    const deduped = dedupeSpecialExpenses(read.entries, dropped);
+    logExpenses(ctx, window, read, deduped.rows.length);
+    return deduped.rows;
   };
 
   /** The contributions of the window's filers, year by year, with every individual summed. */
@@ -1160,7 +1469,34 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
     const filerIds = new Set(window.filerIds);
     const named: StateContributionRow[] = [];
     const sums = new IndividualSums(tally, idOrder);
-    const expenses: ExpenseRead = { rows: [], read: 0, unreadable: 0 };
+    const regularCounts = new Map<string, number>();
+    const specialParts: Extract<PaPartOutcome, { kind: 'named' | 'individual' }>[] = [];
+    const expenses: ExpenseRead = { entries: [], read: 0, unreadable: 0 };
+    const recordKept = (part: Extract<PaPartOutcome, { kind: 'named' | 'individual' }>): void => {
+      if (part.kind === 'named') {
+        if (part.personalNameGuarded) {
+          bump(dropped, 'organisation_name_personal');
+        } else if (
+          part.row.organisationName === null &&
+          CLASSES[part.row.contributorClass] === 'organisation'
+        ) {
+          bump(dropped, 'entity_unnamed');
+        }
+        named.push(part.row);
+        return;
+      }
+      sums.add({
+        filerId: part.filerId,
+        contributorClass: part.contributorClass,
+        reportId: part.reportId,
+        date: part.date,
+        amountCents: part.amountCents,
+        category: part.category,
+        classified: part.classified,
+        contributor: part.contributor,
+        counted: part.counted,
+      });
+    };
     for (const year of windowYears(window, ctx.today)) {
       const { index } = await readYear(ctx, year);
       const wanted = wantedOf(index, filerIds);
@@ -1180,7 +1516,7 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
                 open(),
                 counts,
                 (header) => {
-                  cols = columnsOf(header, PA_CONTRIB_COLUMNS);
+                  cols = paColumnsOf(header, PA_CONTRIB_COLUMNS, PA_CONTRIB_CORE_COLUMNS);
                   reader = { classifier, readable: paReadable(header, recorded) };
                   return cols.missing;
                 },
@@ -1202,30 +1538,18 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
                         bump(dropped, part.reason);
                         break;
                       case 'named':
-                        if (
-                          part.row.organisationName === null &&
-                          CLASSES[part.row.contributorClass] === 'organisation'
-                        ) {
-                          bump(dropped, 'entity_unnamed');
-                        }
-                        named.push(part.row);
-                        break;
                       case 'individual':
-                        sums.add({
-                          filerId: part.filerId,
-                          contributorClass: part.contributorClass,
-                          reportId: part.reportId,
-                          date: part.date,
-                          amountCents: part.amountCents,
-                          category: part.category,
-                          classified: part.classified,
-                          contributor: part.contributor,
-                          counted: part.counted,
-                        });
+                        if (part.special) {
+                          specialParts.push(part);
+                        } else {
+                          regularCounts.set(part.txKey, (regularCounts.get(part.txKey) ?? 0) + 1);
+                          recordKept(part);
+                        }
                         break;
                     }
                   }
                 },
+                PA_LEGACY_CONTRIB_HEADER,
               );
             },
           ],
@@ -1244,8 +1568,19 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
         seconds: Math.round((performance.now() - started) / 1000),
       });
     }
-    logExpenses(ctx, window, expenses);
-    spendCache.set(windowKey(window), expenses.rows);
+    for (const part of specialParts) {
+      const remaining = regularCounts.get(part.txKey) ?? 0;
+      if (remaining > 0) {
+        regularCounts.set(part.txKey, remaining - 1);
+        duplicatesRemoved += 1;
+        bump(dropped, 'special_regular_duplicate');
+        continue;
+      }
+      recordKept(part);
+    }
+    const dedupedExpenses = dedupeSpecialExpenses(expenses.entries, dropped);
+    logExpenses(ctx, window, expenses, dedupedExpenses.rows.length);
+    spendCache.set(windowKey(window), dedupedExpenses.rows);
     return { named, individuals: sums.rows() };
   };
 

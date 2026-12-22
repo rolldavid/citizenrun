@@ -173,6 +173,11 @@ describe('Kentucky Court of Justice county reports', () => {
       expect(kyCourtRows(text.replace('Robin Example', name), one, day)).toHaveLength(2);
     expect(kyCourtRows(text.replace('Family Court', 'District Court'), one, day)).toHaveLength(2);
     expect(kyPosition('22th Judicial District')).toBeNull();
+    expect(
+      kyCourtRows(text.replace('Robin Example', 'Robin Example, V'), one, day)?.find(
+        (r) => r.holder?.suffix === 'v',
+      )?.holder?.full,
+    ).toBe('Robin Example, V');
   });
   it('counts the two county reports once per division and separates the clerk', () => {
     const input = fixture(),

@@ -1,0 +1,13 @@
+{
+  "url": "https://seethemoney.az.gov/Reporting/ExportReport/?CommiteeReportId=&CategoryType=Income&JurisdictionId=0&CycleId=44~1%2F1%2F2025%2012%3A00%3A00%20AM~12%2F31%2F2026%2011%3A59%3A59%20PM&StartDate=2025-01-01&EndDate=2026-12-21&FilerName=&FilerId=&BallotName=&BallotMeasureId=&FilerTypeId=&OfficeTypeId=&OfficeId=3101&PartyId=&ContributorName=&VendorName=&StateId=&City=&Employer=&Occupation=&CandidateName=&CandidateFilerId=&Position=Support&LowAmount=&HighAmount=&TableSearch=&ExportOptions=CSV&ItemSelectedForExport=",
+  "fetchedAt": "2026-12-21T09:17:46.523Z",
+  "sha256": "5e395cf9ccb9f847981c14d708a260d2826542484a36509fe0de309a97b7f56a",
+  "contentType": "text/csv",
+  "originalSha256": "882841e775a705adb5f8300586003bdea2a9eb36de5bf3f99fc6314b96a8e0b2",
+  "transformations": [
+    "cut to 8 rows of office 3101 in the 2026 cycle: one committee's types and an organisation's spellings",
+    "redacted: individuals' and candidates' own names, employers and occupations replaced by fixture values",
+    "redacted: every city, state and ZIP code replaced by fixture values",
+    "re-encoded from UTF-16LE to UTF-8; candidates, committees, types, dates and amounts as filed"
+  ]
+}

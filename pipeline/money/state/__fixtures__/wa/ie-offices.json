@@ -1,0 +1,92 @@
+[{"candidate_office_type":"Judicial","candidate_office":"Appeals Court Judge","row_count":"8"}
+,{"candidate_office_type":"Judicial","candidate_office":"APPEALS COURT JUDGE","row_count":"11"}
+,{"candidate_office_type":"Judicial","candidate_office":"District Court Judge","row_count":"1"}
+,{"candidate_office_type":"Judicial","candidate_office":"DISTRICT COURT JUDGE","row_count":"49"}
+,{"candidate_office_type":"Judicial","candidate_office":"Municipal Court Judge","row_count":"14"}
+,{"candidate_office_type":"Judicial","candidate_office":"MUNICIPAL COURT JUDGE","row_count":"12"}
+,{"candidate_office_type":"Judicial","candidate_office":"State Supreme Court Justice","row_count":"40"}
+,{"candidate_office_type":"Judicial","candidate_office":"STATE SUPREME COURT JUSTICE","row_count":"11"}
+,{"candidate_office_type":"Judicial","candidate_office":"Superior Court Judge","row_count":"20"}
+,{"candidate_office_type":"Judicial","candidate_office":"SUPERIOR COURT JUDGE","row_count":"38"}
+,{"candidate_office_type":"Legislative","candidate_office":"State Representative","row_count":"993"}
+,{"candidate_office_type":"Legislative","candidate_office":"STATE REPRESENTATIVE","row_count":"2050"}
+,{"candidate_office_type":"Legislative","candidate_office":"State Senator","row_count":"556"}
+,{"candidate_office_type":"Legislative","candidate_office":"STATE SENATOR","row_count":"1340"}
+,{"candidate_office_type":"Local","candidate_office":"CHARTER REVIEW COMMISSIONER","row_count":"1"}
+,{"candidate_office_type":"Local","candidate_office":"City Attorney","row_count":"5"}
+,{"candidate_office_type":"Local","candidate_office":"CITY ATTORNEY","row_count":"13"}
+,{"candidate_office_type":"Local","candidate_office":"City Council Member","row_count":"622"}
+,{"candidate_office_type":"Local","candidate_office":"CITY COUNCIL MEMBER","row_count":"2087"}
+,{"candidate_office_type":"Local","candidate_office":"City Council President","row_count":"2"}
+,{"candidate_office_type":"Local","candidate_office":"CITY COUNCIL PRESIDENT","row_count":"120"}
+,{"candidate_office_type":"Local","candidate_office":"CIVIL SERVICE BOARD MEMBER","row_count":"3"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY ASSESSOR","row_count":"21"}
+,{"candidate_office_type":"Local","candidate_office":"County Assessor-Treasurer","row_count":"3"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY AUDITOR","row_count":"40"}
+,{"candidate_office_type":"Local","candidate_office":"County Charter Review Commissioner","row_count":"47"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY CLERK","row_count":"12"}
+,{"candidate_office_type":"Local","candidate_office":"County Commissioner","row_count":"75"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY COMMISSIONER","row_count":"176"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY CORONER","row_count":"9"}
+,{"candidate_office_type":"Local","candidate_office":"County Council Member","row_count":"87"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY COUNCIL MEMBER","row_count":"266"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY DIR OF ELECTIONS","row_count":"2"}
+,{"candidate_office_type":"Local","candidate_office":"County Executive","row_count":"43"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY EXECUTIVE","row_count":"60"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY PROSECUTOR","row_count":"63"}
+,{"candidate_office_type":"Local","candidate_office":"County Sheriff","row_count":"7"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY SHERIFF","row_count":"22"}
+,{"candidate_office_type":"Local","candidate_office":"COUNTY TREASURER","row_count":"19"}
+,{"candidate_office_type":"Local","candidate_office":"Fire Commissioner","row_count":"5"}
+,{"candidate_office_type":"Local","candidate_office":"FIRE COMMISSIONER","row_count":"40"}
+,{"candidate_office_type":"Local","candidate_office":"Hospital Commissioner","row_count":"1"}
+,{"candidate_office_type":"Local","candidate_office":"HOSPITAL COMMISSIONER","row_count":"12"}
+,{"candidate_office_type":"Local","candidate_office":"Mayor","row_count":"97"}
+,{"candidate_office_type":"Local","candidate_office":"MAYOR","row_count":"318"}
+,{"candidate_office_type":"Local","candidate_office":"Park & Recreation Commissioner","row_count":"2"}
+,{"candidate_office_type":"Local","candidate_office":"PARK & RECREATION COMMISSIONER","row_count":"1"}
+,{"candidate_office_type":"Local","candidate_office":"Port Commissioner","row_count":"20"}
+,{"candidate_office_type":"Local","candidate_office":"PORT COMMISSIONER","row_count":"127"}
+,{"candidate_office_type":"Local","candidate_office":"Public Utility Commissioner","row_count":"25"}
+,{"candidate_office_type":"Local","candidate_office":"PUBLIC UTILITY COMMISSIONER","row_count":"35"}
+,{"candidate_office_type":"Local","candidate_office":"School Director","row_count":"200"}
+,{"candidate_office_type":"Local","candidate_office":"SCHOOL DIRECTOR","row_count":"358"}
+,{"candidate_office_type":"Local","candidate_office":"WATER COMMISSIONER","row_count":"1"}
+,{"candidate_office_type":"Local","candidate_office":"WATER & SEWER COMMISSIONER","row_count":"3"}
+,{"candidate_office_type":"Statewide","candidate_office":"Attorney General","row_count":"14"}
+,{"candidate_office_type":"Statewide","candidate_office":"ATTORNEY GENERAL","row_count":"2"}
+,{"candidate_office_type":"Statewide","candidate_office":"Governor","row_count":"29"}
+,{"candidate_office_type":"Statewide","candidate_office":"GOVERNOR","row_count":"10"}
+,{"candidate_office_type":"Statewide","candidate_office":"Insurance Commissioner","row_count":"9"}
+,{"candidate_office_type":"Statewide","candidate_office":"INSURANCE COMMISSIONER","row_count":"2"}
+,{"candidate_office_type":"Statewide","candidate_office":"Lieutenant Governor","row_count":"5"}
+,{"candidate_office_type":"Statewide","candidate_office":"LIEUTENANT GOVERNOR","row_count":"7"}
+,{"candidate_office_type":"Statewide","candidate_office":"Public Lands Commissioner","row_count":"62"}
+,{"candidate_office_type":"Statewide","candidate_office":"PUBLIC LANDS COMMISSIONER","row_count":"2"}
+,{"candidate_office_type":"Statewide","candidate_office":"Secretary Of State","row_count":"6"}
+,{"candidate_office_type":"Statewide","candidate_office":"SECRETARY OF STATE","row_count":"22"}
+,{"candidate_office_type":"Statewide","candidate_office":"State Auditor","row_count":"5"}
+,{"candidate_office_type":"Statewide","candidate_office":"STATE AUDITOR","row_count":"2"}
+,{"candidate_office_type":"Statewide","candidate_office":"State Treasurer","row_count":"9"}
+,{"candidate_office_type":"Statewide","candidate_office":"STATE TREASURER","row_count":"5"}
+,{"candidate_office_type":"Statewide","candidate_office":"Superintendent Of Public Instruction","row_count":"13"}
+,{"candidate_office_type":"Statewide","candidate_office":"SUPERINTENDENT OF PUBLIC INSTRUCTION","row_count":"18"}
+,{"candidate_office":"Appeals Court Judge","row_count":"2"}
+,{"candidate_office":"City Council Member","row_count":"10"}
+,{"candidate_office":"County Assessor","row_count":"6"}
+,{"candidate_office":"County Auditor","row_count":"24"}
+,{"candidate_office":"County Clerk","row_count":"6"}
+,{"candidate_office":"County Commissioner","row_count":"14"}
+,{"candidate_office":"County Coroner","row_count":"3"}
+,{"candidate_office":"County Council Member","row_count":"22"}
+,{"candidate_office":"County Dir Of Elections","row_count":"1"}
+,{"candidate_office":"County Prosecutor","row_count":"18"}
+,{"candidate_office":"County Sheriff","row_count":"4"}
+,{"candidate_office":"District Court Judge","row_count":"16"}
+,{"candidate_office":"Fire Commissioner","row_count":"1"}
+,{"candidate_office":"Municipal Court Judge","row_count":"1"}
+,{"candidate_office":"Public Utility Commissioner","row_count":"9"}
+,{"candidate_office":"State Representative","row_count":"895"}
+,{"candidate_office":"State Senator","row_count":"221"}
+,{"candidate_office":"State Supreme Court Justice","row_count":"200"}
+,{"row_count":"11411"}]

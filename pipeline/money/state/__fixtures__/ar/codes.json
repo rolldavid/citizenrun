@@ -1,0 +1,75 @@
+{
+  "years": {
+    "2022": {
+      "rows": 1681,
+      "bytes": 410645,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2023": {
+      "rows": 225251,
+      "bytes": 69496830,
+      "malformedLines": 1,
+      "csvErrors": 0
+    },
+    "2024": {
+      "rows": 352184,
+      "bytes": 102794350,
+      "malformedLines": 4,
+      "csvErrors": 0
+    },
+    "2025": {
+      "rows": 392506,
+      "bytes": 119225138,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2026": {
+      "rows": 504779,
+      "bytes": 154070730,
+      "malformedLines": 8,
+      "csvErrors": 0
+    }
+  },
+  "FilerType": {
+    "Candidate": 115581,
+    "County Political Party Committee": 10344,
+    "Independent Expenditure Filer": 321,
+    "Political Action Committee": 1320202,
+    "Political Party": 29953
+  },
+  "Transaction Type": {
+    "Contribution": 1473770,
+    "Loan": 2055,
+    "Return Contribution": 576
+  },
+  "Transaction Sub Type": {
+    "": 2055,
+    "Itemized Monetary": 764821,
+    "Itemized Nonmoney": 2003,
+    "Non - Itemized Nonmoney": 1,
+    "Non-Itemized Monetary": 707521
+  },
+  "Funding Source / Loan Source Type": {
+    "Business/Organization/Unlisted PAC": 11940,
+    "Candidate": 1095,
+    "County Political Party Committee": 320,
+    "Exploratory Committee": 2,
+    "Independent Expenditure Committee": 1,
+    "Individual": 1460979,
+    "Political Action Committee": 2025,
+    "Political Party": 39
+  },
+  "Election Type": {
+    "General": 68074,
+    "General Runoff": 1671,
+    "No Election": 1300165,
+    "Primary": 105771,
+    "Primary Runoff": 704,
+    "Special Election": 16
+  },
+  "Amended": {
+    "N": 1476003,
+    "Y": 398
+  }
+}

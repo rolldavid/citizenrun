@@ -101,8 +101,8 @@ openstates_ocd-vote_46827132-aa0a-4da6-a9ab-f7a820f8d533.json:
 openstates_ocd-vote_508179c2-8ff3-404d-a47d-cf9536181a61.json:
   kind: passage
   yes_relation: for_measure
-  not_counted_reason: not_deciding
+  not_counted_reason: not_contested
 openstates_ocd-vote_ee29ca91-669c-4025-b494-ecc615bc15e3.json:
-  kind: passage
-  yes_relation: for_measure
-  not_counted_reason: no_version
+  kind: committee
+  yes_relation: none
+  not_counted_reason: motion_kind

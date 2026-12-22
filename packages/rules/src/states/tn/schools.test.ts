@@ -140,7 +140,11 @@ describe('TN school and education rules', () => {
     expect(nonpartisan?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
     expect(nonpartisan?.fee?.value).toEqual({ kind: 'none' });
     expect(nonpartisan?.withdrawalDeadline?.value).toBe('2026-03-17');
-    expect(nonpartisan?.whereToFile).toBeNull();
+    expect(nonpartisan?.petitionOpens?.value).toBe('2026-01-09');
+    expect(nonpartisan?.petitionDue?.value).toBe('2026-03-10');
+    expect(nonpartisan?.petitionDue?.citation.citation).toBe('Tenn. Code Ann. 2-5-101(a)(1)');
+    expect(nonpartisan?.whereToFile?.value).toBe('the county election commission');
+    expect(nonpartisan?.whereToFile?.citation.citation).toBe('Tenn. Code Ann. 2-5-104(a)');
   });
 
   it('the qualifying deadline moved with P.A. 2024 ch. 822', () => {

@@ -158,6 +158,24 @@ describe('Sangamon committee reports', () => {
       termStart: null,
       termEnd: null,
     });
+    expect(
+      parseSangamonReport(
+        fixture('Republican', '12/15/2026', 'Elected 3/17/2026'),
+        'Republican',
+        day,
+      )?.rows[0],
+    ).toMatchObject({
+      selection: 'elected',
+      termStart: null,
+      termEnd: null,
+    });
+    expect(
+      parseSangamonReport(
+        fixture('Republican', '12/15/2026', 'Elected 3/17/2024'),
+        'Republican',
+        day,
+      ),
+    ).toBeNull();
     expect(parseSangamonReport(pages, 'Democratic', day)).toBeNull();
     expect(parseSangamonReport(pages.slice(0, 4), 'Republican', day)).toBeNull();
     expect(parseSangamonReport(pages, 'Republican', '2028-01-01')).toBeNull();

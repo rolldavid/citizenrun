@@ -225,7 +225,8 @@ describe('MA statewide part', () => {
       expect(house.closesOn.citation.citation).toBe('M.G.L. c. 53, § 48');
       expect(house.whereToFile?.value).toBe('State Secretary (Secretary of the Commonwealth)');
       expect(house.signatures?.value).toEqual({ kind: 'fixed', count: 150 });
-      expect(house.fee).toBeNull();
+      expect(house.fee?.value).toEqual({ kind: 'none' });
+      expect(house.fee?.citation.quote).toContain('no filing fees');
       // The Governor: the first Tuesday in June (2 June), registrars 5 May.
       expect(dates(byKind(tracksOf(GOVERNOR, primary('2026-09-01')), 'party_primary'))).toEqual({
         petitionDue: '2026-05-05',

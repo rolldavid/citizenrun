@@ -33,6 +33,7 @@ import type {
   TrackOut,
 } from '../../types.ts';
 import { ohBaseRules } from './base.ts';
+import { localJudicialFee } from './regular-filings.ts';
 
 export const OH_COURT_APPEALS = 'oh_court_appeals';
 /** The county courts' schedule: the general election of each even year (R.C. 1907.13(C)). */
@@ -285,6 +286,7 @@ function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackO
       };
   return {
     ...emptyTrack('party_primary', due),
+    fee: localJudicialFee('party_primary', due.value),
     closesTime: { value: SIXTEEN, citation },
     petitionDue: due,
     signatures,
@@ -302,6 +304,7 @@ function independentTrack(election: IsoDate, holidays: StateHolidays): TrackOut 
   const due = lastDay(daysBefore(primary, 1), INDEPENDENT_DEADLINE, election, holidays);
   return {
     ...emptyTrack('independent', due),
+    fee: localJudicialFee('independent', due.value),
     closesTime: { value: SIXTEEN, citation: INDEPENDENT_DEADLINE },
     petitionDue: due,
     signatures: {
@@ -317,6 +320,7 @@ function writeInTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
   const due = lastDay(daysBefore(election, 72), WRITE_IN_DEADLINE, election, holidays);
   return {
     ...emptyTrack('write_in', due),
+    fee: localJudicialFee('write_in', due.value),
     closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
     whereToFile: { value: DISTRICT_BOARD, citation: WRITE_IN_FILED_WITH_DISTRICT },
   };

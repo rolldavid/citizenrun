@@ -1,7 +1,7 @@
 // Loads the fixture stage outputs (`stage/<ST>/<stage id>/zz-<file>.json`) and the fixture
 // given-name aliases into a test bucket, through the runner, so the state run reads them as it
 // reads real outputs.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { bucketKeys } from '../../../../lib/bucket.ts';
 import { encodeNdjsonGz } from '../../../../lib/ndjson.ts';
@@ -9,7 +9,7 @@ import { runStage } from '../../../../lib/runner.ts';
 import type { RunContext, StageId, StageModule } from '../../../../lib/runner.ts';
 import { FAKE_DIR } from './zz-fake-adapter.ts';
 
-const STAGES: readonly StageId[] = ['s02-known', 's04-expand', 's08-filings'];
+const STAGES: readonly StageId[] = ['s02-known', 's04-expand', 's08-filings', 's09-people'];
 
 /** The published full bundle the fixture aliases sit in. */
 export const FAKE_BUNDLE_VERSION = '20260501T000000Z-full';
@@ -18,7 +18,10 @@ function rowsOf(path: string): Record<string, unknown>[] {
   return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>[];
 }
 
-/** Writes the fixture outputs of stages 2, 4 and 8 for one state; `skip` leaves stages out. */
+/**
+ * Writes the fixture outputs of stages 2, 4, 8 and 9 for one state; `skip` leaves stages out. A
+ * stage with no fixture folder for the state is not written.
+ */
 export async function writeFakeStageInputs(
   ctx: RunContext,
   state: 'ZZ' | 'LA' | 'ZX',
@@ -29,6 +32,9 @@ export async function writeFakeStageInputs(
       continue;
     }
     const dir = join(FAKE_DIR, 'stage', state, id);
+    if (!existsSync(dir)) {
+      continue;
+    }
     const files = readdirSync(dir)
       .filter((name) => name.startsWith('zz-') && name.endsWith('.json'))
       .sort()

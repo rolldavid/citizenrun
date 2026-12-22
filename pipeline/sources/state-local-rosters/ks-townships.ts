@@ -215,7 +215,7 @@ export function ksOfficer(s: Source, { town, title, name, end }: Entry, day: str
     !holder.last ||
     holder.full !== name ||
     !/^[A-Za-z][A-Za-z.' -]{0,60}$/.test(town) ||
-    !/^[\p{L}.'’ -]+$/u.test(name) ||
+    !/^[\p{L}.'’ -]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(name) ||
     /\b(?:clerk|township|trustee|treasurer|county|former|acting|vacant|vacancy|open|unknown|none|interim|elect|office|position|appointed|deceased|unfilled|pending|resigned|retired|tbd)\b/i.test(
       name,
     ) ||

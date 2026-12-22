@@ -3486,6 +3486,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-record-complete',
+    path: '/dev/screens/office-slug/officeRecordComplete',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-record-partial',
+    path: '/dev/screens/office-slug/officeRecordPartial',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-retired',
     path: '/dev/screens/office-slug/officeRetired',
     auth: 'none',

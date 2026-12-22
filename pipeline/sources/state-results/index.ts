@@ -54,7 +54,7 @@ import {
 } from './due.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
-import { SOURCE as iaSosResults } from './ia.ts';
+import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { laResults } from './la.ts';
@@ -89,6 +89,7 @@ import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
 import { SOURCE as txSosResults } from './tx.ts';
+import { SOURCE as txTlcResults } from './tx-tlc.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ResultsState, StateResultsSource, StoredExport } from './types.ts';
 import { vaResults } from './va.ts';
@@ -139,7 +140,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   DE: [deSosResults],
   FL: [flDosResults],
   HI: [hiOeResults],
-  IA: [iaSosResults],
+  IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
   KS: [ksSosResults],
   LA: [laResults],
@@ -162,7 +163,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   RI: [riBoeResults],
   SC: [scResults],
   TN: [tnSosResults],
-  TX: [txSosResults],
+  TX: [txSosResults, txTlcResults],
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],

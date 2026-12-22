@@ -160,6 +160,11 @@ describe('West Virginia judiciary county directory', () => {
           (r) => r.body_name === 'Circuit Court',
         ),
       ).toHaveLength(0);
+    expect(
+      parse(sample().replace('Judge Casey Sample', 'Judge Casey Sample, V')).find(
+        (r) => r.body_name === 'Circuit Court' && r.suffix === 'v',
+      )?.name,
+    ).toBe('Casey Sample, V');
   });
   it('requires the district number, circuit membership and exact county office', () => {
     const input = fixture();

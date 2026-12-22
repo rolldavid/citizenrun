@@ -140,13 +140,15 @@ function petitionTrack(date: IsoDate, holidays: StateHolidays): TrackOut {
   const closes = lastDay(unrolled, holidays);
   const withdrawalUnrolled = `${String(year)}-07-15`;
   const withdrawal = lastDay(withdrawalUnrolled, holidays);
+  const opensOn = computed(opens, IN_SCHOOL_WINDOW);
+  const closesOn = computed(closes, moved(unrolled, closes, IN_SCHOOL_WINDOW));
   return {
     track: 'nonpartisan',
-    opensOn: computed(opens, IN_SCHOOL_WINDOW),
-    closesOn: computed(closes, moved(unrolled, closes, IN_SCHOOL_WINDOW)),
+    opensOn,
+    closesOn,
     closesTime: computed('12:00', IN_SCHOOL_WINDOW),
-    petitionOpens: null,
-    petitionDue: null,
+    petitionOpens: opensOn,
+    petitionDue: closesOn,
     // No filing fee is read for a school board candidate.
     fee: null,
     // The count is the corporation's organization law's: ten in a community or a metropolitan

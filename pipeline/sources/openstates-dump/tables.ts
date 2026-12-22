@@ -327,6 +327,8 @@ export type DumpTableSpec = {
   readonly table: DumpTableName;
   /** The columns decoded; every other column is split and dropped. */
   readonly columns: readonly string[];
+  /** Optional columns decoded when present in the dump's COPY header (never required). */
+  readonly optionalColumns?: readonly string[];
   /** False for a table whose presence is verified and whose rows are never read. */
   readonly readsRows: boolean;
 };
@@ -365,6 +367,7 @@ export const DUMP_TABLES: readonly DumpTableSpec[] = [
       'legislative_session_id',
       'bill_id',
     ],
+    optionalColumns: ['identifier', 'dedupe_key'],
     readsRows: true,
   },
   {
@@ -452,6 +455,20 @@ const SPEC_BY_TABLE: ReadonlyMap<DumpTableName, DumpTableSpec> = new Map(
 /** The columns stage 13 decodes from `table` (DUMP_TABLES or EXECUTIVE_DUMP_TABLES). */
 export function dumpTableColumns(table: DumpTableName): readonly string[] {
   return SPEC_BY_TABLE.get(table)?.columns ?? [];
+}
+
+/** Optional columns decoded from `table` when present in the dump's COPY statement. */
+export function dumpTableOptionalColumns(table: DumpTableName): readonly string[] {
+  return SPEC_BY_TABLE.get(table)?.optionalColumns ?? [];
+}
+
+function selectWantedColumns(table: DumpTableName, columns: readonly string[]): readonly string[] {
+  const required = dumpTableColumns(table);
+  requireColumns(table, columns, required);
+  const optional = dumpTableOptionalColumns(table).filter(
+    (col) => !required.includes(col) && columns.includes(col),
+  );
+  return optional.length === 0 ? required : [...required, ...optional];
 }
 
 /**
@@ -619,8 +636,7 @@ export async function* decodeTable(
   keep: (row: DumpRow) => boolean,
   opts: DecodeTableOptions,
 ): AsyncGenerator<DumpRow> {
-  const wanted = dumpTableColumns(opts.table);
-  requireColumns(opts.table, columns, wanted);
+  const wanted = selectWantedColumns(opts.table, columns);
   let lineNumber = 0;
   const inflate: InflateTableOptions =
     opts.intSize === undefined
@@ -645,14 +661,14 @@ export async function* decodeRestoredTable(
   table: DumpTableName,
   keep: (row: DumpRow) => boolean,
 ): AsyncGenerator<DumpRow> {
-  const wanted = dumpTableColumns(table);
+  let wanted: readonly string[] = dumpTableColumns(table);
   let columns: readonly string[] | null = null;
   let lineNumber = 0;
   for await (const line of splitLines(file, false)) {
     if (columns === null) {
       if (line.startsWith('COPY ')) {
         columns = copyColumns(line);
-        requireColumns(table, columns, wanted);
+        wanted = selectWantedColumns(table, columns);
       }
       continue;
     }

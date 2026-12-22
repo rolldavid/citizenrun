@@ -1,0 +1,40 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the Vermont Secretary of State's 2026 Elections Calendar (v1.2, July 1,
+# 2026). The dates below are those of the campaign finance disclosure reports of candidates,
+# committees and parties in the general election, the August primary included, and the March 15
+# report of statewide, House, Senate and county candidates (17 V.S.A. § 2964). Town Meeting Day
+# reports are local and are left out. Each quote is the calendar's entry for the date.
+state: VT
+source_url: https://outside.vermont.gov/dept/sos/Elections_Division/town_clerks_local_elections/election_procedure/elections_calendar.pdf
+checked_on: 2026-12-21
+dates:
+  - date: 2026-03-15
+    report: Campaign Finance disclosure report
+    quote: 'March 15 (Sunday) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for statewide candidates, House and Senate candidates, and county candidates. 17 V.S.A. § 2964'
+  - date: 2026-07-01
+    report: Campaign Finance disclosure report
+    quote: 'July 1 (Wednesday) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election including the August primary. 17 V.S.A. §§ 2964'
+  - date: 2026-08-01
+    report: Campaign Finance disclosure report
+    quote: 'August 1 (Saturday, 10 days before the election) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election including the August primary. 17 V.S.A. §§ 2964'
+  - date: 2026-09-01
+    report: Campaign Finance disclosure report
+    quote: 'September 1 (Tuesday) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election including the August primary. 17 V.S.A. §§ 2964'
+  - date: 2026-10-01
+    report: Campaign Finance disclosure report
+    quote: 'October 1 (Thursday) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election including the August primary. 17 V.S.A. §§ 2964'
+  - date: 2026-10-15
+    report: Campaign Finance disclosure report
+    quote: 'October 15 (Thursday) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election, including the August primary. 17 V.S.A. §§ 2964'
+  - date: 2026-10-27
+    report: Campaign Finance disclosure report
+    quote: 'October 27 (Tuesday, starting 5 business days before the election) ... Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election including the August primary. 17 V.S.A. §§ 2964'
+  - date: 2026-10-30
+    report: Campaign Finance disclosure report
+    quote: 'October 30 (Friday) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election, including the August primary. 17 V.S.A. §§ 2964'
+  - date: 2026-11-17
+    report: Campaign Finance disclosure report
+    quote: 'November 17 (Tuesday) Candidates, Committees, and Parties – Campaign Finance disclosure reports due for those participating in the general election including the August primary. 17 V.S.A. § 2964'
+  - date: 2026-12-15
+    report: Campaign Finance disclosure final report
+    quote: 'December 15 (Tuesday) Candidates, Committees, and Parties – Campaign Finance disclosure final reports due for those participating in the general election including the August primary. 17 V.S.A. §§ 2964'

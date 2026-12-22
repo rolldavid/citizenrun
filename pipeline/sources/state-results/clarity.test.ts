@@ -372,6 +372,7 @@ describe('the Clarity sources', () => {
     expect(await claritySource('CO', 'county', elections).listDates(ctx)).toEqual([]);
     expect(fetcher.requests).toEqual([]);
     expect(claritySource('CO', 'statewide', elections).id).toBe('co-sos-results');
+    expect(claritySource('IA', 'statewide', elections).id).toBe('ia-clarity-results');
     expect(claritySource('PA', 'county', elections).id).toBe('clarity-enr');
     expect(() => claritySource('PA', 'statewide', elections)).toThrow();
   });
@@ -379,11 +380,14 @@ describe('the Clarity sources', () => {
   it('an export without the certified label gives certified false', async () => {
     // No certified label is recorded for either source, as data/sources.yaml says.
     const sources = await loadSources();
-    for (const id of ['co-sos-results', 'clarity-enr'] as const) {
+    for (const id of ['co-sos-results', 'ia-clarity-results', 'clarity-enr'] as const) {
       const entry = sources.find((s) => s.id === id);
       expect(entry?.certified_label ?? null).toBe(CLARITY_CERTIFIED_LABELS[id]);
       expect(
-        claritySource('CO', id === 'clarity-enr' ? 'county' : 'statewide').certifiedLabel,
+        claritySource(
+          id === 'ia-clarity-results' ? 'IA' : 'CO',
+          id === 'clarity-enr' ? 'county' : 'statewide',
+        ).certifiedLabel,
       ).toBe(CLARITY_CERTIFIED_LABELS[id]);
     }
     const detail = zzCountyXml('');
@@ -561,14 +565,68 @@ describe('the Enhanced Voting source', () => {
     expect(read[0]?.certifiedStated).toBe(false);
   });
 
-  it('the scope of a stored answer is its client: a state code, or a county', () => {
+  it('the scope of a stored answer is its client: a state code, a state name, or a county', () => {
     expect(enhancedVotingScope(SACRAMENTO_DATA)).toBe('county');
+    expect(
+      enhancedVotingScope(
+        'https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/2024General/data',
+      ),
+    ).toBe('county');
     expect(
       enhancedVotingScope(
         'https://results.voteidaho.gov/results/public/api/elections/id/nov2026/data',
       ),
     ).toBe('statewide');
+    expect(
+      enhancedVotingScope(
+        'https://app.enhancedvoting.com/results/public/api/elections/Arizona/2024General/data',
+      ),
+    ).toBe('statewide');
+    expect(
+      enhancedVotingScope(
+        'https://results.arizona.vote/results/public/api/elections/arizona/2024General/data',
+      ),
+    ).toBe('statewide');
+    expect(() =>
+      enhancedVotingScope(
+        'https://app.enhancedvoting.com/results/public/api/elections/notastate/x/data',
+      ),
+    ).toThrow(ResultsFormatError);
     expect(() => enhancedVotingScope('https://example.test/other')).toThrow(ResultsFormatError);
+  });
+
+  it('validates statewide state-name and county Enhanced Voting entries in ClarityElectionsSchema', () => {
+    const azStatewide: ClarityElection = {
+      state: 'AZ',
+      county_fips: null,
+      election_date: '2024-11-05',
+      kind: 'General Election',
+      site_url: 'https://app.enhancedvoting.com/results/public/Arizona/elections/2024General',
+      found_on: 'https://example.test/az-results',
+      found_on_read: '2026-12-21',
+    };
+    const azLowerOnAgency: ClarityElection = {
+      ...azStatewide,
+      site_url: 'https://results.arizona.vote/results/public/arizona/elections/2024General',
+    };
+    const cuyahoga: ClarityElection = {
+      state: 'OH',
+      county_fips: '39035',
+      election_date: '2024-11-05',
+      kind: 'General Election',
+      site_url:
+        'https://app.enhancedvoting.com/results/public/cuyahoga-county-oh/elections/2024General',
+      found_on: 'https://boe.cuyahogacounty.gov/',
+      found_on_read: '2026-12-21',
+    };
+    expect(ClarityElectionsSchema.safeParse([azStatewide, cuyahoga]).success).toBe(true);
+    expect(ClarityElectionsSchema.safeParse([azLowerOnAgency]).success).toBe(true);
+    // Same election with different client casing or host is rejected as listed twice.
+    expect(ClarityElectionsSchema.safeParse([azStatewide, azLowerOnAgency]).success).toBe(false);
+    // Statewide client with a county code is refused.
+    expect(
+      ClarityElectionsSchema.safeParse([{ ...azStatewide, county_fips: '04013' }]).success,
+    ).toBe(false);
   });
 });
 
@@ -904,6 +962,16 @@ describe('a results source that serves several states', () => {
         'https://results.voteidaho.gov/results/public/api/elections/id/nov2026/data',
       ),
     ).toEqual({ client: 'id', election: 'nov2026', state: 'ID' });
+    expect(
+      enhancedVotingAnswerSite(
+        'https://app.enhancedvoting.com/results/public/api/elections/Arizona/2024General/data',
+      ),
+    ).toEqual({ client: 'Arizona', election: '2024General', state: 'AZ' });
+    expect(
+      enhancedVotingAnswerSite(
+        'https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/2024General/data',
+      ),
+    ).toEqual({ client: 'cuyahoga-county-oh', election: '2024General', state: 'OH' });
     expect(
       enhancedVotingAnswerSite(
         'https://app.enhancedvoting.com/results/public/api/elections/somewhere-zz/x/data',

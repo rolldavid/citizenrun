@@ -59,7 +59,7 @@ export function wvMember(
     !p.last ||
     p.full !== full ||
     !nameKey(p.first, p.last) ||
-    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     /\b(?:senior|assigned|retir\w*|emeritus|vacan\w*|prior|acting|interim|temporary|former|deceased|resigned|pending|judge|magistrate|clerk|counsel|administrative|court|district|president|honorable|office|staff|tbd|unknown|contact|candidate|elect|bailiff|assistant|probation|pro tem|chief)\b/iu.test(
       full,
     )

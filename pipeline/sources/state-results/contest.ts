@@ -5,9 +5,8 @@
 import { novemberElectionDay } from '@citizenrun/rules';
 import { assertNever } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
-import { resolveOffice as resolveLa } from '../../filings/adapters/la-sos/contest-map.ts';
-import { resolveLaElection } from '../../filings/adapters/la-sos/elections.ts';
 import { resolveOffice as resolveNc } from '../../filings/adapters/nc-sbe/contest-map.ts';
+import { resolveLaElection } from '../../filings/adapters/la-sos/elections.ts';
 import { resolveOffice as resolveVa } from '../../filings/adapters/va-elections/contest-map.ts';
 import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
 import { filingParty } from '../../filings/status-map.ts';
@@ -24,16 +23,26 @@ import type {
 } from '../../stages/contests/resolve.ts';
 import type { LocalContestRule } from '../../stages/contests/rules.ts';
 import { resolveOffice as resolveAk } from './contest-maps/ak.ts';
+import { resolveOffice as resolveAl } from './contest-maps/al.ts';
 import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
+import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
+import { resolveOffice as resolveDe } from './contest-maps/de.ts';
+import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
+import { resolveOffice as resolveLa } from './contest-maps/la.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
+import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
+import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
+import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
+import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
+import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
@@ -42,7 +51,7 @@ import { districtPrimary } from './district-primary.ts';
 import { resolveVaGeneral } from './contest-maps/va.ts';
 import { resolveNdMayor } from './whole-place.ts';
 import { resolveCtGeneral } from './ct-map.ts';
-import { resolveRiGeneral } from './contest-maps/ri.ts';
+import { resolveOffice as resolveRi, resolveRiGeneral } from './contest-maps/ri.ts';
 import { resolveLegislativeContest } from './legislative-contest.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
@@ -77,17 +86,26 @@ const CONTEST_MAPS: Readonly<
   Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
 > = {
   AK: resolveAk,
+  AL: resolveAl,
   AR: resolveAr,
+  CA: resolveCa,
   CO: resolveCo,
+  DE: resolveDe,
+  IA: resolveIa,
   ID: resolveId,
   KS: resolveKs,
   LA: resolveLa,
   MD: resolveMd,
   NC: resolveNc,
   ND: resolveNd,
+  NM: resolveNm,
+  RI: resolveRi,
   SC: resolveSc,
+  TX: resolveTx,
   VA: resolveVa,
+  VT: resolveVt,
   WA: resolveWa,
+  WY: resolveWy,
 };
 
 /** The AllowedFilingRow a state's contest map reads, built from a tally: office_text = contestName, district_text = districtText, jurisdiction_text = jurisdictionText, party = filingParty(partyText), name = the tally's first non-write-in candidate, status = 'filed' (any valid value; the maps never read it), election_date = the date, source_url = the export's URL, filed_on and name parts null. Only the office, district and jurisdiction fields are read by the maps. */
@@ -378,6 +396,14 @@ export function resolveResultContest(
     inventory
   )
     return resolvePaTownship(tally, electionDate, sourceUrl, parse, inventory);
+  if (
+    officeSlug === null &&
+    state === 'CA' &&
+    (source?.id === 'ca-county-results' || source?.id === 'enhanced-voting') &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveCaCounty(tally, electionDate, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;

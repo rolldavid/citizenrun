@@ -39,6 +39,16 @@ const roles = [
   },
 ];
 type Target = { slug: string; unit: string; seats: number };
+const townKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bste\.?\s+/gu, 'sainte ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 export function illinoisTownSeats(input: {
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -67,7 +77,7 @@ export function illinoisTownSeats(input: {
       !illinoisTownships.some((s) => s.fips === ref.county_geoid)
     )
       continue;
-    const key = ref.county_geoid + '|' + unit.name.toLowerCase() + '|' + role.title;
+    const key = ref.county_geoid + '|' + townKey(unit.name) + '|' + role.title;
     const office = input.records.get(ref.slug);
     // A second matching template (including an inactive or split record) is not a tiebreaker.
     if (
@@ -102,8 +112,8 @@ export function illinoisTownSeats(input: {
     const target = targets.get(
       s.fips +
         '|' +
-        row.unit_name.toLowerCase() +
-        ' township|' +
+        townKey(row.unit_name + ' township') +
+        '|' +
         townshipHeading(s.key, row.office_title),
     );
     if (!target) continue;

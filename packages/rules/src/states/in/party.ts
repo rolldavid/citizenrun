@@ -94,9 +94,16 @@ export const NO_WRITE_IN = cite(
   GUIDE,
   'A person may not be a write-in candidate during a primary election or for a party office, such as precinct committeeman or state convention delegate.',
 );
+/** Withdrawal of a primary declaration of candidacy: noon 81 days before the primary. */
+export const DECLARATION_WITHDRAWN = cite(
+  'IC 3-8-2-20',
+  MANUAL,
+  'The deadline to withdraw a declaration of candidacy is noon (prevailing local time) eighty-one (81) days before the primary election.',
+);
 
 const DECLARATION_OPENS_DAYS = 118;
 const DECLARATION_CLOSES_DAYS = 88;
+const DECLARATION_WITHDRAWAL_DAYS = 81;
 const NOON = '12:00';
 
 /** Each schedule's party and the first primary year the fixtures reproduce; every fourth year after. */
@@ -163,7 +170,10 @@ function declarationTrack(primary: IsoDate): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('County election board', COUNTY_ELECTION_BOARD),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      daysBefore(primary, DECLARATION_WITHDRAWAL_DAYS),
+      DECLARATION_WITHDRAWN,
+    ),
   };
 }
 

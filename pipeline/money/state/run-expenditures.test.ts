@@ -1,6 +1,9 @@
 // The state run when an adapter's expenditure read fails (PIPE-money-state step 4b): the receipts
 // are still written, the state writes no spending line, and a non-blocking check says why. On the
 // fake adapter and the in-memory bucket.
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   BMoneyReceiptSchema,
   BMoneySpendingLineSchema,
@@ -97,4 +100,32 @@ describe('the state run: a failed expenditure read', () => {
       ).toEqual([expect.objectContaining({ state: 'ZZ', errorClass: 'FixtureColumnMissing' })]);
     },
   );
+
+  it('loads data/funding/spending-purposes.yaml by default and maps uncoded state spending lines', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'state-run-purposes-'));
+    try {
+      cpSync(fakeRepo(), dir, { recursive: true });
+      writeFileSync(
+        join(dir, 'data', 'funding', 'spending-purposes.yaml'),
+        '- text: FIXTURE STAFF WAGES\n  purpose: administrative\n  decided_on: 2026-12-21\n',
+        'utf8',
+      );
+      const bucket = createMemoryBucket();
+      const { ctx } = context(bucket);
+      await writeFakeStageInputs(ctx, 'ZZ');
+      await writeFakeNicknames(ctx);
+      const outcome = await runMoneyState(ctx, 'ZZ', {
+        repoRoot: dir,
+        adapters: fakeEntries(),
+      });
+      expect(outcome.outcome).toBe('written');
+      const spendingLines = await rows(bucket, 'money_spending_lines', BMoneySpendingLineSchema);
+      const mapped = spendingLines.find(
+        (line) => line.state_filer_id === 'ZZ-F-100' && line.purpose === 'administrative',
+      );
+      expect(mapped).toMatchObject({ basis: 'purpose_map', amount_cents: 25_000 });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

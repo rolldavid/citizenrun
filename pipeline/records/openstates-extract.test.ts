@@ -383,4 +383,97 @@ describe('tallyExtract', () => {
     expect(tallies.years.map((y) => y.year)).toEqual([2017, 2018, 2023, 2024]);
     expect(tallies.earliestVoteYear).toBe(2017);
   });
+
+  it('re-homes Rhode Island House roll calls filed under ri-senate via /HVotes/votereport.asp (DL-S21-C8)', async () => {
+    const riRows = new Map<string, readonly Record<string, string | null>[]>([
+      [
+        'opencivicdata_jurisdiction',
+        [{ id: 'ocd-jurisdiction/country:us/state:ri/government', classification: 'state' }],
+      ],
+      [
+        'opencivicdata_legislativesession',
+        [
+          {
+            id: 'ri-2025',
+            identifier: '2025',
+            start_date: '2025-01-07',
+            end_date: '2025-06-30',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ri/government',
+          },
+        ],
+      ],
+      [
+        'opencivicdata_organization',
+        [
+          {
+            id: 'org-ri-house',
+            name: 'House',
+            classification: 'lower',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ri/government',
+          },
+          {
+            id: 'org-ri-senate',
+            name: 'Senate',
+            classification: 'upper',
+            jurisdiction_id: 'ocd-jurisdiction/country:us/state:ri/government',
+          },
+        ],
+      ],
+      [
+        'opencivicdata_voteevent',
+        [
+          {
+            id: 'ocd-vote/e1b1e99c-0180-4281-a319-276a44e43641',
+            motion_text: 'PASSAGE',
+            motion_classification: '{passage}',
+            start_date: '2025-06-18',
+            result: 'pass',
+            organization_id: 'org-ri-senate',
+            legislative_session_id: 'ri-2025',
+            bill_id: null,
+            identifier: '',
+            dedupe_key: 'https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20676',
+          },
+        ],
+      ],
+    ]);
+    const riTables = {
+      transport: 'restore' as const,
+      read(
+        table: string,
+        keep: (row: Record<string, string | null>) => boolean,
+        onRow: (row: Record<string, string | null>) => void,
+      ) {
+        const list = riRows.get(table) ?? [];
+        let kept = 0;
+        for (const r of list) {
+          if (keep(r)) {
+            kept += 1;
+            onRow(r);
+          }
+        }
+        return Promise.resolve({
+          table: table as never,
+          rows: list.length,
+          kept,
+          bytes: 0,
+          sha256: '0'.repeat(64),
+        });
+      },
+    };
+    const riBodies = [
+      { ...body('ri-house', '2023-01-01', 1), scope: 'RI', state: 'RI' },
+      { ...body('ri-senate', '2023-01-01', 2), scope: 'RI', state: 'RI' },
+    ];
+    const extracted = await extractStates(
+      riTables,
+      [{ state: 'RI', bodies: riBodies }],
+      quietLog(),
+    );
+    const ri = extracted.states.get('RI');
+    expect(ri?.counts['ri_house_rehomed']).toBe(1);
+    expect(ri?.events[0]?.bodyKey).toBe('ri-house');
+    expect(ri?.events[0]?.orgId).toBe('org-ri-house');
+    expect(ri?.events[0]?.dedupeKey).toContain('votereport.asp?id=20676');
+  });
 });

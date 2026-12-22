@@ -184,6 +184,29 @@ const SIGNERS = cite(
   IN_FORCE_2022,
 );
 const SIGNERS_REQUIRED = 25;
+const CODE_2026 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf';
+const HB1933_2018 = 'https://www.capitol.tn.gov/Bills/110/Bill/HB1933.pdf';
+const PETITION_ISSUE = cite(
+  'Tenn. Code Ann. 2-5-102(b)(5)',
+  HB1933_2018,
+  "Nominating petitions must not be issued by any administrator, deputy, county election commissioner, or employee of the coordinator's office more than sixty (60) days before the qualifying deadline for the office for which the petition is issued",
+  IN_FORCE_2022,
+);
+const WHERE_MUNICIPAL = cite(
+  'Tenn. Code Ann. 2-5-104(c)',
+  CODE_2026,
+  "Each candidate for municipal office shall file the candidate's original nominating petition with the county election commission where the municipality is located. If the municipality is located in more than one (1) county, the candidate shall file the nominating petition with the county election commission of the county responsible for holding the election pursuant to § 6-53-101.",
+  IN_FORCE_2022,
+);
+const WRITE_IN_NOTICE = cite(
+  'Tenn. Code Ann. 2-7-133(i)(1)',
+  CODE_2026,
+  'The notice shall be on a form prescribed by the coordinator of elections and shall not require signatures of any person other than the write-in candidate requesting ballots be counted. Upon timely receiving the notice required by this subsection, the county election commission shall promptly inform the state coordinator of elections, the registry of election finance, as well as all other candidates participating in the affected election. A write-in candidate may withdraw the notice by filing a letter of withdrawal in the same manner as the original notice was filed no later than the fifth day before the election.',
+  IN_FORCE_2022,
+);
+const PETITION_ISSUE_DAYS = 60;
+const WRITE_IN_WITHDRAWAL_DAYS = 5;
 
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
@@ -238,13 +261,24 @@ function filingTracks(input: {
   const due = augustPetitionDeadline(contest.date);
   const petition: TrackOut = {
     ...track('nonpartisan', due),
+    petitionOpens: computed(daysBefore(due.value, PETITION_ISSUE_DAYS), PETITION_ISSUE),
     petitionDue: due,
     fee: computed({ kind: 'none' }, NO_FEE),
     signatures: computed({ kind: 'fixed', count: SIGNERS_REQUIRED }, SIGNERS),
+    whereToFile: computed('the county election commission', WHERE_MUNICIPAL),
     withdrawalDeadline: computed(addDays(due.value, WITHDRAWAL_DAYS_AFTER), WITHDRAWAL),
   };
-  const writeIn = computed(daysBefore(contest.date, WRITE_IN_DAYS), WRITE_IN);
-  return [petition, track('write_in', writeIn)];
+  const writeIn: TrackOut = {
+    ...track('write_in', computed(daysBefore(contest.date, WRITE_IN_DAYS), WRITE_IN)),
+    fee: computed({ kind: 'none' }, NO_FEE),
+    signatures: computed({ kind: 'none' }, WRITE_IN_NOTICE),
+    whereToFile: computed('the county election commission', WRITE_IN_NOTICE),
+    withdrawalDeadline: computed(
+      daysBefore(contest.date, WRITE_IN_WITHDRAWAL_DAYS),
+      WRITE_IN_NOTICE,
+    ),
+  };
+  return [petition, writeIn];
 }
 
 // ---------------------------------------------------------------------------------------------

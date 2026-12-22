@@ -19,7 +19,10 @@ import {
   AttemptSchema,
   evidenceDigest,
   fieldDigest,
+  zeroYieldDigest,
 } from '../ops/collection/attempts.ts';
+import { outcomes, reconcile } from '../ops/collection/feedback.ts';
+import { learn } from '../ops/collection/learning.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { localPastHoldersUrl, parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -58,6 +61,8 @@ import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
   ROSTER_REFRESH_DAYS,
+  directoryRole,
+  directoryUnit,
   discoveryCandidates,
   LOCAL_REQUEST_BUDGET,
   listingEdition,
@@ -72,6 +77,7 @@ import {
 import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
 import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
+import { S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import type { HoldersOutput } from './people/holders.ts';
 
@@ -1072,6 +1078,287 @@ describe('s09-local roster sources (B4)', () => {
     }
   });
 
+  it('emits zero-yield body-page attempts with cost that demote non-yielding methods in learning', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const membersUrl = R_SITE + 'members';
+    const checkedAt = '2026-11-25T06:10:04.027Z';
+    const body: GoverningBodyRow = {
+      ...BODY,
+      pages: [{ url: membersUrl, role: 'members', page_kind: 'roster' }],
+    };
+    const emptyHtml = '<main><h1>City Council</h1><p>Meetings are held monthly.</p></main>';
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => Promise.resolve([]),
+        bodies: () =>
+          Promise.resolve({
+            bodies: [body],
+            pages: new Map([[membersUrl, { url: membersUrl, html: emptyHtml, checkedAt }]]),
+          }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toContainEqual({
+      office: R_COUNCIL(4),
+      method: 'body-page',
+      checked: checkedAt,
+      rejected: false,
+      outcome: 'zero_yield',
+      cost: 1,
+      digest: zeroYieldDigest(R_COUNCIL(4), 'body-page', 'sourcedRoster', checkedAt),
+    });
+    const officeObs = new Map([
+      [
+        R_COUNCIL(4),
+        {
+          unit: BODY.unit_key,
+          district: null,
+          type: 'city-council',
+          seats: 1,
+          hits: 0,
+          due: null,
+          page: true,
+        },
+      ],
+    ]);
+    const reconciled = reconcile(
+      [],
+      attempts.filter((r) => r.office === R_COUNCIL(4) && !r.field),
+      officeObs,
+      new Set(),
+      '2026-11-26',
+      1,
+    );
+    expect(reconciled.receipts).toHaveLength(1);
+    expect(reconciled.receipts[0]?.outcome).toBe('zero_yield');
+    const ranked = learn(
+      outcomes(STATE, reconciled.receipts),
+      {
+        state: STATE,
+        unit: BODY.unit_key,
+        district: null,
+        office: R_COUNCIL(4),
+        seats: 1,
+        type: 'city-council',
+        field: 'sourcedRoster',
+      },
+      ['body-page', 'state-directory'],
+    );
+    expect(ranked[0]).toBe('state-directory');
+  });
+
+  it('emits zero-yield state-directory attempts with cost for clean unplaced rows and demotes in learning', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const unplacedRows: DirectoryRow[] = [
+      directoryRow({
+        officeTitle: 'City Attorney',
+        holder: holderName('Pat Counsel', 'Pat', 'Counsel'),
+        quote: 'Fixture | City Attorney | Pat Counsel',
+      }),
+      directoryRow({
+        officeTitle: 'City Council',
+        seat: 'Seat Unknown',
+        holder: holderName('Jamie Unplaced', 'Jamie', 'Unplaced'),
+        quote: 'Fixture | City Council | Seat Unknown | Jamie Unplaced',
+        sourceUrl: R_DIRECTORY + '?page=2',
+      }),
+    ];
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: (context) =>
+          Promise.resolve(
+            context.today === DAY_1.slice(0, 10)
+              ? [{ ...DIRECTORY, rows: unplacedRows }]
+              : [{ kind: 'failed', directory: 'wa-fixture-directory' } as const],
+          ),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toEqual(
+      [1, 2, 3, 4].map(R_COUNCIL).map((office) => ({
+        office,
+        method: 'state-directory',
+        checked: R_READ_AT,
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+        digest: zeroYieldDigest(office, 'state-directory', 'sourcedRoster', R_READ_AT),
+      })),
+    );
+    expect(JSON.stringify(attempts)).not.toMatch(/https?:|Counsel|Unplaced/u);
+
+    // Replaying the cached read stays deterministic; a failed refresh never emits zero-yield.
+    const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+    expect((await runStage(module, next.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual(attempts);
+    const failed = await setup('2026-12-03T03:17:00.000Z', bucket);
+    expect((await runStage(module, failed.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(await rows(bucket, ATTEMPTS_FILE, AttemptSchema)).toEqual([]);
+
+    const officeObs = new Map([
+      [
+        R_COUNCIL(1),
+        {
+          unit: R_CITY,
+          district: null,
+          type: 'city-council',
+          seats: 1,
+          hits: 0,
+          due: null,
+          page: true,
+        },
+      ],
+    ]);
+    const reconciled = reconcile(
+      [],
+      attempts.filter((r) => r.office === R_COUNCIL(1)),
+      officeObs,
+      new Set(),
+      '2026-11-26',
+      1,
+    );
+    expect(reconciled.receipts).toHaveLength(1);
+    expect(reconciled.receipts[0]).toMatchObject({
+      method: 'state-directory',
+      outcome: 'zero_yield',
+      cost: 2,
+    });
+    const ranked = learn(
+      outcomes(STATE, reconciled.receipts),
+      {
+        state: STATE,
+        unit: R_CITY,
+        district: null,
+        office: R_COUNCIL(1),
+        seats: 1,
+        type: 'city-council',
+        field: 'sourcedRoster',
+      },
+      ['state-directory', 'body-page'],
+    );
+    expect(ranked[0]).toBe('body-page');
+  });
+
+  it('emits zero-yield roster-page attempts with cost for ambiguous or scanned s06-extract pages', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const checkedAt = '2026-11-25T07:15:00.000Z';
+    const unitSha = 'a'.repeat(64);
+    const holderRows: HolderRow[] = [
+      {
+        office_key: R_COUNCIL(1),
+        name: 'Avery Quill',
+        unit_sha256: unitSha,
+        url: R_SITE + 'roster-a',
+        quote: 'Avery Quill, District 1',
+        evidence_kind: 'page',
+        checked_at: checkedAt,
+      },
+      {
+        office_key: R_COUNCIL(1),
+        name: 'Morgan Vale',
+        unit_sha256: unitSha,
+        url: R_SITE + 'roster-b',
+        quote: 'Morgan Vale, District 1',
+        evidence_kind: 'page',
+        checked_at: checkedAt,
+      },
+      {
+        office_key: R_COUNCIL(2),
+        name: 'Scanned Name',
+        unit_sha256: unitSha,
+        url: R_SITE + 'scan.pdf',
+        quote: 'Scanned Name, District 2',
+        evidence_kind: 'scanned',
+        checked_at: checkedAt,
+      },
+    ];
+    await writeStageOutput(bucket, 's06-extract', STATE, {
+      [S06_EXTRACT_FILES.holders]: holderRows,
+    });
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => Promise.resolve([]),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toEqual([
+      {
+        office: R_COUNCIL(1),
+        method: 'roster-page',
+        checked: checkedAt,
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+        digest: zeroYieldDigest(R_COUNCIL(1), 'roster-page', 'sourcedRoster', checkedAt),
+      },
+      {
+        office: R_COUNCIL(2),
+        method: 'roster-page',
+        checked: checkedAt,
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 1,
+        digest: zeroYieldDigest(R_COUNCIL(2), 'roster-page', 'sourcedRoster', checkedAt),
+      },
+    ]);
+    expect(JSON.stringify(attempts)).not.toMatch(/https?:|Quill|Vale|Scanned/u);
+
+    const officeObs = new Map([
+      [
+        R_COUNCIL(1),
+        {
+          unit: R_CITY,
+          district: null,
+          type: 'city-council',
+          seats: 1,
+          hits: 0,
+          due: null,
+          page: true,
+        },
+      ],
+    ]);
+    const reconciled = reconcile(
+      [],
+      attempts.filter((r) => r.office === R_COUNCIL(1)),
+      officeObs,
+      new Set(),
+      '2026-11-26',
+      1,
+    );
+    expect(reconciled.receipts).toHaveLength(1);
+    const ranked = learn(
+      outcomes(STATE, reconciled.receipts),
+      {
+        state: STATE,
+        unit: R_CITY,
+        district: null,
+        office: R_COUNCIL(1),
+        seats: 1,
+        type: 'city-council',
+        field: 'sourcedRoster',
+      },
+      ['roster-page', 'state-directory'],
+    );
+    expect(ranked[0]).toBe('state-directory');
+  });
+
   it('observes accepted directory links once, excluding foreign hosts and failed refreshes', async () => {
     const { bucket, ctx } = await setup(DAY_1);
     await seedRosterInputs(bucket);
@@ -1524,6 +1811,176 @@ describe('s09-local roster sources (B4)', () => {
       `roster:${R_COUNCIL(4)}:rowan vale`,
     );
   });
+
+  it('incrementally reads a newly registered always-active website directory without re-reading fresh ones', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    const unit = 'census:991100';
+    const cityUrl = 'https://www.fixture-co.example.gov';
+    await writeStageOutput(bucket, 's01-base', 'CO', {
+      jurisdictions: [
+        rowJurisdiction(unit, {
+          state: 'CO',
+          kind: 'city',
+          name: 'Fixture city',
+          website: null,
+        }),
+      ],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'CO', {
+      [OFFICE_REFS_FILE]: [
+        officeRef('co-fixture-city-council', {
+          jurisdiction_key: unit,
+          jurisdiction_kind: 'city',
+          office_type_id: 'city-council',
+          seats: 5,
+        }),
+      ],
+      offices: [
+        rowOffice('co-fixture-city-council', {
+          jurisdiction_key: unit,
+          office_type_id: 'city-council',
+          seats: 5,
+        }),
+      ],
+    });
+    const skippedSets: string[][] = [];
+    const emptyCounts = { documents: 1, rows: 0, holders: 0, droppedContact: 0, unread: 0 };
+    let pass = 0;
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: (_ctx, _state, skip) => {
+          pass += 1;
+          skippedSets.push([...(skip ?? [])].sort());
+          if (pass === 1) {
+            return Promise.resolve([
+              {
+                kind: 'ok',
+                directory: 'co-courts',
+                rows: [],
+                counts: emptyCounts,
+                refused: [],
+                failed: [],
+                unreadLines: [],
+              },
+            ]);
+          }
+          return Promise.resolve([
+            {
+              kind: 'ok',
+              directory: 'co-dola-websites',
+              rows: [
+                directoryRow({
+                  directory: 'co-dola-websites',
+                  unit: { state: 'CO', name: 'Fixture', kind: 'city', county: null },
+                  unitSite: cityUrl,
+                  sourceUrl: 'https://storage.googleapis.com/co-publicdata/lginfo.csv',
+                  quote: 'Fixture city ' + cityUrl,
+                  readOn: DAY_1.slice(0, 10),
+                }),
+              ],
+              counts: { documents: 1, rows: 1, holders: 0, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+          ]);
+        },
+      },
+    });
+    // Pass 1 populates fresh outcomes for co-courts only.
+    expect((await runStage(stage, ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    // Pass 2 on the next day sees co-dola-websites missing and reads only it.
+    const day2 = await setup('2026-11-27T03:17:00.000Z', bucket);
+    expect((await runStage(stage, day2.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    // Pass 3 on day 3 has all always-active readers present and skips reading altogether.
+    const day3 = await setup('2026-11-28T03:17:00.000Z', bucket);
+    expect((await runStage(stage, day3.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    expect(pass).toBe(2);
+    expect(skippedSets).toEqual([[], ['co-courts']]);
+    expect((await discoveryCandidates(day2.ctx, 'CO')).get(unit)).toEqual([
+      { url: cityUrl, found_via: 'state_directory' },
+    ]);
+  });
+
+  it.each([
+    ['IA', 'ia-gov-local-websites', 'https://www.iowa.gov/local-government'],
+    [
+      'ND',
+      'nd-gov-city-websites',
+      'https://www.nd.gov/government/local-government/city-website-list',
+    ],
+  ] as const)(
+    'routes %s website-only directory rows into site_candidates instead of directory_out_of_scope',
+    async (st, directory, sourceUrl) => {
+      const { bucket, ctx } = await setup(DAY_1);
+      const unit = 'census:991200';
+      const cityUrl = `https://www.fixture-${st.toLowerCase()}.example.gov`;
+      await writeStageOutput(bucket, 's01-base', st, {
+        jurisdictions: [
+          rowJurisdiction(unit, {
+            state: st,
+            kind: 'city',
+            name: 'Fixture city',
+            website: null,
+          }),
+        ],
+      });
+      await writeStageOutput(bucket, 's04-expand', st, {
+        [OFFICE_REFS_FILE]: [
+          officeRef(`${st.toLowerCase()}-fixture-city-council`, {
+            jurisdiction_key: unit,
+            jurisdiction_kind: 'city',
+            office_type_id: 'city-council',
+            seats: 5,
+          }),
+        ],
+        offices: [
+          rowOffice(`${st.toLowerCase()}-fixture-city-council`, {
+            jurisdiction_key: unit,
+            office_type_id: 'city-council',
+            seats: 5,
+          }),
+        ],
+      });
+      const stage = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+          directories: () =>
+            Promise.resolve([
+              {
+                kind: 'ok',
+                directory,
+                rows: [
+                  directoryRow({
+                    directory,
+                    unit: { state: st, name: 'Fixture', kind: 'city', county: null },
+                    unitSite: cityUrl,
+                    sourceUrl,
+                    quote: 'Fixture city ' + cityUrl,
+                    readOn: DAY_1.slice(0, 10),
+                  }),
+                ],
+                counts: { documents: 1, rows: 1, holders: 0, droppedContact: 0, unread: 0 },
+                refused: [],
+                failed: [],
+                unreadLines: [],
+              },
+            ]),
+        },
+      });
+      expect((await runStage(stage, ctx, [st], { dryRun: false })).exitCode).toBe(0);
+      expect((await discoveryCandidates(ctx, st)).get(unit)).toEqual([
+        { url: cityUrl, found_via: 'state_directory' },
+      ]);
+    },
+  );
 });
 
 describe('stage 9 beside stage 9b (B4)', () => {
@@ -1711,6 +2168,66 @@ describe('stage 9 beside stage 9b (B4)', () => {
       officeholders: [...out.officeholders],
     });
     expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
+  });
+
+  it('prefers the unique city unit when a city directory row collides with a same-name township', () => {
+    const units = [
+      { source_key: 'census:991001', kind: 'city' as const, name: 'Ithaca city' },
+      { source_key: 'census:991002', kind: 'township' as const, name: 'Ithaca town' },
+    ];
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, units)).toBe('census:991001');
+    // Still refuses ambiguity when two cities share the same name or when kind is town.
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'town' }, units)).toBeNull();
+    expect(
+      directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, [
+        ...units,
+        { source_key: 'census:991003', kind: 'city' as const, name: 'Ithaca city' },
+      ]),
+    ).toBeNull();
+  });
+
+  it('normalizes Mt./Mount, Ste./Sainte, CDP/plantation, and village/borough collisions in directoryUnit', () => {
+    const units = [
+      { source_key: 'census:992001', kind: 'city' as const, name: 'Mount Sample town' },
+      { source_key: 'census:992002', kind: 'township' as const, name: 'Sainte Example township' },
+      { source_key: 'census:992003', kind: 'city' as const, name: 'Fixture village' },
+      { source_key: 'census:992004', kind: 'township' as const, name: 'Fixture town' },
+      { source_key: 'census:992005', kind: 'city' as const, name: 'Harbor borough' },
+      { source_key: 'census:992006', kind: 'township' as const, name: 'Harbor township' },
+      { source_key: 'census:992007', kind: 'city' as const, name: 'Meadow CDP' },
+    ];
+    expect(directoryUnit({ unit_name: 'Mt. Sample', unit_kind: 'town' }, units)).toBe(
+      'census:992001',
+    );
+    expect(directoryUnit({ unit_name: 'Ste. Example', unit_kind: 'township' }, units)).toBe(
+      'census:992002',
+    );
+    expect(directoryUnit({ unit_name: 'Fixture', unit_kind: 'village' }, units)).toBe(
+      'census:992003',
+    );
+    expect(directoryUnit({ unit_name: 'Harbor', unit_kind: 'borough' }, units)).toBe(
+      'census:992005',
+    );
+    expect(directoryUnit({ unit_name: 'Meadow', unit_kind: 'municipality' }, units)).toBe(
+      'census:992007',
+    );
+  });
+
+  it('classifies County Mayor as executive and single-word council/alderman/selectperson titles as member', () => {
+    expect(directoryRole({ office_title: 'County Mayor', body_name: null, role: null })).toBe(
+      'executive',
+    );
+    for (const title of [
+      'Councilmember',
+      'Councilwoman',
+      'Councilor',
+      'Alderman',
+      'Alderwoman',
+      'Selectwoman',
+      'Selectperson',
+    ]) {
+      expect(directoryRole({ office_title: title, body_name: null, role: null })).toBe('member');
+    }
   });
 });
 

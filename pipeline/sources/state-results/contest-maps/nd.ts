@@ -1,13 +1,9 @@
-// The contest map of North Dakota's results exports (PIPE-results-state rule 1, 8.4 rule 3):
-// deterministic rules from a contest's name to one office of the parse context, one per office
-// family. Statewide offices sit on the state; the Legislature's seats on their TIGER district
-// (`tiger:sldu:38NNN`, `tiger:sldl:38NNN` or a lettered sub-district `tiger:sldl:3809A`, through the
-// numbered district mapper); a county's offices in the county the row's area names, its
-// commissioners by district (`parent_fallback:<county>:district-<n>`) or at large; a city's council
-// in the city the area names. An unexpired term is the same office's contest. A U.S. Senator
-// contest on a date with no Senate election in the stage outputs is the seat of the class up in the
-// date's year. A contest no rule places, or that several offices fit, gets null and is reported
-// unplaced.
+// North Dakota results contest map: deterministic rules from a contest name to one non-placeholder
+// office in the parse context. Statewide offices sit on state:ND; legislative seats on their TIGER
+// district (including lettered House sub-districts); judicial district seats on their numbered
+// judgeship; county offices in the named county; county commissioners by district or at large;
+// city mayors and councils in the named city; township officers in the named township; and
+// school, park, soil conservation, and Southwest Water Authority seats in their districts.
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
@@ -18,11 +14,22 @@ import { senateSeatOfYear } from './senate.ts';
 const ND_FIPS = '38';
 const ND_STATE_KEY = 'state:ND';
 
-type Place = 'state' | 'sldu' | 'sldl' | 'county' | 'county_seat' | 'city';
+type Place =
+  | 'state'
+  | 'sldu'
+  | 'sldl'
+  | 'judicial_district'
+  | 'county'
+  | 'county_seat'
+  | 'city'
+  | 'township'
+  | 'school_district'
+  | 'special_district'
+  | 'southwest_water';
 
 export type NdOfficeRule = {
   readonly id: string;
-  /** Over the contest name, normalised, less an unexpired term's words. */
+  /** Over the contest name, normalised, less unexpired or term-length words. */
   readonly test: RegExp;
   /** The office type; null when the title alone tells the office (a county's row offices). */
   readonly officeTypeId: string | null;
@@ -31,18 +38,21 @@ export type NdOfficeRule = {
   readonly place: Place;
 };
 
-/** The first match wins: a combined county office before its parts. */
+/** Separator between combined county office roles (`/`, `-`, `&`, `and`). */
+const SEP = String.raw`(?:\s*[\/&-]\s*|\s+and\s+)`;
+
+/** The first match wins: a combined county office before its parts, statewide before county. */
 export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   {
     id: 'us-senate',
-    test: /^united states senator$/u,
+    test: /^(?:united states|u\.? ?s\.?) (?:senator|senate)$/u,
     officeTypeId: 'us-senate',
     title: null,
     place: 'state',
   },
   {
     id: 'us-house',
-    test: /^representative in congress$/u,
+    test: /^(?:representative in congress|(?:united states|u\.? ?s\.?) representative)$/u,
     officeTypeId: 'us-house',
     title: null,
     place: 'state',
@@ -50,9 +60,16 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   {
     // The Governor and the Lieutenant Governor run as one ticket, a contest of the Governor's office.
     id: 'governor',
-    test: /^governor(?: and lt\.? governor)?$/u,
+    test: /^governor(?: (?:\band\b|\/) (?:lt\.?|lieutenant) governor)?$/u,
     officeTypeId: 'governor',
     title: null,
+    place: 'state',
+  },
+  {
+    id: 'lieutenant-governor',
+    test: /^(?:lt\.?|lieutenant) governor$/u,
+    officeTypeId: 'statewide-executive-other',
+    title: /\blieutenant governor\b/iu,
     place: 'state',
   },
   {
@@ -70,142 +87,259 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
     place: 'state',
   },
   {
+    id: 'state-auditor',
+    test: /^state auditor$/u,
+    officeTypeId: 'statewide-executive-other',
+    title: /\bstate auditor\b/iu,
+    place: 'state',
+  },
+  {
+    id: 'state-treasurer',
+    test: /^state treasurer$/u,
+    officeTypeId: 'state-treasurer',
+    title: null,
+    place: 'state',
+  },
+  {
+    id: 'insurance-commissioner',
+    test: /^(?:insurance commissioner|commissioner of insurance)$/u,
+    officeTypeId: 'insurance-commissioner',
+    title: null,
+    place: 'state',
+  },
+  {
+    id: 'superintendent-of-public-instruction',
+    test: /^superintendent of public instruction$/u,
+    officeTypeId: 'state-education-board',
+    title: /\bsuperintendent of public instruction\b/iu,
+    place: 'state',
+  },
+  {
     id: 'agriculture-commissioner',
-    test: /^agriculture commissioner$/u,
+    test: /^(?:agriculture commissioner|commissioner of agriculture)$/u,
     officeTypeId: 'statewide-executive-other',
     title: /\bagricultur/iu,
     place: 'state',
   },
   {
     id: 'tax-commissioner',
-    test: /^tax commissioner$/u,
+    test: /^(?:state )?tax commissioner$/u,
     officeTypeId: 'statewide-executive-other',
     title: /\btax commissioner\b/iu,
     place: 'state',
   },
   {
     id: 'public-service-commissioner',
-    test: /^public service commissioner$/u,
+    test: /^public service commission(?:er)?$/u,
     officeTypeId: 'utility-commission',
     title: null,
     place: 'state',
   },
   {
     id: 'supreme-court-justice',
-    test: /^justice of the supreme court$/u,
+    test: /^(?:(?:chief )?justice of the (?:north dakota )?supreme court|supreme court justice)$/u,
     officeTypeId: 'state-appellate-judge',
     title: /\bsupreme court\b/iu,
     place: 'state',
   },
   {
+    id: 'district-court-judge',
+    test: /^(?:judge of the district court(?:,? judgeship)?|district(?: court)? judge)(?: no\.?| #) [1-9]\d?$/u,
+    officeTypeId: 'trial-judge',
+    title: null,
+    place: 'judicial_district',
+  },
+  {
     id: 'state-senate',
-    test: /^state senator$/u,
+    test: /^state senat(?:or|e)$/u,
     officeTypeId: 'state-senate',
     title: null,
     place: 'sldu',
   },
   {
     id: 'state-house',
-    test: /^state representative$/u,
+    test: /^state (?:representative|house)$/u,
     officeTypeId: 'state-house',
     title: null,
     place: 'sldl',
   },
   {
     id: 'county-sheriff',
-    test: /^county sheriff$/u,
+    test: /^(?:county )?sheriff$/u,
     officeTypeId: 'sheriff',
     title: null,
     place: 'county',
   },
   {
     id: 'county-states-attorney',
-    test: /^county state's attorney$/u,
+    test: /^(?:county )?state'?s attorney$/u,
     officeTypeId: 'district-attorney',
     title: null,
     place: 'county',
   },
   {
     id: 'county-auditor-treasurer',
-    test: /^county auditor\/treasurer$/u,
+    test: new RegExp(`^(?:county )?auditor${SEP}treasurer$`, 'u'),
     officeTypeId: null,
     title: /\bauditor\b.*\btreasurer\b/iu,
     place: 'county',
   },
   {
     id: 'county-treasurer-recorder-clerk',
-    test: /^county treasurer\/recorder\/clerk of district court$/u,
+    test: new RegExp(
+      `^(?:county )?treasurer${SEP}recorder${SEP}clerk of (?:the )?district court$`,
+      'u',
+    ),
     officeTypeId: null,
     title: /\btreasurer\b.*\brecorder\b.*\bclerk\b/iu,
     place: 'county',
   },
   {
     id: 'county-treasurer-recorder',
-    test: /^county treasurer\/recorder$/u,
+    test: new RegExp(`^(?:county )?treasurer${SEP}recorder$`, 'u'),
     officeTypeId: null,
     title: /\btreasurer\b.*\brecorder\b/iu,
     place: 'county',
   },
   {
     id: 'county-recorder-clerk',
-    test: /^county recorder\/clerk of district court$/u,
+    test: new RegExp(`^(?:county )?recorder${SEP}clerk of (?:the )?district court$`, 'u'),
     officeTypeId: null,
     title: /\brecorder\b.*\bclerk\b/iu,
     place: 'county',
   },
   {
     id: 'county-auditor',
-    test: /^county auditor$/u,
+    test: /^(?:county )?auditor$/u,
     officeTypeId: null,
     title: /\bauditor\b/iu,
     place: 'county',
   },
   {
     id: 'county-treasurer',
-    test: /^county treasurer$/u,
+    test: /^(?:county )?treasurer$/u,
     officeTypeId: null,
     title: /\btreasurer\b/iu,
     place: 'county',
   },
   {
     id: 'county-recorder',
-    test: /^county recorder$/u,
+    test: /^(?:county )?recorder$/u,
     officeTypeId: null,
     title: /\brecorder\b/iu,
     place: 'county',
   },
   {
     id: 'county-clerk-of-district-court',
-    test: /^county clerk of district court$/u,
+    test: /^(?:county )?clerk of (?:the )?district court$/u,
     officeTypeId: null,
     title: /\bclerk of (?:the )?district court\b/iu,
     place: 'county',
   },
   {
     id: 'county-commissioner',
-    test: /^county commissioner(?: at large)?(?: by district)?$/u,
+    test: /^(?:board of )?county commissioners?(?: (?:- )?at[- ]large)?(?: (?:- )?by district)?(?:(?:,? | - )?district 0*\d{1,2})?$/u,
     officeTypeId: 'county-commission',
     title: null,
     place: 'county_seat',
   },
   {
     id: 'city-council',
-    test: /^council member$/u,
+    test: /^(?:(?:member(?:,?\s*|\s*-\s*))?(?:city )?(?:council ?members?|council|board of city commissioners|city commissioners?|city commission)|(?:city )?alderm[ae]n|city council alderm[ae]n)(?:(?:,? | - )?(?:at[- ]large|(?:ward|district) 0*\d{1,2}))?$/u,
     officeTypeId: 'city-council',
     title: null,
     place: 'city',
   },
+  {
+    id: 'township-supervisor',
+    test: /^(?:township supervisors?|board of (?:township )?supervisors)$/u,
+    officeTypeId: 'township-board',
+    title: null,
+    place: 'township',
+  },
+  {
+    id: 'township-clerk',
+    test: /^township clerk$/u,
+    officeTypeId: 'township-officer',
+    title: /\bclerk\b/iu,
+    place: 'township',
+  },
+  {
+    id: 'township-treasurer',
+    test: /^township treasurer$/u,
+    officeTypeId: 'township-officer',
+    title: /\btreasurer\b/iu,
+    place: 'township',
+  },
+  {
+    id: 'township-assessor',
+    test: /^township assessor$/u,
+    officeTypeId: 'township-officer',
+    title: /\bassessor\b/iu,
+    place: 'township',
+  },
+  {
+    id: 'soil-conservation-supervisor',
+    test: /^(?:supervisor(?:,?\s*|\s*-\s*)soil (?:(?:and|&) water )?conservation district|soil (?:(?:and|&) water )?conservation(?: district)? supervisor)$/u,
+    officeTypeId: 'soil-water-conservation-board',
+    title: null,
+    place: 'special_district',
+  },
+  {
+    id: 'park-commissioner',
+    test: /^(?:park (?:district |board )?(?:commissioner|board(?: member)?|member)|(?:commissioner|member)(?:,?\s*|\s*-\s*)park (?:district|board))$/u,
+    officeTypeId: 'special-district-other',
+    title: /\bcommissioner\b/iu,
+    place: 'special_district',
+  },
+  {
+    id: 'school-board',
+    test: /^(?:(?:member(?:,?\s*|\s*-\s*))?(?:public )?school (?:board|district board)(?: member| director)?|school (?:board )?director|board of education(?: member)?)(?:(?:,? | - )?(?:at[- ]large|rural|city|area \d+|district \d+))?$/u,
+    officeTypeId: 'school-board',
+    title: null,
+    place: 'school_district',
+  },
+  {
+    id: 'southwest-water-authority',
+    test: /^(?:director(?:,?\s*|\s*-\s*)southwest water authority|southwest water authority director)$/u,
+    officeTypeId: 'water-district-board',
+    title: /\bsouthwest water authority\b/iu,
+    place: 'southwest_water',
+  },
 ];
 
-/** The contest name a rule reads: normalised, less ` unexpired <n>-year term`. */
+/** The contest name a rule reads: normalised, less unexpired, term-length, and nonpartisan tails. */
 export function ndContestText(officeText: string): string {
-  return normaliseOfficeText(officeText).replace(/ unexpired \d+-year term$/u, '');
+  return normaliseOfficeText(officeText)
+    .replace(/(?:\s*-\s*|\s+)(?:nonpartisan|\(nonpartisan\))$/u, '')
+    .replace(
+      /(?:\s*-\s*|\s+)(?:unexpired \d+[- ]year term|\d+[- ]year unexpired term|unexpired term|\(unexpired(?: \d+[- ]year)? term\)|\d+[- ]year term|\(\d+[- ]year term\)|short term|\(short term\))$/u,
+      '',
+    )
+    .trim();
 }
 
 /** The district a district text names (`District 9A` as `9A`); null when it names none. */
 function districtOf(text: string | null): string | null {
   const match = /^district 0*(\d{1,3}[a-z]?)$/iu.exec((text ?? '').trim());
   return match?.[1]?.toUpperCase() ?? null;
+}
+
+/** A trailing district number inside a contest title (`County Commissioner District 1` -> `1`). */
+function titleDistrictOf(officeText: string): string | null {
+  const match = /\bdistrict 0*(\d{1,2})$/iu.exec(ndContestText(officeText));
+  return match?.[1] ?? null;
+}
+
+/** A trailing ward or district label from a city contest title or area (`Ward 2` -> `ward 2`). */
+function citySeatOf(officeText: string, jurisdictionText: string | null): string | null {
+  for (const source of [ndContestText(officeText), normaliseOfficeText(jurisdictionText ?? '')]) {
+    const match = /\b(ward|district) 0*(\d{1,2})$/iu.exec(source);
+    if (match?.[1] !== undefined && match[2] !== undefined) {
+      return `${match[1].toLowerCase()} ${String(Number(match[2]))}`;
+    }
+  }
+  return null;
 }
 
 function plain(text: string): string {
@@ -225,8 +359,9 @@ function pickOne(
   row: AllowedFilingRow,
   parse: ParseContext,
 ): string | null {
-  if (offices.length === 1) return offices[0]?.slug ?? null;
-  const dated = offices.filter((office) =>
+  const real = offices.filter((office) => !office.placeholder);
+  if (real.length === 1) return real[0]?.slug ?? null;
+  const dated = real.filter((office) =>
     parse.elections.some(
       (election) => election.officeSlug === office.slug && election.date === row.election_date,
     ),
@@ -259,16 +394,35 @@ function placeOn(
             parse,
           );
     }
+    case 'judicial_district': {
+      const area =
+        row.jurisdiction_text === null
+          ? ''
+          : plain(row.jurisdiction_text).replace(/\s+judicial district$/u, '');
+      const number = /(?:no\.?|#)\s*([1-9]\d?)$/u.exec(ndContestText(row.office_text))?.[1];
+      if (area === '' || number === undefined) return null;
+      const wanted = `district judge, ${area} judicial district, judgeship no. ${number}`;
+      return pickOne(
+        ofType.filter(
+          (office) => office.jurisdictionKey === ND_STATE_KEY && plain(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    }
     case 'county':
     case 'county_seat': {
-      const county =
+      const area =
         row.jurisdiction_text === null
           ? null
-          : jurisdictionKey(parse, 'county', `${row.jurisdiction_text} County`);
+          : row.jurisdiction_text.trim().replace(/\s+county$/iu, '');
+      const county =
+        area === null || area === '' ? null : jurisdictionKey(parse, 'county', `${area} County`);
       if (county === null) return null;
       const inCounty = ofType.filter((office) => office.jurisdictionKey === county);
       if (rule.place === 'county') return pickOne(inCounty, row, parse);
-      return district === null
+      const seatDistrict = district ?? titleDistrictOf(row.office_text);
+      return seatDistrict === null
         ? pickOne(
             inCounty.filter((office) => !office.districtKey.startsWith('parent_fallback:')),
             row,
@@ -278,24 +432,113 @@ function placeOn(
             inCounty.filter(
               (office) =>
                 office.districtKey ===
-                `parent_fallback:${county}:district-${String(Number(district))}`,
+                `parent_fallback:${county}:district-${String(Number(seatDistrict))}`,
             ),
             row,
             parse,
           );
     }
     case 'city': {
-      const city =
+      const area =
         row.jurisdiction_text === null
           ? null
-          : jurisdictionKey(parse, 'city', `${row.jurisdiction_text} city`);
-      return city === null
+          : row.jurisdiction_text
+              .trim()
+              .replace(/^city of\s+/iu, '')
+              .replace(/(?:\s*-\s*|\s+)(?:ward|district)\s+0*\d{1,2}$/iu, '')
+              .replace(/\s+city$/iu, '')
+              .trim();
+      const city =
+        area === null || area === '' ? null : jurisdictionKey(parse, 'city', `${area} city`);
+      if (city === null) return null;
+      const inCity = ofType.filter((office) => office.jurisdictionKey === city);
+      const seat = citySeatOf(row.office_text, row.jurisdiction_text);
+      if (seat !== null && inCity.length > 1) {
+        const narrowed = inCity.filter((office) => plain(office.title).endsWith(seat));
+        if (narrowed.length > 0) return pickOne(narrowed, row, parse);
+      }
+      return pickOne(inCity, row, parse);
+    }
+    case 'township': {
+      const area =
+        row.jurisdiction_text === null
+          ? null
+          : row.jurisdiction_text
+              .trim()
+              .replace(/\s+(?:township|twp\.?)$/iu, '')
+              .trim();
+      const township =
+        area === null || area === ''
+          ? null
+          : jurisdictionKey(parse, 'township', `${area} township`);
+      return township === null
         ? null
         : pickOne(
-            ofType.filter((office) => office.jurisdictionKey === city),
+            ofType.filter((office) => office.jurisdictionKey === township),
             row,
             parse,
           );
+    }
+    case 'school_district': {
+      if (row.jurisdiction_text === null) return null;
+      const strip = (value: string): string =>
+        plain(value)
+          .replace(
+            /\s+(?:public school district|school district|public schools?|schools?|psd|district)(?:\s+(?:no\.?\s*)?#?\d+)?$/u,
+            '',
+          )
+          .trim();
+      const wanted = strip(row.jurisdiction_text);
+      if (wanted === '') return null;
+      const found = parse.jurisdictions.filter(
+        (j) => j.kind === 'school_district' && strip(j.name) === wanted,
+      );
+      const key = found.length === 1 ? (found[0]?.key ?? null) : null;
+      return key === null
+        ? null
+        : pickOne(
+            ofType.filter((office) => office.jurisdictionKey === key),
+            row,
+            parse,
+          );
+    }
+    case 'special_district': {
+      if (row.jurisdiction_text === null) return null;
+      const strip = (value: string): string =>
+        plain(value)
+          .replace(/^city of\s+/u, '')
+          .replace(
+            /\s+(?:soil (?:and|&) water conservation district|soil conservation district|conservation district|soil conservation|swcd|scd|park district|park board|park|district)$/u,
+            '',
+          )
+          .trim();
+      const wanted = strip(row.jurisdiction_text);
+      if (wanted === '') return null;
+      const found = parse.jurisdictions.filter(
+        (j) => j.kind === 'special_district' && strip(j.name) === wanted,
+      );
+      const key = found.length === 1 ? (found[0]?.key ?? null) : null;
+      return key === null
+        ? null
+        : pickOne(
+            ofType.filter((office) => office.jurisdictionKey === key),
+            row,
+            parse,
+          );
+    }
+    case 'southwest_water': {
+      if (row.jurisdiction_text === null) return null;
+      const area = plain(row.jurisdiction_text);
+      if (area === '') return null;
+      const matches = ofType.filter((office) => {
+        const title = plain(office.title);
+        return (
+          title.endsWith(`director, ${area}`) ||
+          title.endsWith(`director, ${area} county`) ||
+          title.endsWith(`director, city of ${area}`)
+        );
+      });
+      return pickOne(matches, row, parse);
     }
   }
 }

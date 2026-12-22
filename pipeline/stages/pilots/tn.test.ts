@@ -716,15 +716,15 @@ describe('Tennessee statute pass, merged', () => {
     }
   });
 
-  it("counties: the sheriff conveys prisoners; the trustee keeps its default; the commission's September start", () => {
+  it("counties: the sheriff conveys prisoners; the trustee invests idle funds; the commission's September start", () => {
     const r = capture('counties');
     // 41-4-121(a)(1), the type's one default, now quoted.
     expect(powers(r, PICKETT_COUNTY, 'Pickett County Sheriff')).toEqual([
       ['jail-and-patrol', 3, CODE_BILL(2023), true],
     ]);
-    // No section read grants the trustee a power: the type's default stands, unquoted.
+    // 5-8-301(c)(2), the type's investment power, now quoted.
     expect(powers(r, PICKETT_COUNTY, 'Pickett County Trustee')).toEqual([
-      ['public-fund-investment', 2, null, false],
+      ['public-fund-investment', 2, CODE_BILL(2025), true],
     ]);
     // 5-5-102(g): a commission elected on 6 August 2026 begins on 1 September 2026.
     expect(startIn(r, 'hamilton-county-commission', 2026)).toBe('2026-09-01');

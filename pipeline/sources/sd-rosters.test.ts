@@ -212,6 +212,13 @@ describe('district names', () => {
     expect(districtNameKey('Fixture WCID 2')).toBe(
       'fixture water control and improvement district 2',
     );
+    expect(districtNameKey('Ft. Sample Metro Dist 3')).toBe(
+      districtNameKey('Fort Sample Metropolitan District No. 03'),
+    );
+    expect(districtNameKey('Fixture Co. LID #4')).toBe(
+      districtNameKey('Fixture County Levee Improvement District 4'),
+    );
+    expect(districtNameKey('Sample Water&Sanitation Dist')).toBe(districtNameKey('Sample WSD'));
   });
 
   it('turns a Comptroller county code into the county GEOID (FIPS 2n − 1)', () => {
@@ -681,12 +688,19 @@ describe('linking directors to expanded offices', () => {
         district_name: 'Fixture Split District',
         full_name: 'Blake Sample',
       }),
+      holder({
+        district_id: '900003',
+        district_name: 'Fixture Split District',
+        full_name: 'Morgan Fixture',
+        seat: 'Position #02',
+      }),
       holder({ district_id: '900006', district_name: 'Fixture Empty District' }),
       holder({ district_id: '900002', district_name: 'Fixture River Authority' }),
     ]);
     expect(result.links.map((l) => [l.holder.district_id, l.officeSlug, l.seatLabel])).toEqual([
       ['900001', 'tx-fixture-mud-7-board', null],
       ['900003', 'tx-fixture-split-b', 'Position 2'],
+      ['900003', 'tx-fixture-split-b', 'Position #02'],
     ]);
     expect(
       result.unmatched.filter((u) => u.holderName !== null).map((u) => [u.districtId, u.reason]),

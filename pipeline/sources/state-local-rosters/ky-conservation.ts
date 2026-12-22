@@ -8,6 +8,7 @@ import { kyCounties, kyStream } from './ky.ts';
 import {
   countsOf,
   directoryRow,
+  hasUnsafeComma,
   holderName,
   readFailure,
   rowCarriesContact,
@@ -52,7 +53,7 @@ const withheld =
   /\b(?:vacan\w*|interim|acting|candidate|elect|retired|resigned|deceased|district|office|staff|supervisors?|board|employee|pending|open|position|tbd|unfilled|term|unknown|former|alternate|appointed)\b/iu;
 function person(name: string) {
   const p = holderName(name);
-  return !p?.first || !p.last || p.full !== name || withheld.test(name) || name.includes(',')
+  return !p?.first || !p.last || p.full !== name || withheld.test(name) || hasUnsafeComma(name, p)
     ? null
     : p;
 }

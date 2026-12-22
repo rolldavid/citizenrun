@@ -1,0 +1,27 @@
+{
+  "statewideOffices": {
+    "APP": 4,
+    "ATT": 56,
+    "BOE": 100,
+    "CON": 55,
+    "GOV": 124,
+    "INS": 51,
+    "LTG": 100,
+    "SOS": 45,
+    "SPM": 5,
+    "SUP": 45,
+    "TRE": 60
+  },
+  "statewidePeriodOffices": {
+    "ATT": 10,
+    "BOE": 13,
+    "CON": 12,
+    "GOV": 24,
+    "INS": 9,
+    "LTG": 34,
+    "SOS": 4,
+    "SPM": 2,
+    "SUP": 9,
+    "TRE": 18
+  }
+}

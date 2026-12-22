@@ -8,6 +8,9 @@ import {
   API_KEY_VARIABLES,
   GITHUB_TOKEN_HOSTS,
   BLOCKED_RETRY_MS,
+  RATE_LIMIT_RETRY_MS,
+  HOST_MIN_GAP_MS,
+  blockedRetryMs,
   DOCQUERY_POSTED_PATH,
   FORBIDDEN_PLATFORMS,
   forbiddenPlatformOfHost,
@@ -18,6 +21,7 @@ import {
   HostRegistrySchema,
   NEVER_FETCHED_HOSTS,
   hostIsOrUnder,
+  hostMinGapMs,
   keyRegisteredHosts,
   isForbiddenHost,
   isSharedStorageHost,
@@ -62,6 +66,63 @@ describe('blocked hosts are marked, not evaded', () => {
       last_checked_at: iso(T0 + 61 * DAY_MS),
       reason: null,
     });
+  });
+
+  it('an existing repeated_429 entry lifts after 6 hours while challenge and first_request_403 stay blocked for 30 days', async () => {
+    const bucket = createMemoryBucket();
+    const at = iso(T0);
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        'query.wikidata.org': {
+          status: 'blocked_from_ci',
+          since: at,
+          last_status: 429,
+          last_checked_at: at,
+          reason: 'repeated_429',
+        },
+        'forbidden.example.test': {
+          status: 'blocked_from_ci',
+          since: at,
+          last_status: 403,
+          last_checked_at: at,
+          reason: 'first_request_403',
+        },
+        'walled.example.test': {
+          status: 'blocked_from_ci',
+          since: at,
+          last_status: 403,
+          last_checked_at: at,
+          reason: 'challenge',
+        },
+      },
+      HostRegistrySchema,
+    );
+
+    const reloaded = new HostRegistry(bucket);
+    await reloaded.load();
+    expect(RATE_LIMIT_RETRY_MS).toBe(6 * 60 * 60 * 1000);
+    expect(BLOCKED_RETRY_MS).toBe(30 * DAY_MS);
+    expect(blockedRetryMs('repeated_429')).toBe(RATE_LIMIT_RETRY_MS);
+    expect(blockedRetryMs('first_request_403')).toBe(BLOCKED_RETRY_MS);
+    expect(blockedRetryMs('challenge')).toBe(BLOCKED_RETRY_MS);
+    expect(blockedRetryMs(null)).toBe(BLOCKED_RETRY_MS);
+
+    // Just before 6 hours all three are still blocked.
+    expect(reloaded.isBlocked('query.wikidata.org', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('walled.example.test', T0 + RATE_LIMIT_RETRY_MS - 1)).toBe(true);
+
+    // At 6 hours repeated_429 lifts; first_request_403 and challenge stay blocked for 30 days.
+    expect(reloaded.isBlocked('query.wikidata.org', T0 + RATE_LIMIT_RETRY_MS)).toBe(false);
+    expect(reloaded.isBlocked('QUERY.WIKIDATA.ORG', T0 + RATE_LIMIT_RETRY_MS)).toBe(false);
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + RATE_LIMIT_RETRY_MS)).toBe(true);
+    expect(reloaded.isBlocked('walled.example.test', T0 + RATE_LIMIT_RETRY_MS)).toBe(true);
+
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + BLOCKED_RETRY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('walled.example.test', T0 + BLOCKED_RETRY_MS - 1)).toBe(true);
+    expect(reloaded.isBlocked('forbidden.example.test', T0 + BLOCKED_RETRY_MS)).toBe(false);
+    expect(reloaded.isBlocked('walled.example.test', T0 + BLOCKED_RETRY_MS)).toBe(false);
   });
 
   it('does not persist a signed blob link in the local recovery queue', async () => {
@@ -475,6 +536,14 @@ describe('keyed API hosts (D-981)', () => {
     expect(Math.floor(3_600_000 / keyedApiGapMs(1000, 2000))).toBeLessThanOrEqual(900);
     expect(keyedApiGapMs(100_000, 2000)).toBe(2000);
     expect(keyedApiGapMs(1, 2000)).toBe(3_600_000);
+  });
+
+  it('hostMinGapMs gives query.wikidata.org a gentler floor without lowering higher floors', () => {
+    expect(HOST_MIN_GAP_MS['query.wikidata.org']).toBe(5_000);
+    expect(hostMinGapMs('query.wikidata.org', 2000)).toBe(5_000);
+    expect(hostMinGapMs('QUERY.WIKIDATA.ORG', 2000)).toBe(5_000);
+    expect(hostMinGapMs('query.wikidata.org', 10_000)).toBe(10_000);
+    expect(hostMinGapMs('a.example.test', 2000)).toBe(2000);
   });
 });
 

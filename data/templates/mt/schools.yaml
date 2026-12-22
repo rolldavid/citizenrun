@@ -389,7 +389,13 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0250/0200-0150-0020-0250.html'
             quote: 'appoint and dismiss a president and faculty for the community college; appoint and dismiss any other necessary officers, agents, and employees; fix their compensation; and set the terms and conditions of their employment;'
             citation: 'MCA 20-15-225(1)(h)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0010/section_0040/0200-0150-0010-0040.html'
+          quote: 'receive or accept any compensation or reward for services rendered as trustee, except as provided in this section.'
+          citation: 'MCA 20-15-104(1)(d)'
         pay_range: null
         benefits: null
         eligibility:

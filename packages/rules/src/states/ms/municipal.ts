@@ -377,6 +377,7 @@ function partyTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | nu
   return {
     ...track('party_primary', computed(deadline, rule.fee), rule.fee),
     fee: computed({ kind: 'fixed', cents: 1000 }, rule.fee),
+    signatures: computed({ kind: 'none' }, rule.fee),
     whereToFile: computed('the clerk of the municipality', rule.fee),
   };
 }

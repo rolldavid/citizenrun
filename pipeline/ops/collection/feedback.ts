@@ -4,8 +4,15 @@ import { IsoDateSchema, RefIdSchema, SlugSchema, SourceKeySchema } from '@citize
 import { z } from 'zod';
 import type { DataBucket } from '../../lib/bucket.ts';
 import { readStageMeta, readStageRows } from '../../lib/runner.ts';
-import { ATTEMPTS_FILE, AttemptSchema } from './attempts.ts';
+import {
+  ATTEMPTS_FILE,
+  AttemptFieldSchema,
+  AttemptMethodSchema,
+  AttemptOutcomeSchema,
+  AttemptSchema,
+} from './attempts.ts';
 import type { Attempt } from './attempts.ts';
+import { parseLocalFailureCounts } from './gap-diagnostics.ts';
 import type { Outcome } from './learning.ts';
 import { CAPACITY_FILE, CapacitySchema } from './roster-capacity.ts';
 import type { CapacityCheck } from './roster-capacity.ts';
@@ -33,13 +40,19 @@ export const observationSchema = z
     unit: SourceKeySchema,
     district: SourceKeySchema.nullable(),
     type: RefIdSchema,
-    method: z.enum(['state-directory', 'district-roster', 'body-page', 'roster-page']),
-    field: z.enum(['bodyPage', 'contact']).optional(),
+    method: AttemptMethodSchema,
+    field: AttemptFieldSchema.optional(),
     date: IsoDateSchema,
     digest: z.string().regex(/^[0-9a-f]{64}$/),
     rejected: z.boolean(),
+    outcome: AttemptOutcomeSchema.optional(),
+    cost: z.number().min(0).optional(),
   })
-  .refine((r) => r.seats === undefined || r.office !== undefined, 'Seat count requires an office');
+  .refine((r) => r.seats === undefined || r.office !== undefined, 'Seat count requires an office')
+  .refine(
+    (r) => r.outcome === undefined || (r.outcome === 'rejected') === r.rejected,
+    'Receipt outcome must agree with rejected flag',
+  );
 export type Receipt = z.infer<typeof observationSchema>;
 
 // These four receipt methods originate in the roster readers, independently of the
@@ -64,9 +77,10 @@ export function attemptChecks(checks: readonly { name: string; passed: boolean }
 
 export async function collectAttempts(bucket: DataBucket, state: string) {
   const meta = await readStageMeta(bucket, 's09-local', state);
+  const localDiagnostics = meta ? parseLocalFailureCounts(meta.checks) : {};
   const part = meta?.files.find((f) => f.name === ATTEMPTS_FILE);
   const capacity: CapacityCheck[] = [];
-  if (!meta || !part) return { rows: [], withoutWikidata: false, capacity };
+  if (!meta || !part) return { rows: [], withoutWikidata: false, capacity, localDiagnostics };
   const source = attemptChecks(meta.checks);
   const rows: Attempt[] = [];
   for await (const row of readStageRows(bucket, 's09-local', state, ATTEMPTS_FILE, AttemptSchema))
@@ -85,11 +99,15 @@ export async function collectAttempts(bucket: DataBucket, state: string) {
     next.files.find((f) => f.name === ATTEMPTS_FILE)?.sha256 !== part.sha256
   )
     throw Error('Collection observations changed');
-  return { rows, withoutWikidata: source === 'without-wikidata', capacity };
+  return { rows, withoutWikidata: source === 'without-wikidata', capacity, localDiagnostics };
 }
 
 // A digest can appear in several exports. Preserve its original scope, including
 // legacy receipts which cannot establish an exact office or the seat count then in force.
+function effectiveOutcome(r: Pick<Receipt, 'rejected' | 'outcome'>) {
+  return r.outcome ?? (r.rejected ? 'rejected' : 'verified');
+}
+
 function remember(rows: Map<string, Receipt>, r: Receipt) {
   const old = rows.get(r.digest);
   if (!old) {
@@ -98,6 +116,8 @@ function remember(rows: Map<string, Receipt>, r: Receipt) {
   }
   if (
     old.rejected !== r.rejected ||
+    effectiveOutcome(old) !== effectiveOutcome(r) ||
+    (old.cost ?? 0) !== (r.cost ?? 0) ||
     old.method !== r.method ||
     old.field !== r.field ||
     old.unit !== r.unit ||
@@ -169,6 +189,8 @@ export function reconcile(
       attempt.field,
       attempt.method,
       attempt.rejected,
+      attempt.outcome,
+      attempt.cost,
     ]);
     const earlier = seen.get(attempt.digest);
     const prior = rows.get(attempt.digest);
@@ -179,14 +201,19 @@ export function reconcile(
           prior.date !== date ||
           prior.method !== attempt.method ||
           prior.field !== attempt.field ||
-          prior.rejected !== attempt.rejected))
+          prior.rejected !== attempt.rejected ||
+          effectiveOutcome(prior) !== effectiveOutcome(attempt) ||
+          (prior.cost ?? 0) !== (attempt.cost ?? 0)))
     )
       throw Error('Conflicting method evidence');
     seen.set(attempt.digest, signature);
     if (attempt.rejected && (attempt.field || proofs.has(attempt.digest)))
       throw Error('Conflicting publication evidence');
+    const isZeroYield = attempt.outcome === 'zero_yield';
+    if (isZeroYield && proofs.has(attempt.digest)) throw Error('Conflicting publication evidence');
     if (
       !attempt.rejected &&
+      !isZeroYield &&
       ((!attempt.field && !(office.hits & rosterBit)) || !proofs.has(attempt.digest))
     ) {
       if (!rows.has(attempt.digest)) pending.add(attempt.digest);
@@ -200,6 +227,8 @@ export function reconcile(
       date,
       digest: attempt.digest,
       rejected: attempt.rejected,
+      ...(attempt.outcome !== undefined ? { outcome: attempt.outcome } : {}),
+      ...(attempt.cost !== undefined ? { cost: attempt.cost } : {}),
       method: attempt.method,
       ...(attempt.field ? { field: attempt.field } : {}),
       unit: office.unit,
@@ -228,6 +257,8 @@ export function outcomes(state: string, receipts: readonly Receipt[]): Outcome[]
     unit,
     district,
     rejected,
+    outcome,
+    cost = 0,
     field = 'sourcedRoster',
   } of unique.values()) {
     const key = JSON.stringify([date, method, type, unit, district, field, office, seats]);
@@ -247,8 +278,10 @@ export function outcomes(state: string, receipts: readonly Receipt[]): Outcome[]
       cost: 0,
     };
     row.attempted++;
-    if (rejected) row.rejected++;
-    else row.verified++;
+    const resolved = outcome ?? (rejected ? 'rejected' : 'verified');
+    if (resolved === 'rejected') row.rejected++;
+    else if (resolved === 'verified') row.verified++;
+    row.cost += cost;
     map.set(key, row);
   }
   return [...map.values()];

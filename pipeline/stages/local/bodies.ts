@@ -42,7 +42,7 @@ import { bucketKeys } from '../../lib/bucket.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import { canonicalJson } from '../../lib/confidence.ts';
 import type { Fact } from '../../lib/facts.ts';
-import { checkHours, checkPay } from '../../lib/plausibility.ts';
+import { checkHours, checkPay, checkSeats } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -53,6 +53,59 @@ export const BODY_FACTS_ORIGIN: StageId = 's09-local';
 
 /** The seat office type of a mayor and of a county executive (PIPE-local-bodies step 3). */
 const ROLE_OFFICE_TYPES = { mayor: 'mayor', executive: 'county-executive' } as const;
+
+/**
+ * Mutually disjoint governing-board families used ONLY when a discovered body's heuristic
+ * `office_type_ids` matches zero offices on its unit, while the unit's offices hold governing
+ * boards of exactly one type in the same family (e.g., a Soil and Water Conservation District
+ * discovered as `water-district-board` whose unit holds `soil-water-conservation-board`, or a
+ * Community Services / Municipal Utility District discovered under a different special-district
+ * board type). Never crosses families and never matches non-governing row/officer/judicial types.
+ */
+const GOVERNING_BOARD_FAMILIES: readonly ReadonlySet<string>[] = [
+  new Set([
+    'water-district-board',
+    'soil-water-conservation-board',
+    'hospital-district-board',
+    'transit-board',
+    'public-power-board',
+    'fire-district-board',
+    'special-district-other',
+  ]),
+  new Set(['school-board', 'community-college-board']),
+  new Set(['city-council', 'township-board', 'county-commission']),
+];
+
+/**
+ * The unit's offices for a discovered governing body: exact match on `body.office_type_ids` first,
+ * else the unit's governing-board offices when every requested type belongs to one board family
+ * and the unit holds offices of exactly one type in that same family.
+ */
+export function resolveBodyOffices(
+  body: Pick<GoverningBodyRow, 'office_type_ids'>,
+  unitOffices: readonly BodyOffice[],
+): { readonly offices: readonly BodyOffice[]; readonly resolved: boolean } {
+  const types = new Set(body.office_type_ids);
+  const exact = unitOffices
+    .filter((o) => types.has(o.officeTypeId))
+    .sort((a, b) => byString(a.slug, b.slug));
+  if (exact.length > 0) return { offices: exact, resolved: false };
+  if (unitOffices.length === 0 || body.office_type_ids.length === 0) {
+    return { offices: [], resolved: false };
+  }
+  const family = GOVERNING_BOARD_FAMILIES.find((group) =>
+    body.office_type_ids.every((id) => group.has(id)),
+  );
+  if (family === undefined) return { offices: [], resolved: false };
+  const candidates = unitOffices
+    .filter((o) => family.has(o.officeTypeId))
+    .sort((a, b) => byString(a.slug, b.slug));
+  const candidateTypes = new Set(candidates.map((o) => o.officeTypeId));
+  if (candidateTypes.size === 1) {
+    return { offices: candidates, resolved: true };
+  }
+  return { offices: [], resolved: false };
+}
 
 /** `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, as precise as the page writes it. */
 const WrittenDateSchema = z
@@ -180,12 +233,22 @@ export type BodyFactsInput = {
   readonly origin?: StageId;
 };
 
+/** A fetched body page that yielded no verified roster or link proof for an office. */
+export type BodyZeroYield = {
+  readonly office: string;
+  readonly field?: 'bodyPage' | 'contact';
+  readonly checked: string;
+  readonly cost: number;
+};
+
 export type BodyFactsOutput = {
   readonly facts: readonly Fact[];
   readonly members: readonly BodyMemberRow[];
   readonly listed: readonly ListedMemberRow[];
   /** Registered pages that were fetched but that code did not read: stage 6 extracts them. */
   readonly unread: readonly string[];
+  /** Fetched body pages that produced zero verified placements or link proofs per office. */
+  readonly zeroYields: readonly BodyZeroYield[];
   readonly counts: Readonly<Record<string, number>>;
 };
 
@@ -196,20 +259,24 @@ export type Placement =
   | { readonly slug: string; readonly seat: string | null }
   | { readonly listed: Exclude<ListedReason, 'over_seats'> };
 
-// The Maryland Manual prints "Dist. 2". In a seat's district key the same
-// label can be "district-2". These additional forms must match both the
-// kind and the number. Keep the written label on the holding.
+// The Maryland Manual prints "Dist. 2" or "Councilmanic District 2". In a seat's
+// district key the same label can be "district-2" or "district-a". These additional
+// forms must match both the kind and the identifier. Keep the written label on the holding.
+const SEAT_QUALIFIER =
+  /^(?:councilmanic|commissioner|supervisorial|election|aldermanic|magisterial)\s+/i;
+
 function placementKey(label: string): { id: string; kind: string; alternate: boolean } | null {
-  const original = seatKey(label);
+  const trimmed = label.trim().replace(SEAT_QUALIFIER, '');
+  const original = seatKey(trimmed);
   if (original !== null)
     return {
       id: original,
-      kind: /^[a-z]+/i.exec(label.trim())?.[0]?.toLowerCase() ?? '',
+      kind: /^[a-z]+/i.exec(trimmed)?.[0]?.toLowerCase() ?? '',
       alternate: false,
     };
-  const match = /^(dist\.\s+|[a-z]+-)([1-9]\d{0,2}[a-z]?)$/i.exec(label.trim());
+  const match = /^(dist\.?\s+|[a-z]+-)([1-9]\d{0,2}[a-z]?|[a-z])$/i.exec(trimmed);
   if (!match) return null;
-  const kind = match[1]?.toLowerCase().startsWith('dist.')
+  const kind = match[1]?.toLowerCase().startsWith('dist')
     ? 'district'
     : match[1]?.slice(0, -1).toLowerCase();
   if (!kind || !match[2]) return null;
@@ -449,6 +516,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
   const members: BodyMemberRow[] = [];
   const listed: ListedMemberRow[] = [];
   const unread: string[] = [];
+  const zeroYields: BodyZeroYield[] = [];
   const counts: Record<string, number> = {};
   const bump = (name: string, by = 1) => {
     counts[name] = (counts[name] ?? 0) + by;
@@ -463,17 +531,16 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
   for (const body of [...input.bodies].sort((a, b) => byString(a.unit_key, b.unit_key))) {
     bump('bodies');
     const unitOffices = officesByUnit.get(body.unit_key) ?? [];
-    const types = new Set(body.office_type_ids);
-    const bodyOffices = unitOffices
-      .filter((o) => types.has(o.officeTypeId))
-      .sort((a, b) => byString(a.slug, b.slug));
+    const matched = resolveBodyOffices(body, unitOffices);
+    const bodyOffices = matched.offices;
     const mayorOffices = unitOffices.filter((o) => o.officeTypeId === ROLE_OFFICE_TYPES.mayor);
+    if (matched.resolved) bump('bodies_office_type_resolved');
     if (bodyOffices.length === 0) bump('bodies_no_offices');
 
     const pages = [...body.pages].sort(
       (a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role),
     );
-    const reads: { read: BodyPageRead; stored: StoredBodyPage }[] = [];
+    const reads: { read: BodyPageRead; stored: StoredBodyPage; role: GoverningBodyRole }[] = [];
     for (const page of pages) {
       const stored = input.pages.get(page.url);
       if (stored === undefined) {
@@ -501,9 +568,14 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         only?.schoolBoard &&
         only.officeTypeId === 'school-board' &&
         body.office_type_ids.length === 1 &&
-        ['unit_website', 'census_listing', 'registry', 'nces', 'state_directory'].includes(
-          body.found_via,
-        ) &&
+        [
+          'unit_website',
+          'census_listing',
+          'registry',
+          'nces',
+          'state_directory',
+          'dotgov',
+        ].includes(body.found_via) &&
         (page.role === 'members' || page.role === 'home') &&
         stored.checkedUnit === body.unit_key &&
         stored.url === page.url &&
@@ -538,7 +610,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         bump('pages_unread');
         unread.push(page.url);
       }
-      reads.push({ read, stored });
+      reads.push({ read, stored, role: page.role });
     }
 
     // A second board list must agree before it can supplement an empty
@@ -632,6 +704,27 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       }
     }
 
+    // Record zero-yield roster checks when a fetched members/home page yielded no placement.
+    const rosterReads = reads.filter((r) => r.role === 'members' || r.role === 'home');
+    let latestRosterChecked: string | null = null;
+    for (const r of rosterReads) {
+      if (latestRosterChecked === null || r.stored.checkedAt > latestRosterChecked) {
+        latestRosterChecked = r.stored.checkedAt;
+      }
+    }
+    if (latestRosterChecked !== null && bodyOffices.length > 0) {
+      for (const office of bodyOffices) {
+        if (!placed.has(office.slug)) {
+          zeroYields.push({
+            office: office.slug,
+            checked: latestRosterChecked,
+            cost: rosterReads.length,
+          });
+          bump('body_roster_zero_yield');
+        }
+      }
+    }
+
     // Stated facts.
     for (const { read, stored } of reads) {
       addFindings(sink, read.findings, stored, { members: bodyOffices, mayor: mayorOffices }, bump);
@@ -639,6 +732,12 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
 
     // The body's page and its contact page (B2).
     const storedPages = reads.map((r) => r.stored);
+    let latestPageChecked: string | null = null;
+    for (const stored of storedPages) {
+      if (latestPageChecked === null || stored.checkedAt > latestPageChecked) {
+        latestPageChecked = stored.checkedAt;
+      }
+    }
     const site = input.pages.get(body.site);
     const candidates = site === undefined ? storedPages : [...storedPages, site];
     const homePage =
@@ -652,6 +751,17 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       const proof = linkProof(page.url, candidates, input.pages.get(page.url));
       if (proof === null) {
         bump(`${column}_no_proof`);
+        if (latestPageChecked !== null) {
+          const field = column === 'body_page_url' ? 'bodyPage' : 'contact';
+          for (const office of bodyOffices) {
+            zeroYields.push({
+              office: office.slug,
+              field,
+              checked: latestPageChecked,
+              cost: storedPages.length,
+            });
+          }
+        }
         continue;
       }
       if (proof.fromHeading) bump(`${column}_heading_quote`);
@@ -673,6 +783,12 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
     ),
     listed,
     unread,
+    zeroYields: zeroYields.sort(
+      (a, b) =>
+        byString(a.office, b.office) ||
+        byString(a.field ?? '', b.field ?? '') ||
+        byString(a.checked, b.checked),
+    ),
     counts,
   };
 }
@@ -719,6 +835,18 @@ function addFindings(
     if (finding.field === 'hours_per_week' && typeof finding.value === 'number') {
       if (checkHours(finding.value) !== null) {
         bump('hours_implausible');
+        continue;
+      }
+    }
+    if (finding.field === 'body_size' && typeof finding.value === 'number') {
+      if (checkSeats({ seats: null, body_size: finding.value, seats_up_next: null }) !== null) {
+        bump('body_size_implausible');
+        continue;
+      }
+    }
+    if (finding.field === 'term_years' && typeof finding.value === 'number') {
+      if (finding.value < 1 || finding.value > 10) {
+        bump('term_years_implausible');
         continue;
       }
     }

@@ -132,6 +132,9 @@ it('requires current statewide county coverage and keeps no contact columns', ()
     'Judge Elect',
   ])
     expect(circuitJudge('Madison', area.name, 'Division 1', bad, day)).toBeNull();
+  expect(
+    circuitJudge('Madison', area.name, 'Division 1', 'River Sample, V', day)?.holder,
+  ).toMatchObject({ full: 'River Sample, V', suffix: 'v' });
 });
 it('streams the direct source without redirects and respects refusals', async () => {
   const { ctx } = harness({}, new Date(at));

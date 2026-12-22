@@ -71,16 +71,18 @@ import type { ClassifiedRow } from './rows.ts';
 import type { PersonTotals, SecondSource } from './rows.ts';
 import {
   ProfileInvalidError,
+  assertStatewideProfile,
   buildStatePersonCycles,
+  seatGroupOf,
   stateFinanceLinks,
   stateScopeRow,
   windowsFor,
 } from './scope.ts';
 import {
-  NO_PURPOSE_MAP,
   StateSpendingAgreementQueueSchema,
   StateSpendingReportSchema,
   buildStateSpendingLines,
+  loadStatePurposeMap,
 } from './spending.ts';
 import type { PurposeMapLookup, WindowExpenditures } from './spending.ts';
 import { StateTopicMatchReportSchema, matchReport } from './topics-match.ts';
@@ -115,8 +117,8 @@ export type MoneyStateDeps = {
   /** Rule P's topic files (PIPE-money-topics step 2b); the repository's by default. */
   readonly topicFiles?: (repoRoot: string) => StateTopicFiles;
   /**
-   * The reviewed spending purpose map's lookup (DATA-funding-spending-purposes); none by default,
-   * so every expenditure without a mapped state code is `not_categorised`.
+   * The reviewed spending purpose map's lookup; loads `data/funding/spending-purposes.yaml` by
+   * default when present in `repoRoot`.
    */
   readonly purposeMap?: () => PurposeMapLookup;
 };
@@ -171,12 +173,13 @@ export const STATE_TOPIC_QUEUE_FILE = 'queue-state-topics.json';
 export const STATE_TOPIC_MATCH_FILE = 'report-topic-match.json';
 
 function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps {
+  const repoRoot = deps?.repoRoot ?? defaultRepoRoot();
   return {
-    repoRoot: deps?.repoRoot ?? defaultRepoRoot(),
+    repoRoot,
     adapters: deps?.adapters ?? STATE_ADAPTERS,
     categoryFiles: deps?.categoryFiles ?? (() => loadCategoryFiles()),
     topicFiles: deps?.topicFiles ?? loadStateTopicFiles,
-    purposeMap: deps?.purposeMap ?? (() => NO_PURPOSE_MAP),
+    purposeMap: deps?.purposeMap ?? (() => loadStatePurposeMap(repoRoot)),
   };
 }
 
@@ -268,6 +271,7 @@ const QueueItemSchema = z.strictObject({
         'chamber_full_name',
         'full_name',
         'name_office_district_unique',
+        'office_full_name',
       ])
       .nullable(),
     givenNameRule: z.enum(['exact', 'nickname', 'none', 'not_required']).nullable(),
@@ -495,7 +499,8 @@ async function buildState(
   ];
 
   // Step 2: inputs.
-  const { persons, missing } = await loadStatePersons(ctx, state);
+  const statewide = scopeEntry.statewide === true;
+  const { persons, missing } = await loadStatePersons(ctx, state, { statewide });
   if (missing.includes('s02-known')) {
     return stopped([...checks, failed('input:s02-known', 'no complete output')]);
   }
@@ -504,6 +509,14 @@ async function buildState(
       missing.includes(stage)
         ? failed(`input:${stage}`, 'no complete output; officeholders only')
         : passed(`input:${stage}`),
+    );
+  }
+  if (statewide) {
+    // The statewide holders; without them the statewide offices' filed candidates only.
+    checks.push(
+      missing.includes('s09-people')
+        ? failed('input:s09-people', 'no complete output; no statewide holders')
+        : passed('input:s09-people'),
     );
   }
   const nicknames = await loadNicknamePairs(ctx);
@@ -561,11 +574,16 @@ async function buildState(
   const linkPersonAbsent = used.links.length - links.length;
   let windows: StateWindow[];
   try {
+    assertStatewideProfile(rule, profile, filers);
     windows = windowsFor({
       rule,
       links,
-      chamberOf: (personKey) => personByKey.get(personKey)?.chamber ?? 'house',
+      chamberOf: (personKey) => {
+        const person = personByKey.get(personKey);
+        return person === undefined ? 'house' : person.chamber;
+      },
       termYears: profile.termYears,
+      statewideTermYears: profile.statewideTermYears ?? null,
     });
   } catch (error) {
     if (error instanceof ProfileInvalidError) {
@@ -682,10 +700,11 @@ async function buildState(
     const filerIds = links
       .filter((link) => link.personKey === personKey && link.cycle === cycle)
       .map((link) => link.filerId);
-    const chamber = byChamber ? (personByKey.get(personKey)?.chamber ?? null) : null;
+    const person = personByKey.get(personKey);
+    const group = byChamber && person !== undefined ? seatGroupOf(person) : undefined;
     const window = windows.find(
       (w) =>
-        w.cycle === cycle && w.chamber === chamber && filerIds.some((f) => w.filerIds.includes(f)),
+        w.cycle === cycle && w.seatGroup === group && filerIds.some((f) => w.filerIds.includes(f)),
     );
     return { filerIds, window };
   };
@@ -734,6 +753,7 @@ async function buildState(
     persons,
     links,
     termYears: profile.termYears,
+    statewideTermYears: profile.statewideTermYears ?? null,
     totalsOf,
     partyClassFiled,
     secondSourceOf,
@@ -1079,7 +1099,7 @@ function makeStage(
         opts,
         ready,
         deps.categoryFiles ?? (() => loadCategoryFiles()),
-        (deps.purposeMap ?? (() => NO_PURPOSE_MAP))(),
+        (deps.purposeMap ?? (() => loadStatePurposeMap(deps.repoRoot)))(),
       );
       onResult(result);
       return result;

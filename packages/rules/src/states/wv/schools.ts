@@ -12,7 +12,9 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  FeeRule,
   IsoDate,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -25,6 +27,7 @@ export const WV_SCHOOL_BOARD = 'wv_school_board';
 export const WV_SCHOOL_NONPARTISAN = 'wv_school_nonpartisan';
 
 const CODE = 'https://code.wvlegislature.gov/';
+const GUIDE_2026 = 'https://sos.wv.gov/media/468/download?inline=';
 
 /** The earliest contest this part's rules are fixtured for (the 2022 primary's calendar). */
 const FROM: IsoDate = '2022-01-01';
@@ -87,6 +90,19 @@ export const FILING_FEE = cite(
   'A candidate for county board of education shall pay a fee of $25.',
 );
 const FEE_CENTS = 2500;
+/** W. Va. Code § 3-5-8a: petition in lieu of filing fee (4 signatures per whole dollar = 100). */
+export const PETITION_IN_LIEU = cite(
+  'W. Va. Code § 3-5-8a',
+  '3-5-8a',
+  'The number of required signatures shall be four qualified voters for each whole dollar of the filing fee: Provided, That the filing fee shall be waived, in whole and not in part.',
+);
+const WRITE_IN_NO_FEE: Citation = {
+  citation: 'W. Va. Code § 3-6-4a',
+  sourceUrl: GUIDE_2026,
+  quote: 'Write-in candidates are not required to pay a filing fee or collect signatures.',
+  validFrom: FROM,
+  validTo: null,
+};
 
 /** W. Va. Code § 3-5-11(b)(1): the withdrawal deadline of an election held with the primary. */
 export const WITHDRAWAL = cite(
@@ -165,8 +181,12 @@ function boardTracks(contest: ContestRef): readonly TrackOut[] {
       petitionDue: null,
       fee: computed({ kind: 'fixed', cents: FEE_CENTS }, FILING_FEE),
       signatures: null,
-      // The petition in lieu of the fee (W. Va. Code § 3-5-8a) was not read: not given.
-      alternatives: [],
+      alternatives: [
+        {
+          kind: 'petition_in_lieu_of_fee',
+          signatures: computed<SignatureRule>({ kind: 'fixed', count: 100 }, PETITION_IN_LIEU),
+        },
+      ],
       whereToFile: computed('the clerk of the county commission', WHERE_TO_FILE),
       withdrawalDeadline: computed(addDays(closesOn, WITHDRAWAL_DAYS), WITHDRAWAL),
     },
@@ -178,8 +198,8 @@ function boardTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: null,
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
-      signatures: null,
+      fee: computed<FeeRule>({ kind: 'none' }, WRITE_IN_NO_FEE),
+      signatures: computed<SignatureRule>({ kind: 'none' }, WRITE_IN_NO_FEE),
       alternatives: [],
       whereToFile: computed('the clerk of the county commission', WRITE_IN_WHERE),
       withdrawalDeadline: null,

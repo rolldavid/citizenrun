@@ -339,7 +339,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-108&enactments=false'
         quote: 'Subject to §§ 21–122 and 21–123 of this subtitle, the Board of Trustees shall have full power to invest the assets of the several systems.'
         citation: 'Md. Code, State Personnel and Pensions § 21-108(c)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-106&enactments=false'
+      quote: 'may not receive compensation from the several systems for service as a trustee; but'
+      citation: 'Md. Code, State Personnel and Pensions § 21-106(d)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -386,7 +392,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-108&enactments=false'
         quote: 'Subject to §§ 21–122 and 21–123 of this subtitle, the Board of Trustees shall have full power to invest the assets of the several systems.'
         citation: 'Md. Code, State Personnel and Pensions § 21-108(c)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-106&enactments=false'
+      quote: 'may not receive compensation from the several systems for service as a trustee; but'
+      citation: 'Md. Code, State Personnel and Pensions § 21-106(d)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -433,7 +445,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-108&enactments=false'
         quote: 'Subject to §§ 21–122 and 21–123 of this subtitle, the Board of Trustees shall have full power to invest the assets of the several systems.'
         citation: 'Md. Code, State Personnel and Pensions § 21-108(c)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-106&enactments=false'
+      quote: 'may not receive compensation from the several systems for service as a trustee; but'
+      citation: 'Md. Code, State Personnel and Pensions § 21-106(d)(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -498,7 +516,17 @@ legislature:
       citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2026 Resolution, Item 1A(1). Ordinary member rate from January 13 through December 31, 2027.'
     schedule: 'md_gubernatorial'
     track_set: 'md_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -634,7 +662,17 @@ legislature:
       citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2026 Resolution, Item 1A(1). Ordinary member rate from January 13 through December 31, 2027.'
     schedule: 'md_gubernatorial'
     track_set: 'md_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

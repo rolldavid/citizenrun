@@ -213,6 +213,16 @@ const STATE_BOARD_FEE = cite(
   '32-608',
   '(d) For Regents of the University of Nebraska, members of the State Board of Education, and directors of metropolitan utilities districts, twenty-five dollars.',
 );
+const DECLINE_PRIMARY = cite(
+  'Neb. Rev. Stat. 32-622(1)',
+  '32-622',
+  'If any person who has filed for elective office pursuant to subsection (1) of section 32-606 notifies the filing officer in writing duly acknowledged by March 1 before the primary election that he or she declines to be a candidate, the name shall not be printed on the primary election ballot, but no declination shall be effective after such date.',
+);
+const DECLINE_GENERAL = cite(
+  'Neb. Rev. Stat. 32-622(2)',
+  '32-622',
+  '(2) If any person who has filed for elective office pursuant to subsection (2) of section 32-606 notifies the filing officer in writing duly acknowledged by August 1 before the general election that he or she declines to be a candidate, the name shall not be printed on the general election ballot, but no declination shall be effective after such date.',
+);
 const STATE_CANVASS = cite(
   'Neb. Rev. Stat. 32-1037',
   '32-1037',
@@ -422,9 +432,11 @@ function primaryTracks(
   holidays: StateHolidays,
 ): readonly TrackOut[] {
   const year = yearOf(contest.date);
+  const decline = computed(due(`${String(year)}-03-01`, holidays), DECLINE_PRIMARY);
   const form = (kind: TrackKind, closes: IsoDate, citation: Citation): TrackOut => ({
     ...track(office, kind, computed(due(closes, holidays), citation)),
     opensOn: computed(`${String(year)}-01-05`, citation),
+    withdrawalDeadline: decline,
   });
   return [
     form('incumbent', `${String(year)}-02-15`, INCUMBENT_WINDOW),
@@ -462,9 +474,11 @@ function generalOnlyTracks(
     return [];
   }
   const year = yearOf(contest.date);
+  const decline = computed(due(`${String(year)}-08-01`, holidays), DECLINE_GENERAL);
   const form = (kind: TrackKind, closes: IsoDate, citation: Citation): TrackOut => ({
     ...track(office, kind, computed(due(closes, holidays), citation)),
     opensOn: computed(`${String(year)}-01-05`, citation),
+    withdrawalDeadline: decline,
   });
   return [
     form('incumbent', `${String(year)}-07-15`, GENERAL_INCUMBENT_WINDOW),

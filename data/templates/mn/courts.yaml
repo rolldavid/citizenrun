@@ -30,7 +30,13 @@ statewide:
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23642900
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'Chief Justice, Supreme Court $236,429'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -92,7 +98,13 @@ statewide:
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21493500
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'Supreme Court Associate Justice $214,935'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -170,7 +182,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/244.11'
         quote: 'The court may dismiss or affirm the appeal, vacate or set aside the sentence imposed or stayed and direct entry of an appropriate sentence or order further proceedings to be had as the court may direct.'
         citation: 'Minn. Stat. 244.11, subd. 2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20252800
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'Court of Appeals Judge $202,528'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding Chief Judge rate ($212,650); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -252,7 +270,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -335,7 +359,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -418,7 +448,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -501,7 +537,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -584,7 +626,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -667,7 +715,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -750,7 +804,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -833,7 +893,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -916,7 +982,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -999,7 +1071,13 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
         quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
         citation: 'Minn. Stat. 278.01, subd. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19011700
+      period: 'year'
+      source_url: 'https://www.lcc.mn.gov/cc/2025/2025_Compensation_Council_Report.pdf'
+      quote: 'District Court Judge $190,117'
+      citation: 'Minnesota Compensation Council, 2025 Report (March 31, 2025), current statutory judicial salaries (Minn. Stat. § 15A.082), excluding District Court Chief Judge rate ($199,622); rates unchanged through FY 2027'
     pay_range: null
     benefits: null
     eligibility:

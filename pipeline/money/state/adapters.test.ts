@@ -8,23 +8,32 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadFundingFiles, loadSources } from '../../lib/data-files.ts';
+import { isReadSource, loadFundingFiles, loadSources } from '../../lib/data-files.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { arSosEntry } from '../../sources/states/ar-sos.ts';
+import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
+import { ksSosEntry } from '../../sources/states/ks-sos.ts';
+import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
 import { laEthicsEntry, laReportUrl } from '../../sources/states/la-ethics.ts';
 import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
 import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncFilerPageUrl, ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
+import { ndSosEntry } from '../../sources/states/nd-sos.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
+import { utLtgovEntry } from '../../sources/states/ut-ltgov.ts';
 import { vaElectEntry, vaReportUrl } from '../../sources/states/va-elect.ts';
+import { vtSosEntry } from '../../sources/states/vt-sos.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
+import { wiEthicsEntry } from '../../sources/states/wi-ethics.ts';
+import { wySosEntry } from '../../sources/states/wy-sos.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { BUILD_ENV } from '../build-testing.ts';
@@ -46,10 +55,85 @@ import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './type
 // The registered states with no entry in data/funding/scopes.yaml, ascending; [] when none.
 const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA', 'NY', 'PA'];
 
+// The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
+// none. Each such entry says `statewide: true` with no adapter to list a statewide filer.
+const STATES_AWAITING_ADAPTER: readonly string[] = [];
+
+/**
+ * The campaign finance entries of states that have no adapter, each recorded `adapter: none` with
+ * its reason, so that no run reads them: a challenge (AK), the pages the pipeline's browser cannot
+ * use (D-1059: CT, GA, ID; MD, OR, WV), a search with no list (MT) and a table with no file (TN).
+ */
+const NOT_READ_ENTRIES: Readonly<Record<string, { state: string; reason: string }>> = {
+  'ak-apoc-cf': { state: 'AK', reason: 'blocked' },
+  'ct-seec-cf': { state: 'CT', reason: 'not_reachable' },
+  'ga-ethics-cf': { state: 'GA', reason: 'not_reachable' },
+  'id-sos-cf': { state: 'ID', reason: 'not_reachable' },
+  'md-sbe-cf': { state: 'MD', reason: 'not_reachable' },
+  'mt-copp-cf': { state: 'MT', reason: 'no_list' },
+  'or-sos-cf': { state: 'OR', reason: 'not_reachable' },
+  'tn-ref-cf': { state: 'TN', reason: 'rendered_table' },
+  'wv-sos-cf': { state: 'WV', reason: 'not_reachable' },
+};
+
 const PILOTS = ['WA', 'TX', 'VA', 'NC', 'LA'] as const;
 /** The later state adapters, in ascending order of state code. */
-const LANE = ['CA', 'IA', 'MA', 'MN', 'NY', 'PA'] as const;
+const LANE = [
+  'AR',
+  'AZ',
+  'CA',
+  'IA',
+  'KS',
+  'KY',
+  'MA',
+  'MN',
+  'ND',
+  'NY',
+  'PA',
+  'UT',
+  'VT',
+  'WI',
+  'WY',
+] as const;
 const REGISTERED = [...PILOTS, ...LANE] as const;
+
+/**
+ * Every other state and the District of Columbia: no registered adapter (a refused or unusable
+ * source, an adapter not built, or a module awaiting a ruling).
+ */
+const NO_ADAPTER = [
+  'AK',
+  'AL',
+  'CO',
+  'CT',
+  'DC',
+  'DE',
+  'FL',
+  'GA',
+  'HI',
+  'ID',
+  'IL',
+  'IN',
+  'MD',
+  'ME',
+  'MI',
+  'MO',
+  'MS',
+  'MT',
+  'NE',
+  'NH',
+  'NJ',
+  'NM',
+  'NV',
+  'OH',
+  'OK',
+  'OR',
+  'RI',
+  'SC',
+  'SD',
+  'TN',
+  'WV',
+] as const;
 
 /** The window rule each adapter's contributions accept. */
 const RULE_OF: Readonly<Record<(typeof REGISTERED)[number], StateWindowRule>> = {
@@ -58,22 +142,40 @@ const RULE_OF: Readonly<Record<(typeof REGISTERED)[number], StateWindowRule>> = 
   VA: 'election_cycle_by_chamber',
   NC: 'two_year_dated',
   LA: 'election_cycle_by_chamber',
+  AR: 'two_year_dated',
+  AZ: 'two_year_dated',
   CA: 'two_year_dated',
   IA: 'two_year_dated',
+  KS: 'two_year_dated',
+  KY: 'two_year_dated',
   MA: 'two_year_dated',
   MN: 'two_year_dated',
+  ND: 'two_year_dated',
   NY: 'two_year_dated',
   PA: 'two_year_dated',
+  UT: 'two_year_dated',
+  VT: 'two_year_dated',
+  WI: 'two_year_dated',
+  WY: 'two_year_dated',
 };
 
 /** The lane adapters by state. */
 const LANE_ENTRIES: readonly StateAdapterEntry[] = [
+  arSosEntry,
+  azSosEntry,
   caCalaccessEntry,
   iaEcdbEntry,
+  ksSosEntry,
+  kyKrefEntry,
   maOcpfEntry,
   mnCfbEntry,
+  ndSosEntry,
   nyBoeEntry,
   paDosEntry,
+  utLtgovEntry,
+  vtSosEntry,
+  wiEthicsEntry,
+  wySosEntry,
 ];
 
 const CATEGORIES = new Set(['organisation', 'party_caucus', 'individual', 'self', 'unclassified']);
@@ -147,7 +249,7 @@ afterEach(() => {
 });
 
 describe('the state funding registry', () => {
-  it('the registry holds wa-pdc, tx-tec, va-elect, nc-sbe-cf and la-ethics in that order, then ca-calaccess, ia-ecdb, ma-ocpf, mn-cfb, ny-boe and pa-dos by state code', () => {
+  it('the registry holds wa-pdc, tx-tec, va-elect, nc-sbe-cf and la-ethics in that order, then every later adapter by state code', () => {
     expect(STATE_ADAPTERS).toEqual([
       waPdcEntry,
       txTecEntry,
@@ -162,22 +264,106 @@ describe('the state funding registry', () => {
       'va-elect',
       'nc-sbe-cf',
       'la-ethics',
+      'ar-sos',
+      'az-sos',
       'ca-calaccess',
       'ia-ecdb',
+      'ks-sos',
+      'ky-kref',
       'ma-ocpf',
       'mn-cfb',
+      'nd-sos',
       'ny-boe',
       'pa-dos',
+      'ut-ltgov',
+      'vt-sos',
+      'wi-ethics',
+      'wy-sos',
     ]);
     expect(STATE_ADAPTERS.map((entry) => entry.state)).toEqual([...REGISTERED]);
     const later = STATE_ADAPTERS.slice(PILOTS.length).map((entry) => entry.state);
     expect(later).toEqual([...later].sort());
   });
 
+  it('a state with no adapter whose campaign finance source was not usable has its entry recorded adapter none with the reason, and no scope entry', async () => {
+    const sources = await loadSources();
+    const scopes = scopeEntries();
+    for (const [id, expected] of Object.entries(NOT_READ_ENTRIES)) {
+      const entry = sources.find((source) => source.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.state, id).toBe(expected.state);
+      expect(entry?.kind, id).toBe('adapter');
+      expect(entry?.adapter, id).toBe('none');
+      expect(entry?.reason, id).toBe(expected.reason);
+      expect(isReadSource(entry ?? { forbidden: false }), id).toBe(false);
+      expect(entry?.cadence, id).toBeUndefined();
+      expect(entry?.schedule, id).toBeUndefined();
+      expect(
+        entry?.notes?.startsWith(expected.reason === 'blocked' ? 'refused on ' : 'No adapter'),
+        id,
+      ).toBe(true);
+      expect(stateAdapterFor(expected.state), id).toBeNull();
+      expect(scopes.has(expected.state), id).toBe(false);
+      expect(NO_ADAPTER, id).toContain(expected.state);
+    }
+  });
+
   it('a state whose source was refused has no adapter', () => {
     for (const state of ['CO', 'FL', 'HI', 'IL', 'IN', 'MI', 'OH']) {
       expect(stateAdapterFor(state), state).toBeNull();
     }
+  });
+
+  it('every state with no usable source, no built adapter or a module awaiting a ruling has no adapter, and with the registered states they are the 50 states and the District of Columbia', () => {
+    for (const state of NO_ADAPTER) {
+      expect(stateAdapterFor(state), state).toBeNull();
+    }
+    const all = [...REGISTERED, ...NO_ADAPTER];
+    expect(new Set(all).size).toBe(all.length);
+    expect(all.length).toBe(51);
+    expect([...NO_ADAPTER]).toEqual([...NO_ADAPTER].sort());
+    for (const state of all) {
+      expect(state, state).toMatch(/^[A-Z]{2}$/);
+    }
+  });
+
+  it('statewide is true exactly for registered states whose profile has statewideOfficeOf', () => {
+    const entries = scopeEntries();
+    const registered = new Set<string>(STATE_ADAPTERS.map((entry) => entry.state));
+    for (const entry of STATE_ADAPTERS) {
+      const scope = entries.get(entry.state);
+      if (scope === undefined) {
+        expect(STATES_AWAITING_SCOPE_ENTRY, entry.state).toContain(entry.state);
+        continue;
+      }
+      expect(scope.statewide === true, entry.state).toBe(
+        entry.profile.statewideOfficeOf !== undefined,
+      );
+    }
+    const withoutAdapter = [...entries.values()]
+      .filter((scope) => !registered.has(scope.scope))
+      .map((scope) => scope.scope)
+      .sort();
+    expect(withoutAdapter).toEqual([...STATES_AWAITING_ADAPTER]);
+    for (const state of STATES_AWAITING_ADAPTER) {
+      expect(stateAdapterFor(state), state).toBeNull();
+    }
+  });
+
+  it('statewideTermYears is set exactly on the election_cycle_by_chamber profiles that list statewide filers', () => {
+    for (const entry of STATE_ADAPTERS) {
+      const state = entry.state as (typeof REGISTERED)[number]; // REGISTERED lists every registered state, as the first case proves
+      const needed =
+        RULE_OF[state] === 'election_cycle_by_chamber' &&
+        entry.profile.statewideOfficeOf !== undefined;
+      const years = entry.profile.statewideTermYears ?? null;
+      expect(years !== null, entry.id).toBe(needed);
+      if (years !== null) {
+        expect(Number.isInteger(years) && years > 0, entry.id).toBe(true);
+      }
+    }
+    expect(vaElectEntry.profile.statewideTermYears).toBe(4);
+    expect(laEthicsEntry.profile.statewideTermYears).toBe(4);
   });
 
   it('stateAdapterFor returns each entry by its state and null for a state with no adapter', () => {

@@ -71,11 +71,13 @@ function stutsman(pages: readonly Line[]) {
       const label = cell(row, 8),
         person = cell(row, 105);
       if (!label.endsWith(' Township')) return null;
-      const [name, title, ...more] = person.split(', ');
+      const parts = person.split(', ');
+      const [first = '', second = '', third = ''] = parts;
+      const hasSuffix = parts.length === 3 && /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(second);
       entries.push({
         town: label.slice(0, -9),
-        name: name ?? '',
-        title: more.length ? '' : (title ?? ''),
+        name: hasSuffix ? first + ', ' + second : first,
+        title: hasSuffix ? third : parts.length === 2 ? second : '',
         years: cell(row, 471),
       });
     }
@@ -131,7 +133,7 @@ export function ndOfficer(s: Source, entry: Entry, day: string) {
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||
-    !/^[\p{L}.'’ -]+$/u.test(name) ||
+    !/^[\p{L}.'’ -]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(name) ||
     /\b(?:county|township|clerk|chairman|supervisor|treasurer|assessor|vacant|interim|appointed|open|former|acting|vacancy|deceased|resigned|unknown|none|unfilled|unorganized)\b/i.test(
       name,
     )

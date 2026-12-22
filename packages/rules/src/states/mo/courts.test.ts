@@ -299,6 +299,9 @@ describe('Missouri courts part', () => {
         },
       ]);
     }
+    expect(county?.withdrawalDeadline?.value).toBe('2026-05-19');
+    expect(county?.withdrawalDeadline?.citation.citation).toBe('RSMo 115.359');
+    expect(circuit?.withdrawalDeadline?.value).toBe('2026-05-19');
     const tracks = rules.filingTracks({
       office: office(CIRCUIT_36_JUDGE, 'circuit'),
       contest: general('2026-11-03'),
@@ -321,8 +324,11 @@ describe('Missouri courts part', () => {
         { kind: 'fixed', count: 10_000 },
         'the Secretary of State',
       ],
-      ['write_in', null, '2026-10-23', '17:00', null, null],
+      ['write_in', null, '2026-10-23', '17:00', null, 'the proper election authority'],
     ]);
+    expect(tracks[0]?.petitionOpens?.value).toBe('2024-11-06');
+    expect(tracks[0]?.withdrawalDeadline?.value).toBe('2026-08-18');
+    expect(tracks[0]?.withdrawalDeadline?.citation.citation).toBe('RSMo 115.359');
     // The write-in text read is in force from 28 August 2026: the 2024 general has no write-in track.
     expect(
       rules

@@ -162,14 +162,22 @@ describe('WV special-district rules', () => {
 
   it('the fee, filing officer and citations of the certificate of announcement', () => {
     const contest: ContestRef = { date: '2026-05-12', kind: 'general', party: null };
-    const [supervisor] = tracksOf(SUPERVISORS, contest);
+    const [supervisor, writeIn] = tracksOf(SUPERVISORS, contest);
     expect(supervisor?.fee?.value).toEqual({ kind: 'fixed', cents: 1000 });
     expect(supervisor?.fee?.citation.quote).toContain(
       'any other county office shall pay a fee of $10',
     );
+    expect(supervisor?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
+      ['petition_in_lieu_of_fee', { kind: 'fixed', count: 40 }],
+    ]);
+    expect(supervisor?.alternatives[0]?.signatures.citation.citation).toBe('W. Va. Code § 3-5-8a');
+    expect(supervisor?.withdrawalDeadline?.value).toBe('2026-02-17');
+    expect(supervisor?.withdrawalDeadline?.citation.citation).toBe('W. Va. Code § 3-5-11(b)(1)');
     expect(supervisor?.whereToFile?.value).toBe('the clerk of the county commission');
     expect(supervisor?.closesOn.citation.quote).toContain('last Saturday in January');
     expect(supervisor?.signatures).toBeNull();
+    expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
     const [park] = tracksOf(PARK, contest);
     expect(park?.fee?.value).toEqual({ kind: 'fixed', cents: 1000 });
     expect(park?.whereToFile).toBeNull();

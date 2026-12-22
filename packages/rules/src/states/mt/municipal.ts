@@ -216,17 +216,30 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
   };
 }
 
+const DECLARATION_ONLY = cite(
+  'MCA 13-10-201(3)',
+  `${MCA}${sectionPath('13-10-201')}`,
+  '(3) Each candidate shall sign the declaration and send with it the required filing fee or, in the case of an indigent candidate, send with it the documents required by 13-10-203.',
+  TEXT_2017_FROM,
+);
+const WITHDRAWAL = cite(
+  'MCA 13-1-403(3)',
+  `${MCA}${sectionPath('13-1-403')}`,
+  '(3) Consistent with the withdrawal deadline in 13-10-325 for primary elections, a candidate may not withdraw after the candidate filing deadline provided in subsection (1).',
+  TEXT_2017_FROM,
+);
+
 /** The declaration for nomination, filed for the primary (13-14-112(4)(b)). */
 function declarationTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   const window = selectVersion(WINDOW_VERSIONS, contest.date);
+  const closes = dueDay(contest.date, window.closesDays, window.citation, holidays);
   return {
-    ...emptyTrack(
-      'nonpartisan',
-      dueDay(contest.date, window.closesDays, window.citation, holidays),
-    ),
+    ...emptyTrack('nonpartisan', closes),
     opensOn: dueDay(contest.date, window.opensDays, window.citation, holidays),
     closesTime: computed('17:00', window.citation),
+    signatures: computed({ kind: 'none' }, DECLARATION_ONLY),
     whereToFile: computed('the county election administrator', WHERE),
+    withdrawalDeadline: computed(closes.value, WITHDRAWAL),
   };
 }
 
@@ -258,6 +271,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', dueDay(contest.date, days, citation, holidays)),
     closesTime: computed('17:00', citation),
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed('the election administrator', citation),
   };
 }

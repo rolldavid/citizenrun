@@ -822,7 +822,17 @@ legislature:
       citation: 'N.M. Const. art. IV, sec. 10, Legislative Council Service, Constitutional Amendments 2026, Amendment 4, Per Diem and Mileage (before the Fifty-Ninth Legislature)'
     schedule: 'nm_legislature'
     track_set: 'nm_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives which shall be designated the legislature of the state of New Mexico, and shall hold its sessions at the seat of government.'
+        citation: 'N.M. Const. art. IV, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives which shall be designated the legislature of the state of New Mexico, and shall hold its sessions at the seat of government.'
+        citation: 'N.M. Const. art. IV, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -883,7 +893,17 @@ legislature:
       citation: 'N.M. Const. art. IV, sec. 10, Legislative Council Service, Constitutional Amendments 2026, Amendment 4, Per Diem and Mileage (before the Fifty-Ninth Legislature)'
     schedule: 'nm_legislature'
     track_set: 'nm_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives which shall be designated the legislature of the state of New Mexico, and shall hold its sessions at the seat of government.'
+        citation: 'N.M. Const. art. IV, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives which shall be designated the legislature of the state of New Mexico, and shall hold its sessions at the seat of government.'
+        citation: 'N.M. Const. art. IV, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

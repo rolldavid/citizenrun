@@ -142,6 +142,11 @@ const CITY_SIGNATURES = cite(
   'For a candidate in a city, at least twenty-five registered electors residing within the city',
   '2015-08-05',
 );
+const WITHDRAWAL = cite(
+  'C.R.S. 31-10-303(1)',
+  'Any person who has been nominated and who has accepted a nomination may cause his or her name to be withdrawn from such nomination at any time prior to sixty-three days before election by a written affidavit withdrawing from such nomination. The affidavit stating withdrawal shall be signed by the candidate and filed with the clerk.',
+  '2015-08-05',
+);
 
 type PetitionRule = (
   contest: ContestRef,
@@ -155,6 +160,12 @@ const petition2018: PetitionRule = (contest, holidays, signatures) => {
   const unrolled = daysBefore(contest.date, 71);
   const due = roll(unrolled, 'previous_business_day', holidays(yearOf(unrolled)));
   const dueOn = computed(due, due === unrolled ? FILE_BY : PRECEDING_DAY);
+  const withdrawalUnrolled = daysBefore(contest.date, 63);
+  const withdrawal = roll(
+    withdrawalUnrolled,
+    'previous_business_day',
+    holidays(yearOf(withdrawalUnrolled)),
+  );
   return {
     track: 'nonpartisan',
     // No section names a first day to file apart from the circulation window.
@@ -168,7 +179,10 @@ const petition2018: PetitionRule = (contest, holidays, signatures) => {
     signatures,
     alternatives: [],
     whereToFile: computed('the clerk', FILE_BY),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      withdrawal,
+      withdrawal === withdrawalUnrolled ? WITHDRAWAL : PRECEDING_DAY,
+    ),
   };
 };
 

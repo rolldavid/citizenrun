@@ -28,8 +28,10 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  FeeRule,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -85,6 +87,14 @@ const CODE = 'https://code.wvlegislature.gov/';
 /** The Secretary of State's 2024 elections calendar, as published at its own address. */
 const CALENDAR_2024 =
   'https://sos.wv.gov/elections/Documents/West%20Virginia%20Election%20Calendar.pdf';
+const GUIDE_2026 = 'https://sos.wv.gov/media/468/download?inline=';
+const WRITE_IN_NO_FEE: Citation = {
+  citation: 'W. Va. Code § 3-6-4a',
+  sourceUrl: GUIDE_2026,
+  quote: 'Write-in candidates are not required to pay a filing fee or collect signatures.',
+  validFrom: FIRST_FILING_DATE,
+  validTo: null,
+};
 
 function cite(
   citation: string,
@@ -439,6 +449,8 @@ function certificate(office: OfficeRef, election: IsoDate, holidays: StateHolida
 function writeIn(office: OfficeRef, election: IsoDate, holidays: StateHolidays): TrackOut {
   return track('write_in', {
     closesOn: dayOrNext(daysBefore(election, 49), WRITE_IN, holidays),
+    fee: computed<FeeRule>({ kind: 'none' }, WRITE_IN_NO_FEE),
+    signatures: computed<SignatureRule>({ kind: 'none' }, WRITE_IN_NO_FEE),
     whereToFile: computed(
       whereToFile(office, selectVersion(CERTIFICATE, election)).value,
       WRITE_IN_WHERE,

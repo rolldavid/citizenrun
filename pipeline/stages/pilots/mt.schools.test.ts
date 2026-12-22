@@ -630,15 +630,23 @@ describe('Montana statute pass, school', () => {
         key,
       ).toEqual(['none', 0, 'year', 'MCA 20-3-311']);
     }
-    // The community college trustees' statute gives mileage only (20-15-224(4)): pay not known.
-    expect(mergedEntry('community-college-district', 'community-college-trustees').pay).toBeNull();
+    // MCA 20-15-104(1)(d): unlawful for a community college district trustee to receive or accept
+    // any compensation or reward for services rendered as trustee; no ceiling is set.
+    expect(
+      mergedEntry('community-college-district', 'community-college-trustees').pay,
+    ).toMatchObject({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      citation: 'MCA 20-15-104(1)(d)',
+    });
     const college = mergedOffice(FLATHEAD_COLLEGE, 'community-college-board');
     expect([
       college.pay_kind,
       college.pay_amount_cents,
       college.pay_max_cents,
       college.pay_max_period,
-    ]).toEqual([null, null, null, null]);
+    ]).toEqual(['none', 0, null, null]);
   });
 
   it('elected superintendents, and no elected regents', () => {

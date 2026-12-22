@@ -226,6 +226,8 @@ describe('South Dakota courts part', () => {
     expect(petition?.closesOn.citation.citation).toBe('SDCL 12-6-4');
     expect(petition?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
     expect(petition?.whereToFile?.value).toBe('the Secretary of State');
+    expect(petition?.withdrawalDeadline?.value).toBe('2030-03-21');
+    expect(petition?.withdrawalDeadline?.citation.citation).toBe('SDCL 12-6-8.1');
     // The general's nominees come from the primary, or every candidate when no more than two file.
     expect(
       rules.filingTracks({

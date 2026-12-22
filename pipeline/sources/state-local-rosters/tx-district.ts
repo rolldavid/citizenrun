@@ -67,7 +67,11 @@ export function txPrintedJudges(pages: readonly (readonly PdfItem[])[]) {
     }
   return index;
 }
-const norm = (s: string) => words(s).replaceAll('’', "'").toLowerCase();
+const norm = (s: string) =>
+  words(s)
+    .replaceAll('’', "'")
+    .replace(/,?\s+(jr|sr|ii|iii|iv|v)\.?$/iu, ' $1')
+    .toLowerCase();
 export function txJudgeTable(html: string) {
   const $ = load(html),
     tables = $('[id="tblSearchResults"]');

@@ -82,14 +82,17 @@ export function scDnrSeats(input: {
       r.party !== null
     )
       continue;
-    const labels = [
+    const norm = (s: string) =>
+      s.toLowerCase().replace(/&/gu, ' and ').replace(/\s+/gu, ' ').trim();
+    const suffixes = [
+      ' Conservation District',
       ' Soil Conservation District',
       ' Soil and Conservation District',
       ' Soil and Water Conservation District',
-    ].map((x) => (d.county + x).toLowerCase());
+    ];
+    const labels = [d.county, d.area].flatMap((prefix) => suffixes.map((x) => norm(prefix + x)));
     const units = input.units.filter(
-      (u) =>
-        u.state === 'SC' && u.kind === 'special_district' && labels.includes(u.name.toLowerCase()),
+      (u) => u.state === 'SC' && u.kind === 'special_district' && labels.includes(norm(u.name)),
     );
     const [u] = units,
       o = input.records.get(r.slug);

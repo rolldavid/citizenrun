@@ -708,7 +708,7 @@ function countyTracks(
           opensOn: published?.opensOn ?? computed(`${String(year)}-01-01`, rule.party),
           closesOn: computed(deadline, published?.close ?? rule.party),
           petitionDue: null,
-          signatures: null,
+          signatures: computed({ kind: 'none' }, rule.party),
           whereToFile: computed(
             "the circuit clerk of the candidate's county of residence",
             rule.party,

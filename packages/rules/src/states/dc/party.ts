@@ -214,18 +214,18 @@ function filingTracks(
   // regular business day, as the Board's calendars move the first filing day.
   const opensOn = roll(addDays(contest.date, -FIRST_FILING_DAYS), 'next_business_day', calendar);
   const closesOn = roll(addDays(contest.date, -LAST_FILING_DAYS), 'next_business_day', calendar);
+  const closes = computed(closesOn, LAST_FILING_DAY);
   return [
     {
       track: 'party_primary',
       opensOn: computed(opensOn, FIRST_FILING_DAY),
-      closesOn: computed(closesOn, LAST_FILING_DAY),
+      closesOn: closes,
       closesTime: computed('17:00', FIVE_PM),
       petitionOpens: computed(
         addDays(contest.date, -PETITIONS_AVAILABLE_DAYS),
         AVAILABLE_AND_FIRST_FILING,
       ),
-      // The petition is the nomination paper itself: closesOn is its deadline.
-      petitionDue: null,
+      petitionDue: closes,
       // No section read sets a fee for a party office.
       fee: null,
       // 500 or 1% of the party's electors for a national or at-large seat, and 100 or 1% of the

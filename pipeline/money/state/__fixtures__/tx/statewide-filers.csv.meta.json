@@ -1,0 +1,15 @@
+{
+  "url": "https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip",
+  "fetchedAt": "2026-12-21T07:41:49.849Z",
+  "sha256": "8216bf534ea5e8b5e00b7680056517acad37d9e92ae3c2dbbc2bc83257a578ab",
+  "contentType": "text/csv",
+  "originalSha256": "57255fd26d1fbab2493cad986e468aa321234783895fa82c09a0de7b7c47f07c",
+  "transformations": [
+    "cut to 6 rows: the COH and SPK accounts holding or seeking the office the adapter resolves to governor, current officeholders first, then active, the newest first",
+    "redacted: filerMailingCity, filerMailingPostalCode, filerMailingStateCd, filerNameFirst, filerNameLast, filerNamePrefixCd, filerNameShort, filerPrimaryPhoneNumber, filerPrimaryUsaPhoneFlag,",
+    "and filerStreetAddr1, filerStreetCity, filerStreetPostalCode, filerStreetStateCd, treasAppointorNameFirst, treasAppointorNameLast, treasMailingCity, treasMailingPostalCode, treasMailingStateCd,",
+    "and treasNameFirst, treasNameLast, treasNamePrefixCd, treasNameShort, treasPrimaryPhoneNumber, treasPrimaryUsaPhoneFlag, treasStreetAddr1, treasStreetAddr2, treasStreetCity, treasStreetPostalCode,",
+    "and treasStreetStateCd replaced by fixture values; contestSeekOfficeCd, filerEffStartDt, filerMailingAddr1, filerMailingAddr2, filerMailingCountryCd, filerPersentTypeCd, filerStreetCountryCd,",
+    "and modifiedElectCycleFlag, recordType, treasEffStartDt, treasFilerpersStatusCd, treasMailingAddr1, treasMailingCountryCd, treasPersentTypeCd, treasStreetCountryCd, unexpendContribFilerFlag emptied"
+  ]
+}

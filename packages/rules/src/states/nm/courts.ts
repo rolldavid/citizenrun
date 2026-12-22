@@ -673,7 +673,10 @@ function primaryWriteInTrack(office: OfficeRef, primary: IsoDate): TrackOut {
       : null,
     alternatives: [],
     whereToFile: where(office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: {
+      value: nthWeekdayOfMonth(year, 4, TUESDAY, 1),
+      citation: PRIMARY_WITHDRAWAL,
+    },
   };
 }
 
@@ -693,7 +696,7 @@ function independentTrack(office: OfficeRef, election: IsoDate, holidays: StateH
         : null,
     alternatives: [],
     whereToFile: where(office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: nextBusinessDay(daysBefore(election, 70), LOCAL_WITHDRAWAL, holidays),
   };
 }
 
@@ -714,7 +717,7 @@ function generalWriteInTrack(
     signatures: now ? { value: governorVotes(1), citation: WRITE_IN_GENERAL } : null,
     alternatives: [],
     whereToFile: where(office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: nextBusinessDay(daysBefore(election, 70), LOCAL_WITHDRAWAL, holidays),
   };
 }
 

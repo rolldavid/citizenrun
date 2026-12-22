@@ -34,6 +34,19 @@ export type Evidence = {
   };
 };
 
+export const VERIFIED_CHECK_FIELDS = [
+  'bodyPage',
+  'contact',
+  'sourcedRoster',
+  'paySignal',
+  'citedPay',
+  'unpaid',
+  'upcoming',
+  'track',
+  'filingDestination',
+  'cutoffTime',
+] as const;
+
 export function verifiedChecks(
   office: string,
   row: { type: string; unit: string; district: string | null; seats: number | null },

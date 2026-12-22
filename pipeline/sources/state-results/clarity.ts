@@ -17,6 +17,7 @@ import {
   SOURCE_ID as ENHANCED_VOTING_ID,
   dataApiUrl,
   enhancedVotingSite,
+  parseEnhancedVotingClient,
   parseEnhancedVotingData,
 } from '../enhanced-voting.ts';
 import type { EnhancedVotingSite } from '../enhanced-voting.ts';
@@ -40,7 +41,7 @@ export const CLARITY_ELECTIONS_FILE = 'clarity-elections.yaml';
 export const DETAIL_XML = 'detail.xml';
 
 export type ClarityScope = 'statewide' | 'county';
-type ClaritySourceId = 'co-sos-results' | 'clarity-enr';
+type ClaritySourceId = 'co-sos-results' | 'ia-clarity-results' | 'clarity-enr';
 
 /**
  * The text marking the certified canvass, as data/sources.yaml records it (`certified_label`);
@@ -48,6 +49,7 @@ type ClaritySourceId = 'co-sos-results' | 'clarity-enr';
  */
 export const CLARITY_CERTIFIED_LABELS: Readonly<Record<ClaritySourceId, string | null>> = {
   'co-sos-results': null,
+  'ia-clarity-results': null,
   'clarity-enr': null,
 };
 
@@ -321,6 +323,7 @@ export function carriesCertifiedLabel(detailXml: Uint8Array, label: string | nul
 function sourceIdOf(state: StateCode, scope: ClarityScope): ClaritySourceId {
   if (scope === 'county') return 'clarity-enr';
   if (state === 'CO') return 'co-sos-results';
+  if (state === 'IA') return 'ia-clarity-results';
   throw new Error(`no statewide Clarity source is registered for ${state}`);
 }
 
@@ -437,7 +440,7 @@ export function claritySource(
 
 /** `<origin>/results/public/api/elections/<client>/<election>/data`: the client of a stored answer. */
 const DATA_URL_CLIENT =
-  /^\/results\/public\/api\/elections\/([a-z0-9-]{2,80})\/([A-Za-z0-9_-]{1,121})\/data$/u;
+  /^\/results\/public\/api\/elections\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/([A-Za-z0-9_-]{1,121})\/data$/u;
 
 /**
  * The stored file of a site's answer: its county (`state` for a statewide site), client and
@@ -451,8 +454,8 @@ export function enhancedVotingFileName(
 }
 
 /**
- * The client, election and state of a stored answer's URL (the state its client's name ends in,
- * or a statewide client's own code); null for any other URL.
+ * The client, election and state of a stored answer's URL (a state code, a state-name slug, or a
+ * county client ending in `-<state code>`); null for any other URL.
  */
 export function enhancedVotingAnswerSite(
   url: string,
@@ -467,21 +470,24 @@ export function enhancedVotingAnswerSite(
   const client = match?.[1];
   const election = match?.[2];
   if (client === undefined || election === undefined) return null;
-  const state = stateOfCode(client.slice(-2));
-  if (state === null || (client.length !== 2 && client.at(-3) !== '-')) return null;
+  const parsedClient = parseEnhancedVotingClient(client);
+  if (parsedClient === null) return null;
+  const state = stateOfCode(parsedClient.state);
+  if (state === null) return null;
   return { client, election, state };
 }
 
-/** A stored answer's scope from its URL: a two-letter client is a state's own site. */
+/** A stored answer's scope from its URL: a statewide client (state code or state name) is statewide. */
 export function enhancedVotingScope(dataUrl: string): 'county' | 'statewide' {
   const client = DATA_URL_CLIENT.exec(new URL(dataUrl).pathname)?.[1];
-  if (client === undefined) {
+  const parsedClient = client === undefined ? null : parseEnhancedVotingClient(client);
+  if (parsedClient === null) {
     throw new ResultsFormatError(
       ENHANCED_VOTING_ID,
       'the stored answer is not an election data URL',
     );
   }
-  return client.length === 2 ? 'statewide' : 'county';
+  return parsedClient.place === null ? 'statewide' : 'county';
 }
 
 /**

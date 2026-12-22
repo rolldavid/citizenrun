@@ -61,7 +61,7 @@ describe('Missouri independent petitions without last-election voters for this o
         fee_cents: 0,
         signatures: null,
         opens_on: '2024-11-06',
-        petition_opens: set === 'mo_partisan' ? '2024-11-06' : null,
+        petition_opens: '2024-11-06',
         petition_due: '2026-07-27',
         closes_on: '2026-07-27',
         closes_time: '17:00',

@@ -3,6 +3,7 @@
 // it, the three-way `name_match` rule, the repeat rule, the report links and the scope row, and the
 // expenditure file of the same range (PIPE-money-state step 4b) through the state run's spending
 // lines. No case fetches: a fake fetcher serves the fixtures as the 2020-2023 range files.
+// A statewide filer takes its statewide office from the same people by the same rule.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -27,6 +28,7 @@ import {
   LA_EXPENDITURE_COLUMNS,
   LA_EXPENDITURE_DATASET_ID,
   LA_FILE_BASE,
+  LA_STATEWIDE_OFFICE_TYPES,
   LaFieldsChanged,
   LaFileMissing,
   LaRosterMissing,
@@ -41,6 +43,7 @@ import {
   makeLaEthicsAdapter,
   parseSourceDate,
   seatsAgreeingWith,
+  statewideOfficesAgreeingWith,
 } from '../../sources/states/la-ethics.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
@@ -48,13 +51,19 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import { SidecarSchema, readSavedSample } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
+import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { proposeLinks, usedLinks } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, personTotals } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import type { StateClassifier } from './types.ts';
-import { buildStatePersonCycles, stateScopeRow, windowsFor } from './scope.ts';
+import {
+  assertStatewideProfile,
+  buildStatePersonCycles,
+  stateScopeRow,
+  windowsFor,
+} from './scope.ts';
 import { NO_PURPOSE_MAP, buildStateSpendingLines, normaliseSpendingText } from './spending.ts';
 import type { PurposeMapLookup, WindowExpenditures } from './spending.ts';
 import type {
@@ -840,6 +849,219 @@ describe('the la-ethics files and dates', () => {
   });
 });
 
+describe('the la-ethics statewide campaigns', () => {
+  /** The capture's statewide cut once it is made; until then the made-up one of the same shape. */
+  const STATEWIDE = existsSync(join(FIXTURE_DIR, 'contributions-statewide.csv'))
+    ? 'contributions-statewide.csv'
+    : 'zz-contributions-statewide.csv';
+
+  function statewideText(): string {
+    return readFileSync(fixtureFile(FIXTURE_DIR, STATEWIDE), 'utf8');
+  }
+
+  /** The range file of the legislative fixture with the statewide fixture's rows after it. */
+  function withStatewide(rows: (lines: string[]) => string[] = (lines) => lines): string {
+    const [head, ...lines] = statewideText()
+      .split('\n')
+      .filter((line) => line !== '');
+    if (head !== header().join(',')) {
+      throw new Error('the statewide fixture has another header');
+    }
+    return `${fixtureText().replace(/\n?$/u, '\n')}${rows(lines).join('\n')}\n`;
+  }
+
+  function statewideFilerIds(last: string): string[] {
+    const ids = fixtureRows(statewideText())
+      .filter((row) => col(row, 'FilerLastName') === last)
+      .map((row) => col(row, 'FilerNumber'));
+    return [...new Set(ids)].sort();
+  }
+
+  function statewideNameOf(filerId: string): { first: string; last: string } {
+    const row = fixtureRows(statewideText()).find((r) => col(r, 'FilerNumber') === filerId);
+    return { first: col(row, 'FilerFirstName'), last: col(row, 'FilerLastName') };
+  }
+
+  /** The first statewide filer, the governor's campaign, and the one placed by the Supreme Court. */
+  function fixtureFilers(): { governor: string; court: string } {
+    const [governor] = statewideFilerIds('Fixturegov');
+    const [court] = statewideFilerIds('Fixturecourt');
+    if (governor === undefined || court === undefined) {
+      throw new Error('the statewide fixture lacks the governor or the court filer');
+    }
+    return { governor, court };
+  }
+
+  function statewidePerson(first: string, last: string, officeTypeId: string): StatePerson {
+    personCount += 1;
+    return {
+      personKey: `wikidata:Q${String(800_000 + personCount)}`,
+      role: 'officeholder',
+      name: `${first} ${last}`,
+      firstName: first,
+      lastName: last,
+      officeKey: `la-${officeTypeId}`,
+      chamber: null,
+      officeTypeId,
+      district: null,
+      raceKey: null,
+      electionKey: null,
+      electionYear: null,
+    };
+  }
+
+  /** The roster's legislators, a governor named as the governor's filer and a Supreme Court justice. */
+  function statewideRoster(): { governor: StatePerson; court: StatePerson; all: StatePerson[] } {
+    const { governor: governorFiler, court: courtFiler } = fixtureFilers();
+    const g = statewideNameOf(governorFiler);
+    const c = statewideNameOf(courtFiler);
+    const governor = statewidePerson(g.first, g.last, 'governor');
+    const court = statewidePerson(c.first, c.last, 'state-appellate-judge');
+    return { governor, court, all: [...roster().all, governor, court] };
+  }
+
+  /** Filers, proposals, used links, windows and rows, as the run makes them, statewide seat group included. */
+  async function statewideRun(persons: readonly StatePerson[], text: string = withStatewide()) {
+    const run = setup({ persons, files: servedFixture(text) });
+    const filers = await collect(run.adapter.filers(run.ctx));
+    assertStatewideProfile('election_cycle_by_chamber', laEthicsProfile, filers);
+    const { proposals, noFiler } = proposeLinks({
+      persons,
+      filers,
+      profile: laEthicsProfile,
+      rule: 'election_cycle_by_chamber',
+      pairs: BOB_PAIRS,
+      today: TODAY,
+    });
+    const used = usedLinks({
+      state: laEthicsEntry.state,
+      rule: 'election_cycle_by_chamber',
+      proposals,
+      noFiler,
+      entries: [],
+      filers: new Map(filers.map((filer) => [filer.filerId, filer])),
+    });
+    const chamberOf = new Map(persons.map((p) => [p.personKey, p.chamber]));
+    const windows = windowsFor({
+      rule: 'election_cycle_by_chamber',
+      links: used.links,
+      chamberOf: (key) => chamberOf.get(key) ?? null,
+      termYears: laEthicsProfile.termYears,
+      statewideTermYears: laEthicsProfile.statewideTermYears ?? null,
+    });
+    const rows: StateContributionRow[] = [];
+    for (const window of windows) {
+      rows.push(...(await collect(run.adapter.contributions(run.ctx, window))));
+    }
+    return { ...run, filers, proposals, noFiler, used, windows, rows };
+  }
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    const { governor, court } = fixtureFilers();
+    const people = statewideRoster();
+    expect(statewideOfficesAgreeingWith(statewideNameOf(governor), people.all, NO_PAIRS)).toEqual([
+      'governor',
+    ]);
+    expect(seatsAgreeingWith(statewideNameOf(governor), people.all, NO_PAIRS)).toEqual([]);
+    const run = await statewideRun(people.all);
+    const statewide = run.filers.find((f) => f.filerId === governor);
+    expect(statewide).toEqual(
+      expect.objectContaining({ officeText: 'governor', district: null, electionYear: 2023 }),
+    );
+    expect(laEthicsProfile.statewideOfficeOf?.(statewide?.officeText ?? null)).toBe('governor');
+    expect(laEthicsProfile.chamberOf(statewide?.officeText ?? null)).toBeNull();
+    const legislative = run.filers.find((f) => f.filerId === oneFiler('Fixturetwo'));
+    expect(legislative?.officeText).toBe('state-house');
+    expect(laEthicsProfile.statewideOfficeOf?.(legislative?.officeText ?? null)).toBeNull();
+    // A filer placed only by an office elected on another schedule is not listed.
+    expect(run.filers.find((f) => f.filerId === court)).toBeUndefined();
+    expect(run.adapter.report().rowsDropped).toContainEqual({
+      reason: 'filer_statewide_off_cycle',
+      count: 1,
+    });
+    expect(run.noFiler).toContain(people.court.personKey);
+    for (const type of LA_STATEWIDE_OFFICE_TYPES) {
+      expect(STATE_SCOPE_STATEWIDE_TYPES).toContain(type);
+      expect(laEthicsProfile.statewideOfficeOf?.(type)).toBe(type);
+    }
+    for (const text of ['utility-commission', 'state-appellate-judge', 'state-house', null]) {
+      expect(laEthicsProfile.statewideOfficeOf?.(text)).toBeNull();
+    }
+    expect(laEthicsProfile.statewideTermYears).toBe(4);
+  });
+
+  it('a statewide person is linked only through the unique name, office and no-district tier, and its rows are read in a four-year statewide window', async () => {
+    const { governor } = fixtureFilers();
+    const people = statewideRoster();
+    const run = await statewideRun(people.all);
+    const ofGovernor = run.proposals.filter((p) => p.personKey === people.governor.personKey);
+    expect(ofGovernor).toEqual([
+      expect.objectContaining({
+        filerId: governor,
+        tier: 'name_office_district_unique',
+        outcome: 'unique_name_match',
+        cycle: 2023,
+      }),
+    ]);
+    expect(ofGovernor[0]?.evidence.district).toBeNull();
+    expect(run.used.links.find((l) => l.personKey === people.governor.personKey)).toEqual(
+      expect.objectContaining({ filerId: governor, method: 'name_match', cycle: 2023 }),
+    );
+    const window = run.windows.find((w) => w.seatGroup === 'statewide');
+    expect(window).toEqual(
+      expect.objectContaining({
+        cycle: 2023,
+        from: '2020-01-01',
+        to: '2023-12-31',
+        chamber: null,
+        filerIds: [governor],
+      }),
+    );
+    const own = fixtureRows(statewideText()).filter((row) => col(row, 'FilerNumber') === governor);
+    const read = run.rows.filter((row) => row.filerId === governor);
+    expect(read.reduce((sum, row) => sum + row.amountCents, 0)).toBe(
+      own.reduce((sum, row) => sum + cents(col(row, 'ContributionAmt')), 0),
+    );
+    // A legislator of the governor's name makes the filer agree with two offices: no link.
+    const { first, last } = statewideNameOf(governor);
+    const namesake = person(first, last, 'house', 21);
+    const both = await statewideRun([...people.all, namesake]);
+    expect(both.filers.find((f) => f.filerId === governor)).toEqual(
+      expect.objectContaining({ officeText: null, district: null }),
+    );
+    expect(both.used.links.filter((l) => l.filerId === governor)).toEqual([]);
+    expect(both.noFiler).toEqual(
+      expect.arrayContaining([people.governor.personKey, namesake.personKey]),
+    );
+  });
+
+  it('a statewide name matching two filers makes no link', async () => {
+    const { governor } = fixtureFilers();
+    const twin = '90999';
+    expect(statewideFilerIds('Fixturegov')).toEqual([governor]);
+    const text = withStatewide((lines) => [
+      ...lines,
+      ...lines
+        .filter((line) => line.startsWith(`${governor},`))
+        .map((line) => `${twin}${line.slice(governor.length)}`),
+    ]);
+    const people = statewideRoster();
+    const run = await statewideRun(people.all, text);
+    expect(
+      run.filers
+        .filter((f) => f.filerId === governor || f.filerId === twin)
+        .map((f) => f.officeText),
+    ).toEqual(['governor', 'governor']);
+    const ofGovernor = run.proposals.filter((p) => p.personKey === people.governor.personKey);
+    expect(ofGovernor.map((p) => [p.filerId, p.outcome])).toEqual([
+      [governor, 'ambiguous'],
+      [twin, 'ambiguous'],
+    ]);
+    expect(run.used.links.filter((l) => l.personKey === people.governor.personKey)).toEqual([]);
+    expect(run.rows.filter((r) => r.filerId === governor || r.filerId === twin)).toEqual([]);
+  });
+});
+
 describe('the la-ethics registry entry and fixtures', () => {
   it('the entry is la-ethics for LA with the profile of the unique three-way tier', () => {
     expect(laEthicsEntry.id).toBe('la-ethics');
@@ -1056,9 +1278,9 @@ describe('the la-ethics expenditures', () => {
     const out = spendingOf(run.reads, NO_PURPOSE_MAP);
     expect(out.payees).toEqual([]);
     const line = out.lines.find((l) => l.state_filer_id === '90003');
-    // Four distinct recipients of filer 90003: fewer than five, so their total is withheld.
+    // No payee entity field: payees are unclassified, so individual totals are null and not few.
     expect(line?.individual_payees_cents).toBeNull();
-    expect(line?.individual_payees_few).toBe(true);
+    expect(line?.individual_payees_few).toBe(false);
   });
 
   it('a recipient ZIP code the register does not record is not read', async () => {

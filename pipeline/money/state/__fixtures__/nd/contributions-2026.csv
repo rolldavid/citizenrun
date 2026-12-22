@@ -1,0 +1,19 @@
+RegistrantID,CommitteeName,CandidateName,TransactionType,TransactionCategory,TransactionDate,TransactionAmount,ContributorPayeeType,ContributorPayeeName,ContributorAddress,EmployerName,FiledDate
+1010001215,,Alisa Mitskog,Contributions,Monetary,2026-04-02,5000.0000,Party Committee,North Dakota Democratic-NPL Party - District 25,"1 Fixture St, Testville, ZZ, 00000",,2026-10-06
+1010001215,,Alisa Mitskog,Contributions,Monetary,2026-04-27,500.0000,Committee/PAC,ND Association of Builders PAC (NDAB),"1 Fixture St, Testville, ZZ, 00000",,2026-10-06
+1010001215,,Alisa Mitskog,Contributions,Total - $200 or less,2026-05-08,600.0000,,,             ,,2026-10-06
+1010001041,Friends of Kyle Davison,Kyle R. Davison,Contributions,Monetary,2026-03-27,500.0000,Committee/PAC,Primacy PAC,"1 Fixture St, Testville, ZZ, 00000",,2026-10-02
+1010001041,Friends of Kyle Davison,Kyle R. Davison,Contributions,Monetary,2026-09-22,226.0000,Party Committee,North Dakota Republican Party - District 44,"1 Fixture St, Testville, ZZ, 00000",,2026-10-02
+1010001307,Sheri Haugen-Hoffart for North Dakota,Sheri Haugen-Hoffart,Contributions,Total - $200 or less,2026-04-29,5015.0000,,,             ,,2026-09-29
+1010001307,Sheri Haugen-Hoffart for North Dakota,Sheri Haugen-Hoffart,Contributions,Monetary,2026-01-14,500.0000,Individual,"Person, Fixture","1 Fixture St, Testville, ZZ, 00000",,2026-09-29
+1010001307,Sheri Haugen-Hoffart for North Dakota,Sheri Haugen-Hoffart,Contributions,Monetary,2026-02-12,1000.0000,Committee/PAC,GA Group PAC,"1 Fixture St, Testville, ZZ, 00000",,2026-09-29
+1010001307,Sheri Haugen-Hoffart for North Dakota,Sheri Haugen-Hoffart,Contributions,Monetary,2026-03-09,440.5500,Candidate,Fixture Candidate Committee,"1 Fixture St, Testville, ZZ, 00000",,2026-09-29
+1010001307,Sheri Haugen-Hoffart for North Dakota,Sheri Haugen-Hoffart,Contributions,Monetary,2026-04-23,1000.0000,Federal PAC,,             ,,2026-09-29
+1010001307,Sheri Haugen-Hoffart for North Dakota,Sheri Haugen-Hoffart,Contributions,Monetary,2026-03-09,1000.0000,Business or Organization,Midwest Water and Conservation PAC,"1 Fixture St, Testville, ZZ, 00000",,2026-09-29
+1010001307,Sheri Haugen-Hoffart for North Dakota,Sheri Haugen-Hoffart,Contributions,In-Kind,2026-05-14,5450.0000,Candidate,Fixture Candidate Committee,"1 Fixture St, Testville, ZZ, 00000",,2026-09-29
+1010001215,,Alisa Mitskog,Contributions,In-Kind,2026-07-21,500.0000,Committee/PAC,Health Policy Consortium - PAC,"1 Fixture St, Testville, ZZ, 00000",,2026-10-06
+1010001215,,Alisa Mitskog,Contributions,In-Kind,2026-08-27,250.0000,Party Committee,North Dakota Democratic-NPL Party - District 25,"1 Fixture St, Testville, ZZ, 00000",,2026-10-06
+1010001314,,Dawson A Holle,Contributions,In-Kind,2026-01-22,500.0000,Individual,"Person, Fixture","1 Fixture St, Testville, ZZ, 00000",Fixture Organisation,2026-09-30
+1010001552,,Constance Lea Osowski,Contributions,In-Kind,2026-04-24,445.7000,Business or Organization,Friends of Doug Osowski,"1 Fixture St, Testville, ZZ, 00000",,2026-10-02
+1010001083,Keith Kempenich,Keith Kempenich,Contributions,Monetary,2026-05-01,300.0000,Business or Organization,Band-Pac-T,"1 Fixture St, Testville, ZZ, 00000",,2026-10-01
+1010001315,,Jayme M Davis,Contributions,Monetary,2026-08-04,300.0000,Business or Organization,BAND PAC-T,"1 Fixture St, Testville, ZZ, 00000",,2026-10-01

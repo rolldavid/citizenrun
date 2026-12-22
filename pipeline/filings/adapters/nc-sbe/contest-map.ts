@@ -4,6 +4,7 @@
 // (an office with an election on the row's date wins a tie of several); otherwise the row's office
 // hint is null and the worker's matcher takes it.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { senateSeatOfYear } from '../../../sources/state-results/contest-maps/senate.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../types.ts';
 
@@ -242,7 +243,40 @@ function countyNamed(parse: ParseContext, county: string): ContestJurisdiction[]
 }
 
 const MUNICIPAL_BODY =
-  'board of commissioners|board of aldermen|city council|town council|village council|council members?|councilmember|councilman|council|commissioners?|aldermen|mayor';
+  'board of commissioners|board of aldermen|city council|town council|village council|council members?|councilmembers?|council(?:man|men)|council|commissioners?|alder(?:man|men)|mayor';
+
+/** North Carolina's ten Council of State offices from data/templates/nc.yaml. */
+const NC_STATEWIDE: Readonly<
+  Record<string, { readonly officeTypeId: string; readonly title: string }>
+> = {
+  governor: { officeTypeId: 'governor', title: 'governor' },
+  'lieutenant governor': {
+    officeTypeId: 'statewide-executive-other',
+    title: 'lieutenant governor',
+  },
+  'attorney general': { officeTypeId: 'attorney-general', title: 'attorney general' },
+  auditor: { officeTypeId: 'statewide-executive-other', title: 'state auditor' },
+  'state auditor': { officeTypeId: 'statewide-executive-other', title: 'state auditor' },
+  'commissioner of agriculture': {
+    officeTypeId: 'statewide-executive-other',
+    title: 'commissioner of agriculture',
+  },
+  'commissioner of insurance': {
+    officeTypeId: 'insurance-commissioner',
+    title: 'commissioner of insurance',
+  },
+  'commissioner of labor': {
+    officeTypeId: 'labor-commissioner',
+    title: 'commissioner of labor',
+  },
+  'secretary of state': { officeTypeId: 'secretary-of-state', title: 'secretary of state' },
+  'superintendent of public instruction': {
+    officeTypeId: 'statewide-executive-other',
+    title: 'superintendent of public instruction',
+  },
+  treasurer: { officeTypeId: 'state-treasurer', title: 'state treasurer' },
+  'state treasurer': { officeTypeId: 'state-treasurer', title: 'state treasurer' },
+};
 
 /** The contest rules, in the order they are tried. */
 export const NC_CONTEST_RULES: readonly ContestRule[] = [
@@ -254,7 +288,28 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
         parse.offices.filter((office) => office.officeTypeId === 'us-senate'),
         row,
         parse,
-      ),
+      ) ?? senateSeatOfYear(row, parse),
+  },
+  {
+    id: 'statewide',
+    test: rx(
+      String.raw`(?:nc )?(?<office>governor|lieutenant governor|attorney general|(?:state )?auditor|commissioner of agriculture|commissioner of insurance|commissioner of labor|secretary of state|superintendent of public instruction|(?:state )?treasurer)${NOTE}`,
+    ),
+    resolve: (m, row, parse) => {
+      const target = NC_STATEWIDE[named(m, 'office')];
+      if (target === undefined) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === 'state:NC' &&
+            office.officeTypeId === target.officeTypeId &&
+            normaliseOfficeText(office.title) === target.title,
+        ),
+        row,
+        parse,
+      );
+    },
   },
   {
     id: 'us-house',
@@ -401,7 +456,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'sanitary-district',
     test: rx(
-      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) sanitary (?<land>land )?(?:district|board)(?: [^()]+)?${NOTE}`,
+      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) sanitary (?<land>land )?(?:district|dist|board)(?: [^()]+)?${NOTE}`,
     ),
     resolve: (m, row, parse) => {
       const name = named(m, 'name');

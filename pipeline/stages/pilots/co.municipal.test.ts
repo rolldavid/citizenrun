@@ -359,6 +359,8 @@ function expectedPowers(): Record<string, readonly PowerRow[]> {
     'denver-council-district': DENVER_COUNCIL,
     'denver-council-at-large': DENVER_COUNCIL,
     'statutory-city-mayor': GOVERNING_BODY,
+    'statutory-city-clerk': [['election-administration', 2]],
+    'statutory-city-treasurer': [['public-fund-investment', 2]],
     'statutory-city-council': GOVERNING_BODY,
   };
   for (let n = 1; n <= 8; n += 1) {
@@ -532,9 +534,9 @@ describe('Colorado statute pass, municipal', () => {
       ['rent-tenant-rules', 3, null, null],
       ['zoning-land-use', 3, null, null],
     ]);
-    expect(powerRows(mergedStatutory, FORT_LUPTON, 'Fort Lupton city Clerk')).toEqual([
-      ['public-fund-investment', 2, null, null],
-    ]);
+    expect(powerRows(mergedStatutory, FORT_LUPTON, 'Fort Lupton city Clerk')).toEqual(
+      entryRows('statutory-city-clerk'),
+    );
     expect(powerRows(mergedStatutory, DENVER, 'Denver city Auditor')).toEqual([
       ['public-fund-investment', 2, null, null],
     ]);

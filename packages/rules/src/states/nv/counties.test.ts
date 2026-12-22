@@ -212,6 +212,7 @@ describe('Nevada counties family rules', () => {
       '2024-03-15',
     ]);
     expect(independent.closesOn.citation.citation).toBe('NRS 293.200(11)');
+    expect(independent.petitionOpens?.value).toBe('2024-03-04');
     expect(independent.petitionDue?.value).toBe('2024-06-21');
     expect(independent.petitionDue?.citation.citation).toBe('NRS 293.200(4); NRS 293.1275(2)');
     expect(independent.signatures?.value).toEqual({ kind: 'fixed', count: 100 });

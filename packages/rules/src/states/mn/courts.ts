@@ -116,6 +116,11 @@ const PETITION_DISTRICT_JUDGE = cite(
   `${REVISOR}204B.11`,
   '(c) for a county or legislative office, or for the office of district judge, 500; and',
 );
+const BY_PRIMARY = cite(
+  'Minn. Stat. 204B.03',
+  `${REVISOR}204B.03`,
+  'Candidates of a major political party for any partisan office except presidential elector and all candidates for nonpartisan office shall apply for a place on the primary ballot by filing an affidavit of candidacy as provided in section 204B.06,',
+);
 const WITHDRAWAL = cite(
   'Minn. Stat. 204B.12, subd. 1',
   `${REVISOR}204B.12`,
@@ -259,6 +264,7 @@ function affidavit(trackSet: string, primary: IsoDate, holidays: StateHolidays):
     closesOn: closes,
     closesTime: computed('17:00', CLOSING_HOUR),
     fee: computed({ kind: 'fixed', cents: 30000 }, FEE),
+    signatures: computed<SignatureRule>({ kind: 'none' }, BY_PRIMARY),
     alternatives: [{ kind: 'petition_in_lieu_of_fee', signatures: petitionInPlaceOfFee(trackSet) }],
     whereToFile: computed(
       'the secretary of state, or the county auditor of the county in which the candidate maintains residence',

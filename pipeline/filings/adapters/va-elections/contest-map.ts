@@ -5,6 +5,7 @@
 // office with an election on the row's date wins a tie of several); otherwise the hint is null and
 // the worker's matcher takes the row.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { senateSeatOfYear } from '../../../sources/state-results/contest-maps/senate.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../types.ts';
 import type { ContestRule } from '../wa-sos/contest-map.ts';
@@ -20,8 +21,8 @@ function named(m: RegExpExecArray, group: string): string {
   return m.groups?.[group] ?? '';
 }
 
-/** A district written `5th District` or `District 5`. */
-const NUMBERED = String.raw`(?:(?<n>\d{1,3})(?:st|nd|rd|th) district|district (?<m>\d{1,3}))`;
+/** A district written `5th District`, `District 5`, or bare `5` (as the historical results database writes it). */
+const NUMBERED = String.raw`(?:(?<n>\d{1,3})(?:st|nd|rd|th) district|district (?<m>\d{1,3})|(?<bare>[1-9]\d{0,2}))`;
 
 /** The one qualifying office's slug: alone, or the only one with an election on the row's date; else null. */
 function pickOne(
@@ -45,7 +46,7 @@ function pickOne(
 /** A seat of a state-wide body by its TIGER district: `tiger:<layer>:51` and the number padded to `width` digits. */
 function numberedSeat(officeTypeId: string, layer: 'cd' | 'sldu' | 'sldl', width: number) {
   return (m: RegExpExecArray, row: AllowedFilingRow, parse: ParseContext): string | null => {
-    const number = named(m, 'n') || named(m, 'm');
+    const number = named(m, 'n') || named(m, 'm') || named(m, 'bare');
     if (number === '') {
       return null;
     }
@@ -115,8 +116,8 @@ const CONSTITUTIONAL: readonly { readonly test: RegExp; readonly officeTypeId: s
   { test: /^treasurer\b/u, officeTypeId: 'county-treasurer' },
 ];
 
-/** The town a row names: in the office cell after the body (`Member Town Council - Belle Haven`, `Mayor, Town of Fincastle`), else in the district cell (`Town of Belle Haven`). */
-function townNamed(body: RegExp, row: AllowedFilingRow): string | null {
+/** The town a row names: in the office cell after the body (`Member Town Council - Belle Haven`, `Mayor, Town of Fincastle`), else in the district cell (`Town of Belle Haven`, or bare `Big Stone Gap` for a town council contest). */
+function townNamed(body: RegExp, row: AllowedFilingRow, bareDistrictTown = false): string | null {
   const fromTitle = normaliseOfficeText(row.office_text)
     .replace(body, '')
     .replace(/^[\s,-]+/u, '')
@@ -128,10 +129,16 @@ function townNamed(body: RegExp, row: AllowedFilingRow): string | null {
   }
   const district = row.district_text === null ? '' : normaliseOfficeText(row.district_text);
   const town = /^town of (?<town>.+)$/u.exec(district)?.groups?.['town'];
-  return town ?? null;
+  if (town !== undefined) {
+    return town;
+  }
+  if (bareDistrictTown && district !== '' && !/\b(?:county|city|district|ward)\b/u.test(district)) {
+    return district;
+  }
+  return null;
 }
 
-/** The town's jurisdiction (a census place named `<town> town`), else the row's locality when it is a city. */
+/** The town's jurisdiction (a census place named `<town> town`), else the row's locality when it is a city (or an independent city named in district_text when jurisdiction_text is null). */
 function placeUnits(
   parse: ParseContext,
   town: string | null,
@@ -147,7 +154,17 @@ function placeUnits(
     );
     return places.length === 1 ? places : [];
   }
-  return localityUnits(parse, row).filter((unit) => unit.kind === 'city');
+  const local = localityUnits(parse, row).filter((unit) => unit.kind === 'city');
+  if (local.length > 0 || row.jurisdiction_text !== null || row.district_text === null) {
+    return local;
+  }
+  const district = normaliseOfficeText(row.district_text);
+  if (!district.endsWith(' city')) {
+    return [];
+  }
+  return parse.jurisdictions.filter(
+    (unit) => unit.kind === 'city' && normaliseOfficeText(unit.name) === district,
+  );
 }
 
 /** The school division of the row's locality: the school district named `<locality> public schools`, else the one school district whose parent is the locality. */
@@ -176,27 +193,29 @@ function schoolUnits(parse: ParseContext, row: AllowedFilingRow): ContestJurisdi
 export const VA_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'us-senate',
-    test: rx(String.raw`member,? united states senate(?: statewide)?`),
+    test: rx(String.raw`(?:member,? )?(?:united states|u\.? ?s\.?) senate(?: statewide)?`),
     resolve: (_m, row, parse) =>
       pickOne(
         parse.offices.filter((office) => office.officeTypeId === 'us-senate'),
         row,
         parse,
-      ),
+      ) ?? senateSeatOfYear(row, parse),
   },
   {
     id: 'us-house',
-    test: rx(String.raw`member,? house of representatives ${NUMBERED}`),
+    test: rx(
+      String.raw`(?:member,? )?(?:(?:united states|u\.? ?s\.?) )?house of representatives ${NUMBERED}`,
+    ),
     resolve: numberedSeat('us-house', 'cd', 2),
   },
   {
     id: 'state-senate',
-    test: rx(String.raw`member,? senate of virginia ${NUMBERED}`),
+    test: rx(String.raw`(?:member,? senate of virginia|state senate) ${NUMBERED}`),
     resolve: numberedSeat('state-senate', 'sldu', 3),
   },
   {
     id: 'state-house',
-    test: rx(String.raw`member,? house of delegates ${NUMBERED}`),
+    test: rx(String.raw`(?:member,? )?house of delegates ${NUMBERED}`),
     resolve: numberedSeat('state-house', 'sldl', 3),
   },
   {
@@ -253,7 +272,7 @@ export const VA_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'school-board',
-    test: rx(String.raw`member,? school board(?: .*)?`),
+    test: rx(String.raw`(?:member,? )?school board(?: .*)?`),
     resolve: (_m, row, parse) =>
       pickOne(
         bySeat(
@@ -270,7 +289,7 @@ export const VA_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'city-council',
-    test: rx(String.raw`member,? city council(?: .*)?`),
+    test: rx(String.raw`(?:member,? )?city council(?: .*)?`),
     resolve: (_m, row, parse) =>
       pickOne(
         bySeat(
@@ -287,9 +306,9 @@ export const VA_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'town-council',
-    test: rx(String.raw`member,? town council(?:[ ,-].*)?`),
+    test: rx(String.raw`(?:member,? )?town council(?:[ ,-].*)?`),
     resolve: (_m, row, parse) => {
-      const town = townNamed(/^member,? town council/u, row);
+      const town = townNamed(/^(?:member,? )?town council/u, row, true);
       if (town === null) {
         return null;
       }

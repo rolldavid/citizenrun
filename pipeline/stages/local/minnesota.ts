@@ -9,6 +9,16 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
 type Target = { slug: string; unit: string };
+const townKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bste\.?\s+/gu, 'sainte ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 export function townshipSeats(input: {
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -47,7 +57,7 @@ export function townshipSeats(input: {
       continue;
     for (const title of board ? ['Board of Supervisors'] : ['Clerk', 'Treasurer']) {
       if (record.title !== unit.name + ' ' + title) continue;
-      const key = ref.county_geoid + '|' + record.title.toLowerCase();
+      const key = ref.county_geoid + '|' + townKey(unit.name) + '|' + title.toLowerCase();
       targets.set(key, targets.has(key) ? null : { slug: ref.slug, unit: unit.source_key });
     }
   }
@@ -100,7 +110,9 @@ export function townshipSeats(input: {
     const key =
       s.fips +
       '|' +
-      (row.unit_name + ' township ' + (single ? title : 'Board of Supervisors')).toLowerCase();
+      townKey(row.unit_name + ' township') +
+      '|' +
+      (single ? title : 'Board of Supervisors').toLowerCase();
     const target = targets.get(key);
     if (!target) continue;
     const group = groups.get(target) ?? [];

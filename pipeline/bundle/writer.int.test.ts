@@ -48,6 +48,8 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { loadParties } from '../lib/data-files.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
+import { FIELD_REPORT_STATE_KEY, FieldReportStateSchema } from '../extract/field-reports.ts';
+import type { FieldReportRecord } from '../extract/field-reports.ts';
 import type { Fact } from '../lib/facts.ts';
 import { StageMetaSchema, readStageMeta, runStage } from '../lib/runner.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
@@ -1772,6 +1774,62 @@ describe('the bundle writer at revision 3', () => {
 const LOADER_R5 = { ...LOADER, schema_revision: 5 };
 const R5 = '20261126T160000Z-full';
 const R5_SECOND = '20261126T160001Z-full';
+const R5_THIRD = '20261126T160002Z-full';
+const REPORT_KEPT = '00000000-0000-4000-8000-000000000001';
+const REPORT_URL = 'https://www.fixturecounty.example/board';
+
+/** A supported field report of the correction loop with one `offices.seats` evidence entry. */
+function supportedReport(id: string, slug: string, seats: number): FieldReportRecord {
+  return {
+    report_id: id,
+    office_slug: slug,
+    state: 'ZZ',
+    field: 'seats',
+    export_key: 'field-reports/2026-11-25/fixture-export-1.ndjson.gz',
+    reported_at: '2026-11-25T12:00:00.000Z',
+    status: 'supported',
+    reason: null,
+    host: 'www.fixturecounty.example',
+    url: REPORT_URL,
+    final_url: REPORT_URL,
+    attempts: 0,
+    texts: ['b'.repeat(64)],
+    refs: [{ ref: 'o1', kind: 'office', key: slug, label: 'Fixture office' }],
+    fields: ['seats'],
+    evidence: [
+      {
+        table: 'offices',
+        key: slug,
+        ref_key: slug,
+        unit_sha256: 'b'.repeat(64),
+        column: 'seats',
+        kind: 'field_report',
+        value: seats,
+        source_url: REPORT_URL,
+        quote: `The board has ${String(seats)} members.`,
+        checked_at: '2026-11-25T12:00:00.000Z',
+      },
+    ],
+    updated_at: '2026-11-25T12:00:00.000Z',
+    supported_at: '2026-11-25T12:00:00.000Z',
+  };
+}
+
+async function writeReportState(
+  bucket: DataBucket,
+  reports: readonly FieldReportRecord[],
+): Promise<void> {
+  await bucket.putJson(
+    FIELD_REPORT_STATE_KEY,
+    {
+      version: 1,
+      exports_read: [],
+      reports: Object.fromEntries(reports.map((r) => [r.report_id, r])),
+      texts: {},
+    },
+    FieldReportStateSchema,
+  );
+}
 
 async function setupR5(): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
   const { bucket } = await getTestBucket('data');
@@ -1839,6 +1897,46 @@ describe('the bundle writer at revision 5', () => {
       failed: [],
     });
     await expectNothingPublished(bucket);
+  });
+
+  it('carries a supported report', async () => {
+    const { bucket, deps } = await setupR5();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const office = (await bundleRows(bucket, R5, 'offices', BOfficeSchema))[0];
+    expect(office).toBeDefined();
+    const slug = office?.slug ?? '';
+    // A supported report whose value the merge keeps.
+    await writeReportState(bucket, [supportedReport(REPORT_KEPT, slug, office?.seats ?? 1)]);
+    expect((await runBundle(await context(bucket, T2), NO_RERUN, deps)).status).toBe('published');
+    const rows = await bundleRows(
+      bucket,
+      R5_SECOND,
+      'field_report_resolutions',
+      BFieldReportResolutionSchema,
+    );
+    expect(rows).toEqual([
+      { source_key: REPORT_KEPT, report_id: REPORT_KEPT, office_key: slug, field: 'seats' },
+    ]);
+    const manifest = await manifestOf(bucket, R5_SECOND);
+    expect(manifest.files.find((file) => file.name === 'field_report_resolutions')?.rows).toBe(1);
+  });
+
+  it('same inputs, same bytes with a state file present', async () => {
+    const { bucket, deps } = await setupR5();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const office = (await bundleRows(bucket, R5, 'offices', BOfficeSchema))[0];
+    await writeReportState(bucket, [
+      supportedReport(REPORT_KEPT, office?.slug ?? '', office?.seats ?? 1),
+    ]);
+    await runBundle(await context(bucket, T2), NO_RERUN, deps);
+    await runBundle(await context(bucket, T3), NO_RERUN, deps);
+    const a = await bucket.getBytes(`bundles/${R5_SECOND}/field_report_resolutions.ndjson.gz`);
+    const b = await bucket.getBytes(`bundles/${R5_THIRD}/field_report_resolutions.ndjson.gz`);
+    expect(a).not.toBeNull();
+    expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? []))).toBe(true);
+    expect(
+      await bundleRows(bucket, R5_THIRD, 'field_report_resolutions', BFieldReportResolutionSchema),
+    ).toHaveLength(1);
   });
 });
 

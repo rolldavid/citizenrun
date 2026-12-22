@@ -67,6 +67,8 @@ const ACTS_2022_C22 = 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chap
 // for 2024 (the owner's saved copy of its web.archive.org capture of 13 June 2024; D-987, D-990).
 const HOW_TO_RUN =
   'https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-for-office.htm';
+const GUIDE_2026 =
+  'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-2026.pdf';
 const ACTS_2023_C77 = 'https://malegislature.gov/Laws/SessionLaws/Acts/2023/Chapter77';
 const ACTS_2025_C34 = 'https://malegislature.gov/Laws/SessionLaws/Acts/2025/Chapter34';
 
@@ -350,6 +352,12 @@ function unenrolledSignatures(office: OfficeRef): Computed<SignatureRule> | null
   return count === null ? null : computed({ kind: 'fixed', count }, UNENROLLED_SIGNATURES);
 }
 
+const NO_FEE = cite(
+  "The Secretary of the Commonwealth's 2026 guide",
+  GUIDE_2026,
+  'There are no filing fees to qualify for the ballot in Massachusetts.',
+);
+
 /** A party candidate's nomination papers: the registrars' day, then the filing day (§§ 7, 48). */
 function partyPrimary(office: OfficeRef, year: number): TrackOut {
   const closes = partyFilingDay(office, year);
@@ -360,8 +368,7 @@ function partyPrimary(office: OfficeRef, year: number): TrackOut {
     closesTime: computed('17:00', SECRETARY_HOUR),
     petitionOpens: null,
     petitionDue: registrarsDay(closes.value),
-    // No section read sets a filing fee.
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: partySignatures(office),
     alternatives: [],
     whereToFile: computed(SECRETARY, closes.citation),
@@ -379,7 +386,7 @@ function unenrolled(office: OfficeRef, year: number): TrackOut {
     closesTime: computed('17:00', UNENROLLED_HOUR),
     petitionOpens: null,
     petitionDue: registrarsDay(closes.value),
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: unenrolledSignatures(office),
     alternatives: [],
     whereToFile: computed(SECRETARY, closes.citation),
