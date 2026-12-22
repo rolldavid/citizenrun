@@ -35493,7 +35493,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: AK
-  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate, so Node's TLS refuses it (UNABLE_TO_VERIFY_LEAF_SIGNATURE) and the fetcher records network errors; curl on macOS reads it."
+  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate; the fetcher offers GlobalSign's intermediate from pipeline/lib/fetch/intermediates/, so the chain verifies against Node's roots."
   hosts: [ltgov.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
