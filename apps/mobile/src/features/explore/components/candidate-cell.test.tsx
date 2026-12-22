@@ -1,14 +1,18 @@
+import { canvasColorsFrom, StatementThumbnailCanvas } from '@citizenrun/cards';
+import type { StatementThumbnailCanvasProps } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
+import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Avatar } from '@/ui/components/avatar';
+import { color, issue } from '@/ui/tokens';
 
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
 import { exploreGrid, exploreGridCandidateUnknown } from '../view-models/explore.fixtures';
 import type { ExploreCell } from '../view-models/explore.types';
 
-import { candidateCellParts } from './candidate-cell';
+import { candidateCellParts, candidateCellPresenter, presentCandidateCell } from './candidate-cell';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -88,5 +92,28 @@ describe('candidateCellParts', () => {
     expect(row.leading.type).toBe(Avatar);
     // The grid puts the cell's own id in the place of this one.
     expect(row.testID).toBe('explore.grid');
+  });
+});
+
+describe('presentCandidateCell', () => {
+  const colors = canvasColorsFrom('light', color.light, issue);
+
+  it("draws the filing's statement thumbnail", () => {
+    const cell = first(exploreGrid);
+    const drawn = presentCandidateCell(cell, t, ctx, colors);
+    expect(drawn).toMatchObject(candidateCellParts(cell, t, ctx));
+    expect(drawn.canvas.type).toBe(StatementThumbnailCanvas);
+    // The cell's canvas is the statement thumbnail's element, checked above.
+    const { model } = (drawn.canvas as ReactElement<StatementThumbnailCanvasProps>).props;
+    expect(model.kind).toBe('statement');
+    expect(model.statement).toBe(`Someone filed for ${cell.office.title}.`);
+  });
+
+  it('keeps a cell that is handed in again', () => {
+    const present = candidateCellPresenter(t, ctx, colors);
+    const cell = first(exploreGrid);
+    const drawn = present(cell);
+    expect(present({ ...cell })).toBe(drawn);
+    expect(present({ ...cell, href: '/c/elsewhere' })).not.toBe(drawn);
   });
 });

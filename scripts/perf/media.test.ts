@@ -676,6 +676,7 @@ function fakeWorld(options: {
       return Promise.resolve();
     },
     mkdir: () => Promise.resolve(),
+    rename: () => Promise.resolve(),
     tmpdir: () => '/fake-tmp',
   };
   return { deps, seen, printed, written, events, violations };
@@ -956,6 +957,109 @@ describe('main', () => {
       POST_LIMIT_WAIT_LINE,
       'perf:media: POST /v1/posts answered 429 rate_limited',
     ]);
+  });
+
+  it('an unexpected error still deletes the posts made and is not reported as a missed sample', async () => {
+    const world = fakeWorld({ mode: 'photo' });
+    const inner = world.deps.fetch as typeof fetch;
+    let uploads = 0;
+    const broken = ((input: string | URL | Request, init?: RequestInit) => {
+      if (urlOf(input).endsWith('/v1/uploads') && init?.method === 'POST') {
+        uploads += 1;
+        // The third upload answers a body that cannot be read: an error that is none of the
+        // run's own kinds.
+        if (uploads === 3) {
+          return Promise.resolve({
+            status: 201,
+            text: () => Promise.reject(new TypeError('the body stream broke')),
+          } as unknown as Response);
+        }
+      }
+      return inner(input, init);
+    }) as typeof fetch;
+    const code = await main(['photo', '--base-url', BASE, '--out', OUT, ...TWO], {
+      ...world.deps,
+      fetch: broken,
+    });
+    expect(code).toBe(4);
+    expect(world.written.size).toBe(0);
+    expect(world.seen.filter((r) => r.method === 'DELETE')).toHaveLength(2);
+    expect(world.printed).toEqual([
+      'perf:media: the run stopped on an unexpected TypeError',
+      'perf:media: deleted 2 of 2 posts made',
+    ]);
+  });
+
+  it('a clip cut short by an interrupted encode is made again before the run', async () => {
+    const world = fakeWorld({ mode: 'video' });
+    const clip = '/fake-tmp/citizenrun-perf-media/h264-720p-60s.mp4';
+    // What each path on disk holds: the clip is left cut short until ffmpeg writes a whole one.
+    const files = new Map<string, 'cut' | 'whole'>([[clip, 'cut']]);
+    const encodedTo: string[] = [];
+    const spawn: SpawnFn = (command, args) => {
+      const target = args.at(-1) ?? '';
+      if (command === 'git') {
+        return Promise.resolve({ status: 0, stdout: `${'c'.repeat(40)}\n`, stderr: '' });
+      }
+      if (command.endsWith('ffmpeg')) {
+        encodedTo.push(target);
+        files.set(target, 'whole');
+        return Promise.resolve({ status: 0, stdout: '', stderr: '' });
+      }
+      if (command.endsWith('ffprobe') && files.has(target)) {
+        return Promise.resolve({
+          status: 0,
+          stdout: JSON.stringify({
+            streams: [{ codec_type: 'video', codec_name: 'h264', width: 1280, height: 720 }],
+            format: { duration: files.get(target) === 'whole' ? '60.000000' : '23.400000' },
+          }),
+          stderr: '',
+        });
+      }
+      return Promise.reject(enoent());
+    };
+    const inner = world.deps.readFile;
+    if (inner === undefined) throw new Error('the fake world reads no files');
+    const code = await main(
+      ['video', '--base-url', BASE, '--out', OUT, '--email', 'load_43@example.test'],
+      {
+        ...world.deps,
+        spawn,
+        env: { PERF_REVIEW_CODE: CODE, FFMPEG_PATH: '/x/ffmpeg', FFPROBE_PATH: '/x/ffprobe' },
+        readFile: (path) =>
+          files.has(path) ? Promise.resolve(new Uint8Array(CLIP_BYTES).fill(9)) : inner(path),
+        rename: (from, to) => {
+          const held = files.get(from);
+          if (held === undefined) return Promise.reject(enoent());
+          files.delete(from);
+          files.set(to, held);
+          return Promise.resolve();
+        },
+      },
+    );
+    expect(code).toBe(0);
+    // One encode, written beside the clip and moved into its place only once it probes whole.
+    expect(encodedTo).toHaveLength(1);
+    expect(encodedTo[0]).not.toBe(clip);
+    expect([...files.entries()]).toEqual([[clip, 'whole']]);
+  });
+
+  it('a staging run sends no x-real-ip header', async () => {
+    const world = fakeWorld({ mode: 'photo' });
+    const out = join(OUTSIDE, 'staging-record.json');
+    const code = await main(
+      ['photo', '--base-url', `https://${STAGING_HOST}`, '--out', out, ...TWO],
+      world.deps,
+    );
+    expect(code).toBe(0);
+    const requests = world.seen.filter((r) => r.url.startsWith(`https://${STAGING_HOST}/`));
+    expect(requests.length).toBeGreaterThan(0);
+    for (const request of requests) {
+      expect(
+        Object.keys(request.headers).map((h) => h.toLowerCase()),
+        request.url,
+      ).not.toContain('x-real-ip');
+    }
   });
 
   it('a post refused for the post limit waits for the next minute and is made then', async () => {

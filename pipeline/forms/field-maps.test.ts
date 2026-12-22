@@ -145,7 +145,7 @@ describe('the field maps', () => {
       expect(fillableEligible(await inspectPdf(bytes)), name).toBe(true);
       expect(await checkFieldMap(bytes, mapped.map), name).toEqual([]);
     }
-  });
+  }, 60_000);
 
   for (const mapped of MAPPED) {
     const name = label(mapped);

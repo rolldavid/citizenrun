@@ -1,0 +1,812 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
+import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
+import { LegistarClientsFileSchema, loadSources } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { buildHolderIndex } from './executive-holders.ts';
+import {
+  REGULATORY_FEEDS,
+  RegulatoryRecordSchema,
+  RegulatoryReportSchema,
+  buildCountyExecutiveVetoes,
+  buildRegulatoryOutput,
+  feedRegistration,
+  groundedIn,
+  isGovernmentHost,
+  officialUrl,
+  pageText,
+  parseMonthDate,
+  parseNyGovernorOrders,
+  parseRssDate,
+  parseRssReleases,
+  parseSdPucOrders,
+  parseShortDate,
+  parseTxAgOpinions,
+  readFeed,
+  readRegulatoryFeeds,
+  verifyPage,
+} from './regulatory.ts';
+import type { FeedRead, RegulatoryFeed } from './regulatory.ts';
+
+const NOW = '2026-12-22T06:00:00.000Z';
+const WINDOW = { from: '2018-01-01', today: '2026-12-22' };
+
+function feed(id: string): RegulatoryFeed {
+  const found = REGULATORY_FEEDS.find((entry) => entry.id === id);
+  if (found === undefined) throw new Error(`no feed ${id}`);
+  return found;
+}
+
+const NY = feed('ny-governor-executive-orders');
+const TX = feed('tx-ag-opinions');
+const CA = feed('ca-ag-press-releases');
+const SD = feed('sd-puc-electric-orders');
+
+// --- fixture pages: each mirrors its host's markup; every title and number is made up ---
+
+function nyCard(o: { heading: string; href: string; date: string; pdf: string | null }): string {
+  return `<div class="views-row"><article class="node node--type-executive-order node--view-mode-filter-frame">
+  <div class="content-wrapper"><div class="content-category"> Executive Order </div>
+  <h3 class="content-title"><a href="${o.href}" rel="bookmark"> <span>${o.heading}</span>
+ </a></h3>
+  <div class="content-dates"><span class="text-proxima text-extra-bold"> ${o.date} </span>
+  <span> | 01:20 PM EDT </span></div>
+  <div class="content-document">${
+    o.pdf === null
+      ? ''
+      : `<a href="${o.pdf}" aria-label="Download"><span>DOWNLOAD EXECUTIVE ORDER</span></a>`
+  }</div></div></article></div>`;
+}
+
+function nyPage(cards: string[]): string {
+  return `<!DOCTYPE html><html><head><title>Executive Orders</title><script>var x = "No. 999: Not On Page";</script></head>
+<body><main>${cards.join('\n')}</main></body></html>`;
+}
+
+const NY_PAGE_0 = nyPage([
+  nyCard({
+    heading: 'No. 901: Declaring a Fixture Disaster Emergency in the County of Testing',
+    href: '/executive-order/no-901-declaring-fixture-disaster-emergency',
+    date: 'Oct 05, 2026',
+    pdf: '/sites/default/files/2026-10/eo_901.pdf',
+  }),
+  nyCard({
+    heading: 'No. 900.1: Extending the Fixture Emergency',
+    href: '/executive-order/no-9001-extending-fixture-emergency',
+    date: 'Sep 01, 2025',
+    // A document on another host: dropped from the act, never stored.
+    pdf: 'https://files.example.com/eo_900.1.pdf',
+  }),
+  // A card whose heading has no order number: counted, not listed.
+  nyCard({
+    heading: 'Fixture Statement on Orders',
+    href: '/executive-order/fixture-statement',
+    date: 'Aug 01, 2025',
+    pdf: null,
+  }),
+]);
+
+const NY_PAGE_1 = nyPage([
+  nyCard({
+    heading: 'No. 899: Continuing a Fixture Board',
+    href: '/executive-order/no-899-continuing-fixture-board',
+    date: 'Mar 10, 2017',
+    pdf: null,
+  }),
+]);
+
+const TX_PAGE = `<html><body><h3>Most Recent Opinions</h3>
+<div class="sidebar-ag-opinion-content">
+  <div class="sidebar-ag-opinion-casenum"><h4><a href="/opinions/fixture/kp-9001"><span>KP-9001</span></a></h4></div>
+  <div class="sidebar-ag-opinion-casedate"> December 21, 2026 </div>
+  <div class="sidebar-ag-opinion-text"><p>A fixture county owns fixture parkland for purposes of a fixture code section.</p></div>
+  <div class="sidebar-ag-opinion-casenum"><div class="sidebar-group"><h5>Opinion PDF</h5>
+  <p><a href="/sites/default/files/opinion-files/opinion/2026/kp-9001.pdf" type="application/pdf">kp-9001.pdf</a></p></div></div>
+</div>
+<div class="sidebar-ag-opinion-content">
+  <div class="sidebar-ag-opinion-casenum"><h4><a href="/opinions/fixture/kp-9000"><span>KP-9000</span></a></h4></div>
+  <div class="sidebar-ag-opinion-casedate"> Someday </div>
+  <div class="sidebar-ag-opinion-text"><p>An opinion with no readable date.</p></div>
+</div></body></html>`;
+
+const CA_FEED = `<?xml version="1.0" encoding="utf-8" ?><rss version="2.0"><channel>
+<title>Fixture Attorney General - Press Releases</title><link>https://oag.ca.gov/news</link>
+<item><title>Attorney General Fixture Sues Fixture Corp. for Unlawful Fixture Fees</title>
+<link>https://oag.ca.gov/news/press-releases/attorney-general-fixture-sues-fixture-corp</link>
+<description>&lt;p&gt;Contact: (000) 000-0000, the fixture press office&lt;/p&gt;</description>
+<pubDate>Mon, 21 Dec 2026 12:00:00 -0800</pubDate></item>
+<item><title>Attorney General Fixture Shares Fixture Holiday Tips</title>
+<link>https://oag.ca.gov/news/press-releases/attorney-general-fixture-shares-tips</link>
+<pubDate>Fri, 18 Dec 2026 12:00:00 -0800</pubDate></item>
+<item><title>Attorney General Fixture Secures Settlement With Fixture Lender</title>
+<link>http://oag.ca.gov/news/press-releases/attorney-general-fixture-secures-settlement</link>
+<pubDate>Thu, 17 Dec 2026 12:00:00 -0800</pubDate></item>
+</channel></rss>`;
+
+const SD_PAGE_URL = 'https://puc.sd.gov/orders/electric/2026/default.aspx';
+const SD_PAGE = `<html><body><h2>2026 Electric Orders</h2>
+<a href="/commission/dockets/electric/2026/stray.pdf">01/02/26 - Order Before Any Docket</a>
+<p><a href="../../../Dockets/Electric/2025/EL25-901.aspx">EL25-901 - In the Matter of the Fixture Application for a Fixture Tariff</a></p>
+<p><a href="/commission/dockets/electric/2025/el25-901/EL25-901Tariff.pdf">01/29/26 - Order Approving Fixture Tariff Revisions</a></p>
+<p><a href="/commission/dockets/electric/2025/el25-901/EL25-901Blank.pdf"> </a></p>
+<p><a href="/commission/dockets/electric/2025/el25-901/EL25-901Old.pdf">12/30/25 - Order Dated In Another Year</a></p>
+</body></html>`;
+
+// --- the fixture holder index: one office of each kind, made-up keys ---
+
+const GOVERNOR_NY = 'ny-governor';
+const AG_TX = 'tx-attorney-general';
+const AG_CA = 'ca-attorney-general';
+const PUC_SD = ['sd-public-utilities-commission-1', 'sd-public-utilities-commission-2'];
+const COUNTY_EXECUTIVE = 'fixture-county-md-county-executive';
+const PERSON_GOVERNOR = 'fixture:person:governor-ny';
+const PERSON_AG_TX = 'fixture:person:ag-tx';
+
+function index() {
+  return buildHolderIndex({
+    fullVersion: 'zz-fixture-full',
+    people: [
+      { source_key: PERSON_GOVERNOR, name: 'Fixture Governor' },
+      { source_key: PERSON_AG_TX, name: 'Fixture Attorney' },
+      { source_key: 'fixture:person:county-executive', name: 'Fixture Executive' },
+    ],
+    officeholders: [
+      { office_key: GOVERNOR_NY, person_key: PERSON_GOVERNOR, since: '2021-08-24', until: null },
+      { office_key: AG_TX, person_key: PERSON_AG_TX, since: '2015-01-05', until: null },
+      {
+        office_key: COUNTY_EXECUTIVE,
+        person_key: 'fixture:person:county-executive',
+        since: '2018-12-03',
+        until: null,
+      },
+    ],
+    offices: [
+      { source_key: GOVERNOR_NY, office_type_id: 'governor', jurisdiction_key: 'state:NY' },
+      { source_key: AG_TX, office_type_id: 'attorney-general', jurisdiction_key: 'state:TX' },
+      { source_key: AG_CA, office_type_id: 'attorney-general', jurisdiction_key: 'state:CA' },
+      ...PUC_SD.map((key) => ({
+        source_key: key,
+        office_type_id: 'utility-commission',
+        jurisdiction_key: 'state:SD',
+      })),
+      {
+        source_key: COUNTY_EXECUTIVE,
+        office_type_id: 'county-executive',
+        jurisdiction_key: 'census:990024',
+      },
+      {
+        source_key: 'fixture-county-md-council',
+        office_type_id: 'county-commission',
+        jurisdiction_key: 'census:990024',
+      },
+      {
+        source_key: 'fixture-city-md-mayor',
+        office_type_id: 'mayor',
+        jurisdiction_key: 'census:990025',
+      },
+    ],
+    jurisdictions: [
+      { source_key: 'state:NY', kind: 'state', name: 'New York', state: 'NY' },
+      { source_key: 'state:TX', kind: 'state', name: 'Texas', state: 'TX' },
+      { source_key: 'state:CA', kind: 'state', name: 'California', state: 'CA' },
+      { source_key: 'state:SD', kind: 'state', name: 'South Dakota', state: 'SD' },
+      { source_key: 'census:990024', kind: 'county', name: 'Fixture County', state: 'MD' },
+      { source_key: 'census:990025', kind: 'city', name: 'Fixture City', state: 'MD' },
+    ],
+  });
+}
+
+const HTML = 'text/html; charset=utf-8';
+
+function harness(script: (url: URL) => Answer | undefined) {
+  const bucket = createMemoryBucket();
+  const fetcher = scriptFetcher(bucket, (req) => script(new URL(req.url)));
+  return { ctx: s09Context(bucket, fetcher, { now: NOW }), fetcher };
+}
+
+let sourcesCache: Promise<readonly SourceEntry[]> | null = null;
+function sources(): Promise<readonly SourceEntry[]> {
+  sourcesCache ??= loadSources();
+  return sourcesCache;
+}
+
+describe('official hosts', () => {
+  it('a government host is a .gov name or a state .us name, nothing else', () => {
+    expect(isGovernmentHost('www.governor.ny.gov')).toBe(true);
+    expect(isGovernmentHost('puc.sd.gov')).toBe(true);
+    expect(isGovernmentHost('www.co.fixture.md.us')).toBe(true);
+    expect(isGovernmentHost('governor.ny.gov.example.com')).toBe(false);
+    expect(isGovernmentHost('example.com')).toBe(false);
+    expect(isGovernmentHost('gov')).toBe(false);
+    expect(isGovernmentHost('fixture.us')).toBe(false);
+  });
+
+  it('a stored link is https on one of the feed hosts, resolved against its page', () => {
+    const base = 'https://www.governor.ny.gov/executiveorders?page=1';
+    expect(officialUrl('/executive-order/no-1#top', base, NY.hosts)).toBe(
+      'https://www.governor.ny.gov/executive-order/no-1',
+    );
+    // http on an official host is the same resource over https (the fetcher upgrades it).
+    expect(officialUrl('http://oag.ca.gov/news/a', base, CA.hosts)).toBe(
+      'https://oag.ca.gov/news/a',
+    );
+    expect(officialUrl('https://governor.ny.gov/executive-order/no-1', base, NY.hosts)).toBeNull();
+    expect(officialUrl('https://www.governor.ny.gov.example.com/x', base, NY.hosts)).toBeNull();
+    expect(officialUrl('https://user:pw@www.governor.ny.gov/x', base, NY.hosts)).toBeNull();
+    expect(officialUrl('javascript:alert(1)', base, NY.hosts)).toBeNull();
+    expect(officialUrl('mailto:press-office', base, NY.hosts)).toBeNull();
+    // A feed whose own host list holds a non-government host never stores a link on it.
+    expect(officialUrl('https://example.com/a', base, ['example.com'])).toBeNull();
+  });
+
+  it('every feed is registered in data/sources.yaml with the same hosts, all government hosts', async () => {
+    const entries = await sources();
+    for (const entry of REGULATORY_FEEDS) {
+      expect(feedRegistration(entry, entries), entry.id).toBe('registered');
+      const registered = entries.find((source) => source.id === entry.id);
+      expect(registered?.state).toBe(entry.state);
+      expect(registered?.terms_read_on).not.toBeNull();
+      expect(registered?.robots_checked_on).not.toBeNull();
+      for (const page of entry.pages(WINDOW)) {
+        expect(officialUrl(page, page, entry.hosts), page).toBe(page);
+      }
+    }
+  });
+
+  it('a feed with no register entry, other hosts, or a non-government host is not registered', async () => {
+    const entries = await sources();
+    expect(feedRegistration({ ...NY, id: 'zz-fixture-unregistered' }, entries)).toBe(
+      'unregistered',
+    );
+    expect(feedRegistration({ ...NY, hosts: ['governor.ny.gov'] }, entries)).toBe('hosts_differ');
+    const ny = entries.find((source) => source.id === NY.id);
+    if (ny === undefined) throw new Error('no entry');
+    const offGov = [{ ...ny, hosts: ['www.governor-ny.example.com'] }];
+    expect(feedRegistration({ ...NY, hosts: ['www.governor-ny.example.com'] }, offGov)).toBe(
+      'not_government',
+    );
+    expect(feedRegistration(NY, [{ ...ny, forbidden: true }])).toBe('unregistered');
+  });
+});
+
+describe('dates as written', () => {
+  it('reads each page format and refuses what is not a date', () => {
+    expect(parseMonthDate('Oct 05, 2026')).toBe('2026-10-05');
+    expect(parseMonthDate('December 21, 2026')).toBe('2026-12-21');
+    expect(parseMonthDate('Sept. 5, 2026')).toBe('2026-09-05');
+    expect(parseMonthDate('Feb 30, 2026')).toBeNull();
+    expect(parseMonthDate('Someday')).toBeNull();
+    expect(parseRssDate('Mon, 21 Dec 2026 23:30:00 -0800')).toBe('2026-12-21');
+    expect(parseRssDate('21 Dec 2026')).toBe('2026-12-21');
+    expect(parseRssDate('2026-12-21')).toBeNull();
+    expect(parseShortDate('01/28/26', 2026)).toBe('2026-01-28');
+    // A date of another year on a year's page is not that page's order.
+    expect(parseShortDate('12/30/25', 2026)).toBeNull();
+    expect(parseShortDate('13/01/26', 2026)).toBeNull();
+  });
+});
+
+describe('page parsers', () => {
+  it('the governor of New York list gives number, title, date, page and PDF per card', () => {
+    const page = parseNyGovernorOrders(NY_PAGE_0, 'https://www.governor.ny.gov/executiveorders');
+    expect(page.skipped).toEqual({ order_heading_unread: 1 });
+    expect(page.acts).toEqual([
+      {
+        number: '901',
+        identifier: 'No. 901',
+        docket: null,
+        title: 'Declaring a Fixture Disaster Emergency in the County of Testing',
+        actionText: 'No. 901: Declaring a Fixture Disaster Emergency in the County of Testing',
+        dateText: 'Oct 05, 2026',
+        date: '2026-10-05',
+        url: 'https://www.governor.ny.gov/executive-order/no-901-declaring-fixture-disaster-emergency',
+        documentUrl: 'https://www.governor.ny.gov/sites/default/files/2026-10/eo_901.pdf',
+      },
+      {
+        number: '900.1',
+        identifier: 'No. 900.1',
+        docket: null,
+        title: 'Extending the Fixture Emergency',
+        actionText: 'No. 900.1: Extending the Fixture Emergency',
+        dateText: 'Sep 01, 2025',
+        date: '2025-09-01',
+        url: 'https://www.governor.ny.gov/executive-order/no-9001-extending-fixture-emergency',
+        documentUrl: 'https://files.example.com/eo_900.1.pdf',
+      },
+    ]);
+  });
+
+  it('a heading written without the period after No keeps its identifier as written', () => {
+    const page = parseNyGovernorOrders(
+      nyPage([
+        nyCard({
+          heading: 'No 62: Establishing a Fixture Moratorium',
+          href: '/executive-order/no-62-establishing-fixture-moratorium',
+          date: 'Jul 14, 2026',
+          pdf: null,
+        }),
+      ]),
+      'https://www.governor.ny.gov/executiveorders',
+    );
+    expect(page.acts.map((act) => [act.number, act.identifier, act.title])).toEqual([
+      ['62', 'No 62', 'Establishing a Fixture Moratorium'],
+    ]);
+  });
+
+  it('the Texas opinions page gives each opinion with a readable number and date', () => {
+    const page = parseTxAgOpinions(TX_PAGE, 'https://www.texasattorneygeneral.gov/opinions');
+    expect(page.skipped).toEqual({ opinion_date_unread: 1 });
+    expect(page.acts).toEqual([
+      {
+        number: 'KP-9001',
+        identifier: 'KP-9001',
+        docket: null,
+        title: 'A fixture county owns fixture parkland for purposes of a fixture code section.',
+        actionText: 'KP-9001',
+        dateText: 'December 21, 2026',
+        date: '2026-12-21',
+        url: 'https://www.texasattorneygeneral.gov/opinions/fixture/kp-9001',
+        documentUrl:
+          'https://www.texasattorneygeneral.gov/sites/default/files/opinion-files/opinion/2026/kp-9001.pdf',
+      },
+    ]);
+  });
+
+  it('a release feed keeps enforcement releases only and never reads a description', () => {
+    const page = parseRssReleases(CA_FEED, 'https://oag.ca.gov/news/feed', CA.include);
+    expect(page.skipped).toEqual({ release_not_enforcement: 1 });
+    expect(page.acts.map((act) => [act.title, act.date, act.dateText, act.url])).toEqual([
+      [
+        'Attorney General Fixture Sues Fixture Corp. for Unlawful Fixture Fees',
+        '2026-12-21',
+        '21 Dec 2026',
+        'https://oag.ca.gov/news/press-releases/attorney-general-fixture-sues-fixture-corp',
+      ],
+      [
+        'Attorney General Fixture Secures Settlement With Fixture Lender',
+        '2026-12-17',
+        '17 Dec 2026',
+        'http://oag.ca.gov/news/press-releases/attorney-general-fixture-secures-settlement',
+      ],
+    ]);
+    expect(JSON.stringify(page.acts)).not.toContain('000-0000');
+    expect(JSON.stringify(page.acts)).not.toContain('Contact');
+  });
+
+  it('the commission page ties each order to the docket listed before it', () => {
+    const page = parseSdPucOrders(SD_PAGE, SD_PAGE_URL);
+    expect(page.skipped).toEqual({
+      order_date_unread: 1,
+      order_link_unread: 1,
+      order_without_docket: 1,
+    });
+    expect(page.acts).toEqual([
+      {
+        number: null,
+        identifier: 'EL25-901',
+        docket: 'EL25-901',
+        title: 'In the Matter of the Fixture Application for a Fixture Tariff',
+        actionText: 'Order Approving Fixture Tariff Revisions',
+        dateText: '01/29/26',
+        date: '2026-01-29',
+        url: 'https://puc.sd.gov/Dockets/Electric/2025/EL25-901.aspx',
+        documentUrl:
+          'https://puc.sd.gov/commission/dockets/electric/2025/el25-901/EL25-901Tariff.pdf',
+      },
+    ]);
+  });
+});
+
+describe('grounding and host verification of a page', () => {
+  const nyUrl = 'https://www.governor.ny.gov/executiveorders';
+
+  it('keeps acts whose words are on the page and whose links are official', () => {
+    const parsed = parseNyGovernorOrders(NY_PAGE_0, nyUrl);
+    const out = verifyPage(NY, { finalUrl: nyUrl, body: NY_PAGE_0 }, parsed, WINDOW);
+    expect(out.acts.map((act) => act.number)).toEqual(['901', '900.1']);
+    // The off-host PDF is dropped from its act, which stands on its official page.
+    expect(out.acts[1]?.documentUrl).toBeNull();
+    expect(out.dropped).toEqual({ document_off_host: 1, order_heading_unread: 1 });
+    expect(out.inWindow).toBe(2);
+  });
+
+  it('drops an act whose stored words are not on the page (no fuzzy match)', () => {
+    const parsed = parseNyGovernorOrders(NY_PAGE_0, nyUrl);
+    const [first] = parsed.acts;
+    if (first === undefined) throw new Error('no act');
+    const tampered = {
+      acts: [
+        { ...first, title: 'Declaring a Fixture Disaster Emergency in the County of Elsewhere' },
+        { ...first, number: '902', identifier: 'No. 902' },
+        { ...first, dateText: 'Oct 06, 2026', date: '2026-10-06' },
+      ],
+      skipped: {},
+    };
+    const out = verifyPage(NY, { finalUrl: nyUrl, body: NY_PAGE_0 }, tampered, WINDOW);
+    expect(out.acts).toEqual([]);
+    expect(out.dropped).toEqual({ not_grounded: 3 });
+  });
+
+  it('text inside a script is not page text', () => {
+    const key = pageText(NY_PAGE_0, 'ny_governor_orders').toLowerCase();
+    expect(groundedIn(key, ['No. 901'])).toBe(true);
+    expect(groundedIn(key, ['No. 999: Not On Page'])).toBe(false);
+    expect(groundedIn(key, [''])).toBe(false);
+    // Typographic quotes and dashes ground against their plain forms (the tight key).
+    expect(groundedIn("the governor's order - no. 1", ['The Governor’s Order — No. 1'])).toBe(true);
+  });
+
+  it('drops an act linked off the official hosts, and a page served from another host', () => {
+    const parsed = parseNyGovernorOrders(NY_PAGE_0, nyUrl);
+    const [first] = parsed.acts;
+    if (first === undefined) throw new Error('no act');
+    const offHost = {
+      acts: [{ ...first, url: 'https://fixture.example.com/no-901' }],
+      skipped: {},
+    };
+    expect(verifyPage(NY, { finalUrl: nyUrl, body: NY_PAGE_0 }, offHost, WINDOW).dropped).toEqual({
+      link_off_host: 1,
+    });
+    const redirected = verifyPage(
+      NY,
+      { finalUrl: 'https://mirror.example.com/executiveorders', body: NY_PAGE_0 },
+      parsed,
+      WINDOW,
+    );
+    expect(redirected.acts).toEqual([]);
+    expect(redirected.dropped).toEqual({ order_heading_unread: 1, page_off_host: 2 });
+  });
+
+  it('drops acts before the window or dated after today', () => {
+    const parsed = parseNyGovernorOrders(NY_PAGE_0, nyUrl);
+    const out = verifyPage(NY, { finalUrl: nyUrl, body: NY_PAGE_0 }, parsed, {
+      from: '2026-01-01',
+      today: '2026-10-04',
+    });
+    expect(out.acts).toEqual([]);
+    expect(out.dropped).toEqual({
+      before_window: 1,
+      dated_after_today: 1,
+      order_heading_unread: 1,
+    });
+  });
+});
+
+describe('reading a feed through the fetcher', () => {
+  it('reads a paged list newest first and stops at the first page with nothing in the window', async () => {
+    const { ctx, fetcher } = harness((url) => {
+      if (url.hostname !== 'www.governor.ny.gov') return undefined;
+      const page = url.searchParams.get('page');
+      if (page === null) return { body: NY_PAGE_0, contentType: HTML };
+      if (page === '1') return { body: NY_PAGE_1, contentType: HTML };
+      return { body: nyPage([]), contentType: HTML };
+    });
+    const read = await readFeed(ctx, NY, { sources: await sources() });
+    expect(read.stop).toBe('done');
+    expect(read.pages).toBe(2);
+    expect(fetcher.requests.map((r) => r.req.url)).toEqual([
+      'https://www.governor.ny.gov/executiveorders',
+      'https://www.governor.ny.gov/executiveorders?page=1',
+    ]);
+    expect(fetcher.requests.every((r) => r.req.class === 'dataset' && r.req.state === 'NY')).toBe(
+      true,
+    );
+    expect(read.acts.map((act) => act.number)).toEqual(['901', '900.1']);
+    expect(read.dropped).toEqual({
+      before_window: 1,
+      document_off_host: 1,
+      order_heading_unread: 1,
+    });
+  });
+
+  it('reads every year page of a yearly list, passing a year not yet published', async () => {
+    const { ctx, fetcher } = harness((url) => {
+      if (url.pathname === '/orders/electric/2026/default.aspx') {
+        return { body: SD_PAGE, contentType: HTML };
+      }
+      if (url.pathname === '/orders/electric/2025/default.aspx') {
+        return { kind: 'error', status: 404, reason: 'http_status' };
+      }
+      return { body: '<html><body></body></html>', contentType: HTML };
+    });
+    const read = await readFeed(ctx, SD, { sources: await sources(), from: '2024-01-01' });
+    expect(fetcher.requests.map((r) => new URL(r.req.url).pathname)).toEqual([
+      '/orders/electric/2026/default.aspx',
+      '/orders/electric/2025/default.aspx',
+      '/orders/electric/2024/default.aspx',
+    ]);
+    expect(read.stop).toBe('done');
+    expect(read.acts).toHaveLength(1);
+    expect(read.dropped.page_not_found).toBe(1);
+  });
+
+  it('stops at a challenge and keeps what it read; an unregistered feed is never fetched', async () => {
+    const { ctx, fetcher } = harness((url) =>
+      url.searchParams.get('page') === '1'
+        ? { kind: 'challenge', status: 403 }
+        : { body: NY_PAGE_0.replace('Sep 01, 2025', 'Sep 01, 2026'), contentType: HTML },
+    );
+    const read = await readFeed(ctx, NY, { sources: await sources() });
+    expect(read.stop).toBe('host_refused');
+    expect(read.acts).toHaveLength(2);
+    expect(read.dropped.host_refused).toBe(1);
+
+    const before = fetcher.requests.length;
+    const none = await readFeed(
+      ctx,
+      { ...NY, id: 'zz-fixture-unregistered' },
+      {
+        sources: await sources(),
+      },
+    );
+    expect(fetcher.requests.length).toBe(before);
+    expect(none).toMatchObject({
+      stop: 'not_registered',
+      acts: [],
+      dropped: { feed_unregistered: 1 },
+    });
+  });
+
+  it('reads only the feeds of the scope asked', async () => {
+    const { ctx, fetcher } = harness(() => ({ body: TX_PAGE, contentType: HTML }));
+    const reads = await readRegulatoryFeeds(ctx, { scope: 'TX', sources: await sources() });
+    expect(reads.map((read) => read.feed.id)).toEqual(['tx-ag-opinions']);
+    expect(fetcher.requests.map((r) => r.req.url)).toEqual([
+      'https://www.texasattorneygeneral.gov/opinions',
+    ]);
+  });
+});
+
+function readOf(target: RegulatoryFeed, body: string, finalUrl: string): FeedRead {
+  const parsed =
+    target.format === 'rss'
+      ? parseRssReleases(body, finalUrl, target.include)
+      : target.format === 'tx_ag_opinions'
+        ? parseTxAgOpinions(body, finalUrl)
+        : target.format === 'sd_puc_orders'
+          ? parseSdPucOrders(body, finalUrl)
+          : parseNyGovernorOrders(body, finalUrl);
+  const out = verifyPage(target, { finalUrl, body }, parsed, WINDOW);
+  return { feed: target, acts: out.acts, dropped: out.dropped, pages: 1, stop: 'done' };
+}
+
+describe('the output of a scope', () => {
+  it("a governor's orders become executive actions on the governor's office, holder by the dates", () => {
+    const read = readOf(NY, NY_PAGE_0, 'https://www.governor.ny.gov/executiveorders');
+    const out = buildRegulatoryOutput(index(), { scope: 'NY', reads: [read], checkedAt: NOW });
+    expect(out.records).toEqual([]);
+    expect(out.executive.rows).toEqual([
+      {
+        key: 'exec:NY:executive_order:900.1',
+        kind: 'executive_order',
+        scope: 'NY',
+        office_key: GOVERNOR_NY,
+        person_key: PERSON_GOVERNOR,
+        holder_basis: 'term_dates',
+        holder_conflict: false,
+        measure_key: null,
+        identifier: 'No. 900.1',
+        title: 'Extending the Fixture Emergency',
+        action_date: '2025-09-01',
+        action_text: 'No. 900.1: Extending the Fixture Emergency',
+        number: '900.1',
+        agreement_model: null,
+        source_url:
+          'https://www.governor.ny.gov/executive-order/no-9001-extending-fixture-emergency',
+        document_url: null,
+        checked_at: NOW,
+      },
+      {
+        key: 'exec:NY:executive_order:901',
+        kind: 'executive_order',
+        scope: 'NY',
+        office_key: GOVERNOR_NY,
+        person_key: PERSON_GOVERNOR,
+        holder_basis: 'term_dates',
+        holder_conflict: false,
+        measure_key: null,
+        identifier: 'No. 901',
+        title: 'Declaring a Fixture Disaster Emergency in the County of Testing',
+        action_date: '2026-10-05',
+        action_text: 'No. 901: Declaring a Fixture Disaster Emergency in the County of Testing',
+        number: '901',
+        agreement_model: null,
+        source_url:
+          'https://www.governor.ny.gov/executive-order/no-901-declaring-fixture-disaster-emergency',
+        document_url: 'https://www.governor.ny.gov/sites/default/files/2026-10/eo_901.pdf',
+        checked_at: NOW,
+      },
+    ]);
+    expect(out.report.by_family.governor_executive_order).toBe(2);
+    expect(out.report.feeds).toEqual({
+      'ny-governor-executive-orders': { stop: 'done', pages: 1, kept: 2 },
+    });
+    expect(out.report.dropped).toEqual({
+      'document_off_host:ny-governor-executive-orders': 1,
+      'order_heading_unread:ny-governor-executive-orders': 1,
+    });
+    expect(RegulatoryReportSchema.safeParse(out.report).success).toBe(true);
+  });
+
+  it("an attorney general's opinion is a record on the office with its holder on the date", () => {
+    const read = readOf(TX, TX_PAGE, 'https://www.texasattorneygeneral.gov/opinions');
+    const out = buildRegulatoryOutput(index(), { scope: 'TX', reads: [read], checkedAt: NOW });
+    expect(out.executive.rows).toEqual([]);
+    expect(out.records).toEqual([
+      {
+        key: 'reg:TX:ag_opinion:KP-9001',
+        family: 'ag_opinion',
+        state: 'TX',
+        office_keys: [AG_TX],
+        person_key: PERSON_AG_TX,
+        holder_basis: 'term_dates',
+        number: 'KP-9001',
+        docket: null,
+        title: 'A fixture county owns fixture parkland for purposes of a fixture code section.',
+        action_date: '2026-12-21',
+        action_text: 'KP-9001',
+        source_url: 'https://www.texasattorneygeneral.gov/opinions/fixture/kp-9001',
+        document_url:
+          'https://www.texasattorneygeneral.gov/sites/default/files/opinion-files/opinion/2026/kp-9001.pdf',
+        feed_id: 'tx-ag-opinions',
+        checked_at: NOW,
+      },
+    ]);
+    for (const record of out.records) {
+      expect(RegulatoryRecordSchema.safeParse(record).success).toBe(true);
+    }
+  });
+
+  it('an enforcement release is keyed by its official path and stored over https', () => {
+    const read = readOf(CA, CA_FEED, 'https://oag.ca.gov/news/feed');
+    const out = buildRegulatoryOutput(index(), { scope: 'CA', reads: [read], checkedAt: NOW });
+    expect(out.records.map((record) => [record.key, record.source_url, record.person_key])).toEqual(
+      [
+        [
+          'reg:CA:ag_release:/news/press-releases/attorney-general-fixture-secures-settlement',
+          'https://oag.ca.gov/news/press-releases/attorney-general-fixture-secures-settlement',
+          // The bundle has no holder of the office: the record stands without one.
+          null,
+        ],
+        [
+          'reg:CA:ag_release:/news/press-releases/attorney-general-fixture-sues-fixture-corp',
+          'https://oag.ca.gov/news/press-releases/attorney-general-fixture-sues-fixture-corp',
+          null,
+        ],
+      ],
+    );
+    expect(out.report.by_family.ag_release).toBe(2);
+    expect(out.report.dropped['release_not_enforcement:ca-ag-press-releases']).toBe(1);
+  });
+
+  it("a commission's order is tied to each of its seats' offices and to no one person", () => {
+    const read = readOf(SD, SD_PAGE, SD_PAGE_URL);
+    const out = buildRegulatoryOutput(index(), { scope: 'SD', reads: [read], checkedAt: NOW });
+    expect(out.records).toEqual([
+      {
+        key: 'reg:SD:puc_order:EL25-901@2026-01-29:EL25-901Tariff.pdf',
+        family: 'puc_order',
+        state: 'SD',
+        office_keys: PUC_SD,
+        person_key: null,
+        holder_basis: null,
+        number: null,
+        docket: 'EL25-901',
+        title: 'In the Matter of the Fixture Application for a Fixture Tariff',
+        action_date: '2026-01-29',
+        action_text: 'Order Approving Fixture Tariff Revisions',
+        source_url: 'https://puc.sd.gov/Dockets/Electric/2025/EL25-901.aspx',
+        document_url:
+          'https://puc.sd.gov/commission/dockets/electric/2025/el25-901/EL25-901Tariff.pdf',
+        feed_id: 'sd-puc-electric-orders',
+        checked_at: NOW,
+      },
+    ]);
+  });
+
+  it('a family whose office the bundle lacks gives nothing, and the same act twice is written once', () => {
+    const empty = buildHolderIndex({
+      fullVersion: 'zz-empty',
+      people: [],
+      officeholders: [],
+      offices: [],
+      jurisdictions: [],
+    });
+    const read = readOf(TX, TX_PAGE, 'https://www.texasattorneygeneral.gov/opinions');
+    const none = buildRegulatoryOutput(empty, { scope: 'TX', reads: [read], checkedAt: NOW });
+    expect(none.records).toEqual([]);
+    expect(none.report.dropped['no_office:tx-ag-opinions']).toBe(1);
+
+    const twice = buildRegulatoryOutput(index(), {
+      scope: 'TX',
+      reads: [read, read],
+      checkedAt: NOW,
+    });
+    expect(twice.records).toHaveLength(1);
+    expect(twice.report.dropped['duplicate_key:tx-ag-opinions']).toBe(1);
+    expect(() =>
+      buildRegulatoryOutput(index(), { scope: 'NY', reads: [read], checkedAt: NOW }),
+    ).toThrow('another scope');
+  });
+});
+
+// --- county executives' vetoes, over the Legistar fixture replies ---
+
+const VETOES = join(import.meta.dirname, '..', 'sources', '__fixtures__', 'legistar-vetoes');
+const JSON_TYPE = 'application/json; charset=utf-8';
+
+function legistarFixture(name: string): Answer {
+  return { body: readFileSync(join(VETOES, name), 'utf8'), contentType: JSON_TYPE };
+}
+
+/** Two made-up clients with the key: one of a county with a county executive, one of a city. */
+function vetoClients() {
+  const executive = {
+    veto_status_names: ['Vetoed'],
+    veto_action_names: ['vetoed by the Mayor', "Mayor's Veto"],
+    verified_on: '2026-12-13',
+  };
+  const base = {
+    office_type_ids: ['county-commission'],
+    action_rules: [{ action_name: 'passed', final: true }],
+    from: '2023-01-01',
+    executive_actions: executive,
+  };
+  return LegistarClientsFileSchema.parse([
+    {
+      ...base,
+      client: 'fixtureville',
+      jurisdiction: 'census:990024',
+      body: 'legistar:fixtureville',
+    },
+    { ...base, client: 'fixturecity', jurisdiction: 'census:990025', body: 'legistar:fixturecity' },
+  ]);
+}
+
+describe("county executives' vetoes", () => {
+  it("reads a county's client only, ties each veto to the county executive and the holder on the date", async () => {
+    const { ctx, fetcher } = harness((url) => {
+      if (!url.pathname.startsWith('/v1/fixtureville/')) return undefined;
+      if (url.pathname.endsWith('/matterstatuses')) {
+        return legistarFixture('zz-fixtureville-matterstatuses.json');
+      }
+      if (url.pathname.endsWith('/matters')) {
+        return legistarFixture('zz-fixtureville-matters-vetoed.json');
+      }
+      const history = /\/matters\/(\d+)\/histories$/u.exec(url.pathname);
+      if (history?.[1] === '11804') return { body: '[]', contentType: JSON_TYPE };
+      if (history !== null) {
+        return legistarFixture(`zz-fixtureville-histories-${history[1] ?? ''}.json`);
+      }
+      return undefined;
+    });
+    const { output, read } = await buildCountyExecutiveVetoes(ctx, {
+      scope: 'MD',
+      index: index(),
+      clients: vetoClients(),
+    });
+    expect(read.done).toEqual(['fixtureville']);
+    // The city's client has a mayor, not a county executive: it is never requested here.
+    expect(fetcher.requests.some((r) => r.req.url.includes('fixturecity'))).toBe(false);
+    expect(read.dropped).toEqual({
+      legistar_matter_without_veto_action: 1,
+      legistar_no_county_executive_office: 1,
+    });
+    expect(output.rows.map((row) => [row.key, row.office_key, row.person_key])).toEqual([
+      [
+        'exec:MD:matter_vetoed:legistar:fixtureville:12011@2024-03-08',
+        COUNTY_EXECUTIVE,
+        'fixture:person:county-executive',
+      ],
+      [
+        'exec:MD:matter_vetoed:legistar:fixtureville:12098@2025-06-20',
+        COUNTY_EXECUTIVE,
+        'fixture:person:county-executive',
+      ],
+    ]);
+    expect(output.report.dropped).toEqual(read.dropped);
+  });
+});

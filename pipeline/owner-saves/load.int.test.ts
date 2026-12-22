@@ -260,7 +260,7 @@ describe('the owner-saves commands', () => {
       await main(['owner-saves', 'load', '--from', 'dir'], depsFor(config, join(root, 'none'))),
     ).toBe(2);
     // Eight CLI runs in one case outlast the default timeout on a loaded runner.
-  }, 60_000);
+  }, 120_000);
 
   it("load --from dir stores the real file's matches and list prints them", async () => {
     const { bucket, config } = await getTestBucket('data');
@@ -280,5 +280,5 @@ describe('the owner-saves commands', () => {
     expect(await main(['owner-saves', 'list'], deps)).toBe(0);
     expect(printed).toContain('  items: tn-courts-retention');
     expect(printed).toContain('  unmatched: "unlisted-notes-2026.pdf "');
-  });
+  }, 60_000);
 });

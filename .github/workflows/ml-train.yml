@@ -8,6 +8,7 @@ on:
         options: [staging, production]
         required: true
         default: staging
+  schedule: [{ cron: '43 9 * * 2' }] # weekly, Tuesday, after the weekly J-ml.export (OPS-wf-ml-train)
 permissions:
   contents: read
 concurrency:

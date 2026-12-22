@@ -22,10 +22,11 @@ import { IssueTile } from '../regions/kicker.tsx';
 
 // CARD-thumbnail: a card in a grid cell, on the same 4:5 box as the card with nothing smaller than
 // a cell can show, keeping its card's one heavy element and its drawing whole. This file holds the
-// office kind, the one the app draws: the lead issue's tile, the title beside the drawing, the one
-// figure with its caption, and a pill holding the day count with its date, or the place. The other
-// kinds are in thumbnail-kinds.tsx, which only the server reaches (D-1052). No sticker, no source
-// line, no flag and no ruled line.
+// office kind: the lead issue's tile, the title beside the drawing, the one figure with its
+// caption, and a pill holding the day count with its date, or the place. The statement kind, the
+// other one the app draws, is in thumbnail-statement.tsx; the remaining kinds are in
+// thumbnail-kinds.tsx, which only the server reaches (D-1052). No sticker, no source line, no flag
+// and no ruled line.
 
 export type ThumbnailCanvasProps = { model: OfficeThumbModel; colors: CanvasColors; width: number };
 
