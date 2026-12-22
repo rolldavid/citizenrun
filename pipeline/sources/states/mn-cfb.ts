@@ -19,8 +19,8 @@
 // text goes only to the run's purpose lookup, and its vendor's name and ZIP code only to the run's
 // payee test, which counts every Minnesota payee as an individual since the file types no vendor
 // (A1b). The Board publishes no report summary, so no expenditure total is offered (D-944).
-import { Transform, pipeline } from 'node:stream';
-import type { Readable, TransformCallback } from 'node:stream';
+import { Readable, Transform, pipeline } from 'node:stream';
+import type { TransformCallback } from 'node:stream';
 import { load } from 'cheerio';
 import { parse } from 'csv-parse';
 import { IsoDateSchema } from '@citizenrun/shared';
@@ -63,7 +63,7 @@ export const MN_DOWNLOADS_PAGE =
 export const MN_DOWNLOADS_HOST = 'cfb.mn.gov';
 /** The only path a download link may point to. */
 export const MN_DOWNLOADS_PATH = '/reports-and-data/self-help/data-downloads/campaign-finance/';
-const DOWNLOAD_ID = /^[0-9]+$/u;
+const DOWNLOAD_ID = /^-?[0-9]+$/u;
 /** The page's heading over the table of contributions received. */
 export const MN_DOWNLOADS_SECTION = 'Itemized contributions received of over $200';
 /** The first cell of the table row whose link is the candidates' file. */
@@ -814,6 +814,7 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
   let edition: string | null = null;
   let link: string | null = null;
   let page: string | null = null;
+  let csvBuffer: Buffer | null = null;
   /** Every candidate committee's expenditure rows, read once per run. */
   let spendRows: Promise<StateExpenditureRow[]> | null = null;
   const dropped: Record<string, number> = {};
@@ -986,20 +987,18 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
     return rows;
   };
 
-  /** One stream of the file, every record to `onRecord` once the header check passed. */
+  /** One pass over the file, downloaded once per run and replayed in memory for each window. */
   const readFile = async (
     ctx: RunContext,
     recorded: readonly string[] | null,
     onRecord: (record: readonly string[], cols: Columns, reader: MnReader) => void,
   ): Promise<void> => {
-    const url = await fileLink(ctx);
     const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
-    await stream(ctx, url, MN_CSV_MAX_BYTES, async (body, meta) => {
-      edition ??= headerDate(meta.lastModified);
+    const parseStream = async (source: Readable): Promise<string | null> => {
       let cols: Columns | null = null;
       let reader: MnReader = { classifier, readable: NOTHING_READABLE };
-      const missing = await readMnCsv(
-        body,
+      return readMnCsv(
+        source,
         counts,
         (header) => {
           cols = columnsOf(header, MN_CONTRIBUTION_COLUMNS);
@@ -1012,8 +1011,44 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
           }
         },
       );
-      return missing === null ? null : new MnFieldsChanged(MN_DATASET_ID, missing);
+    };
+    if (csvBuffer !== null) {
+      const missing = await parseStream(Readable.from([csvBuffer]));
+      if (missing !== null) {
+        throw new MnFieldsChanged(MN_DATASET_ID, missing);
+      }
+      bump(dropped, 'malformed_line', counts.malformed);
+      bump(dropped, 'csv_error', counts.csvErrors);
+      return;
+    }
+    const url = await fileLink(ctx);
+    const chunks: Buffer[] = [];
+    let failed = false;
+    await stream(ctx, url, MN_CSV_MAX_BYTES, async (body, meta) => {
+      edition ??= headerDate(meta.lastModified);
+      chunks.length = 0;
+      const capture = new Transform({
+        transform(
+          chunk: Buffer | Uint8Array,
+          _encoding: BufferEncoding,
+          callback: TransformCallback,
+        ) {
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          callback(null, chunk);
+        },
+      });
+      body.on('error', (error) => capture.destroy(error));
+      body.pipe(capture);
+      const missing = await parseStream(capture);
+      if (missing !== null) {
+        failed = true;
+        return new MnFieldsChanged(MN_DATASET_ID, missing);
+      }
+      return null;
     });
+    if (!failed) {
+      csvBuffer = Buffer.concat(chunks);
+    }
     bump(dropped, 'malformed_line', counts.malformed);
     bump(dropped, 'csv_error', counts.csvErrors);
   };

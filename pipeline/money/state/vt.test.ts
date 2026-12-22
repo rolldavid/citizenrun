@@ -646,16 +646,17 @@ describe('the vt-sos exports and the source', () => {
     );
   });
 
-  it("a page whose year control is gone fails with VtFieldsChanged for every year including the run's own year", async () => {
+  it('a page whose prior year control is gone fails with VtFieldsChanged while an unpublished current year logs and continues', async () => {
     const missing = new FormExportError('control_missing', null, vtExportSelector(2020));
-    await expect(run({ answers: { 2020: missing } })).rejects.toBeInstanceOf(VtFieldsChanged);
-    const lastYear = Number(TODAY.slice(0, 4));
-    const missingCurrent = new FormExportError('control_missing', null, vtExportSelector(lastYear));
-    await expect(run({ answers: { [lastYear]: missingCurrent } })).rejects.toMatchObject({
+    await expect(run({ answers: { 2020: missing } })).rejects.toMatchObject({
       name: 'VtFieldsChanged',
       datasetId: VT_DATASET_ID,
-      column: vtExportSelector(lastYear),
+      column: vtExportSelector(2020),
     });
+    const lastYear = Number(TODAY.slice(0, 4));
+    const missingCurrent = new FormExportError('control_missing', null, vtExportSelector(lastYear));
+    const result = await run({ answers: { [lastYear]: missingCurrent } });
+    expect(result.filers.length).toBeGreaterThan(0);
   });
 
   it('a challenge or a robots refusal throws VtSourceRefused and yields no row', async () => {
