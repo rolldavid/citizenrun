@@ -22,4 +22,16 @@ export const nudges = {
     text: 'Deadline alerts, the camera and one-tap calendar are in the app.',
     button: 'Get the app',
   },
+  public: {
+    signUp: 'Sign up',
+    openInApp: 'Open in app',
+  },
+  qr: {
+    label: 'QR code that opens {{appName}} on your phone',
+    text: 'Scan with your phone’s camera.',
+  },
+  storeBadges: {
+    apple: 'Download on the App Store',
+    google: 'Get it on Google Play',
+  },
 } as const;
