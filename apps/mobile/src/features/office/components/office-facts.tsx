@@ -2,6 +2,7 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { WordSpace } from '@/ui/components/fact-row';
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
 import { GradientFill } from '@/ui/components/gradient-fill';
 import { Pressable } from '@/ui/components/pressable';
@@ -122,6 +123,7 @@ export function WashFigure({
   const inside = (
     <>
       {children}
+      {caption === null ? null : <WordSpace />}
       {caption === null ? null : (
         <View style={CAPTION}>
           {/* No line limit: a caption wraps and is never cut. */}

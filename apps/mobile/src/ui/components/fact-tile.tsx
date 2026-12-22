@@ -192,6 +192,7 @@ export function FactTile({
           <Text role={role}>{drawn}</Text>
         )}
       </View>
+      {caption === null ? null : <WordSpace />}
       {caption === null ? null : (
         <View style={LINE}>
           {/* No line limit: a caption wraps and is never cut. */}
