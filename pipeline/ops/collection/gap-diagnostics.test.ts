@@ -515,4 +515,85 @@ describe('automated gap-closure priority diagnostics (ENG-09)', () => {
     expect(md).toContain('| NY | sourcedRoster | party-precinct-committee | 20 |');
     expect(md).not.toMatch(/census:|party:NY|ny-council|ny-party/u);
   });
+
+  it('tracks CMS family coverage and missing-website vs failed-crawl bottlenecks privacy-safely', () => {
+    const acc = createGapDiagnosticsAccumulator();
+    acc.addBodyDiscovery('OH', {
+      units: [
+        { kind: 'school_district', outcome: 'no_site', platform: null, tried: [] },
+        { kind: 'school_district', outcome: 'no_site', platform: null, tried: [] },
+        {
+          kind: 'school_district',
+          outcome: 'no_site',
+          platform: null,
+          tried: [{ result: 'unreachable' }],
+        },
+        { kind: 'school_district', outcome: 'no_body_pages', platform: 'finalsite', tried: [] },
+        { kind: 'school_district', outcome: 'body', platform: 'apptegy', tried: [] },
+        { kind: 'special_district', outcome: 'no_body_pages', platform: 'wordpress', tried: [] },
+        { kind: 'township', outcome: 'body', platform: 'townweb', tried: [] },
+      ],
+      bodies: [
+        { platform: 'apptegy', pages: [{ role: 'members' }] },
+        { platform: 'townweb', pages: [{ role: 'home' }] },
+      ],
+    });
+    acc.addBodyDiscovery('TX', {
+      units: [
+        { kind: 'school_district', outcome: 'no_body_pages', platform: 'edlio', tried: [] },
+        { kind: 'school_district', outcome: 'body', platform: 'blackboard', tried: [] },
+        { kind: 'city', outcome: 'body', platform: 'civicplus', tried: [] },
+        { kind: 'city', outcome: 'no_body_pages', platform: 'revize', tried: [] },
+        { kind: 'county', outcome: 'body', platform: 'granicus', tried: [] },
+        { kind: 'special_district', outcome: 'terms_held', platform: null, tried: [] },
+      ],
+      bodies: [
+        { platform: 'blackboard', pages: [{ role: 'home' }] },
+        { platform: 'civicplus', pages: [{ role: 'members' }] },
+        { platform: 'granicus', pages: [{ role: 'members' }] },
+      ],
+    });
+
+    const report = acc.finish();
+    const cd = report.crawlDiscovery;
+    expect(cd.totalUnits).toBe(13);
+    expect(cd.missingWebsite).toBe(2);
+    expect(cd.failedCrawl).toBe(2);
+    expect(cd.noBodyPages).toBe(4);
+    expect(cd.bodiesFound).toBe(5);
+    expect(cd.bodiesWithMembers).toBe(3);
+    expect(cd.bodiesWithoutMembers).toBe(2);
+    expect(cd.byCmsPlatform.map((c) => c.platform)).toEqual(
+      expect.arrayContaining([
+        'finalsite',
+        'apptegy',
+        'edlio',
+        'blackboard',
+        'civicplus',
+        'revize',
+        'granicus',
+        'wordpress',
+        'townweb',
+      ]),
+    );
+    expect(cd.failedCrawlReasons).toEqual([
+      { reason: 'terms_held', count: 1, states: 1, topState: 'TX' },
+      { reason: 'unreachable', count: 1, states: 1, topState: 'OH' },
+    ]);
+    expect(cd.topStates[0]).toMatchObject({
+      state: 'OH',
+      missingWebsite: 2,
+      failedCrawl: 1,
+      noBodyPages: 2,
+      bodiesWithoutMembers: 1,
+    });
+
+    const md = renderGapDiagnosticsMarkdown(report).join('\n');
+    expect(md).toContain('#### Website & crawl discovery bottlenecks');
+    expect(md).toContain('#### Governing-body CMS family coverage');
+    expect(md).toContain('| finalsite |');
+    expect(md).toContain('| apptegy |');
+    expect(md).toContain('| townweb |');
+    expect(md).not.toMatch(/https?:\/\/|census:/u);
+  });
 });

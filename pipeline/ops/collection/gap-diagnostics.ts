@@ -55,6 +55,77 @@ export type ResultsBacklogSummary = {
   readonly topStates: readonly StateResultsBacklog[];
 };
 
+export type BodyDiscoveryUnitInput = {
+  readonly kind: string;
+  readonly outcome: string;
+  readonly platform: string | null;
+  readonly tried: readonly { readonly result: string }[];
+};
+
+export type BodyDiscoveryBodyInput = {
+  readonly platform: string;
+  readonly pages: readonly { readonly role: string }[];
+};
+
+export type BodyDiscoveryStateInput = {
+  readonly units: readonly BodyDiscoveryUnitInput[];
+  readonly bodies?: readonly BodyDiscoveryBodyInput[];
+};
+
+export type CrawlNextAction = 'website-discovery' | 'crawl-recovery' | 'cms-parser';
+
+export type UnitKindCrawlSummary = {
+  readonly kind: string;
+  readonly totalUnits: number;
+  readonly missingWebsite: number;
+  readonly failedCrawl: number;
+  readonly noBodyPages: number;
+  readonly bodiesFound: number;
+};
+
+export type CmsPlatformSummary = {
+  readonly platform: string;
+  readonly sites: number;
+  readonly bodies: number;
+  readonly noBodyPages: number;
+  readonly withMembers: number;
+  readonly withoutMembers: number;
+  readonly topUnitKind: string | null;
+  readonly topState: string;
+};
+
+export type CrawlFailureReasonSummary = {
+  readonly reason: string;
+  readonly count: number;
+  readonly states: number;
+  readonly topState: string;
+};
+
+export type StateCrawlBottleneck = {
+  readonly state: string;
+  readonly missingWebsite: number;
+  readonly failedCrawl: number;
+  readonly noBodyPages: number;
+  readonly bodiesFound: number;
+  readonly bodiesWithoutMembers: number;
+  readonly topCms: string | null;
+  readonly nextAction: CrawlNextAction;
+};
+
+export type CrawlDiscoverySummary = {
+  readonly totalUnits: number;
+  readonly missingWebsite: number;
+  readonly failedCrawl: number;
+  readonly noBodyPages: number;
+  readonly bodiesFound: number;
+  readonly bodiesWithMembers: number;
+  readonly bodiesWithoutMembers: number;
+  readonly byUnitKind: readonly UnitKindCrawlSummary[];
+  readonly byCmsPlatform: readonly CmsPlatformSummary[];
+  readonly failedCrawlReasons: readonly CrawlFailureReasonSummary[];
+  readonly topStates: readonly StateCrawlBottleneck[];
+};
+
 export type GapBottleneck = {
   readonly state: string;
   readonly field: string;
@@ -91,12 +162,14 @@ export type GapDiagnostics = {
   readonly noReaderByField: readonly FieldNoReaderGap[];
   readonly parserFailures: ParserFailureSummary;
   readonly resultsBacklog: ResultsBacklogSummary;
+  readonly crawlDiscovery: CrawlDiscoverySummary;
 };
 
 export type StateGapInput = {
   readonly dispatch: Dispatch;
   readonly plan?: Pick<Plan, 'state' | 'metrics'>;
   readonly parserDiagnostics?: Readonly<Record<string, number>>;
+  readonly bodyDiscovery?: BodyDiscoveryStateInput;
 };
 
 export type GapDiagnosticsOptions = {
@@ -104,6 +177,7 @@ export type GapDiagnosticsOptions = {
   readonly topNoReaderFields?: number;
   readonly topParserReasons?: number;
   readonly topResultsStates?: number;
+  readonly topCrawlStates?: number;
   readonly resultRoutes?: readonly ResultRoute[];
 };
 
@@ -339,6 +413,84 @@ const RESULTS_REASON_LABELS = [
   ['turnout', 'turnout'],
 ] as const;
 
+const SAFE_TOKEN = /^[a-z][a-z0-9_]{1,40}$/u;
+const TRACKED_UNIT_KINDS: ReadonlySet<string> = new Set([
+  'county',
+  'city',
+  'township',
+  'school_district',
+  'special_district',
+]);
+const TRACKED_CMS_PLATFORMS: ReadonlySet<string> = new Set([
+  'finalsite',
+  'apptegy',
+  'edlio',
+  'blackboard',
+  'schoolmessenger',
+  'parentsquare',
+  'civicplus',
+  'revize',
+  'granicus',
+  'wordpress',
+  'townweb',
+  'drupal',
+  'legistar',
+  'primegov',
+  'escribe',
+  'municode',
+  'boarddocs',
+  'civicweb',
+  'civicclerk',
+  'other',
+]);
+const FAILED_CRAWL_OUTCOMES: ReadonlySet<string> = new Set([
+  'terms_held',
+  'deferred',
+  'forbidden_platform',
+]);
+
+type CmsPlatformAccumulator = {
+  sites: number;
+  bodies: number;
+  noBodyPages: number;
+  withMembers: number;
+  withoutMembers: number;
+  byKind: Map<string, number>;
+  byState: Map<string, number>;
+};
+
+type UnitKindCrawlAccumulator = {
+  totalUnits: number;
+  missingWebsite: number;
+  failedCrawl: number;
+  noBodyPages: number;
+  bodiesFound: number;
+};
+
+type StateCrawlAccumulator = {
+  missingWebsite: number;
+  failedCrawl: number;
+  noBodyPages: number;
+  bodiesFound: number;
+  bodiesWithoutMembers: number;
+  byCms: Map<string, number>;
+};
+
+function topMapKey(map: ReadonlyMap<string, number>): string | null {
+  let bestKey: string | null = null;
+  let bestCount = 0;
+  for (const [key, count] of map) {
+    if (
+      count > bestCount ||
+      (count === bestCount && bestKey !== null && key.localeCompare(bestKey) < 0)
+    ) {
+      bestKey = key;
+      bestCount = count;
+    }
+  }
+  return bestKey;
+}
+
 /**
  * Streaming accumulator so `publishPriorities()` can fold one state ledger/plan at a time
  * without retaining full per-state ledgers or metric arrays in memory.
@@ -355,6 +507,130 @@ export function createGapDiagnosticsAccumulator() {
   const byField = new Map<string, NationalFieldCounts>();
   const parserReasons = new Map<string, ReasonAccumulator>();
   const resultsByState = new Map<string, ResultsStateAccumulator>();
+  let crawlTotalUnits = 0;
+  let crawlMissingWebsite = 0;
+  let crawlFailedCrawl = 0;
+  let crawlNoBodyPages = 0;
+  let crawlBodiesFound = 0;
+  let crawlBodiesWithMembers = 0;
+  let crawlBodiesWithoutMembers = 0;
+  const crawlByKind = new Map<string, UnitKindCrawlAccumulator>();
+  const crawlByCms = new Map<string, CmsPlatformAccumulator>();
+  const crawlFailureReasons = new Map<string, { count: number; byState: Map<string, number> }>();
+  const crawlByState = new Map<string, StateCrawlAccumulator>();
+
+  function bumpCms(platform: string): CmsPlatformAccumulator {
+    const existing = crawlByCms.get(platform);
+    if (existing) return existing;
+    const fresh: CmsPlatformAccumulator = {
+      sites: 0,
+      bodies: 0,
+      noBodyPages: 0,
+      withMembers: 0,
+      withoutMembers: 0,
+      byKind: new Map(),
+      byState: new Map(),
+    };
+    crawlByCms.set(platform, fresh);
+    return fresh;
+  }
+
+  function addBodyDiscovery(state: string, input: BodyDiscoveryStateInput): void {
+    if (!STATE_CODE.test(state)) return;
+    if (input.units.length === 0 && (input.bodies?.length ?? 0) === 0) return;
+    const stateAcc = crawlByState.get(state) ?? {
+      missingWebsite: 0,
+      failedCrawl: 0,
+      noBodyPages: 0,
+      bodiesFound: 0,
+      bodiesWithoutMembers: 0,
+      byCms: new Map<string, number>(),
+    };
+    for (const unit of input.units) {
+      const kind = TRACKED_UNIT_KINDS.has(unit.kind) ? unit.kind : 'other';
+      const kindAcc = crawlByKind.get(kind) ?? {
+        totalUnits: 0,
+        missingWebsite: 0,
+        failedCrawl: 0,
+        noBodyPages: 0,
+        bodiesFound: 0,
+      };
+      crawlTotalUnits += 1;
+      kindAcc.totalUnits += 1;
+
+      if (unit.outcome === 'no_site') {
+        if (unit.tried.length === 0) {
+          crawlMissingWebsite += 1;
+          kindAcc.missingWebsite += 1;
+          stateAcc.missingWebsite += 1;
+        } else {
+          crawlFailedCrawl += 1;
+          kindAcc.failedCrawl += 1;
+          stateAcc.failedCrawl += 1;
+          const lastResult = unit.tried[unit.tried.length - 1]?.result ?? '';
+          if (SAFE_TOKEN.test(lastResult) && lastResult !== 'kept') {
+            const reasonAcc = crawlFailureReasons.get(lastResult) ?? {
+              count: 0,
+              byState: new Map<string, number>(),
+            };
+            reasonAcc.count += 1;
+            reasonAcc.byState.set(state, (reasonAcc.byState.get(state) ?? 0) + 1);
+            crawlFailureReasons.set(lastResult, reasonAcc);
+          }
+        }
+      } else if (FAILED_CRAWL_OUTCOMES.has(unit.outcome)) {
+        crawlFailedCrawl += 1;
+        kindAcc.failedCrawl += 1;
+        stateAcc.failedCrawl += 1;
+        const reasonAcc = crawlFailureReasons.get(unit.outcome) ?? {
+          count: 0,
+          byState: new Map<string, number>(),
+        };
+        reasonAcc.count += 1;
+        reasonAcc.byState.set(state, (reasonAcc.byState.get(state) ?? 0) + 1);
+        crawlFailureReasons.set(unit.outcome, reasonAcc);
+      } else if (unit.outcome === 'no_body_pages') {
+        crawlNoBodyPages += 1;
+        kindAcc.noBodyPages += 1;
+        stateAcc.noBodyPages += 1;
+      } else if (unit.outcome === 'body' || unit.outcome === 'registry') {
+        crawlBodiesFound += 1;
+        kindAcc.bodiesFound += 1;
+        stateAcc.bodiesFound += 1;
+      }
+
+      if (unit.platform !== null && TRACKED_CMS_PLATFORMS.has(unit.platform)) {
+        const cms = bumpCms(unit.platform);
+        cms.sites += 1;
+        if (unit.outcome === 'no_body_pages') cms.noBodyPages += 1;
+        cms.byKind.set(kind, (cms.byKind.get(kind) ?? 0) + 1);
+        cms.byState.set(state, (cms.byState.get(state) ?? 0) + 1);
+        if (unit.outcome === 'no_body_pages') {
+          stateAcc.byCms.set(unit.platform, (stateAcc.byCms.get(unit.platform) ?? 0) + 1);
+        }
+      }
+      crawlByKind.set(kind, kindAcc);
+    }
+
+    for (const body of input.bodies ?? []) {
+      const hasMembers = body.pages.some((p) => p.role === 'members');
+      if (hasMembers) crawlBodiesWithMembers += 1;
+      else {
+        crawlBodiesWithoutMembers += 1;
+        stateAcc.bodiesWithoutMembers += 1;
+      }
+      const platform = TRACKED_CMS_PLATFORMS.has(body.platform) ? body.platform : 'other';
+      const cms = bumpCms(platform);
+      cms.bodies += 1;
+      if (hasMembers) cms.withMembers += 1;
+      else {
+        cms.withoutMembers += 1;
+        stateAcc.byCms.set(platform, (stateAcc.byCms.get(platform) ?? 0) + 1);
+      }
+      cms.byState.set(state, (cms.byState.get(state) ?? 0) + 1);
+    }
+    crawlByState.set(state, stateAcc);
+  }
 
   function addParserDiagnostics(state: string, counts: Readonly<Record<string, number>>): void {
     if (!STATE_CODE.test(state)) return;
@@ -582,6 +858,7 @@ export function createGapDiagnosticsAccumulator() {
     const topNoReaderLimit = Math.max(0, Math.floor(opts.topNoReaderFields ?? 15));
     const topParserReasonsLimit = Math.max(0, Math.floor(opts.topParserReasons ?? 15));
     const topResultsStatesLimit = Math.max(0, Math.floor(opts.topResultsStates ?? 15));
+    const topCrawlStatesLimit = Math.max(0, Math.floor(opts.topCrawlStates ?? 15));
 
     const topBottlenecks = sortBottlenecks(bottlenecks, topBottlenecksLimit);
     const topPublicBottlenecks = sortBottlenecks(publicBottlenecks, topBottlenecksLimit);
@@ -718,6 +995,88 @@ export function createGapDiagnosticsAccumulator() {
       )
       .slice(0, topResultsStatesLimit);
 
+    const byUnitKind: UnitKindCrawlSummary[] = [...crawlByKind.entries()]
+      .map(([kind, v]) => ({
+        kind,
+        totalUnits: v.totalUnits,
+        missingWebsite: v.missingWebsite,
+        failedCrawl: v.failedCrawl,
+        noBodyPages: v.noBodyPages,
+        bodiesFound: v.bodiesFound,
+      }))
+      .sort(
+        (a, b) =>
+          b.missingWebsite +
+            b.failedCrawl +
+            b.noBodyPages -
+            (a.missingWebsite + a.failedCrawl + a.noBodyPages) || a.kind.localeCompare(b.kind),
+      );
+
+    const byCmsPlatform: CmsPlatformSummary[] = [...crawlByCms.entries()]
+      .map(([platform, v]) => ({
+        platform,
+        sites: Math.max(v.sites, v.bodies),
+        bodies: v.bodies,
+        noBodyPages: v.noBodyPages,
+        withMembers: v.withMembers,
+        withoutMembers: v.withoutMembers,
+        topUnitKind: topMapKey(v.byKind),
+        topState: topMapKey(v.byState) ?? '',
+      }))
+      .sort(
+        (a, b) =>
+          b.noBodyPages + b.withoutMembers - (a.noBodyPages + a.withoutMembers) ||
+          b.sites - a.sites ||
+          a.platform.localeCompare(b.platform),
+      );
+
+    const failedCrawlReasons: CrawlFailureReasonSummary[] = [...crawlFailureReasons.entries()]
+      .map(([reason, v]) => ({
+        reason,
+        count: v.count,
+        states: v.byState.size,
+        topState: topMapKey(v.byState) ?? '',
+      }))
+      .sort((a, b) => b.count - a.count || a.reason.localeCompare(b.reason));
+
+    const topCrawlStates: StateCrawlBottleneck[] = [...crawlByState.entries()]
+      .map(([state, v]) => {
+        const cmsGap = v.noBodyPages + v.bodiesWithoutMembers;
+        const nextAction: CrawlNextAction =
+          v.missingWebsite >= v.failedCrawl && v.missingWebsite >= cmsGap
+            ? 'website-discovery'
+            : v.failedCrawl >= cmsGap
+              ? 'crawl-recovery'
+              : 'cms-parser';
+        return {
+          state,
+          missingWebsite: v.missingWebsite,
+          failedCrawl: v.failedCrawl,
+          noBodyPages: v.noBodyPages,
+          bodiesFound: v.bodiesFound,
+          bodiesWithoutMembers: v.bodiesWithoutMembers,
+          topCms: topMapKey(v.byCms),
+          nextAction,
+        };
+      })
+      .filter(
+        (row) =>
+          row.missingWebsite > 0 ||
+          row.failedCrawl > 0 ||
+          row.noBodyPages > 0 ||
+          row.bodiesWithoutMembers > 0,
+      )
+      .sort(
+        (a, b) =>
+          b.missingWebsite +
+            b.failedCrawl +
+            b.noBodyPages +
+            b.bodiesWithoutMembers -
+            (a.missingWebsite + a.failedCrawl + a.noBodyPages + a.bodiesWithoutMembers) ||
+          a.state.localeCompare(b.state),
+      )
+      .slice(0, topCrawlStatesLimit);
+
     return {
       totalMissing,
       totalOverdue,
@@ -742,10 +1101,23 @@ export function createGapDiagnosticsAccumulator() {
         unmappedRatio: roundRatio(totalUnmapped, totalContests),
         topStates: topResultStates,
       },
+      crawlDiscovery: {
+        totalUnits: crawlTotalUnits,
+        missingWebsite: crawlMissingWebsite,
+        failedCrawl: crawlFailedCrawl,
+        noBodyPages: crawlNoBodyPages,
+        bodiesFound: crawlBodiesFound,
+        bodiesWithMembers: crawlBodiesWithMembers,
+        bodiesWithoutMembers: crawlBodiesWithoutMembers,
+        byUnitKind,
+        byCmsPlatform,
+        failedCrawlReasons,
+        topStates: topCrawlStates,
+      },
     };
   }
 
-  return { add, addParserDiagnostics, addResultRoutes, finish };
+  return { add, addParserDiagnostics, addResultRoutes, addBodyDiscovery, finish };
 }
 
 export function computeGapDiagnostics(
@@ -753,7 +1125,10 @@ export function computeGapDiagnostics(
   opts: GapDiagnosticsOptions = {},
 ): GapDiagnostics {
   const acc = createGapDiagnosticsAccumulator();
-  for (const input of inputs) acc.add(input.dispatch, input.plan, input.parserDiagnostics);
+  for (const input of inputs) {
+    acc.add(input.dispatch, input.plan, input.parserDiagnostics);
+    if (input.bodyDiscovery) acc.addBodyDiscovery(input.dispatch.state, input.bodyDiscovery);
+  }
   if (opts.resultRoutes) acc.addResultRoutes(opts.resultRoutes);
   return acc.finish(opts);
 }
@@ -836,6 +1211,50 @@ export function renderGapDiagnosticsMarkdown(report: GapDiagnostics): string[] {
       ...rb.topStates.map(
         (s) =>
           `| ${s.state} | ${String(s.sources)} | ${String(s.contests)} | ${String(s.mapped)} | ${String(s.unmapped)} | ${(s.mappedRatio * 100).toFixed(1)}% | ${(s.unmappedRatio * 100).toFixed(1)}% | ${s.topAction} | ${s.topReason ?? '—'} |`,
+      ),
+    );
+  }
+  const cd = report.crawlDiscovery;
+  if (cd.totalUnits > 0) {
+    lines.push(
+      '',
+      '#### Website & crawl discovery bottlenecks',
+      '',
+      `Units scanned: ${String(cd.totalUnits)} (${String(cd.missingWebsite)} missing website, ${String(cd.failedCrawl)} failed crawl, ${String(cd.noBodyPages)} no body pages, ${String(cd.bodiesFound)} bodies found; ${String(cd.bodiesWithMembers)} with members page, ${String(cd.bodiesWithoutMembers)} without).`,
+    );
+    if (cd.byUnitKind.length) {
+      lines.push(
+        '',
+        '| Unit kind | Total units | Missing website | Failed crawl | No body pages | Bodies found |',
+        '|---|---:|---:|---:|---:|---:|',
+        ...cd.byUnitKind.map(
+          (k) =>
+            `| ${k.kind} | ${String(k.totalUnits)} | ${String(k.missingWebsite)} | ${String(k.failedCrawl)} | ${String(k.noBodyPages)} | ${String(k.bodiesFound)} |`,
+        ),
+      );
+    }
+    if (cd.topStates.length) {
+      lines.push(
+        '',
+        '| State | Missing website | Failed crawl | No body pages | Bodies without members | Leading CMS gap | Next action |',
+        '|---|---:|---:|---:|---:|---|---|',
+        ...cd.topStates.map(
+          (s) =>
+            `| ${s.state} | ${String(s.missingWebsite)} | ${String(s.failedCrawl)} | ${String(s.noBodyPages)} | ${String(s.bodiesWithoutMembers)} | ${s.topCms ?? '—'} | ${s.nextAction} |`,
+        ),
+      );
+    }
+  }
+  if (cd.byCmsPlatform.length) {
+    lines.push(
+      '',
+      '#### Governing-body CMS family coverage',
+      '',
+      '| CMS family | Sites | Bodies | No body pages | With members | Without members | Leading unit kind | Top state |',
+      '|---|---:|---:|---:|---:|---:|---|---|',
+      ...cd.byCmsPlatform.map(
+        (c) =>
+          `| ${c.platform} | ${String(c.sites)} | ${String(c.bodies)} | ${String(c.noBodyPages)} | ${String(c.withMembers)} | ${String(c.withoutMembers)} | ${c.topUnitKind ?? '—'} | ${c.topState || '—'} |`,
       ),
     );
   }

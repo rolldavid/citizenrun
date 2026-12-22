@@ -16,6 +16,7 @@ import type { HolderName } from '../../../sources/state-local-rosters/types.ts';
 import { registrableDomain } from '../../discover.ts';
 import { streamlineCards } from '../../streamline.ts';
 import { extractHtmlText } from '../../text-html.ts';
+import { readDistrictCmsMembers } from './district-cms.ts';
 import { notAfter, termFromText, writtenDate, WRITTEN_DATE } from './terms.ts';
 import type { WrittenTerm } from './terms.ts';
 
@@ -28,6 +29,7 @@ const GENERIC_FAMILIES = [
   'table',
   'council_roster',
   'streamline',
+  'district_cms',
 ] as const;
 export const MEMBER_FAMILIES = [...GENERIC_FAMILIES, 'school_board'] as const;
 export type MemberFamily = (typeof MEMBER_FAMILIES)[number];
@@ -1411,6 +1413,13 @@ function tryAddPair(
       }
     }
   }
+  if (term === null) {
+    const inlineTerm = termFromText(cleanTitle);
+    if (inlineTerm !== null) {
+      term = inlineTerm;
+      termQuote = quote;
+    }
+  }
 
   acc.orientation = orientation;
   acc.names.add(key);
@@ -2136,6 +2145,13 @@ function foundBy(
     case 'legistar':
     case 'table':
       return tableMembers($, pageUrl).filter((found) => found.family === family);
+    case 'district_cms':
+      return readDistrictCmsMembers($, pageUrl, keys, {
+        memberName,
+        seatLabelOf,
+        roleOfTitle,
+        atLargeLabel: AT_LARGE_LABEL,
+      });
   }
 }
 

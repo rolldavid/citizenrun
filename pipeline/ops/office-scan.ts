@@ -15,7 +15,9 @@ import type { BundleFileName } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { readStageMeta, readStageRows } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { BODIES_FILE, BODIES_STAGE, BODY_UNITS_FILE } from '../crawl/registry-schema.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
 import { retainEvidence, seatCoverage, seatSummary } from './collection/seat-coverage.ts';
@@ -55,6 +57,48 @@ import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
+
+const bodyDiscoveryUnitSchema = z.object({
+  kind: z.string(),
+  outcome: z.string(),
+  platform: z.string().nullable(),
+  tried: z.array(z.object({ result: z.string() })),
+});
+
+const bodyDiscoveryBodySchema = z.object({
+  platform: z.string(),
+  pages: z.array(z.object({ role: z.string() })),
+});
+
+async function readStateBodyDiscovery(bucket: DataBucket, state: string) {
+  const meta = await readStageMeta(bucket, BODIES_STAGE, state);
+  if (!meta) return null;
+  const units: z.infer<typeof bodyDiscoveryUnitSchema>[] = [];
+  const bodies: z.infer<typeof bodyDiscoveryBodySchema>[] = [];
+  if (meta.files.some((f) => f.name === BODY_UNITS_FILE)) {
+    for await (const row of readStageRows(
+      bucket,
+      BODIES_STAGE,
+      state,
+      BODY_UNITS_FILE,
+      bodyDiscoveryUnitSchema,
+    )) {
+      units.push(row);
+    }
+  }
+  if (meta.files.some((f) => f.name === BODIES_FILE)) {
+    for await (const row of readStageRows(
+      bucket,
+      BODIES_STAGE,
+      state,
+      BODIES_FILE,
+      bodyDiscoveryBodySchema,
+    )) {
+      bodies.push(row);
+    }
+  }
+  return units.length === 0 && bodies.length === 0 ? null : { units, bodies };
+}
 
 const placeSchema = z.object({
   source_key: SourceKeySchema,
@@ -729,6 +773,14 @@ export async function publishPriorities(
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
         gapAcc.addParserDiagnostics(code, feedback.localDiagnostics);
+        if (code !== 'US') {
+          try {
+            const discovery = await readStateBodyDiscovery(bucket, code);
+            if (discovery) gapAcc.addBodyDiscovery(code, discovery);
+          } catch {
+            // Optional body-discovery summary never blocks priority publication.
+          }
+        }
         for (const r of feedback.plan.receipts) {
           if (r.rejected) rejectedReceipts++;
           else if (r.outcome === 'zero_yield') zeroYieldReceipts++;

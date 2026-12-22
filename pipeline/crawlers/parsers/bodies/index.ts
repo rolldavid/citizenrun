@@ -82,10 +82,15 @@ export function readBodyPage(page: {
     list.members.length > 0 &&
     list.members.length < page.schoolBoard.seats &&
     (list.family === 'table' || list.family === 'council_roster');
+  const atLargeDistrictCms =
+    page.schoolBoard !== undefined &&
+    list.family === 'district_cms' &&
+    list.members.length > 0 &&
+    list.members.every((m) => m.seat === null);
   const candidates =
     page.schoolBoard &&
     !list.tooMany &&
-    (!list.members.length || numberedGeneric || incompleteGeneric) &&
+    (!list.members.length || numberedGeneric || incompleteGeneric || atLargeDistrictCms) &&
     (page.role === 'members' || page.role === 'home')
       ? schoolList(text, keys, page.schoolBoard.seats, page.today, page.html)
       : [];

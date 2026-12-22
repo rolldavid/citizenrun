@@ -112,12 +112,14 @@ describe('the .gov registry', () => {
       DOTGOV_HEADER.join(','),
       'testwater.gov,Special district,Example Water District,,West,ZZ,',
       'testschool.gov,School district,Example ISD,,West,ZZ,',
+      'testtransit.gov,Independent intercity,Example Transit Authority,,West,ZZ,',
       'testcourt.gov,City,City of Example,Court,West,ZZ,',
       'teststate.gov,State district,Example State District,,West,ZZ,',
     ].join('\n');
     expect(readDotgov(Buffer.from(csv), true).map((r) => r.domainType)).toEqual([
       'Special District',
       'School District',
+      'Independent Intercity',
     ]);
   });
 
