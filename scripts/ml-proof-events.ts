@@ -1,12 +1,16 @@
 // The training proof's events and registration, against the seeded end-to-end stack:
 //   tsx scripts/ml-proof-events.ts --export [--base-url <url>] [--database-url <url>]
-//   tsx scripts/ml-proof-events.ts --register [--version <YYYYMMDD-sha7>] [--base-url <url>] [--database-url <url>]
+//   tsx scripts/ml-proof-events.ts --register [--names <a,b,...>] [--version <YYYYMMDD-sha7>] [--base-url <url>] [--database-url <url>]
 // --export signs seed users in, sends synthetic feed events and hides on snapshots that logged
 // features, runs one ml.export and waits for the new ml/latest.json. --register runs models.poll
-// and waits for a candidate row of each feed model with the run's version.
+// and waits for a candidate row of each named model (by default the three feed models) with the
+// run's version; a name is any model of packages/shared/src/model-specs.json.
+// The base URL is the local stack only (TC-24). A usage error prints one
+// `ml-proof.failed step=args reason=<reason>` line and exits 2, before any connection.
 // Output is one `ml-proof.<event>` line per step, with counts, export ids, model names, versions and
 // route patterns only. Importing this file starts nothing.
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GetObjectCommand } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
@@ -16,12 +20,19 @@ import { newId } from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import { PgBoss } from 'pg-boss';
 import { run } from './lib/exec.ts';
+import { repoRoot } from './lib/repo-root.ts';
 
+export type ProofMode = 'export' | 'register';
 export type ProofArgs = {
-  mode: 'export' | 'register';
+  mode: ProofMode;
+  /** Default http://localhost:8080; only the local stack is accepted. */
   baseUrl: string;
+  /** Default the seeded stack's database. */
   databaseUrl: string;
+  /** --register only. */
   version: string | null;
+  /** --register: --names, default FEED_MODEL_NAMES. */
+  names: readonly string[];
 };
 export type ServedItem = { position: number; key: string };
 export type PlannedEvent = {
@@ -42,15 +53,18 @@ export const MIN_FEED_LINES = 50;
 export const TARGET_LOGGED_IMPRESSIONS = 60;
 export const MAX_ROUNDS = 6;
 
-const USAGE =
-  'usage: tsx scripts/ml-proof-events.ts --export|--register [--version <YYYYMMDD-sha7>] [--base-url <url>] [--database-url <url>]';
+export const FEED_MODEL_NAMES = ['feed_engage', 'feed_deep', 'feed_hide'] as const;
+
 const DEFAULT_BASE_URL = 'http://localhost:8080';
 /** The seeded stack's database on the compose Postgres (scripts/e2e-stack.ts). */
 const DEFAULT_DATABASE_URL = 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e';
 const VERSION_PATTERN = /^[0-9]{8}-[0-9a-f]{7}$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHA_PATTERN = /^[0-9a-f]{7,40}$/;
-const FEED_MODEL_NAMES = ['feed_engage', 'feed_deep', 'feed_hide'] as const;
+const MODEL_NAME_PATTERN = /^[a-z][a-z0-9_]{1,39}$/;
+const LOCAL_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1']);
+const LOCAL_PORT = '8080';
+const MODEL_SPECS_PATH = ['packages', 'shared', 'src', 'model-specs.json'] as const;
 const FEED_FILE = 'feed.ndjson.gz';
 const LATEST_KEY = 'ml/latest.json';
 
@@ -74,9 +88,15 @@ const STORE_DEFAULTS = {
   DATA_SECRET_ACCESS_KEY: 'osdev-secret-key',
 } as const;
 
-/** A command-line mistake. */
+/** A command-line mistake; `reason` is the word the failure line prints. */
 export class ProofUsageError extends Error {
   override name = 'ProofUsageError';
+  readonly reason: string;
+
+  constructor(reason: string) {
+    super(`usage: ${reason}`);
+    this.reason = reason;
+  }
 }
 
 /** A failed step: its name and the HTTP status or a reason word, never a value from the stack. */
@@ -92,15 +112,72 @@ class ProofError extends Error {
   }
 }
 
-const VALUE_FLAGS: ReadonlySet<string> = new Set(['--base-url', '--database-url', '--version']);
+const VALUE_FLAGS: ReadonlySet<string> = new Set([
+  '--base-url',
+  '--database-url',
+  '--version',
+  '--names',
+]);
+
+/** True only for the local stack's origin, http://localhost:8080 or http://127.0.0.1:8080. */
+export function isLocalBaseUrl(url: string): boolean {
+  if (!URL.canParse(url)) {
+    return false;
+  }
+  const parsed = new URL(url);
+  return (
+    parsed.protocol === 'http:' &&
+    LOCAL_HOSTS.has(parsed.hostname) &&
+    parsed.port === LOCAL_PORT &&
+    parsed.username === '' &&
+    parsed.password === '' &&
+    parsed.pathname === '/' &&
+    parsed.search === '' &&
+    parsed.hash === ''
+  );
+}
+
+/** The model names of packages/shared/src/model-specs.json under `repoRoot`, in file order. */
+export function readKnownModelNames(root: string): string[] {
+  const parsed = JSON.parse(readFileSync(join(root, ...MODEL_SPECS_PATH), 'utf8')) as unknown;
+  const models = recordOf(recordOf(parsed)?.models);
+  if (models === null) {
+    throw new Error('model-specs.json has no models object');
+  }
+  return Object.keys(models);
+}
+
+function parseNames(list: string, knownNames: readonly string[]): string[] {
+  if (list.trim() === '') {
+    throw new ProofUsageError('empty_list');
+  }
+  const known = new Set(knownNames);
+  const names: string[] = [];
+  for (const name of list.split(',')) {
+    if (!MODEL_NAME_PATTERN.test(name) || !known.has(name)) {
+      throw new ProofUsageError('unknown_model');
+    }
+    if (names.includes(name)) {
+      throw new ProofUsageError('duplicate_model');
+    }
+    names.push(name);
+  }
+  return names;
+}
 
 /**
- * --export or --register (exactly one), --base-url (default http://localhost:8080), --database-url
- * (default the seeded stack's database), --version (register only; ^[0-9]{8}-[0-9a-f]{7}$). Throws
- * ProofUsageError otherwise.
+ * --export or --register (exactly one), --base-url (default http://localhost:8080, and only the
+ * local stack), --database-url (default the seeded stack's database), --version (register only;
+ * ^[0-9]{8}-[0-9a-f]{7}$), --names (register only; a comma list of known model names, default the
+ * three feed models). When `root` is given the known names are read from its model-specs.json.
+ * Throws ProofUsageError with a reason word otherwise.
  */
-export function parseProofArgs(argv: readonly string[]): ProofArgs {
-  const modes: ('export' | 'register')[] = [];
+export function parseProofArgs(
+  argv: readonly string[],
+  knownNames: readonly string[] = FEED_MODEL_NAMES,
+  root?: string,
+): ProofArgs {
+  const modes: ProofMode[] = [];
   const values = new Map<string, string>();
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -111,38 +188,44 @@ export function parseProofArgs(argv: readonly string[]): ProofArgs {
     } else if (arg !== undefined && VALUE_FLAGS.has(arg)) {
       const value = argv[index + 1];
       if (value === undefined || value.startsWith('--') || values.has(arg)) {
-        throw new ProofUsageError(`${arg} needs one value; ${USAGE}`);
+        throw new ProofUsageError('needs_value');
       }
       values.set(arg, value);
       index += 1;
     } else {
-      throw new ProofUsageError(`unknown argument ${String(arg)}; ${USAGE}`);
+      throw new ProofUsageError('unknown_flag');
     }
   }
   const [mode, ...more] = modes;
   if (mode === undefined || more.length > 0) {
-    throw new ProofUsageError(`give exactly one of --export and --register; ${USAGE}`);
+    throw new ProofUsageError('one_mode');
+  }
+  const list = values.get('--names');
+  if (list !== undefined && mode !== 'register') {
+    throw new ProofUsageError('names_without_register');
   }
   const version = values.get('--version') ?? null;
   if (version !== null) {
     if (mode !== 'register') {
-      throw new ProofUsageError(`--version goes with --register only; ${USAGE}`);
+      throw new ProofUsageError('version_without_register');
     }
     if (!VERSION_PATTERN.test(version)) {
-      throw new ProofUsageError(`--version must look like 20270104-abcdef0; ${USAGE}`);
+      throw new ProofUsageError('bad_version');
     }
   }
   const baseUrl = values.get('--base-url') ?? DEFAULT_BASE_URL;
-  const databaseUrl = values.get('--database-url') ?? DEFAULT_DATABASE_URL;
-  for (const [flag, url] of [
-    ['--base-url', baseUrl],
-    ['--database-url', databaseUrl],
-  ] as const) {
-    if (!URL.canParse(url)) {
-      throw new ProofUsageError(`${flag} is not a URL; ${USAGE}`);
-    }
+  if (!isLocalBaseUrl(baseUrl)) {
+    throw new ProofUsageError('not_local');
   }
-  return { mode, baseUrl: baseUrl.replace(/\/+$/, ''), databaseUrl, version };
+  const databaseUrl = values.get('--database-url') ?? DEFAULT_DATABASE_URL;
+  if (!URL.canParse(databaseUrl)) {
+    throw new ProofUsageError('not_url');
+  }
+  const names =
+    list === undefined
+      ? [...FEED_MODEL_NAMES]
+      : parseNames(list, root === undefined ? knownNames : readKnownModelNames(root));
+  return { mode, baseUrl: new URL(baseUrl).origin, databaseUrl, version, names };
 }
 
 /**
@@ -644,13 +727,14 @@ async function runRegister(args: ProofArgs, env: Env): Promise<void> {
   const version = await runVersion(args, env);
   const store = dataStore(env);
   await enqueueJob(args.databaseUrl, 'models.poll');
-  const names = FEED_MODEL_NAMES.map((name) => `'${name}'`).join(', ');
+  // Every name matched MODEL_NAME_PATTERN in parseProofArgs, so it is safe inside quotes.
+  const names = args.names.map((name) => `'${name}'`).join(', ');
   const statement = `select name, version, status from model_versions where name in (${names}) and version = '${version}'`;
   const deadline = Date.now() + REGISTER_WAIT_MS;
   for (;;) {
     const rows = await psqlRows(args.databaseUrl, statement, 'register');
     const statusOf = new Map(rows.map((row) => [row[0], row[2]]));
-    for (const name of FEED_MODEL_NAMES) {
+    for (const name of args.names) {
       if (statusOf.has(name)) {
         continue;
       }
@@ -663,8 +747,8 @@ async function runRegister(args: ProofArgs, env: Env): Promise<void> {
         throw new ProofError('register', 'rejected');
       }
     }
-    if (FEED_MODEL_NAMES.every((name) => statusOf.get(name) === 'candidate')) {
-      for (const name of FEED_MODEL_NAMES) {
+    if (args.names.every((name) => statusOf.get(name) === 'candidate')) {
+      for (const name of args.names) {
         emit('registered', { name, version });
       }
       return;
@@ -678,7 +762,7 @@ async function runRegister(args: ProofArgs, env: Env): Promise<void> {
 
 export async function main(argv: readonly string[], env: Env = process.env): Promise<number> {
   try {
-    const args = parseProofArgs(argv);
+    const args = parseProofArgs(argv, readKnownModelNames(repoRoot()));
     if (args.mode === 'export') {
       await runExport(args, env);
     } else {
@@ -687,9 +771,10 @@ export async function main(argv: readonly string[], env: Env = process.env): Pro
     return 0;
   } catch (error) {
     if (error instanceof ProofUsageError) {
-      console.error(error.message);
-      emit('failed', { step: 'args', status: 'usage' });
-    } else if (error instanceof ProofError) {
+      emit('failed', { step: 'args', reason: error.reason });
+      return 2;
+    }
+    if (error instanceof ProofError) {
       emit('failed', { step: error.step, status: error.status });
     } else {
       // Only the class: a message could carry a value from the stack.

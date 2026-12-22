@@ -374,6 +374,7 @@ import type { PartitionId, Repair } from './ops/replay/index.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBuildExitCode, runMoneyBuild } from './money/build.ts';
 import { runOwnSpendingRaw } from './money/raw-own-spending.ts';
+import { runNoticesRaw } from './money/fec-notices.ts';
 import { runSpendingPurposesDraft } from './money/spending-purposes-draft.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -4881,7 +4882,7 @@ function recordsCommands(deps: CliDeps): Command[] {
       name: 'records-executive',
       usage: RECORDS_EXECUTIVE_USAGE,
       description:
-        "read the President's, Vice President's, governors', sheriffs' and mayors' actions for the scopes; prints counts per kind, and with --checks-only changed=<true|false>, scopes=<JSON array> and build=<JSON array>",
+        "read the President's, Vice President's, governors', sheriffs', mayors' and county executives' actions for the scopes; prints counts per kind, and with --checks-only changed=<true|false>, scopes=<JSON array> and build=<JSON array>",
       needsFetcher: () => true,
       beforeEnv(args) {
         const scopes = executiveScopes(args);
@@ -6252,11 +6253,13 @@ const SPENDING_ONLY = 'spending-only';
 /** `money-raw --own-spending` and `money-build --own-spending-only` (D-942 O-O, D-945); no value. */
 const OWN_SPENDING = 'own-spending';
 const OWN_SPENDING_ONLY = 'own-spending-only';
+/** `money-raw --notices`: the day's Form 6 and Form 24 notices (D-945); no value. */
+const NOTICES = 'notices';
 const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
 const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
 const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
 const MONEY_RAW_USAGE =
-  'money-raw [--committee <id>] [--backfill] [--dry-run] | money-raw --own-spending [--dry-run]';
+  'money-raw [--committee <id>] [--backfill] [--dry-run] | money-raw --own-spending [--dry-run] | money-raw --notices [--dry-run]';
 const MONEY_BUILD_USAGE = 'money-build [--spending-only | --own-spending-only] [--dry-run]';
 const MONEY_SPENDING_PURPOSES_USAGE = 'money-spending-purposes --draft --out <dir>';
 const MONEY_BUNDLE_USAGE =
@@ -6479,14 +6482,19 @@ function moneyCommands(): Command[] {
         moneyUsage(
           args,
           MONEY_RAW_USAGE,
-          ['committee', BACKFILL, OWN_SPENDING],
+          ['committee', BACKFILL, OWN_SPENDING, NOTICES],
           () =>
             moneyCommittee(args) !== undefined &&
             (args.flags.get(BACKFILL) ?? SWITCH_ON) === SWITCH_ON &&
             (args.flags.get(OWN_SPENDING) ?? SWITCH_ON) === SWITCH_ON &&
-            (!args.flags.has(OWN_SPENDING) || args.flags.size === 1),
+            (args.flags.get(NOTICES) ?? SWITCH_ON) === SWITCH_ON &&
+            (!args.flags.has(OWN_SPENDING) || args.flags.size === 1) &&
+            (!args.flags.has(NOTICES) || args.flags.size === 1),
         ),
       async run(ctx, args) {
+        if (args.flags.has(NOTICES)) {
+          return runNoticesRaw(ctx);
+        }
         if (args.flags.has(OWN_SPENDING)) {
           const result = await runOwnSpendingRaw(ctx);
           return result.checks.some((check) => !check.passed && check.name.startsWith('input:'))
@@ -7213,7 +7221,8 @@ export async function main(
     ownSpendingSwitch === null ? null : takeSwitch(ownSpendingSwitch.argv, OWN_SPENDING_ONLY);
   const chartersOnly =
     ownSpendingOnlySwitch === null ? null : takeSwitch(ownSpendingOnlySwitch.argv, CHARTERS_ONLY);
-  const replayState = chartersOnly === null ? null : takeReplayState(chartersOnly.argv);
+  const noticesSwitch = chartersOnly === null ? null : takeSwitch(chartersOnly.argv, NOTICES);
+  const replayState = noticesSwitch === null ? null : takeReplayState(noticesSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -7246,6 +7255,7 @@ export async function main(
     ownSpendingSwitch === null ||
     ownSpendingOnlySwitch === null ||
     chartersOnly === null ||
+    noticesSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7310,6 +7320,7 @@ export async function main(
       [ownSpendingSwitch.on, OWN_SPENDING],
       [ownSpendingOnlySwitch.on, OWN_SPENDING_ONLY],
       [chartersOnly.on, CHARTERS_ONLY],
+      [noticesSwitch.on, NOTICES],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

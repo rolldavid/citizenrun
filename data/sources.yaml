@@ -39906,6 +39906,262 @@
     - data_as_of
     - data_loaded_at
 
+- id: tx-austincf-transactions
+  kind: dataset
+  name: 'Austin Campaign Finance - Transaction Detail, g4yx-aw9r'
+  publisher: "Austin City Clerk's Office"
+  url: https://datahub.austintexas.gov/resource/g4yx-aw9r.json
+  terms_url: https://data.austintexas.gov/stories/s/ranj-cccq
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Open Data Terms of Use page (the terms_url) answered 200, but its text is drawn by script and no sentence of it could be read; no published term seen limits automated reading or reuse. Individuals are kept only as totals."
+  licence_spdx: null
+  attribution: 'City of Austin, Texas - data.austintexas.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://datahub.austintexas.gov/resource/g4yx-aw9r.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [datahub.austintexas.gov]
+  notes: "Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://datahub.austintexas.gov/api/views/g4yx-aw9r.json (Public Domain, Austin City Clerk's Office, update frequency Daily, rowsUpdatedAt 2026-12-21T13:14:21Z) gives the 46 columns of fields. Every transaction of the electronic campaign finance reports filed with the City Clerk, 2022 on (by aggregate count, 149,706 rows). Candidates file form COH, corrected by CORCOH, a correction affidavit that re-files the whole report under a new report id (cor_flag X); a report id is R, the first day of the period covered, then a filing sequence. transaction_type Contribution rows of the COH, CORCOH and COHFR forms are the receipts; entity is INDIVIDUAL or ENTITY; office_sought names MAYOR or COUNCIL_MBR_DISTRICT_<nn>. The address, city, state and ZIP columns of a contributor and of a guarantor are never read; an individual's name is never requested and the employer and occupation are read only inside the adapter. robots.txt disallows only browse and page search paths; /resource/ and /api/views/ are allowed."
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: 'Read by money-state for scope TX-AUS once the scope has its data/funding/scopes.yaml entry and a reviewed donor table: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).',
+    }
+  fields:
+    - transaction_type
+    - filer_name
+    - transactor_name
+    - entity
+    - transaction_amount
+    - date_filed
+    - form
+    - report_id
+    - transaction
+    - transaction_id
+    - date_due
+    - report_type
+    - election_date
+    - election_type
+    - office_held
+    - office_sought
+    - link_to_report
+    - cor_flag
+    - schedule_reported
+    - transactor_address_2
+    - transactor_city
+    - transactor_state
+    - transactor_zip_code
+    - transaction_date
+    - transaction_description
+    - expense_description
+    - transactor_employer
+    - transactor_occupation
+    - lender_institution
+    - interest_rate
+    - maturity_date
+    - collateral
+    - personal_funds_deposited
+    - guarantor
+    - guarantor_name
+    - guarantor_address_2
+    - guarantor_city
+    - amount_guaranteed
+    - guarantor_employer
+    - guarantor_occupation
+    - outside_travel
+    - political_obligation
+    - reimbursement_intended
+    - returned_to_filer
+    - out_of_state_pac
+    - out_of_state_pac_id
+
+- id: tx-austincf-reports
+  kind: dataset
+  name: 'Austin Campaign Finance - Report Detail, b2pc-2s8n'
+  publisher: "Austin City Clerk's Office"
+  url: https://datahub.austintexas.gov/resource/b2pc-2s8n.json
+  terms_url: https://data.austintexas.gov/stories/s/ranj-cccq
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Open Data Terms of Use page (the terms_url) answered 200, but its text is drawn by script and no sentence of it could be read; no published term seen limits automated reading or reuse."
+  licence_spdx: null
+  attribution: 'City of Austin, Texas - data.austintexas.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://datahub.austintexas.gov/resource/b2pc-2s8n.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [datahub.austintexas.gov]
+  notes: "Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://datahub.austintexas.gov/api/views/b2pc-2s8n.json (Public Domain, update frequency Daily, rowsUpdatedAt 2026-12-21T13:05:22Z) gives the 29 columns of fields. One row per report, 2022 on, with its period, office sought, total of political contributions (contrib_total) and unitemised line (unitemized_contrib_total), the second source (D-944): on the reports compared on the day, contrib_total less the unitemised line equals the report's itemised Contribution rows to the cent. contrib_balance is the report's cash on hand. The filer's address and phone columns are never read."
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: 'Read by money-state for scope TX-AUS once the scope has its data/funding/scopes.yaml entry and a reviewed donor table: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).',
+    }
+  fields:
+    - filer_name
+    - form_type
+    - report_type
+    - report_type2
+    - link_to_report
+    - date_filed
+    - filer_address_2
+    - filer_city
+    - report_id
+    - date_due
+    - name_as_reported
+    - filer_phone
+    - period_from
+    - period_to
+    - election_date
+    - election_type
+    - office_held
+    - office_sought
+    - unitemized_contrib_total
+    - contrib_total
+    - unitemized_expend_total
+    - expend_total
+    - contrib_balance
+    - outstand_loan
+    - unitemized_inkind_total
+    - unitemized_pledge_total
+    - unitemized_loan_total
+    - unitemized_unpaid_total
+    - unitemized_cred_card_total
+
+- id: il-chicago-lobby-compensation
+  kind: dataset
+  name: 'Chicago Lobbyist Data - Compensation, dw2f-w78u'
+  publisher: 'City of Chicago Board of Ethics'
+  url: https://data.cityofchicago.org/resource/dw2f-w78u.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'City of Chicago Data Terms of Use (read 2026-12-22): the City provides the data "as a service to the public" on an "as is" basis; an application using it must show, where it can be accessed, the City''s disclaimer that the data "has been modified for use from its original source, www.cityofchicago.org" and is used at one''s own risk. No term limits automated reading.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://data.cityofchicago.org/resource/dw2f-w78u.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [data.cityofchicago.org]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://data.cityofchicago.org/api/views/dw2f-w78u.json (Board of Ethics, "Data are updated daily. Lobbyist reporting is quarterly.", rowsUpdatedAt 2026-12-22T10:19:21Z) gives the 11 columns of fields: compensation received by registered lobbyists, per lobbyist, client and quarter, 2014 on (by aggregate count, about 3,000 to 3,700 rows a year). The adapter requests only grouped sums per client id and year with the client''s name; the lobbyist name columns are never requested. Some clients are individuals: a name stays in memory and is named only through a reviewed entry. The Gifts set (5d79-9xqr) names the officials given a gift by lobbyist, not by client, and is not read. robots.txt disallows only /api/odata/ and /api/collocate.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the adapter is built and tested only.',
+    }
+  fields:
+    - compensation_id
+    - period_start
+    - period_end
+    - lobbyist_id
+    - lobbyist_first_name
+    - lobbyist_middle_initial
+    - lobbyist_last_name
+    - compensation_amount
+    - client_id
+    - client_name
+    - created_date
+
+- id: md-moco-lobby-activity
+  kind: dataset
+  name: 'Montgomery County Lobbying Registration and Semi-Annual Activity Reporting, d6t5-ejmw'
+  publisher: 'Montgomery County Ethics Commission'
+  url: https://data.montgomerycountymd.gov/resource/d6t5-ejmw.json
+  terms_url: https://data.montgomerycountymd.gov/terms-of-use
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Terms of Use (read 2026-12-22) disclaim warranties and ask the user to indemnify the County; they place no limit on automated reading or reuse and ask for no attribution."
+  licence_spdx: null
+  attribution: 'Montgomery County, MD'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  robots_decisions:
+    - {
+        url: 'https://data.montgomerycountymd.gov/resource/d6t5-ejmw.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [data.montgomerycountymd.gov]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://data.montgomerycountymd.gov/api/views/d6t5-ejmw.json (Public Domain, Ethics Commission, update frequency Daily, rowsUpdatedAt 2026-12-21T11:50:25Z) gives the 10 columns of fields: one row per registered lobbyist and principal (the person or entity that hired the lobbyist) a year, 2013 on (116 to 229 rows a year). firsthalf and secondhalf are, by the dataset description, "the total of expenses reported by Registered Lobbyists for the semi-annual period"; urlfirsthalf and urlsecondhalf link the reports on www2.montgomerycountymd.gov. The adapter requests only grouped sums per principal and year; the lobbyist, firm and additional lobbyist columns are never requested. robots.txt disallows only /api/odata/ and /api/collocate.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the adapter is built and tested only.',
+    }
+  fields:
+    - year
+    - lobbyistname
+    - principal
+    - lobbyistfirm
+    - additionallobbyists
+    - lobbyingmatter
+    - firsthalf
+    - secondhalf
+    - urlfirsthalf
+    - urlsecondhalf
+
+- id: pa-phila-campfin
+  kind: adapter
+  adapter: none
+  reason: terms
+  name: 'Philadelphia Campaign Finance Reports (OpenDataPhilly)'
+  publisher: 'City of Philadelphia Board of Ethics'
+  url: https://opendataphilly.org/datasets/campaign-finance-reports/
+  terms_url: https://www.phila.gov/terms-of-use/
+  terms_read_on: 2026-12-22
+  basis: 'Not read. The dataset page states: "Browsing City data on this site constitutes acceptance of the license, the City''s terms of use" and "The City of Philadelphia reserves all rights in the database". The City''s Terms of Use (read 2026-12-22): "Distribution or republication in any other form or for any other purpose ... are strictly prohibited without the prior written permission of the City."'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [opendataphilly.org, phl.carto.com]
+  notes: 'Checked through the fetcher host lock on 2026-12-22: the page (licence "City of Philadelphia License", updated monthly) lists yearly transaction and contribution files 2019 on and the Carto tables campfin_contributions and campfin_balances on phl.carto.com, whose columns (read with a zero-row query) give a filer id, the candidate''s office and district, report totals and a report''s ending cash balance. robots.txt of opendataphilly.org disallows only /preview/; that of phl.carto.com disallows /api/ for named search engines only. No row is read until the City''s permission or a terms ruling allows republication.'
+
+- id: or-portland-lobbying
+  kind: adapter
+  adapter: none
+  reason: blocked
+  name: 'City of Portland Auditor lobbying registration'
+  publisher: "City of Portland Auditor's Office"
+  url: https://www.portland.gov/auditor/lobbying
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the page answered 403 to the fetcher on 2026-12-22, so its terms and any download were not seen.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.portland.gov]
+  notes: "The 403 page held no known challenge marker; under the crawl policy the host is stopped for the run and nothing more was attempted. City candidates file in the state's ORESTAR system, read by the Oregon adapter."
+
 - id: dc-ocf-cf
   kind: dataset
   name: 'District of Columbia Campaign Financial Contributions (OCF - Contributions Table)'
@@ -42192,3 +42448,108 @@
   notes: 'Verified 2026-12-22: robots.txt on council.nola.gov answered 404 (every path allowed). Reads only seat and name headings across all 7 sitting councilmembers (2 At-Large and Districts A-E); emails, phones, faxes, and room addresses are never parsed.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ny-governor-executive-orders
+  kind: dataset
+  name: Governor of New York, executive orders list
+  publisher: Office of the Governor of New York
+  url: https://www.governor.ny.gov/executiveorders
+  terms_url: https://www.governor.ny.gov/website-disclaimer
+  terms_read_on: 2026-12-22
+  basis: "The website disclaimer covers only links to other sites and states no limit on reading or reusing the site's own pages. Executive orders are official acts of the State published by the Governor's office."
+  licence_spdx: null
+  attribution: 'Office of the Governor of New York, governor.ny.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NY
+  hosts: [www.governor.ny.gov]
+  notes: "Read through the fetcher host lock on 2026-12-22: /executive-orders redirects to /executiveorders, ten orders a page, ?page=1 to ?page=24 at that date. Each card is an article of type executive-order with the heading 'No. <n>: <title>' linking the order's page, the date the site gives the order and a link to the order's PDF under /sites/default/files/. robots.txt of www.governor.ny.gov disallows Drupal paths (/core/, /admin/, /search/, /user/ and the like); /executiveorders and its pages are allowed. Read newest first by records-executive for scope NY; the read stops at the first page with no order in its window, which starts on 2018-01-01 in the weekly state run and 31 days before the last part's day in the daily checks run, whose other orders are kept."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
+  fields:
+    - article.node--type-executive-order
+    - .content-title a
+    - .content-dates .text-extra-bold
+    - .content-document a
+
+- id: tx-ag-opinions
+  kind: dataset
+  name: Attorney General of Texas, most recent opinions
+  publisher: Office of the Attorney General of Texas
+  url: https://www.texasattorneygeneral.gov/opinions
+  terms_url: https://www.texasattorneygeneral.gov/site-policies
+  terms_read_on: 2026-12-22
+  basis: 'The site policies page answered 200; its served text holds no sentence that limits automated reading or reuse. Attorney General opinions are official public acts of the State of Texas.'
+  licence_spdx: null
+  attribution: 'Office of the Attorney General of Texas, texasattorneygeneral.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.texasattorneygeneral.gov]
+  notes: 'Read through the fetcher host lock on 2026-12-22: the opinions index page lists the most recent opinions, each with its number (KP-0565), date, summary and a link to its PDF under /sites/default/files/opinion-files/. robots.txt disallows /*?page= and /node/ for every agent, so only the index page is read, once a day; older opinions are not paged.'
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Not read: an attorney general's opinion has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
+  fields:
+    - .sidebar-ag-opinion-content
+    - .sidebar-ag-opinion-casenum h4 a
+    - .sidebar-ag-opinion-casedate
+    - .sidebar-ag-opinion-text
+
+- id: ca-ag-press-releases
+  kind: dataset
+  name: Attorney General of California, press releases feed
+  publisher: California Department of Justice, Office of the Attorney General
+  url: https://oag.ca.gov/news/feed
+  terms_url: https://oag.ca.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: "The privacy policy, the site's only policy page linked from its pages, states no limit on reading or reusing the site's pages. Press releases are public statements of the office."
+  licence_spdx: null
+  attribution: 'California Department of Justice, Office of the Attorney General, oag.ca.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [oag.ca.gov]
+  notes: "RSS 2.0, read through the fetcher host lock on 2026-12-22: ten newest items, each with title, link and pubDate. Each item's description holds the release body and a press-office contact line, so it is never read. A release is kept only when its title states an enforcement act (a suit, a charge, a settlement, a judgment, a conviction, a sentence, an arrest, a penalty or restitution). robots.txt disallows Drupal paths (/admin/, /search/, /user/ and the like); /news/feed is allowed."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Not read: an attorney general's release has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
+  fields:
+    - title
+    - link
+    - pubDate
+
+- id: sd-puc-electric-orders
+  kind: dataset
+  name: South Dakota Public Utilities Commission, electric orders by year
+  publisher: South Dakota Public Utilities Commission
+  url: https://puc.sd.gov/orders/electric/default.aspx
+  terms_url: https://sd.gov/disclaim.aspx
+  terms_read_on: 2026-12-22
+  basis: 'The state disclaimer linked from every page redirected to a sign-in page when read, so no term could be read; no published term seen limits automated reading or reuse. Commission orders are public records of an elected commission.'
+  licence_spdx: null
+  attribution: 'South Dakota Public Utilities Commission, puc.sd.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SD
+  hosts: [puc.sd.gov]
+  notes: "Read through the fetcher host lock on 2026-12-22: /orders/electric/<year>/default.aspx lists, for each docket, its link ('EL25-003 - In the Matter of ...', to /Dockets/Electric/<year>/<docket>.aspx) followed by its orders' PDFs ('01/28/26 - Order Granting ...', under /commission/dockets/). Pages exist for 1995 to 2026. robots.txt names only some crawlers by user agent, most with Disallow: /, and has no * group, so the pages read are allowed. The commission's three seats are elected statewide."
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Not read: a utility commission's order has no kind in the records bundle (T-executive_actions), so records-executive does not call this reader.",
+    }
+  fields:
+    - a[href$=.aspx] (docket)
+    - a[href$=.pdf] (order)
