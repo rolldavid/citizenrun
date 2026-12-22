@@ -1,8 +1,11 @@
+import { userPageMeta } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getI18n } from '@/lib/i18n';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
 import { headFake } from '@/test/platform/head';
@@ -10,6 +13,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 
+import { UserDocumentTitle } from '../components/user-document-title';
 import { loadUserPage } from '../components/user-page-loader';
 import * as fixtures from '../view-models/user-profile.fixtures';
 import type { FollowListViewModel, UserProfileViewModel } from '../view-models/user-profile.types';
@@ -250,7 +254,7 @@ beforeAll(async () => {
 
 describe('UserProfileScreenView', () => {
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(29);
+    expect(Object.keys(FIXTURES)).toHaveLength(30);
   });
 
   // One case a theme and a width, so each stays short on a slow machine.
@@ -737,8 +741,14 @@ describe('UserProfileScreenView', () => {
   });
 });
 
+/** The app's own translate function: a title names the app as this build does. */
+function appT(): TFunction {
+  // The typed t accepts catalog keys of one namespace; the titles read here are in several.
+  return getI18n().getFixedT('en') as unknown as TFunction;
+}
+
 describe('UserProfileScreen', () => {
-  it('titles the document with the handle and draws its view-model', () => {
+  it('titles the document with the account and draws its view-model', () => {
     hook.vm = fixtures.userDefault;
     cleanup();
     setViewport(COMPACT[0], COMPACT[1]);
@@ -747,9 +757,151 @@ describe('UserProfileScreen', () => {
         <UserProfileScreen handle="test_bell" />
       </NowOverrideContext.Provider>,
     );
-    expect(headFake.title()).toMatch(/^@test_bell · .+$/);
+    // A loaded account reads the title of its public page: the name, then the handle.
+    expect(headFake.title()).toMatch(/^Bell Fixture \(@test_bell\) \| .+$/);
     expect(hook.handles.every((handle) => handle === 'test_bell')).toBe(true);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bell Fixture');
+  });
+
+  it('the screen sets one title per status', () => {
+    const { profile } = fixtures.userLoggedOut.data;
+    hook.vm = fixtures.userLoggedOut;
+    cleanup();
+    setViewport(COMPACT[0], COMPACT[1]);
+    renderWithProviders(
+      <NowOverrideContext.Provider value={NOW}>
+        <UserProfileScreen handle={profile.handle} />
+      </NowOverrideContext.Provider>,
+    );
+    expect(headFake.title()).toBe(
+      userPageMeta(profile, { t: appT(), origin: '', appStoreId: null, image: null }).title,
+    );
+
+    // Before the account is known the title is the handle the address names.
+    cleanup();
+    hook.vm = fixtures.userLoading;
+    renderWithProviders(<UserProfileScreen handle={profile.handle} />);
+    expect(headFake.title()).toBe(appT()('common:documentTitle', { title: `@${profile.handle}` }));
+  });
+});
+
+describe("the account's page of a visitor with no session on the web", () => {
+  /** The logged-out account whose chrome tells `onReady`. */
+  function tells(onReady: () => void): ReadyUser {
+    const chrome = fixtures.userLoggedOut.data.publicPage;
+    if (chrome === null) {
+      throw new Error('the fixture is not a public page');
+    }
+    return withData(fixtures.userLoggedOut, { publicPage: { ...chrome, onReady } });
+  }
+
+  it('every fixture renders: the logged-out page is among them', () => {
+    expect(Object.keys(FIXTURES)).toContain('userLoggedOut');
+    const root = draw(fixtures.userLoggedOut);
+    gridAt(COMPACT[0]);
+    expect(root.textContent).not.toContain('{{');
+    expect(screen.getByTestId('public.footer')).toBeTruthy();
+  });
+
+  it('the public footer at every breakpoint', () => {
+    const { handle } = fixtures.userLoggedOut.data.profile;
+    for (const viewport of [NARROW, COMPACT, MEDIUM, EXPANDED]) {
+      draw(fixtures.userLoggedOut, viewport);
+      const footer = screen.getByTestId('public.footer');
+      const open = within(footer).getByTestId('public.open-in-app');
+      const signUp = within(footer).getByTestId('public.sign-up');
+      expect(nameOf(open)).toBe('Open in app');
+      expect(nameOf(signUp)).toBe('Sign up');
+      expect(before(open, signUp)).toBe(true);
+      expect(signUp.getAttribute('href')).toBe(
+        `/sign-in?next=${encodeURIComponent(`/u/${handle}`)}`,
+      );
+      // The footer stands under the page, outside what the page draws of the account.
+      expect(before(screen.getByTestId('profile.content'), footer)).toBe(true);
+      expect(footer.closest('[data-nosnippet]')).toBeNull();
+    }
+    // A signed-in viewer, and the phone apps, find no footer.
+    expect(fixtures.userDefault.data.publicPage).toBeNull();
+    draw(fixtures.userDefault);
+    expect(screen.queryByTestId('public.footer')).toBeNull();
+  });
+
+  it('the whole content carries data-nosnippet', () => {
+    draw(fixtures.userLoggedOut);
+    const grid = gridAt(COMPACT[0]);
+    const content = screen.getByTestId('profile.content');
+    expect(content.getAttribute('data-nosnippet')).toBe('');
+    expect(content.contains(grid)).toBe(true);
+    expect(cellsOf(grid).length).toBeGreaterThan(0);
+    expect(content.contains(screen.getByTestId('profile.header'))).toBe(true);
+    // The offices an account runs for are its own words too.
+    draw(fixtures.userRunning);
+    gridAt(COMPACT[0]);
+    const rows = screen.getAllByTestId('profile.user-running-row');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(screen.getByTestId('profile.content').contains(row)).toBe(true);
+    }
+    // An account the viewer has just blocked shows who it is in the same view.
+    draw(fixtures.userBlocked);
+    const blocked = screen.getByTestId('profile.content');
+    expect(blocked.getAttribute('data-nosnippet')).toBe('');
+    expect(blocked.contains(screen.getByTestId('profile.header'))).toBe(true);
+  });
+
+  it('counts are text when the lists are closed', () => {
+    draw(fixtures.userLoggedOut);
+    const stats = screen.getByTestId('profile.header-stats');
+    expect(stats.textContent).toBe('18 posts·1,204 followers·87 following');
+    expect(within(stats).queryAllByRole('button')).toHaveLength(0);
+    expect(within(stats).queryAllByRole('link')).toHaveLength(0);
+    for (const id of ['profile.followers', 'profile.following']) {
+      for (const count of screen.queryAllByTestId(id)) {
+        expect(count.getAttribute('role')).not.toBe('button');
+        expect(count.getAttribute('role')).not.toBe('link');
+        expect(count.closest('a, button, [role="button"], [role="link"]')).toBeNull();
+      }
+    }
+  });
+
+  it('Follow calls its handler', () => {
+    const onToggleFollow = vi.fn<() => void>();
+    draw(withData(fixtures.userLoggedOut, { onToggleFollow }));
+    const follow = screen.getByTestId('profile.follow');
+    expect(follow.textContent).toBe('Follow');
+    fireEvent.click(follow);
+    expect(onToggleFollow).toHaveBeenCalledTimes(1);
+  });
+
+  it('onReady runs once', () => {
+    cleanup();
+    setViewport(COMPACT[0], COMPACT[1]);
+    const onReady = vi.fn<() => void>();
+    const vm = tells(onReady);
+    // While the account loads the server's hero stays.
+    const view = renderWithProviders(<UserProfileScreenView vm={fixtures.userLoading} />);
+    expect(onReady).not.toHaveBeenCalled();
+    view.rerender(<UserProfileScreenView vm={vm} />);
+    expect(screen.getByTestId('profile.content')).toBeTruthy();
+    expect(onReady).toHaveBeenCalledTimes(1);
+    view.rerender(<UserProfileScreenView vm={vm} />);
+    view.rerender(<UserProfileScreenView vm={{ ...vm, refreshing: true }} />);
+    view.rerender(<UserProfileScreenView vm={withData(vm, {})} />);
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('the document title is the user page title', () => {
+    cleanup();
+    const { profile } = fixtures.userLoggedOut.data;
+    renderWithProviders(<UserDocumentTitle profile={profile} />);
+    const { title } = userPageMeta(profile, {
+      t: appT(),
+      origin: '',
+      appStoreId: null,
+      image: null,
+    });
+    expect(title).toMatch(/^Bell Fixture \(@test_bell\) \| .+$/);
+    expect(headFake.title()).toBe(title);
   });
 });
 

@@ -193,7 +193,7 @@ function nonpartisanTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: contest.date < NO_FEE.validFrom ? null : computed({ kind: 'none' }, NO_FEE),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, WINDOW),
       alternatives: [],
       whereToFile:
         contest.date < WHERE.validFrom

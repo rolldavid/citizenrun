@@ -116,8 +116,213 @@ government_types:
       quote: 'The voters of a school district shall elect school board members at large.'
       citation: 'N.D.C.C. § 15.1-09-01(4)'
     offices:
-      # 15.1-09-01(1) sets a board of five, seven or nine with no default (08 section 5.6 rule 2): a
-      # board whose own district publishes its size has its own entry, most enrolled first.
+      # 15.1-09-01(1) sets a board of five, seven or nine with no default: a board whose own
+      # district or audit filing publishes its size has its own entry, most enrolled first.
+      - key: 'bismarck-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Bismarck Public School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.nd.gov/auditor/sites/www/files/documents/2024%20Bismarck%20PSD%20-%20IPA%20Report%20%2812-20-2024%29.pdf'
+            quote: 'Dan Eastgate President Josh Hager Vice President Jon Lee Board Member Amanda Peterson Board Member Donnell Preskey Board Member'
+            citation: 'North Dakota State Auditor, Bismarck Public School District No. 1 FY2024 Audited Financial Statements, Roster of School Officials, p. 1 (5 members)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.nd.gov/auditor/sites/www/files/documents/2024%20Bismarck%20PSD%20-%20IPA%20Report%20%2812-20-2024%29.pdf'
+          quote: 'Dan Eastgate President Josh Hager Vice President Jon Lee Board Member Amanda Peterson Board Member Donnell Preskey Board Member'
+          citation: 'North Dakota State Auditor, Bismarck Public School District No. 1 FY2024 Audited Financial Statements, Roster of School Officials, p. 1 (5 members)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'west-fargo-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^West Fargo Public School District 6$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.nd.gov/auditor/sites/www/files/documents/Reports/Local%20Gov/2023%20West%20Fargo%20PSD%20-%20IPA%20Report.pdf'
+            quote: 'Patti Stedman President 2024 Jessica Jackson Vice President 2026 Trisha Page Director 2024 Dan Schaeffer Director 2024 Jon Erickson Director 2026 Jim Jonas Director 2026 Jessica Jones Director 2026'
+            citation: 'North Dakota State Auditor, West Fargo Public Schools FY2023 Financial Statements, School Board and Administration List, p. 1 (7 members)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.nd.gov/auditor/sites/www/files/documents/Reports/Local%20Gov/2023%20West%20Fargo%20PSD%20-%20IPA%20Report.pdf'
+          quote: 'Patti Stedman President 2024 Jessica Jackson Vice President 2026 Trisha Page Director 2024 Dan Schaeffer Director 2024 Jon Erickson Director 2026 Jim Jonas Director 2026 Jessica Jones Director 2026'
+          citation: 'North Dakota State Auditor, West Fargo Public Schools FY2023 Financial Statements, School Board and Administration List, p. 1 (7 members)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fargo-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Fargo Public School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://resources.finalsite.net/images/v1790255381/fargok12ndus/lgn2k0mznaowccjsnhmo/FinalFY2027BudgetBook9232026.pdf'
+            quote: 'The nine members of the Fargo School Board all serve on regular (and ad hoc) committee assignments'
+            citation: 'Fargo Public Schools, FY2026-2027 Final Budget Book, p. 18'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://resources.finalsite.net/images/v1790255381/fargok12ndus/lgn2k0mznaowccjsnhmo/FinalFY2027BudgetBook9232026.pdf'
+          quote: 'The nine members of the Fargo School Board all serve on regular (and ad hoc) committee assignments'
+          citation: 'Fargo Public Schools, FY2026-2027 Final Budget Book, p. 18'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://resources.finalsite.net/images/v1790255381/fargok12ndus/lgn2k0mznaowccjsnhmo/FinalFY2027BudgetBook9232026.pdf'
+          quote: 'Jolene Garty Term began: 2026 : Term expires: 2030 Nikkie Gullickson Term began: 2024 : Term expires: 2028'
+          citation: 'Fargo Public Schools, FY2026-2027 Final Budget Book, p. 16; N.D.C.C. § 15.1-09-03'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'minot-school-board'
         office_type: 'school-board'
         applies_to:
@@ -145,6 +350,73 @@ government_types:
           source_url: 'https://www.minot.k12.nd.us/en-US/school-board'
           quote: 'Minot Public Schools has five school board members who are elected for four-year terms.'
           citation: 'Minot Public Schools, MPS School Board Information; N.D.C.C. § 15.1-09-03'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'grand-forks-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Grand Forks Public School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://resources.finalsite.net/images/v1720542115/gfschoolsorg/vsegr19dkfxlrkbs9sur/GrandForksSchoolBoardDirectory_2024-2025_Public_7-8-2024.pdf'
+            quote: '1. Dave Berger, President dberger100@mygfschools.org June 2026 2. Josh Anderson, Vice President janderson261@mygfschools.org June 2026 3. Amber Flynn aflynn180@mygfschools.org June 2028 4. Monte Gaukler mgaukler230@mygfschools.org June 2026 5. Jay Kleven jkleven030@mygfschools.org June 2028 6. Joel Larson jlarson170@mygfschools.org June 2026 7. Eric R. Lunn elunn040@mygfschools.org June 2028 8. Jeff Manley jmanley180@mygfschools.org June 2028 9. Bill Palmiscno bpalmiscno260@mygfschools.org June 2026'
+            citation: 'Grand Forks Public Schools, Grand Forks School Board 2024-2025 Directory (9 elected members)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://resources.finalsite.net/images/v1720542115/gfschoolsorg/vsegr19dkfxlrkbs9sur/GrandForksSchoolBoardDirectory_2024-2025_Public_7-8-2024.pdf'
+          quote: '1. Dave Berger, President dberger100@mygfschools.org June 2026 2. Josh Anderson, Vice President janderson261@mygfschools.org June 2026 3. Amber Flynn aflynn180@mygfschools.org June 2028 4. Monte Gaukler mgaukler230@mygfschools.org June 2026 5. Jay Kleven jkleven030@mygfschools.org June 2028 6. Joel Larson jlarson170@mygfschools.org June 2026 7. Eric R. Lunn elunn040@mygfschools.org June 2028 8. Jeff Manley jmanley180@mygfschools.org June 2028 9. Bill Palmiscno bpalmiscno260@mygfschools.org June 2026'
+          citation: 'Grand Forks Public Schools, Grand Forks School Board 2024-2025 Directory (9 elected members)'
+        stagger: []
+        term_years: null
         term_limit_terms: null
         term_start: null
         schedule: 'nd_school_board'

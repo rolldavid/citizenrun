@@ -46779,3 +46779,480 @@
   notes: 'Verified 2026-12-22: robots.txt on www.cacttc.org allows / with Crawl-delay: 10. Single-page statewide directory of California county websites.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-central-committees-batch3
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Elected Officials, Central Committee Members (Batch 3)'
+  publisher: 'Ohio County Boards of Elections (Auglaize, Carroll, Clinton, Fayette, Fulton, Guernsey, Hocking, Holmes, Monroe, Noble, Paulding, Perry, Pike, Seneca, Union, Van Wert, Vinton, Washington)'
+  url: https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public records of sitting elected and appointed county party central committee members (Ohio R.C. 3517.03) published by county boards of elections on lookup.boe.ohio.gov. No terms of use links found on any of the 18 county report screens checked on 2026-12-22.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [officeTitle, seat, holder, party, termStart, termEnd, selection, asOf]
+  notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (absent, all paths allowed). Covers 18 all-actual 2020 TIGER VTD Ohio counties (Auglaize, Carroll, Clinton, Fayette, Fulton, Guernsey, Hocking, Holmes, Monroe, Noble, Paulding, Perry, Pike, Seneca, Union, Van Wert, Vinton, Washington) yielding 646 active sitting committee rows (410 exact 2020 VTD placements) with zero contact fields retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-mapa-prosecutors
+  kind: crawl_host
+  name: 'Missouri Elected Prosecutors Directory'
+  publisher: 'Missouri Office of Prosecution Services (MAPA)'
+  url: https://www.prosecutors.mo.gov/directory
+  terms_url: https://mo.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting elected county Prosecuting Attorneys (RSMo 56.010) and the St. Louis Circuit Attorney (RSMo 56.430) published by the Missouri Office of Prosecution Services on www.prosecutors.mo.gov. Site disclaimer and Missouri privacy policy contain no restriction on automated reading or reuse of public officer facts.'
+  licence_spdx: null
+  attribution: 'Missouri Office of Prosecution Services (MAPA)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [www.prosecutors.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.prosecutors.mo.gov/directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.prosecutors.mo.gov answered 200 and disallows only /login.asp, /rc_files/, and /ViewEventAttendeeRoster.asp. Reads only the county/city heading and prosecutor name line across Missouri counties and St. Louis City; street addresses, P.O. boxes, phones and faxes are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-minneapolis-council
+  kind: crawl_host
+  name: 'City of Minneapolis Mayor and City Council'
+  publisher: 'City of Minneapolis'
+  url: https://www.minneapolismn.gov/government/city-council/members/
+  terms_url: https://www.minneapolismn.gov/government/government-data/
+  terms_read_on: 2026-12-22
+  basis: 'Official public pages listing the sitting elected Mayor and 13 Ward City Council Members published by the City of Minneapolis under Minnesota Government Data Practices. No restrictive website terms of use found.'
+  licence_spdx: null
+  attribution: 'City of Minneapolis'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MN
+  hosts: [www.minneapolismn.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.minneapolismn.gov/government/city-council/members/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.minneapolismn.gov/government/mayor/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.minneapolismn.gov answered 404 (every path allowed). Reads only the sitting Mayor and all 13 Ward Council Members; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-okc-council
+  kind: crawl_host
+  name: 'City of Oklahoma City Mayor and City Council'
+  publisher: 'City of Oklahoma City'
+  url: https://www.okc.gov/Government/Elected-Officials/City-Council
+  terms_url: https://www.okc.gov/Government/About-OKC/Website-Privacy-Policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the sitting elected Mayor and 8 Ward City Councilmembers published by the City of Oklahoma City. Website Privacy Policies state no restriction on automated reading or reuse of public elected official listings.'
+  licence_spdx: null
+  attribution: 'City of Oklahoma City'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [www.okc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.okc.gov/Government/Elected-Officials/City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.okc.gov answered 200 and allows /Government/Elected-Officials/City-Council. Reads only the sitting Mayor and 8 Ward Councilmembers; phone numbers, street addresses and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-auditor-general
+  kind: crawl_host
+  name: 'Florida Auditor General District School Board Audit Reports'
+  publisher: 'State of Florida Auditor General'
+  url: https://flauditor.gov/pages/dsb_efiles.html
+  terms_url: https://flauditor.gov/pages/privacy_disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'Official state financial audit reports and filed district ACFRs published by the Florida Auditor General; privacy and disclaimer page states Florida public records policy with no restriction on automated reading or quoting.'
+  licence_spdx: null
+  attribution: 'State of Florida Auditor General'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [flauditor.gov]
+  robots_decisions:
+    - {
+        url: 'https://flauditor.gov/pages/pdf_files/2022-186.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2025%20hillsborough%20county%20district%20school%20board.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Cited for board sizes of Broward, Palm Beach, Pinellas and Hillsborough County District School Boards in searchable PDF audit reports.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: fl-major-city-charters
+  kind: crawl_host
+  name: 'Florida Major City Governance Publications (Jacksonville, Miami, Tampa, Orlando)'
+  publisher: 'Cities of Jacksonville, Miami, Tampa and Orlando'
+  url: https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf
+  terms_url: https://www.orlando.gov/System-pages/Website-Legal-Notices
+  terms_read_on: 2026-12-22
+  basis: 'Official municipal publications, legal opinions, ACFRs and bond disclosures hosted on official Florida city .gov domains; legal notices and disclaimers state standard accuracy and Florida public-records policies with no restriction on quoting public governance facts.'
+  licence_spdx: null
+  attribution: 'Cities of Jacksonville, Miami, Tampa and Orlando'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.jacksonville.gov, www.miami.gov, www.tampa.gov, www.orlando.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.orlando.gov/files/sharedassets/public/v/1/documents/obfs/bond-disclosures/bond-disclosure-supplement-for-the-fiscal-year-ending-9-30-23-final.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt answered 200 on all four hosts and allows all cited governance pages and PDFs. Terms/disclaimers read 2026-12-22 on www.jacksonville.gov/disclaimer-and-privacy-policy and www.orlando.gov/System-pages/Website-Legal-Notices (www.miami.gov and www.tampa.gov publish no separate terms-of-use block).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ok-sbe-terms-of-office
+  kind: crawl_host
+  name: 'Oklahoma State Election Board Terms of Office Schedule'
+  publisher: 'Oklahoma State Election Board'
+  url: https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-12-22
+  basis: 'Official public office terms schedule published by the Oklahoma State Election Board; the Policy Disclaimers page imposes no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Election Board'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [oklahoma.gov]
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt on oklahoma.gov answered 200 (User-agent: *, Allow: /). Grounds District Attorney term commencement (1st Monday in January, 19 O.S. § 215.20) in data/templates/ok/counties.yaml.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-misd-directory
+  kind: crawl_host
+  name: 'Macomb Intermediate School District Board Member Directory'
+  publisher: 'Macomb Intermediate School District'
+  url: https://directory.misd.net/BoardMembers?DistrictID=19
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public intermediate school district directory of constituent local school boards; no terms or automation restriction published on misd.net.'
+  licence_spdx: null
+  attribution: 'Macomb Intermediate School District'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MI
+  hosts: [directory.misd.net]
+  notes: 'Verified 2026-12-22: robots.txt on directory.misd.net answered 404 (no path disallowed). Grounds Utica Community Schools seven-member Board of Education seat count and roster_url in data/templates/mi/schools.yaml; the page lists only names, board offices, term end years and district email addresses, with no home addresses.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-macomb-clerk-docs
+  kind: crawl_host
+  name: 'Macomb County Clerk Elected School Board Trustees Directory'
+  publisher: 'Macomb County Clerk / Register of Deeds'
+  url: https://macombgovdocs.org/clerk/pdfs/electedschoolboardtrustees.pdf
+  terms_url: https://www.macombgov.org/terms-use-privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official county clerk election record linked from macombgov.org; the county terms of use and privacy policy state no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'Macomb County Clerk / Register of Deeds'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MI
+  hosts: [macombgovdocs.org]
+  notes: 'Verified 2026-12-22: robots.txt on macombgovdocs.org answered 404 (no path disallowed). Cited only for the Utica Community Schools district heading stating 6-year trustee terms; individual trustee street addresses in the PDF are never quoted or retained.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-auditor-school-reports
+  kind: crawl_host
+  name: 'North Dakota Office of the State Auditor School District Audit Reports'
+  publisher: 'North Dakota Office of the State Auditor'
+  url: https://www.nd.gov/auditor/issued-or-accepted-reports
+  terms_url: https://www.nd.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official public school district audit reports published by the North Dakota Office of the State Auditor; the state disclaimer imposes no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'North Dakota Office of the State Auditor'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [www.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nd.gov/auditor/sites/www/files/documents/2024%20Bismarck%20PSD%20-%20IPA%20Report%20%2812-20-2024%29.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.nd.gov/auditor/sites/www/files/documents/Reports/Local%20Gov/2023%20West%20Fargo%20PSD%20-%20IPA%20Report.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt on www.nd.gov answered 200 and allows /auditor/. Grounds Bismarck Public School District 1 (5 board members) and West Fargo Public School District 6 (7 board members) in data/templates/nd/schools.yaml.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-school-board-pdfs
+  kind: crawl_host
+  name: 'North Dakota Public School District Budget Books and Board Directories'
+  publisher: 'Fargo Public Schools; Grand Forks Public Schools'
+  url: https://resources.finalsite.net/images/v1790255381/fargok12ndus/lgn2k0mznaowccjsnhmo/FinalFY2027BudgetBook9232026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public school district budget books and board directories hosted on Finalsite public static storage; no terms or automation restriction published on the document host.'
+  licence_spdx: null
+  attribution: 'Fargo Public Schools; Grand Forks Public Schools'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [resources.finalsite.net]
+  notes: 'Verified 2026-12-22: robots.txt on resources.finalsite.net answered 200 with all rules commented out (all paths allowed). Grounds Fargo Public School District 1 (9 members, 4-year terms) and Grand Forks Public School District 1 (9 members) in data/templates/nd/schools.yaml.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-boe-central-committee-batch4
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (Ashland, Champaign, Darke, Defiance, Gallia, Geauga, Harrison, Jackson, Medina, Montgomery, Preble, Richland, Shelby)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public county board of elections elected-officials screens for sitting county party central committee members (Ohio Rev. Code § 3517.03). No terms of use page or link appears on the screens; public office facts only are read in memory.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: GET /robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Covers 13 Ohio county boards (Ashland, Champaign, Darke, Defiance, Gallia, Geauga, Harrison, Jackson, Medina, Montgomery, Preble, Richland, Shelby) via cmbDistrictCat=21 public screen posts. Maps only reviewed one-to-one 2020 voting districts, withholds split wards/townships and multi-precinct cards, requires fresh report timestamps and active single-seat terms, and drops all address, phone and email fields at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-boe-auditors-tax-collectors
+  kind: crawl_host
+  name: 'California BOE Listing of County Auditors and Tax Collectors'
+  publisher: 'California State Board of Equalization'
+  url: https://www.boe.ca.gov/proptaxes/countycontacts.htm
+  terms_url: https://www.boe.ca.gov/info/conditofuse.htm
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of California county officers published by the California State Board of Equalization. Conditions of Use contain standard privacy and liability notices with no restriction on reading or reusing public officer listings.'
+  licence_spdx: null
+  attribution: 'California State Board of Equalization'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.boe.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.boe.ca.gov/proptaxes/countycontacts.htm',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.boe.ca.gov answered 404 (every path allowed). Reads sitting elected County Auditors (Auditor-Controllers) and County Tax Collectors (Cal. Gov. Code § 24009(a)) plus validated county root websites, strictly excluding appointed charter officers, Director of Finance footnotes (#note8), and Acting entries (#note11). Phone numbers are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dor-county-websites
+  kind: crawl_host
+  name: 'Florida Department of Revenue County Officials Websites Directory'
+  publisher: 'Florida Department of Revenue'
+  url: "https://floridarevenue.com/property/_api/web/lists/GetByTitle('Counties')/items?$SELECT=Title,PALink,TCLink,VABLink&$orderby=Title&$top=100"
+  terms_url: https://floridarevenue.com/Pages/privacy.aspx
+  terms_read_on: 2026-12-22
+  basis: "Official public directory of all 67 Florida counties' Property Appraiser, Tax Collector, and Value Adjustment Board websites published by the Florida Department of Revenue. Privacy Notice explicitly affirms public access under Florida's Government-in-the-Sunshine and Open Government Laws with no scraping or reuse restriction."
+  licence_spdx: null
+  attribution: 'Florida Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [floridarevenue.com]
+  robots_decisions:
+    - {
+        url: "https://floridarevenue.com/property/_api/web/lists/GetByTitle('Counties')/items?$SELECT=Title,PALink,TCLink,VABLink&$orderby=Title&$top=100",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on floridarevenue.com answered 200 and allows /property/_api/web/lists/ (case-sensitive Disallow: */Lists/* does not match lowercase lists). Returns all 67 Florida counties in one JSON request; third-party appraisal aggregator hosts (qpublic.net, novusagenda.com) are excluded.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-sec-county-websites
+  kind: crawl_host
+  name: 'South Carolina State Election Commission County Websites Directory'
+  publisher: 'South Carolina State Election Commission'
+  url: https://scvotes.gov/contact/county-voter-registration-election-offices/
+  terms_url: https://scvotes.gov/about-the-sec/sec-website-privacy-statement/
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of South Carolina county election offices published by the South Carolina State Election Commission. Website Privacy Statement notes public-records status and states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'South Carolina State Election Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SC
+  hosts: [scvotes.gov]
+  robots_decisions:
+    - {
+        url: 'https://scvotes.gov/contact/county-voter-registration-election-offices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on scvotes.gov answered 200 and allows /contact/county-voter-registration-election-offices/. Reads only county headings and validated official county root websites; street addresses, phones, faxes, emails, and appointed director names are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-sos-municipal-websites
+  kind: crawl_host
+  name: 'New Mexico Secretary of State Municipal Websites Directory'
+  publisher: 'New Mexico Secretary of State'
+  url: https://www.sos.nm.gov/voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of New Mexico municipalities published by the New Mexico Secretary of State. Disclaimer states no restriction on automated access, copying, or reuse.'
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NM
+  hosts: [www.sos.nm.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nm.gov/voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.sos.nm.gov allows /voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/. Reads only municipality name, county, and validated municipal root website; appointed clerk names, addresses, phones, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-harris-elected-officials
+  kind: crawl_host
+  name: 'Harris County Elected Officials Directory'
+  publisher: 'Harris County, Texas'
+  url: https://www.harriscountytx.gov/County-Judge-and-Commissioners/Harris-County-Elected-Officials
+  terms_url: https://www.harriscountytx.gov/About/Privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting elected Harris County officials published by Harris County, Texas. Privacy Policy cites the Texas Public Information Act (Tex. Gov. Code ch. 552) with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Harris County, Texas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.harriscountytx.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.harriscountytx.gov/County-Judge-and-Commissioners/Harris-County-Elected-Officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.harriscountytx.gov answered 200 and allows /County-Judge-and-Commissioners/Harris-County-Elected-Officials. Reads all 20 sitting elected executive, commission, row, and precinct constable offices in one request with no personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-new-orleans-council
+  kind: crawl_host
+  name: 'New Orleans City Council Members Directory'
+  publisher: 'New Orleans City Council'
+  url: https://council.nola.gov/councilmembers/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting New Orleans City Council members published by the New Orleans City Council. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'New Orleans City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [council.nola.gov]
+  robots_decisions:
+    - {
+        url: 'https://council.nola.gov/councilmembers/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on council.nola.gov answered 404 (every path allowed). Reads only seat and name headings across all 7 sitting councilmembers (2 At-Large and Districts A-E); emails, phones, faxes, and room addresses are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

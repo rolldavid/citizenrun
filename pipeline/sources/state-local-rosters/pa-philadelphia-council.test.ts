@@ -2,21 +2,27 @@ import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   PA_PHILADELPHIA_COUNCIL,
-  PA_PHILADELPHIA_COUNCIL_URL,
-  parsePhiladelphiaCouncilHtml,
-  readPhiladelphiaCouncil,
+  PA_PHL_COUNCIL_URL,
+  parsePaPhiladelphiaCouncilHtml,
+  readPaPhiladelphiaCouncil,
 } from './pa-philadelphia-council.ts';
 
-function mockContext(body: string): RunContext {
+function mockContext(
+  responses: Readonly<Record<string, { status: number; body: string }>>,
+): RunContext {
   const bytesByKey = new Map<string, Uint8Array>();
   return {
     today: '2026-12-22',
     now: new Date('2026-12-22T12:00:00.000Z'),
-    bucket: { getBytes: (k: string) => Promise.resolve(bytesByKey.get(k) ?? null) },
+    bucket: {
+      getBytes: (key: string) => Promise.resolve(bytesByKey.get(key) ?? null),
+    },
     fetcher: {
       fetch: (req: { url: string }) => {
+        const match = responses[req.url];
+        if (match === undefined) return Promise.resolve({ kind: 'error', status: 404 });
         const key = `mock:${req.url}`;
-        bytesByKey.set(key, new TextEncoder().encode(body));
+        bytesByKey.set(key, new TextEncoder().encode(match.body));
         return Promise.resolve({
           kind: 'ok',
           finalUrl: req.url,
@@ -29,51 +35,75 @@ function mockContext(body: string): RunContext {
 }
 
 describe('Philadelphia City Council adapter', () => {
-  it('parses district and at-large front cards while ignoring back-face contact details', () => {
+  it('parses front-face district and at-large cards while ignoring card-back contact details', async () => {
     const html = `
-      <html><body>
-        <div class="x-card-outer">
-          <div class="x-face-outer front"><h4 class="x-face-title">Alex Mercer</h4><p class="x-face-text">DISTRICT 2COUNCIL PRESIDENT</p></div>
-          <div class="x-face-outer back"><p>City Hall, Room 494, 215-555-0100</p></div>
+      <nav><ul><li>Councilmember Archived Former | District 3</li></ul></nav>
+      <article>
+        <h4 class="h-custom-headline"><span>District Council Members</span></h4>
+        <div class="x-face-outer front">
+          <h4 class="x-face-title"><strong>Alex Mercer</strong></h4>
+          <p class="x-face-text"><strong>DISTRICT 2<br><big>COUNCIL PRESIDENT</big></strong></p>
         </div>
-        <div class="x-card-outer">
-          <div class="x-face-outer front"><h4 class="x-face-title">Jordan Vance, Jr.</h4><p class="x-face-text">DISTRICT 4</p></div>
-          <div class="x-face-outer back"><p>City Hall, Room 404, 215-555-0101</p></div>
+        <div class="x-face-outer back">
+          <h4 class="x-face-title">Alex Mercer</h4>
+          <p class="x-face-text">City Hall, Room 494<br>215-555-0100<br>FAX: (215) 555-0101</p>
         </div>
-        <div class="x-card-outer">
-          <div class="x-face-outer front"><h4 class="x-face-title">Morgan Hayes</h4><p class="x-face-text">MAJORITY LEADER</p></div>
+        <div class="x-face-outer front">
+          <h4 class="x-face-title"><strong>Jordan Vance, Jr.</strong></h4>
+          <p class="x-face-text"><strong>DISTRICT 4</strong></p>
         </div>
-        <div class="x-card-outer">
-          <div class="x-face-outer front"><h4 class="x-face-title">Casey O'Neill</h4><p class="x-face-text"></p></div>
+        <h4 class="h-custom-headline"><span>Council Members At-Large</span></h4>
+        <div class="x-face-outer front">
+          <h4 class="x-face-title"><strong>Morgan Ellis</strong></h4>
+          <p class="x-face-text"><strong><big>MAJORITY LEADER</big></strong></p>
         </div>
-      </body></html>
+        <div class="x-face-outer front">
+          <h4 class="x-face-title"><strong>Taylor Quinn</strong></h4>
+          <p class="x-face-text"></p>
+        </div>
+      </article>
     `;
-    const parsed = parsePhiladelphiaCouncilHtml(
-      html,
-      { sourceUrl: PA_PHILADELPHIA_COUNCIL_URL, readOn: '2026-12-22' },
-      4,
-    );
+    const parsed = parsePaPhiladelphiaCouncilHtml(html, {
+      sourceUrl: PA_PHL_COUNCIL_URL,
+      readOn: '2026-12-22',
+    });
     expect(parsed).not.toBeNull();
     expect(parsed?.unread).toEqual([]);
-    expect(parsed?.rows.map((r) => [r.holder?.full, r.seat, r.role, r.selection])).toEqual([
-      ["Casey O'Neill", 'At-Large', null, 'elected'],
-      ['Morgan Hayes', 'At-Large', 'Majority Leader', 'elected'],
-      ['Alex Mercer', 'District 2', 'Council President', 'elected'],
-      ['Jordan Vance, Jr.', 'District 4', null, 'elected'],
+    expect(
+      parsed?.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.role, r.selection]),
+    ).toEqual([
+      ['Philadelphia', 'At Large', 'Morgan Ellis', 'Majority Leader', 'elected'],
+      ['Philadelphia', 'At Large', 'Taylor Quinn', null, 'elected'],
+      ['Philadelphia', 'District 2', 'Alex Mercer', 'Council President', 'elected'],
+      ['Philadelphia', 'District 4', 'Jordan Vance, Jr.', null, 'elected'],
     ]);
     for (const row of parsed?.rows ?? []) {
-      expect(row.quote).not.toContain('555');
-      expect(row.quote).not.toContain('Room');
+      expect(row.quote).not.toContain('555-');
+      expect(row.quote).not.toContain('Room 494');
+    }
+
+    const ctx = mockContext({ [PA_PHL_COUNCIL_URL]: { status: 200, body: html } });
+    const read = await readPaPhiladelphiaCouncil(ctx);
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.directory).toBe(PA_PHILADELPHIA_COUNCIL.key);
+      expect(read.counts.holders).toBe(4);
     }
   });
 
-  it('fails closed when fewer than all 17 seats are present', async () => {
-    const html =
-      '<div class="x-card-outer"><div class="x-face-outer front"><h4 class="x-face-title">Alex Mercer</h4><p class="x-face-text">DISTRICT 1</p></div></div>';
-    expect(await readPhiladelphiaCouncil(mockContext(html))).toEqual({
-      kind: 'format',
-      directory: PA_PHILADELPHIA_COUNCIL.key,
-      url: PA_PHILADELPHIA_COUNCIL_URL,
-    });
+  it('fails closed on duplicate districts', () => {
+    const html = `
+      <article>
+        <h4 class="h-custom-headline"><span>District Council Members</span></h4>
+        <div class="x-face-outer front"><h4 class="x-face-title">Alex Mercer</h4><p class="x-face-text">DISTRICT 1</p></div>
+        <div class="x-face-outer front"><h4 class="x-face-title">Jordan Vance</h4><p class="x-face-text">DISTRICT 1</p></div>
+      </article>
+    `;
+    expect(
+      parsePaPhiladelphiaCouncilHtml(html, {
+        sourceUrl: PA_PHL_COUNCIL_URL,
+        readOn: '2026-12-22',
+      }),
+    ).toBeNull();
   });
 });

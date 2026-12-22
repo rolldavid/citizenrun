@@ -1,17 +1,40 @@
 // A county site's totals are sufficient only for a contest wholly within that county.
 // Bind the reporting site and calendar before interpreting even an unqualified "Clerk".
+import { normaliseOfficeText } from '../../filings/filing-key.ts';
 import { precinctContest } from '../../filings/party-precinct.ts';
 import { filingParty } from '../../filings/status-map.ts';
-import type { ParseContext } from '../../filings/types.ts';
+import type { ContestOffice, ParseContext } from '../../filings/types.ts';
+import { foldUnitName } from '../../stages/contests/resolve.ts';
+import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
+import { contestRow, kindFromLabel } from './contest.ts';
 import type {
   InventoryResolveContext,
   ResolvedResultContest,
   ResultContestSource,
 } from './contest.ts';
+import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
 const ballots = {
   ID: [
+    {
+      date: '2025-11-04',
+      label: 'General Election - November 4, 2025',
+      id: 'nov2025',
+      kind: 'general',
+    },
+    {
+      date: '2025-11-04',
+      label: 'Consolidated Election - November 4, 2025',
+      id: 'nov2025',
+      kind: 'general',
+    },
+    {
+      date: '2025-12-02',
+      label: 'Runoff Election - December 2, 2025',
+      id: 'dec2025',
+      kind: 'general_runoff',
+    },
     {
       date: '2026-05-19',
       label: 'Primary Election - May 19, 2026',
@@ -40,25 +63,222 @@ const types = new Map([
   ['Sheriff', 'sheriff'],
   ['Auditor', 'county-row-other'],
   ['Prosecuting Attorney', 'district-attorney'],
+  ['Prosecutor', 'district-attorney'],
 ]);
 
 // Idaho's own contest map also names the county clerk as Clerk of the District Court.
 // The primary export carries both a party suffix and a separate party column.
 const idTitle =
-  /^(County (?:Assessor|Coroner|Treasurer|Clerk|Sheriff|Prosecuting Attorney)|Clerk of the District Court|Prosecuting Attorney|Sheriff)(?: *- *(Republican|REP|Democratic|DEM|Libertarian|LIB))?$/u;
+  /^(County (?:Assessor|Coroner|Treasurer|Clerk|Sheriff|Prosecuting Attorney|Prosecutor)|Clerk of the District Court|Prosecuting Attorney|Sheriff)(?: *- *(Republican|REP|Democratic|DEM|Libertarian|LIB|Constitution|CON))?$/u;
 const waTitle =
   /^(?:County )?(Assessor|Treasurer|Coroner|Clerk|Sheriff|Auditor|Prosecuting Attorney)$/u;
+
+const ID_PARTY_WORDS: Readonly<Record<string, string>> = {
+  Republican: 'Republican',
+  REP: 'Republican',
+  Democratic: 'Democratic',
+  DEM: 'Democratic',
+  Libertarian: 'Libertarian',
+  LIB: 'Libertarian',
+  Constitution: 'Constitution',
+  CON: 'Constitution',
+};
+
+const ID_SPECIAL_TYPES: Readonly<Record<string, string>> = {
+  'fire protection': 'fire-district-board',
+  'water and sewer': 'water-district-board',
+  'water & sewer': 'water-district-board',
+  'water sewer': 'water-district-board',
+  hospital: 'hospital-district-board',
+  'soil and water conservation': 'soil-water-conservation-board',
+  'soil & water conservation': 'soil-water-conservation-board',
+  cemetery: 'special-district-other',
+  'cemetery maintenance': 'special-district-other',
+  highway: 'special-district-other',
+  library: 'special-district-other',
+  recreation: 'special-district-other',
+  auditorium: 'special-district-other',
+};
+
+function pickUniqueOffice(
+  offices: readonly ContestOffice[],
+  electionDate: string,
+  parse: ParseContext,
+): string | null {
+  const live = offices.filter((o) => !o.placeholder);
+  const [only] = live;
+  if (live.length === 1 && only !== undefined) return only.slug;
+  const dated = live.filter((o) =>
+    parse.elections.some((e) => e.officeSlug === o.slug && e.date === electionDate),
+  );
+  const [first] = dated;
+  return dated.length === 1 && first !== undefined ? first.slug : null;
+}
+
+function idUnitInCounty(
+  units: readonly UnitIndexEntry[],
+  fips: string,
+  kind: UnitIndexEntry['kind'],
+  raw: string,
+  stripWords: readonly string[],
+): UnitIndexEntry | null {
+  const wanted = foldUnitName(raw, stripWords);
+  if (wanted === '') return null;
+  const hits = units.filter(
+    (u) =>
+      u.active &&
+      u.kind === kind &&
+      u.countyGeoids.length === 1 &&
+      u.countyGeoids[0] === fips &&
+      foldUnitName(u.name, stripWords) === wanted,
+  );
+  return hits.length === 1 ? (hits[0] ?? null) : null;
+}
+
+/** Resolves single-county Idaho municipal, school, community college and special-district Enhanced Voting contests. */
+function idCountyLocal(
+  tally: ContestTally,
+  electionDate: string,
+  fips: string,
+  parse: ParseContext,
+  inventory: InventoryResolveContext,
+): string | null {
+  if (/\b(?:recall|joint|jt\.?)\b/iu.test(tally.contestName)) return null;
+  const text = normaliseOfficeText(tally.contestName)
+    .replace(/(?: - (?:\d+[- ]year term|full term)| \((?:\d+[- ]year term|full term)\))$/u, '')
+    .trim();
+
+  // Municipal Mayor: `City of Meridian Mayor`, `Mayor - City of Boise`, `Mayor of Eagle`, `Meridian Mayor`.
+  const mayor =
+    /^(?:(?:city of )?(?<c1>[a-z][a-z .'-]+?) mayor|mayor(?: - | of |,? )(?:city of )?(?<c2>[a-z][a-z .'-]+?))$/u.exec(
+      text,
+    );
+  const mayorCity = mayor?.groups?.['c1'] ?? mayor?.groups?.['c2'];
+  if (mayorCity !== undefined) {
+    const stripCity = (v: string) =>
+      normaliseOfficeText(v)
+        .replace(/^city of /u, '')
+        .replace(/(?:\s+city)+$/u, '')
+        .trim();
+    const wanted = stripCity(mayorCity);
+    const hits =
+      wanted === ''
+        ? []
+        : inventory.units.filter(
+            (u) =>
+              u.active &&
+              u.kind === 'city' &&
+              u.countyGeoids.length === 1 &&
+              u.countyGeoids[0] === fips &&
+              stripCity(u.name) === wanted,
+          );
+    const [unit] = hits;
+    if (hits.length !== 1 || unit === undefined) return null;
+    return pickUniqueOffice(
+      parse.offices.filter(
+        (o) => o.jurisdictionKey === unit.key && o.officeTypeId === 'mayor' && o.seats === 1,
+      ),
+      electionDate,
+      parse,
+    );
+  }
+
+  // Boise City Council by district (District 1..6).
+  const boiseCouncil =
+    /^(?:city of )?boise(?: city)? (?:city )?council(?: member)?(?: - |,? )(?:seat|dist(?:rict|\.)?) 0*(?<num>[1-6])$/u.exec(
+      text,
+    );
+  if (boiseCouncil?.groups?.['num'] !== undefined && fips === '16001') {
+    const expected = `boise city city council, district ${String(Number(boiseCouncil.groups['num']))}`;
+    return pickUniqueOffice(
+      parse.offices.filter(
+        (o) => o.officeTypeId === 'city-council' && normaliseOfficeText(o.title) === expected,
+      ),
+      electionDate,
+      parse,
+    );
+  }
+
+  // School District Board of Trustees by Zone (1..5), wholly within the reporting county.
+  const school =
+    /^(?:(?<d1>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?) (?:board of )?trustees?(?: - |,? )(?:trustee )?zone 0*(?<z1>[1-5])|(?:board of )?trustees?(?: - |,? )(?:trustee )?zone 0*(?<z2>[1-5])(?: - |,? )(?<d2>.+? (?:school district|schools?)(?: (?:#|no\.?\s*)?\d+)?))$/u.exec(
+      text,
+    );
+  const sDist = school?.groups?.['d1'] ?? school?.groups?.['d2'];
+  const sZone = school?.groups?.['z1'] ?? school?.groups?.['z2'];
+  if (sDist !== undefined && sZone !== undefined) {
+    const stripSchool = (v: string) =>
+      normaliseOfficeText(v)
+        .replace(
+          /\s+(?:independent |elementary )?(?:school district|schools?)(?:\s+(?:no\.?\s*)?#?\d+)?$/u,
+          '',
+        )
+        .trim();
+    const wanted = stripSchool(sDist);
+    if (wanted === '') return null;
+    const hits = inventory.units.filter(
+      (u) =>
+        u.active &&
+        u.kind === 'school_district' &&
+        u.countyGeoids.length === 1 &&
+        u.countyGeoids[0] === fips &&
+        stripSchool(u.name) === wanted,
+    );
+    const [unit] = hits;
+    if (hits.length !== 1 || unit === undefined) return null;
+    const suffix = `, zone ${String(Number(sZone))}`;
+    return pickUniqueOffice(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'school-board' &&
+          normaliseOfficeText(o.title).endsWith(suffix),
+      ),
+      electionDate,
+      parse,
+    );
+  }
+
+  // Special districts wholly within the reporting county (fire, water & sewer, hospital, highway,
+  // library, recreation, cemetery, soil & water conservation, auditorium).
+  const special =
+    /^(?<dist>.+? (?<kind>fire protection|water (?:and|&) sewer|water sewer|hospital|soil (?:and|&) water conservation|cemetery(?: maintenance)?|highway|library|recreation|auditorium) district) (?:board of )?(?:commissioners?|directors?|trustees?|supervisors?)(?:(?: - |,? )(?:subdistrict|zone|seat|district) 0*\d{1,2})?$/u.exec(
+      text,
+    );
+  if (special?.groups?.['dist'] !== undefined && special.groups['kind'] !== undefined) {
+    const officeTypeId = ID_SPECIAL_TYPES[special.groups['kind']];
+    if (officeTypeId === undefined) return null;
+    const unit = idUnitInCounty(
+      inventory.units,
+      fips,
+      'special_district',
+      special.groups['dist'],
+      [],
+    );
+    if (unit === null) return null;
+    return pickUniqueOffice(
+      parse.offices.filter(
+        (o) => o.jurisdictionKey === unit.key && o.officeTypeId === officeTypeId,
+      ),
+      electionDate,
+      parse,
+    );
+  }
+
+  return null;
+}
 
 // County ballots use both `101 Precinct Committeeman - Republican` and
 // `Precinct 101 Committeeman - Republican`. Keep the entire precinct name.
 function idCommittee(tally: ContestTally) {
   const m =
-    /^(?:(.+?) Precinct Committeem[ae]n|Precinct (\d+) Committeeman|Precinct Committeeman (.+?))(?: *- *| )(Republican|Democratic|Libertarian|Constitution|REP|DEM)$/u.exec(
+    /^(?:(?:(?<pLead>Republican|Democratic|Libertarian|Constitution|REP|DEM|LIB|CON) )?(?:(?<l1>.+?) Precinct Committee(?:man|men|person)|(?:Precinct|Pct\.?) (?<l2>.+?) Committee(?:man|men|person)|Precinct Committee(?:man|men|person)(?:,? | - | )(?<l3>.+?)))(?:(?: *- *| )(?<pTrail>Republican|Democratic|Libertarian|Constitution|REP|DEM|LIB|CON))?$/u.exec(
       tally.contestName,
     );
-  const label = m?.[1] ?? m?.[2] ?? m?.[3];
-  if (!label || !tally.partyText || !m?.[4]) return null;
-  const party = filingParty(m[4]);
+  const label = m?.groups?.['l1'] ?? m?.groups?.['l2'] ?? m?.groups?.['l3'];
+  const rawParty = m?.groups?.['pTrail'] ?? m?.groups?.['pLead'];
+  if (!label || !tally.partyText || !rawParty) return null;
+  const party = filingParty(rawParty);
   if (
     !party ||
     party !== filingParty(tally.partyText) ||
@@ -76,7 +296,7 @@ function idCommittee(tally: ContestTally) {
     tally.candidates.some((c) => c.votes === top && c.writeIn)
   )
     return null;
-  return { party, precinct: label.replace(/^Precinct (?=\d+$)/u, '') };
+  return { party, precinct: label.replace(/^(?:Precinct|Pct\.?) /iu, '').trim() };
 }
 
 export function resolveEnhancedCounty(
@@ -90,16 +310,109 @@ export function resolveEnhancedCounty(
 ): ResolvedResultContest | null | undefined {
   if (source?.id !== 'enhanced-voting' || (state !== 'ID' && state !== 'WA')) return undefined;
   const county = tally.jurisdictionText;
+  // Statewide Idaho Enhanced Voting sites (`.../elections/id/<ballot>/data`, no reporting county):
+  // place federal, statewide, legislative and appellate/district judicial contests through the ID
+  // contest map rather than dropping them because `enhanced-voting` is `severalPerDate`.
+  if (state === 'ID' && county === null) {
+    const ballot = ballots.ID.find(
+      (b) =>
+        b.date === electionDate &&
+        sourceUrl === `https://results.voteidaho.gov/results/public/api/elections/id/${b.id}/data`,
+    );
+    if (
+      !ballot ||
+      electionDate > parse.today ||
+      parse.state !== 'ID' ||
+      source.resolver !== 'inventory'
+    ) {
+      return undefined;
+    }
+    const officeSlug = resolveId(contestRow('ID', tally, electionDate, sourceUrl), parse);
+    if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
+      return undefined;
+    }
+    const party =
+      tally.partyText !== null && !/^nonpartisan$/iu.test(tally.partyText)
+        ? filingParty(tally.partyText)
+        : null;
+    const calendar = parse.elections.filter(
+      (e) => e.officeSlug === officeSlug && e.date === electionDate,
+    );
+    const chosen = calendar.length === 1 ? calendar[0] : calendar.find((e) => e.party === party);
+    if (chosen !== undefined) {
+      return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+    }
+    const kind = kindFromLabel(tally.electionLabel) ?? ballot.kind;
+    return {
+      officeSlug,
+      kind,
+      party: kind === 'primary' || kind === 'primary_runoff' ? party : null,
+      electionKey: null,
+    };
+  }
   const full = county ? county + ' ' : '';
   const prefixed = state === 'WA' && full !== '' && tally.contestName.startsWith(full);
   const text = prefixed ? tally.contestName.slice(full.length) : tally.contestName;
   if (prefixed && text.startsWith('County ')) return null;
   const match = (state === 'ID' ? idTitle : waTitle).exec(text);
-  const committee = state === 'ID' && /\bcommitteem[ae]n\b/iu.test(text);
-  if (!match?.[1] && !committee) return undefined;
+  const committee = state === 'ID' && /\bcommittee(?:man|men|person)\b/iu.test(text);
   const ballot = ballots[state].find(
     (b) => b.date === electionDate && b.label === tally.electionLabel,
   );
+  // Idaho county Enhanced Voting local contests (municipal mayors, Boise council, school trustee
+  // zones, special districts) wholly inside the reporting county.
+  if (state === 'ID' && !match?.[1] && !committee) {
+    if (
+      !ballot ||
+      electionDate > parse.today ||
+      parse.state !== 'ID' ||
+      source.severalPerDate !== true ||
+      source.resolver !== 'inventory' ||
+      !inventory ||
+      !county ||
+      !/^[A-Za-z]+(?: [A-Za-z]+)* County$/u.test(county) ||
+      tally.districtText !== null
+    ) {
+      return undefined;
+    }
+    const client = county.toLowerCase().replaceAll(' ', '-') + '-id';
+    if (
+      sourceUrl !==
+      `https://results.voteidaho.gov/results/public/api/elections/${client}/${ballot.id}/data`
+    ) {
+      return undefined;
+    }
+    const counties = inventory.units.filter(
+      (u) => u.kind === 'county' && u.name === county && u.active,
+    );
+    const [unit] = counties;
+    const fips = unit?.countyGeoids[0];
+    if (
+      !unit ||
+      counties.length !== 1 ||
+      unit.countyGeoids.length !== 1 ||
+      !fips ||
+      !/^16\d{3}$/u.test(fips)
+    ) {
+      return undefined;
+    }
+    const localSlug = idCountyLocal(tally, electionDate, fips, parse, inventory);
+    if (localSlug === null) return undefined;
+    const calendar = parse.elections.filter(
+      (e) => e.officeSlug === localSlug && e.date === electionDate && e.party === null,
+    );
+    if (calendar.length === 1 && calendar[0] !== undefined) {
+      return {
+        officeSlug: localSlug,
+        kind: calendar[0].kind,
+        party: null,
+        electionKey: calendar[0].key,
+      };
+    }
+    const kind = kindFromLabel(tally.electionLabel) ?? ballot.kind;
+    return { officeSlug: localSlug, kind, party: null, electionKey: null };
+  }
+  if (!match?.[1] && !committee) return undefined;
   if (
     !ballot ||
     electionDate > parse.today ||
@@ -121,14 +434,7 @@ export function resolveEnhancedCounty(
   let party: string | null = null;
   if (match?.[1]) {
     if (state === 'ID' && ballot.kind === 'primary') {
-      const suffix =
-        match[2] === 'REP'
-          ? 'Republican'
-          : match[2] === 'DEM'
-            ? 'Democratic'
-            : match[2] === 'LIB'
-              ? 'Libertarian'
-              : match[2];
+      const suffix = match[2] !== undefined ? ID_PARTY_WORDS[match[2]] : undefined;
       if (!suffix || tally.partyText !== suffix) return null;
       party = suffix.toLowerCase();
     } else if (
@@ -187,8 +493,9 @@ export function resolveEnhancedCounty(
       : null;
   }
   if (!match?.[1]) return null;
-  const title =
+  const rawTitle =
     match[1] === 'County Clerk' ? 'Clerk of the District Court' : match[1].replace(/^County /u, '');
+  const title = rawTitle === 'Prosecutor' ? 'Prosecuting Attorney' : rawTitle;
   const type = types.get(title);
   const offices = parse.offices.filter(
     (o) => o.jurisdictionKey === unit.key && o.officeTypeId === type && o.title === full + title,

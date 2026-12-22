@@ -135,6 +135,25 @@ const DECLARATION = cite(
   CALENDAR_2026,
   'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]',
 );
+const PRIMARY_WITHDRAWAL_76 = cite(
+  'Ala. Code § 17-6-21(c)',
+  CALENDAR_2024,
+  'The deadline for persons who do not wish to accept nomination in a primary is 76 days before the date of the election. [§ 17-6-21(c)]',
+  SERVED_FROM,
+  '2024-12-31',
+);
+const PRIMARY_WITHDRAWAL_71 = cite(
+  'Ala. Code § 17-6-21(c)',
+  CALENDAR_2026,
+  'The deadline for persons who do not wish to accept nomination in a primary is 71 days before the date of the election. [§ 17-6-21(c)]',
+  '2025-01-01',
+);
+const GENERAL_WITHDRAWAL_71 = cite(
+  'Ala. Code § 17-6-21(c)',
+  CALENDAR_2026,
+  'The last day candidates can withdraw their name from ballot is 71 days before the date of the election. [§ 17-6-21(c)]',
+  '2025-01-01',
+);
 /** The declaration is due 116 days before the primary; the calendars leave it there (2024: a holiday). */
 const DECLARATION_DAYS_BEFORE = 116;
 
@@ -263,16 +282,22 @@ const NO_TRACK_FIELDS = {
  * qualifying fee are each party's: no section read sets them, so both are null.
  */
 function partyPrimaryTrack(primaryDate: IsoDate, circuit: boolean): TrackOut {
+  const year = Number(primaryDate.slice(0, 4));
   return {
     ...NO_TRACK_FIELDS,
     track: 'party_primary',
     closesOn: computed(daysBefore(primaryDate, DECLARATION_DAYS_BEFORE), DECLARATION),
     closesTime: computed('17:00', DECLARATION),
     fee: null,
+    signatures: computed({ kind: 'none' } as const, DECLARATION),
     whereToFile: computed(
       circuit ? 'The state party chairman' : 'The county party chairman',
       DECLARATION,
     ),
+    withdrawalDeadline:
+      year <= 2024
+        ? computed(daysBefore(primaryDate, 76), PRIMARY_WITHDRAWAL_76)
+        : computed(daysBefore(primaryDate, 71), PRIMARY_WITHDRAWAL_71),
   };
 }
 
@@ -281,12 +306,15 @@ function partyPrimaryTrack(primaryDate: IsoDate, circuit: boolean): TrackOut {
  * Secretary of State) by 5 p.m. on the day of the primary (§ 17-9-3(a)(3)), signed by three percent
  * of the votes for Governor in the county or circuit.
  */
-function independentTrack(primaryDate: IsoDate, circuit: boolean): TrackOut {
+function independentTrack(primaryDate: IsoDate, generalDate: IsoDate, circuit: boolean): TrackOut {
+  const due = computed(primaryDate, INDEPENDENT_PETITION);
+  const year = Number(generalDate.slice(0, 4));
   return {
     ...NO_TRACK_FIELDS,
     track: 'independent',
-    closesOn: computed(primaryDate, INDEPENDENT_PETITION),
+    closesOn: due,
     closesTime: computed('17:00', INDEPENDENT_PETITION),
+    petitionDue: due,
     fee: computed({ kind: 'none' } as const, INDEPENDENT_NO_FEE),
     signatures: computed(
       { kind: 'percent_of_votes', percent: 3, base: 'last_governor' } as const,
@@ -296,6 +324,8 @@ function independentTrack(primaryDate: IsoDate, circuit: boolean): TrackOut {
       circuit ? 'The Secretary of State' : 'The judge of probate of the county',
       INDEPENDENT_PETITION,
     ),
+    withdrawalDeadline:
+      year >= 2025 ? computed(daysBefore(generalDate, 71), GENERAL_WITHDRAWAL_71) : null,
   };
 }
 
@@ -311,7 +341,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
     return [partyPrimaryTrack(primaryDate, circuit)];
   }
   if (contest.kind === 'general') {
-    return [independentTrack(primaryDate, circuit)];
+    return [independentTrack(primaryDate, contest.date, circuit)];
   }
   // A runoff takes no filing.
   return [];

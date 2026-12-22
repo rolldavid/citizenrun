@@ -4,9 +4,13 @@ import { dispatchFor } from './dispatch.ts';
 import { bit, prepare } from './engine.ts';
 import type { Observation } from './feedback.ts';
 import {
+  CMS_FAILURE_REPORT_KEY,
+  CmsFailureReportSchema,
   classifyParserFailureReason,
   computeGapDiagnostics,
   createGapDiagnosticsAccumulator,
+  parseCmsFailureCounts,
+  parseCmsFailureToken,
   parseLocalFailureCounts,
   renderGapDiagnosticsMarkdown,
 } from './gap-diagnostics.ts';
@@ -595,5 +599,102 @@ describe('automated gap-closure priority diagnostics (ENG-09)', () => {
     expect(md).toContain('| apptegy |');
     expect(md).toContain('| townweb |');
     expect(md).not.toMatch(/https?:\/\/|census:/u);
+  });
+
+  it('aggregates CMS-family parser failure root causes without double-counting or PII and validates the persisted report schema', () => {
+    expect(classifyParserFailureReason('body_no_members')).toBe('parser-fix');
+    expect(classifyParserFailureReason('meeting_no_time')).toBe('parser-fix');
+    expect(classifyParserFailureReason('seat_unknown')).toBe('office-matching');
+    expect(classifyParserFailureReason('unit_unmatched')).toBe('unit-matching');
+
+    expect(parseCmsFailureToken('body_cms_civicplus_body_no_members')).toEqual({
+      cmsFamily: 'CivicPlus',
+      rootCause: 'body_no_members',
+      category: 'parser-fix',
+    });
+    expect(parseCmsFailureToken('cms_revize_meeting_no_time')).toEqual({
+      cmsFamily: 'Revize',
+      rootCause: 'meeting_no_time',
+      category: 'parser-fix',
+    });
+    expect(parseCmsFailureToken('cms_wordpress_seat_unknown')).toEqual({
+      cmsFamily: 'WordPress',
+      rootCause: 'seat_unknown',
+      category: 'office-matching',
+    });
+    expect(parseCmsFailureToken('cms_townweb_unit_unmatched')).toEqual({
+      cmsFamily: 'TownWeb',
+      rootCause: 'unit_unmatched',
+      category: 'unit-matching',
+    });
+    expect(parseCmsFailureToken('cms_unknown_body_no_members')).toBeNull();
+
+    const okChecks = [
+      {
+        name: 'rosters',
+        detail:
+          'body_no_members=15 body_cms_civicplus_body_no_members=10 body_cms_revize_meeting_no_time=6 cms_wordpress_seat_unknown=4 cms_townweb_unit_unmatched=3',
+      },
+    ];
+    const moChecks = [
+      {
+        name: 'rosters',
+        detail:
+          'body_no_members=8 body_cms_civicplus_body_no_members=8 body_cms_granicus_body_no_members=2 cms_boarddocs_body_no_members=5 cms_simbli_meeting_no_time=3',
+      },
+    ];
+
+    expect(parseCmsFailureCounts(okChecks)).toEqual([
+      { cmsFamily: 'CivicPlus', rootCause: 'body_no_members', count: 10 },
+      { cmsFamily: 'Revize', rootCause: 'meeting_no_time', count: 6 },
+      { cmsFamily: 'WordPress', rootCause: 'seat_unknown', count: 4 },
+      { cmsFamily: 'TownWeb', rootCause: 'unit_unmatched', count: 3 },
+    ]);
+
+    const acc = createGapDiagnosticsAccumulator();
+    acc.addParserDiagnostics('OK', parseLocalFailureCounts(okChecks));
+    acc.addParserDiagnostics('MO', parseLocalFailureCounts(moChecks));
+    const report = acc.finish();
+
+    // Global parserFailures counts body_no_members=23 without double-counting cms_* tokens.
+    expect(report.parserFailures.totalCount).toBe(23);
+    expect(report.cmsFailures.totalCount).toBe(41);
+    expect(report.cmsFailures.byCmsFamily[0]).toEqual({
+      cmsFamily: 'CivicPlus',
+      totalCount: 18,
+      states: 2,
+      topRootCause: 'body_no_members',
+      byRootCause: { body_no_members: 18 },
+    });
+    expect(report.cmsFailures.topPatterns[0]).toEqual({
+      cmsFamily: 'CivicPlus',
+      rootCause: 'body_no_members',
+      category: 'parser-fix',
+      count: 18,
+      states: 2,
+      topState: 'OK',
+      topStateCount: 10,
+    });
+
+    const persisted = CmsFailureReportSchema.parse({
+      version,
+      day,
+      summary: report.cmsFailures,
+    });
+    expect(CMS_FAILURE_REPORT_KEY).toBe('reports/collection/v2/parser-failures.json');
+    expect(persisted.summary.byCmsFamily.map((f) => f.cmsFamily)).toEqual([
+      'CivicPlus',
+      'Revize',
+      'BoardDocs',
+      'WordPress',
+      'Simbli',
+      'TownWeb',
+      'Granicus',
+    ]);
+
+    const md = renderGapDiagnosticsMarkdown(report).join('\n');
+    expect(md).toContain('#### Parser failure root causes by CMS family');
+    expect(md).toContain('| CivicPlus | 18 | 2 | body_no_members | body_no_members=18 |');
+    expect(md).not.toMatch(/https?:|census:/u);
   });
 });

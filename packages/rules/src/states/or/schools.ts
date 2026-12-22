@@ -170,7 +170,7 @@ function districtTracks(contest: ContestRef, holidays: StateHolidays): readonly 
       // A petition for nomination is filed by the same deadline as a declaration.
       petitionDue: closes,
       fee,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, fee.citation),
       alternatives: [],
       whereToFile,
       withdrawalDeadline: withdrawal,
@@ -186,7 +186,7 @@ function districtTracks(contest: ContestRef, holidays: StateHolidays): readonly 
       petitionOpens: null,
       petitionDue: incumbentCloses,
       fee,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, fee.citation),
       alternatives: [],
       whereToFile,
       withdrawalDeadline: withdrawal,

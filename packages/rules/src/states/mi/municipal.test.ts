@@ -291,10 +291,10 @@ describe('MI municipal part', () => {
       office: SUPERVISOR,
       contest: primary('2024-08-06', 'democratic'),
     });
-    expect([petition?.track, petition?.fee?.value, petition?.signatures]).toEqual([
+    expect([petition?.track, petition?.fee?.value, petition?.signatures?.value]).toEqual([
       'party_primary',
       { kind: 'fixed', cents: 10_000 },
-      null,
+      { kind: 'none' },
     ]);
     expect(petition?.alternatives).toEqual([
       {

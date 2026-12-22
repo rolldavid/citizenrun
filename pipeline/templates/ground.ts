@@ -9,6 +9,7 @@ import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
+import { extractRtfText } from '../crawlers/text-rtf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
@@ -161,8 +162,22 @@ async function pageText(
     }
     case 'text/plain':
       return { kind: 'text', text: decodeText(body, result.contentType).normalize('NFC') };
+    case 'application/rtf':
+    case 'text/rtf':
+      return { kind: 'text', text: extractRtfText(body) };
     default:
       return { kind: 'none', reason: 'unsupported_type' };
+  }
+}
+
+/** Body limit for official template PDFs such as municipal charters. */
+export const TEMPLATE_PDF_MAX_BYTES = 50_000_000;
+
+function isPdfUrl(raw: string): boolean {
+  try {
+    return new URL(raw).pathname.toLowerCase().endsWith('.pdf');
+  } catch {
+    return false;
   }
 }
 
@@ -270,6 +285,7 @@ export async function groundCited(
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     const request = { redirected: false };
     const maxBytes = LARGE_DOCUMENT_MAX_BYTES.get(url);
+    const effectiveMaxBytes = maxBytes ?? (isPdfUrl(url) ? TEMPLATE_PDF_MAX_BYTES : undefined);
     const fetchDirect = async (): Promise<FetchResult> => {
       try {
         return await ctx.fetcher.fetch({
@@ -279,7 +295,7 @@ export async function groundCited(
             ? 'api'
             : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
           method: 'GET',
-          ...(maxBytes === undefined ? {} : { maxBytes }),
+          ...(effectiveMaxBytes === undefined ? {} : { maxBytes: effectiveMaxBytes }),
           ...(transport ||
           rulesOnly ||
           (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))

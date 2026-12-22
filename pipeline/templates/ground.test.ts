@@ -13,7 +13,7 @@ import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { AL_GRAPHQL_URL } from './al-law.ts';
-import { LARGE_DOCUMENT_MAX_BYTES, groundCited } from './ground.ts';
+import { LARGE_DOCUMENT_MAX_BYTES, TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
 
 // Hand-written statute section fixtures in the ZZ world, an HTML page and its PDF form (D-876).
@@ -297,6 +297,27 @@ describe('groundCited', () => {
     expect(marks['a']?.reason).toBe('grounded');
   });
 
+  it('allows larger bodies for cited PDF URLs while keeping the default limit on HTML pages', async () => {
+    const pdfUrl = 'https://example.test/zz/charter/2025_Charter.pdf';
+    const { ctx, fetcher } = setup({
+      [pdfUrl]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE, pdfUrl)], {
+      state: 'CT',
+      previous: null,
+    });
+    expect(marks['a']?.reason).toBe('grounded');
+    expect(fetcher.requests).toEqual([
+      {
+        url: pdfUrl,
+        class: 'crawl',
+        method: 'GET',
+        maxBytes: TEMPLATE_PDF_MAX_BYTES,
+        state: 'CT',
+      },
+    ]);
+  });
+
   it('grounds Code of Alabama section URLs directly via the public GraphQL endpoint', async () => {
     const alUrl = 'https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61';
     const quote =
@@ -453,5 +474,14 @@ describe('groundCited', () => {
       text_sha256: null,
       reason: 'fetch_error',
     });
+  });
+
+  it('an RTF document grounds the quote', async () => {
+    const rtf = `{\\rtf1\\ansi{\\fonttbl{\\f0 Times;}}\\pard Filing: ${CODE_QUOTE}.\\par}`;
+    const { ctx } = setup({
+      [CODE_URL]: { body: rtf, contentType: 'application/rtf' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
+    expect(marks['a']?.reason).toBe('grounded');
   });
 });

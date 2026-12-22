@@ -1,15 +1,26 @@
 import type { UserProfile } from '@citizenrun/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { publicPageUrl, replaceWith, useFeedOriginReporter } from '@/lib/navigation';
+import {
+  navigateTo,
+  publicPageUrl,
+  replaceWith,
+  signInHref,
+  useFeedOriginReporter,
+} from '@/lib/navigation';
 import { useShareMenu } from '@/lib/share-menu';
+import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
+import { useViewerPresence } from '@/lib/viewer';
+import { links } from '@/platform/links';
 
 import { helpPressEvent } from '../data/help-offer';
 import { useHelpOffer } from '../data/use-help-offer';
 import { useMessageHref } from '../data/use-message-href';
+import { useUserPageAnswer } from '../data/use-user-page-answer';
 import { useUserFollowToggle } from '../data/user-follow';
 import { useUserPostPages, useUserProfileQuery } from '../data/user-queries';
 
@@ -25,12 +36,19 @@ type Blocked = { handle: string; profile: UserProfile };
 // SCR-u-handle
 export function useUserProfileViewModel(input: { handle: string }): UserProfileViewModel {
   const { handle } = input;
+  // The page's own data and the public footer, asked for on every render and every platform; only
+  // their results are gated.
+  const page = useUserPageAnswer(handle);
+  const chrome = usePublicPageChrome(`/u/${handle}`);
+  const presence = useViewerPresence();
+  // While the session is not known yet the visitor counts as having none.
+  const publicPage = links.appPromotionSupported && presence !== 'signedIn' ? chrome : null;
   const viewer = useMe().me;
   const viewerId = viewer?.id ?? null;
   const signedIn = viewer !== null;
   const online = useIsOnline();
 
-  const profile = useUserProfileQuery(handle);
+  const profile = useUserProfileQuery(handle, page);
   const posts = useUserPostPages(handle, true);
   const { toggle } = useUserFollowToggle();
   const shareMenu = useShareMenu();
@@ -134,6 +152,7 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
       profile: from,
       messageHref: blockedByViewer ? null : messageHref,
       help: blockedByViewer ? null : help,
+      publicPage,
       posts: posts.posts,
       postsPaging: {
         status: posts.status,
@@ -149,6 +168,9 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
           if (event !== null) reportFeed(event);
           toggle(user);
         },
+        signIn: () => {
+          navigateTo(signInHref(`/u/${handle}`));
+        },
         onUnblock,
         share,
         shareMenu: shareMenu.vm,
@@ -161,27 +183,36 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
       },
     });
 
-  if (kept !== null) {
-    return { status: 'ready', data: build(kept, true), refreshing: false, stale: !online };
-  }
-  // A 404 that a refetch is still answering (after an unblock) does not replace the profile shown.
-  if (profile.notFound && profile.fetchStatus !== 'fetching') {
-    return {
-      status: 'error',
-      code: 'not_found',
-      onRetry: () => {
-        void profileRefetch();
-      },
-    };
-  }
-  if (redirect !== null) return { status: 'loading' };
-  const data = profile.data;
-  const view = viewStateOf<ReadyData | null>(
-    [profile, posts.source],
-    () => (data === undefined ? null : build(data, false)),
-    online,
-  );
-  if (view.status !== 'ready') return view;
-  if (view.data === null) return { status: 'loading' };
-  return { ...view, data: view.data };
+  const statusOf = (): UserProfileViewModel => {
+    if (kept !== null) {
+      return { status: 'ready', data: build(kept, true), refreshing: false, stale: !online };
+    }
+    // A 404 that a refetch is still answering (after an unblock) does not replace the profile shown.
+    if (profile.notFound && profile.fetchStatus !== 'fetching') {
+      return {
+        status: 'error',
+        code: 'not_found',
+        onRetry: () => {
+          void profileRefetch();
+        },
+      };
+    }
+    if (redirect !== null) return { status: 'loading' };
+    const data = profile.data;
+    const view = viewStateOf<ReadyData | null>(
+      [profile, posts.source],
+      () => (data === undefined ? null : build(data, false)),
+      online,
+    );
+    if (view.status !== 'ready') return view;
+    if (view.data === null) return { status: 'loading' };
+    return { ...view, data: view.data };
+  };
+  const vm = statusOf();
+  usePublicHeroRemoval({
+    tookPageData: page !== null,
+    chromeShown: publicPage !== null,
+    ready: vm.status === 'ready',
+  });
+  return vm;
 }

@@ -119,6 +119,15 @@ describe('buildPerson', () => {
     ).toBeNull();
   });
 
+  it('the placeholder of a claimed person is not drawn as unclaimed', () => {
+    // The page leaves claimedBy out; the placeholder sets it to null while the profile stays claimed.
+    const built = build({ claimed: true, claimedBy: null, origin: 'filing' }, true);
+    expect(built.person.claimed).toBe(true);
+    // "Created from public filings" is drawn only for a filing-made profile nobody has claimed.
+    expect(built.person.origin === 'filing' && !built.person.claimed).toBe(false);
+    expect(helpTargetFor(built.person)).toBeNull();
+  });
+
   it('refresh is the one given', () => {
     const onRefresh = vi.fn();
     const built = buildPerson({

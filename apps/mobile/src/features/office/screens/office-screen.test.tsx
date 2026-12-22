@@ -1,4 +1,4 @@
-import { createI18n, typeRoles } from '@citizenrun/shared';
+import { createI18n, officePageMeta, typeRoles } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useState } from 'react';
@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
+import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { postGridHeight } from '@/features/office/components/office-posts';
@@ -15,14 +16,16 @@ import type {
   OfficeReadyData,
   OfficeViewModel,
 } from '@/features/office/view-models/office.types';
+import { getI18n } from '@/lib/i18n';
 import { NowOverrideContext } from '@/lib/now';
 import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
+import { headFake } from '@/test/platform/head';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { color, rule, size, space } from '@/ui/tokens';
 
-import { OfficeScreenView } from './office-screen';
+import { OfficeScreen, OfficeScreenView } from './office-screen';
 
 /** What a list hands the list library, as far as the stand-in reads it. */
 type Handed = {
@@ -77,10 +80,21 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// The route's screen asks its hook for the office: the hook answers what a case hands it.
+const hook = vi.hoisted(() => {
+  const state: { vm: unknown } = { vm: null };
+  return state;
+});
+
+vi.mock('@/features/office/view-models/use-office-view-model', () => ({
+  useOfficeViewModel: (): unknown => hook.vm,
+}));
+
 const FIXTURES: Readonly<Record<string, OfficeViewModel>> = fixtures;
 /** Noon on Sunday, November 15 in New York: the time the fixtures are written for. */
 const NOW = new Date('2026-11-15T17:00:00.000Z');
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const CAUTION = 'Confirm with your election office.';
 // The typed t accepts catalog keys of one namespace; the sentences read here are in several.
@@ -2871,5 +2885,238 @@ describe('what it takes to win, how to run and how to support', () => {
     const plain = screen.getByTestId('office.impact-inputs');
     expect(within(plain).queryByTestId('office.impact-record')).toBeNull();
     expect(plain.textContent).not.toContain("The holder's record:");
+  });
+});
+
+describe('the office page of a visitor with no session on the web', () => {
+  type Chrome = NonNullable<OfficeReadyData['publicPage']>;
+
+  /** The app's own translate function: a title names the app as this build does. */
+  function appT(): TFunction {
+    // The typed t accepts catalog keys of one namespace; the titles read here are in several.
+    return getI18n().getFixedT('en') as unknown as TFunction;
+  }
+
+  /** The footer's chrome of the logged-out fixture. */
+  function chromeOf(vm: OfficeViewModel): Chrome {
+    const chrome = dataOf(vm).publicPage;
+    if (chrome === null) {
+      throw new Error('the fixture is not a public page');
+    }
+    return chrome;
+  }
+
+  /** The logged-out office with parts of its data replaced. */
+  function loggedOutWith(
+    over: Partial<OfficeReadyData>,
+  ): Extract<OfficeViewModel, { status: 'ready' }> {
+    return {
+      status: 'ready',
+      data: { ...dataOf(fixtures.officeLoggedOut), ...over },
+      refreshing: false,
+      stale: false,
+    };
+  }
+
+  /** The public footer, with "Open in app" before "Sign up" and no bar of actions in it. */
+  function expectPublicFooter(): HTMLElement {
+    const footer = screen.getByTestId('office.public-footer');
+    const open = within(footer).getByTestId('public.open-in-app');
+    const signUp = within(footer).getByTestId('public.sign-up');
+    expect(nameOf(open)).toBe('Open in app');
+    expect(nameOf(signUp)).toBe('Sign up');
+    expect(follows(open, signUp)).toBe(true);
+    expect(within(footer).queryByTestId('office.actions')).toBeNull();
+    // The footer stands under the page, outside its scroll area.
+    expect(sectionOfOrNull(footer)).toBeNull();
+    return footer;
+  }
+
+  it('every fixture renders: the logged-out page and its placeholder are among them', () => {
+    expect(Object.keys(FIXTURES)).toEqual(
+      expect.arrayContaining(['officeLoggedOut', 'officeLoggedOutPlaceholder']),
+    );
+    setViewport(...COMPACT);
+    for (const vm of [fixtures.officeLoggedOut, fixtures.officeLoggedOutPlaceholder]) {
+      draw(vm);
+      expect(screen.getByTestId('office.screen').textContent).not.toContain('{{');
+      expect(screen.getByTestId('office.public-footer')).toBeTruthy();
+    }
+  });
+
+  it('the public footer replaces the sticky action row at compact', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLoggedOut);
+    const footer = expectPublicFooter();
+    // Never two bars under the page: the bar of actions is not drawn at all.
+    expect(screen.queryByTestId('office.actions')).toBeNull();
+    expect(screen.queryByTestId('office.run-button')).toBeNull();
+    expect(screen.queryByTestId('office.action-card')).toBeNull();
+    // "Sign up" leads to sign-in and back to this office.
+    const slug = dataOf(fixtures.officeLoggedOut).office.slug;
+    expect(within(footer).getByTestId('public.sign-up').getAttribute('href')).toBe(
+      `/sign-in?next=${encodeURIComponent(`/office/${slug}`)}`,
+    );
+  });
+
+  it('the public footer replaces the sticky action row at medium', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.officeLoggedOut);
+    expectPublicFooter();
+    expect(screen.queryByTestId('office.actions')).toBeNull();
+    expect(screen.queryByTestId('office.action-card')).toBeNull();
+    setViewport(...COMPACT);
+  });
+
+  it('at expanded the action card stays and the public footer is drawn', () => {
+    setViewport(...EXPANDED);
+    const onToggleFollow = vi.fn();
+    const data = dataOf(fixtures.officeLoggedOut);
+    draw(loggedOutWith({ actions: { ...data.actions, onToggleFollow } }));
+    const footer = expectPublicFooter();
+    // The card keeps its three actions beside the page, and stands before the footer.
+    const card = screen.getByTestId('office.action-card');
+    expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
+    const run = within(card).getByTestId('office.run-button');
+    expect(within(within(card).getByTestId('office.actions')).getAllByRole('button')).toEqual([
+      run,
+      within(card).getByTestId('office.follow-button'),
+      within(card).getByTestId('office.bookmark-button'),
+    ]);
+    expect(follows(run, footer)).toBe(true);
+    expect(footer.contains(card)).toBe(false);
+    expect(card.contains(footer)).toBe(false);
+    // The card's actions go where the view-model says: to sign-in, for this visitor.
+    fireEvent.click(within(card).getByTestId('office.follow-button'));
+    expect(onToggleFollow).toHaveBeenCalledTimes(1);
+    setViewport(...COMPACT);
+  });
+
+  it('a signed-in or phone page keeps the sticky action row', () => {
+    expect(dataOf(fixtures.officeReady).publicPage).toBeNull();
+    setViewport(...COMPACT);
+    draw(fixtures.officeReady);
+    expect(screen.getByTestId('office.actions')).toBeTruthy();
+    expect(screen.queryByTestId('office.public-footer')).toBeNull();
+    // Beside the action card there is no bar and no footer under the page.
+    setViewport(...EXPANDED);
+    draw(fixtures.officeReady);
+    expect(screen.getByTestId('office.action-card')).toBeTruthy();
+    expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
+    expect(screen.queryByTestId('office.public-footer')).toBeNull();
+    setViewport(...COMPACT);
+  });
+
+  it('user content carries data-nosnippet', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLoggedOut);
+    const declared = screen.getByTestId('office.declared-runners');
+    const posts = screen.getByTestId('office.posts');
+    expect(declared.getAttribute('data-nosnippet')).toBe('');
+    expect(posts.getAttribute('data-nosnippet')).toBe('');
+    // Every declared runner and every post is inside its view.
+    const runners = screen.getAllByTestId(/^office\.declared-runner-\d+$/u);
+    expect(runners).toHaveLength(dataOf(fixtures.officeLoggedOut).declaredRunners.entries.length);
+    for (const runner of runners) {
+      expect(declared.contains(runner)).toBe(true);
+    }
+    const grid = within(layOutPosts(360)).getByTestId('office.post-grid');
+    expect(posts.contains(grid)).toBe(true);
+    expect(grid.querySelectorAll('[data-cell]').length).toBeGreaterThan(0);
+    // What the record says of the office stands outside both views.
+    expect(screen.getByTestId('office.deal-line').closest('[data-nosnippet]')).toBeNull();
+    expect(
+      screen.getByRole('heading', { name: 'Who is running' }).closest('[data-nosnippet]'),
+    ).toBeNull();
+  });
+
+  it('the declared runners wait while the placeholder shows', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeLoggedOutPlaceholder);
+    expect(dataOf(fixtures.officeLoggedOutPlaceholder).userContentPending).toBe(true);
+    const declared = screen.getByTestId('office.declared-runners');
+    expect(declared.getAttribute('data-nosnippet')).toBe('');
+    // Their head, then loading rows read as one busy indicator.
+    expect(within(declared).getByText("Says they're running")).toBeTruthy();
+    expect(within(declared).getAllByRole('progressbar')).toHaveLength(1);
+    expect(nameOf(within(declared).getByRole('progressbar'))).toBe('Loading');
+    // No count that would take in people not known yet, and no row of theirs.
+    expect(runningHead()).not.toMatch(/^Who is running\d/u);
+    expect(screen.queryAllByTestId(/^office\.declared-runner-\d+$/u)).toHaveLength(0);
+    expect(screen.queryByTestId('office.declared-show-all')).toBeNull();
+    // The people who filed came with the page: what the record says of them is drawn as ever.
+    expect(screen.queryAllByTestId('office.candidate-row')).toHaveLength(
+      dataOf(fixtures.officeLoggedOutPlaceholder).candidates.entries.length,
+    );
+
+    // Once the request has answered, the count and the rows take their place.
+    draw(fixtures.officeLoggedOut);
+    expect(runningHead()).toMatch(/^Who is running2/u);
+    expect(
+      within(screen.getByTestId('office.declared-runners')).queryByRole('progressbar'),
+    ).toBeNull();
+  });
+
+  it('onReady runs once on the first ready render', () => {
+    setViewport(...COMPACT);
+    cleanup();
+    const onReady = vi.fn();
+    const vm = loggedOutWith({ publicPage: { ...chromeOf(fixtures.officeLoggedOut), onReady } });
+    const view = renderWithProviders(<OfficeScreenView vm={vm} />);
+    expect(onReady).toHaveBeenCalledTimes(1);
+    view.rerender(<OfficeScreenView vm={vm} />);
+    view.rerender(<OfficeScreenView vm={{ ...vm, refreshing: true }} />);
+    view.rerender(<OfficeScreenView vm={{ ...vm, data: { ...vm.data } }} />);
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('onReady waits for ready', () => {
+    setViewport(...COMPACT);
+    cleanup();
+    const onReady = vi.fn();
+    const vm = loggedOutWith({ publicPage: { ...chromeOf(fixtures.officeLoggedOut), onReady } });
+    const view = renderWithProviders(<OfficeScreenView vm={fixtures.officeLoading} />);
+    expect(screen.getByTestId('office.loading')).toBeTruthy();
+    expect(onReady).not.toHaveBeenCalled();
+    view.rerender(<OfficeScreenView vm={vm} />);
+    expect(screen.getByTestId('office.screen')).toBeTruthy();
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  it('the document title is the office page title', () => {
+    cleanup();
+    const { office } = dataOf(fixtures.officeLoggedOut);
+    renderWithProviders(<OfficeDocumentTitle office={office} />);
+    const { title } = officePageMeta(office, [], {
+      t: appT(),
+      origin: '',
+      appStoreId: null,
+      image: null,
+    });
+    expect(title).toContain(office.title);
+    expect(title).toContain(`${office.jurisdiction.name}, ${office.jurisdiction.state}`);
+    expect(headFake.title()).toBe(title);
+  });
+
+  it('the screen sets one title per status', () => {
+    setViewport(...COMPACT);
+    cleanup();
+    const { office } = dataOf(fixtures.officeLoggedOut);
+    hook.vm = fixtures.officeLoggedOut;
+    renderWithProviders(
+      <NowOverrideContext.Provider value={NOW}>
+        <OfficeScreen slug={office.slug} />
+      </NowOverrideContext.Provider>,
+    );
+    expect(headFake.title()).toBe(
+      officePageMeta(office, [], { t: appT(), origin: '', appStoreId: null, image: null }).title,
+    );
+    expect(headFake.calls.filter((call) => call.op === 'title')).toHaveLength(1);
+
+    cleanup();
+    hook.vm = fixtures.officeLoading;
+    renderWithProviders(<OfficeScreen slug={office.slug} />);
+    expect(headFake.title()).toBe(appT()('common:documentTitle', { title: 'Office' }));
+    hook.vm = null;
   });
 });

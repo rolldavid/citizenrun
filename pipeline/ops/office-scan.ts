@@ -48,10 +48,16 @@ import type { Dispatch } from './collection/dispatch.ts';
 import { outcomes } from './collection/feedback.ts';
 import type { Observation } from './collection/feedback.ts';
 import {
+  CMS_FAILURE_REPORT_KEY,
+  CmsFailureReportSchema,
   createGapDiagnosticsAccumulator,
   renderGapDiagnosticsMarkdown,
 } from './collection/gap-diagnostics.ts';
-import { recoveryProbeCandidates, yieldDiagnostics } from './collection/learning.ts';
+import {
+  chronicZeroYieldUnits,
+  recoveryProbeCandidates,
+  yieldDiagnostics,
+} from './collection/learning.ts';
 import type { Outcome } from './collection/learning.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
@@ -238,6 +244,7 @@ export function rankUnits(
   scores: ReadonlyMap<string, number> = new Map(),
   linkLosses: ReadonlyMap<string, string | null> = new Map(),
   oldest: ReadonlyMap<string, string> = new Map(),
+  cooledUnits: ReadonlySet<string> = new Set(),
 ): string[] {
   // Merge before sorting and capping. Do not change the underlying roster gap counts.
   const candidates = new Map(rows.map((row) => [row.unit, row]));
@@ -252,6 +259,7 @@ export function rankUnits(
       (a, b) =>
         (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
         Number(linkLosses.has(b.unit)) - Number(linkLosses.has(a.unit)) ||
+        Number(cooledUnits.has(a.unit)) - Number(cooledUnits.has(b.unit)) ||
         (oldest.get(a.unit) ?? '9999-12-31').localeCompare(oldest.get(b.unit) ?? '9999-12-31') ||
         Number(b.page) - Number(a.page) ||
         (scores.get(b.unit) ?? 0) - (scores.get(a.unit) ?? 0) ||
@@ -730,6 +738,7 @@ export async function publishPriorities(
     let linkLosses: ReadonlyMap<string, string | null> = new Map();
     let pagesDue: ReadonlyMap<string, string> = new Map();
     let rostersDue: ReadonlyMap<string, string> = new Map();
+    let stateCooledUnits: ReadonlySet<string> = new Set();
     const offices = observations.get(code);
     if (offices) {
       try {
@@ -803,12 +812,20 @@ export async function publishPriorities(
         const stateRecoveryProbes = new Map(
           stateRecovery.candidates.map((c) => [c.method, c.probeUnits]),
         );
+        const stateCoolingDownMethods = new Set(stateRecovery.coolingDown.map((c) => c.method));
+        const stateChronic = chronicZeroYieldUnits(stateOutcomes, {
+          day,
+          ...(opts.parserUpdatedOn !== undefined ? { parserUpdatedOn: opts.parserUpdatedOn } : {}),
+        });
+        stateCooledUnits = stateChronic.cooledUnits;
         if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
           const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity, {
             recoveryProbes: stateRecoveryProbes,
+            coolingDownMethods: stateCoolingDownMethods,
+            chronicZeroYieldUnits: stateChronic.cooledUnits,
           });
           allDispatches.push(ledger.dispatch);
           for (const key of ledger.partyRoutes) partyRoutes.add(key);
@@ -880,13 +897,19 @@ export async function publishPriorities(
           code,
           version,
           day,
-          discoveryUnits(offices, scores, pagesDue),
+          discoveryUnits(offices, scores, pagesDue, stateCooledUnits),
         );
       } catch {
         ctx.log.warn('collection.discovery_unavailable', { state: code });
       }
     }
-    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses, rostersDue);
+    const units = rankUnits(
+      [...(gaps.get(code)?.values() ?? [])],
+      scores,
+      linkLosses,
+      rostersDue,
+      stateCooledUnits,
+    );
     await bucket.putJson(
       priorityKey(code),
       { version, asOf: day, state: code, units },
@@ -894,6 +917,11 @@ export async function publishPriorities(
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
+  const diagnostics = yieldDiagnostics(allOutcomes, { topHotspots: 10 });
+  const chronicSummary = chronicZeroYieldUnits(allOutcomes, {
+    day,
+    ...(opts.parserUpdatedOn !== undefined ? { parserUpdatedOn: opts.parserUpdatedOn } : {}),
+  }).summary;
   const recovery = recoveryProbeCandidates(allOutcomes, {
     day,
     ...(opts.parserUpdatedOn !== undefined ? { parserUpdatedOn: opts.parserUpdatedOn } : {}),
@@ -902,6 +930,11 @@ export async function publishPriorities(
     recovery.candidates.map((c) => [`${c.state}|${c.method}`, c.probeUnits]),
   );
   const coolingDownMethods = new Set(recovery.coolingDown.map((c) => `${c.state}|${c.method}`));
+  const repairNeededMethods = new Set(
+    diagnostics.demotedMethods
+      .filter((m) => m.status === 'repair_needed')
+      .map((m) => `${m.state}|${m.method}`),
+  );
   const demands = dispatchDemands(allDispatches, {
     scopeFor: ({ state, lane, method, field }) => {
       if (state === 'US') return 'federal';
@@ -916,6 +949,7 @@ export async function publishPriorities(
     day,
     budget: opts.dispatchBudget ?? DEFAULT_NATIONAL_DISPATCH_BUDGET,
     coolingDownMethods,
+    repairNeededMethods,
   });
   const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
   const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
@@ -1019,13 +1053,27 @@ export async function publishPriorities(
       'Result placement measurements unavailable. Check the source stage metadata.',
     ];
   }
-  const diagnostics = yieldDiagnostics(allOutcomes, { topHotspots: 10 });
   const gapReport = gapAcc.finish({
     topBottlenecks: 15,
     topNoReaderFields: 15,
     topParserReasons: 15,
+    topCmsPatterns: 20,
     topResultsStates: 15,
   });
+  if (!unavailable.length && !incomplete.length) {
+    try {
+      const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+      if (active?.version === version) {
+        await bucket.putJson(
+          CMS_FAILURE_REPORT_KEY,
+          { version, day, summary: gapReport.cmsFailures },
+          CmsFailureReportSchema,
+        );
+      }
+    } catch {
+      ctx.log.warn('collection.parser_failures_unavailable');
+    }
+  }
   const totalCost =
     Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
   const engineHealth = {
@@ -1045,8 +1093,11 @@ export async function publishPriorities(
     starvedAllocated: dispatchMetrics.starvedAllocated,
     untriedAllocated: dispatchMetrics.untriedAllocated,
     recoveryProbeAllocated: dispatchMetrics.recoveryProbeAllocated,
+    coolingDownDeferredUnits: dispatchMetrics.coolingDownDeferredUnits,
     recoveryProbeCandidateCount: recovery.candidates.length,
     coolingDownMethodCount: recovery.coolingDown.length,
+    cooledUnitCount: chronicSummary.totalCooledUnits,
+    chronicZeroYield: chronicSummary,
     deferredDemands: dispatchMetrics.deferredDemands,
     demotedMethodCount: diagnostics.demotedMethods.length,
     demotedMethods: diagnostics.demotedMethods,
@@ -1062,6 +1113,8 @@ export async function publishPriorities(
       partyBottlenecks: gapReport.topPartyBottlenecks.length,
       parserFailureCount: gapReport.parserFailures.totalCount,
       parserFailureReasons: gapReport.parserFailures.topReasons.length,
+      cmsFailureCount: gapReport.cmsFailures.totalCount,
+      cmsFailureFamilies: gapReport.cmsFailures.byCmsFamily.length,
       resultsUnmappedContests: gapReport.resultsBacklog.totalUnmapped,
       resultsBacklogStates: gapReport.resultsBacklog.statesWithBacklog,
     },
@@ -1070,6 +1123,7 @@ export async function publishPriorities(
     topPublicGapBottlenecks: gapReport.topPublicBottlenecks,
     topPartyGapBottlenecks: gapReport.topPartyBottlenecks,
     parserFailures: gapReport.parserFailures,
+    cmsFailures: gapReport.cmsFailures,
     resultsBacklog: gapReport.resultsBacklog,
     methodYield: diagnostics.byMethod,
     topZeroYieldHotspots: diagnostics.topZeroYieldHotspots,

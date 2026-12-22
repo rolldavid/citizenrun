@@ -3,20 +3,26 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   WA_SEATTLE_COUNCIL,
   WA_SEATTLE_COUNCIL_URL,
-  parseSeattleCouncilHtml,
-  readSeattleCouncil,
+  parseWaSeattleCouncilHtml,
+  readWaSeattleCouncil,
 } from './wa-seattle-council.ts';
 
-function mockContext(body: string): RunContext {
+function mockContext(
+  responses: Readonly<Record<string, { status: number; body: string }>>,
+): RunContext {
   const bytesByKey = new Map<string, Uint8Array>();
   return {
     today: '2026-12-22',
     now: new Date('2026-12-22T12:00:00.000Z'),
-    bucket: { getBytes: (k: string) => Promise.resolve(bytesByKey.get(k) ?? null) },
+    bucket: {
+      getBytes: (key: string) => Promise.resolve(bytesByKey.get(key) ?? null),
+    },
     fetcher: {
       fetch: (req: { url: string }) => {
+        const match = responses[req.url];
+        if (match === undefined) return Promise.resolve({ kind: 'error', status: 404 });
         const key = `mock:${req.url}`;
-        bytesByKey.set(key, new TextEncoder().encode(body));
+        bytesByKey.set(key, new TextEncoder().encode(match.body));
         return Promise.resolve({
           kind: 'ok',
           finalUrl: req.url,
@@ -29,40 +35,57 @@ function mockContext(body: string): RunContext {
 }
 
 describe('Seattle City Council adapter', () => {
-  it('parses District 1-7 and Position 8-9 summary list items while ignoring contact cards', () => {
+  it('parses district and citywide position cards while ignoring bio contact blocks', async () => {
     const html = `
-      <html><body>
-        <ul>
-          <li>District 1: Alex Mercer</li>
-          <li>District 7: Jordan Vance</li>
-          <li>Position 8: Morgan Quinn Reyes</li>
-          <li>Position 9: Taylor Brooks</li>
-          <li>(206) 555-0100</li>
-          <li>office@example.gov</li>
-        </ul>
-      </body></html>
+      <div class="row boardMember">
+        <div class="boardMemberContent">
+          <h2 class="boardMemberName">Alex Mercer</h2>
+          <div class="boardMemberProfTitle">District 1 (West Seattle, South Park)</div>
+          <div class="memberBio"><ul><li>(206) 555-0101</li><li>alex@example.gov</li></ul></div>
+        </div>
+      </div>
+      <div class="row boardMember">
+        <div class="boardMemberContent">
+          <h2 class="boardMemberName">Jordan Vance</h2>
+          <div class="boardMemberProfTitle">Position 8 (Citywide, Representing All of Seattle)</div>
+          <div class="memberBio"><ul><li>(206) 555-0108</li><li>jordan@example.gov</li></ul></div>
+        </div>
+      </div>
     `;
-    const parsed = parseSeattleCouncilHtml(
-      html,
-      { sourceUrl: WA_SEATTLE_COUNCIL_URL, readOn: '2026-12-22' },
-      4,
-    );
+    const parsed = parseWaSeattleCouncilHtml(html, {
+      sourceUrl: WA_SEATTLE_COUNCIL_URL,
+      readOn: '2026-12-22',
+    });
     expect(parsed).not.toBeNull();
     expect(parsed?.unread).toEqual([]);
-    expect(parsed?.rows.map((r) => [r.seat, r.holder?.full, r.selection])).toEqual([
-      ['District 1', 'Alex Mercer', 'elected'],
-      ['District 7', 'Jordan Vance', 'elected'],
-      ['Position 8', 'Morgan Quinn Reyes', 'elected'],
-      ['Position 9', 'Taylor Brooks', 'elected'],
+    expect(parsed?.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.selection])).toEqual([
+      ['Seattle', 'District 1', 'Alex Mercer', 'elected'],
+      ['Seattle', 'Position 8', 'Jordan Vance', 'elected'],
     ]);
+    for (const row of parsed?.rows ?? []) {
+      expect(row.quote).not.toContain('555-');
+      expect(row.quote).not.toContain('@');
+    }
+
+    const ctx = mockContext({ [WA_SEATTLE_COUNCIL_URL]: { status: 200, body: html } });
+    const read = await readWaSeattleCouncil(ctx);
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') {
+      expect(read.directory).toBe(WA_SEATTLE_COUNCIL.key);
+      expect(read.counts.holders).toBe(2);
+    }
   });
 
-  it('fails closed when fewer than all 9 seats are present', async () => {
-    const html = '<ul><li>District 1: Alex Mercer</li></ul>';
-    expect(await readSeattleCouncil(mockContext(html))).toEqual({
-      kind: 'format',
-      directory: WA_SEATTLE_COUNCIL.key,
-      url: WA_SEATTLE_COUNCIL_URL,
-    });
+  it('fails closed on duplicate seats', () => {
+    const html = `
+      <div class="boardMember"><h2 class="boardMemberName">Alex Mercer</h2><div class="boardMemberProfTitle">District 1 (Area)</div></div>
+      <div class="boardMember"><h2 class="boardMemberName">Jordan Vance</h2><div class="boardMemberProfTitle">District 1 (Area)</div></div>
+    `;
+    expect(
+      parseWaSeattleCouncilHtml(html, {
+        sourceUrl: WA_SEATTLE_COUNCIL_URL,
+        readOn: '2026-12-22',
+      }),
+    ).toBeNull();
   });
 });

@@ -207,7 +207,7 @@ function partyPrimaryTrack(period: FilingPeriod): TrackOut {
     petitionDue: null,
     // The county committee sets the fee (§ 7-7-301(a)): no amount is given.
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, FILING_WITH_PARTY),
     alternatives: [],
     whereToFile: computed(
       'The political party, during regular office hours in the party filing period',

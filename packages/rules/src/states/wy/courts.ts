@@ -175,7 +175,7 @@ function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut 
     petitionDue: null,
     // No section sets a fee for the declaration.
     fee: null,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: DECLARATION },
     alternatives: [],
     // "the appropriate office" (art. 5, sec. 4(h)); no section names it.
     whereToFile: null,

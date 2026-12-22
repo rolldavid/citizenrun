@@ -64,6 +64,8 @@ describe('the office fixtures', () => {
         'officeDeclaredRunnersMany',
         'officeCandidatesAndDeclared',
         'officeSingleIssue',
+        'officeLoggedOut',
+        'officeLoggedOutPlaceholder',
         'officeLongName',
         'officeTextScale',
         'officeReportSending',
@@ -342,7 +344,8 @@ describe('the office fixtures', () => {
       if (name !== 'officeReportSheet' && name !== 'officeCandidateReport') {
         expect(data.report.target, name).toBeNull();
       }
-      if (name !== 'officePosts') {
+      // The logged-out pages draw the posts grid, so its no-snippet wrapper is captured.
+      if (!['officePosts', 'officeLoggedOut', 'officeLoggedOutPlaceholder'].includes(name)) {
         expect(data.posts, name).toBeNull();
       }
     }
@@ -527,6 +530,44 @@ describe('the office depth fixtures', () => {
         if (host !== null)
           expect(host.endsWith('.example') || host === 'example.test', name).toBe(true);
       }
+    }
+  });
+
+  it('the logged-out pages carry the public footer and leave nothing a visitor cannot use', () => {
+    const loggedOut = dataOf(officeFixtures.officeLoggedOut);
+    expect(loggedOut.signedIn).toBe(false);
+    expect(loggedOut.fieldReport).toBeNull();
+    expect(loggedOut.repostFlow).toBeNull();
+    expect(loggedOut.office.viewer).toEqual({
+      following: false,
+      bookmarked: false,
+      running: false,
+      declarationId: null,
+    });
+    expect(loggedOut.singleIssue).not.toBeNull();
+    expect(loggedOut.userContentPending).toBe(false);
+    expect(loggedOut.declaredRunners.entries.length).toBeGreaterThan(0);
+    expect(loggedOut.posts?.items.length).toBeGreaterThan(0);
+    const next = new URL(loggedOut.publicPage?.signUpHref ?? '', 'http://app.test').searchParams;
+    expect(next.get('next')).toBe(`/office/${loggedOut.office.slug}`);
+    expect(loggedOut.publicPage?.qr).toMatchObject({ appStoreUrl: null, playStoreUrl: null });
+
+    const vm = officeFixtures.officeLoggedOutPlaceholder;
+    expect(vm.status === 'ready' && vm.refreshing).toBe(true);
+    const placeholder = dataOf(vm);
+    expect(placeholder.userContentPending).toBe(true);
+    expect(placeholder.declaredRunners).toEqual({ entries: [], total: 0, onShowAll: null });
+    expect(placeholder.office.declaredRunners).toEqual([]);
+    expect(placeholder.office.declaredRunnersCount).toBe(0);
+    expect(placeholder.posts).toEqual(loggedOut.posts);
+    expect(placeholder.publicPage).not.toBeNull();
+  });
+
+  it('every other state is a signed-in or phone page with no public footer', () => {
+    for (const [name, vm] of Object.entries(officeFixtures)) {
+      if (vm.status !== 'ready' || name.startsWith('officeLoggedOut')) continue;
+      expect(vm.data.publicPage, name).toBeNull();
+      expect(vm.data.userContentPending, name).toBe(false);
     }
   });
 });

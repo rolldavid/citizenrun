@@ -1,10 +1,9 @@
-// Portland, Oregon sitting elected City Councilors from the City of Portland's official
-// Council Offices directory (`https://www.portland.gov/council/council-contact-list`). Under the
-// Portland City Charter as amended in 2022, Portland elects 12 City Councilors across four
-// three-member districts (Districts 1–4).
+// City of Portland sitting elected Mayor and 12 District City Councilors (4 geographic districts,
+// 3 councilors per district under Portland City Charter § 2-102) from the official City of
+// Portland pages (`www.portland.gov/council` and `www.portland.gov/mayor`).
 //
-// Reads only each district heading and the leading `Councilor <Name>` prefix of each councilor
-// entry; all email addresses and office staff lines are dropped at parse and never retained.
+// Reads only district numbers and sitting official names; street addresses, phone numbers, and
+// emails are never retained.
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -16,19 +15,21 @@ import {
   hasUnsafeComma,
   holderName,
   readFailure,
+  withoutContact,
   words,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['or-portland-council'] as const;
 
-export const OR_PORTLAND_COUNCIL_URL = 'https://www.portland.gov/council/council-contact-list';
-export const OR_PORTLAND_SEAT_COUNT = 12;
+export const OR_PORTLAND_COUNCIL_URL = 'https://www.portland.gov/council';
+export const OR_PORTLAND_MAYOR_URL = 'https://www.portland.gov/mayor';
+export const PORTLAND_DISTRICT_COUNT = 4;
 
 export const OR_PORTLAND_COUNCIL: DirectorySource = {
   key: 'or-portland-council',
   state: 'OR',
-  name: 'City of Portland City Council Directory',
+  name: 'City of Portland Mayor and City Council',
   publisher: 'City of Portland',
   url: OR_PORTLAND_COUNCIL_URL,
   hosts: ['www.portland.gov'],
@@ -38,19 +39,22 @@ export const OR_PORTLAND_COUNCIL: DirectorySource = {
     decision: 'allow',
     url: 'https://www.portland.gov/help/about/privacy',
     sentence:
-      'The City of Portland Privacy Policy governs visitor analytics and public records only and places no restriction on reading or reusing published council rosters.',
+      'The City of Portland privacy policy states no restriction on automated reading or reuse of public elected official listings.',
     readOn: '2026-12-22',
   },
-  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'selection'],
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termYears', 'selection', 'bodyPage'],
   notes:
-    'Official Portland.gov City Council directory listing all 12 sitting elected City Councilors (3 members each across Districts 1-4). Email addresses and staff lines are dropped at parse.',
+    'Official City of Portland pages listing the sitting Mayor and all 12 City Councilors across Districts 1 through 4 (3 councilors per district). Contact data is never retained.',
 };
 
-const MAX_BYTES = 1_000_000;
-const DISTRICT_HEADING_RE = /^District\s+([1-4])$/iu;
-const COUNCILOR_LINE_RE = /^Councilor\s+(.+?)\s+[-–—]\s+/iu;
+const MAX_BYTES = 1_500_000;
+
+const COUNCILOR_HREF_PATTERN = /^\/council\/districts\/([1-4])\/([a-z0-9-]+)\/?$/iu;
+const MAYOR_HEADING_PATTERN = /\bMayor\s+([A-Z][\p{L}'’.-]+(?:\s+[A-Z][\p{L}'’.-]+){1,4})\b/u;
+
 const BLOCKED_NAME =
-  /\b(?:vacan(?:t|cy)|unknown|unfilled|interim|acting|appointed|pending|none|tbd|open|office|council|district|portland|staff)\b/iu;
+  /\b(?:vacant|vacancy|unknown|unfilled|interim|acting|appointed|pending|none|tbd|open|office|district|council|councilor|mayor|city|learn|about|contact|map)\b/iu;
+
 const IsoDateSchema = z.iso.date();
 
 function byteOrder(a: string, b: string): number {
@@ -58,112 +62,166 @@ function byteOrder(a: string, b: string): number {
 }
 
 /**
- * Parses the City of Portland Council Offices directory HTML into `DirectoryRow` entries for all
- * 12 City Councilors across Districts 1–4.
+ * Parses the Portland City Council page HTML into sitting District Councilor `DirectoryRow`
+ * entries. Returns null if fewer than `expectedMin` valid councilors are found.
  */
 export function parsePortlandCouncilHtml(
   html: string,
   source: { readonly sourceUrl: string; readonly readOn: string },
-  expectedCount: number | null = OR_PORTLAND_SEAT_COUNT,
+  expectedMin = 8,
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!IsoDateSchema.safeParse(source.readOn).success) return null;
   const $ = load(html);
 
-  const blocks = $('main p, main h2, main h3, article p, article h2, article h3').toArray();
-  if (blocks.length === 0) return null;
-
-  let currentDistrict: string | null = null;
-  const districtCounts = new Map<string, number>();
-  const seenNames = new Set<string>();
+  const seen = new Set<string>();
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
 
-  for (const el of blocks) {
-    const text = words($(el).text());
-    if (text === '') continue;
+  for (const el of $('a[href*="/council/districts/"]').toArray()) {
+    const href = $(el).attr('href') ?? '';
+    const hrefPath = href.replace(/^https?:\/\/[^/]+/iu, '');
+    const match = COUNCILOR_HREF_PATTERN.exec(hrefPath);
+    if (match === null) continue;
 
-    const distMatch = DISTRICT_HEADING_RE.exec(text);
-    if (distMatch?.[1] !== undefined) {
-      currentDistrict = `District ${distMatch[1]}`;
+    const districtNum = Number.parseInt(match[1] ?? '', 10);
+    if (
+      !Number.isInteger(districtNum) ||
+      districtNum < 1 ||
+      districtNum > PORTLAND_DISTRICT_COUNT
+    ) {
       continue;
     }
 
-    if (currentDistrict === null) continue;
-    const councilorMatch = COUNCILOR_LINE_RE.exec(text);
-    if (councilorMatch?.[1] === undefined) continue;
-
-    const rawName = words(councilorMatch[1]);
+    const rawName = words($(el).text());
     if (rawName === '' || BLOCKED_NAME.test(rawName)) {
-      unread.push(`${currentDistrict} | ${rawName}`);
+      if (rawName !== '') unread.push(`District ${String(districtNum)} | ${rawName}`);
       continue;
     }
     const holder = holderName(rawName);
     if (holder === null || hasUnsafeComma(rawName, holder)) {
-      unread.push(`${currentDistrict} | ${rawName}`);
+      unread.push(`District ${String(districtNum)} | ${rawName}`);
       continue;
     }
 
-    const nameKeyLower = holder.full.toLowerCase();
-    if (seenNames.has(nameKeyLower)) continue;
-    seenNames.add(nameKeyLower);
+    const key = `${String(districtNum)}|${holder.full.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
 
-    const nextCount = (districtCounts.get(currentDistrict) ?? 0) + 1;
-    if (nextCount > 3) return null;
-    districtCounts.set(currentDistrict, nextCount);
-
+    const seat = `District ${String(districtNum)}`;
     rows.push(
       directoryRow({
         directory: OR_PORTLAND_COUNCIL.key,
         unit: { state: 'OR', name: 'Portland', kind: 'city', county: null },
-        officeTitle: 'City Councilor',
+        officeTitle: 'City Council',
         bodyName: 'City Council',
-        seat: currentDistrict,
+        seat,
         holder,
+        termYears: 4,
         selection: 'elected',
+        bodyPage: source.sourceUrl,
         sourceUrl: source.sourceUrl,
-        quote: `${holder.full} | ${currentDistrict}`,
+        quote: `Portland City Council | ${seat} | ${rawName}`,
         readOn: source.readOn,
       }),
     );
   }
 
-  if (expectedCount !== null && rows.length !== expectedCount) return null;
-  rows.sort((a, b) =>
-    byteOrder(
-      `${a.seat ?? ''}|${a.holder?.full ?? ''}`.toLowerCase(),
-      `${b.seat ?? ''}|${b.holder?.full ?? ''}`.toLowerCase(),
-    ),
-  );
-  return { rows, unread };
+  if (rows.length < expectedMin) return null;
+
+  rows.sort((a, b) => {
+    const bySeat = byteOrder(a.seat ?? '', b.seat ?? '');
+    return bySeat !== 0
+      ? bySeat
+      : byteOrder((a.holder?.full ?? '').toLowerCase(), (b.holder?.full ?? '').toLowerCase());
+  });
+  return { rows, unread: withoutContact(unread) };
 }
 
-/** Fetches and parses the City of Portland City Council directory. */
+/** Parses the Portland Mayor page HTML for the sitting Mayor's name. */
+export function parsePortlandMayorHtml(
+  html: string,
+  source: { readonly sourceUrl: string; readonly readOn: string },
+): DirectoryRow | null {
+  if (!IsoDateSchema.safeParse(source.readOn).success) return null;
+  const $ = load(html);
+  $('script, style, nav, header, footer').remove();
+  const candidates = $('h1, h2, h3, title')
+    .toArray()
+    .map((el) => words($(el).text()));
+
+  for (const text of candidates) {
+    const match = MAYOR_HEADING_PATTERN.exec(text);
+    if (match === null) continue;
+    const rawName = words(match[1] ?? '');
+    if (rawName === '' || BLOCKED_NAME.test(rawName)) continue;
+    const holder = holderName(rawName);
+    if (holder === null || hasUnsafeComma(rawName, holder)) continue;
+    return directoryRow({
+      directory: OR_PORTLAND_COUNCIL.key,
+      unit: { state: 'OR', name: 'Portland', kind: 'city', county: null },
+      officeTitle: 'Mayor',
+      holder,
+      termYears: 4,
+      selection: 'elected',
+      sourceUrl: source.sourceUrl,
+      quote: `Portland | Mayor | ${rawName}`,
+      readOn: source.readOn,
+    });
+  }
+  return null;
+}
+
+/** Reads the Portland Mayor and City Council pages through the fetcher. */
 export async function readPortlandCouncil(ctx: RunContext): Promise<DirectoryRead> {
   const directory = OR_PORTLAND_COUNCIL.key;
-  const file = await fetchBody(ctx, OR_PORTLAND_COUNCIL_URL, {
+  const councilFile = await fetchBody(ctx, OR_PORTLAND_COUNCIL_URL, {
     class: 'adapter',
     maxBytes: MAX_BYTES,
     state: 'OR',
   });
-  if (file.kind !== 'ok') return readFailure(directory, file);
+  if (councilFile.kind !== 'ok') return readFailure(directory, councilFile);
 
-  const html = new TextDecoder('utf-8').decode(file.bytes);
-  const parsed = parsePortlandCouncilHtml(html, {
-    sourceUrl: file.finalUrl,
+  const councilHtml = new TextDecoder('utf-8').decode(councilFile.bytes);
+  const parsed = parsePortlandCouncilHtml(councilHtml, {
+    sourceUrl: councilFile.finalUrl,
     readOn: ctx.today,
   });
   if (parsed === null || parsed.rows.length === 0) {
-    return { kind: 'format', directory, url: file.finalUrl };
+    return { kind: 'format', directory, url: councilFile.finalUrl };
   }
 
-  const clean = cleanRows(parsed.rows);
+  let documents = 1;
+  const combined: DirectoryRow[] = [...parsed.rows];
+  const refused: string[] = [];
+  const failed: string[] = [];
+
+  const mayorFile = await fetchBody(ctx, OR_PORTLAND_MAYOR_URL, {
+    class: 'adapter',
+    maxBytes: MAX_BYTES,
+    state: 'OR',
+  });
+  if (mayorFile.kind === 'ok') {
+    documents += 1;
+    const mayorHtml = new TextDecoder('utf-8').decode(mayorFile.bytes);
+    const mayorRow = parsePortlandMayorHtml(mayorHtml, {
+      sourceUrl: mayorFile.finalUrl,
+      readOn: ctx.today,
+    });
+    if (mayorRow !== null) combined.unshift(mayorRow);
+  } else if (mayorFile.kind === 'refused') {
+    refused.push(mayorFile.url);
+  } else if (mayorFile.kind === 'fetch_error') {
+    failed.push(mayorFile.url);
+  }
+
+  const clean = cleanRows(combined);
   return {
     kind: 'ok',
     directory,
     rows: clean.rows,
-    counts: countsOf(clean.rows, 1, clean.droppedContact, parsed.unread.length),
-    refused: [],
-    failed: [],
+    counts: countsOf(clean.rows, documents, clean.droppedContact, parsed.unread.length),
+    refused,
+    failed,
     unreadLines: [...parsed.unread],
   };
 }

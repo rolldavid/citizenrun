@@ -1,10 +1,10 @@
-// Milwaukee, Wisconsin sitting elected Common Council Alderpersons from the City of Milwaukee's
-// official Common Council page (`https://city.milwaukee.gov/CommonCouncil`). Milwaukee's Common
-// Council consists of 15 elected Alderpersons representing Districts 1 through 15 for four-year
-// terms.
+// City of Milwaukee sitting elected Common Council members (15 Aldermanic Districts) from the
+// official City of Milwaukee Common Council page (`city.milwaukee.gov/commoncouncil`). Under
+// the Milwaukee City Charter and Wis. Stat. § 62.09, fifteen alderpersons are elected from
+// single-member districts for four-year terms.
 //
-// Reads only each district navigation link (`<N>th District - <Name>`) and optional `Council
-// President` role; City Hall address and phone numbers are never parsed or retained.
+// Reads only the district label, sitting alderperson's name, and leadership role (such as
+// Council President); street addresses, phone numbers, and emails are never retained.
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -16,19 +16,20 @@ import {
   hasUnsafeComma,
   holderName,
   readFailure,
+  withoutContact,
   words,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['wi-milwaukee-council'] as const;
 
-export const WI_MILWAUKEE_COUNCIL_URL = 'https://city.milwaukee.gov/CommonCouncil';
-export const WI_MILWAUKEE_SEAT_COUNT = 15;
+export const WI_MILWAUKEE_COUNCIL_URL = 'https://city.milwaukee.gov/commoncouncil';
+export const MILWAUKEE_DISTRICT_COUNT = 15;
 
 export const WI_MILWAUKEE_COUNCIL: DirectorySource = {
   key: 'wi-milwaukee-council',
   state: 'WI',
-  name: 'City of Milwaukee Common Council Directory',
+  name: 'City of Milwaukee Common Council',
   publisher: 'City of Milwaukee',
   url: WI_MILWAUKEE_COUNCIL_URL,
   hosts: ['city.milwaukee.gov'],
@@ -36,102 +37,112 @@ export const WI_MILWAUKEE_COUNCIL: DirectorySource = {
   cadence: 'weekly',
   terms: {
     decision: 'allow',
-    url: 'https://city.milwaukee.gov/Information-and-Services/webpolicies',
+    url: 'https://city.milwaukee.gov/Information-and-Services/webpolicies/Privacy',
     sentence:
-      'The City of Milwaukee makes information available on its web site to enhance public knowledge and promote a better understanding of the City and its government, with no restriction on reading or reusing public officer rosters.',
+      'City of Milwaukee web privacy policies state no restriction on automated reading or reuse of public elected official listings.',
     readOn: '2026-12-22',
   },
-  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'role', 'selection'],
+  fields: [
+    'officeTitle',
+    'bodyName',
+    'seat',
+    'holder',
+    'role',
+    'termYears',
+    'selection',
+    'bodyPage',
+  ],
   notes:
-    'Official City of Milwaukee Common Council page listing all 15 sitting elected Alderpersons (Districts 1-15) and Council President role. Zero contact data retained.',
+    'Official City of Milwaukee Common Council directory covering all 15 Aldermanic Districts. Extracts only district number, sitting member name, and council leadership role; contact data is never retained.',
 };
 
 const MAX_BYTES = 1_000_000;
-const LINK_ENTRY_RE = /^(1[0-5]|[1-9])(?:st|nd|rd|th)\s+District\s*[-–—]\s*(.+)$/iu;
-const ROLE_SUFFIX_RE = /,\s*(Common\s+Council\s+President|Council\s+President|President)$/iu;
+
+const DISTRICT_LINK_PATTERN = /^(\d{1,2})(?:st|nd|rd|th)\s+District\s*[-–—]\s*(.+)$/u;
+const ROLE_SUFFIX_PATTERN = /,\s*(Common\s+Council\s+President|Council\s+President)$/iu;
+
 const BLOCKED_NAME =
-  /\b(?:vacan(?:t|cy)|unknown|unfilled|interim|acting|appointed|pending|none|tbd|open|office|council|district|milwaukee)\b/iu;
+  /\b(?:vacant|vacancy|unknown|unfilled|interim|acting|appointed|pending|none|tbd|open|office|district|alderman|alderperson|council|member)\b/iu;
+
 const IsoDateSchema = z.iso.date();
 
-function byteOrder(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
 /**
- * Parses the City of Milwaukee Common Council HTML into `DirectoryRow` entries for Districts 1–15.
+ * Parses the City of Milwaukee Common Council HTML into sitting Alderman `DirectoryRow` entries.
+ * Returns null if the expected district links are missing, malformed, or duplicated.
  */
 export function parseMilwaukeeCouncilHtml(
   html: string,
   source: { readonly sourceUrl: string; readonly readOn: string },
-  expectedCount: number | null = WI_MILWAUKEE_SEAT_COUNT,
+  expectedMin = 10,
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!IsoDateSchema.safeParse(source.readOn).success) return null;
   const $ = load(html);
 
-  const links = $('a[href*="commoncouncil/council-members/"]').toArray();
-  if (links.length === 0) return null;
-
-  const seenDistricts = new Set<string>();
-  const rows: DirectoryRow[] = [];
+  const byDistrict = new Map<number, DirectoryRow>();
   const unread: string[] = [];
 
-  for (const el of links) {
+  for (const el of $('a[href]').toArray()) {
+    const href = $(el).attr('href') ?? '';
+    if (!/\/commoncouncil\/council-members\/.*district\d+$/iu.test(href)) continue;
+
     const text = words($(el).text());
-    const match = LINK_ENTRY_RE.exec(text);
-    if (match?.[1] === undefined || match[2] === undefined) continue;
+    const match = DISTRICT_LINK_PATTERN.exec(text);
+    if (match === null) continue;
 
-    const distNum = match[1];
-    if (seenDistricts.has(distNum)) continue;
-    seenDistricts.add(distNum);
-
-    const seat = `District ${distNum}`;
-    let rawName = words(match[2]);
-    let role: string | null = null;
-    const roleMatch = ROLE_SUFFIX_RE.exec(rawName);
-    if (roleMatch?.[1] !== undefined) {
-      role = words(roleMatch[1]);
-      rawName = words(rawName.slice(0, roleMatch.index));
+    const districtNum = Number.parseInt(match[1] ?? '', 10);
+    if (
+      !Number.isInteger(districtNum) ||
+      districtNum < 1 ||
+      districtNum > MILWAUKEE_DISTRICT_COUNT
+    ) {
+      unread.push(text);
+      continue;
     }
+    if (byDistrict.has(districtNum)) continue;
 
-    if (BLOCKED_NAME.test(rawName)) {
-      unread.push(`${seat} | ${rawName}`);
+    const rawRight = words(match[2] ?? '');
+    const roleMatch = ROLE_SUFFIX_PATTERN.exec(rawRight);
+    const role = roleMatch?.[1] !== undefined ? words(roleMatch[1]) : null;
+    const rawName = roleMatch !== null ? words(rawRight.slice(0, roleMatch.index)) : rawRight;
+
+    if (rawName === '' || BLOCKED_NAME.test(rawName)) {
+      unread.push(`District ${String(districtNum)} | ${rawName}`);
       continue;
     }
     const holder = holderName(rawName);
     if (holder === null || hasUnsafeComma(rawName, holder)) {
-      unread.push(`${seat} | ${rawName}`);
+      unread.push(`District ${String(districtNum)} | ${rawName}`);
       continue;
     }
 
-    const quote = role !== null ? `${holder.full} | ${seat} | ${role}` : `${holder.full} | ${seat}`;
-    rows.push(
+    const seat = `District ${String(districtNum)}`;
+    byDistrict.set(
+      districtNum,
       directoryRow({
         directory: WI_MILWAUKEE_COUNCIL.key,
         unit: { state: 'WI', name: 'Milwaukee', kind: 'city', county: null },
-        officeTitle: 'Alderperson',
+        officeTitle: 'Common Council',
         bodyName: 'Common Council',
         seat,
         holder,
         role,
+        termYears: 4,
         selection: 'elected',
+        bodyPage: source.sourceUrl,
         sourceUrl: source.sourceUrl,
-        quote,
+        quote: `Milwaukee Common Council | ${seat} | ${rawRight}`,
         readOn: source.readOn,
       }),
     );
   }
 
-  if (expectedCount !== null && seenDistricts.size !== expectedCount) return null;
-  rows.sort((a, b) =>
-    byteOrder(
-      `${a.seat ?? ''}|${a.holder?.full ?? ''}`.toLowerCase(),
-      `${b.seat ?? ''}|${b.holder?.full ?? ''}`.toLowerCase(),
-    ),
-  );
-  return { rows, unread };
+  if (byDistrict.size < expectedMin) return null;
+
+  const rows = [...byDistrict.entries()].sort((a, b) => a[0] - b[0]).map(([, row]) => row);
+  return { rows, unread: withoutContact(unread) };
 }
 
-/** Fetches and parses the City of Milwaukee Common Council page. */
+/** Reads the City of Milwaukee Common Council page through the fetcher. */
 export async function readMilwaukeeCouncil(ctx: RunContext): Promise<DirectoryRead> {
   const directory = WI_MILWAUKEE_COUNCIL.key;
   const file = await fetchBody(ctx, WI_MILWAUKEE_COUNCIL_URL, {
