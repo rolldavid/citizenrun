@@ -903,11 +903,11 @@ describe('the votes-to-win proof', () => {
   });
 
   it("synthetic lines outnumber the sample's", () => {
-    expect(votesOfficeCount(10, 2000)).toEqual({ count: 60 });
+    expect(votesOfficeCount(10, 2000)).toEqual({ count: 50 });
     expect(votesOfficeCount(500, 2000)).toEqual({ count: 500 });
     expect(votesOfficeCount(500, 400)).toEqual({ error: 'too_few_offices', needed: 500 });
-    expect(votesOfficeCount(0, 59)).toEqual({ error: 'too_few_offices', needed: 60 });
-    expect(votesOfficeCount(0, 60)).toEqual({ count: 60 });
+    expect(votesOfficeCount(0, 49)).toEqual({ error: 'too_few_offices', needed: 50 });
+    expect(votesOfficeCount(0, 50)).toEqual({ count: 50 });
   });
 
   it('targets are general-decided estimates away from any deadline', () => {

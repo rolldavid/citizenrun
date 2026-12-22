@@ -980,8 +980,8 @@ export function armMatches(
 // The votes-to-win proof: pure parts.
 
 export const VOTES_PROOF_SEED = 20270301;
-/** At least 60 offices, so at least 180 lines. */
-export const VOTES_PROOF_MIN_OFFICES = 60;
+/** At least 50 offices, so at least 150 lines. */
+export const VOTES_PROOF_MIN_OFFICES = 50;
 /** Offices kept without results, to show the model. */
 export const VOTES_PROOF_TARGETS = 10;
 export const VOTES_PROOF_ELECTIONS = [
