@@ -9,7 +9,7 @@ import { userEntryFor } from './inbox.build';
 import type { ConversationEntry, InboxReady, InboxViewModel } from './inbox.types';
 
 // Invented conversations for the inbox, Requests and the picker: the accounts dana.okafor,
-// carol.wynn, test_jo, test_river and test_longname, and the fixture office in the state ZZ. No real
+// carol.wynn, test_jo, test_river, test_rivera and test_longname, and the fixture office in the state ZZ. No real
 // person or official appears. Avatars are null, so the rows draw initials discs.
 
 function fixtureId(n: number): string {
@@ -28,6 +28,7 @@ const SAM = person(5, 'test_longname', 'Sam Fixture');
 const ASHA = person(6, 'test_asha', 'Asha Fixture');
 const BEN = person(7, 'test_ben', 'Ben Fixture');
 const CLEO = person(8, 'test_cleo', null);
+const RIVERA = person(9, 'test_rivera', 'Rivera Fixture');
 
 const OFFICE = fixtureOfficeSummary();
 
@@ -266,6 +267,25 @@ export const inboxPickerEmpty: InboxViewModel = withPicker({
   recent: [DANA, CAROL, JO].map(userEntryFor),
   results: [],
   status: 'empty',
+});
+
+// An "I'll help" thread is an ordinary row: the viewer's fixed first message, no answer yet.
+const HELP_ROW = entry(
+  conversation(107, RIVERA, {
+    canSend: false,
+    linksClickable: false,
+    unverifiedCandidate: true,
+    createdAt: '2026-11-16T17:30:00.000Z',
+    lastMessage: lastMessage(107, '2026-11-16T17:30:00.000Z', {
+      isOwn: true,
+      preview: "I'd like to help with your campaign",
+    }),
+  }),
+);
+
+export const inboxHelpThread: InboxViewModel = ready({
+  ...READY_DATA,
+  conversations: list([HELP_ROW, ...INBOX_ROWS], 'end'),
 });
 
 export const inboxExpanded: InboxViewModel = ready({

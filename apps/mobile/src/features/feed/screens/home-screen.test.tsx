@@ -1,0 +1,286 @@
+import { act, cleanup, screen, within } from '@testing-library/react';
+import { useEffect, useState } from 'react';
+import type { JSX } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { SuggestionEntry } from '@/lib/view-models/common.types';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import type * as ListModule from '@/ui/components/list';
+import { useScreenTop } from '@/ui/components/screen';
+import { motion } from '@/ui/motion';
+
+import type { Row } from '../components/feed-items';
+import {
+  homeExpandedAside,
+  homeItemSuggestions,
+  homeNewFilingMenu,
+  homeNewFilingReport,
+  homeNoFollows,
+  homeSuggestionsPerson,
+} from '../view-models/home.fixtures';
+import type { HomeViewModel } from '../view-models/home.types';
+
+import { HomeScreenView } from './home-feed-screen';
+
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+vi.mock('expo-image', () => ({ Image: () => null }));
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('no assets expected');
+  },
+}));
+
+// The list of a case that asks for it draws its items a turn after the screen, as the app's list
+// does once it has measured itself. `draw` is that turn.
+const late = vi.hoisted(() => ({ wanted: false, draw: (): void => undefined }));
+
+// jsdom lays nothing out, so the list draws no cell there: a stand-in draws the first item and the
+// Suggested follows module, which are the ones these cases read.
+vi.mock('@/ui/components/list', async (original) => {
+  const actual = await original<typeof ListModule>();
+  return {
+    ...actual,
+    List: (props: ListModule.ListProps<Row>): JSX.Element => {
+      const screenTop = useScreenTop();
+      const [drawn, setDrawn] = useState(!late.wanted);
+      useEffect(() => {
+        late.draw = () => {
+          setDrawn(true);
+        };
+      }, []);
+      return (
+        <>
+          {screenTop}
+          {props.items.map((row, index) =>
+            drawn && (index === 0 || row.kind === 'suggestions') ? (
+              <div key={props.keyOf(row)}>{props.renderItem(row, index)}</div>
+            ) : null,
+          )}
+        </>
+      );
+    },
+  };
+});
+
+type Ready = Extract<HomeViewModel, { status: 'ready' }>;
+
+const PHONE = [430, 932] as const;
+const SMALL_PHONE = [360, 740] as const;
+const DESKTOP = [1440, 900] as const;
+
+function draw(
+  vm: HomeViewModel,
+  viewport: readonly [number, number] = PHONE,
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
+  cleanup();
+  setViewport(viewport[0], viewport[1]);
+  return renderWithProviders(<HomeScreenView vm={vm} />, options).container;
+}
+
+/** The people a module or the right column is given, with what each row shows. */
+function shown(people: readonly SuggestionEntry[]) {
+  return people.flatMap((person) => {
+    if (person.kind === 'office' || person.entry.href === null) return [];
+    const target = person.kind === 'user' ? person.entry.user : person.entry.person;
+    return [{ id: target.id, name: target.name ?? '', following: target.viewer.following }];
+  });
+}
+
+/** Checks one Follow button per shown row, by its derived id and its accessible name. */
+function expectFollowButtons(testID: string, people: readonly SuggestionEntry[]): void {
+  const module = screen.getByTestId(testID);
+  const rows = shown(people);
+  expect(within(module).getAllByRole('link')).toHaveLength(rows.length);
+  expect(within(module).getAllByRole('button')).toHaveLength(rows.length);
+  for (const row of rows) {
+    const button = within(module).getByTestId(`${testID}-${row.id}`);
+    expect(button.getAttribute('aria-label')).toBe(
+      `${row.following ? 'Following' : 'Follow'} ${row.name}`,
+    );
+  }
+}
+
+function moduleOf(vm: Ready): readonly SuggestionEntry[] {
+  const row = vm.data.items.find((item) => item.kind === 'suggestions');
+  if (row?.kind !== 'suggestions') throw new Error('missing suggestions');
+  return row.people;
+}
+
+function asideOf(vm: Ready): readonly SuggestionEntry[] {
+  const suggestions = vm.data.aside?.suggestions;
+  if (!suggestions || typeof suggestions === 'string') throw new Error('missing aside');
+  return suggestions;
+}
+
+/**
+ * Tells the menu's popover how tall its rows are, as the page does. jsdom lays nothing out, so the
+ * handler the page keeps on the element is called directly.
+ */
+function layOut(surface: HTMLElement, height: number): void {
+  const content = [...surface.querySelectorAll('*')].find(
+    (element) => typeof Reflect.get(element, '__reactLayoutHandler') === 'function',
+  );
+  if (content === undefined) throw new Error('the popover listens for no layout');
+  const handler: unknown = Reflect.get(content, '__reactLayoutHandler');
+  act(() => {
+    Reflect.apply(handler as () => void, content, [
+      { nativeEvent: { layout: { x: 0, y: 0, width: 200, height } } },
+    ]);
+  });
+}
+
+afterEach(() => {
+  late.wanted = false;
+  setViewport(...PHONE);
+});
+
+describe('HomeScreenView, suggested candidates and a reported filing', () => {
+  it('renders each fixture on a phone and a desktop, light and dark', () => {
+    const fixtures = {
+      homeNewFilingMenu,
+      homeNewFilingReport,
+      homeSuggestionsPerson,
+      homeItemSuggestions,
+      homeNoFollows,
+      homeExpandedAside,
+    };
+    for (const [name, vm] of Object.entries(fixtures)) {
+      for (const [viewport, theme] of [
+        [PHONE, 'light'],
+        [DESKTOP, 'dark'],
+      ] as const) {
+        const container = draw(vm, viewport, { theme });
+        expect(screen.getByTestId('feed.screen'), name).toBeTruthy();
+        expect(container.textContent, name).not.toContain('{{');
+        expect(screen.queryByTestId('feed.right-column') !== null, name).toBe(viewport === DESKTOP);
+      }
+    }
+  });
+
+  it('homeSuggestionsPerson draws three candidates with Follow in the module', () => {
+    draw(homeSuggestionsPerson);
+    const people = moduleOf(homeSuggestionsPerson);
+    expect(shown(people).map((row) => row.name)).toEqual([
+      'Fixture Candidate Lee',
+      'Fixture Candidate Ortiz',
+      'Fixture Candidate Park',
+    ]);
+    expectFollowButtons('feed.suggestions', people);
+    const module = screen.getByTestId('feed.suggestions');
+    expect(
+      within(module)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Follow', 'Following', 'Follow']);
+    expect(screen.queryByTestId('feed.aside-people')).toBeNull();
+  });
+
+  it('homeSuggestionsPerson draws the same three under "People in your races" at expanded', () => {
+    draw(homeSuggestionsPerson, DESKTOP);
+    const people = asideOf(homeSuggestionsPerson);
+    expect(shown(people).map((row) => row.id)).toEqual(
+      shown(moduleOf(homeSuggestionsPerson)).map((row) => row.id),
+    );
+    expectFollowButtons('feed.aside-people', people);
+    const aside = screen.getByTestId('feed.aside-people');
+    expect(within(aside).getByRole('heading', { name: 'People in your races' })).toBeTruthy();
+    // The module in the feed keeps its own ids beside the right column's.
+    expectFollowButtons('feed.suggestions', moduleOf(homeSuggestionsPerson));
+  });
+
+  it('keeps a long name and its Follow button on a small phone at 130% text', () => {
+    draw(homeSuggestionsPerson, SMALL_PHONE, { textScale: 1.3 });
+    expectFollowButtons('feed.suggestions', moduleOf(homeSuggestionsPerson));
+    expect(screen.getByTestId('feed.suggestions').textContent).toContain('Fixture Candidate Ortiz');
+  });
+
+  it('the earlier fixtures give their people a Follow button and leave a roster-only person out', () => {
+    draw(homeItemSuggestions);
+    const mixed = moduleOf(homeItemSuggestions);
+    expect(mixed.map((person) => person.kind)).toEqual(['user', 'person', 'person']);
+    expect(shown(mixed)).toHaveLength(2);
+    expectFollowButtons('feed.suggestions', mixed);
+
+    draw(homeNoFollows);
+    const noFollows = moduleOf(homeNoFollows);
+    expect(shown(noFollows)).toHaveLength(3);
+    expectFollowButtons('feed.suggestions', noFollows);
+
+    draw(homeExpandedAside, DESKTOP);
+    const aside = asideOf(homeExpandedAside);
+    expect(aside.map((person) => person.kind)).toEqual(['user', 'user', 'person']);
+    expectFollowButtons('feed.aside-people', aside);
+  });
+
+  it.each([SMALL_PHONE, DESKTOP])(
+    'homeNewFilingMenu opens the filing card with Report fourth at %i',
+    (...viewport) => {
+      draw(homeNewFilingMenu, viewport);
+      const first = homeNewFilingMenu.data.items[0];
+      if (first?.kind !== 'office' || first.item.type !== 'new_filing') {
+        throw new Error('the first item is not a new filing');
+      }
+      expect(homeNewFilingMenu.data.openMenuItemId).toBe(first.item.id);
+      expect(screen.getByTestId('feed.item-box').getAttribute('href')).toBe(first.boxHref);
+      const menu = screen.getByRole('menu', { name: 'Item actions' });
+      expect(
+        within(menu)
+          .getAllByRole('menuitem')
+          .map((item) => [item.getAttribute('data-testid'), item.textContent]),
+      ).toEqual([
+        ['feed.item-share', 'Share'],
+        ['feed.item-why', 'Why am I seeing this?'],
+        ['feed.item-hide', 'Not interested'],
+        ['feed.item-report', 'Report'],
+      ]);
+      expect(screen.queryByTestId('safety.report-sheet')).toBeNull();
+    },
+  );
+
+  it('places a menu that is open before its item is drawn', () => {
+    vi.useFakeTimers();
+    try {
+      late.wanted = true;
+      draw(homeNewFilingMenu, DESKTOP);
+      const surface = () => screen.getByRole('dialog', { name: 'Item actions' });
+      const settle = (ms: number) => {
+        act(() => {
+          vi.advanceTimersByTime(ms);
+        });
+      };
+      layOut(surface(), 176);
+      settle(motion.duration.fade);
+      // No item, so no header to stand by: the menu waits unseen.
+      expect(screen.queryByTestId('feed.item-menu')).toBeNull();
+      expect(surface().style.opacity).toBe('0');
+      act(() => {
+        late.draw();
+      });
+      expect(screen.getByTestId('feed.item-menu')).toBeTruthy();
+      settle(1);
+      settle(motion.duration.fade);
+      expect(surface().style.opacity).toBe('1');
+      expect(within(surface()).getAllByRole('menuitem')).toHaveLength(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports a new filing as a filing match', () => {
+    draw(homeNewFilingReport);
+    expect(homeNewFilingReport.data.report.target?.type).toBe('candidacy');
+    const sheet = screen.getByTestId('safety.report-sheet');
+    expect(
+      within(sheet).getByRole('heading', { level: 2, name: 'Report this filing match' }),
+    ).toBeTruthy();
+    expect(
+      within(sheet).getByRole('radiogroup', { name: 'Report this filing match' }),
+    ).toBeTruthy();
+    // One sheet, the shared one, and no menu beside it.
+    expect(screen.getAllByRole('heading', { name: 'Report this filing match' })).toHaveLength(1);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+});

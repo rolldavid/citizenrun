@@ -1382,4 +1382,111 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
     expect(sidebar.counts['member_ungrounded']).toBeUndefined();
     expectQuotesClean(sidebar, sidebarHtml);
   });
+
+  it('recovers special-district officer titles and varied name formats while strictly rejecting staff', () => {
+    const page = (html: string) =>
+      readBodyPage({
+        url: 'https://www.fixturemetro.example.org/board',
+        html,
+        role: 'members',
+        today: TODAY,
+      });
+
+    for (const title of [
+      'President',
+      'Vice President',
+      'Board President',
+      'Secretary',
+      'Board Secretary',
+      'Treasurer',
+      'Board Treasurer',
+      'Secretary/Treasurer',
+      'Secretary-Treasurer',
+      'Secretary & Treasurer',
+      'Assistant Secretary',
+      'Asst. Secretary',
+      'Assistant Treasurer',
+      'Assistant Secretary/Treasurer',
+      'Director - Seat 1',
+      'Pres.',
+      'V.P.',
+      'Sec./Treas.',
+    ]) {
+      expect(roleOfTitle(title, seatLabelOf(title)), title).toBe('member');
+    }
+
+    for (const staffTitle of [
+      'Town Clerk',
+      'City Clerk',
+      'Clerk-Treasurer',
+      'City Manager',
+      'District Manager',
+      'Executive Director',
+      'Executive Secretary',
+      'Recording Secretary',
+      'Secretary to the Board',
+      'Assistant Secretary to the Board',
+      'Administrative Assistant',
+      'Executive Assistant',
+      'Board Assistant',
+      'Assistant Director',
+      'Assistant City Manager',
+      'Attorney',
+      'General Counsel',
+      'District Engineer',
+      'Superintendent',
+      'City Treasurer',
+      'County Treasurer',
+      'Finance Director',
+    ]) {
+      expect(roleOfTitle(staffTitle, null), staffTitle).toBeNull();
+    }
+
+    for (const [raw, expectedFull, expectedTitles] of [
+      ['Secretary/Treasurer Avery Quill', 'Avery Quill', ['Secretary/Treasurer']],
+      ['Assistant Secretary Blake Marrow', 'Blake Marrow', ['Assistant Secretary']],
+      ['Director - Seat 1: Dr. Dana Okafor-Reyes', 'Dana Okafor-Reyes', ['Director', 'Seat 1']],
+      ['Rev. Hon. Emery Vance III', 'Emery Vance III', []],
+      ['Quill, Avery - Secretary/Treasurer', 'Avery Quill', ['Secretary/Treasurer']],
+      ['Marrow, Blake, Assistant Secretary', 'Blake Marrow', ['Assistant Secretary']],
+      ["O'Connor, Mary-Ann, Jr.", "Mary-Ann O'Connor Jr.", []],
+      ['García-López, José | Board President', 'José García-López', ['Board President']],
+      ['Avery Quill / Treasurer', 'Avery Quill', ['Treasurer']],
+      ['*Harper Lune*', 'Harper Lune', []],
+    ] as const) {
+      const parsed = memberName(raw);
+      expect(parsed?.name.full, raw).toBe(expectedFull);
+      expect(parsed?.titles, raw).toEqual(expectedTitles);
+    }
+
+    // Colorado special-district board table with officer titles, multiline name cells, vacant seats,
+    // section banner rows, and staff rows.
+    const coBoardHtml = `<main><h1>Fixture Metropolitan District</h1><table>
+      <thead><tr><th>Board of Directors</th><th>Officer Position</th><th>Term Expiration</th></tr></thead>
+      <tbody>
+        <tr><td colspan="3">Current Board</td></tr>
+        <tr><td><strong>Dr. Avery Q. Quill*</strong><br>Board President</td><td></td><td>May 2027</td></tr>
+        <tr><td>Rev. Blake Marrow Jr.</td><td>Vice President</td><td>May 2029</td></tr>
+        <tr><td>O'Connor, Dana</td><td>Treasurer</td><td>May 2027</td></tr>
+        <tr><td>Emery García-López III</td><td>Secretary/Treasurer</td><td>May 2029</td></tr>
+        <tr><td>Harper Lune</td><td>Assistant Secretary</td><td>May 2027</td></tr>
+        <tr><td>VACANT</td><td>Director</td><td>May 2029</td></tr>
+        <tr><td>Pat Staffson</td><td>District Manager</td><td></td></tr>
+        <tr><td>Sam Counsel</td><td>General Counsel</td><td></td></tr>
+        <tr><td>Alex Admin</td><td>Administrative Assistant</td><td></td></tr>
+      </tbody>
+    </table></main>`;
+    const coRead = page(coBoardHtml);
+    expect(coRead.family).toBe('table');
+    expect(summary(coRead).map((m) => [m.name, m.role, m.end])).toEqual([
+      ['Avery Q. Quill', 'member', '2027-05'],
+      ['Blake Marrow Jr.', 'member', '2029-05'],
+      ["Dana O'Connor", 'member', '2027-05'],
+      ['Emery García-López III', 'member', '2029-05'],
+      ['Harper Lune', 'member', '2027-05'],
+    ]);
+    expect(coRead.counts['member_unreadable_name']).toBeUndefined();
+    expect(coRead.counts['member_not_a_member']).toBe(3);
+    expectQuotesClean(coRead, coBoardHtml);
+  });
 });

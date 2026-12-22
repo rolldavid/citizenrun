@@ -460,6 +460,65 @@ describe('useCreateViewModel', () => {
     expect(hook.result.current.tags).toHaveLength(4);
   });
 
+  it('a chosen person becomes a person tag of the post', async () => {
+    const lee = {
+      id: '01890000-0000-7000-8000-000000000921',
+      slug: 'fixture-candidate-lee',
+      name: 'Fixture Candidate Lee',
+      party: null,
+      partyLabel: {
+        kind: 'unknown' as const,
+        key: null,
+        name: null,
+        lines: [],
+        sourceUrl: null,
+        asOf: null,
+        stale: false,
+        conflict: false,
+      },
+      photo: null,
+      photoCredit: null,
+      claimed: true,
+      rosterOnly: false,
+      retiredAt: null,
+      viewer: { following: false },
+    };
+    const empty: SearchResult = { searchId: null, intent: 'name', powers: [], items: [] };
+    stub.use([
+      {
+        method: 'GET',
+        path: '/v1/search',
+        reply: (request) =>
+          json(
+            200,
+            request.query.type === 'person'
+              ? { ...empty, items: [{ kind: 'person', person: lee, office: null }] }
+              : empty,
+          ),
+      },
+    ]);
+    const start = vi.spyOn(postUpload, 'start').mockReturnValueOnce(false);
+    const hook = mount();
+    await toDetails(hook);
+    act(() => {
+      hook.result.current.tagPicker.onQueryChange('lee');
+    });
+    await advance(300);
+    expect(hook.result.current.tagPicker.results).toEqual([{ kind: 'person', person: lee }]);
+    act(() => {
+      hook.result.current.tagPicker.onToggle(lee.id);
+    });
+    expect(hook.result.current.tags).toEqual([
+      { id: lee.id, kind: 'person', label: 'Fixture Candidate Lee' },
+    ]);
+    act(() => {
+      hook.result.current.onPost('');
+    });
+    expect(start.mock.calls[0]?.[0]).toMatchObject({
+      tags: [{ targetType: 'person', targetId: lee.id }],
+    });
+  });
+
   it("the drop zone is live only on the dialog's pick stage", () => {
     const screen = mount();
     expect(uploadFake.calls).toEqual([{ op: 'useFileDrop', enabled: false }]);

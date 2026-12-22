@@ -2,7 +2,14 @@ import { selectionForOffice } from '../map/office-selection';
 // SCR-explore: one view-model per state of the screen, for the screen registry and the design
 // review. Every office is an invented "Fixture" office of the state ZZ; a fixture that draws the map
 // carries a sentinel tile version, and the dev wrapper draws the running stack's map in its place.
-import type { Issue, OfficeSummary, PostView, UserSummary } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  Issue,
+  OfficeSummary,
+  PersonSummary,
+  PostView,
+  UserSummary,
+} from '@citizenrun/shared';
 
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
 import {
@@ -13,7 +20,7 @@ import {
   fixtureUser,
   fixtureVideoMedia,
 } from '@/lib/view-models/__fixtures__/social';
-import type { OfficeEntry } from '@/lib/view-models/common.types';
+import type { OfficeEntry, PersonEntry } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 
 import type { MapSelection } from '../map/office-map.types';
@@ -107,20 +114,39 @@ function postCell(value: PostView): ExploreCell {
   return { kind: 'post', post: value, href: `/p/${value.id}` };
 }
 
+/** The candidate cells of the mixed grid. */
+type CandidateCell = Extract<ExploreCell, { kind: 'candidate' }>;
+
 /**
- * The order of the mixed grid with no candidates: five offices, then a post, the candidate's slot
- * going to an office; once the offices run out, the posts.
+ * The order of the mixed grid: four offices, a candidate, then a post. A slot whose list has run out
+ * goes to the next office; once the offices run out, to the candidates, then the posts.
  */
-function mixed(offices: readonly OfficeSummary[], posts: readonly PostView[]): ExploreCell[] {
+function mixed(
+  offices: readonly OfficeSummary[],
+  posts: readonly PostView[],
+  candidates: readonly CandidateCell[] = [],
+): ExploreCell[] {
   const cells: ExploreCell[] = [];
   let o = 0;
+  let c = 0;
   let p = 0;
-  for (let slot = 0; o < offices.length || p < posts.length; slot = (slot + 1) % 6) {
+  const left = (): boolean => o < offices.length || c < candidates.length || p < posts.length;
+  for (let slot = 0; left(); slot = (slot + 1) % 6) {
     const office = offices[o];
+    const candidate = candidates[c];
     const next = posts[p];
-    if (office !== undefined && (slot < 5 || next === undefined)) {
+    if (slot === 4 && candidate !== undefined) {
+      cells.push(candidate);
+      c += 1;
+    } else if (slot === 5 && next !== undefined) {
+      cells.push(postCell(next));
+      p += 1;
+    } else if (office !== undefined) {
       cells.push({ kind: 'office', office: entryOf(office) });
       o += 1;
+    } else if (candidate !== undefined) {
+      cells.push(candidate);
+      c += 1;
     } else if (next !== undefined) {
       cells.push(postCell(next));
       p += 1;
@@ -128,6 +154,121 @@ function mixed(offices: readonly OfficeSummary[], posts: readonly PostView[]): E
   }
   return cells;
 }
+
+// The filed candidates: invented people, the same as the office page's, defined again here since
+// fixture files are not shared across features.
+
+const FILINGS_URL = 'https://example.test/filings';
+
+function candidatePerson(name: string, id: string, claimed: boolean): PersonSummary {
+  return {
+    id,
+    slug: name.toLowerCase().replaceAll(' ', '-'),
+    name,
+    party: null,
+    partyLabel: {
+      kind: 'unknown',
+      key: null,
+      name: null,
+      lines: [],
+      sourceUrl: null,
+      asOf: null,
+      stale: false,
+      conflict: false,
+    },
+    photo: null,
+    photoCredit: null,
+    claimed,
+    rosterOnly: false,
+    retiredAt: null,
+    viewer: { following: false },
+  };
+}
+
+const LEE = candidatePerson('Fixture Candidate Lee', '01890000-0000-7000-8000-000000001901', true);
+const ORTIZ = candidatePerson(
+  'Fixture Candidate Ortiz',
+  '01890000-0000-7000-8000-000000001902',
+  false,
+);
+
+function candidacyOf(
+  id: string,
+  person: PersonSummary,
+  office: OfficeSummary,
+  history: CandidacyView['statusHistory'],
+): CandidacyView {
+  const last = history.at(-1);
+  if (last === undefined) throw new Error('A candidacy has at least one status');
+  return {
+    id,
+    person,
+    office: {
+      id: office.id,
+      slug: office.slug,
+      title: office.title,
+      state: office.state,
+      jurisdictionName: office.jurisdiction.name,
+      retiredAt: null,
+    },
+    electionId: office.nextElection?.id ?? '01890000-0000-7000-8000-000000001920',
+    electionDate: office.nextElection?.electionDate ?? '2027-04-06',
+    electionKind: 'general',
+    electionParty: null,
+    party: null,
+    partyLabel: person.partyLabel,
+    status: last.status,
+    statusHistory: history,
+    filedOn: history[0]?.on ?? null,
+    sourceUrl: FILINGS_URL,
+    campaignLinks: [],
+  };
+}
+
+const [LEE_OFFICE, ORTIZ_OFFICE] = FIXTURE_EXPLORE_OFFICES;
+if (LEE_OFFICE === undefined || ORTIZ_OFFICE === undefined) {
+  throw new Error('Missing fixture offices');
+}
+
+function candidateCell(candidacy: CandidacyView, office: OfficeSummary): CandidateCell {
+  return { kind: 'candidate', candidacy, office, href: `/c/${candidacy.person.slug}` };
+}
+
+const LEE_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001911', LEE, LEE_OFFICE, [
+  { status: 'filed', on: '2027-03-02', sourceUrl: FILINGS_URL },
+]);
+const ORTIZ_CANDIDACY = candidacyOf('01890000-0000-7000-8000-000000001912', ORTIZ, ORTIZ_OFFICE, [
+  { status: 'filed', on: '2027-02-20', sourceUrl: FILINGS_URL },
+  { status: 'qualified', on: '2027-03-01', sourceUrl: FILINGS_URL },
+]);
+
+/** Lee's and Ortiz's cells, in the grid's order. */
+const CANDIDATES: readonly CandidateCell[] = [
+  candidateCell(LEE_CANDIDACY, LEE_OFFICE),
+  candidateCell(ORTIZ_CANDIDACY, ORTIZ_OFFICE),
+];
+
+/** Lee's cell with nothing known of the office's issues and dates, nor of the filing date. */
+const CANDIDATES_UNKNOWN: readonly CandidateCell[] = [
+  candidateCell(
+    { ...LEE_CANDIDACY, filedOn: null },
+    {
+      ...LEE_OFFICE,
+      headlineIssueId: null,
+      issues: [],
+      filingDeadline: null,
+      filingStatus: 'dates_not_known',
+    },
+  ),
+  candidateCell(ORTIZ_CANDIDACY, ORTIZ_OFFICE),
+];
+
+/** A People row: the person's page; Follow does nothing in a fixture. */
+function personEntryOf(person: PersonSummary): PersonEntry {
+  return { person, href: `/c/${person.slug}`, onToggleFollow: noop };
+}
+
+const PEOPLE: readonly PersonEntry[] = [personEntryOf(LEE), personEntryOf(ORTIZ)];
 
 /** Three posts for the mixed grid, the second a clip drawn by its poster. */
 const GRID_POSTS: readonly PostView[] = [post(1), post(2, true), post(3)];
@@ -210,6 +351,7 @@ const SEARCH: ExploreSearch = {
   status: 'idle',
   places: [],
   offices: [],
+  people: [],
   users: [],
   onQueryChange: noop,
   onFocusChange: noop,
@@ -314,7 +456,15 @@ export const exploreLoading = { status: 'loading' } satisfies ExploreViewModel;
 
 export const exploreGrid = ready({
   ...GRID_DATA,
-  grid: { ...GRID_DATA.grid, items: mixed(FIXTURE_EXPLORE_OFFICES, GRID_POSTS) },
+  grid: { ...GRID_DATA.grid, items: mixed(FIXTURE_EXPLORE_OFFICES, GRID_POSTS, CANDIDATES) },
+}) satisfies ExploreViewModel;
+
+export const exploreGridCandidateUnknown = ready({
+  ...GRID_DATA,
+  grid: {
+    ...GRID_DATA.grid,
+    items: mixed(FIXTURE_EXPLORE_OFFICES, GRID_POSTS, CANDIDATES_UNKNOWN),
+  },
 }) satisfies ExploreViewModel;
 
 export const exploreGridPosts = ready({
@@ -402,7 +552,12 @@ export const exploreSearch = ready(
       { id: 'p1', label: 'Fixture County, ZZ', kind: 'county' },
     ],
     offices: FIXTURE_EXPLORE_OFFICES.slice(0, 4).map(entryOf),
+    people: PEOPLE,
   }),
+) satisfies ExploreViewModel;
+
+export const exploreSearchPeopleOnly = ready(
+  searchData({ status: 'ready', people: PEOPLE }),
 ) satisfies ExploreViewModel;
 
 export const exploreSearchAccounts = ready(

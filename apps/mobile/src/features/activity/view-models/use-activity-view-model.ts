@@ -2,18 +2,33 @@ import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { useUserFollowToggle } from '@/features/profile';
-import { useScreenFocused } from '@/lib/navigation';
+import { navigateTo, requestClaimDialog, useScreenFocused } from '@/lib/navigation';
 import { usePushDeviceState } from '@/lib/push-permission';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 
 import { useMarkRead } from '../data/mark-read';
 import { useNotificationPages } from '../data/notification-pages';
+import { usePersonClaimStates } from '../data/person-claims';
 
-import { READ_DELAY_MS, activityListStatus, buildActivity, unreadHeads } from './activity.build';
+import {
+  READ_DELAY_MS,
+  activityListStatus,
+  buildActivity,
+  claimActionOf,
+  claimPromptPeople,
+  unreadHeads,
+} from './activity.build';
+import type { ClaimLookup, ClaimPrompt } from './activity.build';
 import type { ActivityViewModel } from './activity.types';
 
 const NO_PAGES: readonly NotificationsPage[] = [];
+
+/** "This is me" (D-798): the person page opens its claim dialog on its first ready render. */
+function openClaimDialog(personId: string, href: string): void {
+  requestClaimDialog(personId);
+  navigateTo(href);
+}
 
 // SCR-activity, PC6B-26, PC6B-27
 export function useActivityViewModel(): ActivityViewModel {
@@ -80,9 +95,25 @@ export function useActivityViewModel(): ActivityViewModel {
     hasNextPage,
   });
 
+  // The claim state of the people the loaded claim prompts name (E-PPL-01), five at most.
+  const claimPersonIds = useMemo(
+    () => claimPromptPeople(loadedPages).map((person) => person.id),
+    [loadedPages],
+  );
+  const claimStates = usePersonClaimStates(claimPersonIds);
+  const claimAction = useCallback(
+    (n: ClaimPrompt) => {
+      const state = claimStates[claimPersonIds.indexOf(n.person.id)];
+      // A person not looked up, or whose answer has not come, starts idle.
+      const lookup: ClaimLookup = state === undefined || state === null ? 'unknown' : state;
+      return claimActionOf(n, lookup, openClaimDialog);
+    },
+    [claimPersonIds, claimStates],
+  );
+
   const grouped = useMemo(
-    () => buildActivity({ pages: loadedPages, zone, onOpen, onToggleFollow }),
-    [loadedPages, zone, onOpen, onToggleFollow],
+    () => buildActivity({ pages: loadedPages, zone, onOpen, onToggleFollow, claimAction }),
+    [loadedPages, zone, onOpen, onToggleFollow, claimAction],
   );
 
   const { supported, permission, onEnable, onOpenSettings } = device;

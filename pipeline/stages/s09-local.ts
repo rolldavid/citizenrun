@@ -110,6 +110,8 @@ import {
   SdDistrictSchema,
   SdHeaderError,
   SdHolderRowSchema,
+  districtFallbackKey,
+  districtNameKey,
   linkSdHolders,
   loadDolaDistricts,
   loadSpdpidRoster,
@@ -643,6 +645,30 @@ import {
   readVtJustices,
 } from '../sources/state-local-rosters/vt-justices.ts';
 import { vtJusticeHoldings } from './local/vt-justices.ts';
+import {
+  IL_COOK_WEBSITES,
+  readCookMunicipalWebsites,
+} from '../sources/state-local-rosters/il-cook-websites.ts';
+import {
+  MO_DPS_SHERIFFS,
+  moDpsSheriffTitle,
+  readMoDpsSheriffs,
+} from '../sources/state-local-rosters/mo-dps-sheriffs.ts';
+import {
+  ID_SOS_CLERKS,
+  idSosClerkTitle,
+  readIdCountyClerks,
+} from '../sources/state-local-rosters/id-sos-clerks.ts';
+import {
+  WV_SOS_CLERKS,
+  readWvCountyClerks,
+  wvSosClerkTitle,
+} from '../sources/state-local-rosters/wv-sos-clerks.ts';
+import {
+  TX_SOS_COUNTY_OFFICERS,
+  readTxSosCountyOfficers,
+  txSosCountyOfficerTitle,
+} from '../sources/state-local-rosters/tx-sos-county-officers.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -1469,9 +1495,24 @@ export function directoryUnit(
   row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
   units: readonly Pick<BJurisdiction, 'source_key' | 'kind' | 'name'>[],
 ): string | null {
+  const kinds = unitKinds(row.unit_kind);
+  if (row.unit_kind === 'special_district') {
+    const key = districtNameKey(row.unit_name);
+    if (key === '') return null;
+    const exact = units.filter(
+      (unit) => kinds.includes(unit.kind) && districtNameKey(unit.name) === key,
+    );
+    if (exact.length === 1) return exact[0]?.source_key ?? null;
+    if (exact.length > 1) return null;
+    const fallbackKey = districtFallbackKey(row.unit_name);
+    if (fallbackKey === '') return null;
+    const fallback = units.filter(
+      (unit) => kinds.includes(unit.kind) && districtFallbackKey(unit.name) === fallbackKey,
+    );
+    return fallback.length === 1 ? (fallback[0]?.source_key ?? null) : null;
+  }
   const key = directoryPlaceKey(row.unit_name);
   if (key === '') return null;
-  const kinds = unitKinds(row.unit_kind);
   const found = units.filter(
     (unit) => kinds.includes(unit.kind) && directoryPlaceKey(unit.name) === key,
   );
@@ -1486,9 +1527,46 @@ export function directoryUnit(
   return null;
 }
 
+const SCHOOL_SUFFIX =
+  /\s+(?:public\s+schools|school\s+(?:division|district|system|board)|schools)$/iu;
+
+/**
+ * Resolves a Virginia Department of Elections school-board schedule row (whose schedule prints the
+ * parent county, city or town name) to its dependent `school_district` unit — first via the
+ * authoritative `parent_key` link, else by unique normalized division name matching locality kind.
+ * Never falls back to the general-purpose county/city/town unit.
+ */
+function vaSchoolUnit(
+  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
+  units: readonly Pick<BJurisdiction, 'source_key' | 'kind' | 'name' | 'parent_key'>[],
+): string | null {
+  const parentKey = directoryUnit(row, units);
+  if (parentKey !== null) {
+    const children = units.filter(
+      (unit) => unit.kind === 'school_district' && unit.parent_key === parentKey,
+    );
+    if (children.length === 1) return children[0]?.source_key ?? null;
+    if (children.length > 1) return null;
+  }
+  const targetKey = directoryPlaceKey(row.unit_name);
+  if (targetKey === '') return null;
+  const matched = units.filter((unit) => {
+    if (unit.kind !== 'school_district') return false;
+    const base = unit.name.replace(SCHOOL_SUFFIX, '').trim();
+    if (base === unit.name.trim()) return false;
+    const isCounty = /\bcounty$/iu.test(base);
+    const isCity = /\bcity$/iu.test(base);
+    if (row.unit_kind === 'county' && !isCounty) return false;
+    if (row.unit_kind === 'city' && isCounty) return false;
+    if (row.unit_kind === 'town' && (isCounty || isCity)) return false;
+    return directoryPlaceKey(base) === targetKey;
+  });
+  return matched.length === 1 ? (matched[0]?.source_key ?? null) : null;
+}
+
 /** A body's name or a member's title: the words of a governing body. */
 const BODY_WORDS =
-  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
+  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|(?:soil\s+and\s+water\s+)?conservation\s+district\s+directors?|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
 /** Bodies that are not the unit's governing body. */
 const OTHER_BODY_WORDS =
   /\b(?:elections?|canvass|zoning|planning|appeals|library|health|assessment|equalization|review|ethics|personnel|civil\s+service)\b/i;
@@ -1613,6 +1691,10 @@ const exactTitles = new Map<
   [ND_COURTS_OFFICERS.key, northDakotaCourtOfficerTitle],
   [VT_CLERKS_TREASURERS.key, vtClerkTreasurerTitle],
   [CA_COUNTY_ELECTIONS.key, caCountyClerkTitle],
+  [MO_DPS_SHERIFFS.key, moDpsSheriffTitle],
+  [ID_SOS_CLERKS.key, idSosClerkTitle],
+  [WV_SOS_CLERKS.key, wvSosClerkTitle],
+  [TX_SOS_COUNTY_OFFICERS.key, txSosCountyOfficerTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -1998,6 +2080,9 @@ export function placeDirectoryRows(input: {
       bump('directory_out_of_scope');
       continue;
     }
+    const vaSchool =
+      row.directory === VA_ELECT_SCHEDULES.key &&
+      (row.office_title === 'School Board' || row.body_name === 'School Board');
     const unitKey = countySeat
       ? countySeat.unit
       : numbered
@@ -2008,7 +2093,9 @@ export function placeDirectoryRows(input: {
             ? ohioCommitteeUnit(committee, row, input.units, input.today)
             : partyChair
               ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
-              : directoryUnit(row, input.units);
+              : vaSchool
+                ? vaSchoolUnit(row, input.units)
+                : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
         bump('directory_out_of_scope');
@@ -4747,6 +4834,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
+    [ID_SOS_CLERKS.key, readIdCountyClerks],
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
   ],
   IN: [[IN_AIM.key, readInAim]],
@@ -4765,7 +4853,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
     ...mnTownships.map((s): DirectoryReader => [s.key, (ctx) => readTownships(ctx, s)]),
   ],
-  MO: [[MO_MANUAL.key, readMissouriManual]],
+  MO: [
+    [MO_MANUAL.key, readMissouriManual],
+    [MO_DPS_SHERIFFS.key, readMoDpsSheriffs],
+  ],
   MS: [[MS_DIRECTORY.key, readMississippi]],
   MT: [[MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)]],
   KS: [
@@ -4846,6 +4937,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readIllinoisTownships(ctx, s),
     ]),
     [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
+    [IL_COOK_WEBSITES.key, readCookMunicipalWebsites],
     [rockIsland.key, (ctx) => readIllinoisRegister(ctx, rockIsland)],
     [SANGAMON_COMMITTEE.key, readSangamon],
     [KANE_COMMITTEE.key, readKane],
@@ -4867,6 +4959,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_COURTS, readTexasCountyCourts],
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],
+    [TX_SOS_COUNTY_OFFICERS.key, readTxSosCountyOfficers],
   ],
   UT: [[UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)]],
   VA: [
@@ -4889,7 +4982,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CLARK_DEMOCRATIC_PCOS.key, readClarkDemocratic],
     ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ],
-  WV: [[WV_COURTS.key, readWvCourts]],
+  WV: [
+    [WV_COURTS.key, readWvCourts],
+    [WV_SOS_CLERKS.key, readWvCountyClerks],
+  ],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],

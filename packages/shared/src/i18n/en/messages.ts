@@ -56,6 +56,7 @@ export const messages = {
     closed: "You can't message this account.",
     notFound: 'This conversation is not available.',
     announce: 'New message from {{name}}.',
+    unverified: 'Not verified as a candidate.',
   },
   stamp: {
     today: 'Today, {{time}}',

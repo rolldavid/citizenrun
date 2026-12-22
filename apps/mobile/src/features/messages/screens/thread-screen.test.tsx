@@ -541,6 +541,93 @@ describe('ThreadScreenView', () => {
     expect(screen.queryByTestId('messages.wait-error')).toBeNull();
   });
 
+  it('tells the offerer the candidate is not verified', async () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      await draw('threadHelpWaiting', viewport);
+      const line = screen.getByTestId('messages.unverified');
+      expect(line.textContent).toBe('Not verified as a candidate.');
+      // Plain words under the bar and above the messages: no notice, and nothing to press.
+      expect(line.getAttribute('role')).toBeNull();
+      expect(line.closest('[role="status"], [role="alert"], a, [role="button"]')).toBeNull();
+      expect(follows(screen.getByTestId('messages.thread-profile'), line)).toBe(true);
+      expect(follows(line, screen.getByTestId('messages.thread'))).toBe(true);
+      expect(screen.getByTestId('messages.thread').contains(line)).toBe(false);
+    }
+    // It stays once the candidate has answered, while no claim is approved.
+    await draw('threadHelpReplied');
+    expect(screen.getByTestId('messages.unverified').textContent).toBe(
+      'Not verified as a candidate.',
+    );
+    // With no connection it stands under the line that says so.
+    await drawView(
+      <ThreadScreenView vm={{ ...readyOf(fixture('threadHelpWaiting')), stale: true }} />,
+    );
+    expect(
+      follows(
+        screen.getByTestId('messages.thread-screen-offline-retry'),
+        screen.getByTestId('messages.unverified'),
+      ),
+    ).toBe(true);
+    // The candidate is told nothing of the kind, and no other thread is.
+    await draw('threadHelpCandidate');
+    expect(screen.queryByTestId('messages.unverified')).toBeNull();
+    expect(screen.queryByText('Not verified as a candidate.')).toBeNull();
+    await draw('threadActive');
+    expect(screen.queryByTestId('messages.unverified')).toBeNull();
+  });
+
+  it('closes the composer until the candidate replies', async () => {
+    await draw('threadHelpWaiting');
+    // An active conversation the help gate holds: the one sentence, and nothing to send with.
+    expect(readyOf(fixture('threadHelpWaiting')).data.conversation?.state).toBe('active');
+    const wait = await screen.findByTestId('messages.wait-error');
+    expect(wait.textContent).toBe(WAIT);
+    expect(screen.queryByTestId('messages.composer')).toBeNull();
+    expect(screen.queryByTestId('messages.send')).toBeNull();
+    expect(screen.queryByTestId('messages.attach')).toBeNull();
+    // The offer itself is an ordinary bubble of the viewer's own.
+    expect(bubbles().map((bubble) => bubble.textContent)).toEqual([
+      "I'd like to help with your campaign",
+    ]);
+
+    // Once the candidate has answered, the composer is back.
+    await draw('threadHelpReplied');
+    expect(await field()).toBeTruthy();
+    expect(screen.getByTestId('messages.send')).toBeTruthy();
+    expect(screen.queryByTestId('messages.wait-error')).toBeNull();
+    expect(screen.queryByText(WAIT)).toBeNull();
+
+    // The candidate can answer from the start.
+    await draw('threadHelpCandidate');
+    expect(await field()).toBeTruthy();
+    expect(screen.queryByTestId('messages.wait-error')).toBeNull();
+    expect(bubbles().map((bubble) => bubble.textContent)).toEqual([
+      "I'd like to help with your campaign",
+    ]);
+  });
+
+  it('keeps links as text', async () => {
+    await draw('threadHelpReplied');
+    const thread = screen.getByTestId('messages.thread');
+    const reply = within(thread).getByText(/https:\/\/example\.test\/volunteer/);
+    // The address is read, and nothing makes it a link.
+    expect(reply.textContent).toBe(
+      'Thank you. The sign-up sheet is at https://example.test/volunteer',
+    );
+    expect(reply.closest('a, [role="link"]')).toBeNull();
+    expect(screen.queryAllByTestId('messages.bubble-link')).toHaveLength(0);
+    expect(thread.querySelectorAll('a')).toHaveLength(0);
+    // The same thread with links allowed draws the link: the fixture is what keeps it text.
+    await drawView(
+      <ThreadScreenView vm={withComposer('threadHelpReplied', { linksAllowed: true })} />,
+    );
+    expect(
+      within(screen.getByTestId('messages.thread'))
+        .getAllByTestId('messages.bubble-link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['https://example.test/volunteer']);
+  });
+
   it('new pair', async () => {
     await draw('threadNew');
     expect(screen.getByTestId('messages.thread-new').textContent).toBe(

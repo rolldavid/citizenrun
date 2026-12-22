@@ -52,6 +52,7 @@ import {
   seenMessageIdFor,
   shareDecision,
   threadMessages,
+  unverifiedCandidateOf,
 } from './thread.build';
 import type { ComposerState, ThreadBinders } from './thread.build';
 import type { ThreadReady, ThreadToast, ThreadViewModel } from './thread.types';
@@ -583,7 +584,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
       answering: thread.answering,
     },
     muted: conversation?.muted ?? false,
-    unverifiedCandidate: conversation?.unverifiedCandidate ?? false,
+    unverifiedCandidate: unverifiedCandidateOf(conversation),
     zone,
     onToggleMute,
     onDeleteConversation,

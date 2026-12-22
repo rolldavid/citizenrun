@@ -1,7 +1,7 @@
 import { officeSourceLines } from '@citizenrun/cards';
 import type { FilingWindowInput, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createRef, useCallback, useMemo, useState, useEffect, useRef } from 'react';
-import type { JSX } from 'react';
+import type { JSX, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance } from 'react-native';
@@ -113,6 +113,29 @@ function CardSources({
   );
 }
 
+/**
+ * Where an item's menu stands: the right end of its header. The menu measures its anchor as it
+ * opens, so the anchor of an item whose menu is already open says when it is in the page.
+ */
+function MenuAnchor({
+  anchor,
+  itemKey,
+  top,
+  open,
+  onDrawn,
+}: {
+  anchor: RefObject<ViewInstance | null> | undefined;
+  itemKey: string;
+  top: number;
+  open: boolean;
+  onDrawn: (itemKey: string) => void;
+}): JSX.Element {
+  useEffect(() => {
+    if (open) onDrawn(itemKey);
+  }, [open, itemKey, onDrawn]);
+  return <View ref={anchor} collapsable={false} style={{ position: 'absolute', top, right: 0 }} />;
+}
+
 // Home's one clock: the canvases, the ledger, the Why sheet and Run all move at a sourced closing
 // minute or a midnight in a window's zone, without waiting for focus (L-filing-window-state).
 function useHomeNow(data: HomeData): Date {
@@ -183,6 +206,21 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     [anchors, data.shareItemId],
   );
   const selected = rows.find((row) => rowKey(row) === data.openMenuItemId);
+  // A menu can be open before its item is drawn. It is handed its anchor again once the item has
+  // one: a new object, which the menu measures as it does on opening.
+  const [drawnOpen, setDrawnOpen] = useState<string | null>(null);
+  const openItem = data.openMenuItemId;
+  const menuAnchor = useMemo<RefObject<ViewInstance | null>>(() => {
+    const row = anchors.get(openItem ?? '');
+    if (row === undefined) return fallback;
+    return drawnOpen === openItem
+      ? {
+          get current() {
+            return row.current;
+          },
+        }
+      : row;
+  }, [anchors, openItem, drawnOpen]);
   const overlay = !!(
     sources?.open ||
     data.openMenuItemId ||
@@ -236,14 +274,12 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
                     setSources({ office, open: true });
                   }}
                 />
-                <View
-                  ref={anchors.get(key)}
-                  collapsable={false}
-                  style={{
-                    position: 'absolute',
-                    top: size.cardHeaderMin + (repost ? size.repostBlock : 0),
-                    right: 0,
-                  }}
+                <MenuAnchor
+                  anchor={anchors.get(key)}
+                  itemKey={key}
+                  top={size.cardHeaderMin + (repost ? size.repostBlock : 0)}
+                  open={key === openItem}
+                  onDrawn={setDrawnOpen}
                 />
               </View>
             );
@@ -288,7 +324,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
         row={selected}
         offline={vm.stale}
         shareAnchor={shareAnchor}
-        anchor={anchors.get(data.openMenuItemId ?? '') ?? fallback}
+        anchor={menuAnchor}
         now={now}
         t={t}
       />

@@ -52,8 +52,8 @@ export type OfficeReadyData = {
   fieldReport: OfficeFieldReport | null; // null when logged out
   share: (() => void) | null; // SCR-office-slug: opens the share menu on the office's link
   shareMenu: ShareMenuViewModel; // SCR-office-slug: the open share menu, or its closed state
-  menu: ItemMenu; // SCR-office-slug: onShare set, every other member null; a declaration is reported from its row
-  report: ReportFlow; // SCR-office-slug: a declared runner's row opens it with { type: 'declaration', id }
+  menu: ItemMenu; // SCR-office-slug: onShare set, every other member null for every viewer; rows are reported from their own control
+  report: ReportFlow; // SCR-office-slug: a declared runner's row opens it with { type: 'declaration', id }, a filed candidate's (signed in) with { type: 'candidacy', id }
   block: BlockFlow; // SCR-office-slug
   repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenSource: (url: string) => void; // links.openExternal

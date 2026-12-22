@@ -1,12 +1,20 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { expect, it } from 'vitest';
-import { deadlineItem, fixtureFeedOffice, setLocationItem } from '@/lib/optimistic-feed.fixtures';
+import {
+  deadlineItem,
+  fixtureFeedOffice,
+  fixtureFeedPerson,
+  fixtureFeedUser,
+  setLocationItem,
+} from '@/lib/optimistic-feed.fixtures';
+import type { SuggestionEntry } from '@/lib/view-models/common.types';
 import {
   presentHomeToast,
   presentItemReason,
   presentReasonLabel,
   suggestionLine,
+  suggestionRows,
 } from './present-home';
 
 const i18n = createI18n();
@@ -80,4 +88,82 @@ it('uses translated suggestion reasons and a stable toast target', () => {
   expect(presentHomeToast({ kind: 'notCovered', territory: 'PR', seq: 4 }, t).text).toContain(
     t('common:state.pr'),
   );
+});
+
+type Person = Extract<SuggestionEntry, { kind: 'person' }>;
+const noop = (): void => undefined;
+
+/** A suggested candidate as Home's binders hand one over. */
+function suggestedPerson(
+  number: number,
+  changes: { following?: boolean; rosterOnly?: boolean; canFollow?: boolean } = {},
+): Person {
+  const { following = false, rosterOnly = false, canFollow = true } = changes;
+  const person = { ...fixtureFeedPerson(number), rosterOnly, viewer: { following } };
+  return {
+    kind: 'person',
+    reason: 'candidate_in_district',
+    entry: {
+      person,
+      href: rosterOnly ? null : `/c/${person.slug}`,
+      onToggleFollow: canFollow ? noop : null,
+    },
+  };
+}
+
+it('gives a suggested person a follow control only where the entry can follow', () => {
+  const open = suggestedPerson(1);
+  const followed = suggestedPerson(2, { following: true });
+  const closed = suggestedPerson(3, { canFollow: false });
+  const closedFollowed = suggestedPerson(4, { following: true, canFollow: false });
+  const rows = suggestionRows([open, followed, closed, closedFollowed], t);
+  expect(rows.map((row) => [row.kind, row.id, row.following, row.canFollow])).toEqual([
+    ['person', open.entry.person.id, false, true],
+    ['person', followed.entry.person.id, true, true],
+    ['person', closed.entry.person.id, false, false],
+    // The follow state is the person's own, with or without a control.
+    ['person', closedFollowed.entry.person.id, true, false],
+  ]);
+  expect(rows[0]).toEqual({
+    kind: 'person',
+    id: open.entry.person.id,
+    image: null,
+    illustration: null,
+    name: open.entry.person.name,
+    handle: null,
+    line: t('feed:suggestion.candidateInDistrict'),
+    href: `/c/${open.entry.person.slug}`,
+    following: false,
+    canFollow: true,
+  });
+});
+
+it('keeps an account row as it was and leaves a roster-only person out', () => {
+  const user = fixtureFeedUser(7);
+  const account: SuggestionEntry = {
+    kind: 'user',
+    reason: 'co_follow',
+    entry: { user, href: `/u/${user.handle}`, onToggleFollow: noop },
+  };
+  const own: SuggestionEntry = { ...account, entry: { ...account.entry, onToggleFollow: null } };
+  const roster = suggestedPerson(5, { rosterOnly: true });
+  const listed = suggestedPerson(6);
+  const rows = suggestionRows([account, roster, listed, own], t);
+  const accountRow = {
+    kind: 'user',
+    id: user.id,
+    image: user.avatar ? { key: user.avatar.key, url: user.avatar.url } : null,
+    illustration: null,
+    name: user.name,
+    handle: user.handle,
+    line: t('feed:suggestion.coFollow'),
+    href: `/u/${user.handle}`,
+    following: user.viewer.following,
+    canFollow: true,
+  };
+  expect(rows).toHaveLength(3);
+  expect(rows[0]).toEqual(accountRow);
+  expect(rows[1]?.id).toBe(listed.entry.person.id);
+  expect(rows[2]).toEqual({ ...accountRow, canFollow: false });
+  expect(rows.some((row) => row.id === roster.entry.person.id)).toBe(false);
 });

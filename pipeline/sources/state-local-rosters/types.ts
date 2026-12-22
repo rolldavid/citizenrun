@@ -151,7 +151,7 @@ export function words(value: string): string {
 }
 
 const NAME_WORD =
-  /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|la|las|le|los|van|von|st|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['‘][\p{L}'’.-]+['’]\)?|\([\p{L}'’.-]+\))$/u;
+  /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|el|la|las|le|los|van|von|st\.?|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|(?:al|el)-[\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['‘][\p{L}'’.-]+['’]\)?|\([\p{L}'’.-]+\))$/u;
 
 /** Comma in a directory name is allowed only for an unambiguous generational suffix. */
 export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>): boolean {

@@ -217,6 +217,10 @@ describe('the value must come from the quote', () => {
     expect(holds('full_time', 'no', 'a full-time position')).toBe(false);
     expect(holds('full_time', 'yes', 'a full-time position')).toBe(true);
     expect(holds('meeting_times', 'daytime,evenings', 'meets at 9:00 a.m. and 7 pm')).toBe(true);
+    expect(holds('meeting_times', 'evenings', 'meets at 06:00 PM')).toBe(true);
+    expect(holds('meeting_times', 'evenings', "meets at 7 o'clock p.m.")).toBe(true);
+    expect(holds('meeting_times', 'evenings', 'meets at 7:00 p. m.')).toBe(true);
+    expect(holds('meeting_times', 'daytime', 'meets at 09:00 a.m.')).toBe(true);
     expect(holds('meeting_times', 'daytime,evenings', 'meets at 9:00 a.m.')).toBe(false);
     expect(holds('meeting_times', 'weekends', 'meets on Saturday mornings')).toBe(true);
     expect(holds('meeting_times', 'evenings', 'meets in the evening')).toBe(true);

@@ -11,6 +11,7 @@ function dataOf(vm: InboxViewModel) {
 
 const READY = [
   inboxFixtures.inboxReady,
+  inboxFixtures.inboxHelpThread,
   inboxFixtures.inboxEmpty,
   inboxFixtures.inboxPaused,
   inboxFixtures.inboxPicker,
@@ -31,6 +32,7 @@ describe('the inbox fixtures', () => {
       [
         'inboxLoading',
         'inboxReady',
+        'inboxHelpThread',
         'inboxEmpty',
         'inboxPaused',
         'inboxPicker',
@@ -94,6 +96,15 @@ describe('the inbox fixtures', () => {
     expect(requests.every((e) => e.conversation.state === 'request_incoming')).toBe(true);
     expect(requests.every((e) => !e.conversation.linksClickable)).toBe(true);
     expect(requests.some((e) => e.conversation.lastMessage?.hidden === true)).toBe(true);
+    const help = dataOf(inboxFixtures.inboxHelpThread).conversations.items;
+    expect(help).toHaveLength(6);
+    expect(help.slice(1)).toEqual(ready.conversations.items);
+    expect(help[0]?.conversation).toMatchObject({
+      state: 'active',
+      unverifiedCandidate: true,
+      other: { handle: 'test_rivera', name: 'Rivera Fixture' },
+      lastMessage: { isOwn: true, preview: "I'd like to help with your campaign" },
+    });
     const long = dataOf(inboxFixtures.inboxLongNames).conversations.items;
     expect(long[0]?.conversation.other.name).toHaveLength(60);
     expect(long[0]?.conversation.other.handle).toHaveLength(30);

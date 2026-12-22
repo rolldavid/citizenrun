@@ -150,7 +150,7 @@ describe('useRunPlanViewModel', () => {
     expect(Array.isArray(plan.forms) ? plan.forms.map((entry) => entry.form.id) : []).toEqual(
       fixtureRunForms.map((form) => form.id),
     );
-    expect(plan.filedSurvey).toBeNull();
+    expect(plan.filedSurvey).toMatchObject({ open: false });
     expect(stub.requests.map(described)).toEqual([
       `GET ${OFFICE_PATH}`,
       `GET ${DECLARATION_PATH}`,
@@ -412,5 +412,222 @@ describe('useRunPlanViewModel', () => {
     expect(carrying.map((request) => [described(request), request.body])).toEqual([
       [`PATCH ${DECLARATION_PATH}`, { ballotLine: marker }],
     ]);
+  });
+});
+
+describe('the filing question', () => {
+  const SURVEY_PATH = '/v1/surveys/filed-using-app';
+  const FILED: DeclarationDetail = {
+    declaration: { ...fixtureRunDetail.declaration, filed: true },
+    plan: { ...fixtureRunDetail.plan, filed: true },
+  };
+  const CLAIMED: DeclarationDetail = {
+    ...fixtureRunDetail,
+    declaration: {
+      ...fixtureRunDetail.declaration,
+      candidacyId: '01890000-0000-7000-8000-000000000171',
+      filed: false,
+    },
+  };
+
+  function surveyRoute(reply: StubRoute['reply'] = { kind: 'empty', status: 204 }): StubRoute {
+    return { method: 'POST', path: SURVEY_PATH, reply };
+  }
+
+  function surveyRequests(): RecordedRequest[] {
+    return stub.requests.filter((request) => request.path === SURVEY_PATH);
+  }
+
+  function patches(): RecordedRequest[] {
+    return stub.requests.filter(
+      (request) => request.method === 'PATCH' && request.path === DECLARATION_PATH,
+    );
+  }
+
+  function survey(result: { current: RunPlanViewModel }): NonNullable<Plan['filedSurvey']> {
+    const { filedSurvey } = planOf(result.current);
+    if (filedSurvey === null) throw new Error('the plan has no filing question');
+    return filedSurvey;
+  }
+
+  /** No request but E-RUN-06 carries the answer, in its body, its path or its query. */
+  function expectAnswerOnlyInSurvey(): void {
+    for (const request of stub.requests) {
+      if (request.path === SURVEY_PATH) continue;
+      const text = JSON.stringify([request.path, request.query, request.body ?? null]);
+      expect(text, described(request)).not.toMatch(/"answer"|"(yes|no)"/u);
+    }
+  }
+
+  it('opens the question after I filed', async () => {
+    answer({ patch: json(200, FILED), extra: [surveyRoute()] });
+    const { result } = mount();
+    await loadedPlan(result);
+    expect(survey(result).open).toBe(false);
+    act(() => {
+      planOf(result.current).onSetFiled(true);
+    });
+    await waitFor(() => {
+      expect(survey(result).open).toBe(true);
+    });
+    expect(patches().map((request) => request.body)).toEqual([{ filed: true }]);
+    expect(surveyRequests()).toEqual([]);
+    expectAnswerOnlyInSurvey();
+  });
+
+  it('does not open it when the box is unticked', async () => {
+    answer({ declaration: json(200, FILED), patch: json(200, fixtureRunDetail) });
+    const { result } = mount();
+    await loadedPlan(result);
+    act(() => {
+      planOf(result.current).onSetFiled(false);
+    });
+    await waitFor(() => {
+      expect(planOf(result.current).saving).toBeNull();
+    });
+    expect(patches().map((request) => request.body)).toEqual([{ filed: false }]);
+    expect(survey(result).open).toBe(false);
+  });
+
+  it('sends yes and closes', async () => {
+    answer({ patch: json(200, FILED), extra: [surveyRoute({ kind: 'hang' })] });
+    const { result } = mount();
+    await loadedPlan(result);
+    act(() => {
+      planOf(result.current).onSetFiled(true);
+    });
+    await waitFor(() => {
+      expect(survey(result).open).toBe(true);
+    });
+    act(() => {
+      survey(result).onAnswer('yes');
+    });
+    // Closed at once; the request is still unanswered.
+    expect(survey(result).open).toBe(false);
+    await waitFor(() => {
+      expect(surveyRequests()).toHaveLength(1);
+    });
+    expect(surveyRequests().map((request) => request.body)).toEqual([{ answer: 'yes' }]);
+    // A further press of the closed dialog sends nothing more.
+    act(() => {
+      survey(result).onAnswer('yes');
+    });
+    expect(surveyRequests()).toHaveLength(1);
+    expect(patches()).toHaveLength(1);
+    expectAnswerOnlyInSurvey();
+  });
+
+  it('sends nothing on skip', async () => {
+    answer({ patch: json(200, FILED), extra: [surveyRoute()] });
+    const { result } = mount();
+    await loadedPlan(result);
+    act(() => {
+      planOf(result.current).onSetFiled(true);
+    });
+    await waitFor(() => {
+      expect(survey(result).open).toBe(true);
+    });
+    act(() => {
+      survey(result).onAnswer(null);
+    });
+    expect(survey(result).open).toBe(false);
+    await waitFor(() => {
+      expect(planOf(result.current).saving).toBeNull();
+    });
+    expect(surveyRequests()).toEqual([]);
+    expect(patches()).toHaveLength(1);
+  });
+
+  it('never retries an answer', async () => {
+    answer({ patch: json(200, FILED), extra: [surveyRoute(apiError(500, 'internal'))] });
+    const { result } = mount();
+    await loadedPlan(result);
+    act(() => {
+      planOf(result.current).onSetFiled(true);
+    });
+    await waitFor(() => {
+      expect(survey(result).open).toBe(true);
+    });
+    act(() => {
+      survey(result).onAnswer('no');
+    });
+    await waitFor(() => {
+      expect(surveyRequests()).toHaveLength(1);
+    });
+    // Long enough for a retry to have been sent.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(surveyRequests()).toHaveLength(1);
+    expect(survey(result).open).toBe(false);
+    expect(planOf(result.current).errorCode).toBeNull();
+    expectAnswerOnlyInSurvey();
+  });
+
+  it('asks once after a claim and then marks the plan filed', async () => {
+    answer({ declaration: json(200, CLAIMED), patch: json(200, FILED), extra: [surveyRoute()] });
+    const { result } = mount();
+    await loadedPlan(result);
+    await waitFor(() => {
+      expect(survey(result).open).toBe(true);
+    });
+    expect(writes()).toEqual([]);
+    act(() => {
+      survey(result).onAnswer('no');
+    });
+    expect(survey(result).open).toBe(false);
+    await waitFor(() => {
+      expect(planOf(result.current).declaration.filed).toBe(true);
+    });
+    await waitFor(() => {
+      expect(planOf(result.current).saving).toBeNull();
+    });
+    expect(surveyRequests().map((request) => request.body)).toEqual([{ answer: 'no' }]);
+    expect(patches().map((request) => request.body)).toEqual([{ filed: true }]);
+    // Marking the plan filed never opens the question again.
+    expect(survey(result).open).toBe(false);
+    expectAnswerOnlyInSurvey();
+  });
+
+  it('keeps the answer out of every other request', async () => {
+    answer({ declaration: json(200, CLAIMED), patch: json(200, FILED), extra: [surveyRoute()] });
+    const { result } = mount();
+    await loadedPlan(result);
+    await waitFor(() => {
+      expect(survey(result).open).toBe(true);
+    });
+    act(() => {
+      survey(result).onAnswer('yes');
+    });
+    await waitFor(() => {
+      expect(planOf(result.current).saving).toBeNull();
+    });
+    expect(surveyRequests()).toHaveLength(1);
+    expect(surveyRequests()[0]?.query).toEqual({});
+    expect(surveyRequests()[0]?.path).toBe(SURVEY_PATH);
+    expect(stub.requests.length).toBeGreaterThan(1);
+    expectAnswerOnlyInSurvey();
+  });
+
+  it('does not ask again after the claim question was skipped in this visit', async () => {
+    // The mark of the plan fails: the declaration stays unfiled, and the question stays closed.
+    answer({
+      declaration: json(200, CLAIMED),
+      patch: apiError(500, 'internal'),
+      extra: [surveyRoute()],
+    });
+    const { result } = mount();
+    await loadedPlan(result);
+    await waitFor(() => {
+      expect(survey(result).open).toBe(true);
+    });
+    act(() => {
+      survey(result).onAnswer(null);
+    });
+    await waitFor(() => {
+      expect(planOf(result.current).saving).toBeNull();
+    });
+    expect(surveyRequests()).toEqual([]);
+    expect(patches().map((request) => request.body)).toEqual([{ filed: true }]);
+    expect(planOf(result.current).declaration.filed).toBe(false);
+    expect(survey(result).open).toBe(false);
   });
 });

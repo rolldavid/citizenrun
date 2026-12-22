@@ -5,7 +5,7 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import type { OfficeEntry, UserEntry } from '@/lib/view-models/common.types';
+import type { OfficeEntry, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { ChipRow } from '@/ui/components/chip-row';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { FollowButton } from '@/ui/components/follow-button';
@@ -33,15 +33,21 @@ export type ExploreSearchResultsProps = {
   ctx: CardContext;
 };
 
-type Head = 'places' | 'offices' | 'accounts';
+type Head = 'places' | 'offices' | 'people' | 'accounts';
 
 type Row =
   | { kind: 'head'; id: Head }
   | { kind: 'place'; id: string; label: string }
   | { kind: 'office'; entry: OfficeEntry }
+  | { kind: 'person'; entry: PersonEntry }
   | { kind: 'account'; entry: UserEntry };
 
-const RESULT_KIND = { places: 'place', offices: 'office', accounts: 'account' } as const;
+const RESULT_KIND = {
+  places: 'place',
+  offices: 'office',
+  people: 'person',
+  accounts: 'account',
+} as const;
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const EXAMPLES: ViewStyle = { paddingVertical: space.x4, gap: space.x2 };
 const FILTERS: ViewStyle = { paddingTop: space.x2, paddingBottom: space.x1 };
@@ -70,6 +76,12 @@ function rowsOf(search: ExploreSearch): Row[] {
       rows.push({ kind: 'office', entry });
     }
   }
+  if (search.people.length > 0) {
+    rows.push({ kind: 'head', id: 'people' });
+    for (const entry of search.people) {
+      rows.push({ kind: 'person', entry });
+    }
+  }
   if (search.users.length > 0) {
     rows.push({ kind: 'head', id: 'accounts' });
     for (const entry of search.users) {
@@ -87,6 +99,8 @@ function keyOf(row: Row): string {
       return `place:${row.id}`;
     case 'office':
       return `office:${row.entry.office.id}`;
+    case 'person':
+      return `person:${row.entry.person.id}`;
     case 'account':
       return `account:${row.entry.user.id}`;
     default:
@@ -158,6 +172,21 @@ function OfficeResult({
       />
     </RowNameContext.Provider>
   );
+}
+
+/**
+ * A person among the results: the picture, or the initials, and the name, and a link to the
+ * person's page. The row is for opening that page, where Follow is, so it carries no control of
+ * its own, and it says nothing the result does not hold: no office and no status.
+ */
+function PersonResult({ entry, ctx }: { entry: PersonEntry; ctx: CardContext }): JSX.Element {
+  const { t } = useExploreT();
+  const row = useMemo(
+    () =>
+      presentPersonRow({ kind: 'person', entry, testID: EXPLORE_TEST_IDS.searchPerson }, t, ctx),
+    [entry, t, ctx],
+  );
+  return <PersonRow {...row} />;
 }
 
 /**
@@ -242,9 +271,9 @@ function NoMatches({
 }
 
 /**
- * What a search found, by section: places, then offices, then accounts. A place moves the map to
- * it; an office and an account open their pages. While the search runs the list draws its skeleton
- * rows.
+ * What a search found, by section: places, then offices, then people, then accounts. A place moves
+ * the map to it; an office, a person and an account open their pages. While the search runs the
+ * list draws its skeleton rows.
  */
 export function ExploreSearchResults({
   search,
@@ -291,6 +320,8 @@ export function ExploreSearchResults({
         return t('explore:search.places');
       case 'offices':
         return t('explore:search.offices');
+      case 'people':
+        return t('explore:search.people');
       case 'accounts':
         return t('explore:search.accounts');
       default:
@@ -347,6 +378,12 @@ export function ExploreSearchResults({
               return (
                 <View style={RESULT}>
                   <OfficeResult entry={row.entry} ctx={ctx} onOpen={search.onOpenOffice} />
+                </View>
+              );
+            case 'person':
+              return (
+                <View style={RESULT}>
+                  <PersonResult entry={row.entry} ctx={ctx} />
                 </View>
               );
             case 'account':

@@ -583,6 +583,7 @@ const NOOP_TOGGLES: FeedToggles = {
   toggleOfficeBookmark: noop,
   toggleLike: noop,
   toggleUserFollow: noop,
+  togglePersonFollow: noop,
   markRunning: noop,
 };
 
@@ -872,9 +873,28 @@ export const homeItemDeadline = kindFirst(
   deadlineItem(2, ASSESSOR_2, '2026-11-20'),
 ) satisfies HomeViewModel;
 
-export const homeItemNewFiling = kindFirst(
-  newFilingItem(2, SCHOOL_2, person(8)),
-) satisfies HomeViewModel;
+const NEW_FILING = newFilingItem(2, SCHOOL_2, person(8));
+
+export const homeItemNewFiling = kindFirst(NEW_FILING) satisfies HomeViewModel;
+
+/** homeItemNewFiling's data with some members changed. */
+function newFilingWith(changes: Partial<HomeData>): Ready {
+  return ready({ ...homeItemNewFiling.data, ...changes });
+}
+
+// The new filing's menu: Share, Why, Not interested and Report.
+export const homeNewFilingMenu = newFilingWith({
+  openMenuItemId: itemIdAt(0),
+}) satisfies HomeViewModel;
+
+// The report sheet open on the new filing's candidacy.
+export const homeNewFilingReport = newFilingWith({
+  openMenuItemId: null,
+  report: fixtureReportFlow({
+    target: { type: 'candidacy', id: NEW_FILING.candidacy.id },
+    status: 'idle',
+  }),
+}) satisfies HomeViewModel;
 
 export const homeItemIssueSpotlight = kindFirst(
   issueSpotlightItem('schools', [SCHOOL, SCHOOL_2, COLLEGE, COUNCIL]),
@@ -895,6 +915,45 @@ export const homeItemSuggestions = kindFirst(
     personSuggestion(person(10, { rosterOnly: true }), 'candidate_on_issue'),
   ]),
 ) satisfies HomeViewModel;
+
+// Suggested candidates, followed from the module and the right column.
+
+/** A filed candidate the server suggests, named and linked by kebab-case slug. */
+function candidate(number: number, name: string, overrides: Partial<PersonSummary> = {}) {
+  return person(number, { name, slug: name.toLowerCase().replaceAll(' ', '-'), ...overrides });
+}
+
+const CANDIDATE_PHOTO: NonNullable<PersonSummary['photo']> = {
+  kind: 'image',
+  key: 'fixtures/fixture-candidate-lee.jpg',
+  url: '/dev-fixtures/photo-1x1.jpg',
+  width: 1080,
+  height: 1080,
+  blurhash: null,
+  thumb: null,
+  poster: null,
+  durationMs: null,
+};
+
+const CANDIDATE_SUGGESTIONS: readonly SuggestionView[] = [
+  personSuggestion(
+    candidate(21, 'Fixture Candidate Lee', { photo: CANDIDATE_PHOTO }),
+    'candidate_in_district',
+  ),
+  personSuggestion(
+    candidate(22, 'Fixture Candidate Ortiz', { viewer: { following: true } }),
+    'candidate_on_issue',
+  ),
+  personSuggestion(candidate(23, 'Fixture Candidate Park'), 'candidate_in_district'),
+];
+
+export const homeSuggestionsPerson = ready({
+  ...dataOf([suggestedFollowsItem([...CANDIDATE_SUGGESTIONS]), ...FEED_ITEMS]),
+  aside: {
+    ...ASIDE,
+    suggestions: suggestionEntriesFor(CANDIDATE_SUGGESTIONS, NO_BLOCKS, BINDERS, null),
+  },
+}) satisfies HomeViewModel;
 
 export const homeNewPosts = feedWith({ staleSnapshot: true }) satisfies HomeViewModel;
 

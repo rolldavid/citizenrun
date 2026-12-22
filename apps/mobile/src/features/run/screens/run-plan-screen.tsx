@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { CalendarBlock } from '@/features/run/components/calendar-block';
+import { FiledSurveyDialog } from '@/features/run/components/filed-survey-dialog';
 import { NotRunning } from '@/features/run/components/not-running';
 import { errorSentence } from '@/features/run/components/present-run-plan';
 import { calendarIsAside, RunPlanContent } from '@/features/run/components/run-plan-content';
@@ -168,6 +169,10 @@ function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
           {...(beside ? { aside: <CalendarBlock data={data} t={t} ctx={ctx} /> } : {})}
         >
           <RunPlanContent data={data} stale={vm.stale} inSheet={inSheet} breakpoint={breakpoint} />
+          {/* The filing question, over the plan and after the plan's own dialogs. */}
+          {data.filedSurvey === null ? null : (
+            <FiledSurveyDialog open={data.filedSurvey.open} onAnswer={data.filedSurvey.onAnswer} />
+          )}
         </Frame>
       );
     }

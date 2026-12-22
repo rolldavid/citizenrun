@@ -24,6 +24,7 @@ export const EXPLORE_TEST_IDS = {
   searchResults: 'explore.search-results',
   searchPlace: 'explore.search-place',
   searchResult: 'explore.search-result',
+  searchPerson: 'explore.search-person',
   searchAccount: 'explore.search-account',
   searchKinds: 'explore.search-kinds',
   searchExample: 'explore.search-example',

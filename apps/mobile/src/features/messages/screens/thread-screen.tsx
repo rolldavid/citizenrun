@@ -39,6 +39,8 @@ const INBOX = '/messages';
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
 const NEW_PAIR: ViewStyle = { paddingTop: space.x4 };
+// One quiet line under the bar, at the gutter the screen keeps.
+const UNVERIFIED: ViewStyle = { paddingVertical: space.x2 };
 // As wide as the screen's column, and in the middle of a wider window with it.
 const FOOT_COLUMN: ViewStyle = { width: '100%', maxWidth: size.feedColumn, alignSelf: 'center' };
 
@@ -215,6 +217,15 @@ function ReadyThread({ vm, onBack }: { vm: Ready; onBack: (() => void) | null })
       </View>
     ) : null;
 
+  // A help thread whose candidate holds no approved claim says so once, in plain words.
+  const unverified = data.unverifiedCandidate ? (
+    <View style={UNVERIFIED}>
+      <Text role="caption" tone="secondary" testID="messages.unverified">
+        {t('messages:thread.unverified')}
+      </Text>
+    </View>
+  ) : null;
+
   const appBar: AppBarProps = {
     ...threadAppBarProps({
       other,
@@ -248,6 +259,7 @@ function ReadyThread({ vm, onBack }: { vm: Ready; onBack: (() => void) | null })
         onRetry={data.onRefresh}
         testID="messages.thread-screen"
       >
+        {unverified}
         {/* The list runs the whole width of the column, and each line of it keeps the gutter. */}
         <View style={[FILL, { marginHorizontal: -layout.gutter }]}>
           <ThreadList

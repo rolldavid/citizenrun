@@ -329,6 +329,35 @@ async function exploreMapCountySelected(page: Page): Promise<void> {
   await sheet.waitFor();
 }
 
+/** How many times the seeded feed is scrolled to find a new-filing card, and how far each time. */
+const NEW_FILING_TRIES = 40;
+const NEW_FILING_WHEEL_PX = 900;
+const NEW_FILING_WAIT_MS = 400;
+
+/**
+ * Scrolls the seeded Home feed until a new-filing card is drawn, and brings the first one into
+ * view. The card's box is a link named by the filing's alt text ("<name> filed for <office>, ..."),
+ * a phrase no other card of the feed holds. The feed draws only what is near the screen, so it is
+ * scrolled a little at a time.
+ */
+async function scrollToNewFilingCard(page: Page): Promise<void> {
+  const card = page.getByRole('link', { name: / filed for / });
+  // The wheel scrolls what is under the pointer: the feed, in the middle of the window.
+  const size = page.viewportSize();
+  if (size !== null) {
+    await page.mouse.move(size.width / 2, size.height / 2);
+  }
+  for (let i = 0; i < NEW_FILING_TRIES; i += 1) {
+    if ((await card.count()) > 0) {
+      await card.first().scrollIntoViewIfNeeded();
+      return;
+    }
+    await page.mouse.wheel(0, NEW_FILING_WHEEL_PX);
+    await page.waitForTimeout(NEW_FILING_WAIT_MS);
+  }
+  throw new Error('no new-filing card in the seeded feed');
+}
+
 export const SCREENS: ScreenEntry[] = [
   // The whole gallery, at either text size, is taller than one capture takes at every viewport, so
   // it has no entry of its own: the design review captures it one section at a time, in the
@@ -3322,6 +3351,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'home-home-new-filing-menu',
+    path: '/dev/screens/home/homeNewFilingMenu',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-new-filing-report',
+    path: '/dev/screens/home/homeNewFilingReport',
+    auth: 'none',
+  },
+  {
     id: 'home-home-item-issue-spotlight',
     path: '/dev/screens/home/homeItemIssueSpotlight',
     auth: 'none',
@@ -3339,6 +3378,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'home-home-item-suggestions',
     path: '/dev/screens/home/homeItemSuggestions',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-suggestions-person',
+    path: '/dev/screens/home/homeSuggestionsPerson',
     auth: 'none',
   },
   {
@@ -3519,6 +3563,31 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-candidates',
     path: '/dev/screens/office-slug/officeCandidates',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidates-committee',
+    path: '/dev/screens/office-slug/officeCandidatesCommittee',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidate-no-date',
+    path: '/dev/screens/office-slug/officeCandidateNoDate',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidates-show-all',
+    path: '/dev/screens/office-slug/officeCandidatesShowAll',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidate-report',
+    path: '/dev/screens/office-slug/officeCandidateReport',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidates-signed-out',
+    path: '/dev/screens/office-slug/officeCandidatesSignedOut',
     auth: 'none',
   },
   {
@@ -3783,6 +3852,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-stale',
     path: '/dev/screens/office-slug-run/runPlanStale',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-filed-survey',
+    path: '/dev/screens/office-slug-run/runPlanFiledSurvey',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-claim-approved',
+    path: '/dev/screens/office-slug-run/runPlanClaimApproved',
     auth: 'none',
   },
   // The officeholder page, in the app's shell with no item lit.
@@ -5818,6 +5897,9 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'user',
     prepare: exploreMapCountySelected,
   },
+  // The live Home feed on the running stack, at its first new-filing card. Its day counts depend on
+  // today.
+  { id: 'home-new-filing-live', path: '/', auth: 'user', prepare: scrollToNewFilingCard },
   // An unknown pair renders the not-found content.
   { id: 'dev-screens-unknown-pair', path: '/dev/screens/none/none', auth: 'none' },
   // The design review's 130% text size.
@@ -6001,6 +6083,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'create-create-tag-picker-empty',
     path: '/dev/screens/create/createTagPickerEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-tag-picker-people',
+    path: '/dev/screens/create/createTagPickerPeople',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-tag-picker-person-chosen',
+    path: '/dev/screens/create/createTagPickerPersonChosen',
     auth: 'none',
   },
   { id: 'create-create-tag-limit', path: '/dev/screens/create/createTagLimit', auth: 'none' },
@@ -6561,8 +6653,18 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'explore-explore-grid-posts', path: '/dev/screens/explore/exploreGridPosts', auth: 'none' },
   {
+    id: 'explore-explore-grid-candidate-unknown',
+    path: '/dev/screens/explore/exploreGridCandidateUnknown',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-search-accounts',
     path: '/dev/screens/explore/exploreSearchAccounts',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-search-people-only',
+    path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },
@@ -6579,6 +6681,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'activity-activity-reposts',
     path: '/dev/screens/activity/activityReposts',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-candidates',
+    path: '/dev/screens/activity/activityCandidates',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-claim-sent',
+    path: '/dev/screens/activity/activityClaimSent',
     auth: 'none',
   },
   { id: 'office-slug-office-posts', path: '/dev/screens/office-slug/officePosts', auth: 'none' },
@@ -6622,6 +6734,11 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
   { id: 'messages-inbox-offline', path: '/dev/screens/messages/inboxOffline', auth: 'none' },
   { id: 'messages-inbox-stale', path: '/dev/screens/messages/inboxStale', auth: 'none' },
+  {
+    id: 'messages-inbox-help-thread',
+    path: '/dev/screens/messages/inboxHelpThread',
+    auth: 'none',
+  },
   {
     id: 'messages-requests-requests-loading',
     path: '/dev/screens/messages-requests/requestsLoading',
@@ -6782,6 +6899,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'messages-id-thread-stale', path: '/dev/screens/messages-id/threadStale', auth: 'none' },
+  {
+    id: 'messages-id-thread-help-waiting',
+    path: '/dev/screens/messages-id/threadHelpWaiting',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-help-replied',
+    path: '/dev/screens/messages-id/threadHelpReplied',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-help-candidate',
+    path: '/dev/screens/messages-id/threadHelpCandidate',
+    auth: 'none',
+  },
   // The two panes of a wide screen with a thread open.
   {
     id: 'messages-split-inbox-expanded',

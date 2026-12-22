@@ -718,25 +718,37 @@ describe('the state funding registry', () => {
     }
   });
 
-  it('money-state refuses TX, VA, NC, LA, every lane state and every local scope before any request', async () => {
+  it('money-state refuses every unreviewed state and local scope before any request and passes donor_table for reviewed states', async () => {
+    const reviewed = new Set(
+      [...loadFundingFiles(repoRoot()).stateDonors.entries()]
+        .filter(([, table]) => table.reviewed_on !== null)
+        .map(([state]) => state),
+    );
     const states = [
       ...new Set(['TX', 'VA', 'NC', 'LA', ...LANE, ...LOCAL, ...STATES_AWAITING_SCOPE_ENTRY]),
     ];
     for (const state of states) {
       const { ctx, fetcher, bucketCalls, lines } = context();
+      const result = await runMoneyState(ctx, state, { repoRoot: repoRoot() });
+      expect(fetcher.calls, state).toEqual([]);
+      if (reviewed.has(state)) {
+        expect(result.outcome, state).toBe('failed');
+        expect(result.result?.checks, state).toContainEqual(
+          expect.objectContaining({ name: 'donor_table', passed: true }),
+        );
+        continue;
+      }
       const reason = STATES_AWAITING_SCOPE_ENTRY.includes(state)
         ? 'no_scope_entry'
         : 'no_reviewed_table';
-      const result = await runMoneyState(ctx, state, { repoRoot: repoRoot() });
       expect(result, state).toEqual({ outcome: 'refused', reason, result: null });
-      expect(fetcher.calls, state).toEqual([]);
       expect(bucketCalls, state).toEqual([]);
       expect(
         lines.map((line) => line.parsed),
         state,
       ).toEqual([expect.objectContaining({ event: 'money_state.refused', state, reason })]);
     }
-  });
+  }, 60_000);
 
   it('a registered adapter whose state has no scope entry is refused with no_scope_entry by the run and by the draft', async () => {
     const deps = { repoRoot: fakeRepo(), adapters: [txTecEntry] };

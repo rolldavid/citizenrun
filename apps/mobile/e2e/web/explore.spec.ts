@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { dataLayerIds } from '../../src/features/explore/map/layer-ids.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { operationPath } from './helpers/api.ts';
+import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
 import { cards } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import {
@@ -28,12 +28,12 @@ import { signedInState } from './helpers/session.ts';
 import type { SeedUser } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
-// TEST-e2e-explore: the grid of offices and posts, a post opened from it, the filters, a question in
-// plain language, the map with its shared layers, a district's offices by click, hover, keyboard,
-// mouse and touch, and the `/` key, as seed user 01 in all four projects. The map draws over the
-// fixture base map.
+// TEST-e2e-explore: the grid of offices, posts and candidates, a post and a candidate opened from it,
+// the filters, a question in plain language, a person found by name, the map with its shared layers,
+// a district's offices by click, hover, keyboard, mouse and touch, and the `/` key, as seed user 01
+// in all four projects. The map draws over the fixture base map.
 
-const { explore, office, post } = SELECTORS;
+const { explore, office, person, post } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 180_000;
 /** The seed user every step is signed in as, and the one client address it sends (TC-26). */
@@ -59,9 +59,34 @@ const WHEEL_DELTA_Y = -400;
 const MAX_TABS = 40;
 const MAX_ESCAPES = 5;
 
-const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
+/**
+ * The seeded stack's facts this journey reads. `claimedPerson` is null only when the sample holds no
+ * candidacy; a missing key still fails.
+ */
+const SeedFactsSchema = z.object({
+  officeWithDeadline: z.string().min(1),
+  claimedPerson: z.string().min(1).nullable(),
+});
 /** The Explore grid's page, read so that an item of any kind is seen, not dropped. */
-const ExploreKindsSchema = z.object({ items: z.array(z.object({ kind: z.string() }).loose()) });
+const ExploreKindsSchema = z.object({
+  items: z.array(
+    z
+      .object({
+        kind: z.string(),
+        candidacy: z
+          .object({ id: z.string(), person: z.object({ slug: z.string() }).loose() })
+          .loose()
+          .optional(),
+      })
+      .loose(),
+  ),
+});
+/** The one field of a person's page this journey reads: the name a search finds them by. */
+const PersonNameSchema = z.object({ name: z.string().min(1) }).loose();
+
+/** Why a step that needs a candidacy on the seeded stack is left out, for the owner-check list. */
+const NO_CANDIDACY =
+  'the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim';
 
 /** The issue chips of the row: every chip but the row's measuring copies, "More" and its popover. */
 const ISSUE_CHIPS = [
@@ -73,6 +98,11 @@ const ISSUE_CHIPS = [
 
 function seedFacts(): z.infer<typeof SeedFactsSchema> {
   return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8')));
+}
+
+/** Records a step left out because the sample holds no candidacy; the rest of the journey runs. */
+function noCandidacy(): void {
+  test.info().annotations.push({ type: 'owner-check', description: NO_CANDIDACY });
 }
 
 /** Whether a response answers a GET of the API path given, with every query parameter named. */
@@ -163,9 +193,18 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   let selectedDistrict: string | null = null;
 
   await test.step('opens the grid of offices', async () => {
-    const grid = page.waitForResponse(answersGet(operationPath('listExplore')));
+    const listExplore = operationPath('listExplore');
+    // The grid's first page: the one asked for without a cursor.
+    const firstPage = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === listExplore &&
+        response.request().method() === 'GET' &&
+        !url.searchParams.has('cursor')
+      );
+    });
     await page.goto('/explore');
-    const answer = await grid;
+    const answer = await firstPage;
     expect(answer.ok(), 'GET /v1/explore answers').toBe(true);
     const { items } = ExploreKindsSchema.parse(await answer.json());
     expect(items.length, 'the grid has items').toBeGreaterThan(0);
@@ -186,8 +225,11 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     const hrefs = await hrefsIn(page, explore.gridList);
     expect(hrefs.length).toBeGreaterThan(0);
     expect(
-      hrefs.filter((href) => !href.startsWith('/office/') && !href.startsWith('/p/')),
-      'every cell opens an office or a post',
+      hrefs.filter(
+        (href) =>
+          !href.startsWith('/office/') && !href.startsWith('/p/') && !href.startsWith('/c/'),
+      ),
+      'every cell opens an office, a post or a candidate',
     ).toEqual([]);
     await expectNoA11yViolations(page);
     await shot(page, 'explore-grid');
@@ -211,6 +253,34 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       .poll(() => cell.boundingBox(), { message: 'the grid is where it was' })
       .toEqual(before);
     await expectNoA11yViolations(page);
+
+    // Candidates who filed stand among the offices; the count comes from the API.
+    if (seedFacts().claimedPerson === null) {
+      noCandidacy();
+      return;
+    }
+    const candidates = items.filter((item) => item.kind === 'candidate');
+    expect(
+      candidates.length,
+      "the seeded first Explore page holds no candidate item: the sample bundle has no filing with an upcoming election in this viewer's phases",
+    ).toBeGreaterThan(0);
+    const { candidacy } = candidates[0] ?? {};
+    if (candidacy === undefined) {
+      throw new Error('The candidate item carries no candidacy');
+    }
+    const candidateCell = page.getByTestId(explore.grid.id(`candidate-${candidacy.id}`));
+    await candidateCell.scrollIntoViewIfNeeded();
+    await expect(candidateCell).toBeVisible();
+    // The cell is named by the filing's alt text.
+    await expect(candidateCell).toHaveAccessibleName(/ filed for /);
+    await expectNoA11yViolations(page);
+    await candidateCell.click();
+    await expect(page).toHaveURL(new RegExp(`/c/${candidacy.person.slug}$`));
+    await expect(page.getByTestId(person.screen)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/explore$/);
+    await expect(page.getByTestId(explore.gridList)).toBeVisible();
   });
 
   await test.step('filters by issue, ease and minimum pay', async () => {
@@ -290,6 +360,41 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     ).toEqual([]);
     await expectNoA11yViolations(page);
     await shot(page, 'explore-search');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+  });
+
+  await test.step('finds a candidate by name among the people', async () => {
+    const { claimedPerson } = seedFacts();
+    if (claimedPerson === null) {
+      noCandidacy();
+      return;
+    }
+    // The name comes from the API, never from the sample: a rebuilt sample keeps the step whole.
+    const { 'X-OS-Client': client } = await apiHeaders(page);
+    const read = await page.request.get(pathOf('getPerson', claimedPerson), {
+      headers: { 'X-OS-Client': client ?? '' },
+    });
+    expect(read.status(), 'GET the claimed person answers').toBe(200);
+    const { name } = PersonNameSchema.parse(await read.json());
+
+    const field = page.getByTestId(explore.searchField);
+    await field.fill('');
+    await field.fill(name);
+    // Search runs a moment after the last keystroke.
+    const row = page.getByTestId(explore.searchPerson).filter({ hasText: name }).first();
+    await expect(row).toBeVisible({ timeout: 5000 });
+    await expectNoA11yViolations(page);
+    await shot(page, 'explore-search-people');
+
+    await row.click();
+    await expect(page).toHaveURL(new RegExp(`/c/${claimedPerson}$`));
+    await expect(page.getByTestId(person.screen)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/explore$/);
+    // Escape clears the field, then closes search, as after the question.
+    await page.getByTestId(explore.searchField).focus();
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
   });

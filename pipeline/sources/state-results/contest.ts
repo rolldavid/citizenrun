@@ -176,9 +176,37 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
 }
 
 /**
+ * Statutory fallback for Louisiana workbook dates whose elections sit outside the current expand
+ * window or mix party-primary and open-primary offices on the same date (`La. R.S. 18:402`;
+ * `Acts 2026, No. 7`). Only consulted when `parse.elections` yields no unique office election and
+ * `resolveLaElection` finds no single shared kind on the date.
+ */
+function laStatutoryKind(electionDate: string): ElectionKind | null {
+  const year = Number(electionDate.slice(0, 4));
+  const month = electionDate.slice(5, 7);
+  if (!Number.isInteger(year)) return null;
+  if (year < 2026) {
+    if (year % 2 === 0 && electionDate === novemberElectionDay(year)) return 'primary';
+    if (year % 2 === 1 && month === '10') return 'primary';
+    if (
+      (year % 2 === 1 && (month === '11' || month === '12')) ||
+      (year % 2 === 0 && month === '12')
+    ) {
+      return 'general';
+    }
+    if (month === '03' || month === '04') return 'primary';
+    if (month === '05' || month === '06') return 'general';
+    return null;
+  }
+  if (year === 2026 && electionDate === novemberElectionDay(2026)) return 'primary';
+  if (year % 2 === 0 && month === '12') return 'general';
+  return null;
+}
+
+/**
  * The kind the source gives a contest whose date has no election in the stage outputs; null when it
  * gives none. Louisiana's workbook names no election type, so a Louisiana contest without a label
- * takes the Louisiana adapter's own date rule: the kind every election of the state on the date shares.
+ * takes the Louisiana adapter's own date rule first, then Louisiana's statutory calendar.
  */
 export function kindFromSource(
   state: ResultsState,
@@ -202,10 +230,13 @@ export function kindFromSource(
     const labelled = kindFromLabel(tally.electionLabel);
     if (labelled !== null || tally.electionLabel !== null) return labelled;
     const [year, month, day] = electionDate.split('-');
-    return (
-      resolveLaElection(`${month ?? ''}/${day ?? ''}/${year ?? ''}`, null, null, parse)?.kind ??
-      null
+    const resolved = resolveLaElection(
+      `${month ?? ''}/${day ?? ''}/${year ?? ''}`,
+      null,
+      null,
+      parse,
     );
+    return resolved?.kind ?? laStatutoryKind(electionDate);
   }
   if (state === 'HI') {
     const labelled = kindFromLabel(tally.electionLabel);

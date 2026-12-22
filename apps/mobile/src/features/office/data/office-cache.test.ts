@@ -6,7 +6,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { officeCandidates, officeReady } from '../view-models/office.fixtures';
 
-import { patchOfficeViewer, patchOfficeViewerEverywhere } from './office-cache';
+import {
+  patchOfficePersonFollowing,
+  patchOfficeViewer,
+  patchOfficeViewerEverywhere,
+} from './office-cache';
 
 function officeOf(vm: typeof officeReady): OfficeDetail {
   if (vm.status !== 'ready') throw new Error('expected a ready fixture');
@@ -98,5 +102,53 @@ describe('patchOfficeViewerEverywhere', () => {
     expect(invalidate).not.toHaveBeenCalled();
     expect(cancel).not.toHaveBeenCalled();
     expect(client.getQueryState(detailKey)?.isInvalidated).toBe(false);
+  });
+});
+
+describe('patchOfficePersonFollowing', () => {
+  const WITH_CANDIDATES = officeOf(officeCandidates);
+  const [LEE, ORTIZ] = WITH_CANDIDATES.candidates as [OfficeCandidateView, OfficeCandidateView];
+  const HOLDER = WITH_CANDIDATES.officeholders[0] as OfficeDetail['officeholders'][number];
+
+  it("sets the follow of a listed candidate or officeholder in an office's detail", () => {
+    const patched = patchOfficePersonFollowing(
+      WITH_CANDIDATES,
+      LEE.person.id,
+      true,
+    ) as OfficeDetail;
+    expect(patched).not.toBe(WITH_CANDIDATES);
+    expect(patched.candidates[0]?.person.viewer.following).toBe(true);
+    expect(patched.candidates[1]).toBe(ORTIZ);
+    expect(patched.officeholders).toBe(WITH_CANDIDATES.officeholders);
+
+    const holder = patchOfficePersonFollowing(
+      WITH_CANDIDATES,
+      HOLDER.person.id,
+      true,
+    ) as OfficeDetail;
+    expect(holder.officeholders[0]?.person.viewer.following).toBe(true);
+    expect(holder.candidates).toBe(WITH_CANDIDATES.candidates);
+  });
+
+  it('sets it in the candidacy pages', () => {
+    const pages = {
+      pages: [
+        { items: [ORTIZ], nextCursor: 'next' },
+        { items: [LEE], nextCursor: null },
+      ],
+      pageParams: [undefined, 'next'],
+    };
+    const patched = patchOfficePersonFollowing(pages, LEE.person.id, true) as typeof pages;
+    expect(patched.pages[0]).toBe(pages.pages[0]);
+    expect(patched.pages[1]?.items[0]?.person.viewer.following).toBe(true);
+    expect(patched.pageParams).toBe(pages.pageParams);
+  });
+
+  it('returns the same reference when nothing changes', () => {
+    expect(patchOfficePersonFollowing(WITH_CANDIDATES, LEE.person.id, false)).toBe(WITH_CANDIDATES);
+    expect(patchOfficePersonFollowing(OFFICE, LEE.person.id, true)).toBe(OFFICE);
+    const list = page([OTHER, OFFICE]);
+    expect(patchOfficePersonFollowing(list, LEE.person.id, true)).toBe(list);
+    expect(patchOfficePersonFollowing(null, LEE.person.id, true)).toBeNull();
   });
 });
