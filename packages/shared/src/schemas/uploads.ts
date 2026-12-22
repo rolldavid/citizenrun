@@ -20,7 +20,7 @@ export const UploadTicketSchema = z
 export type UploadTicket = z.infer<typeof UploadTicketSchema>;
 
 // The purpose enum gains each value in the release that adds it; until then the schema refuses it (L-upload-policy).
-const UPLOAD_PURPOSES = ['avatar', 'post', 'message'] as const;
+const UPLOAD_PURPOSES = ['avatar', 'post', 'message', 'person_photo'] as const;
 
 type UploadKind = 'photo' | 'video';
 
@@ -29,6 +29,7 @@ const PURPOSE_KINDS: Readonly<Record<(typeof UPLOAD_PURPOSES)[number], readonly 
   avatar: ['photo'],
   post: ['photo', 'video'],
   message: ['photo'],
+  person_photo: ['photo'],
 };
 
 const PHOTO_TYPES: ReadonlySet<UploadContentType> = new Set(PHOTO_CONTENT_TYPES);

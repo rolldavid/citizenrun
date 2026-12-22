@@ -7,6 +7,7 @@ export * from './explore/explore.ts';
 export * from './feed/feed.ts';
 export * from './funding/funding.ts';
 export * from './geo/geo.ts';
+export * from './help/help.ts';
 export * from './map/map.ts';
 export * from './me/me.ts';
 export * from './messages/messages.ts';

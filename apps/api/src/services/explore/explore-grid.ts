@@ -1,21 +1,23 @@
-import { ApiError, isIssueId } from '@citizenrun/shared';
+import { ApiError, isIssueId, localDateTimeIn } from '@citizenrun/shared';
 import type { ExploreItem, IssueId, OfficeListQuery } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
-import { civicReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
+import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
 import { listOfficeRows, NO_OFFICE_LIST_OPTIONS, viewerState } from './list-offices.ts';
 import type { OfficeListOptions, OfficeListRow } from './list-offices.ts';
+import { candidateStreamPage } from './candidate-stream.ts';
+import type { CandidateStreamCursor, CandidateStreamPhase } from './candidate-stream.ts';
 import { checkOfficeListCursor, OfficeListCursorSchema } from './office-list-cursor.ts';
 import type { OfficeListCursor } from './office-list-cursor.ts';
 import { postStreamPage } from './post-stream.ts';
 import type { PostStreamCursor, PostStreamPhase } from './post-stream.ts';
 
-// L-explore-mix for E-EXP-03: the office and post streams of each phase, interleaved in the
-// repeating pattern office, office, office, office, candidate, post. The candidate stream has no
-// rows yet, so its slot goes to the next office (PB-45); when offices run out, posts fill the slots.
+// L-explore-mix for E-EXP-03: the office, candidate and post streams of each phase, interleaved in
+// the repeating pattern office, office, office, office, candidate, post. A slot whose stream has
+// nothing left goes to the next office; when offices run out, to candidates, then posts (PB-45).
 // Writes nothing and logs nothing.
 
 export const EXPLORE_PATTERN = [
@@ -36,6 +38,8 @@ const PHASES = ['mine', 'state', 'nation'] as const;
 const SLOT_COUNT = EXPLORE_PATTERN.length;
 // When a pattern slot's own stream is out, the first of these that has a row fills it (PB-45).
 const FALLBACK_ORDER: readonly ExploreStreamKind[] = ['office', 'candidate', 'post'];
+// The day the candidate stream's "election on or after today" is read in (02 section 5.4).
+const TODAY_ZONE = 'Pacific/Pago_Pago';
 
 const ExploreCursorObjectSchema = z.object({
   v: z.literal(1),
@@ -105,8 +109,13 @@ async function viewerIssues(deps: Deps, viewerId: string): Promise<IssueId[]> {
 type Filled = {
   phase: ExplorePhase;
   slot: number;
-  item: { kind: 'office'; id: string } | { kind: 'post'; id: string };
+  item:
+    | { kind: 'office'; id: string }
+    | { kind: 'candidate'; id: string; officeId: string }
+    | { kind: 'post'; id: string };
   o: OfficeListCursor | null;
+  c: CandidateStreamCursor | null;
+  cEnd: boolean;
   p: PostStreamCursor | null;
   pEnd: boolean;
 };
@@ -177,6 +186,18 @@ export async function exploreGrid(
     state: phase === 'state' ? stateOfPhase : phase === 'nation' && several ? homeState : null,
     issueIds: issues,
   });
+  // The candidate stream reads the office stream's scope of each phase.
+  const candidatePhaseOf = (phase: ExplorePhase): CandidateStreamPhase => {
+    const options = optionsOf(phase);
+    return {
+      scope: phase,
+      state: phase === 'state' ? stateOfPhase : null,
+      excludeViewerDistricts: options.excludeViewerDistricts,
+      excludeStates: options.excludeStates,
+      issueIds: issues,
+    };
+  };
+  const todayPagoPago = localDateTimeIn(TODAY_ZONE, now).date;
 
   // Fill limit + 1 slots; the extra one says whether a next page exists.
   const target = limit + 1;
@@ -185,6 +206,9 @@ export async function exploreGrid(
   let slot = start.slot;
   let resume: OfficeListCursor | null = start.o;
   let officesLeft = !start.oEnd;
+  // The last candidacy placed, and whether the phase's candidate stream has more.
+  let candidateAt: CandidateStreamCursor | null = start.c;
+  let candidatesLeft = !start.cEnd;
   // The last post placed, and whether the phase's post stream has more.
   let postAt: PostStreamCursor | null = start.p;
   let postsLeft = !start.pEnd;
@@ -195,6 +219,10 @@ export async function exploreGrid(
     }
     let buffer: OfficeListRow[] = [];
     let hasMore = officesLeft;
+    let candidateBuffer: Array<{ id: string; officeId: string; k: string }> = [];
+    let candidatesMore = candidatesLeft;
+    // The place of the last candidacy read, which may be ahead of the last one placed.
+    let candidateRead = candidateAt;
     let postBuffer: Array<{ id: string; e: number }> = [];
     let postsMore = postsLeft;
     // The place of the last post read, which may be ahead of the last post placed.
@@ -216,6 +244,20 @@ export async function exploreGrid(
         buffer = read.rows;
         hasMore = read.hasMore && read.rows.length > 0;
       }
+      if (candidateBuffer.length === 0 && candidatesMore) {
+        // Batches of `limit`; a batch shorter than that ends the phase's stream.
+        candidateBuffer = await candidateStreamPage(
+          deps.db,
+          viewerId,
+          candidatePhaseOf(phase),
+          candidateRead,
+          limit,
+          todayPagoPago,
+        );
+        candidatesMore = candidateBuffer.length === limit;
+        const lastRead = candidateBuffer.at(-1);
+        candidateRead = lastRead === undefined ? candidateRead : { k: lastRead.k, id: lastRead.id };
+      }
       if (postBuffer.length === 0 && postsMore) {
         // Batches of `limit`; a batch shorter than that ends the phase's stream.
         postBuffer = await postStreamPage(
@@ -232,7 +274,7 @@ export async function exploreGrid(
       }
       const kind = slotKind(slot, {
         office: buffer.length > 0,
-        candidate: false,
+        candidate: candidateBuffer.length > 0,
         post: postBuffer.length > 0,
       });
       if (kind === null) {
@@ -250,6 +292,8 @@ export async function exploreGrid(
             slot,
             item: { kind: 'office', id: row.id },
             o: resume,
+            c: candidateAt,
+            cEnd: candidateBuffer.length === 0 && !candidatesMore,
             p: postAt,
             pEnd: postBuffer.length === 0 && !postsMore,
           });
@@ -267,13 +311,31 @@ export async function exploreGrid(
             slot,
             item: { kind: 'post', id: post.id },
             o: resume,
+            c: candidateAt,
+            cEnd: candidateBuffer.length === 0 && !candidatesMore,
             p: postAt,
             pEnd: postBuffer.length === 0 && !postsMore,
           });
           break;
         }
-        case 'candidate':
-          throw new Error('The candidate stream has no rows yet.');
+        case 'candidate': {
+          const candidate = candidateBuffer.shift();
+          if (candidate === undefined) {
+            throw new Error('The candidate stream offered a row it does not hold.');
+          }
+          candidateAt = { k: candidate.k, id: candidate.id };
+          filled.push({
+            phase,
+            slot,
+            item: { kind: 'candidate', id: candidate.id, officeId: candidate.officeId },
+            o: resume,
+            c: candidateAt,
+            cEnd: candidateBuffer.length === 0 && !candidatesMore,
+            p: postAt,
+            pEnd: postBuffer.length === 0 && !postsMore,
+          });
+          break;
+        }
       }
       // The slot runs across phases, so a slot's place in the pattern is its place in the grid.
       slot = (slot + 1) % SLOT_COUNT;
@@ -284,6 +346,8 @@ export async function exploreGrid(
     phaseAt += 1;
     resume = null;
     officesLeft = true;
+    candidateAt = null;
+    candidatesLeft = true;
     postAt = null;
     postsLeft = true;
   }
@@ -298,26 +362,50 @@ export async function exploreGrid(
           slot: (last.slot + 1) % SLOT_COUNT,
           o: last.o,
           oEnd: false,
-          c: null,
-          cEnd: true,
+          c: last.c,
+          cEnd: last.cEnd,
           p: last.p,
           pEnd: last.pEnd,
         })
       : null;
 
-  // One read of the offices and one of the posts for the whole page.
-  const officeIds = page.flatMap((entry) => (entry.item.kind === 'office' ? [entry.item.id] : []));
-  const postIds = page.flatMap((entry) => (entry.item.kind === 'post' ? [entry.item.id] : []));
+  // One read of the offices (the candidates' offices among them), one of the candidacies and one
+  // of the posts for the whole page.
+  const officeIds = page.flatMap(({ item }) => {
+    switch (item.kind) {
+      case 'office':
+        return [item.id];
+      case 'candidate':
+        return [item.officeId];
+      case 'post':
+        return [];
+    }
+  });
+  const candidacyIds = page.flatMap(({ item }) => (item.kind === 'candidate' ? [item.id] : []));
+  const postIds = page.flatMap(({ item }) => (item.kind === 'post' ? [item.id] : []));
   const ctx = civicReadContextOf(deps);
   const summaries = await loadOfficeSummaries(deps.db, { ids: officeIds, viewerId, now, ctx });
+  const candidacies = await loadCandidacyViews(deps.db, { ids: candidacyIds, viewerId, now, ctx });
   const views = await loadPostViews(deps.db, viewerId, postIds, { ...ctx, now });
   const items = page.flatMap(({ item }): ExploreItem[] => {
-    if (item.kind === 'office') {
-      const office = summaries.get(item.id);
-      return office === undefined ? [] : [{ kind: 'office', office }];
+    switch (item.kind) {
+      case 'office': {
+        const office = summaries.get(item.id);
+        return office === undefined ? [] : [{ kind: 'office', office }];
+      }
+      case 'candidate': {
+        // A candidacy whose office does not resolve is left out (E-EXP-03 step 2).
+        const candidacy = candidacies.get(item.id);
+        const office = summaries.get(item.officeId);
+        return candidacy === undefined || office === undefined
+          ? []
+          : [{ kind: 'candidate', candidacy, office }];
+      }
+      case 'post': {
+        const post = views.get(item.id);
+        return post === undefined ? [] : [{ kind: 'post', post }];
+      }
     }
-    const post = views.get(item.id);
-    return post === undefined ? [] : [{ kind: 'post', post }];
   });
   return { items, nextCursor };
 }
@@ -336,7 +424,7 @@ function startOf(raw: string | null, phases: readonly ExplorePhase[]): ExploreCu
       o: null,
       oEnd: false,
       c: null,
-      cEnd: true,
+      cEnd: false,
       p: null,
       pEnd: false,
     };

@@ -1107,7 +1107,20 @@ export function durhamPointArgs(facts: Readonly<Record<string, unknown>>): strin
   ];
 }
 
-/** `maestro test` with the development identifiers, the push flag and the seed facts. */
+/** The line the Android job prints before a run that leaves out the candidate flows. */
+export const CANDIDATE_FLOWS_LEFT_OUT =
+  'candidate.yaml not run: the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim';
+
+/**
+ * `--exclude-tags candidate` while the seed fact `claimedPerson` is null (seed step 080's
+ * no-candidacy form), and nothing otherwise: a missing key is not null, so a stack seeded without
+ * that step still runs every flow (D-797).
+ */
+export function candidateTagArgs(facts: Readonly<Record<string, unknown>>): string[] {
+  return facts['claimedPerson'] === null ? ['--exclude-tags', 'candidate'] : [];
+}
+
+/** `maestro test` with the candidate tag filter, the development identifiers, the push flag and the seed facts. */
 export function maestroTestArgs(options: {
   env: Env;
   projectId: string | null;
@@ -1116,6 +1129,7 @@ export function maestroTestArgs(options: {
   const development = BRAND.variants.development;
   return [
     'test',
+    ...candidateTagArgs(options.facts),
     MAESTRO_FLOWS,
     '-e',
     `APP_ID=${development.androidPackage}`,
@@ -1368,6 +1382,7 @@ async function maestroAndroidJob(ctx: JobContext): Promise<void> {
   let emulator: { child: ChildProcess; exited: Promise<void> } | null = null;
   try {
     await waitForStack(stack.child);
+    const facts = readSeedFacts(ctx.root);
     const devices = await capture(ctx, adb, ['devices']);
     if (!adbListsEmulator(devices)) {
       emulator = startChild(
@@ -1378,13 +1393,12 @@ async function maestroAndroidJob(ctx: JobContext): Promise<void> {
       );
     }
     await waitForBoot(ctx, adb);
+    if (candidateTagArgs(facts).length > 0) {
+      console.log(CANDIDATE_FLOWS_LEFT_OUT);
+    }
     const commands = maestroDeviceCommands(
       adb,
-      maestroTestArgs({
-        env: ctx.env,
-        projectId: BRAND.expo.projectId,
-        facts: readSeedFacts(ctx.root),
-      }),
+      maestroTestArgs({ env: ctx.env, projectId: BRAND.expo.projectId, facts }),
     );
     for (const { command, args } of commands) {
       if (args[0] === 'reverse') {

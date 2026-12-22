@@ -1,11 +1,16 @@
+import { reports } from '@citizenrun/db';
 import {
   insertBlock,
+  insertCandidacy,
   insertDistrict,
+  insertElection,
   insertJurisdiction,
   insertOffice,
+  insertPerson,
   insertPost,
   insertPostTag,
   insertRateCounter,
+  insertReport,
   insertRepost,
   insertUser,
   setUserDistricts,
@@ -15,9 +20,10 @@ import {
   ErrorEnvelopeSchema,
   ExploreItemPageSchema,
   OfficeListPageSchema,
+  OfficeSummarySchema,
 } from '@citizenrun/shared';
 import type { ErrorCode, ExploreItemPage, OfficeListPage } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { insertRankedFixture, RANKED_SEED } from '../../services/explore/testing/ranked-fixture.ts';
 import type { RankedFixture } from '../../services/explore/testing/ranked-fixture.ts';
@@ -460,7 +466,8 @@ describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
 
 // Posts are made an hour before NOW, inside the stream's 14 days; their authors are factory users
 // made 30 days before the real time, so establishedAuthor (the database's clock) admits them.
-const POST_AT = new Date(NOW.getTime() - 60 * MINUTE_MS);
+const HOUR_MS = 60 * MINUTE_MS;
+const POST_AT = new Date(NOW.getTime() - HOUR_MS);
 
 /** A post tagging the office, made at POST_AT; returns its id. */
 async function exploredPost(
@@ -489,9 +496,16 @@ function visibleOffices(): string[] {
 
 /** Each item as `<kind>:<id>`, in order. */
 function keysOf(page: ExploreItemPage): string[] {
-  return page.items.map((item) =>
-    item.kind === 'office' ? `office:${item.office.id}` : `${item.kind}:${item.post.id}`,
-  );
+  return page.items.map((item) => {
+    switch (item.kind) {
+      case 'office':
+        return `office:${item.office.id}`;
+      case 'candidate':
+        return `candidate:${item.candidacy.id}`;
+      case 'post':
+        return `post:${item.post.id}`;
+    }
+  });
 }
 
 function postIdsOf(page: ExploreItemPage): string[] {
@@ -627,5 +641,276 @@ describe(`GET /v1/explore posts (seed ${String(RANKED_SEED)})`, () => {
       .sort((a, b) => b.likes - a.likes || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
       .map((row) => row.id);
     expect(seenPosts).toEqual(order);
+  });
+});
+
+// Candidacies are made a day before NOW unless a case sets created_at; their elections fall after
+// NOW, each on its own date so no two share a contest.
+const DAY_MS = 24 * HOUR_MS;
+const CANDIDACY_AT = new Date(NOW.getTime() - DAY_MS);
+const FIRST_ELECTION = Date.UTC(2027, 10, 2);
+let electionSeq = 0;
+
+type CandidacyOptions = {
+  createdAt?: Date;
+  status?: string;
+  personId?: string;
+  electionDate?: string;
+};
+
+/** A candidacy for a new election of the office; returns the candidacy id. */
+async function candidacyOn(officeId: string, options: CandidacyOptions = {}): Promise<string> {
+  const { db } = testApp.deps;
+  electionSeq += 1;
+  const election = await insertElection(db, {
+    officeId,
+    electionDate:
+      options.electionDate ??
+      new Date(FIRST_ELECTION + electionSeq * DAY_MS).toISOString().slice(0, 10),
+  });
+  const row = await insertCandidacy(db, {
+    electionId: election.id,
+    createdAt: options.createdAt ?? CANDIDACY_AT,
+    status: options.status ?? 'filed',
+    ...(options.personId === undefined ? {} : { personId: options.personId }),
+  });
+  return row.id;
+}
+
+function candidacyIdsOf(page: ExploreItemPage): string[] {
+  return page.items.flatMap((item) => (item.kind === 'candidate' ? [item.candidacy.id] : []));
+}
+
+/** The 1-based positions of the page's candidate cells. */
+function candidatePositions(page: ExploreItemPage): number[] {
+  return page.items.flatMap((item, index) => (item.kind === 'candidate' ? [index + 1] : []));
+}
+
+/** Every candidacy id of the grid for the query, following nextCursor to the end. */
+async function allCandidacies(auth: TestAuth, query: Record<string, string>): Promise<string[]> {
+  const ids: string[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: ExploreItemPage = await pageOf(auth, {
+      ...query,
+      ...(cursor === null ? {} : { cursor }),
+    });
+    ids.push(...candidacyIdsOf(page));
+    cursor = page.nextCursor;
+  } while (cursor !== null);
+  return ids;
+}
+
+/** Ids ascending in UTF-16 code-unit order, as the database's uuid order sorts these. */
+function byId(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+describe(`GET /v1/explore candidates (seed ${String(RANKED_SEED)})`, () => {
+  it('candidates fill positions 5, 11 and 17', async () => {
+    const offices = visibleOffices();
+    const newest = await candidacyOn(offices[0] ?? '', {
+      createdAt: new Date(CANDIDACY_AT.getTime() + 2 * MINUTE_MS),
+    });
+    const middle = await candidacyOn(offices[1] ?? '', {
+      createdAt: new Date(CANDIDACY_AT.getTime() + MINUTE_MS),
+    });
+    const oldest = await candidacyOn(offices[2] ?? '');
+    const { auth } = await viewer();
+    const page = await pageOf(auth, { limit: '24' });
+    expect(page.items).toHaveLength(24);
+    expect(candidatePositions(page)).toEqual([5, 11, 17]);
+    expect(candidacyIdsOf(page)).toEqual([newest, middle, oldest]);
+    // The candidate slot after the stream ends goes to an office.
+    expect(page.items[22]?.kind).toBe('office');
+  });
+
+  it('a candidacy with an open candidacy report, a withdrawn candidacy and a roster-only person never appear', async () => {
+    const { db } = testApp.deps;
+    const offices = visibleOffices();
+    const shown = await candidacyOn(offices[0] ?? '');
+    const reported = await candidacyOn(offices[1] ?? '');
+    await insertReport(db, { targetType: 'candidacy', targetId: reported, status: 'open' });
+    await candidacyOn(offices[2] ?? '', { status: 'withdrawn' });
+    for (const status of ['disqualified', 'won', 'lost']) {
+      await candidacyOn(offices[3] ?? '', { status });
+    }
+    const roster = await insertPerson(db, { rosterOnly: true });
+    await candidacyOn(offices[4] ?? '', { personId: roster.id });
+    const retired = await insertPerson(db, { retiredAt: NOW });
+    await candidacyOn(offices[5] ?? '', { personId: retired.id });
+    const { auth } = await viewer();
+    expect(candidacyIdsOf(await pageOf(auth, { limit: '48' }))).toEqual([shown]);
+  });
+
+  it('a dismissed report lets the candidacy appear again', async () => {
+    const { db } = testApp.deps;
+    const offices = visibleOffices();
+    const reportedId = await candidacyOn(offices[0] ?? '');
+    const report = await insertReport(db, {
+      targetType: 'candidacy',
+      targetId: reportedId,
+      status: 'open',
+    });
+    const { auth } = await viewer();
+    expect(candidacyIdsOf(await pageOf(auth, { limit: '24' }))).toEqual([]);
+    await db
+      .update(reports)
+      .set({ status: 'dismissed', decidedAt: NOW })
+      .where(eq(reports.id, report.id));
+    expect(candidacyIdsOf(await pageOf(auth, { limit: '24' }))).toEqual([reportedId]);
+  });
+
+  it('one item per person, the newest candidacy', async () => {
+    const { db } = testApp.deps;
+    const offices = visibleOffices();
+    const person = await insertPerson(db);
+    await candidacyOn(offices[0] ?? '', { personId: person.id });
+    const newer = await candidacyOn(offices[1] ?? '', {
+      personId: person.id,
+      createdAt: new Date(CANDIDACY_AT.getTime() + HOUR_MS),
+    });
+    const other = await candidacyOn(offices[2] ?? '');
+    const { auth } = await viewer();
+    expect(await allCandidacies(auth, { limit: '48' })).toEqual([newer, other]);
+  });
+
+  it('every candidate item carries its office as a full OfficeSummary', async () => {
+    const offices = visibleOffices();
+    const officeId = offices[7] ?? '';
+    const candidacyId = await candidacyOn(officeId);
+    const { auth } = await viewer();
+    const page = await pageOf(auth, { limit: '6' });
+    const cell = page.items[4];
+    if (cell?.kind !== 'candidate') {
+      throw new Error('Position 5 holds a candidate.');
+    }
+    expect(cell.candidacy.id).toBe(candidacyId);
+    expect(cell.office.id).toBe(officeId);
+    expect(OfficeSummarySchema.strict().safeParse(cell.office).success).toBe(true);
+    expect(cell.office.viewer).toMatchObject({ following: false, bookmarked: false });
+  });
+
+  it('a candidacy whose election is past is absent', async () => {
+    const offices = visibleOffices();
+    // At 05:00 UTC on 5 March it is still 4 March in Pago Pago: an election that day is upcoming.
+    testApp.deps.clock.set(new Date('2027-03-05T05:00:00.000Z'));
+    const today = await candidacyOn(offices[0] ?? '', { electionDate: '2027-03-04' });
+    await candidacyOn(offices[1] ?? '', { electionDate: '2027-03-03' });
+    const { auth } = await viewer();
+    expect(candidacyIdsOf(await pageOf(auth, { limit: '48' }))).toEqual([today]);
+    // Past midnight in Pago Pago, the 4 March election has passed.
+    testApp.deps.clock.set(NOW);
+    expect(candidacyIdsOf(await pageOf(auth, { limit: '48' }))).toEqual([]);
+  });
+
+  it("the issue filter applies to the candidate's office", async () => {
+    const issue = fixture.issueIds[3] ?? '';
+    const visible = fixture.offices.filter((office) => !office.hidden);
+    const withIssue = visible.find((office) => office.relevance.has(issue));
+    const withoutIssue = visible.find((office) => !office.relevance.has(issue));
+    if (withIssue === undefined || withoutIssue === undefined) {
+      throw new Error('The fixture has offices with and without the issue.');
+    }
+    const matched = await candidacyOn(withIssue.id);
+    const unmatched = await candidacyOn(withoutIssue.id);
+    const { auth } = await viewer();
+    expect(await allCandidacies(auth, { issue, limit: '48' })).toEqual([matched]);
+    expect((await allCandidacies(auth, { limit: '48' })).sort(byId)).toEqual(
+      [matched, unmatched].sort(byId),
+    );
+  });
+
+  it("a merged person's candidacy is absent", async () => {
+    const { db } = testApp.deps;
+    const offices = visibleOffices();
+    const survivor = await insertPerson(db);
+    const merged = await insertPerson(db, { mergedInto: survivor.id });
+    await candidacyOn(offices[0] ?? '', { personId: merged.id });
+    const own = await candidacyOn(offices[1] ?? '', { personId: survivor.id });
+    const { auth } = await viewer();
+    expect(candidacyIdsOf(await pageOf(auth, { limit: '48' }))).toEqual([own]);
+  });
+
+  it('when candidates run out, offices fill their slots', async () => {
+    const offices = visibleOffices();
+    const only = await candidacyOn(offices[0] ?? '');
+    const { auth } = await viewer();
+    const page = await pageOf(auth, { limit: '24' });
+    expect(candidacyIdsOf(page)).toEqual([only]);
+    expect(page.items.map((item) => item.kind)).toEqual(
+      page.items.map((_, index) => (index === 4 ? 'candidate' : 'office')),
+    );
+    expect(page.items).toHaveLength(24);
+  });
+
+  it('the phase scope applies to candidates', async () => {
+    const home = await homeDistrict();
+    const elsewhere = visibleIn(['ZY']);
+    const inHome = await candidacyOn(home.officeIds[0] ?? '', {
+      createdAt: new Date(CANDIDACY_AT.getTime() - HOUR_MS),
+    });
+    const inZy = await candidacyOn(elsewhere[0] ?? '');
+    const { auth } = await viewer([home.districtId]);
+    expect(await allCandidacies(auth, { scope: 'mine', limit: '48' })).toEqual([inHome]);
+    expect(await allCandidacies(auth, { scope: 'state', state: 'ZY', limit: '48' })).toEqual([
+      inZy,
+    ]);
+    // The whole grid: mine first, though its candidacy is older, then the nation; each once.
+    expect(await allCandidacies(auth, { limit: '48' })).toEqual([inHome, inZy]);
+  });
+
+  it('paging with the returned cursor yields no duplicate across 10 pages', async () => {
+    const { db } = testApp.deps;
+    const offices = visibleOffices();
+    const made: { id: string; at: number; micro: number }[] = [];
+    // Ties on created_at in threes, broken by id; the second of each three is 250 microseconds
+    // later, below the millisecond a Date holds, so the keyset must keep the full precision.
+    for (let n = 0; n < 30; n += 1) {
+      const at = CANDIDACY_AT.getTime() - Math.floor(n / 3) * MINUTE_MS;
+      const id = await candidacyOn(offices[n] ?? '', { createdAt: new Date(at) });
+      made.push({ id, at, micro: n % 3 === 1 ? 250 : 0 });
+    }
+    await db.execute(
+      sql`update candidacies set created_at = created_at + make_interval(secs => 0.000250)
+          where id = any(${sql.param(made.filter((row) => row.micro > 0).map((row) => row.id))}::uuid[])`,
+    );
+    const order = [...made]
+      .sort((a, b) => b.at - a.at || b.micro - a.micro || byId(a.id, b.id))
+      .map((row) => row.id);
+    const { auth } = await viewer();
+    const keys: string[] = [];
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    for (let n = 0; n < 10; n += 1) {
+      const page: ExploreItemPage = await pageOf(auth, {
+        limit: '24',
+        ...(cursor === null ? {} : { cursor }),
+      });
+      keys.push(...keysOf(page));
+      seen.push(...candidacyIdsOf(page));
+      cursor = page.nextCursor;
+      expect(cursor).not.toBeNull();
+    }
+    expect(keys).toHaveLength(240);
+    expect(new Set(keys).size).toBe(240);
+    expect(seen).toEqual(order);
+    // Pages of five: every other one ends on a candidate cell and resumes from its cursor.
+    const small: string[] = [];
+    let next: string | null = null;
+    do {
+      const page: ExploreItemPage = await pageOf(auth, {
+        limit: '5',
+        ...(next === null ? {} : { cursor: next }),
+      });
+      small.push(...candidacyIdsOf(page));
+      next = small.length < order.length ? page.nextCursor : null;
+    } while (next !== null);
+    expect(small).toEqual(order);
+  });
+
+  it('logged out gets 401', async () => {
+    await candidacyOn(visibleOffices()[0] ?? '');
+    await expectEnvelope(await explore(null), 'unauthenticated');
   });
 });

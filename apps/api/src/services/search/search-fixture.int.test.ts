@@ -1,6 +1,10 @@
 import {
+  insertCandidacy,
+  insertElection,
   insertOffice,
+  insertOfficeholder,
   insertOfficePower,
+  insertPerson,
   insertUser,
   setUserDistricts,
 } from '@citizenrun/db/testing';
@@ -339,6 +343,148 @@ describe('TEST-search', () => {
       const result = await search('who sets my electric rates', { type });
       expect(result).toEqual({ searchId: null, intent: 'name', powers: [], items: [] });
     }
+  });
+});
+
+type PersonItem = Extract<SearchItem, { kind: 'person' }>;
+
+function personItems(result: SearchResult): PersonItem[] {
+  return result.items.flatMap((item) => (item.kind === 'person' ? [item] : []));
+}
+
+/** The fixture person of the search fixtures, beside two factory people named `Fixture Person<n>`. */
+async function insertFixturePeople(): Promise<{ smithId: string }> {
+  const { db } = testApp.deps;
+  const smith = await insertPerson(db, {
+    name: 'Fixture Person Smith',
+    lastName: 'Smith',
+    slug: 'fixture-person-smith',
+  });
+  await insertPerson(db);
+  await insertPerson(db);
+  return { smithId: smith.id };
+}
+
+describe('TEST-search people', () => {
+  beforeEach(setUpWorld);
+
+  it('Fixture Person Smith returns the fixture person first', async () => {
+    const { smithId } = await insertFixturePeople();
+    const people = await search('Fixture Person Smith', { type: 'person' });
+    expect(people.items[0]).toMatchObject({ kind: 'person', person: { id: smithId } });
+    expect(people.items.every((item) => item.kind === 'person')).toBe(true);
+    const all = await search('Fixture Person Smith', { type: 'all' });
+    expect(personItems(all)[0]?.person.id).toBe(smithId);
+    // A name query never triggers power intent.
+    expect(all.intent).toBe('name');
+    expect(all.powers).toEqual([]);
+  });
+
+  it('smiht fixture returns the fixture person by trigram', async () => {
+    const { smithId } = await insertFixturePeople();
+    const result = await search('smiht fixture', { type: 'person' });
+    expect(result.items[0]).toMatchObject({ kind: 'person', person: { id: smithId } });
+  });
+
+  it('type=person excludes roster-only, retired and merged people', async () => {
+    const { db } = testApp.deps;
+    const { smithId } = await insertFixturePeople();
+    const roster = await insertPerson(db, { name: 'Fixture Person Smith', rosterOnly: true });
+    const retired = await insertPerson(db, { name: 'Fixture Person Smith', retiredAt: T0 });
+    const merged = await insertPerson(db, { name: 'Fixture Person Smith', mergedInto: smithId });
+    for (const type of ['person', 'all']) {
+      const ids = personItems(await search('Fixture Person Smith', { type })).map(
+        (item) => item.person.id,
+      );
+      expect(ids).toContain(smithId);
+      for (const left of [roster.id, retired.id, merged.id]) {
+        expect(ids).not.toContain(left);
+      }
+    }
+  });
+
+  it('a person item carries the office of the newest candidacy, else of a current seat, else null', async () => {
+    const { db } = testApp.deps;
+    const [older, newer, seat, laterSeat, endedSeat] = await Promise.all(
+      [1, 2, 3, 4, 5].map(async () => insertOffice(db)),
+    );
+    if (
+      older === undefined ||
+      newer === undefined ||
+      seat === undefined ||
+      laterSeat === undefined ||
+      endedSeat === undefined
+    ) {
+      throw new Error('Five offices were written.');
+    }
+    const runner = await insertPerson(db, { name: 'Zephyrine Quillfeather Alpha' });
+    const holder = await insertPerson(db, { name: 'Zephyrine Quillfeather Beta' });
+    const nobody = await insertPerson(db, { name: 'Zephyrine Quillfeather Gamma' });
+    const early = await insertElection(db, { officeId: older.id, electionDate: '2027-05-04' });
+    const late = await insertElection(db, { officeId: newer.id, electionDate: '2027-11-02' });
+    // The later election wins although its candidacy was written first.
+    await insertCandidacy(db, { personId: runner.id, electionId: late.id });
+    await insertCandidacy(db, { personId: runner.id, electionId: early.id });
+    await insertOfficeholder(db, { personId: runner.id, officeId: seat.id, since: '2019-01-01' });
+    // Current seats by since ascending; an ended seat never counts.
+    await insertOfficeholder(db, {
+      personId: holder.id,
+      officeId: endedSeat.id,
+      since: '2001-01-01',
+      until: '2005-01-01',
+    });
+    await insertOfficeholder(db, { personId: holder.id, officeId: laterSeat.id, since: null });
+    await insertOfficeholder(db, { personId: holder.id, officeId: seat.id, since: '2015-01-01' });
+    const result = await search('zephyrine quillfeather', { type: 'person' });
+    const officeOf = new Map(
+      personItems(result).map((item) => [item.person.id, item.office?.id ?? null]),
+    );
+    expect(officeOf.get(runner.id)).toBe(newer.id);
+    expect(officeOf.get(holder.id)).toBe(seat.id);
+    expect(officeOf.get(nobody.id)).toBeNull();
+    expect(officeOf.size).toBe(3);
+    const runnerItem = personItems(result).find((item) => item.person.id === runner.id);
+    expect(runnerItem?.office).toMatchObject({
+      id: newer.id,
+      slug: newer.slug,
+      title: newer.title,
+      retiredAt: null,
+    });
+  });
+
+  it("people never enter search_log's office ids", async () => {
+    const { smithId } = await insertFixturePeople();
+    await search('Fixture Person Smith', { type: 'person' });
+    expect(await searchLogRows()).toEqual([]);
+    const all = await search('fixture county', { type: 'all' });
+    expect(officeItems(all).length).toBeGreaterThan(0);
+    const [row] = await searchLogRows();
+    expect(row?.result_office_ids).toEqual(officeItems(all).map((item) => item.office.id));
+    const personIds = personItems(all).map((item) => item.person.id);
+    for (const id of [smithId, ...personIds]) {
+      expect(row?.result_office_ids).not.toContain(id);
+    }
+  });
+
+  it('people come after name offices and before users in all', async () => {
+    const { db } = testApp.deps;
+    await insertFixturePeople();
+    await insertUser(db, { handle: 'fixture_person_fan', name: 'Fixture Person Fan' });
+    const result = await search('fixture person', { type: 'all' });
+    const kinds = result.items.map((item) => item.kind);
+    expect(kinds).toContain('person');
+    expect(kinds).toContain('user');
+    expect(result.intent).toBe('name');
+    // Name intent: name offices, people, power offices, users.
+    const firstPerson = kinds.indexOf('person');
+    const lastPerson = kinds.lastIndexOf('person');
+    expect(kinds.slice(firstPerson, lastPerson + 1).every((kind) => kind === 'person')).toBe(true);
+    expect(kinds.indexOf('user')).toBeGreaterThan(lastPerson);
+    expect(
+      result.items
+        .slice(0, firstPerson)
+        .every((item) => item.kind === 'office' && item.via === 'name'),
+    ).toBe(true);
   });
 });
 

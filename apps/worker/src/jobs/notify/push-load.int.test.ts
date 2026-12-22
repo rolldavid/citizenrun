@@ -16,6 +16,7 @@ import {
   insertDeclaration,
   insertJurisdiction,
   insertOffice,
+  insertPerson,
   insertUser,
 } from '@citizenrun/db/testing';
 import { createLogger, newId } from '@citizenrun/shared';
@@ -290,6 +291,7 @@ describe('loadPushRows', () => {
         notice: 'export_ready',
         subjectType: 'export',
         suspendedReason: null,
+        person: null,
       },
     ]);
     // The suspension is left out while the support address is not known; the row stays.
@@ -453,5 +455,36 @@ describe('loadPushRows, the social and account notice types', () => {
       .set({ suspendedReason: 'impersonation' })
       .where(eq(users.id, recipient.id));
     expect(await reasonOf()).toBe('impersonation');
+  });
+
+  it("a links notice reads its person's name and slug, and is left out when the person is gone", async () => {
+    const db = getTestDb();
+    const recipient = await insertUser(db);
+    const person = await insertPerson(db, { name: 'Fixture Candidate', claimedBy: recipient.id });
+    const notice = (subjectId: string) => ({
+      id: newId(),
+      type: 'account_notice',
+      actorId: null,
+      target: {
+        type: 'user',
+        id: recipient.id,
+        notice: 'links_approved',
+        subject_type: 'person',
+        subject_id: subjectId,
+      },
+      groupKey: null,
+    });
+    const kept = notice(person.id);
+    const rows = await loadPushRows(db, recipient.id, [kept, notice(newId())], log);
+    expect(rows).toEqual([
+      {
+        type: 'account_notice',
+        id: kept.id,
+        notice: 'links_approved',
+        subjectType: 'person',
+        suspendedReason: null,
+        person: { slug: person.slug, name: 'Fixture Candidate' },
+      },
+    ]);
   });
 });

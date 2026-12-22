@@ -177,7 +177,7 @@ describe('component ids', () => {
     const named = Object.entries(run).flatMap(([name, value]) =>
       name.endsWith('Schema') && value instanceof z.ZodType ? [{ name, schema: value }] : [],
     );
-    expect(named).toHaveLength(12);
+    expect(named).toHaveLength(13);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id, name).toBe(name.slice(0, -'Schema'.length));
     }

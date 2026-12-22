@@ -1,5 +1,5 @@
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
-import { uploads, users } from '@citizenrun/db';
+import { people, uploads, users } from '@citizenrun/db';
 import {
   ApiError,
   AVATAR_UPLOADS_PER_DAY,
@@ -30,15 +30,22 @@ function maxBytesFor(kind: CreateUploadBody['kind'], platform: Platform): number
   return platform === 'web' ? VIDEO_MAX_BYTES_WEB : VIDEO_MAX_BYTES_PHONE;
 }
 
+/** True when the user owns a claimed person. */
+async function ownsClaimedPerson(deps: Deps, userId: string): Promise<boolean> {
+  // index: people_one_owner
+  const [row] = await deps.db
+    .select({ id: people.id })
+    .from(people)
+    .where(eq(people.claimedBy, userId))
+    .limit(1);
+  return row !== undefined;
+}
+
 /**
- * E-UPL-01: an `uploads` row and a presigned POST policy bound to one key, one content type, the
- * byte range 1 to the limit and UPLOAD_POLICY_TTL_S seconds (D-248, CTL-05). In order: a purpose
- * other than `avatar` before onboarding is done answers 403 `onboarding_incomplete`; the switch
- * `uploads_open`, then for a web video `web_video_open`; a size over the limit for the kind
- * and the request's platform answers 422 `upload_too_large`; the twenty-first avatar ticket in 24
- * hours, or an upload past the daily quota of the account's age, answers 429
- * `daily_limit_reached`. Both counts run with the user's row locked, so tickets asked for at once
- * are counted one after another. Nothing is logged here: never the URL, the fields or the key.
+ * E-UPL-01: the purpose checks, then issueUploadTicket. In order: a purpose other than `avatar`
+ * before onboarding is done answers 403 `onboarding_incomplete`; `person_photo` by a user who owns
+ * no claimed person answers 403 `forbidden`, an admin included, because the public route has no
+ * admin path (D-801).
  */
 export async function createUpload(
   deps: Deps,
@@ -50,12 +57,40 @@ export async function createUpload(
   },
 ): Promise<UploadTicket> {
   const { viewer, body, platform, now } = input;
-  const { userId } = viewer;
-  const media = deps.storage.media;
   // The level depends on the purpose, so it is checked here and not by the route's gate.
   if (body.purpose !== 'avatar' && viewer.onboardingStep !== 'done') {
     throw new ApiError('onboarding_incomplete');
   }
+  if (body.purpose === 'person_photo') {
+    if (!(await ownsClaimedPerson(deps, viewer.userId))) {
+      throw new ApiError('forbidden');
+    }
+    // The body schema allows only a photo for this purpose; a direct caller is held to it too.
+    if (body.kind !== 'photo') {
+      throw new ApiError('invalid_request', { fields: { kind: 'not_allowed' } });
+    }
+  }
+  return issueUploadTicket(deps, { userId: viewer.userId, body, now, platform });
+}
+
+/**
+ * The ticket of E-UPL-01 once its purpose checks have passed: an `uploads` row and a presigned POST
+ * policy bound to one key, one content type, the byte range 1 to the limit and UPLOAD_POLICY_TTL_S
+ * seconds (D-248, CTL-05). In order: the switch `uploads_open`, then for a web video
+ * `web_video_open`; a size over the limit for the kind and the platform answers 422
+ * `upload_too_large`; the twenty-first avatar ticket in 24 hours, or an upload past the daily quota
+ * of the account's age, answers 429 `daily_limit_reached`. Both counts run with the user's row
+ * locked, so tickets asked for at once are counted one after another. `platform` is the request's;
+ * a caller without one, the admin web app (D-801), is `web`. Nothing is logged here: never the
+ * URL, the fields or the key.
+ */
+export async function issueUploadTicket(
+  deps: Deps,
+  input: { userId: string; body: CreateUploadBody; now: Date; platform?: Platform },
+): Promise<UploadTicket> {
+  const { userId, body, now } = input;
+  const platform = input.platform ?? 'web';
+  const media = deps.storage.media;
   await requireSwitch(deps, 'uploads_open', 'uploads_paused');
   if (body.kind === 'video' && platform === 'web') {
     await requireSwitch(deps, 'web_video_open', 'web_video_paused');
@@ -70,8 +105,16 @@ export async function createUpload(
   // One transaction, committed before signing: a policy that then fails to sign leaves an unconsumed
   // row, removed after 24 hours (D-142).
   await deps.db.transaction(async (tx) => {
+    // The account's age sets the quota; the row lock orders concurrent tickets.
     // index: users_pkey
-    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
+    const [account] = await tx
+      .select({ createdAt: users.createdAt })
+      .from(users)
+      .where(eq(users.id, userId))
+      .for('no key update');
+    if (account === undefined) {
+      throw new ApiError('unauthenticated');
+    }
     // index: uploads_user
     const [counted] = await tx
       .select({
@@ -95,7 +138,7 @@ export async function createUpload(
     }
     const quota = await checkUploadQuota(
       tx,
-      { userId, createdAt: viewer.createdAt },
+      { userId, createdAt: account.createdAt },
       { kind: body.kind, size: body.size },
       now,
     );

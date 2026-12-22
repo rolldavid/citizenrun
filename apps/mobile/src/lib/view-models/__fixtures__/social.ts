@@ -100,6 +100,7 @@ export function fixtureUserProfile(overrides: Partial<UserProfile> = {}): UserPr
     running: [],
     isSelf: false,
     canMessage: false,
+    help: null,
     ...overrides,
   };
 }

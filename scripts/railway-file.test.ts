@@ -232,6 +232,7 @@ describe('.railway/railway.ts', () => {
       'RESEND_API_KEY',
       'EMAIL_FROM',
       'ADMIN_EMAILS',
+      'CLAIMS_EMAIL',
       'CLIENT_IP_HEADER',
       'APPLE_TEAM_ID',
       'APPLE_KEY_ID',
@@ -263,11 +264,11 @@ describe('.railway/railway.ts', () => {
         'RESEND_API_KEY',
         'EMAIL_FROM',
         'ADMIN_EMAILS',
+        'CLAIMS_EMAIL',
         'CLIENT_IP_HEADER',
         'APP_SECRET_PREVIOUS',
       ]);
       expect(variables.APP_SECRET_PREVIOUS, env).toEqual(PRESERVE);
-      expect(variables, env).not.toHaveProperty('CLAIMS_EMAIL');
       // Deployed from the admin repository with `railway up`, never by a push of this one (D-801).
       expect(admin.source, env).toBeUndefined();
       expect(admin, env).not.toHaveProperty('kind', 'github');
@@ -388,6 +389,23 @@ describe('.railway/railway.ts', () => {
         expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_DAILY_CAP');
         expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_MONTHLY_CAP');
       }
+    }
+  });
+
+  it('the api and the admin service hold the claims address', async () => {
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      for (const service of ['api', 'admin']) {
+        expect(serviceNode(list, service).variables?.CLAIMS_EMAIL, `${env} ${service}`).toEqual(
+          PRESERVE,
+        );
+      }
+      for (const service of SERVICES.filter((name) => name !== 'api' && name !== 'admin')) {
+        expect(serviceNode(list, service).variables ?? {}, `${env} ${service}`).not.toHaveProperty(
+          'CLAIMS_EMAIL',
+        );
+      }
+      expect(serviceNode(list, 'worker').variables ?? {}, env).not.toHaveProperty('CLAIMS_EMAIL');
     }
   });
 

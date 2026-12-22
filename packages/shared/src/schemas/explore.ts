@@ -3,7 +3,12 @@ import { LevelSchema } from '../bundle/common.ts';
 import { isIssueId } from '../design/issues.ts';
 import { SEARCH_MAX_QUERY_CHARS } from '../search/normalize.ts';
 import type { IssueId } from '../design/issues.ts';
-import { JurisdictionKindSchema, OfficeSortSchema, OfficeSummarySchema } from './civic.ts';
+import {
+  CandidacyViewSchema,
+  JurisdictionKindSchema,
+  OfficeSortSchema,
+  OfficeSummarySchema,
+} from './civic.ts';
 import type { JurisdictionKind, Level, OfficeSort } from './civic.ts';
 import { pageSchema } from './common.ts';
 import { PostViewSchema } from './posts.ts';
@@ -351,12 +356,24 @@ export const PostExploreItemSchema = z
 
 export type PostExploreItem = z.infer<typeof PostExploreItemSchema>;
 
-/**
- * One cell of the Explore grid (E-EXP-03). `candidate` joins as a new value of `kind`, and a client
- * draws nothing for a kind it does not know.
- */
+/** A cell of the Explore grid that is a candidate, with the candidacy's office for the cell's drawing (ExploreItem, D-532). */
+export const CandidateExploreItemSchema = z
+  .object({
+    kind: z.literal('candidate'),
+    candidacy: CandidacyViewSchema,
+    office: OfficeSummarySchema,
+  })
+  .meta({ id: 'CandidateExploreItem' });
+
+export type CandidateExploreItem = z.infer<typeof CandidateExploreItemSchema>;
+
+/** One cell of the Explore grid (E-EXP-03); a client draws nothing for a kind it does not know. */
 export const ExploreItemSchema = z
-  .discriminatedUnion('kind', [OfficeExploreItemSchema, PostExploreItemSchema])
+  .discriminatedUnion('kind', [
+    OfficeExploreItemSchema,
+    CandidateExploreItemSchema,
+    PostExploreItemSchema,
+  ])
   .meta({ id: 'ExploreItem' });
 
 export type ExploreItem = z.infer<typeof ExploreItemSchema>;

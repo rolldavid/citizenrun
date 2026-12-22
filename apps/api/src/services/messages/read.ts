@@ -35,7 +35,7 @@ import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries, loadPersonSummaries } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
-import { inboxPage, requestCounts, requestsPage } from './queries.ts';
+import { helpGateOf, helpThreadFacts, inboxPage, requestCounts, requestsPage } from './queries.ts';
 
 // E-MSG-01, E-MSG-03 and E-MSG-04, the common conversation load and the two view builders. Every
 // statement names its columns: messages.body and conversations.last_preview are read only through
@@ -313,13 +313,20 @@ export async function buildConversationViews(
     rows.map((row) => row.other.userId),
     { media: civic.media, now },
   );
+  // L-help-thread: one statement for the page.
+  const help = await helpThreadFacts(
+    deps.db,
+    viewerId,
+    rows.map((row) => ({ conversationId: row.id, otherId: row.other.userId })),
+  );
   return rows.flatMap((row): ConversationView[] => {
+    const helpFacts = help.get(row.id);
     const vs = viewState({
       isMember: true,
       visible: true,
       status: row.status,
       viewerIsRequester: row.requestedBy === viewerId,
-      helpGate: false,
+      helpGate: helpGateOf(row.status, helpFacts),
     });
     const other = others.get(row.other.userId);
     // The load gives only rows a member may see; an other member with no summary (no handle) is
@@ -351,8 +358,10 @@ export async function buildConversationViews(
         otherLastReadId: vs.showsOtherLastRead ? row.other.lastReadId : null,
         canSend,
         requestMessagesLeft,
-        linksClickable: row.status === 'active',
-        unverifiedCandidate: false,
+        // False for both members of an unverified-declarer help thread (L-help-thread).
+        linksClickable: row.status === 'active' && helpFacts?.unverifiedHelpThread !== true,
+        unverifiedCandidate:
+          helpFacts !== undefined && helpFacts.viewerOffered && !helpFacts.otherApproved,
         lastMessage: lastMessageOf(row, viewerId, facts, previews),
         createdAt: row.createdAt.toISOString(),
       },

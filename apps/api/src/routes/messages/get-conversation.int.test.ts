@@ -1,8 +1,10 @@
 import { conversationMembers, conversations, users } from '@citizenrun/db';
 import {
   insertBlock,
+  insertClaim,
   insertConversation,
   insertConversationMember,
+  insertHelpOffer,
   insertMessage,
   insertRateCounter,
   insertUser,
@@ -267,5 +269,75 @@ describe('GET /v1/conversations/:id', () => {
     const response = await read(UNKNOWN_ID, a.auth);
     await expectEnvelope(response, 'rate_limited');
     expect(response.headers.get('retry-after')).not.toBeNull();
+  });
+});
+
+describe('help threads', () => {
+  /** An offerer, a candidate and their active help thread holding the offerer's fixed message. */
+  async function helpThread(options: { withdrawn?: boolean } = {}) {
+    const offerer = await member();
+    const candidate = await member();
+    await insertHelpOffer(testApp.deps.db, {
+      userId: offerer.id,
+      candidateUserId: candidate.id,
+      withdrawnAt: options.withdrawn === true ? ago(2) : null,
+    });
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [offerer.id, candidate.id],
+      requestedBy: offerer.id,
+    });
+    await insertMessage(testApp.deps.db, {
+      conversationId: conversation.id,
+      senderId: offerer.id,
+      createdAt: ago(5),
+    });
+    return { offerer, candidate, id: conversation.id };
+  }
+
+  /** The conversation as `viewer` reads it. */
+  function helpView(conversationId: string, viewer: Signed) {
+    return viewOf(conversationId, viewer.auth);
+  }
+
+  async function reply(conversationId: string, senderId: string): Promise<void> {
+    await insertMessage(testApp.deps.db, { conversationId, senderId, createdAt: ago(1) });
+  }
+
+  it('canSend is false for the offerer while the help gate holds and true after the candidate replies', async () => {
+    const { offerer, candidate, id } = await helpThread();
+    expect((await helpView(id, offerer)).canSend).toBe(false);
+    // The gate holds the offerer only.
+    expect((await helpView(id, candidate)).canSend).toBe(true);
+    await reply(id, candidate.id);
+    expect((await helpView(id, offerer)).canSend).toBe(true);
+  });
+
+  it('unverifiedCandidate is true for the offerer when the candidate has no approved claim and false once a claim is approved', async () => {
+    const { offerer, candidate, id } = await helpThread();
+    expect((await helpView(id, offerer)).unverifiedCandidate).toBe(true);
+    // Only the offerer is told.
+    expect((await helpView(id, candidate)).unverifiedCandidate).toBe(false);
+    // A pending claim does not verify.
+    await insertClaim(testApp.deps.db, { userId: candidate.id, status: 'pending' });
+    expect((await helpView(id, offerer)).unverifiedCandidate).toBe(true);
+    await insertClaim(testApp.deps.db, { userId: candidate.id, status: 'approved' });
+    expect((await helpView(id, offerer)).unverifiedCandidate).toBe(false);
+  });
+
+  it('linksClickable is false for both members of an unverified help thread', async () => {
+    const { offerer, candidate, id } = await helpThread();
+    expect((await helpView(id, offerer)).linksClickable).toBe(false);
+    expect((await helpView(id, candidate)).linksClickable).toBe(false);
+    await insertClaim(testApp.deps.db, { userId: candidate.id, status: 'approved' });
+    expect((await helpView(id, offerer)).linksClickable).toBe(true);
+    expect((await helpView(id, candidate)).linksClickable).toBe(true);
+  });
+
+  it('the gate ignores a withdrawn offer', async () => {
+    const { offerer, id } = await helpThread({ withdrawn: true });
+    const view = await helpView(id, offerer);
+    expect(view.canSend).toBe(false);
+    expect(view.unverifiedCandidate).toBe(true);
+    expect(view.linksClickable).toBe(false);
   });
 });

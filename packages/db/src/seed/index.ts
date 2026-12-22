@@ -21,6 +21,7 @@ import { step as declarations } from './steps/040-declarations.ts';
 import { step as posts } from './steps/050-posts.ts';
 import { step as feed } from './steps/060-feed.ts';
 import { step as social } from './steps/070-reposts-conversations.ts';
+import { step as candidates } from './steps/080-candidates.ts';
 import { step as moneyRecords } from './steps/090-money-records.ts';
 
 export { SeedError } from './step.ts';
@@ -81,6 +82,7 @@ export const SEED_STEPS: readonly SeedStep[] = [
   posts,
   feed,
   social,
+  candidates,
   moneyRecords,
 ].sort(byName);
 

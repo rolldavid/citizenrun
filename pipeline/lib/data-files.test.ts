@@ -2390,7 +2390,11 @@ describe('the state, local and lobbying reference files', () => {
     expect(records.legistarClients).toEqual([]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
-    expect(records.aliases.size).toBe(0);
+    expect([...records.aliases.keys()].sort()).toEqual(
+      'AZ CA CO CT DE FL GA HI ID IL KS KY MA MD ME MI MN MS ND NH NJ NM NV NY OH OK OR PA RI SC SD TN UT VT WV WY'.split(
+        ' ',
+      ),
+    );
     // Every committed cross-file rule holds but the one the pilot chambers' rule files settle.
     const findings = checkRecordsFiles(records, { rubric: RUBRIC });
     expect(findings.filter((finding) => finding.message !== RULE_FILE_MISSING)).toEqual([]);

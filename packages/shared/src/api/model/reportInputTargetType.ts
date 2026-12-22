@@ -13,4 +13,5 @@ export const ReportInputTargetType = {
   conversation: 'conversation',
   person: 'person',
   declaration: 'declaration',
+  candidacy: 'candidacy',
 } as const;

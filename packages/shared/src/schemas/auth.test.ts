@@ -299,6 +299,7 @@ describe('SessionInfo', () => {
       },
       personalize: true,
       dmPolicy: 'everyone',
+      acceptsHelp: true,
     };
     const info = { token: null, expiresAt: '2027-04-15T10:00:00.000Z', created: false, me };
     expect(SessionInfoSchema.parse(info)).toEqual(info);

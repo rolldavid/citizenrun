@@ -37,6 +37,8 @@ import {
   WORKER_CONTAINER,
   adbListsEmulator,
   androidBuildEnv,
+  CANDIDATE_FLOWS_LEFT_OUT,
+  candidateTagArgs,
   durhamPointArgs,
   logEvents,
   maestroDeviceCommands,
@@ -413,6 +415,63 @@ describe('the nightly local forms', () => {
     const passed = script.indexOf('args+=(-e "DURHAM_LAT=\\$lat" -e "DURHAM_LNG=\\$lng")');
     expect(passed).toBeGreaterThan(0);
     expect(passed).toBeLessThan(flowLine);
+  });
+
+  it('nightly maestro-android leaves out the candidate flows while no claim is seeded', () => {
+    const workflow = z
+      .object({
+        jobs: z.record(
+          z.string(),
+          z.object({ steps: z.array(z.object({ run: z.string().optional() })).default([]) }),
+        ),
+      })
+      .parse(parse(readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8')));
+    const writer = workflow.jobs['maestro-android']?.steps.find((step) =>
+      (step.run ?? '').includes('maestro-run.sh" <<EOF'),
+    );
+    const lines = (writer?.run ?? '').split('\n').map((line) => line.trim());
+    const flowAt = lines.findIndex(
+      (line) =>
+        line.startsWith('maestro test ') &&
+        line.includes('apps/mobile/.maestro') &&
+        !line.includes('--include-tags'),
+    );
+    expect(flowAt).toBeGreaterThan(0);
+    const flowLine = lines[flowAt] ?? '';
+    // The substitution runs when the script runs, so the heredoc escapes its dollar sign.
+    const substitution = /\\\$\(jq -r '([^']*)' ([^)\s]+)\)/.exec(flowLine);
+    expect(substitution).not.toBeNull();
+    const [, filter, file] = substitution ?? [];
+    expect(file).toBe('apps/mobile/e2e/.stack/seed-facts.json');
+    expect(filter).toContain('.claimedPerson == null');
+    expect(filter).toContain('"--exclude-tags candidate"');
+    expect(filter).toContain('has("claimedPerson")');
+    const before = lines[flowAt - 1] ?? '';
+    expect(before).toContain('apps/mobile/e2e/.stack/seed-facts.json');
+    expect(before).toContain(CANDIDATE_FLOWS_LEFT_OUT);
+    expect(before.endsWith('|| true')).toBe(true);
+  });
+
+  it('candidateTagArgs leaves out the candidate tag only for a null claimedPerson', () => {
+    expect(candidateTagArgs({ claimedPerson: null, unclaimedPerson: null })).toEqual([
+      '--exclude-tags',
+      'candidate',
+    ]);
+    expect(candidateTagArgs({ claimedPerson: 'a-slug' })).toEqual([]);
+    expect(candidateTagArgs({})).toEqual([]);
+    // The local form puts the filter before the flows folder, and runs every flow otherwise.
+    const without = maestroTestArgs({ env: {}, projectId: null, facts: { claimedPerson: null } });
+    expect(without.slice(0, 4)).toEqual([
+      'test',
+      '--exclude-tags',
+      'candidate',
+      'apps/mobile/.maestro',
+    ]);
+    const all = maestroTestArgs({ env: {}, projectId: null, facts: { claimedPerson: 'a-slug' } });
+    expect(all).not.toContain('--exclude-tags');
+    expect(CANDIDATE_FLOWS_LEFT_OUT).toBe(
+      'candidate.yaml not run: the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim',
+    );
   });
 
   it('push is off without a Firebase file', () => {

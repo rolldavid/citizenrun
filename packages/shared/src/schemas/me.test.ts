@@ -126,6 +126,7 @@ const NEW_USER_ME = {
   },
   personalize: true,
   dmPolicy: 'everyone',
+  acceptsHelp: true,
 };
 
 function picks(count: number, starred = 0) {
@@ -170,7 +171,17 @@ describe('Me', () => {
       'flags',
       'personalize',
       'dmPolicy',
+      'acceptsHelp',
     ]);
+  });
+
+  it('Me holds acceptsHelp, and PATCH /v1/me takes it', () => {
+    for (const acceptsHelp of [true, false]) {
+      expect(MeSchema.parse({ ...NEW_USER_ME, acceptsHelp }).acceptsHelp).toBe(acceptsHelp);
+      expect(UpdateMeBodySchema.parse({ acceptsHelp })).toEqual({ acceptsHelp });
+    }
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, acceptsHelp: null }).success).toBe(false);
+    expect(UpdateMeBodySchema.safeParse({ acceptsHelp: 'yes' }).success).toBe(false);
   });
 
   it('Me holds dmPolicy', () => {
@@ -372,6 +383,9 @@ describe('ExportFile', () => {
     feedHides: [],
     affinities: [],
     conversations: [],
+    claims: [],
+    claimedPerson: null,
+    helpOffersMade: [],
     recordReportsFiled: [],
     repliesWritten: [],
   };
@@ -398,6 +412,9 @@ describe('ExportFile', () => {
       'feedHides',
       'affinities',
       'conversations',
+      'claims',
+      'claimedPerson',
+      'helpOffersMade',
       'recordReportsFiled',
       'repliesWritten',
     ]);

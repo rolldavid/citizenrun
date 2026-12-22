@@ -4,6 +4,7 @@ import {
   powerNames,
   powerOffices,
   scorePowers,
+  searchPeopleSql,
   searchUsersSql,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
@@ -16,9 +17,17 @@ import {
   searchLogRow,
   synonymGroups,
 } from '@citizenrun/shared';
-import type { SearchItem, SearchResult, SearchType, UserSummary } from '@citizenrun/shared';
+import type {
+  OfficeRef,
+  PersonSummary,
+  SearchItem,
+  SearchResult,
+  SearchType,
+  UserSummary,
+} from '@citizenrun/shared';
 import type { KeyRing } from '@citizenrun/shared/crypto';
-import { loadOfficeSummaries } from '../civic/loaders.ts';
+import { sql } from 'drizzle-orm';
+import { loadOfficeSummaries, loadPersonSummaries } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { insertSearchLog } from './search-log.ts';
@@ -61,26 +70,119 @@ async function searchUserIds(db: Db, viewerId: string, prefix: string): Promise<
   return rows.map((row) => row.id);
 }
 
-/** The user items of the given ids in order, from one loadUserSummaries call. */
+/** The user item of each given id, from one loadUserSummaries call; a user it does not return is absent. */
 async function userItems(
   deps: SearchDeps,
   input: SearchInput,
   ids: readonly string[],
-): Promise<SearchItem[]> {
+): Promise<Map<string, SearchItem>> {
+  const items = new Map<string, SearchItem>();
   if (ids.length === 0) {
-    return [];
+    return items;
   }
   const users: Map<string, UserSummary> = await loadUserSummaries(deps.db, input.viewerId, ids, {
     media: deps.ctx.media,
     now: input.now,
   });
-  return ids.flatMap((id): SearchItem[] => {
+  for (const id of ids) {
     const user = users.get(id);
-    return user === undefined ? [] : [{ kind: 'user', user }];
+    if (user !== undefined) {
+      items.set(id, { kind: 'user', user });
+    }
+  }
+  return items;
+}
+
+/** The people the person branch finds, best first (L-search-name-sql, people). */
+async function searchPersonIds(db: Db, normalized: string): Promise<string[]> {
+  const rows = await db.execute<{ id: string }>(searchPeopleSql(normalized), 'objects');
+  return rows.map((row) => row.id);
+}
+
+/**
+ * For each person, the OfficeRef of the office of their newest candidacy (latest election date,
+ * then candidacy id), else of a current seat (`until` null, first by `since`, then id); a person
+ * with neither is absent. One statement for every person of the page.
+ */
+async function personOffices(
+  db: Db,
+  personIds: readonly string[],
+): Promise<Map<string, OfficeRef>> {
+  const found = new Map<string, OfficeRef>();
+  if (personIds.length === 0) {
+    return found;
+  }
+  // index: candidacies_person_election_key (person prefix), elections_pkey; officeholders_person;
+  // offices_pkey; jurisdictions_pkey
+  const rows = await db.execute<OfficeRef & { personId: string }>(
+    sql`select pe.id as "personId", o.id, o.slug, o.title, o.state::text as state,
+               j.name as "jurisdictionName",
+               to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt"
+        from unnest(${sql.param([...personIds])}::uuid[]) as pe(id)
+        join lateral (
+          select pick.office_id
+          from (
+            (select e.office_id, 0 as tier
+             from candidacies c
+             join elections e on e.id = c.election_id
+             where c.person_id = pe.id
+             order by e.election_date desc, c.id
+             limit 1)
+            union all
+            (select oh.office_id, 1 as tier
+             from officeholders oh
+             where oh.person_id = pe.id and oh.until is null
+             order by oh.since asc nulls last, oh.id
+             limit 1)
+          ) pick
+          order by pick.tier
+          limit 1
+        ) chosen on true
+        join offices o on o.id = chosen.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id`,
+    'objects',
+  );
+  for (const { personId, ...office } of rows) {
+    found.set(personId, office);
+  }
+  return found;
+}
+
+/** The person item of each given id, from one loadPersonSummaries call and one office read. */
+async function personItems(
+  deps: SearchDeps,
+  input: SearchInput,
+  ids: readonly string[],
+): Promise<Map<string, SearchItem>> {
+  const items = new Map<string, SearchItem>();
+  if (ids.length === 0) {
+    return items;
+  }
+  const people: Map<string, PersonSummary> = await loadPersonSummaries(deps.db, {
+    ids,
+    viewerId: input.viewerId,
+    now: input.now,
+    ctx: deps.ctx,
+  });
+  const offices = await personOffices(deps.db, ids);
+  for (const id of ids) {
+    const person = people.get(id);
+    if (person !== undefined) {
+      items.set(id, { kind: 'person', person, office: offices.get(id) ?? null });
+    }
+  }
+  return items;
+}
+
+/** The items of the given ids in order; an id the loader left out has no item. */
+function inOrder(ids: readonly string[], items: ReadonlyMap<string, SearchItem>): SearchItem[] {
+  return ids.flatMap((id) => {
+    const item = items.get(id);
+    return item === undefined ? [] : [item];
   });
 }
 
-/** The answer to a query with nothing left, and to a type whose branch does not exist yet. */
+/** The answer to a query with nothing left. */
 function emptyResult(): SearchResult {
   return { searchId: null, intent: 'name', powers: [], items: [] };
 }
@@ -96,9 +198,28 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     throw new ApiError('invalid_request', { fields: { q: 'too_short' } });
   }
   const normalized = normalizeQuery(input.q);
-  // The person branch answers nothing until it exists.
-  if (normalized === null || input.type === 'person') {
+  if (normalized === null) {
     return emptyResult();
+  }
+  if (input.type === 'person') {
+    // Only the person branch: no power or office statement, and nothing logged (people are not
+    // office hits).
+    const { hits } = mergeSearch({
+      type: 'person',
+      normalized,
+      bestPowerScore: null,
+      powerOffices: [],
+      nameOffices: [],
+      people: await searchPersonIds(db, normalized),
+      users: [],
+    });
+    const ids = hits.map((hit) => hit.id).slice(0, input.limit);
+    return {
+      searchId: null,
+      intent: 'name',
+      powers: [],
+      items: inOrder(ids, await personItems(deps, input, ids)),
+    };
   }
   const userIds = searchUsers ? await searchUserIds(db, input.viewerId, prefix) : [];
   if (input.type === 'user') {
@@ -113,7 +234,12 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       users: userIds,
     });
     const ids = hits.map((hit) => hit.id).slice(0, input.limit);
-    return { searchId: null, intent: 'name', powers: [], items: await userItems(deps, input, ids) };
+    return {
+      searchId: null,
+      intent: 'name',
+      powers: [],
+      items: inOrder(ids, await userItems(deps, input, ids)),
+    };
   }
   const groups = synonymGroups(normalized, await deps.synonyms(input.now));
   const scores = await scorePowers(db, groups, normalized);
@@ -123,13 +249,14 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   const keptIds = kept.map((row) => row.powerId);
   const powerIds = await powerOffices(db, { keptPowerIds: keptIds, viewerId: input.viewerId });
   const nameIds = (await nameOffices(db, normalized)).map((row) => row.officeId);
+  const personIds = input.type === 'all' ? await searchPersonIds(db, normalized) : [];
   const { hits, powerFirst } = mergeSearch({
     type: input.type,
     normalized,
     bestPowerScore,
     powerOffices: powerIds,
     nameOffices: nameIds,
-    people: [],
+    people: personIds,
     users: userIds,
   });
   const officeHits = hits.filter((hit) => hit.type === 'office').slice(0, input.limit);
@@ -163,15 +290,34 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       }
     }
   }
-  const officeItems: SearchItem[] = shown.map(({ hit, office }) => ({
-    kind: 'office',
-    office,
-    via: hit.branch,
-    powerId: hit.branch === 'power' ? (firstKeptPower.get(hit.id) ?? null) : null,
-  }));
-  // L-search-merge places users after every office; a user result is never logged.
-  const userHitIds = hits.filter((hit) => hit.type === 'user').map((hit) => hit.id);
-  const items: SearchItem[] = [...officeItems, ...(await userItems(deps, input, userHitIds))];
+  const officeItems = new Map<string, SearchItem>(
+    shown.map(({ hit, office }) => [
+      hit.id,
+      {
+        kind: 'office',
+        office,
+        via: hit.branch,
+        powerId: hit.branch === 'power' ? (firstKeptPower.get(hit.id) ?? null) : null,
+      },
+    ]),
+  );
+  // People and users keep L-search-merge's places among the offices; neither is ever logged.
+  const peopleItems = await personItems(
+    deps,
+    input,
+    hits.filter((hit) => hit.type === 'person').map((hit) => hit.id),
+  );
+  const accountItems = await userItems(
+    deps,
+    input,
+    hits.filter((hit) => hit.type === 'user').map((hit) => hit.id),
+  );
+  const items = hits.flatMap((hit): SearchItem[] => {
+    const byType =
+      hit.type === 'office' ? officeItems : hit.type === 'person' ? peopleItems : accountItems;
+    const item = byType.get(hit.id);
+    return item === undefined ? [] : [item];
+  });
 
   // L-search step 3: the row holds the offices shown, in order, after the limit and the loader.
   const row = searchLogRow(input.q, normalized, kept, shownIds);

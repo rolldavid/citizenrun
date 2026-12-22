@@ -6,6 +6,8 @@ import {
   insertDeclaration,
   insertElection,
   insertFollow,
+  insertHelpOffer,
+  insertJurisdiction,
   insertOffice,
   insertPerson,
   insertPost,
@@ -457,8 +459,61 @@ describe('GET /v1/users/:handle', () => {
       'running',
       'isSelf',
       'canMessage',
+      'help',
     ]);
     // The policy itself is never part of a profile.
     expect(JSON.stringify(body)).not.toContain('dmPolicy');
   });
+
+  it('help is null for oneself', async () => {
+    const self = await helpCandidate();
+    expect((await profileOf(self.handle, self.auth)).help).toBeNull();
+  });
+
+  it('help is null for a user who cannot receive offers', async () => {
+    const viewer = await member();
+    const plain = await member();
+    const optedOut = await helpCandidate({ acceptsHelp: false });
+    for (const target of [plain, optedOut]) {
+      expect((await profileOf(target.handle, viewer.auth)).help).toBeNull();
+      expect((await profileOf(target.handle)).help).toBeNull();
+    }
+  });
+
+  it("help.offered follows the viewer's standing offer", async () => {
+    const viewer = await member();
+    const target = await helpCandidate();
+    expect((await profileOf(target.handle, viewer.auth)).help).toEqual({
+      available: true,
+      offered: false,
+    });
+    await insertHelpOffer(testApp.deps.db, { userId: viewer.id, candidateUserId: target.id });
+    expect((await profileOf(target.handle, viewer.auth)).help).toEqual({
+      available: true,
+      offered: true,
+    });
+    await testApp.deps.db.execute(
+      sql`update help_offers set withdrawn_at = now()
+          where user_id = ${viewer.id}::uuid and candidate_user_id = ${target.id}::uuid`,
+    );
+    expect((await profileOf(target.handle, viewer.auth)).help?.offered).toBe(false);
+  });
+
+  it('logged out, help.offered is false', async () => {
+    const target = await helpCandidate();
+    const fan = await member();
+    await insertHelpOffer(testApp.deps.db, { userId: fan.id, candidateUserId: target.id });
+    expect((await profileOf(target.handle)).help).toEqual({ available: true, offered: false });
+  });
 });
+
+/** A user who owns a claimed person with a candidacy in the fixture state ZZ. */
+async function helpCandidate(overrides: Parameters<typeof insertUser>[1] = {}): Promise<Signed> {
+  const user = await member(overrides);
+  const jurisdiction = await insertJurisdiction(testApp.deps.db, { state: 'ZZ' });
+  const office = await insertOffice(testApp.deps.db, { jurisdictionId: jurisdiction.id });
+  const election = await insertElection(testApp.deps.db, { officeId: office.id });
+  const person = await insertPerson(testApp.deps.db, { claimedBy: user.id });
+  await insertCandidacy(testApp.deps.db, { personId: person.id, electionId: election.id });
+  return user;
+}

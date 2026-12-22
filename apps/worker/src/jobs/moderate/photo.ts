@@ -15,6 +15,14 @@ import {
 import type { AiSpendTarget } from '../../lib/ai-spend.ts';
 import { getObjectBytes } from '../../lib/bucket-ops.ts';
 import { finishAvatarPass, promoteAvatar } from '../../lib/media/avatar-pass.ts';
+import {
+  finishPersonPhotoPass,
+  lockPendingPersonPhoto,
+  personPhotoKey,
+  personPhotoUploaderRole,
+  promotePersonPhoto,
+} from '../../lib/media/person-photo.ts';
+import type { PersonPhotoUploaderRole } from '../../lib/media/person-photo.ts';
 import { T_HIGH, T_LOW } from '../../lib/media/classifier-thresholds.ts';
 import { decidePost } from '../../lib/media/decide-post.ts';
 import { sha256Of } from '../../lib/media/photo.ts';
@@ -62,7 +70,15 @@ type AvatarSubject = {
     sha256: string | null;
   };
 };
-type Subject = PostMediaSubject | AvatarSubject;
+type PersonPhotoSubject = {
+  target: 'person_photo';
+  id: string;
+  flagTarget: FlagTarget;
+  personId: string;
+  objectKey: string;
+  upload: { id: string; userId: string; key: string; consumedAt: Date | null };
+};
+type Subject = PostMediaSubject | AvatarSubject | PersonPhotoSubject;
 
 async function loadPostMedia(ctx: JobContext, mediaId: string): Promise<PostMediaSubject | null> {
   const [row] = await ctx.db
@@ -127,6 +143,46 @@ async function loadAvatar(
     userId,
     objectKey: keys.large,
     upload,
+  };
+}
+
+// The person photo while it is still the person's pending one; null when superseded or cleared.
+async function loadPersonPhoto(
+  ctx: JobContext,
+  payload: { personId: string; uploadId: string },
+): Promise<PersonPhotoSubject | null> {
+  const { personId, uploadId } = payload;
+  const key = personPhotoKey(personId, uploadId);
+  // index: people_pkey; uploads_pkey
+  const [row] = await ctx.db.execute<{
+    pending: boolean;
+    user_id: string | null;
+    key: string | null;
+    consumed_at: Date | string | null;
+  }>(
+    sql`select p.photo_pending_key is not distinct from ${key} as pending,
+               u.user_id, u.key, u.consumed_at
+        from people p
+        left join uploads u on u.id = ${uploadId}::uuid and u.purpose = 'person_photo'
+        where p.id = ${personId}::uuid`,
+    'objects',
+  );
+  if (row?.pending !== true || row.user_id === null || row.key === null) {
+    return null;
+  }
+  return {
+    target: 'person_photo',
+    id: uploadId,
+    flagTarget: { targetType: 'person', targetId: personId, field: 'photo' },
+    personId,
+    // Step 5: the object read is the pending key's.
+    objectKey: key,
+    upload: {
+      id: uploadId,
+      userId: row.user_id,
+      key: row.key,
+      consumedAt: row.consumed_at === null ? null : new Date(row.consumed_at),
+    },
   };
 }
 
@@ -206,6 +262,54 @@ async function originalFacts(
 
 type Applied = 'stale' | 'allowed' | 'held' | 'failed' | 'superseded';
 
+/** What the pass of an allowed photo needs: the avatar's original facts, or the person photo's. */
+type PassFacts =
+  | { kind: 'avatar'; size: number; sha256: string }
+  | { kind: 'person_photo'; role: PersonPhotoUploaderRole; width: number; height: number };
+
+// The person photo's pass in the settling transaction (J-media.process "Person photo" step 3): the
+// uploader's role is decided as the media job decides it, and the previous uploaded photo's cleanup
+// is queued with it.
+async function passPersonPhoto(
+  ctx: JobContext,
+  tx: Tx,
+  subject: PersonPhotoSubject,
+  facts: PassFacts | null,
+  now: Date,
+): Promise<Applied> {
+  if (facts?.kind !== 'person_photo') {
+    throw new Error('A person photo pass needs its role and size.');
+  }
+  const { personId, upload } = subject;
+  if (!(await lockPendingPersonPhoto(tx, personId, upload.id))) {
+    await ctx.enqueue(
+      'uploads.cleanup',
+      { scope: 'person_photo', personId, uploadId: upload.id },
+      {
+        tx,
+      },
+    );
+    return 'superseded';
+  }
+  const { previousUploadId } = await promotePersonPhoto(tx, {
+    personId,
+    uploadId: upload.id,
+    uploaderRole: facts.role,
+    uploaderId: upload.userId,
+    width: facts.width,
+    height: facts.height,
+    now,
+  });
+  if (previousUploadId !== null) {
+    await ctx.enqueue(
+      'uploads.cleanup',
+      { scope: 'person_photo', personId, uploadId: previousUploadId },
+      { tx },
+    );
+  }
+  return 'allowed';
+}
+
 /**
  * Step 6 in one transaction: settles the reservation, then, only while the image flag is still
  * open, records the verdict. `allow` resolves the flag and releases the item: the post decision
@@ -216,7 +320,7 @@ async function settleAndApply(
   subject: Subject,
   spendId: string,
   result: ScreenResult,
-  facts: { size: number; sha256: string } | null,
+  facts: PassFacts | null,
   now: Date,
 ): Promise<Applied> {
   return ctx.db.transaction(async (tx) => {
@@ -265,22 +369,57 @@ async function settleAndApply(
       }
       return 'allowed';
     }
-    if (facts === null) {
+    if (subject.target === 'person_photo') {
+      return passPersonPhoto(ctx, tx, subject, facts, now);
+    }
+    if (facts?.kind !== 'avatar') {
       throw new Error('An avatar pass needs its original facts.');
     }
     const promoted = await promoteAvatar(
       tx,
-      { userId: subject.userId, uploadId: subject.upload.id, ...facts },
+      {
+        userId: subject.userId,
+        uploadId: subject.upload.id,
+        size: facts.size,
+        sha256: facts.sha256,
+      },
       ctx.enqueue,
     );
     return promoted === 'promoted' ? 'allowed' : 'superseded';
   });
 }
 
+// A post medium names itself; an avatar names its kind only, and a person photo nothing (step 4).
 function spendTarget(subject: Subject): AiSpendTarget {
-  return subject.target === 'post_media'
-    ? { targetType: 'post_media', targetId: subject.id }
-    : { targetType: 'user', targetId: null };
+  switch (subject.target) {
+    case 'post_media':
+      return { targetType: 'post_media', targetId: subject.id };
+    case 'avatar':
+      return { targetType: 'user', targetId: null };
+    case 'person_photo':
+      return { targetType: null, targetId: null };
+  }
+}
+
+// The size of the person photo's output, read from the object the second look was shown, and the
+// uploader's role, for the pass.
+async function personPhotoFacts(ctx: JobContext, subject: PersonPhotoSubject): Promise<PassFacts> {
+  const bytes = await getObjectBytes(
+    ctx.storage.media,
+    subject.objectKey,
+    PROCESSED_MAX_BYTES,
+    ctx.signal,
+  );
+  const { width, height } = await sharp(bytes, { failOn: 'warning' }).metadata();
+  const role = await personPhotoUploaderRole(ctx.db, {
+    personId: subject.personId,
+    uploaderId: subject.upload.userId,
+  });
+  if (role === null) {
+    // The claim went since the upload: nothing may become the photo.
+    throw new PermanentJobError('The uploader may no longer change this photo.');
+  }
+  return { kind: 'person_photo', role, width, height };
 }
 
 async function secondLook(ctx: JobContext, subject: Subject): Promise<void> {
@@ -335,14 +474,17 @@ async function secondLook(ctx: JobContext, subject: Subject): Promise<void> {
     }
     throw error;
   }
-  let facts: { size: number; sha256: string } | null = null;
+  let facts: PassFacts | null = null;
   if (
-    subject.target === 'avatar' &&
+    subject.target !== 'post_media' &&
     result.status === 'ok' &&
     result.verdict.decision === 'allow'
   ) {
     try {
-      facts = await originalFacts(ctx, subject);
+      facts =
+        subject.target === 'avatar'
+          ? { kind: 'avatar', ...(await originalFacts(ctx, subject)) }
+          : await personPhotoFacts(ctx, subject);
     } catch (error) {
       // The call was answered: its cost is booked, and the retry screens again.
       await ctx.db.transaction((tx) => settleAiSpend(tx, spendId, settlementOf(result, now)));
@@ -353,6 +495,9 @@ async function secondLook(ctx: JobContext, subject: Subject): Promise<void> {
   const applied = await settleAndApply(ctx, subject, spendId, result, facts, now);
   if (applied === 'allowed' && subject.target === 'avatar') {
     await finishAvatarPass(ctx, subject.upload);
+  }
+  if (applied === 'allowed' && subject.target === 'person_photo') {
+    await finishPersonPhotoPass(ctx, subject.upload);
   }
   if (applied === 'stale') {
     ctx.log.info('moderate.stale', { target });
@@ -372,15 +517,18 @@ export const moderatePhoto: JobDefinition<'moderate.photo'> = {
   queue: QUEUE_OPTIONS['moderate.photo'].queue,
   work: QUEUE_OPTIONS['moderate.photo'].work,
   async handle(payload, ctx) {
-    if (payload.target === 'person_photo') {
-      // Person photos arrive with their milestone.
-      ctx.log.warn('moderate.photo_unsupported', { target: payload.target });
-      return;
+    let subject: Subject | null;
+    switch (payload.target) {
+      case 'post_media':
+        subject = await loadPostMedia(ctx, payload.mediaId);
+        break;
+      case 'avatar':
+        subject = await loadAvatar(ctx, payload);
+        break;
+      case 'person_photo':
+        subject = await loadPersonPhoto(ctx, payload);
+        break;
     }
-    const subject =
-      payload.target === 'post_media'
-        ? await loadPostMedia(ctx, payload.mediaId)
-        : await loadAvatar(ctx, payload);
     if (subject === null) {
       ctx.log.info('moderate.photo.skipped', { target: payload.target, reason: 'gone' });
       return;

@@ -123,3 +123,26 @@ export function containsLink(text: string): boolean {
     BARE_DOMAIN.test(text)
   );
 }
+
+/**
+ * True when an email address is at a site's domain or a subdomain of it (D-798). `siteDomain` is
+ * the `domain` that `parseSafeUrl` returns. Both are trimmed and lower-cased; an address without
+ * `@`, with nothing before it or with nothing after it never matches.
+ */
+export function emailMatchesSite(email: string, siteDomain: string): boolean {
+  const address = email.trim().toLowerCase();
+  const site = siteDomain.trim().toLowerCase();
+  const at = address.lastIndexOf('@');
+  if (at <= 0) {
+    return false;
+  }
+  const domain = address.slice(at + 1);
+  if (domain === '' || site === '') {
+    return false;
+  }
+  if (domain === site) {
+    return true;
+  }
+  const suffix = `.${site}`;
+  return domain.length > suffix.length && domain.endsWith(suffix);
+}

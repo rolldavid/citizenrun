@@ -1,9 +1,10 @@
-import { blocks, conversations, follows, messages, postTags } from '@citizenrun/db';
+import { blocks, conversations, follows, helpOffers, messages, postTags } from '@citizenrun/db';
 import {
   captureOsEvents,
   insertBlock,
   insertConversation,
   insertFollow,
+  insertHelpOffer,
   insertMessage,
   insertOffice,
   insertPerson,
@@ -268,8 +269,24 @@ describe('POST /v1/users/:id/block', () => {
       status: 'request',
       requestedBy: a.id,
     });
+    // Help offers both ways go, a withdrawn one included; offers with C stay.
+    for (const [offerer, candidate, withdrawnAt] of [
+      [a.id, b.id, null],
+      [b.id, a.id, testApp.deps.clock.now()],
+      [a.id, c.id, null],
+      [c.id, b.id, null],
+    ] as const) {
+      await insertHelpOffer(db, { userId: offerer, candidateUserId: candidate, withdrawnAt });
+    }
     expect((await block(b.id, { auth: a.auth })).status).toBe(200);
     expect(await conversationStatuses([request.id, other.id])).toEqual({ [other.id]: 'request' });
+    const offers = await db
+      .select({ userId: helpOffers.userId, candidateUserId: helpOffers.candidateUserId })
+      .from(helpOffers)
+      .where(inArray(helpOffers.userId, [a.id, b.id, c.id]));
+    expect(offers.map((row) => `${row.userId}>${row.candidateUserId}`).sort()).toEqual(
+      [`${a.id}>${c.id}`, `${c.id}>${b.id}`].sort(),
+    );
     expect(await followTargets(a.id)).toEqual([office.id, c.id].sort());
     expect(await followTargets(b.id)).toEqual([c.id]);
     expect(await followTargets(c.id)).toEqual([a.id, b.id, pa.id].sort());

@@ -225,6 +225,7 @@ export const MeSchema = z
     ...MeSocialFieldsSchema.shape,
     personalize: z.boolean(),
     dmPolicy: DmPolicySchema,
+    acceptsHelp: z.boolean(),
   })
   .meta({ id: 'Me' });
 
@@ -504,6 +505,36 @@ export const ExportFileSchema = z
         ),
       }),
     ),
+    // Every claim the user made, with the website, sender address and code they sent (D-798).
+    claims: z.array(
+      z.strictObject({
+        personId: z.uuid(),
+        evidence: z.string().nullable(),
+        website: z.string(),
+        senderEmail: z.string(),
+        code: z.string(),
+        status: z.string(),
+        createdAt: InstantSchema,
+        decidedAt: InstantSchema.nullable(),
+      }),
+    ),
+    // The person the user owns, with only the links the user set; null when none.
+    claimedPerson: z
+      .strictObject({
+        slug: z.string(),
+        website: z.string().nullable(),
+        donateUrl: z.string().nullable(),
+        volunteerUrl: z.string().nullable(),
+      })
+      .nullable(),
+    // Every "I'll help" offer the user made, by the candidate's handle.
+    helpOffersMade: z.array(
+      z.strictObject({
+        candidateHandle: z.string().nullable(),
+        createdAt: InstantSchema,
+        withdrawnAt: InstantSchema.nullable(),
+      }),
+    ),
     // Every record report the user filed; never the deciding admin or the decision note.
     recordReportsFiled: z.array(
       z.strictObject({
@@ -549,6 +580,7 @@ export const UpdateMeBodySchema = z
     tagPolicy: TagPolicySchema.optional(),
     personalize: z.boolean().optional(),
     dmPolicy: DmPolicySchema.optional(),
+    acceptsHelp: z.boolean().optional(),
   })
   .meta({ id: 'UpdateMeBody' });
 

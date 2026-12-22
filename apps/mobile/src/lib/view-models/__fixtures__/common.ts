@@ -78,6 +78,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
     },
     personalize: true,
     dmPolicy: 'everyone',
+    acceptsHelp: false,
     ...overrides,
   };
 }

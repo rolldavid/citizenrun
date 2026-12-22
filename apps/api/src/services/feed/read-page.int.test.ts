@@ -52,6 +52,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import { loadSnapshot } from './build-snapshot.ts';
 import type { FeedSnapshotRow } from './build-snapshot.ts';
+import { filedCounts } from './read-page-facts.ts';
 import { readFeedPage } from './read-page.ts';
 import { recordFeedEvents } from './record-events.ts';
 import { buildSuggestionViews } from './suggestion-views.ts';
@@ -971,6 +972,182 @@ describe('readFeedPage', () => {
       await db.update(users).set({ personalize: true }).where(eq(users.id, viewer.id));
       await readPage(snapshot, 0, 8);
       expect(await loggedKeys()).toHaveLength(8);
+    },
+    LONG_TIMEOUT_MS,
+  );
+});
+
+/** A new_filing item of the candidacy, as S6 stores it. */
+function filingItem(officeId: string, candidacyId: string): FeedSnapshotItem {
+  return {
+    ...stored(),
+    key: candidacyItemKey(candidacyId),
+    type: 'new_filing',
+    ref: { office_id: officeId, candidacy_id: candidacyId },
+  };
+}
+
+type Story = {
+  key: string;
+  read: () => Promise<{ seatsUp: number | null; unfiledSeats: number | null }>;
+  /** The candidacies of each state's office, by state. */
+  filed: Map<string, string>;
+};
+
+/**
+ * A nationwide story of the first office type next year over ZZ, ZX and ZY: one office per state
+ * with 2 seats up, one `filed` candidacy in ZZ and ZX and a `withdrawn` one in ZY, so 6 seats are
+ * up and 4 are left without a filing. No candidacy_filings row exists anywhere at the start.
+ */
+async function storyOfThreeStates(viewerId: string, year: number): Promise<Story> {
+  const officeTypeId = await firstOfficeType();
+  const filed = new Map<string, string>();
+  const officeIds: string[] = [];
+  for (const [state, status] of [
+    ['ZZ', 'filed'],
+    ['ZX', 'filed'],
+    ['ZY', 'withdrawn'],
+  ] as const) {
+    const jurisdiction = await insertJurisdiction(db, { state });
+    const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+    const office = await insertOffice(db, {
+      jurisdictionId: jurisdiction.id,
+      districtId: district.id,
+      state,
+      officeTypeId,
+      seats: 2,
+    });
+    const election = await insertElection(db, {
+      officeId: office.id,
+      electionDate: `${String(year)}-11-03`,
+    });
+    await db.update(offices).set({ nextElectionId: election.id }).where(eq(offices.id, office.id));
+    const candidacy = await insertCandidacy(db, { electionId: election.id, status });
+    filed.set(state, candidacy.id);
+    officeIds.push(office.id);
+  }
+  await db.execute(sql`delete from candidacy_filings`);
+  const key = storyItemKey(officeTypeId, year);
+  const snapshot = await storeSnapshot(viewerId, [
+    {
+      ...stored(),
+      key,
+      type: 'nationwide_story',
+      ref: {
+        office_type_id: officeTypeId,
+        election_year: year,
+        states: ['ZX', 'ZY', 'ZZ'],
+        office_ids: officeIds,
+      },
+    },
+  ]);
+  return {
+    key,
+    filed,
+    read: async () => {
+      const story = itemOf(await readPage(snapshot, 0, 12), key, 'nationwide_story');
+      return { seatsUp: story.seatsUp, unfiledSeats: story.unfiledSeats };
+    },
+  };
+}
+
+/** One candidacy_filings row for the candidacy of each given state. */
+async function loadFilings(story: Story, states: readonly string[]): Promise<void> {
+  for (const state of states) {
+    await insertCandidacyFiling(db, { candidacyId: story.filed.get(state) ?? '' });
+  }
+}
+
+describe('readFeedPage card facts', () => {
+  it(
+    "a new_filing item counts the election's filed candidacies",
+    async () => {
+      const viewer = await insertUser(db);
+      const office = await insertOffice(db);
+      const election = await insertElection(db, { officeId: office.id });
+      const subject = await insertCandidacy(db, { electionId: election.id, status: 'qualified' });
+      for (const status of ['filed', 'on_ballot', 'advanced']) {
+        await insertCandidacy(db, { electionId: election.id, status });
+      }
+      // Not counted: other statuses, and another election of the same office.
+      for (const status of ['committee_registered', 'withdrawn', 'disqualified', 'won', 'lost']) {
+        await insertCandidacy(db, { electionId: election.id, status });
+      }
+      const other = await insertElection(db, {
+        officeId: office.id,
+        electionDate: plusDays(election.electionDate, 14),
+      });
+      await insertCandidacy(db, { electionId: other.id, status: 'filed' });
+      const snapshot = await storeSnapshot(viewer.id, [filingItem(office.id, subject.id)]);
+      const card = itemOf(
+        await readPage(snapshot, 0, 12),
+        candidacyItemKey(subject.id),
+        'new_filing',
+      );
+      expect(card.filedCount).toBe(4);
+      expect(card.candidacy.id).toBe(subject.id);
+      expect(card.office.id).toBe(office.id);
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it(
+    'filedCount is null for a candidacy with no election row',
+    async () => {
+      const viewer = await insertUser(db);
+      const office = await insertOffice(db);
+      const election = await insertElection(db, { officeId: office.id });
+      const candidacy = await insertCandidacy(db, { electionId: election.id });
+      const snapshot = await storeSnapshot(viewer.id, [filingItem(office.id, candidacy.id)]);
+      // Deleting the election takes its candidacies with it (candidacies_election_id_fkey), so
+      // the count has nothing to read and the card has nothing to show.
+      await db.execute(sql`delete from elections where id = ${election.id}::uuid`);
+      const counts = await db.transaction((tx) => filedCounts(tx, [candidacy.id]));
+      expect(counts.get(candidacy.id) ?? null).toBeNull();
+      expect(keysOf(await readPage(snapshot, 0, 12))).toEqual([]);
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it(
+    'unfiledSeats is the seats left without a filing',
+    async () => {
+      const viewer = await insertUser(db);
+      const story = await storyOfThreeStates(viewer.id, new Date().getUTCFullYear() + 1);
+      await loadFilings(story, ['ZZ', 'ZX', 'ZY']);
+      expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: 4 });
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it(
+    'unfiledSeats is null when a state of the story has no filing data',
+    async () => {
+      const viewer = await insertUser(db);
+      const story = await storyOfThreeStates(viewer.id, new Date().getUTCFullYear() + 1);
+      await loadFilings(story, ['ZZ', 'ZX']);
+      expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: null });
+      await loadFilings(story, ['ZY']);
+      expect(await story.read()).toEqual({ seatsUp: 6, unfiledSeats: 4 });
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it(
+    'unfiledSeats is null when seatsUp is null',
+    async () => {
+      const viewer = await insertUser(db);
+      const year = new Date().getUTCFullYear() + 1;
+      const story = await storyOfThreeStates(viewer.id, year);
+      await loadFilings(story, ['ZZ', 'ZX', 'ZY']);
+      // No office of the story's type has its next election in that year any more.
+      await db.execute(
+        sql`update offices set next_election_id = null
+            where id in (select e.office_id from elections e
+                         join candidacies c on c.election_id = e.id
+                         where c.id = any(${sql.param([...story.filed.values()])}::uuid[]))`,
+      );
+      expect(await story.read()).toEqual({ seatsUp: null, unfiledSeats: null });
     },
     LONG_TIMEOUT_MS,
   );

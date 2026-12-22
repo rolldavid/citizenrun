@@ -101,6 +101,8 @@ function explicitParameters(
     listExplore: [{ query: {} }],
     // B's own Activity, beside A's notifications about A's private declaration.
     listNotifications: [{ query: {} }],
+    // B's own offers of help, received and made.
+    listHelpOffers: [{ query: {} }, { query: { direction: 'made' } }],
     // The money fixture's person, committee and change log, whose report holds the marker in
     // its note.
     getPersonMoney: [

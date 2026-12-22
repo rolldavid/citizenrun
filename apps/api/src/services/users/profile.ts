@@ -6,6 +6,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
+import { helpAvailability } from '../help/eligibility.ts';
 import { canMessage } from './can-message.ts';
 import { ownedPersonId, resolveVisibleUser } from './resolve-user.ts';
 import { loadUserSummaries } from './user-summary.ts';
@@ -127,6 +128,12 @@ export async function getUserProfile(
     profileUserId: user.id,
     dmsOpen,
   });
+  // L-help-eligibility: null on one's own profile and for a user who cannot receive offers.
+  const help = await helpAvailability(deps.db, flagsOf(deps), {
+    viewerId,
+    targetUserId: user.id,
+    now,
+  });
   return {
     ...summary,
     // A held bio is shown to its author alone.
@@ -138,5 +145,6 @@ export async function getUserProfile(
     running,
     isSelf,
     canMessage: messageable,
+    help,
   };
 }

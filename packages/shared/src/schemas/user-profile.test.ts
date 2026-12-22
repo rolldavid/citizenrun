@@ -40,6 +40,7 @@ const PROFILE = {
   running: ENTRY_IDS.map(entry),
   isSelf: false,
   canMessage: true,
+  help: { available: true, offered: false },
 };
 
 const FOLLOWED_AT = '2027-01-15T10:00:00.000Z';
@@ -57,6 +58,7 @@ describe('UserProfile', () => {
       running: [],
       isSelf: true,
       canMessage: false,
+      help: null,
     };
     expect(UserProfileSchema.parse(bare)).toEqual(bare);
     const eleven = Array.from({ length: PROFILE_RUNNING_MAX + 1 }, () =>
@@ -73,8 +75,21 @@ describe('UserProfile', () => {
     );
     expect(UserProfileSchema.safeParse(withoutCanMessage).success).toBe(false);
     expect(UserProfileSchema.safeParse({ ...PROFILE, canMessage: 'yes' }).success).toBe(false);
-    // The keys follow 03c's order: canMessage right after isSelf.
-    expect(Object.keys(UserProfileSchema.shape).slice(-2)).toEqual(['isSelf', 'canMessage']);
+    // The keys follow 03c's order: canMessage right after isSelf, then help.
+    expect(Object.keys(UserProfileSchema.shape).slice(-3)).toEqual([
+      'isSelf',
+      'canMessage',
+      'help',
+    ]);
+    // `help` is always present: null or both flags.
+    const withoutHelp = Object.fromEntries(
+      Object.entries(PROFILE).filter(([key]) => key !== 'help'),
+    );
+    expect(UserProfileSchema.safeParse(withoutHelp).success).toBe(false);
+    expect(UserProfileSchema.safeParse({ ...PROFILE, help: { available: true } }).success).toBe(
+      false,
+    );
+    expect(UserProfileSchema.parse({ ...PROFILE, help: null }).help).toBeNull();
     expect(UserProfileSchema.safeParse({ ...PROFILE, linkDomain: undefined }).success).toBe(false);
   });
 
