@@ -475,13 +475,14 @@ describe('the ky-kref parsers', () => {
     const classifier = recordingClassifier();
     const rows: Row[] = [
       { ...row, 'From Organization Name': '123 Fixture St', 'Contributor First Name': '' },
+      { ...row, 'From Organization Name': 'Smith, Jane', 'Contributor First Name': '' },
       { ...row, 'Contributor First Name': 'Fixture' },
     ];
     const { rows: out } = await run({
       fetcher: fakeFetcher({ exports: only(group, rows) }),
       deps: { classifier },
     });
-    expect(out).toHaveLength(2);
+    expect(out).toHaveLength(3);
     expect(out.every((r) => r.organisationName === null)).toBe(true);
     expect(classifier.texts).toEqual([]);
   });
@@ -506,6 +507,35 @@ describe('the ky-kref parsers', () => {
       filerId: 'GOV:SMITH.JANE',
       district: null,
     });
+    expect(kyFilerOf('Smith', 'Jane', 'SLATE', 'STATEWIDE')).toMatchObject({
+      filerId: 'GOV:SMITH.JANE',
+      officeText: 'SLATE',
+      district: null,
+    });
+    expect(kyFilerOf('Smith', 'Jane', 'SUPREME COURT JUSTICE', '3RD DISTRICT')).toMatchObject({
+      filerId: 'SCJ3:SMITH.JANE',
+      officeText: 'SUPREME COURT JUSTICE',
+      district: null,
+    });
+    // Accented names normalize without splitting on diacritics, and long names stay collision-free.
+    expect(kyFilerOf('Peña', 'José', 'STATE REPRESENTATIVE', '20TH DISTRICT')?.filerId).toBe(
+      'H20:PENA.JOSE',
+    );
+    const longA = kyFilerOf(
+      'Bartholomew-Vanderbilt-Montgomery-Smythe-Williamson',
+      'Alexandria-Elizabeth-A',
+      'STATE REPRESENTATIVE',
+      '20TH DISTRICT',
+    );
+    const longB = kyFilerOf(
+      'Bartholomew-Vanderbilt-Montgomery-Smythe-Williamson',
+      'Alexandria-Elizabeth-B',
+      'STATE REPRESENTATIVE',
+      '20TH DISTRICT',
+    );
+    expect(longA?.filerId.length).toBeLessThanOrEqual(64);
+    expect(longB?.filerId.length).toBeLessThanOrEqual(64);
+    expect(longA?.filerId).not.toBe(longB?.filerId);
     expect(kyFilerOf('Smith', 'Jane', 'SHERIFF', 'FRANKLIN')).toBeNull();
     expect(kyListDate('2023-11-07')).toBe('11/7/2023');
     expect(kyElectionTypesUrl('2023-11-07')).toBe(
@@ -550,6 +580,10 @@ describe('the ky-kref filers', () => {
       expect(kyKrefProfile.chamberOf(filer.officeText)).not.toBeNull();
     }
     expect(kyKrefProfile.statewideOfficeOf?.('GOVERNOR')).toBe('governor');
+    expect(kyKrefProfile.statewideOfficeOf?.('SLATE')).toBe('governor');
+    expect(kyKrefProfile.statewideOfficeOf?.('SUPREME COURT JUSTICE')).toBe(
+      'state-appellate-judge',
+    );
     expect(kyKrefProfile.statewideOfficeOf?.('AUDITOR OF PUBLIC ACCOUNTS')).toBe(
       'statewide-executive-other',
     );
@@ -630,12 +664,31 @@ describe('the ky-kref requests and the source', () => {
     expect(SAVED.map((s) => s.group).sort()).toEqual([...GROUPS].sort());
   });
 
-  it('a selected column missing from the header fails with KyFieldsChanged, and so does a list that is not a list', async () => {
+  it('a selected column missing from the header, an empty export body, or a non-list fails with KyFieldsChanged', async () => {
     const header = HEADER.filter((column) => column !== 'Amount');
     const fetcher = fakeFetcher({ exports: { house: encode({ header, rows: [] }) } });
     await expect(run({ fetcher })).rejects.toBeInstanceOf(KyFieldsChanged);
+    const emptyBody = fakeFetcher({ exports: { house: Buffer.alloc(0) } });
+    await expect(run({ fetcher: emptyBody })).rejects.toBeInstanceOf(KyFieldsChanged);
     const broken = fakeFetcher({ dates: Buffer.from('<html>not a list</html>') });
     await expect(run({ fetcher: broken })).rejects.toBeInstanceOf(KyFieldsChanged);
+  });
+
+  it('uncovered offices listed by the page are logged during indexing', async () => {
+    const logged: Record<string, unknown>[] = [];
+    const log = createLogger({
+      service: 'pipeline',
+      level: 'info',
+      sink: (line) => {
+        logged.push(JSON.parse(line) as Record<string, unknown>);
+      },
+    });
+    const fetcher = fakeFetcher();
+    const adapter = makeKyKrefAdapter({ sources: () => Promise.resolve([sourceEntry(null)]) });
+    const ctx = fixtureContext({ bucket: createMemoryBucket(), fetcher, now: NOW, log });
+    await collect(adapter.filers(ctx));
+    const events = logged.filter((entry) => entry['event'] === 'ky_kref.offices_uncovered');
+    expect(events.length).toBeGreaterThan(0);
   });
 
   it('a challenge or a refusal throws KySourceRefused', async () => {

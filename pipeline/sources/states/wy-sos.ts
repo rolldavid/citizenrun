@@ -17,8 +17,9 @@
 // filing status and the amount are read; the contributor's columns are never read (12b invariant 6;
 // INV-75, INV-86). The export carries no report summary, so every person cycle reads
 // `no_second_source` (D-944), and no row carries a per-report link (D-583).
+import { createHash } from 'node:crypto';
 import { parse } from 'csv-parse/sync';
-import { IsoDateSchema } from '@citizenrun/shared';
+import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { PipelineFetcher } from '../../lib/fetch/fetcher.ts';
@@ -98,7 +99,8 @@ const CLASSES: Readonly<Record<string, ContributorCategory>> = {
 };
 
 const SOURCE_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u;
-const FILER_ID_MAX = 96;
+const FILER_ID_MAX = 64;
+const DELETED_STATUS = /^AMEND\s*-\s*DELETE$/u;
 
 // ---------------------------------------------------------------------------------------------
 // Errors
@@ -245,10 +247,32 @@ export function parseWyDate(text: string): string | null {
   return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === iso ? iso : null;
 }
 
-/** A filer's id: the recipient's name as filed, upper case with spaces collapsed; '' when unusable. */
+/**
+ * A hardened filer id from a recipient's name: diacritics folded, punctuation normalised to
+ * hyphens, capped at 64 characters with a deterministic hash suffix on truncation so it always
+ * satisfies the state filer id pattern; '' when empty or personal-data-shaped.
+ */
 export function wyFilerId(recipientName: string): string {
-  const id = oneSpace(recipientName).toUpperCase();
-  return id.length > FILER_ID_MAX ? '' : id;
+  const trimmed = oneSpace(recipientName);
+  if (trimmed === '' || looksPersonal(trimmed)) {
+    return '';
+  }
+  const slug = trimmed
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/['’]/gu, '')
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/u)
+    .filter((part) => part !== '')
+    .join('-');
+  if (slug === '') {
+    return '';
+  }
+  if (slug.length <= FILER_ID_MAX) {
+    return slug;
+  }
+  const hash = createHash('sha256').update(slug, 'utf8').digest('hex').slice(0, 8);
+  return `${slug.slice(0, FILER_ID_MAX - 9).replace(/-+$/u, '')}-${hash}`;
 }
 
 /**
@@ -331,9 +355,10 @@ export type WyRowOutcome =
       kind: 'part';
       filerId: string;
       candidateName: string;
+      contributionType: string;
       date: string;
       amountCents: number;
-      /** True for a row an amendment deleted: its amount is taken off, not added. */
+      /** True for a row an amendment deleted: cancels one matching positive row. */
       deleted: boolean;
     }
   | { kind: 'drop'; reason: string }
@@ -359,7 +384,7 @@ export function parseWyRow(record: WyRecord): WyRowOutcome {
         : 'contribution_type_other',
     };
   }
-  const deleted = oneSpace(record['Filing Status']).toUpperCase() === WY_DELETED_STATUS;
+  const deleted = DELETED_STATUS.test(oneSpace(record['Filing Status']).toUpperCase());
   const candidateName = oneSpace(record['Recipient Name']);
   const filerId = wyFilerId(candidateName);
   const date = parseWyDate(record.Date);
@@ -370,7 +395,15 @@ export function parseWyRow(record: WyRecord): WyRowOutcome {
   if (amountCents <= 0) {
     return { kind: 'drop', reason: 'refund' };
   }
-  return { kind: 'part', filerId, candidateName, date, amountCents, deleted };
+  return {
+    kind: 'part',
+    filerId,
+    candidateName,
+    contributionType: type,
+    date,
+    amountCents,
+    deleted,
+  };
 }
 
 /** The filers: one per filer id, named by its spelling with most rows (ties: byte order). */
@@ -476,8 +509,16 @@ export function makeWySosAdapter(deps: WyAdapterDeps = {}): WySosAdapter {
     index ??= (async () => {
       await clearance();
       today = ctx.today;
-      const names = new Map<string, Map<string, number>>();
-      const sums = new Map<number, IndividualSums>();
+      type WyPart = {
+        readonly filerId: string;
+        readonly candidateName: string;
+        readonly contributionType: string;
+        readonly date: string;
+        readonly amountCents: number;
+        readonly reportId: string;
+      };
+      const positives: WyPart[] = [];
+      const deletes: WyPart[] = [];
       const session = await openSession(ctx);
       try {
         for (const cycle of wyCyclesThrough(ctx.today)) {
@@ -503,27 +544,19 @@ export function makeWySosAdapter(deps: WyAdapterDeps = {}): WySosAdapter {
               bump(dropped, outcome.reason);
               return;
             }
-            if (outcome.deleted) duplicatesRemoved += 1;
-            const spellings = names.get(outcome.filerId) ?? new Map<string, number>();
-            spellings.set(outcome.candidateName, (spellings.get(outcome.candidateName) ?? 0) + 1);
-            names.set(outcome.filerId, spellings);
-            const dated = cycleOfDate(outcome.date);
-            let sum = sums.get(dated);
-            if (sum === undefined) {
-              sum = new IndividualSums(tally, byteOrder);
-              sums.set(dated, sum);
-            }
-            sum.add({
+            const part: WyPart = {
               filerId: outcome.filerId,
-              contributorClass: WY_UNCLASSIFIED,
-              reportId: `election ${String(cycle)}`,
+              candidateName: outcome.candidateName,
+              contributionType: outcome.contributionType,
               date: outcome.date,
-              amountCents: outcome.deleted ? -outcome.amountCents : outcome.amountCents,
-              category: NO_CATEGORY,
-              classified: false,
-              contributor: null,
-              counted: false,
-            });
+              amountCents: outcome.amountCents,
+              reportId: `election ${String(cycle)}`,
+            };
+            if (outcome.deleted) {
+              deletes.push(part);
+            } else {
+              positives.push(part);
+            }
           });
           if (read.missing !== null) {
             throw new WyFieldsChanged(WY_DATASET_ID, read.missing);
@@ -543,10 +576,55 @@ export function makeWySosAdapter(deps: WyAdapterDeps = {}): WySosAdapter {
         ctx.log.info('wy_sos.pacing', { datasetId: WY_DATASET_ID, hosts: pacing(log) });
         await session.close();
       }
+      // Match each AMEND-DELETE row 1-to-1 against a positive contribution of the same filer,
+      // type, date and amount; drop unmatched deletes rather than subtracting from other gifts.
+      const matchKey = (part: WyPart): string =>
+        `${part.filerId}\u0000${part.contributionType}\u0000${part.date}\u0000${String(part.amountCents)}`;
+      const available = new Map<string, number[]>();
+      positives.forEach((part, idx) => {
+        const key = matchKey(part);
+        const list = available.get(key) ?? [];
+        list.push(idx);
+        available.set(key, list);
+      });
+      const cancelled = new Set<number>();
+      for (const del of deletes) {
+        const list = available.get(matchKey(del));
+        const matchedIndex = list?.pop();
+        if (matchedIndex !== undefined) {
+          cancelled.add(matchedIndex);
+          duplicatesRemoved += 1;
+        } else {
+          bump(dropped, 'unmatched_delete');
+        }
+      }
+      const names = new Map<string, Map<string, number>>();
+      const sums = new Map<number, IndividualSums>();
+      positives.forEach((part, idx) => {
+        if (cancelled.has(idx)) return;
+        const spellings = names.get(part.filerId) ?? new Map<string, number>();
+        spellings.set(part.candidateName, (spellings.get(part.candidateName) ?? 0) + 1);
+        names.set(part.filerId, spellings);
+        const dated = cycleOfDate(part.date);
+        let sum = sums.get(dated);
+        if (sum === undefined) {
+          sum = new IndividualSums(tally, byteOrder);
+          sums.set(dated, sum);
+        }
+        sum.add({
+          filerId: part.filerId,
+          contributorClass: WY_UNCLASSIFIED,
+          reportId: part.reportId,
+          date: part.date,
+          amountCents: part.amountCents,
+          category: NO_CATEGORY,
+          classified: false,
+          contributor: null,
+          counted: false,
+        });
+      });
       const cycles = new Map<number, readonly StateContributionRow[]>();
       for (const [cycle, sum] of sums) {
-        // A total the deletions brought to zero or below (its item was filed in another cycle) is
-        // left out and counted.
         const rows = sum.rows();
         const left = rows.filter((row) => row.amountCents > 0);
         bump(dropped, 'net_not_positive', rows.length - left.length);

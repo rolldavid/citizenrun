@@ -158,10 +158,13 @@ export const TX_COVER_COLUMNS = [
  * unitemised amount: political expenditures from political contributions (F1), unpaid incurred
  * obligations (F2), those made by credit card (F4), a legislative caucus's (FL), those from personal
  * funds (G) and payments to the business of a candidate or officeholder (H). Rows of every other
- * schedule (investments, non-political expenditures, the speaker's) are dropped and counted, so the
- * itemised sum and the summary measure the same thing.
+ * schedule (investments, non-political expenditures, the speaker's) and Schedule F1 credit-card bill
+ * payments (`CREDITCARD`, whose underlying charges are itemised on Schedule F4) are dropped and
+ * counted, so the itemised sum never double-counts credit-card charges and their bill payment.
  */
 export const TX_EXPEND_SCHEDULES: readonly string[] = ['F1', 'F2', 'F4', 'FL', 'G', 'H'];
+/** Category code for a Schedule F1 payment to a credit-card issuer. */
+export const TX_CREDIT_CARD_CATEGORY = 'CREDITCARD';
 
 /** Which optional columns a read may take: the counting columns and the classifier's texts. */
 export type TxReadable = {
@@ -752,8 +755,13 @@ export function parseTxExpenditure(
   if ((read['infoOnlyFlag'] ?? '').trim() === 'Y') {
     return { kind: 'drop', reason: 'expend_info_only' };
   }
-  if (!TX_EXPEND_SCHEDULES.includes((read['schedFormTypeCd'] ?? '').trim())) {
+  const schedule = (read['schedFormTypeCd'] ?? '').trim();
+  if (!TX_EXPEND_SCHEDULES.includes(schedule)) {
     return { kind: 'drop', reason: 'expend_schedule_other' };
+  }
+  const purposeCode = nonEmpty(read['expendCatCd']);
+  if (schedule === 'F1' && purposeCode?.toUpperCase() === TX_CREDIT_CARD_CATEGORY) {
+    return { kind: 'drop', reason: 'expend_credit_card_payment' };
   }
   const reportId = (read['reportInfoIdent'] ?? '').trim();
   const amountCents = centsOf(read['expendAmount'] ?? '');
@@ -766,7 +774,7 @@ export function parseTxExpenditure(
       reportId,
       date: place.date ?? UNREADABLE_DATE,
       amountCents: amountCents ?? Number.NaN,
-      purposeCode: nonEmpty(read['expendCatCd']),
+      purposeCode,
       purposeText: nonEmpty(read['expendDescr']),
       ...txPayee(read),
     },

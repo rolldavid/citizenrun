@@ -672,8 +672,8 @@ describe('Tennessee statute pass, county', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The trustee carries Tenn. Code Ann. 5-8-301(c)(2) with its quote; the clerk and assessor
-    // keep the national defaults, unquoted.
+    // The trustee carries Tenn. Code Ann. 5-8-301(c)(2) and the assessor carries the Comptroller
+    // Division of Property Assessments duty; the county clerk keeps its national defaults, unquoted.
     expect(
       entryIn(merged, PICKETT_COUNTY, 'Pickett County Trustee').powers.map((p) => [
         p.power,
@@ -685,6 +685,17 @@ describe('Tennessee statute pass, county', () => {
       ['public-fund-investment', 2],
     ]);
     expect(trusteeRows.every((row) => row.quote !== null && row.source_url !== null)).toBe(true);
+    expect(
+      entryIn(merged, PICKETT_COUNTY, 'Pickett County Assessor of Property').powers.map((p) => [
+        p.power,
+        p.relevance,
+      ]),
+    ).toEqual([['property-assessment', 3]]);
+    const assessorRows = powerRowsIn(merged, PICKETT_COUNTY, 'Pickett County Assessor of Property');
+    expect(assessorRows.map((row) => [row.power_id, row.relevance])).toEqual([
+      ['property-assessment', 3],
+    ]);
+    expect(assessorRows.every((row) => row.quote !== null && row.source_url !== null)).toBe(true);
     const kept: [string, [string, number][]][] = [
       [
         'Pickett County Clerk',
@@ -693,7 +704,6 @@ describe('Tennessee statute pass, county', () => {
           ['election-rules-enforcement', 3],
         ],
       ],
-      ['Pickett County Assessor of Property', [['property-assessment', 3]]],
     ];
     for (const [title, rows] of kept) {
       expect(entryIn(merged, PICKETT_COUNTY, title).powers, title).toEqual([]);

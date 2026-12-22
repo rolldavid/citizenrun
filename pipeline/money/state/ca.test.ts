@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { SourceEntrySchema } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import type { FetchResult, Fetcher, StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
+import { StageMetaSchema } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   CA_CALACCESS_ZIP,
@@ -35,6 +36,7 @@ import {
   parseCaDate,
 } from '../../sources/states/ca-calaccess.ts';
 import type { CaAdapterDeps } from '../../sources/states/ca-calaccess.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { SidecarSchema, readSavedSample } from '../../testing/saved-sample.ts';
@@ -176,10 +178,10 @@ function centsOf(row: Row, column = 'AMOUNT'): number {
   return parseCents(cleanAmount(row[column] ?? ''));
 }
 
-/** The receipts the adapter keeps: Schedule A, no memo, no transfer, the filing's latest amendment, in the period. */
+/** The receipts the adapter keeps: Schedule A or C, no memo, no transfer, the filing's latest amendment, in the period. */
 function kept(row: Row): boolean {
   return (
-    row['FORM_TYPE'] === 'A' &&
+    (row['FORM_TYPE'] === 'A' || row['FORM_TYPE'] === 'C') &&
     (row['MEMO_CODE'] ?? '') === '' &&
     (row['TRAN_TYPE'] ?? '') !== 'X' &&
     amendOf(row) === LATEST.get(row['FILING_ID'] ?? '') &&
@@ -606,7 +608,7 @@ describe('the ca-calaccess parsers', () => {
       rows: [
         { ...template, AMOUNT: '100.00' },
         { ...template, AMOUNT: '200.00', MEMO_CODE: 'X' },
-        { ...template, AMOUNT: '400.00', FORM_TYPE: 'C' },
+        { ...template, AMOUNT: '400.00', FORM_TYPE: 'I' },
         { ...template, AMOUNT: '800.00', RCPT_DATE: `1/1/${String(PERIOD.cycle - 3)} 12:00:00 AM` },
       ],
     };
@@ -766,6 +768,139 @@ describe('the ca-calaccess parsers', () => {
       contributorsCapped: null,
     });
   });
+
+  it('rejects impossible calendar dates such as February 30', () => {
+    expect(parseCaDate('2/29/2024 12:00:00 AM')).toBe('2024-02-29');
+    expect(parseCaDate('2/29/2023 12:00:00 AM')).toBeNull();
+    expect(parseCaDate('2/30/2024 12:00:00 AM')).toBeNull();
+    expect(parseCaDate('4/31/2024')).toBeNull();
+    expect(parseCaDate('13/1/2024')).toBeNull();
+  });
+
+  it('counts Schedule C in-kind contributions in receipts and adds Form 460 line 4 to summaries', async () => {
+    const filing = periodFilings()[0];
+    if (filing === undefined) throw new Error('no fixture filing in the period');
+    const org = RECEIPTS.rows.find(
+      (row) => kept(row) && row['FILING_ID'] === filing.filingId && row['ENTITY_CD'] === 'COM',
+    );
+    const ind = RECEIPTS.rows.find(
+      (row) => kept(row) && row['FILING_ID'] === filing.filingId && row['ENTITY_CD'] === 'IND',
+    );
+    if (org === undefined || ind === undefined) throw new Error('missing fixture receipts');
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        { ...org, FORM_TYPE: 'A', AMOUNT: '100.00' },
+        {
+          ...org,
+          FORM_TYPE: 'C',
+          CTRIB_NAML: 'California Forestry Association PAC',
+          AMOUNT: '170.95',
+        },
+        { ...ind, FORM_TYPE: 'C', AMOUNT: '50.00' },
+      ],
+    };
+    const summaries = summaryTable([
+      { filingId: filing.filingId, form: 'F460', line: '1', cents: 10_000 },
+      { filingId: filing.filingId, form: 'F460', line: '4', cents: 22_095 },
+      { filingId: filing.filingId, form: 'A', line: '2', cents: 0 },
+      { filingId: filing.filingId, form: 'C', line: '2', cents: 0 },
+    ]);
+    const { rows, summaries: out } = await run({
+      zip: testZip({ receipts, summaries }),
+      filerIds: [filing.filerId],
+    });
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(32_095);
+    expect(rows.map((row) => row.organisationName).filter((n): n is string => n !== null)).toEqual([
+      org['CTRIB_NAML'],
+      'California Forestry Association PAC',
+    ]);
+    expect(out.map((s) => [s.contributionsCents, s.unitemisedCents])).toEqual([[32_095, 0]]);
+  });
+
+  it('withholds person-shaped comma names filed under an organisation code without sending them to the classifier', async () => {
+    const org = RECEIPTS.rows.find((row) => kept(row) && row['ENTITY_CD'] === 'COM');
+    if (org === undefined) throw new Error("no committee's receipt");
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        { ...org, ENTITY_CD: 'OTH', CTRIB_NAML: 'Smith, Jane', CTRIB_NAMF: '', AMOUNT: '150.00' },
+        {
+          ...org,
+          ENTITY_CD: 'OTH',
+          CTRIB_NAML: 'Smith, Jane PAC',
+          CTRIB_NAMF: '',
+          AMOUNT: '250.00',
+        },
+      ],
+    };
+    const classifier = recordingClassifier();
+    const { rows, report } = await run({
+      zip: testZip({ receipts }),
+      filerIds: [filerOfFiling(org['FILING_ID'] ?? '')],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(rows.map((row) => [row.organisationName, row.amountCents])).toEqual([
+      [null, 15_000],
+      ['Smith, Jane PAC', 25_000],
+    ]);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Smith, Jane PAC', connectedOrg: null },
+    ]);
+    expect(report.rowsDropped).toContainEqual({ reason: 'organisation_name_personal', count: 1 });
+  });
+
+  it('classifies donors only after applying the amendment rule', async () => {
+    const ind = RECEIPTS.rows.find((row) => kept(row) && row['ENTITY_CD'] === 'IND');
+    const org = RECEIPTS.rows.find(
+      (row) => kept(row) && row['FILING_ID'] === ind?.['FILING_ID'] && row['ENTITY_CD'] === 'COM',
+    );
+    if (org === undefined || ind === undefined) throw new Error('missing fixture receipts');
+    const latest = LATEST.get(org['FILING_ID'] ?? '') ?? 0;
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        {
+          ...org,
+          AMEND_ID: String(latest),
+          CTRIB_NAML: 'Superseded Organisation PAC',
+          AMOUNT: '900.00',
+        },
+        {
+          ...ind,
+          AMEND_ID: String(latest),
+          CTRIB_EMP: 'SUPERSEDED EMPLOYER',
+          CTRIB_OCC: 'SUPERSEDED OCCUPATION',
+          AMOUNT: '800.00',
+        },
+        {
+          ...org,
+          AMEND_ID: String(latest + 1),
+          CTRIB_NAML: 'Current Organisation PAC',
+          AMOUNT: '100.00',
+        },
+        {
+          ...ind,
+          AMEND_ID: String(latest + 1),
+          CTRIB_EMP: 'CURRENT EMPLOYER',
+          CTRIB_OCC: 'CURRENT OCCUPATION',
+          AMOUNT: '200.00',
+        },
+      ],
+    };
+    const classifier = recordingClassifier({ 'CURRENT EMPLOYER': 'naics-54' });
+    const { rows, report } = await run({
+      zip: testZip({ receipts }),
+      filerIds: [filerOfFiling(org['FILING_ID'] ?? '')],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(30_000);
+    expect(report.duplicatesRemoved).toBe(2);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Current Organisation PAC', connectedOrg: null },
+      { kind: 'individual', employer: 'CURRENT EMPLOYER', occupation: 'CURRENT OCCUPATION' },
+    ]);
+  });
 });
 
 describe('the ca-calaccess covers', () => {
@@ -806,6 +941,137 @@ describe('the ca-calaccess covers', () => {
     };
     const { filers } = await run({ zip: testZip({ covers }) });
     expect(filers.map((filer) => filer.filerId)).toEqual(['900000004']);
+  });
+
+  it('maps ELECT_DATE to the election cycle so separate cycle committees propose cleanly instead of becoming ambiguous', async () => {
+    const template = COVERS.rows.find((row) => row['OFFICE_CD'] === 'SEN');
+    if (template === undefined) throw new Error('no senate cover');
+    const covers: Table = {
+      header: COVERS.header,
+      rows: [
+        {
+          ...template,
+          FILING_ID: '900000101',
+          AMEND_ID: '0',
+          FILER_ID: '900000101',
+          CAND_NAML: 'Rivera',
+          CAND_NAMF: 'Elena',
+          OFFICE_CD: 'SEN',
+          DIST_NO: '12',
+          ELECT_DATE: '11/8/2022 12:00:00 AM',
+          FROM_DATE: '7/1/2022 12:00:00 AM',
+          THRU_DATE: '12/31/2022 12:00:00 AM',
+        },
+        {
+          ...template,
+          FILING_ID: '900000102',
+          AMEND_ID: '0',
+          FILER_ID: '900000102',
+          CAND_NAML: 'Rivera',
+          CAND_NAMF: 'Elena',
+          OFFICE_CD: 'SEN',
+          DIST_NO: '12',
+          ELECT_DATE: '3/5/2024 12:00:00 AM',
+          FROM_DATE: '1/1/2024 12:00:00 AM',
+          THRU_DATE: '6/30/2024 12:00:00 AM',
+        },
+        {
+          ...template,
+          FILING_ID: '900000103',
+          AMEND_ID: '0',
+          FILER_ID: '900000102',
+          CAND_NAML: 'Rivera',
+          CAND_NAMF: 'Elena',
+          OFFICE_CD: 'SEN',
+          DIST_NO: '12',
+          ELECT_DATE: '',
+          FROM_DATE: '7/1/2024 12:00:00 AM',
+          THRU_DATE: '12/31/2024 12:00:00 AM',
+        },
+      ],
+    };
+    const { filers } = await run({ zip: testZip({ covers }) });
+    expect(filers.map((f) => [f.filerId, f.electionYear])).toEqual([
+      ['900000101', 2022],
+      ['900000102', 2024],
+    ]);
+    const senator = person({
+      firstName: 'Elena',
+      lastName: 'Rivera',
+      chamber: 'senate',
+      district: 12,
+    });
+    const { proposals } = proposeLinks({
+      persons: [senator],
+      filers,
+      profile: caCalaccessProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(proposals.map((p) => [p.filerId, p.cycle, p.outcome])).toEqual([
+      ['900000101', 2022, 'proposed'],
+      ['900000102', 2024, 'proposed'],
+    ]);
+  });
+
+  it('decodes Latin-1 and UTF-8 accented candidate names cleanly for matching', async () => {
+    const template = COVERS.rows.find((row) => row['OFFICE_CD'] === 'ASM');
+    if (template === undefined) throw new Error('no assembly cover');
+    const rowLatin1 = COVERS.header.map((col) => {
+      if (col === 'FILING_ID') return '900000201';
+      if (col === 'AMEND_ID') return '0';
+      if (col === 'FILER_ID') return '900000201';
+      if (col === 'CAND_NAML') return 'Lim\u00f3n';
+      if (col === 'CAND_NAMF') return 'Jos\u00e9';
+      if (col === 'OFFICE_CD') return 'ASM';
+      if (col === 'DIST_NO') return '15';
+      return template[col] ?? '';
+    });
+    const rowUtf8 = COVERS.header.map((col) => {
+      if (col === 'FILING_ID') return '900000202';
+      if (col === 'AMEND_ID') return '0';
+      if (col === 'FILER_ID') return '900000202';
+      if (col === 'CAND_NAML') return 'Pe\u00f1a';
+      if (col === 'CAND_NAMF') return 'Sof\u00eda';
+      if (col === 'OFFICE_CD') return 'ASM';
+      if (col === 'DIST_NO') return '16';
+      return template[col] ?? '';
+    });
+    const coverBytes = Buffer.concat([
+      Buffer.from(`${COVERS.header.join('\t')}\n`, 'utf8'),
+      Buffer.from(`${rowLatin1.join('\t')}\n`, 'latin1'),
+      Buffer.from(`${rowUtf8.join('\t')}\n`, 'utf8'),
+    ]);
+    const zip = storedZip([
+      { name: CA_COVER_MEMBER, bytes: coverBytes },
+      { name: CA_EXPENSE_MEMBER, bytes: encodeTsv(EXPENSES) },
+      { name: CA_RECEIPTS_MEMBER, bytes: encodeTsv(RECEIPTS) },
+      { name: CA_SUMMARY_MEMBER, bytes: encodeTsv(SUMMARIES) },
+    ]);
+    const { filers } = await run({ zip });
+    expect(filers.map((f) => [f.filerId, f.candidateName])).toEqual([
+      ['900000201', 'Lim\u00f3n, Jos\u00e9'],
+      ['900000202', 'Pe\u00f1a, Sof\u00eda'],
+    ]);
+    const member = person({
+      firstName: 'Jos\u00e9',
+      lastName: 'Lim\u00f3n',
+      chamber: 'house',
+      district: 15,
+    });
+    const { proposals, noFiler } = proposeLinks({
+      persons: [member],
+      filers,
+      profile: caCalaccessProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(noFiler).toEqual([]);
+    expect(proposals.every((p) => p.outcome === 'proposed' && p.filerId === '900000201')).toBe(
+      true,
+    );
   });
 });
 
@@ -919,7 +1185,7 @@ describe('the ca-calaccess statewide campaigns', () => {
     expect(rows.every((row) => statewideIds.includes(row.filerId))).toBe(true);
     const latest = latestAmends([SW_COVERS, SW_RECEIPTS, SW_SUMMARIES]);
     const keptHere = (row: Row): boolean =>
-      row['FORM_TYPE'] === 'A' &&
+      (row['FORM_TYPE'] === 'A' || row['FORM_TYPE'] === 'C') &&
       (row['MEMO_CODE'] ?? '') === '' &&
       amendOf(row) === latest.get(row['FILING_ID'] ?? '') &&
       inPeriod(row);
@@ -1149,10 +1415,100 @@ describe('the ca-calaccess summaries and the totals check', () => {
     );
   });
 
-  it('the summaries a contributions pass read are served without another request', async () => {
-    const { fetcher, report } = await run();
-    expect(fetcher.urls).toEqual([CA_CALACCESS_ZIP, CA_CALACCESS_ZIP]);
-    expect(report.requests).toBe(2);
+  it('the entire run streams the export once across filers, multiple windows, summaries and spending', async () => {
+    const fetcher = fakeFetcher(testZip());
+    const adapter = makeCaCalaccessAdapter(RECORDED);
+    const ctx = context(fetcher);
+    await collect(adapter.filers(ctx));
+    const w1 = window();
+    const w2: StateWindow = {
+      ...w1,
+      cycle: PERIOD.cycle - 2,
+      from: `${String(PERIOD.cycle - 3)}-01-01`,
+      to: `${String(PERIOD.cycle - 2)}-12-31`,
+    };
+    await collect(adapter.contributions(ctx, w1));
+    await collect(adapter.contributions(ctx, w2));
+    await collect(adapter.summaries?.(ctx, w1) ?? NO_ROWS());
+    await collect(adapter.summaries?.(ctx, w2) ?? NO_ROWS());
+    await collect(adapter.expenditures(ctx, w1));
+    await collect(adapter.expenditureTotals(ctx, w1));
+    expect(fetcher.urls).toEqual([CA_CALACCESS_ZIP]);
+    expect(adapter.report().requests).toBe(1);
+  });
+
+  it('a missing FROM_DATE on one filing withholds all summaries for that filer in the window', async () => {
+    const multiFiler = FIXTURE_FILER_IDS.find(
+      (id) => periodFilings().filter((f) => f.filerId === id).length >= 2,
+    );
+    if (multiFiler === undefined) throw new Error('no fixture filer with two period filings');
+    const own = periodFilings().filter((f) => f.filerId === multiFiler);
+    const missingFromId = own[0]?.filingId ?? '';
+    const covers: Table = {
+      header: COVERS.header,
+      rows: COVERS.rows.map((row) =>
+        row['FILING_ID'] === missingFromId ? { ...row, FROM_DATE: '' } : row,
+      ),
+    };
+    const { summaries } = await run({ zip: testZip({ covers }) });
+    expect(summaries.some((s) => s.filerId === multiFiler)).toBe(false);
+    // Other filers with valid FROM_DATE keep their summaries.
+    expect(summaries.length).toBeGreaterThan(0);
+  });
+
+  it('an unreadable receipt row withholds all summaries for that filer in the window', async () => {
+    const filing = periodFilings().find((f) => f.cents > 0);
+    if (filing === undefined) throw new Error('no fixture filing with receipts');
+    const template = RECEIPTS.rows.find((row) => kept(row) && row['FILING_ID'] === filing.filingId);
+    if (template === undefined) throw new Error('no kept receipt');
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [...RECEIPTS.rows, { ...template, AMOUNT: 'not-a-number' }],
+    };
+    const { summaries } = await run({ zip: testZip({ receipts }) });
+    expect(summaries.some((s) => s.filerId === filing.filerId)).toBe(false);
+    expect(summaries.length).toBeGreaterThan(0);
+  });
+
+  it('skips processing when the export is unchanged by conditional request or validator match', async () => {
+    const zip = testZip();
+    const notModifiedFetcher = fakeFetcher({ kind: 'not_modified', finalUrl: CA_CALACCESS_ZIP });
+    const adapterA = makeCaCalaccessAdapter(RECORDED);
+    const bucketA = createMemoryBucket();
+    await bucketA.putJson(
+      bucketKeys.stageMeta('s07-money-state', 'CA'),
+      {
+        stage: 's07-money-state',
+        state: 'CA',
+        run_id: 'prior-run',
+        started_at: '2026-12-20T00:00:00.000Z',
+        finished_at: '2026-12-20T00:05:00.000Z',
+        git_sha: null,
+        files: [],
+        checks: [],
+        datasets: {
+          [CA_DATASET_ID]: {
+            edition: '2026-12-20',
+            downloaded_on: '2026-12-20',
+            source_url: CA_CALACCESS_ZIP,
+          },
+        },
+      },
+      StageMetaSchema,
+    );
+    const ctxA = fixtureContext({ bucket: bucketA, fetcher: notModifiedFetcher, now: NOW });
+    expect(await adapterA.changed(ctxA)).toBe(false);
+
+    // Matching Last-Modified and Content-Length also reports unchanged without reading zip entries.
+    const sameFetcher = fakeFetcher(zip);
+    const adapterB = makeCaCalaccessAdapter({
+      ...RECORDED,
+      previous: { lastModified: LAST_MODIFIED, contentLength: zip.length },
+    });
+    const ctxB = context(sameFetcher);
+    expect(await adapterB.changed(ctxB)).toBe(false);
+    expect(await collect(adapterB.filers(ctxB))).toEqual([]);
+    expect(sameFetcher.urls).toHaveLength(1);
   });
 });
 
@@ -1183,11 +1539,10 @@ describe('the ca-calaccess header checks and the source', () => {
       recorded(RECEIPTS.header.filter((column) => column !== 'RCPT_DATE')),
     );
     const ctx = context(fetcher);
-    await collect(adapter.filers(ctx));
-    await expect(collect(adapter.contributions(ctx, window()))).rejects.toMatchObject({
+    await expect(collect(adapter.filers(ctx))).rejects.toMatchObject({
       column: 'RCPT_DATE',
     });
-    expect(fetcher.urls).toHaveLength(1);
+    expect(fetcher.urls).toHaveLength(0);
   });
 
   it('the members are read in whatever order the zip holds them', async () => {
@@ -1601,7 +1956,7 @@ describe('the ca-calaccess expenditures', () => {
         .length,
     );
     const alone = await spend({ contributions: false });
-    expect(alone.fetcher.urls).toEqual([CA_CALACCESS_ZIP, CA_CALACCESS_ZIP]);
+    expect(alone.fetcher.urls).toEqual([CA_CALACCESS_ZIP]);
     expect(alone.rows).toEqual(read.rows);
     expect(alone.totals).toEqual(read.totals);
   });

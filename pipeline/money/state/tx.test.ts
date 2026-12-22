@@ -1520,13 +1520,17 @@ function built(read: WindowExpenditures): StateSpendingOutput {
   });
 }
 
-/** The fixture rows the adapter must yield: in the window, not superseded, of a counted schedule. */
+/** The fixture rows the adapter must yield: in the window, not superseded, of a counted schedule, excluding F1 credit-card payments. */
 function expectedRows(): Record_[] {
   return EXPEND.rows.filter(
     (row) =>
       inSpendPeriod(row['expendDt'] ?? '') &&
       row['infoOnlyFlag'] !== 'Y' &&
-      TX_EXPEND_SCHEDULES.includes(row['schedFormTypeCd'] ?? ''),
+      TX_EXPEND_SCHEDULES.includes(row['schedFormTypeCd'] ?? '') &&
+      !(
+        row['schedFormTypeCd'] === 'F1' &&
+        (row['expendCatCd'] ?? '').trim().toUpperCase() === 'CREDITCARD'
+      ),
   );
 }
 
@@ -1792,6 +1796,22 @@ describe('the tx-tec expenditures', () => {
       expect(line.totals_agreement).toBe('no_second_source');
       expect(line.second_source_cents).toBeNull();
     }
+  });
+
+  it('an F1 credit-card bill payment is dropped so an F4 credit-card charge and its F1 payment do not both count', async () => {
+    const { rows, report } = await spendRun();
+    const dropped = Object.fromEntries(report.rowsDropped.map((item) => [item.reason, item.count]));
+    expect(dropped['expend_credit_card_payment']).toBe(1);
+    expect(rows.some((row) => row.purposeCode === 'CREDITCARD')).toBe(false);
+    // The underlying F4 credit-card charge ($72.35 FOOD on report 100908748) stays counted.
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        filerId: '00051630',
+        reportId: '100908748',
+        amountCents: 7235,
+        purposeCode: 'FOOD',
+      }),
+    );
   });
 
   it('information-only rows and rows of a schedule the totals leave out are dropped and counted', async () => {

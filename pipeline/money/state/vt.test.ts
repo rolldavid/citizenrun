@@ -483,7 +483,7 @@ describe('the vt-sos parsers', () => {
     ]);
   });
 
-  it("a non-individual's name that reads as an address is withheld and never classified", async () => {
+  it("a non-individual's name that reads as an address or a person name is withheld and never classified", async () => {
     const template = rowWhere(
       (row) => kept(row) && vtSosProfile.classes[classOf(row)] === 'organisation',
       "organisation's contribution",
@@ -494,8 +494,15 @@ describe('the vt-sos parsers', () => {
       rows: [
         {
           ...template,
+          'Transaction Id': 'VT-P1',
           'Contributor Last Name': '123 Fixture St',
           'Contributor First Name': '123 Fixture St',
+        },
+        {
+          ...template,
+          'Transaction Id': 'VT-P2',
+          'Contributor Last Name': 'Smith, Jane',
+          'Contributor First Name': 'Smith, Jane',
         },
       ],
     };
@@ -503,8 +510,8 @@ describe('the vt-sos parsers', () => {
       answers: { [FIXTURE_YEAR]: encodeCsv(table) },
       deps: { classifier },
     });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.organisationName).toBeNull();
+    expect(rows).toHaveLength(2);
+    expect(rows.every((row) => row.organisationName === null)).toBe(true);
     expect(classifier.texts).toEqual([]);
   });
 
@@ -639,13 +646,16 @@ describe('the vt-sos exports and the source', () => {
     );
   });
 
-  it("a page whose year control is gone fails with VtFieldsChanged, except the run's own year", async () => {
+  it("a page whose year control is gone fails with VtFieldsChanged for every year including the run's own year", async () => {
     const missing = new FormExportError('control_missing', null, vtExportSelector(2020));
     await expect(run({ answers: { 2020: missing } })).rejects.toBeInstanceOf(VtFieldsChanged);
     const lastYear = Number(TODAY.slice(0, 4));
-    const notYet = new FormExportError('control_missing', null, vtExportSelector(lastYear));
-    const { filers } = await run({ answers: { [lastYear]: notYet } });
-    expect(filers).toEqual(lastYear === FIXTURE_YEAR ? [] : expect.any(Array));
+    const missingCurrent = new FormExportError('control_missing', null, vtExportSelector(lastYear));
+    await expect(run({ answers: { [lastYear]: missingCurrent } })).rejects.toMatchObject({
+      name: 'VtFieldsChanged',
+      datasetId: VT_DATASET_ID,
+      column: vtExportSelector(lastYear),
+    });
   });
 
   it('a challenge or a robots refusal throws VtSourceRefused and yields no row', async () => {

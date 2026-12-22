@@ -171,4 +171,185 @@ describe('Allegheny township tax collectors', () => {
     }
     expect(place({ ...parse, offices: [office, { ...office, slug: 'duplicate' }] })).toBeNull();
   });
+
+  it('places Township suffix tax collectors, 2023/2025 township auditors, and Allegheny Common Pleas judges', () => {
+    const url2023 = url.replace('124195', '118632');
+    const primary2023 = url.replace('124195', '117758');
+    const auditorOffice = {
+      slug: 'fixture-auditor',
+      officeTypeId: 'township-officer',
+      jurisdictionKey: unit.key,
+      districtKey: 'tiger:cousub:4200300001',
+      title: 'Fixture township Auditor',
+      seats: 3,
+      placeholder: false,
+    };
+    const auditorRef = {
+      slug: auditorOffice.slug,
+      identity: unit.key + '|township-auditors|' + auditorOffice.districtKey,
+      jurisdiction_key: unit.key,
+      office_type_id: auditorOffice.officeTypeId,
+      district_key: auditorOffice.districtKey,
+    };
+    const courtOffice = {
+      slug: 'pa-allegheny-common-pleas',
+      officeTypeId: 'trial-judge',
+      jurisdictionKey: 'state:PA',
+      districtKey: 'union:pa:court-district-5',
+      title: 'Judge of the Court of Common Pleas of Allegheny County',
+      seats: 43,
+      placeholder: false,
+    };
+    const ctx = { ...parse, offices: [office, auditorOffice, courtOffice] };
+    const inv = { ...inventory, offices: [ref, auditorRef] };
+
+    expect(
+      resolvePaTownship(
+        { ...tally, contestName: 'Tax Collector Fixture Township' },
+        general,
+        url,
+        ctx,
+        inv,
+      ),
+    ).toEqual({ officeSlug: office.slug, kind: 'general', party: null, electionKey: null });
+    expect(
+      resolvePaTownship(
+        { ...tally, contestName: 'Auditor Fixture', electionLabel: '2023 General' },
+        '2023-11-07',
+        url2023,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: auditorOffice.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        { ...tally, contestName: 'Auditor Fixture (2 Year Term)', electionLabel: '2023 General' },
+        '2023-11-07',
+        url2023,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: auditorOffice.slug,
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Dem Auditor Fixture',
+          electionLabel: '2023 Primary',
+        },
+        '2023-05-16',
+        primary2023,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: auditorOffice.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...tally,
+          contestName: 'Judge of the Court of Common Pleas',
+          magnitude: 8,
+        },
+        general,
+        url,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: courtOffice.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'DEM Judge of the Court of Common Pleas',
+          magnitude: 8,
+        },
+        primary,
+        ballot,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: courtOffice.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+
+    const cityUnit = {
+      key: 'census:900020',
+      kind: 'city' as const,
+      name: 'Duquesne city',
+      folded: 'duquesne city',
+      countyGeoids: ['42003'],
+      active: true,
+    };
+    const controllerOffice = {
+      slug: 'pa-duquesne-controller',
+      officeTypeId: 'city-officer',
+      jurisdictionKey: cityUnit.key,
+      districtKey: 'tiger:place:4220432',
+      title: 'Duquesne city Controller',
+      seats: 1,
+      placeholder: false,
+    };
+    const treasurerOffice = {
+      slug: 'pa-duquesne-treasurer',
+      officeTypeId: 'city-officer',
+      jurisdictionKey: cityUnit.key,
+      districtKey: 'tiger:place:4220432',
+      title: 'Duquesne city Treasurer',
+      seats: 1,
+      placeholder: false,
+    };
+    const cityCtx = { ...ctx, offices: [...ctx.offices, controllerOffice, treasurerOffice] };
+    const cityInv = { ...inv, units: [...inv.units, cityUnit] };
+    expect(
+      resolvePaTownship(
+        { ...tally, contestName: 'Controller Duquesne' },
+        general,
+        url,
+        cityCtx,
+        cityInv,
+      ),
+    ).toEqual({
+      officeSlug: controllerOffice.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        { ...dem, contestName: 'DEM Treasurer Duquesne' },
+        primary,
+        ballot,
+        cityCtx,
+        cityInv,
+      ),
+    ).toEqual({
+      officeSlug: treasurerOffice.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+  });
 });

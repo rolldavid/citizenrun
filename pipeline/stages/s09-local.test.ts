@@ -1811,6 +1811,176 @@ describe('s09-local roster sources (B4)', () => {
       `roster:${R_COUNCIL(4)}:rowan vale`,
     );
   });
+
+  it('incrementally reads a newly registered always-active website directory without re-reading fresh ones', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    const unit = 'census:991100';
+    const cityUrl = 'https://www.fixture-co.example.gov';
+    await writeStageOutput(bucket, 's01-base', 'CO', {
+      jurisdictions: [
+        rowJurisdiction(unit, {
+          state: 'CO',
+          kind: 'city',
+          name: 'Fixture city',
+          website: null,
+        }),
+      ],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'CO', {
+      [OFFICE_REFS_FILE]: [
+        officeRef('co-fixture-city-council', {
+          jurisdiction_key: unit,
+          jurisdiction_kind: 'city',
+          office_type_id: 'city-council',
+          seats: 5,
+        }),
+      ],
+      offices: [
+        rowOffice('co-fixture-city-council', {
+          jurisdiction_key: unit,
+          office_type_id: 'city-council',
+          seats: 5,
+        }),
+      ],
+    });
+    const skippedSets: string[][] = [];
+    const emptyCounts = { documents: 1, rows: 0, holders: 0, droppedContact: 0, unread: 0 };
+    let pass = 0;
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: (_ctx, _state, skip) => {
+          pass += 1;
+          skippedSets.push([...(skip ?? [])].sort());
+          if (pass === 1) {
+            return Promise.resolve([
+              {
+                kind: 'ok',
+                directory: 'co-courts',
+                rows: [],
+                counts: emptyCounts,
+                refused: [],
+                failed: [],
+                unreadLines: [],
+              },
+            ]);
+          }
+          return Promise.resolve([
+            {
+              kind: 'ok',
+              directory: 'co-dola-websites',
+              rows: [
+                directoryRow({
+                  directory: 'co-dola-websites',
+                  unit: { state: 'CO', name: 'Fixture', kind: 'city', county: null },
+                  unitSite: cityUrl,
+                  sourceUrl: 'https://storage.googleapis.com/co-publicdata/lginfo.csv',
+                  quote: 'Fixture city ' + cityUrl,
+                  readOn: DAY_1.slice(0, 10),
+                }),
+              ],
+              counts: { documents: 1, rows: 1, holders: 0, droppedContact: 0, unread: 0 },
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+          ]);
+        },
+      },
+    });
+    // Pass 1 populates fresh outcomes for co-courts only.
+    expect((await runStage(stage, ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    // Pass 2 on the next day sees co-dola-websites missing and reads only it.
+    const day2 = await setup('2026-11-27T03:17:00.000Z', bucket);
+    expect((await runStage(stage, day2.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    // Pass 3 on day 3 has all always-active readers present and skips reading altogether.
+    const day3 = await setup('2026-11-28T03:17:00.000Z', bucket);
+    expect((await runStage(stage, day3.ctx, ['CO'], { dryRun: false })).exitCode).toBe(0);
+    expect(pass).toBe(2);
+    expect(skippedSets).toEqual([[], ['co-courts']]);
+    expect((await discoveryCandidates(day2.ctx, 'CO')).get(unit)).toEqual([
+      { url: cityUrl, found_via: 'state_directory' },
+    ]);
+  });
+
+  it.each([
+    ['IA', 'ia-gov-local-websites', 'https://www.iowa.gov/local-government'],
+    [
+      'ND',
+      'nd-gov-city-websites',
+      'https://www.nd.gov/government/local-government/city-website-list',
+    ],
+  ] as const)(
+    'routes %s website-only directory rows into site_candidates instead of directory_out_of_scope',
+    async (st, directory, sourceUrl) => {
+      const { bucket, ctx } = await setup(DAY_1);
+      const unit = 'census:991200';
+      const cityUrl = `https://www.fixture-${st.toLowerCase()}.example.gov`;
+      await writeStageOutput(bucket, 's01-base', st, {
+        jurisdictions: [
+          rowJurisdiction(unit, {
+            state: st,
+            kind: 'city',
+            name: 'Fixture city',
+            website: null,
+          }),
+        ],
+      });
+      await writeStageOutput(bucket, 's04-expand', st, {
+        [OFFICE_REFS_FILE]: [
+          officeRef(`${st.toLowerCase()}-fixture-city-council`, {
+            jurisdiction_key: unit,
+            jurisdiction_kind: 'city',
+            office_type_id: 'city-council',
+            seats: 5,
+          }),
+        ],
+        offices: [
+          rowOffice(`${st.toLowerCase()}-fixture-city-council`, {
+            jurisdiction_key: unit,
+            office_type_id: 'city-council',
+            seats: 5,
+          }),
+        ],
+      });
+      const stage = makeS09Local({
+        loadDiscovery: () => Promise.resolve(discovery([])),
+        budget: LOCAL_REQUEST_BUDGET,
+        rosters: {
+          ...rosterDeps({ count: 0 }),
+          bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+          directories: () =>
+            Promise.resolve([
+              {
+                kind: 'ok',
+                directory,
+                rows: [
+                  directoryRow({
+                    directory,
+                    unit: { state: st, name: 'Fixture', kind: 'city', county: null },
+                    unitSite: cityUrl,
+                    sourceUrl,
+                    quote: 'Fixture city ' + cityUrl,
+                    readOn: DAY_1.slice(0, 10),
+                  }),
+                ],
+                counts: { documents: 1, rows: 1, holders: 0, droppedContact: 0, unread: 0 },
+                refused: [],
+                failed: [],
+                unreadLines: [],
+              },
+            ]),
+        },
+      });
+      expect((await runStage(stage, ctx, [st], { dryRun: false })).exitCode).toBe(0);
+      expect((await discoveryCandidates(ctx, st)).get(unit)).toEqual([
+        { url: cityUrl, found_via: 'state_directory' },
+      ]);
+    },
+  );
 });
 
 describe('stage 9 beside stage 9b (B4)', () => {

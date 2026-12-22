@@ -63,7 +63,37 @@ government_types:
           source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
           quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
           citation: N.J.S.A. 19:13-1
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
+            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            citation: N.J.S.A. 40A:60-5(d)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
+            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            citation: N.J.S.A. 40A:60-5(d)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
+            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            citation: N.J.S.A. 40A:60-5(d)
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
+            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            citation: N.J.S.A. 40A:60-5(d)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
+            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            citation: N.J.S.A. 40A:60-5(d)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39581?f=templates$fn=document-frameset.htm$3.0
+            quote: "Every ordinance adopted by the council shall, within five days after its passage, Sundays excepted, be presented to the mayor by the borough clerk. The mayor shall, within ten days after receiving the ordinance, Sundays excepted, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the clerk together with a statement setting forth his objections thereto or any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return the ordinance to the council, as prescribed above, or unless the council, upon consideration of the ordinance following its return, shall, by a vote of two-thirds of all the members of council, resolve to override the veto."
+            citation: N.J.S.A. 40A:60-5(d)
         pay: null
         pay_range: null
         benefits: null
@@ -603,7 +633,32 @@ government_types:
         schedule: nj_muni_local
         track_set: nj_muni_local
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
+            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            citation: N.J.S.A. 40:69A-41(a)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
+            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            citation: N.J.S.A. 40:69A-40(e)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
+            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            citation: N.J.S.A. 40:69A-40(e)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
+            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            citation: N.J.S.A. 40:69A-41(a)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
+            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            citation: N.J.S.A. 40:69A-40(e)
         pay: null
         pay_range: null
         benefits: null
@@ -788,7 +843,32 @@ government_types:
         schedule: nj_muni_nonpartisan
         track_set: nj_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
+            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            citation: N.J.S.A. 40:69A-41(a)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
+            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            citation: N.J.S.A. 40:69A-40(e)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
+            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            citation: N.J.S.A. 40:69A-40(e)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37648?f=templates$fn=document-frameset.htm$3.0
+            quote: "Ordinances adopted by the council shall be submitted to the mayor, and he shall within ten days after receiving any ordinance, either approve the ordinance by affixing his signature thereto or return it to the council by delivering it to the municipal clerk together with a statement setting forth his objections thereto or to any item or part thereof. No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the council within ten days after it has been presented to him, or unless council upon reconsideration thereof on or after the third day following its return by the mayor shall by a vote of two-thirds of the members resolve to override the mayor's veto."
+            citation: N.J.S.A. 40:69A-41(a)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37647?f=templates$fn=document-frameset.htm$3.0
+            quote: 'Prepare and submit to the council for its consideration and adoption an annual operating budget and a capital budget, establish the schedules and procedures to be followed by all municipal departments, offices and agencies in connection therewith, and supervise and administer all phases of the budgetary process;'
+            citation: N.J.S.A. 40:69A-40(e)
         pay: null
         pay_range: null
         benefits: null

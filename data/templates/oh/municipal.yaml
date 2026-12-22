@@ -1902,7 +1902,12 @@ government_types:
         schedule: oh_municipal_primary
         track_set: oh_partisan
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-731.57
+            quote: 'The mayor or other chief executive officer, the village solicitor or city director of law, and the auditor or other chief fiscal officer may thereupon order such investments, at not more than the current market value, as they deem advisable, in the interest of the municipal corporation.'
+            citation: 'R.C. 731.57'
         pay:
           local: true
         pay_range: null

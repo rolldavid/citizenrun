@@ -37246,9 +37246,74 @@
     - city
     - state
     - zip_code
+    - amount
     - check_number
     - contr_committee_cd
     - organization_nm
+
+- id: ia-ecdb-committees
+  kind: dataset
+  name: 'Registered Political Candidates, Committees and Entities in Iowa (Iowa Data Hub dataset 704)'
+  publisher: 'Iowa Ethics and Campaign Disclosure Board'
+  url: https://data.iowa.gov/catalog/dataset/704
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'CC BY-NC 4.0 (the dataset licence) and Iowa Code 68B.32A(7): the information "shall not be copied or otherwise used for any commercial purpose"; the service is non-commercial. The State policies page places no limit on automated reading.'
+  licence_spdx: CC-BY-NC-4.0
+  attribution: 'Iowa Ethics and Campaign Disclosure Board'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  robots_decisions:
+    - {
+        url: 'https://data.iowa.gov/catalog/dataset/704',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  hosts: [data.iowa.gov]
+  mode: browser
+  mode_reason: form_export
+  mode_checked_on: 2026-12-20
+  notes: 'Registered political candidates, committees and entities in Iowa (Iowa Data Hub dataset 704), exported as CSV via the page Download control in the same browser session as ia-ecdb-cf. Provides committee numbers, committee types, committee names, candidate names, districts and election years for joining legislative and statewide filers.'
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
+    }
+  fields:
+    - committee_name
+    - committee_type
+    - committee_number
+    - district
+    - party
+    - election_year
+    - county
+    - chair_name
+    - chair_address
+    - chair_city_state_zip
+    - chair_phone
+    - chair_email
+    - treasurer_name
+    - treasurer_address
+    - treasurer_city_state_zip
+    - treasurer_phone
+    - treasurer_email
+    - parent_entity
+    - parent_address
+    - parent_city_state_zip
+    - contact_name
+    - contact_address
+    - contact_city_state_zip
+    - election_date
+    - office_sought
+    - candidate_name
+    - candidate_address
+    - candidate_city_state_zip
+    - candidate_phone
+    - candidate_email
+    - contact_phone
 
 - id: hi-csc-cf
   kind: adapter
@@ -38891,5 +38956,164 @@
   state: CO
   notes: 'Public notices only. Require a named active district with one matching elected board, county, notice date, regular election date and board size. Never save contact, tax, payment or meeting details. A page heading or list position is not a seat number. Weekly rotation with per-notice timestamps and incremental checkpoints.'
   hosts: [www.sdaco.org]
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-gov-websites
+  kind: crawl_host
+  name: 'County and Municipal Web Sites'
+  publisher: 'State of New Jersey'
+  url: https://www.nj.gov/nj/gov/county/localgov.shtml
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-21
+  basis: 'Section F of NJ.gov Legal Statement & Disclaimers permits anyone to view, copy or distribute State information without obligation unless restricted. Only unit names, kinds and official website URLs are read.'
+  licence_spdx: null
+  attribution: 'State of New Jersey'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NJ
+  hosts: [www.nj.gov]
+  notes: 'Single-page A-Z directory of New Jersey county and municipal websites (559 local government units in one HTTP request); excludes police, fire, EMS, utility authority, clerk, sheriff and social-media links. Feeds governing-body site discovery (B1); no personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-gov-websites
+  kind: crawl_host
+  name: 'Local Government Directory'
+  publisher: 'Commonwealth of Virginia'
+  url: https://www.virginia.gov/local-government/
+  terms_url: https://www.virginia.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Published by the Commonwealth of Virginia; the privacy policy grants permission to make fair use of website contents and disclaims any contractual obligation. Only locality names, type codes and official website URLs are read.'
+  licence_spdx: null
+  attribution: 'Commonwealth of Virginia'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: VA
+  hosts: [www.virginia.gov]
+  notes: 'Single-page directory of all 95 counties, 38 independent cities and 190 towns with official web sites (323 local units in one HTTP request; Last-Modified 2026-08-04); excludes tourism fallback links on virginia.org. Feeds governing-body site discovery (B1); no personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-dola-websites
+  kind: crawl_host
+  name: 'Colorado Local Governments Directory (Municipalities, Counties and School Districts)'
+  publisher: 'Colorado Department of Local Affairs'
+  url: https://storage.googleapis.com/co-publicdata/lginfo.csv
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the Colorado Department of Local Affairs as public data: each local government's name, type, active status and official website URL."
+  licence_spdx: null
+  attribution: 'Colorado Department of Local Affairs'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CO
+  hosts: [storage.googleapis.com]
+  notes: 'Reads active County (62), Municipality (239) and School District (174) rows from DOLA lginfo.csv (475 active units with official URLs; Last-Modified 2026-06-05), complementing sd-rosters which reads special districts from the same file. Excludes charter schools, special districts and inactive units. Feeds governing-body site discovery (B1); no personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-gov-local-websites
+  kind: crawl_host
+  name: 'Iowa Local Government Directory (county and city websites)'
+  publisher: 'State of Iowa'
+  url: https://www.iowa.gov/local-government
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: 2026-12-21
+  basis: 'Published by the State of Iowa under Iowa Code Chapter 22 public-records principles; the Iowa.gov policies page states all posted content is public information with no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  hosts: [www.iowa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.iowa.gov/local-government',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Official State of Iowa directory of county and major city websites read in one HTTP request. Validates every link against strict official-host and kind-consistency rules, normalizing service subpages to root origins; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-gov-city-websites
+  kind: crawl_host
+  name: 'North Dakota City Website List'
+  publisher: 'State of North Dakota'
+  url: https://www.nd.gov/government/local-government/city-website-list
+  terms_url: https://www.nd.gov/disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'Published by the State of North Dakota portal; its disclaimer, privacy, and security policies state visitors need not provide personal information to view or download site information and impose no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of North Dakota'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ND
+  hosts: [www.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nd.gov/government/local-government/city-website-list',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Official State of North Dakota directory of city websites read in one HTTP request with strict official-host validation, excluding social media and shared telecom/regional subpages; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: de-gov-local-websites
+  kind: crawl_host
+  name: 'Delaware Counties and Incorporated Municipalities Guides'
+  publisher: 'State of Delaware'
+  url: https://delaware.gov/guides/municipalities/
+  terms_url: https://delaware.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Official State of Delaware portal guides to Delaware counties and incorporated municipalities; the privacy policy imposes no scraping, indemnification, or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Delaware'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: DE
+  hosts: [delaware.gov]
+  robots_decisions:
+    - {
+        url: 'https://delaware.gov/guides/municipalities/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://delaware.gov/guides/your-government/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  notes: 'Official State of Delaware guides listing all 3 counties and all 57 incorporated municipalities in two HTTP requests. Permits dedicated municipal *.delaware.gov subdomains while excluding state portal hosts and deduplicating multi-county municipalities; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ri-gov-municipal-websites
+  kind: crawl_host
+  name: 'Rhode Island Cities and Towns Directory'
+  publisher: 'State of Rhode Island'
+  url: https://www.ri.gov/towns/
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'Official RI.gov portal directory; its copyright policy explicitly states that the compiled information presented on the site is public information and may be distributed or copied, with no indemnification or non-commercial restriction.'
+  licence_spdx: null
+  attribution: 'State of Rhode Island'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  hosts: [www.ri.gov]
+  robots_decisions:
+    - { url: 'https://www.ri.gov/towns/', decision: allowed, rule: null, checked_on: 2026-12-21 }
+  fetch_class: adapter
+  notes: 'Official RI.gov directory listing all 39 Rhode Island cities and towns with explicit City/Town website links in one HTTP request. Phone number elements are never parsed or quoted; zero personal data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

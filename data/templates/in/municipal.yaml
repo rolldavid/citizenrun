@@ -488,7 +488,17 @@ government_types:
           source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
           quote: A candidate for the nomination for a township office by the Democratic or Republican Party or their representative must file a statement of economic interest and declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+            quote: '5. Receive and pay out township funds; 6. Examine and settle all accounts and demands chargeable against the township;'
+            citation: IC 36-6-4-3
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+            quote: '7. Administer township assistance;'
+            citation: IC 36-6-4-3; IC 12-20
         pay:
           local: true
         pay_range: null

@@ -419,4 +419,37 @@ describe('ar contest map', () => {
     // A county office without a county.
     expect(resolveOffice(row('Circuit Clerk', null), PARSE)).toBeNull();
   });
+
+  it('places comma-separated JP districts, Chief Justice Position 1, and varied municipal mayor and officer formats', () => {
+    expect(resolveOffice(row('Justice of the Peace, District 3', 'POPE'), PARSE)).toBe(
+      'fixture-pope-jp-3',
+    );
+    expect(resolveOffice(row('Justice of the Peace District 3 dist 3', 'POPE'), PARSE)).toBe(
+      'fixture-pope-jp-3',
+    );
+    expect(resolveOffice(row('State Supreme Court Chief Justice Position 1', null), PARSE)).toBe(
+      'fixture-chief-justice',
+    );
+    expect(resolveOffice(row('CITY MAYOR FAYETTEVILLE', 'WASHINGTON'), PARSE)).toBe(
+      'fixture-fayetteville-mayor',
+    );
+    expect(resolveOffice(row('City of Fayetteville, Mayor', 'WASHINGTON'), PARSE)).toBe(
+      'fixture-fayetteville-mayor',
+    );
+    expect(resolveOffice(row('Mayor Fayetteville', 'WASHINGTON'), PARSE)).toBe(
+      'fixture-fayetteville-mayor',
+    );
+    expect(
+      resolveOffice(row('Mayor of Fayetteville City of Fayetteville', 'WASHINGTON'), PARSE),
+    ).toBe('fixture-fayetteville-mayor');
+    expect(resolveOffice(row('City of Fayetteville, City Clerk', 'WASHINGTON'), PARSE)).toBe(
+      'fixture-fayetteville-clerk',
+    );
+    expect(
+      resolveOffice(
+        row('CITY CLERK, CITY OF FAYETTEVILLE City of Fayetteville', 'WASHINGTON'),
+        PARSE,
+      ),
+    ).toBe('fixture-fayetteville-clerk');
+  });
 });
