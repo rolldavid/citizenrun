@@ -800,6 +800,9 @@ export function makeVtSosAdapter(deps: VtAdapterDeps = {}): VtSosAdapter {
         } catch (error) {
           if (error instanceof FormExportError && error.reason === 'control_missing') {
             ctx.log.warn('vt_sos.year_missing', { datasetId: VT_DATASET_ID, year });
+            if (year === lastYear && year > VT_FIRST_FILE_YEAR) {
+              continue;
+            }
           }
           throw adapterError(error);
         }

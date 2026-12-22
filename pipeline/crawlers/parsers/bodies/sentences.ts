@@ -4,6 +4,7 @@
 // findings format (7.2) with the sentence, or the part of it, that states it as its quote; the page
 // parser grounds every one (PIPE-grounding). A sentence that could be read two ways is not read.
 // Never a computed or converted value: a monthly amount gives no annual pay. Pure.
+import { looksPersonal } from '@citizenrun/shared';
 import { excludesBodyRate, excludesLocalRate } from '../../../pay/local-rate.ts';
 import { writtenDate } from './terms.ts';
 
@@ -56,10 +57,10 @@ export type SentenceReadings = {
 
 /** A piece ending in one of these is not the end of a sentence. */
 const ABBREVIATION =
-  /\b(?:no|st|dr|mr|mrs|ms|jr|sr|vs|approx|ave|blvd|rd|inc|co|corp|dept|hon|e\.g|i\.e|u\.s|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.$/i;
-const MERIDIEM_END = /\b[ap]\.m\.$/i;
+  /\b(?:no|st|dr|mr|mrs|ms|jr|sr|vs|approx|ave|blvd|rd|ln|ct|pl|sq|cir|ter|pkwy|hwy|rte|rt|bldg|rm|ste|twp|boro|mt|ft|gov|mun|muni|inc|co|corp|dept|hon|n|s|e|w|ne|nw|se|sw|p\.o|e\.g|i\.e|u\.s|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.$/i;
+const MERIDIEM_END = /\b[ap]\.\s?m\.$/i;
 const MERIDIEM_CONTINUATION =
-  /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last)\b|(?:e|c|m|p)[sd]?t\b)/i;
+  /^(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last|every|each)\b|(?:e|c|m|p)[sd]?t\b)/i;
 const SENTENCE_BREAK = /(?<=[.!?])\s+(?=["“(]?[A-Z0-9$])/u;
 
 /** The sentences of a page text: its lines, each cut after `.`, `!` or `?` before a capital or digit. */
@@ -121,26 +122,31 @@ function targetOf(part: string, compensationPage: boolean): readonly FindingTarg
 const MEETING = /\b(?:meets?|meetings?|sessions?|convenes?)\b/i;
 const REGULAR = /\bregular(?:ly)?\b/i;
 const IRREGULAR =
-  /\b(?:special|emergency|cancel+ed|rescheduled|postponed|retreat|budget\s+hearings?)\b/i;
+  /\b(?:special|emergency|cancel+ed|rescheduled|postponed|retreat|budget\s+hearings?|public\s+hearings?|executive\s+sessions?|closed\s+sessions?)\b/i;
 /** Another body's or group's meetings, not the governing body's own. */
 const OTHER_BODY =
   /\b(?:planning|zoning|library|parks?|recreation|historic|preservation|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|housing|(?<!township\s)(?<!school\s)committees?|subcommittees?|task\s+force|foundation|club|association|chamber|league|neighborhood|support\s+group)\b/i;
 const WEEKDAY_NAME = String.raw`(?:mon|tues|wednes|thurs|fri|satur|sun)day`;
+const ABBREV_WEEKDAY = String.raw`(?:mon|tues?|wed|thurs?|fri)\.?`;
 const ORDINAL = String.raw`(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last)`;
 const RECURRENCE = new RegExp(
-  String.raw`\b(?:${WEEKDAY_NAME}s\b|every\b|each\s+(?:month|week|${WEEKDAY_NAME})\b|monthly\b|bi-?monthly\b|semi-?monthly\b|twice\s+monthly\b|weekly\b|bi-?weekly\b|twice\s+(?:a|each|per)\s+month\b|${ORDINAL}(?:,?\s+(?:(?:and|&)\s+)?${ORDINAL})*\s+${WEEKDAY_NAME})`,
+  String.raw`\b(?:${WEEKDAY_NAME}s\b|every\b|each\s+(?:month|week|${WEEKDAY_NAME})\b|monthly\b|bi-?monthly\b|semi-?monthly\b|twice\s+monthly\b|weekly\b|bi-?weekly\b|twice\s+(?:a|each|per)\s+month\b|${ORDINAL}(?:,?\s+(?:(?:and|&)\s+)?${ORDINAL})*\s+(?:${WEEKDAY_NAME}|${ABBREV_WEEKDAY}))`,
   'iu',
 );
 const WEEKEND = /\b(?:saturdays?|sundays?|weekends?)\b/i;
-const WEEKDAY = /\b(?:mon|tues|wednes|thurs|fri)days?\b/i;
+const WEEKDAY = /\b(?:(?:mon|tues|wednes|thurs|fri)days?|(?:mon|tues?|wed|thurs?|fri)\.)/i;
 
-// The same time forms the value check of PIPE-grounding reads.
-const MERIDIEM = String.raw`([ap])\.?m\.?(?![a-z])`;
-const HOUR_12 = String.raw`(1[0-2]|[1-9])`;
-const TIME_12_MINUTES = new RegExp(String.raw`(?<![\d:])${HOUR_12}:([0-5]\d)\s?${MERIDIEM}`, 'giu');
-const TIME_12_HOUR = new RegExp(String.raw`(?<![\d:])${HOUR_12}\s?${MERIDIEM}`, 'giu');
+// The same time forms the value check of grounding reads for meeting_times.
+const MERIDIEM = String.raw`([ap])(?:\.\s?m\.?|m)(?![a-z])`;
+const OCLOCK = String.raw`(?:\s+o['’]clock)?`;
+const HOUR_12 = String.raw`(1[0-2]|0?[1-9])`;
+const TIME_12_MINUTES = new RegExp(
+  String.raw`(?<![\d:])${HOUR_12}:([0-5]\d)${OCLOCK}\s*${MERIDIEM}`,
+  'giu',
+);
+const TIME_12_HOUR = new RegExp(String.raw`(?<![\d:])${HOUR_12}${OCLOCK}\s*${MERIDIEM}`, 'giu');
 const TIME_24 = new RegExp(
-  String.raw`(?<![\d:])([01]\d|2[0-3]):([0-5]\d)(?![\d:])(?!\s?[ap]\.?m\.?(?![a-z]))`,
+  String.raw`(?<![\d:])([01]\d|2[0-3]):([0-5]\d)(?![\d:])(?!${OCLOCK}\s*${MERIDIEM})`,
   'giu',
 );
 const NOON = /\bnoon\b/iu;
@@ -187,10 +193,21 @@ export function meetingClassesOf(sentence: string): MeetingClasses {
   return { classes: ['daytime', 'evenings'].filter((name) => classes.has(name)).join(',') };
 }
 
+const NON_SCHEDULE_BOILERPLATE =
+  /\b(?:agendas?|minutes|packets?|recordings?|videos?|livestreams?|public\s+comment|archives?)\b/i;
+const SCHEDULE_VERB = /\b(?:meets?|convenes?|are\s+held|is\s+held|take\s+place|holds?)\b/i;
+
 /** True when a sentence states the body's recurring meetings. */
 export function isMeetingSentence(sentence: string): boolean {
   if (!MEETING.test(sentence) || !RECURRENCE.test(sentence)) return false;
   if (OTHER_BODY.test(sentence)) return false;
+  if (
+    NON_SCHEDULE_BOILERPLATE.test(sentence) &&
+    !SCHEDULE_VERB.test(sentence) &&
+    timesOf(sentence).length === 0
+  ) {
+    return false;
+  }
   return REGULAR.test(sentence) || !IRREGULAR.test(sentence);
 }
 
@@ -441,16 +458,48 @@ function benefitsOf(sentence: string): string | null {
 const PAY_CHANGE_MAX = 300;
 
 const MEETING_TIME_FOLLOWUP =
-  /^(?:(?:all\s+)?(?:regular\s+)?(?:meetings?|sessions?)\s+(?:begin|start|convene|commence|are\s+held|take\s+place)|(?:meeting\s+)?time\s*:|beginning\s+at|starting\s+at|at\s+(?:1[0-2]|[1-9])(?::[0-5]\d)?\s?[ap]\.?m\.?|at\s+noon\b|(?:1[0-2]|[1-9])(?::[0-5]\d)?\s?[ap]\.?m\.?)/i;
+  /^(?:(?:(?:all|the|regular|board|council|commission|trustee|supervisor|borough|township|town|city|village|district|public|open)\s+){0,3}(?:meetings?|sessions?|business)\s+(?:begin|start|convene|commence|open|are\s+held|is\s+held|take\s+place|are\s+at|is\s+at)|(?:they|it)\s+(?:begin|start|convene|commence|meet)\s+at\b|(?:(?:meeting|start|starting|call\s+to\s+order)\s+)?time\s*(?::|is\b)|(?:beginning|starting|convening|commencing|call\s+to\s+order)\s+(?:is\s+)?at\b|(?:at\s+)?(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|(?:at\s+)?noon\b|(?:at\s+)?(?:[01]\d|2[0-3]):[0-5]\d\b)/i;
+const PRECEDING_TIME_LINE =
+  /^(?:(?:(?:meeting|start|starting)\s+)?time\s*:|(?:1[0-2]|0?[1-9])(?::[0-5]\d)?(?:\s+o['’]clock)?\s*[ap](?:\.\s?m\.?|m)(?![a-z])|(?:[01]\d|2[0-3]):[0-5]\d\b|noon\b)/i;
 const NOT_MEETING_TIME_LINE = /\b(?:office\s+hours|hours\s+of\s+operation|open\s+monday|closed)\b/i;
 
-function meetingFollowup(sentence: string, next: string | undefined): string | null {
-  if (next === undefined || next.length > 160) return null;
-  if (OTHER_BODY.test(next) || (IRREGULAR.test(next) && !REGULAR.test(next))) return null;
-  if (NOT_MEETING_TIME_LINE.test(next)) return null;
-  const directFollowup = MEETING_TIME_FOLLOWUP.test(next);
-  const brokenLine = !/[.!?]$/.test(sentence) && timesOf(next).length > 0;
-  return directFollowup || brokenLine ? `${sentence} ${next}` : null;
+function isSafeMeetingAdjacent(line: string | undefined, maxLen = 160): line is string {
+  if (line === undefined || line.length > maxLen) return false;
+  if (OTHER_BODY.test(line) || (IRREGULAR.test(line) && !REGULAR.test(line))) return false;
+  if (NOT_MEETING_TIME_LINE.test(line)) return false;
+  return true;
+}
+
+function meetingFollowup(
+  sentence: string,
+  prev: string | undefined,
+  next: string | undefined,
+  afterNext: string | undefined,
+): string | null {
+  if (isSafeMeetingAdjacent(next)) {
+    const directFollowup = MEETING_TIME_FOLLOWUP.test(next);
+    const brokenLine = !/[.!?]$/.test(sentence) && timesOf(next).length > 0;
+    if (directFollowup || brokenLine) return `${sentence} ${next}`;
+    // Bridge a short non-contact location/place line between the schedule and an explicit time line.
+    if (
+      next.length <= 100 &&
+      !looksPersonal(next) &&
+      timesOf(next).length === 0 &&
+      isSafeMeetingAdjacent(afterNext) &&
+      MEETING_TIME_FOLLOWUP.test(afterNext)
+    ) {
+      return `${sentence} ${next} ${afterNext}`;
+    }
+  }
+  if (
+    isSafeMeetingAdjacent(prev, 60) &&
+    !looksPersonal(prev) &&
+    PRECEDING_TIME_LINE.test(prev) &&
+    timesOf(prev).length > 0
+  ) {
+    return `${prev} ${sentence}`;
+  }
+  return null;
 }
 
 /**
@@ -478,11 +527,18 @@ export function readSentences(
     ...meetings.filter(({ sentence }) => REGULAR.test(sentence)),
     ...meetings.filter(({ sentence }) => !REGULAR.test(sentence)),
   ];
+  const meetingSkips: ('meeting_ambiguous' | 'meeting_no_time')[] = [];
+  let meetingFound = false;
   for (const { sentence, index } of chosen) {
     let found = meetingClassesOf(sentence);
     let quote = sentence;
     if ('skip' in found && found.skip === 'meeting_no_time') {
-      const combined = meetingFollowup(sentence, sentences[index + 1]);
+      const combined = meetingFollowup(
+        sentence,
+        sentences[index - 1],
+        sentences[index + 1],
+        sentences[index + 2],
+      );
       if (combined !== null) {
         const nextFound = meetingClassesOf(combined);
         if (!('skip' in nextFound)) {
@@ -492,7 +548,7 @@ export function readSentences(
       }
     }
     if ('skip' in found) {
-      skip(found.skip);
+      meetingSkips.push(found.skip);
       continue;
     }
     readings.push({
@@ -502,7 +558,11 @@ export function readSentences(
       target: 'members',
       group: null,
     });
+    meetingFound = true;
     break;
+  }
+  if (!meetingFound) {
+    for (const reason of meetingSkips) skip(reason);
   }
 
   const bodySizes: { value: number; quote: string }[] = [];
