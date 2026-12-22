@@ -41,12 +41,14 @@ const STATE_NAMES = [
   'wonBy',
   'unopposed',
   'wonByUnofficial',
+  'win',
+  'winMoney',
   'payUpTo',
   'president',
 ] as const;
 
-/** The states with a last result on record. */
-const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial'] as const;
+/** The states with a win line: a last result on record, or the clauses of what winning takes. */
+const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial', 'win', 'winMoney'] as const;
 
 /** The states of a run of the viewer's own, as the Running tab of a profile draws them. */
 const RUNNING_STATE_NAMES = [
@@ -235,14 +237,14 @@ describe('OfficeRow', () => {
     });
     expect(STATES.runningFiled.line).toBe('Filed · verified');
     expect(STATES.runningLongTitle.title).toHaveLength(120);
-    // Only the three result states carry a result.
+    // Only the result and win states carry a win line.
     for (const state of STATE_NAMES) {
       const withResult = (RESULT_STATE_NAMES as readonly string[]).includes(state);
-      expect(ALL[state].result === null, state).toBe(!withResult);
+      expect(ALL[state].win === null, state).toBe(!withResult);
     }
-    expect(STATES.wonBy.result).toBe('Won by 10.4 points (5,400 votes) in 2024.');
-    expect(STATES.unopposed.result).toBe('The winner ran unopposed in 2024.');
-    expect(STATES.wonByUnofficial.result).toBe(
+    expect(STATES.wonBy.win).toBe('Won by 10.4 points (5,400 votes) in 2024.');
+    expect(STATES.unopposed.win).toBe('The winner ran unopposed in 2024.');
+    expect(STATES.wonByUnofficial.win).toBe(
       'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
     );
     expect(STATES.payUpTo).toMatchObject({
@@ -373,7 +375,7 @@ describe('OfficeRow', () => {
           const row = draw(fixture, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const line = within(row).getByText(fixture.line);
-          const result = within(row).getByText(fixture.result ?? '');
+          const result = within(row).getByText(fixture.win ?? '');
           const date = within(row).getByText(fixture.deadline ?? '');
           // The title, the line, the result, then the date: all inside the link.
           expect(precedes(within(row).getByText(fixture.title), line), name).toBe(true);
@@ -422,6 +424,34 @@ describe('OfficeRow', () => {
     // The words of two parts never run together in the page's text.
     expect(frameOf(draw(STATES.wonBy)).textContent).toContain('a year Won by');
     expect(frameOf(draw(STATES.wonBy)).textContent).toContain('in 2024. closes');
+  });
+
+  it('win states', () => {
+    expect(STATES.win.win).toBe(
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+    );
+    expect(STATES.winMoney.win).toBe(
+      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
+    );
+    for (const state of ['win', 'winMoney'] as const) {
+      for (const scale of [1, 1.3]) {
+        const fixture = ALL[state];
+        const row = draw(fixture, { textScale: scale });
+        const name = `${state} ${String(scale)}`;
+        const line = within(row).getByText(fixture.win ?? '');
+        // Every clause is drawn whole: the line wraps and is never cut.
+        expect(window.getComputedStyle(line).whiteSpace, name).not.toBe('nowrap');
+        expect(line.style.webkitLineClamp, name).toBe('');
+        // The money clause is words of the line: no tag, no tint, no color of its own.
+        expect(line.children, name).toHaveLength(0);
+        expect(line.style.color, name).toBe(within(row).getByText(fixture.line).style.color);
+        expect(precedes(line, within(row).getByText(fixture.deadline ?? '')), name).toBe(true);
+      }
+    }
+    // The row's name says the line where it is drawn, between the row line and the date.
+    expect(draw(STATES.winMoney).getAttribute('aria-label')).toBe(
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000). closes Fri, Nov 27',
+    );
   });
 
   it('no result, no line', () => {

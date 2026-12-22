@@ -5,18 +5,22 @@ import type { CardContext } from '@citizenrun/cards';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
 
 import { issueShortName } from './issue-short-name';
-import { officeRowClosing, officeRowLine } from './office-row-parts';
-import { presentLastResult } from './present-last-result';
+import {
+  officeRowClosing,
+  officeRowLine,
+  officeWinLine,
+  WIN_LINE_BUDGET,
+} from './office-row-parts';
 
 /** One office of C-MapSheet's list. */
 export type MapSheetOffice = MapSheetProps['offices'][number];
 
 /**
  * An office as a row of the map's sheet: its tile, its lead issue with that issue's short name, the
- * row line every office row shares, how its last general election went where that is known, and the
- * closing text with its flag. An office with no election
- * scheduled has no closing line. The lead issue is always filled; the screen drops it outside the
- * mode that shows it.
+ * row line every office row shares, the win line (what winning took and takes, or how the last
+ * general election went until that is known), and the closing text with its flag. An office with
+ * no election scheduled has no closing line. The lead issue is always filled; the screen drops it
+ * outside the mode that shows it.
  */
 export function presentMapSheetOffice(
   office: OfficeSummary,
@@ -32,7 +36,7 @@ export function presentMapSheetOffice(
     issueName: issueId === null ? null : issueShortName(issueId, t),
     title: office.title,
     line: officeRowLine(office, t, ctx),
-    result: presentLastResult(office, t, ctx),
+    win: officeWinLine(office, t, ctx, WIN_LINE_BUDGET.row),
     deadline:
       office.filingStatus === 'no_election'
         ? null

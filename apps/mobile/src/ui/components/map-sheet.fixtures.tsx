@@ -16,7 +16,7 @@ const COUNCIL: Office = {
   issueId: null,
   title: 'City Council, Ward 3',
   line: 'Fixture Alder, ZZ · pays $18,400 a year',
-  result: null,
+  win: null,
   deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
   href: '/office/fixture-city-council-ward-3',
 };
@@ -26,7 +26,7 @@ const TREASURER: Office = {
   issueId: null,
   title: 'County Treasurer',
   line: 'Fixture Wren County, ZZ · pays about $52,900 a year',
-  result: null,
+  win: null,
   deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
   href: '/office/fixture-county-treasurer',
 };
@@ -36,7 +36,7 @@ const WATER: Office = {
   issueId: null,
   title: 'Water District Board',
   line: 'Fixture Pike Landing, ZZ · pay not known yet',
-  result: null,
+  win: null,
   deadline: { flagLabel: null, text: 'filing deadline not known yet' },
   href: '/office/fixture-water-district-board',
 };
@@ -47,7 +47,7 @@ const CLERK: Office = {
   issueId: null,
   title: 'County Clerk',
   line: 'Fixture Wren County, ZZ · pays $61,200 a year',
-  result: null,
+  win: null,
   deadline: null,
   href: '/office/fixture-county-clerk',
 };
@@ -57,7 +57,7 @@ const SCHOOLS: Office = {
   issueId: null,
   title: 'School Board',
   line: 'Fixture Alder, ZZ · pays $450 a month',
-  result: null,
+  win: null,
   deadline: { flagLabel: null, text: 'opens Mon, Jan 4, 2027' },
   href: '/office/fixture-school-board',
 };
@@ -67,7 +67,7 @@ const FIRE: Office = {
   issueId: null,
   title: 'Fire District Board',
   line: 'Fixture Pike Landing, ZZ · unpaid',
-  result: null,
+  win: null,
   deadline: { flagLabel: null, text: 'closed Fri, Nov 6' },
   href: '/office/fixture-fire-district-board',
 };
@@ -79,7 +79,7 @@ const DISTRICT_2: Office = {
   issueId: null,
   title: 'County Council, District 2',
   line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
-  result: null,
+  win: null,
   deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
   href: '/office/fixture-county-council-district-2',
 };
@@ -90,7 +90,7 @@ const PRESIDENT: Office = {
   issueId: null,
   title: 'President',
   line: 'Fixture Nation, US · pays $400,000 a year',
-  result: null,
+  win: null,
   deadline: { flagLabel: null, text: 'filing deadline not known yet' },
   href: '/office/fixture-president',
 };
@@ -173,8 +173,8 @@ export const STATES = {
   wonBy: {
     ...SHARED,
     offices: [
-      { ...COUNCIL, result: 'Won by 12.8 points (530 votes) in 2024.' },
-      { ...TREASURER, result: 'Won by 10.4 points (5,400 votes) in 2024.' },
+      { ...COUNCIL, win: 'Won by 12.8 points (530 votes) in 2024.' },
+      { ...TREASURER, win: 'Won by 10.4 points (5,400 votes) in 2024.' },
       WATER,
       CLERK,
       SCHOOLS,
@@ -186,10 +186,10 @@ export const STATES = {
   unopposed: {
     ...SHARED,
     offices: [
-      { ...COUNCIL, result: 'The winner ran unopposed in 2024.' },
+      { ...COUNCIL, win: 'The winner ran unopposed in 2024.' },
       TREASURER,
       WATER,
-      { ...CLERK, result: 'The winner ran unopposed in 2022.' },
+      { ...CLERK, win: 'The winner ran unopposed in 2022.' },
       SCHOOLS,
       FIRE,
     ],
@@ -199,7 +199,7 @@ export const STATES = {
   wonByUnofficial: {
     ...SHARED,
     offices: [
-      { ...COUNCIL, result: 'Won by 12.8 points (530 votes) in 2024, unofficial.' },
+      { ...COUNCIL, win: 'Won by 12.8 points (530 votes) in 2024, unofficial.' },
       TREASURER,
       WATER,
       CLERK,
@@ -207,6 +207,25 @@ export const STATES = {
       FIRE,
     ],
     testID: 'gallery.map-sheet-won-by-unofficial',
+  },
+  // Rows with a win line: what winning took and takes, and a holder's money as the API sends it (D-948).
+  win: {
+    ...SHARED,
+    offices: [
+      {
+        ...COUNCIL,
+        win: 'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by November 27, 2026 · $25 fee',
+      },
+      {
+        ...TREASURER,
+        win: 'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
+      },
+      WATER,
+      CLERK,
+      SCHOOLS,
+      FIRE,
+    ],
+    testID: 'gallery.map-sheet-win',
   },
   // A row whose pay is known only as its maximum leads the list.
   payUpTo: {
@@ -240,6 +259,7 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   wonBy: WELL,
   unopposed: WELL,
   wonByUnofficial: WELL,
+  win: WELL,
   payUpTo: WELL,
   president: WELL,
 };

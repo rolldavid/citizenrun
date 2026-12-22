@@ -5,12 +5,20 @@ import { createElement, Fragment } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { OfficeActions, OfficeEntry } from '@/lib/view-models/common.types';
+import { winLineOf } from '@/lib/view-models/win';
 import { closingLineText } from '@/ui/components/deadline-line';
 
-import { OFFICE_DEPTH_FIXTURES } from './office-summary.fixtures';
+import { WIN_LINE_BUDGET } from './office-row-parts';
+import {
+  LAST_RESULT_FIXTURES,
+  OFFICE_DEPTH_FIXTURES,
+  OFFICE_FIXTURES,
+  WIN_LINE_FIXTURES,
+} from './office-summary.fixtures';
 import { presentLastResult } from './present-last-result';
 import { presentOfficeCard } from './present-office-card';
 import type { OfficeCardContext } from './present-office-card';
+import { presentWinLine } from './present-win';
 
 // The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
 // modules only a page or a phone can, and this project has neither; the text needs none of them.
@@ -162,6 +170,18 @@ function present(
   return presentOfficeCard(entry, CANVAS, t, ctx, { ...CARD, ...card });
 }
 
+/** What stands between two clauses of a win line. */
+const SEPARATOR = ' · ';
+/** A contested general on record. */
+const WON_BY = LAST_RESULT_FIXTURES.wonBy.lastResult;
+/** The treasurer with no win line and no result on record. */
+const PLAIN = OFFICE_FIXTURES.known;
+
+/** The card of an office as it is sent. */
+function cardOf(office: OfficeSummary) {
+  return present(office);
+}
+
 describe('presentOfficeCard', () => {
   it('unscored office has no meter row', () => {
     const props = present();
@@ -179,9 +199,9 @@ describe('presentOfficeCard', () => {
     });
   });
 
-  it('the result line is the last result in words', () => {
-    // No result on record: the card has no result row.
-    expect(present().resultLine).toBeNull();
+  it('the last result in words, where no win line is sent', () => {
+    // No result on record: the card has no row.
+    expect(present().winLine).toBeNull();
     const wonBy: OfficeSummary['lastResult'] = {
       resultId: '01890000-0000-7000-8000-000000000105',
       electionDate: '2024-11-05',
@@ -201,7 +221,7 @@ describe('presentOfficeCard', () => {
       turnoutSourceUrl: null,
       turnoutConflict: null,
     };
-    expect(present({ lastResult: wonBy }).resultLine).toBe(
+    expect(present({ lastResult: wonBy }).winLine).toBe(
       'Won by 10.4 points (5,400 votes) in 2024.',
     );
     const cases: readonly Partial<OfficeSummary>[] = [
@@ -212,12 +232,100 @@ describe('presentOfficeCard', () => {
       { lastResult: { ...wonBy, marginVotes: null, marginPoints: null } },
     ];
     for (const over of cases) {
-      expect(present(over).resultLine).toBe(presentLastResult({ ...OFFICE, ...over }, t, ctx));
+      expect(present(over).winLine).toBe(presentLastResult({ ...OFFICE, ...over }, t, ctx));
     }
     // The other rows are the same with a result and without one.
-    const { resultLine: _with, ...withResult } = present({ lastResult: wonBy });
-    const { resultLine: _without, ...withoutResult } = present();
+    const { winLine: _with, ...withResult } = present({ lastResult: wonBy });
+    const { winLine: _without, ...withoutResult } = present();
     expect(JSON.stringify(withResult)).toBe(JSON.stringify(withoutResult));
+  });
+
+  it("the win line in the result line's place", () => {
+    const civic = cardOf(WIN_LINE_FIXTURES.civic);
+    expect(civic.winLine).toBe(
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by November 27, 2026 · $50 fee · 0 signatures',
+    );
+    // The line stands where the last result stood: nothing else of the office changes with it.
+    const { winLine: _line, ...withLine } = civic;
+    const { winLine: _none, ...without } = cardOf(PLAIN);
+    expect(JSON.stringify(withLine)).toBe(JSON.stringify(without));
+    // A last result on record gives way to the line: the two are never both said.
+    const both = cardOf({ ...WIN_LINE_FIXTURES.civic, lastResult: WON_BY });
+    expect(both.winLine).toBe(civic.winLine);
+  });
+
+  it('no win line falls back to the last result', () => {
+    // Every clause null: the office says how its last general went, as before.
+    expect(cardOf({ ...PLAIN, lastResult: WON_BY }).winLine).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024.',
+    );
+    // Neither a line nor a result: no row.
+    expect(cardOf(PLAIN).winLine).toBeNull();
+    // A ballot clause with nothing in it says nothing, so the result stands.
+    const hollow = {
+      ...PLAIN,
+      lastResult: WON_BY,
+      winLine: {
+        ...PLAIN.winLine,
+        ballot: { deadline: null, feeCents: null, signatures: null },
+      },
+    };
+    expect(cardOf(hollow).winLine).toBe('Won by 10.4 points (5,400 votes) in 2024.');
+  });
+
+  it('a long win line keeps every figure whole', () => {
+    const whole = presentWinLine(winLineOf(WIN_LINE_FIXTURES.long), t, ctx.locale) ?? '';
+    const clauses = whole.split(SEPARATOR);
+    const drawn = cardOf(WIN_LINE_FIXTURES.long).winLine ?? '';
+    const kept = drawn.split(SEPARATOR);
+    // Shorter than the whole line, within its room, and made of whole clauses in their order.
+    expect(drawn.length).toBeLessThan(whole.length);
+    expect(drawn.length).toBeLessThanOrEqual(WIN_LINE_BUDGET.card);
+    expect(drawn).not.toMatch(/…|\.\.\./u);
+    expect(kept.every((clause) => clauses.includes(clause))).toBe(true);
+    expect(kept).toEqual(clauses.filter((clause) => kept.includes(clause)));
+    // Clauses leave from the end; the ballot clause, the last of the line, is the last to go.
+    expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
+    expect(drawn.endsWith('File by November 27, 2026 · $1,250 fee · 1,500 signatures')).toBe(true);
+    expect(drawn).not.toMatch(/Voted yes|raised/u);
+    // A line of one clause is never shortened to nothing, whatever its length.
+    const lone = {
+      ...WIN_LINE_FIXTURES.long,
+      winLine: {
+        ...WIN_LINE_FIXTURES.long.winLine,
+        result: null,
+        turnout: null,
+        votes: null,
+        ballot: null,
+        record: null,
+      },
+    };
+    expect(cardOf(lone).winLine).toBe(
+      'Carolina Wynn-Abernathy Featherstonehaugh raised $1,152,000 (winners: about $980,000)',
+    );
+  });
+
+  it('money and record clauses are drawn when sent and absent when null', () => {
+    const sent = WIN_LINE_FIXTURES.moneyRecord;
+    const roomy = {
+      ...sent,
+      winLine: { ...sent.winLine, turnout: null, votes: null, ballot: null },
+    };
+    // As the API sends them, in the line's order, with no word of the app's own.
+    expect(cardOf(roomy).winLine).toBe(
+      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)' +
+        ' · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
+    );
+    const recordOnly = { ...roomy, winLine: { ...roomy.winLine, money: null } };
+    expect(cardOf(recordOnly).winLine).toBe(
+      'Unopposed in 2024 · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
+    );
+    const moneyOnly = { ...roomy, winLine: { ...roomy.winLine, record: null } };
+    expect(cardOf(moneyOnly).winLine).toBe(
+      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
+    );
+    // Switched off or held: sent null, and nothing of them is drawn.
+    expect(cardOf(WIN_LINE_FIXTURES.civic).winLine).not.toMatch(/raised|Voted|Dana Okafor/u);
   });
 
   it('the header says why the office is shown and which of the viewer’s issues it decides', () => {
