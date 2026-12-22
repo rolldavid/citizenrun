@@ -849,8 +849,349 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Constitution'
           quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
           citation: 'Art. IX, s. 4(a), Fla. Const.'
-      # Every other board (D-772): five or more members and no default, so the board takes the
-      # placeholder entry's office (PIPE-expand step 2).
+      # Broward, Palm Beach, Pinellas and Hillsborough: board sizes from official Florida Auditor General audit reports.
+      - key: 'broward-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Broward County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://flauditor.gov/pages/pdf_files/2022-186.pdf'
+            quote: 'Established in 1915, the District is governed by nine elected board members (the Board).'
+            citation: 'Florida Auditor General, Report No. 2022-186 (Broward County District School Board)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://flauditor.gov/pages/pdf_files/2022-186.pdf'
+          quote: 'Established in 1915, the District is governed by nine elected board members (the Board).'
+          citation: 'Florida Auditor General, Report No. 2022-186 (Broward County District School Board)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+      - key: 'palm-beach-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Palm Beach County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2024%20palm%20beach%20county%20district%20school%20board.pdf'
+            quote: 'The Board consists of seven elected officials responsible for the adoption of policies which govern the operation of the District’s public schools.'
+            citation: 'School District of Palm Beach County, FY 2024 ACFR (filed with Florida Auditor General)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2024%20palm%20beach%20county%20district%20school%20board.pdf'
+          quote: 'The Board consists of seven elected officials responsible for the adoption of policies which govern the operation of the District’s public schools.'
+          citation: 'School District of Palm Beach County, FY 2024 ACFR (filed with Florida Auditor General)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+      - key: 'pinellas-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Pinellas County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2025%20pinellas%20county%20district%20school%20board.pdf'
+            quote: 'The governing body of the District is the Pinellas District School Board (the School Board), which is composed of seven elected members.'
+            citation: 'Pinellas County District School Board, FY 2025 ACFR (filed with Florida Auditor General)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2025%20pinellas%20county%20district%20school%20board.pdf'
+          quote: 'The governing body of the District is the Pinellas District School Board (the School Board), which is composed of seven elected members.'
+          citation: 'Pinellas County District School Board, FY 2025 ACFR (filed with Florida Auditor General)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+      - key: 'hillsborough-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Hillsborough County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2025%20hillsborough%20county%20district%20school%20board.pdf'
+            quote: 'The governing body of the school district is the Hillsborough County District School Board (Board) that is composed of seven (7) elected members.'
+            citation: 'Hillsborough County District School Board, FY 2025 ACFR (filed with Florida Auditor General)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2025%20hillsborough%20county%20district%20school%20board.pdf'
+          quote: 'The governing body of the school district is the Hillsborough County District School Board (Board) that is composed of seven (7) elected members.'
+          citation: 'Hillsborough County District School Board, FY 2025 ACFR (filed with Florida Auditor General)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/1001.42'
+            quote: 'Designate positions to be filled, prescribe qualifications for those positions, and provide for the appointment, compensation, promotion, suspension, and dismissal of employees, subject to the requirements of chapter 1012.'
+            citation: 's. 1001.42(5)(a), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/218.415'
+            quote: 'Investment activity by a unit of local government must be consistent with a written investment plan adopted by the governing body'
+            citation: 's. 218.415, F.S. (a school district is a unit of local government, s. 218.403(11), F.S.)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+      # Every other board: five or more members and no default, so the board takes the
+      # placeholder entry's office.
       - key: 'school-board'
         office_type: 'school-board'
         applies_to: null

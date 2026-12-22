@@ -458,10 +458,60 @@ describe('Florida statute pass, municipal', () => {
         expect(power.quote.trim(), `${key} ${power.power}`).not.toBe('');
       }
     }
-    // No general law read grants a mayor a power by name; each charter does, and none was read
-    // on a government host.
+    // Each mayor carries the powers quoted from its city's own official governance publications.
+    expect(powersOf('jacksonville-mayor')).toEqual([
+      ['police-jail-budget', 2, 'City of Jacksonville, Civics 101'],
+    ]);
+    expect(powersOf('miami-mayor')).toEqual([
+      [
+        'zoning-land-use',
+        2,
+        'City of Miami Charter § 4(g)(5) (City Attorney Opinion 03-015, Exhibit A)',
+      ],
+      [
+        'police-jail-budget',
+        2,
+        'City of Miami Charter § 4(g)(5) (City Attorney Opinion 03-015, Exhibit A)',
+      ],
+      [
+        'property-tax-levy',
+        2,
+        'City of Miami Charter § 4(g)(5) (City Attorney Opinion 03-015, Exhibit A)',
+      ],
+    ]);
+    expect(powersOf('tampa-mayor')).toEqual([
+      [
+        'police-jail-budget',
+        2,
+        'City of Tampa, Annual Comprehensive Financial Report (2026), Letter of Transmittal',
+      ],
+    ]);
+    expect(powersOf('orlando-mayor')).toEqual([
+      [
+        'zoning-land-use',
+        2,
+        'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City',
+      ],
+      [
+        'property-tax-levy',
+        2,
+        'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City',
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City',
+      ],
+      [
+        'police-jail-budget',
+        2,
+        'City of Orlando, Bond Disclosure Supplement (FY 2023), Management of the City',
+      ],
+    ]);
     for (const key of MAYORS) {
-      expect(mergedEntry(key).powers, key).toEqual([]);
+      for (const power of mergedEntry(key).powers) {
+        expect(power.quote.trim(), `${key} ${power.power}`).not.toBe('');
+      }
     }
 
     // Each council office of the saved units carries its entry's rows, quote and page.
@@ -536,18 +586,19 @@ describe('Florida statute pass, municipal', () => {
         (r) => r[0] === 'zoning-land-use',
       )?.[1],
     ).toBe(2);
-    // The mayors' entries are empty, so each mayor keeps its type's defaults, unquoted.
-    const mayorDefaults = [...(defaults.get('mayor') ?? new Map<string, number>())]
-      .map(([power, relevance]) => [power, relevance, null, null] as const)
-      .sort((a, b) => a[0].localeCompare(b[0]));
-    expect(mayorDefaults.length).toBeGreaterThan(0);
-    for (const [unit, title] of [
-      [JACKSONVILLE, 'Jacksonville city Mayor'],
-      [MIAMI, 'Miami city Mayor'],
-      [TAMPA, 'Tampa city Mayor'],
-      [ORLANDO, 'Orlando city Mayor'],
+    // Each mayor's quoted powers replace its type's unquoted national defaults.
+    for (const [unit, title, key] of [
+      [JACKSONVILLE, 'Jacksonville city Mayor', 'jacksonville-mayor'],
+      [MIAMI, 'Miami city Mayor', 'miami-mayor'],
+      [TAMPA, 'Tampa city Mayor', 'tampa-mayor'],
+      [ORLANDO, 'Orlando city Mayor', 'orlando-mayor'],
     ] as const) {
-      expect(powerRows(unit, title), title).toEqual(mayorDefaults);
+      const rows = powerRows(unit, title);
+      expect(rows, title).toEqual(entryRows(key));
+      expect(
+        rows.every((r) => r[2] !== null && r[3] !== null),
+        title,
+      ).toBe(true);
     }
   });
 

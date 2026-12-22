@@ -750,7 +750,7 @@ describe('Florida statute pass, merged', () => {
     ).toEqual([]);
   });
 
-  it("municipal: a council's seven statute rows, a mayor on its type's defaults", () => {
+  it("municipal: a council's seven statute rows and Tampa mayor's budget power", () => {
     // ss. 163.3184(3)(c)2., 200.065(2)(c), 196.1995(1), 553.73(4)(b), 166.241(5)(a),
     // 447.403(4)(d), 180.13(2); the millage at 3, the rest 2.
     expect(cited('municipal', TAMPA, 'Tampa city City Council, District 5')).toEqual([
@@ -762,11 +762,13 @@ describe('Florida statute pass, merged', () => {
       ['water-supply-rates', 2, SENATE('2026', '180.13')],
       ['zoning-land-use', 2, SENATE('2026', '163.3184')],
     ]);
-    // No charter was read on a government host, so the mayor keeps the type's defaults unquoted.
     expect(powersOf('municipal', TAMPA, 'Tampa city Mayor')).toEqual([
-      ['public-employee-bargaining', 2, null, null],
-      ['rent-tenant-rules', 3, null, null],
-      ['zoning-land-use', 3, null, null],
+      [
+        'police-jail-budget',
+        2,
+        "The Mayor is responsible for administering the City Council's policies and ordinances, overseeing the day-to-day operations of the City, preparing the annual budget, submitting it to the City Council for approval, and nominating department heads for City Council approval.",
+        'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf',
+      ],
     ]);
     expect(powersOf('municipal', BALDWIN, 'Baldwin town')).toEqual([]);
   });

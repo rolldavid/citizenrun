@@ -32949,14 +32949,15 @@
   name: Arkansas General Assembly acts and bills
   publisher: Arkansas General Assembly
   url: https://arkleg.state.ar.us/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://arkleg.state.ar.us/Bureau/Privacy
+  terms_read_on: 2026-12-22
   basis: 'Public government records: acts of the General Assembly, quoted with a link to the act.'
   licence_spdx: null
   attribution: Arkansas General Assembly
-  robots_checked_on: '2026-12-20'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the acts the Arkansas template and rules cite (Acts 360, 405, 503 and 991 of 2025, 328 and 462 of 2023, 47 of 2017, HJR 1027 of 2015) as PDF files under /Acts/FTPDocument and /Home/FTPDocument, and the acts the statute pass cites: Act 419 of 2025 (the recodified Title 19: the Treasurer's and the Auditor's powers), Act 985 of 2025 (Perry County's separate tax collector) and Act 648 of 2019 (the party committee's seats rule). The statute pass also read Act 445 of 2025, the school acts of 2017 to 2025 and the code-section tables (/Acts/CodeSection?section=<title>&ddBienniumSession=<session>, 2013 to 2025). robots.txt answered User-agent * Allow / on 2026-12-09 and again on 2026-12-20 and 2026-12-21, when the host answered TLS; on 2026-12-13 the host refused TLS connections (SSL_ERROR_SYSCALL) to both reading methods, so those reads were not retried (D-331). The General Assembly links the Arkansas Code to a commercial publisher, which is not read. Terms not found."
+  notes: 'Serves the acts the Arkansas template and rules cite (Acts 360, 405, 503 and 991 of 2025, 328 and 462 of 2023, 47 of 2017, HJR 1027 of 2015) as PDF files under /Acts/FTPDocument and /Home/FTPDocument, plus Act 419 of 2025 (recodified Title 19: Treasurer and Auditor powers), Act 985 of 2025 (Perry County tax collector), Act 648 of 2019 (party committee seats), Act 151 of 2001 (Ark. Code §§ 24-2-602, 24-2-613 retirement board investment powers), and Act 203 of 2023 (Ark. Code § 14-56-422 municipal zoning adoption). robots.txt answered 200 with User-agent * Allow / on 2026-12-22; privacy policy (/Bureau/Privacy, read 2026-12-22) governs account tracking cookies and places no restriction on reading or quoting public acts.'
+  hosts: [arkleg.state.ar.us, www.arkleg.state.ar.us]
   cadence: daily
   schedule:
     workflow: pipeline-bundle.yml
@@ -34314,15 +34315,15 @@
   name: 'Arkansas Election Laws and Constitution (Secretary of State compilation)'
   publisher: 'Arkansas Secretary of State'
   url: https://www.sos.arkansas.gov/
-  terms_url: https://portal.arkansas.gov/pages/acceptable-use/
-  terms_read_on: '2026-11-29'
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-22
   basis: 'Public government records: the Constitution of the State of Arkansas and the Arkansas Code sections the Secretary of State compiles, quoted with a link to the publication.'
   licence_spdx: null
   attribution: 'Arkansas Secretary of State'
-  robots_checked_on: '2026-12-21'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AR
-  notes: "Serves Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition (/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf, 883 pages, text layer): the Constitution in full with its amendments and parts of Titles 3, 5, 6 (ch. 13, subch. 6, 14 and 18; ch. 14; §§ 6-61-529, 6-61-530), 7 and 14 (the county government code), each section with its history line, as the Secretary of State prints them. The Arkansas template cites it for the powers of the quorum court, county judge, sheriff, county clerk, assessor and prosecuting attorneys (Const. art. 7, §§ 28, 30, 46; amends. 21, 32, 55, 61; Ark. Code §§ 7-5-401, 14-14-1301, 14-15-201) and the collector of taxes term (counties), and for the school board's powers (Const. art. 14, § 3(c)(1)) and election facts (§§ 6-14-111(a)(2), 7-10-102(a)) (schools). robots.txt (2026-12-20 and 2026-12-21) allows every path for * and disallows only /wp-login.php for named agents. The terms are the state portal's acceptable use policy, as ar-sos records them. The General Assembly links the Code itself to a commercial publisher, which is not read. The host is also one of ar-results' hosts."
+  notes: 'Serves Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition (/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf, 883 pages, text layer): the full Constitution of 1874 with amendments and compiled parts of Titles 3, 5, 6, 7 and 14. Cited for statewide executive and legislative powers (Const. art. 5, § 1; art. 6, § 15; amend. 6, § 5; Ark. Code §§ 7-4-101(b), 7-4-306(a)), county and prosecuting attorney powers, school board powers and election facts, and municipal term starts, mayoral veto powers and property taxing authority (Const. art. 12, § 4; Ark. Code §§ 14-42-201(b), 14-43-504(e)(1)(A), 14-44-107(b)(1), 14-45-105(b)(1)). robots.txt checked 2026-12-22 (200 OK): allows /uploads/ for * with Crawl-delay: 5. Acceptable use policy places no restriction on reading or quoting public government publications.'
   hosts: [www.sos.arkansas.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -38871,15 +38872,15 @@
   name: Wilmington City Council publications
   publisher: Wilmington City Council
   url: https://www.wilmingtoncitycouncil.com/
-  terms_url: null
-  terms_read_on: null
-  basis: Official municipal government publications cited for public offices and election rules.
+  terms_url: https://www.wilmingtoncitycouncil.com/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: Official municipal government publications cited for public offices, mayoral veto and budget powers, and election rules. Disclaimer states no restriction on automated reading or quoting public records.
   licence_spdx: null
   attribution: Wilmington City Council
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: DE
-  notes: Charter provisions in council resolutions and the annual financial report.
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only named AI/SEO bots (GPTBot, Amazonbot, meta-externalagent, Ahrefsbot, BLEXBot, Bytespider); all paths allowed for *. Serves the FY 2021 ACFR, legislative process overview, and council resolutions quoting Wilmington City Charter provisions.'
   hosts: [www.wilmingtoncitycouncil.com]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -39230,18 +39231,19 @@
 
 - id: ri-tiverton-probate
   kind: crawl_host
-  name: Tiverton Probate Court
+  name: Town of Tiverton Charter and Probate Court
   publisher: Town of Tiverton
   url: https://www.tiverton.ri.gov/217/Probate-Court
-  terms_url: null
-  terms_read_on: null
-  basis: Official public government information cited with a link to the publication.
+  terms_url: https://www.tiverton.ri.gov/copyright
+  terms_read_on: 2026-12-22
+  basis: Official municipal government charter and probate court pages cited with links to the publication. Copyright page states standard CMS notice with no prohibition on quoting official municipal charter law.
   licence_spdx: null
   attribution: Town of Tiverton
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: RI
-  notes: Town probate court information.
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Crawl-delay: 10 and allows /217/Probate-Court and /DocumentCenter/View/931/Town-Charter-as-Amended---2024-PDF?bidId= (38-page searchable PDF of the 2024 amended Tiverton Home Rule Charter, including § 804 Probate Court).'
+  hosts: [www.tiverton.ri.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -41746,3 +41748,77 @@
   notes: 'Verified 2026-12-22: robots.txt on www.okc.gov answered 200 and allows /Government/Elected-Officials/City-Council. Reads only the sitting Mayor and 8 Ward Councilmembers; phone numbers, street addresses and emails are dropped at parse.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-auditor-general
+  kind: crawl_host
+  name: 'Florida Auditor General District School Board Audit Reports'
+  publisher: 'State of Florida Auditor General'
+  url: https://flauditor.gov/pages/dsb_efiles.html
+  terms_url: https://flauditor.gov/pages/privacy_disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'Official state financial audit reports and filed district ACFRs published by the Florida Auditor General; privacy and disclaimer page states Florida public records policy with no restriction on automated reading or quoting.'
+  licence_spdx: null
+  attribution: 'State of Florida Auditor General'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [flauditor.gov]
+  robots_decisions:
+    - {
+        url: 'https://flauditor.gov/pages/pdf_files/2022-186.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2025%20hillsborough%20county%20district%20school%20board.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Cited for board sizes of Broward, Palm Beach, Pinellas and Hillsborough County District School Boards in searchable PDF audit reports.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: fl-major-city-charters
+  kind: crawl_host
+  name: 'Florida Major City Governance Publications (Jacksonville, Miami, Tampa, Orlando)'
+  publisher: 'Cities of Jacksonville, Miami, Tampa and Orlando'
+  url: https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf
+  terms_url: https://www.orlando.gov/System-pages/Website-Legal-Notices
+  terms_read_on: 2026-12-22
+  basis: 'Official municipal publications, legal opinions, ACFRs and bond disclosures hosted on official Florida city .gov domains; legal notices and disclaimers state standard accuracy and Florida public-records policies with no restriction on quoting public governance facts.'
+  licence_spdx: null
+  attribution: 'Cities of Jacksonville, Miami, Tampa and Orlando'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.jacksonville.gov, www.miami.gov, www.tampa.gov, www.orlando.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.orlando.gov/files/sharedassets/public/v/1/documents/obfs/bond-disclosures/bond-disclosure-supplement-for-the-fiscal-year-ending-9-30-23-final.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt answered 200 on all four hosts and allows all cited governance pages and PDFs. Terms/disclaimers read 2026-12-22 on www.jacksonville.gov/disclaimer-and-privacy-policy and www.orlando.gov/System-pages/Website-Legal-Notices (www.miami.gov and www.tampa.gov publish no separate terms-of-use block).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
