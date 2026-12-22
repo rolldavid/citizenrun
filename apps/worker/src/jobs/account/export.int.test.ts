@@ -849,7 +849,7 @@ describe('J-account.export', () => {
     expect((await exportRow(exportId))?.status).toBe('failed');
     expect(await getTestObject('media', exportKey(kind.user.id, exportId))).toBeNull();
     expect(lines('account.exported')).toHaveLength(0);
-    // The file of an account being deleted leaves no trash copy (T:429, OPS-media-trash).
+    // The file of an account being deleted leaves no trash copy (OPS-media-trash).
     expect(await listTestKeys('media', 'trash/')).toEqual([]);
     expect(lines('media.deleted').map((line) => line['reason'])).toEqual(['account_deletion']);
   });

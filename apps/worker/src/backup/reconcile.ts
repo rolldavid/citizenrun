@@ -141,7 +141,7 @@ async function run(env: WorkerEnv, options: ReconcileOptions, log: Logger): Prom
     );
     return report.invalidEntries > 0 ? 1 : 0;
   } catch (error) {
-    // A pg error can name the host and the user: the class only (R-104).
+    // A pg error can name the host and the user: the class only.
     if (error instanceof ReconcileStepError) {
       log.error('reconcile.failed', { step: error.step, errorClass: error.errorClass });
     } else {

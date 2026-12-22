@@ -834,7 +834,7 @@ describe('J-account.delete', () => {
   });
 
   it('account deletion leaves nothing in the trash', async () => {
-    // T:429 and OPS-media-trash: every media delete of the job is at once, with no trash copy.
+    // OPS-media-trash: every media delete of the job is at once, with no trash copy.
     const clock = new FakeClock();
     const kind = await scenario(clock);
     const conversations = [kind.social.activeConversationId, kind.social.requestConversationId];

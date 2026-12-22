@@ -420,8 +420,8 @@ export async function clearClaimedProfile(
   return { personId: person.id, photoKey: person.photo_key, photoRole: person.photo_role };
 }
 
-// Step 6 (T:429): every media delete of the job is at once, with no trash copy, in calls of at most
-// MEDIA_DELETE_BATCH keys and a heartbeat after each. Returns the number of keys sent.
+// Step 6 (OPS-media-trash): every media delete of the job is at once, with no trash copy, in calls
+// of at most MEDIA_DELETE_BATCH keys and a heartbeat after each. Returns the number of keys sent.
 async function deleteAccountKeys(ctx: JobContext, keys: readonly string[]): Promise<number> {
   let deleted = 0;
   for (let start = 0; start < keys.length; start += MEDIA_DELETE_BATCH) {
