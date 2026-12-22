@@ -40,7 +40,8 @@ government_types:
           quote: 'Candidates seeking nomination for a countywide or less than countywide office shall file their statements of intention of candidacy and party pledge and submit any filing fees with the county board of voter registration and elections in the county of their residence.'
           citation: 'S.C. Code § 7-11-15(A)(3)'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

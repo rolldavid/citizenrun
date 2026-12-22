@@ -368,7 +368,8 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/060500050K5-401.htm'
             quote: 'all highways in the county highway system shall be under the direct control and supervision of the county board of the county in which such county highways are located, and the county board shall repair, maintain and construct such county highways by contract or with its own forces.'
             citation: '605 ILCS 5/5-401'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -486,7 +487,8 @@ government_types:
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -593,7 +595,8 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K6-24004.htm'
             quote: 'The president shall submit to the committee on finance an executive budget as prepared by the budget director of the county and approved by the president. The executive budget shall provide the basis upon which the annual appropriation ordinance is prepared and enacted.'
             citation: '55 ILCS 5/6-24004'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -867,7 +870,8 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K9-155.htm'
             quote: 'the assessor, in person or by deputy, shall actually view and determine as near as practicable the value of each property listed for taxation as of January 1 of that year'
             citation: '35 ILCS 200/9-155'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

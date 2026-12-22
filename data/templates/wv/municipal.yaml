@@ -91,7 +91,8 @@ government_types:
             source_url: 'https://code.wvlegislature.gov/8-5-17/'
             quote: 'All elections ordered and held by a municipality under the provisions of this chapter shall be canvassed by the governing body of such municipality.'
             citation: 'W. Va. Code § 8-5-17; the mayor sits on the governing body, § 8-5-7(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -175,7 +176,8 @@ government_types:
             source_url: 'https://code.wvlegislature.gov/8-5-17/'
             quote: 'All elections ordered and held by a municipality under the provisions of this chapter shall be canvassed by the governing body of such municipality.'
             citation: 'W. Va. Code § 8-5-17; the recorder sits on the governing body, § 8-5-7(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

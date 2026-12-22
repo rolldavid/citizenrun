@@ -2590,7 +2590,8 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      local: true
     pay_range: null
     benefits: null
     eligibility:

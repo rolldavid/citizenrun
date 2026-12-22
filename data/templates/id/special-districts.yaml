@@ -358,7 +358,13 @@ special_districts:
             source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
             quote: '(8) The supervisors may employ a secretary, technical experts, and such other officers, agents, and employees, permanent and temporary, as they may require and shall determine their qualifications, duties and compensation.'
             citation: 'Idaho Code § 22-2721(8)'
-        pay: null
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+          quote: 'A supervisor shall receive no compensation for services from regular district funds, county funds authorized in section 22-2726, Idaho Code, or state funds authorized in section 22-2727, Idaho Code.'
+          citation: 'Idaho Code § 22-2721(6)'
         pay_range: null
         benefits: null
         eligibility:
@@ -905,8 +911,14 @@ special_districts:
         track_set: 'id_district_nonpartisan'
         partisan: null
         powers: []
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 6000
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4909/'
+          quote: 'Each member of the board shall receive as compensation for his service a sum not in excess of sixty dollars ($60.00) per annum.'
+          citation: 'Idaho Code § 67-4909'
         benefits: null
         eligibility: []
         job_restrictions: []
