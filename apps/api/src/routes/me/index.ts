@@ -10,6 +10,7 @@ import { getExportHandler, getExportRoute } from './get-export.ts';
 import { getMeHandler, getMeRoute } from './get-me.ts';
 import { getMyDistrictsHandler, getMyDistrictsRoute } from './get-my-districts.ts';
 import { recordAgeSignalHandler, recordAgeSignalRoute } from './record-age-signal.ts';
+import { recordAppEventsHandler, recordAppEventsRoute } from './record-app-events.ts';
 import { recordConsentHandler, recordConsentRoute } from './record-consent.ts';
 import { registerPushTokenHandler, registerPushTokenRoute } from './register-push-token.ts';
 import { requestExportHandler, requestExportRoute } from './request-export.ts';
@@ -45,6 +46,7 @@ export function registerMeRoutes(
   registerRoute(router, clearLocationRoute, clearLocationHandler(deps), ctx);
   registerRoute(router, getMyDistrictsRoute, getMyDistrictsHandler(deps), ctx);
   registerRoute(router, registerPushTokenRoute, registerPushTokenHandler(deps), ctx);
+  registerRoute(router, recordAppEventsRoute, recordAppEventsHandler(deps), ctx);
   registerRoute(
     router,
     updateNotificationSettingsRoute,

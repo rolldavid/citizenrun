@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { OnboardingStepSchema } from '../schemas/me.ts';
+import { NUDGE_IDS, OnboardingStepSchema } from '../schemas/me.ts';
+
+export { NUDGE_IDS } from '../schemas/me.ts';
+export type { NudgeId } from '../schemas/me.ts';
+
+/** One nudge id (L-app-events). */
+export const NudgeIdSchema = z.enum(NUDGE_IDS);
 
 /** The product events the API writes to the event log (L-app-events, D-470). */
 export const APP_EVENT_NAMES = z.enum([
@@ -7,6 +13,9 @@ export const APP_EVENT_NAMES = z.enum([
   'onboarding_step',
   'onboarding_done',
   'run_tap',
+  'nudge_shown',
+  'nudge_clicked',
+  'nudge_dismissed',
 ]);
 
 export type AppEventName = z.infer<typeof APP_EVENT_NAMES>;
@@ -21,19 +30,17 @@ export const APP_EVENT_PROPS = {
   onboarding_done: z.strictObject({}),
   // `created` is false for a repeat tap on an open declaration (D-470).
   run_tap: z.strictObject({ created: z.boolean() }),
+  nudge_shown: z.strictObject({ nudge: NudgeIdSchema }),
+  // A logged-out click carries the target class and the logged-out mark (E-WEB-34).
+  nudge_clicked: z.union([
+    z.strictObject({ nudge: NudgeIdSchema }),
+    z.strictObject({
+      nudge: NudgeIdSchema,
+      target: z.string().nullable(),
+      logged_out: z.literal(true),
+    }),
+  ]),
+  nudge_dismissed: z.strictObject({ nudge: NudgeIdSchema }),
 } as const satisfies Record<AppEventName, z.ZodType>;
 
 export type AppEventProps<N extends AppEventName> = z.infer<(typeof APP_EVENT_PROPS)[N]>;
-
-/** The ids of the nudges; the list is closed (L-app-events, D-470, D-530). */
-export const NUDGE_IDS = [
-  'after_run',
-  'after_follow_office',
-  'messages_inbox',
-  'after_post',
-  'activity_empty',
-  'public_page',
-  'right_rail',
-] as const;
-
-export type NudgeId = (typeof NUDGE_IDS)[number];

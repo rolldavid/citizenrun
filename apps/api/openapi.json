@@ -14676,6 +14676,48 @@
           "sourceTier"
         ]
       },
+      "RecordAppEventsBody": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "nudge_shown",
+                    "nudge_clicked",
+                    "nudge_dismissed"
+                  ]
+                },
+                "nudge": {
+                  "type": "string",
+                  "enum": [
+                    "after_run",
+                    "after_follow_office",
+                    "messages_inbox",
+                    "after_post",
+                    "activity_empty",
+                    "public_page",
+                    "right_rail"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "nudge"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
       "RecordBodyCoverage": {
         "type": "string",
         "enum": [
@@ -25201,6 +25243,101 @@
           },
           "426": {
             "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/events": {
+      "post": {
+        "operationId": "recordAppEvents",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "me.events",
+          "bodyLimitBytes": 16384
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "payload_too_large",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordAppEventsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The events are recorded."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 16,384 bytes.",
             "content": {
               "application/json": {
                 "schema": {

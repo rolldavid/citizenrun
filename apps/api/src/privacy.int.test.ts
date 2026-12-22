@@ -2437,6 +2437,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   skipOnboardingStep: 'One enumerated onboarding step.',
   recordConsent: 'An enumerated kind and a version compared with a constant.',
   recordAgeSignal: 'An enumerated age band and source tier.',
+  recordAppEvents: 'Event names and nudge ids are enum values; nothing typed.',
   createUpload: 'Enumerated kind, purpose and content type, and a size.',
   getOffice: 'An issue id from the reference list.',
   listOfficeCandidates: 'An election id and an opaque cursor.',
