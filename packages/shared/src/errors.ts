@@ -173,6 +173,32 @@ export const ERROR_CODES = {
   hold_destroyed: { status: 409, message: "The hold's material was destroyed." },
   not_expired: { status: 422, message: 'The hold has not expired.' },
   flag_not_editable: { status: 422, message: 'This switch can only be turned on here.' },
+  person_unavailable: { status: 422, message: 'The person is retired or merged.' },
+  claimant_not_active: { status: 422, message: "The claimant's account is not active." },
+  person_already_claimed: { status: 409, message: 'The person already has an owner.' },
+  user_already_claims: {
+    status: 409,
+    message: 'The claimant already owns a person or has an approved claim.',
+  },
+  candidacy_required: {
+    status: 422,
+    message: 'The person has more than one candidacy and none was named.',
+  },
+  candidacy_invalid: { status: 422, message: "The candidacy is not the person's." },
+  not_approved: { status: 409, message: 'The claim is not approved.' },
+  nothing_pending: { status: 409, message: 'No link changes are pending.' },
+  not_claimed: { status: 409, message: 'The person has no owner; pending links were cleared.' },
+  merge_conflict: { status: 409, message: 'The two people cannot be merged.' },
+  split_pair: { status: 422, message: 'The two people were split apart before.' },
+  split_invalid: { status: 422, message: "The split names nothing, or rows not the person's." },
+  split_moves_everything: {
+    status: 422,
+    message: 'The split would move every candidacy and seat of the person.',
+  },
+  election_not_found: { status: 422, message: "No election matches the filing's date and party." },
+  election_ambiguous: { status: 422, message: 'More than one election matches the filing.' },
+  candidacy_closed: { status: 409, message: 'The candidacy is closed as won or lost.' },
+  alias_invalid: { status: 422, message: 'The two names are the same, or one is empty.' },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
@@ -189,6 +215,8 @@ export const FIELD_CODES = [
   'invalid_format',
   'invalid_value',
   'not_allowed',
+  'both_claimed', // fields.reason of merge_conflict; never from validation
+  'candidacy_collision', // fields.reason of merge_conflict; never from validation
 ] as const;
 
 export type FieldCode = (typeof FIELD_CODES)[number];
