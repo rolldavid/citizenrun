@@ -266,6 +266,9 @@ export const SELECTORS = {
     step: derived('run.step', (stepId: string) => `run.step-${stepId.replace(/_/g, '-')}`),
     // A dated step's deadline, inside its row.
     stepDeadline: 'run.step-deadline',
+    // The row that leads to the email reminders where the device has no push; the nudge that
+    // follows Run stands over it.
+    alertsEmail: 'run.alerts-email',
     stepSheet: 'run.step-sheet',
     stepSource: 'run.step-source',
     // A paperwork row's button that opens the form sheet, by the form's id.
@@ -632,6 +635,9 @@ export const SELECTORS = {
   shell: {
     // A screen's back button in the app bar.
     appBarBack: 'shell.app-bar-back',
+    // An item of the tab bar on a phone, and of the rail on a wider window.
+    tab: derived('shell.tab', (item: string) => `shell.tab-${item}`),
+    rail: derived('shell.rail', (item: string) => `shell.rail-${item}`),
     // "Open Create": the tab bar's Post item on a phone, the rail's on a wider window.
     createOpenPhone: derived<'post'>('shell.tab', () => 'shell.tab-post'),
     createOpenDesktop: derived<'post'>('shell.rail', () => 'shell.rail-post'),
@@ -918,12 +924,22 @@ export const SELECTORS = {
     getApp: 'appbar.get-app',
     qr: 'appbar.qr',
   },
-  // An inline nudge's close button.
+  // The prompts to get the app: each inline nudge by its own id, the card of Home's right column,
+  // and an inline nudge's close button. An id keeps its own spelling.
   nudge: {
+    afterRun: 'nudge.after_run',
+    afterFollowOffice: 'nudge.after_follow_office',
+    messagesInbox: 'nudge.messages_inbox',
+    afterPost: 'nudge.after_post',
+    activityEmpty: 'nudge.activity_empty',
+    rightRail: 'nudge.right_rail',
     dismiss: 'nudge.dismiss',
   },
   // The list of active shortcuts that `?` opens.
   shortcuts: {
     dialog: 'shortcuts.dialog',
+    dialogClose: 'shortcuts.dialog-close',
+    // Each row of the list: one key and what it does.
+    dialogRow: 'shortcuts.dialog-row',
   },
 } as const;

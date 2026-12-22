@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RESOURCES } from '@citizenrun/shared';
+import { NUDGE_IDS, RESOURCES } from '@citizenrun/shared';
 import { parseAllDocuments } from 'yaml';
 import { SELECTORS } from '../apps/mobile/e2e/selectors.ts';
 import { repoRoot } from './lib/repo-root.ts';
@@ -21,6 +21,8 @@ const SOURCE_FILE = /\.tsx?$/;
 const TEST_FILE = /\.test\.tsx?$/;
 const FLOW_FILE = /\.ya?ml$/;
 const ID_FORM = /^[a-z][a-z0-9]*\.[a-z0-9]+(-[a-z0-9]+)*$/;
+/** The nudges' ids, which keep their own spelling as the second half of a testID. */
+const NUDGE_ELEMENTS: ReadonlySet<string> = new Set(NUDGE_IDS);
 /** A whole single- or double-quoted string literal on one line. */
 const QUOTED = /'([^'\\\n]*)'|"([^"\\\n]*)"/g;
 /** An `id:` of a flow, quoted or not. */
@@ -35,6 +37,15 @@ type FlatRegistry = {
   ids: { name: string; id: string }[];
   derived: { name: string; entry: DerivedEntry }[];
 };
+
+/** Whether an id has the `<feature>.<element>` form, or is `nudge.<id>` of one of the nudges. */
+export function hasIdForm(id: string): boolean {
+  const [feature, element, ...rest] = id.split('.');
+  if (feature === 'nudge' && element !== undefined && rest.length === 0) {
+    return ID_FORM.test(id) || NUDGE_ELEMENTS.has(element);
+  }
+  return ID_FORM.test(id);
+}
 
 /** Splits the registry into its plain ids and its derived entries. */
 export function flattenRegistry(registry: Registry): FlatRegistry {
@@ -250,7 +261,16 @@ describe('the selector registry', () => {
       ...flat.ids.map(({ name, id }) => ({ name, id })),
       ...flat.derived.map(({ name, entry }) => ({ name, id: entry.base })),
     ];
-    expect(ids.filter(({ id }) => !ID_FORM.test(id))).toEqual([]);
+    expect(ids.filter(({ id }) => !hasIdForm(id))).toEqual([]);
+  });
+
+  it('nudge ids keep their spelling', () => {
+    expect(hasIdForm('nudge.after_run')).toBe(true);
+    expect(hasIdForm('nudge.right_rail')).toBe(true);
+    expect(hasIdForm('nudge.not_a_nudge')).toBe(false);
+    expect(hasIdForm('feed.list_cell')).toBe(false);
+    expect(hasIdForm('feed.after_run')).toBe(false);
+    expect(hasIdForm('nudge.after_run.more')).toBe(false);
   });
 
   it('derived ids extend their base', () => {
