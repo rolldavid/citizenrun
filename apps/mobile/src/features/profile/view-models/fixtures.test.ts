@@ -255,6 +255,9 @@ describe("a person's page fixtures", () => {
         'personFusion',
         'personTermEnds',
         'personPresident',
+        'personPositions',
+        'personPositionsNone',
+        'personSupportLinks',
       ].sort(),
     );
   });

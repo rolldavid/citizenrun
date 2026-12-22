@@ -3,7 +3,7 @@
 // conduit, 24T and 24I rows a conduit files); rules 2 and 3 from the weekly bulk rows (earmark
 // wording, and coded rows short of the summary's line 23). Platforms, party committees and
 // candidate committees are never conduits. Every threshold here is a constant applied to every
-// committee alike (INV-76). From milestone 16 the stream also totals the rows covered campaigns
+// committee alike (INV-76). The stream also totals the rows covered campaigns
 // coded to a listed platform, less the conduits' own earmark rows (PIPE-money-platforms), and the
 // stage writes those totals and the campaigns it read beside the other files of each cycle.
 import { IsoInstantSchema } from '@citizenrun/shared';

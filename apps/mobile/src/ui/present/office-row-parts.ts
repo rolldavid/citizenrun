@@ -8,13 +8,71 @@ import {
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
+import { winLineOf } from '@/lib/view-models/win';
 import { closingRowText } from '@/ui/components/deadline-line';
 import type { ClosingInput } from '@/ui/components/deadline-line';
 
 import { deadlineDate } from './present-deadline-block';
+import { presentLastResult } from './present-last-result';
+import { presentWinLine } from './present-win';
 
 /** A flag stands before the closing date from this many days left down. */
 const FLAG_FROM_DAYS = 7;
+
+/**
+ * The most characters of a win line where it is drawn: about three lines of a card's meta block
+ * and of a row's words on a phone at the default text size. With larger text the line wraps
+ * further; it is never cut.
+ */
+export const WIN_LINE_BUDGET = { card: 150, row: 115 } as const;
+
+type WinClause = 'result' | 'turnout' | 'votes' | 'money' | 'record';
+
+/** The clauses a line too long for its place leaves out, in order: from the end, the ballot clause never. */
+const LEFT_OUT_IN_ORDER: readonly WinClause[] = ['record', 'money', 'votes', 'turnout', 'result'];
+
+/** The length of a line in characters as a reader counts them. */
+function lengthOf(text: string): number {
+  return Array.from(text).length;
+}
+
+/**
+ * The win line of an office as a card or a row draws it (D-943, D-948): the clauses the API sends,
+ * the holder's money and record included, worded by L-win-path. A line over `budget` leaves out
+ * whole clauses from the end, the ballot clause last, so no figure is ever cut; a clause the API
+ * sends null is never drawn. An office with no win line yet says how its last general election
+ * went, where that is known.
+ */
+export function officeWinLine(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+  budget: number,
+): string | null {
+  const view = winLineOf(office);
+  let text = view === null ? null : presentWinLine(view, t, ctx.locale);
+  if (view === null || text === null) {
+    return presentLastResult(office, t, ctx);
+  }
+  let { line } = view;
+  for (const clause of LEFT_OUT_IN_ORDER) {
+    if (lengthOf(text) <= budget) {
+      break;
+    }
+    if (line[clause] === null) {
+      continue;
+    }
+    const shorter = { ...line, [clause]: null };
+    const said = presentWinLine({ ...view, line: shorter }, t, ctx.locale);
+    if (said === null) {
+      // The last clause standing stays, whatever its length.
+      break;
+    }
+    line = shorter;
+    text = said;
+  }
+  return text;
+}
 
 /** The place of an office as a row writes it: the jurisdiction's name for a state, else "Name, ST". */
 export function officeRowPlace(office: OfficeSummary, t: TFunction): string {

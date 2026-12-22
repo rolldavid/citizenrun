@@ -358,6 +358,8 @@ export function applyMoneyOverrides(
       case 'member_vote':
       case 'person_quote':
       case 'person_document':
+      case 'committee_assignment':
+      case 'executive_action':
         // Not applied by this writer: the rows are written as built and the API applies it.
         break;
     }

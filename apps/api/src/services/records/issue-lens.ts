@@ -9,10 +9,10 @@ import {
 import type { ExecutiveIssueRow, SponsoredMeasureRow } from '@citizenrun/db/records';
 import { ExecutiveActionRowSchema } from '@citizenrun/shared';
 import type { IssueLensLine, PersonIssueLens } from '@citizenrun/shared';
-import { recordShownForScope, topicOrder } from '@citizenrun/shared/record';
+import { line, recordShownForScope, topicOrder } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import type { Deps } from '../../deps.ts';
-import { executiveLine } from './executive-actions.ts';
+import { executiveHoldsOf, executiveLine, executiveReportTarget } from './executive-actions.ts';
 import { buildPersonRecord } from './person-record.ts';
 import { NOT_LIVE_LINE } from './topic-lines.ts';
 import type { TopicLineContext } from './topic-lines.ts';
@@ -67,15 +67,18 @@ function sponsoredOf(row: SponsoredMeasureRow): Sponsored | null {
 
 /**
  * An executive row as served, the same fields E-REC-12 sends; a stored value outside the
- * vocabularies (which the table's checks forbid) leaves the row out.
+ * vocabularies (which the table's checks forbid) leaves the row out. A held act is sent with the
+ * under-review line, as E-REC-12 sends it.
  */
-function executiveOf(row: ExecutiveIssueRow): Executive | null {
+function executiveOf(row: ExecutiveIssueRow, held: boolean): Executive | null {
   const { action } = row;
   const person =
     action.personId !== null && action.personName !== null && action.holderBasis !== null
       ? { id: action.personId, name: action.personName }
       : null;
   const parsed = ExecutiveActionRowSchema.omit({ line: true }).safeParse({
+    underReview: held,
+    reportTarget: executiveReportTarget(action.sourceKey),
     key: action.sourceKey,
     kind: action.kind,
     scope: action.scope,
@@ -100,15 +103,17 @@ function executiveOf(row: ExecutiveIssueRow): Executive | null {
   return {
     action: {
       ...served,
-      line: executiveLine({
-        kind: served.kind,
-        identifier: served.identifier,
-        title: served.title,
-        number: served.number,
-        agreementModel: served.agreementModel,
-        actionText: served.actionText,
-        date: served.date,
-      }),
+      line: held
+        ? line('record.under_review', {})
+        : executiveLine({
+            kind: served.kind,
+            identifier: served.identifier,
+            title: served.title,
+            number: served.number,
+            agreementModel: served.agreementModel,
+            actionText: served.actionText,
+            date: served.date,
+          }),
     },
     via: row.via,
     quote: row.quote,
@@ -158,6 +163,10 @@ export async function buildPersonIssueLens(
     record.bodies.map((body) => body.bodyKey),
   );
   const executive = await executiveByIssue(tx, personId, order, shownScopes(ctx));
+  const holds = await executiveHoldsOf(
+    tx,
+    [...executive.values()].flatMap((entry) => entry.latest.map((row) => row.action.sourceKey)),
+  );
 
   const topics = new Map(record.topics.map((topic) => [topic.issueId, topic]));
   const anyDirected = record.bodies.some((body) => body.stage === 'directed');
@@ -197,7 +206,10 @@ export async function buildPersonIssueLens(
       executive: {
         count: executiveLine?.count ?? 0,
         latest: (executiveLine?.latest ?? []).flatMap((row) => {
-          const out = executiveOf(row);
+          if (holds.withdrawn.has(row.action.sourceKey)) {
+            return [];
+          }
+          const out = executiveOf(row, holds.held.has(row.action.sourceKey));
           return out === null ? [] : [out];
         }),
       },

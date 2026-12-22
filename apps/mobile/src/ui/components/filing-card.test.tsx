@@ -156,7 +156,7 @@ describe('FilingCard', () => {
     expect(STATES.filed).toMatchObject({
       closingLine: CLOSING,
       costLine: '$50 to file.',
-      resultLine: null,
+      winLine: null,
       actions: { run: { state: 'idle' }, following: false, bookmarked: false },
     });
     expect(STATES.done.actions).toMatchObject({

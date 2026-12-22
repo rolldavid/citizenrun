@@ -4,13 +4,15 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { GroupCard } from '@/ui/components/group-card';
+import { Link } from '@/ui/components/link';
 import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
 import { Disclosure } from '@/ui/components/disclosure';
 import { Rule } from '@/ui/components/rule';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
-import { space } from '@/ui/tokens';
+import { useTheme } from '@/ui/theme';
+import { radius, space } from '@/ui/tokens';
 
 import { FactGrid, UNDER } from './office-facts';
 import type { OfficePanel, OfficePanels } from './office-panels';
@@ -20,6 +22,7 @@ import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentEasePhrase, presentImpactPhrase, presentPageSources } from './present-office';
 import type { Fact } from './present-office';
 import { presentEaseInputs, presentEffort, presentImpactInputs } from './present-office-scores';
+import { presentHolderRecord } from './present-office-win';
 
 export type OfficeEffortProps = OfficeBlockProps & {
   /** Which panels are open; the page holds it, so the deal and the action card can open one. */
@@ -32,12 +35,18 @@ const METERS: ViewStyle = { gap: space.x3 };
 // The inputs of an open meter: a card close under the meter's own.
 const PANEL: ViewStyle = { marginTop: space.x2 };
 const ASSUMPTION: ViewStyle = { paddingVertical: space.x3 };
+// The parts of the Impact panel stand as far apart as its inputs do.
+const PARTS: ViewStyle = { gap: space.x2 };
+// The holder's record: a block of the page's ground, as each input is.
+const RECORD: ViewStyle = { borderRadius: radius.control, padding: space.x3, gap: space.x1 };
 const LEAD: ViewStyle = { paddingBottom: space.x1 };
 
 /**
  * Block 13: how hard the office is to win and how much it moves, each as a page meter that opens
  * what its score was worked out from, on a card close under it; then the campaign's time and cost, both estimates, and what
- * the estimate assumes, one sentence each.
+ * the estimate assumes, one sentence each. Where the holder's record on the viewer's issues is
+ * sent, the Impact panel says it after what the office does about each issue: one sentence an
+ * issue, each a link to that record (D-948).
  */
 export function OfficeEffort({
   data,
@@ -47,11 +56,23 @@ export function OfficeEffort({
   onTogglePanel,
 }: OfficeEffortProps): JSX.Element {
   const page = useOfficeSheets();
+  const theme = useTheme();
   const { office } = data;
   const effort = presentEffort(office, t, ctx);
   const openPageSources = (): void => {
     page.openSources(t('office:sources.title'), presentPageSources(office, t, ctx));
   };
+  const impactInputs = presentImpactInputs(office, data.issues, t, ctx);
+  const holderRecord = presentHolderRecord(data.win, t, ctx);
+  const impactSources = {
+    confidence: null,
+    text: t('office:meter.sourcesLink'),
+    onPress: openPageSources,
+    testID: OFFICE_TEST_IDS.impactInputsSources,
+  };
+  // What the office does about each issue leads the panel; the holder's record follows it.
+  const ofIssues = impactInputs.filter((input) => input.id.startsWith('issue-'));
+  const ofOffice = impactInputs.filter((input) => !input.id.startsWith('issue-'));
   const facts: Fact[] = [
     {
       key: 'effortHours',
@@ -116,16 +137,31 @@ export function OfficeEffort({
           {panels.impact ? (
             <View style={PANEL}>
               <GroupCard>
-                <MeterInputs
-                  inputs={presentImpactInputs(office, data.issues, t, ctx)}
-                  sourceLink={{
-                    confidence: null,
-                    text: t('office:meter.sourcesLink'),
-                    onPress: openPageSources,
-                    testID: OFFICE_TEST_IDS.impactInputsSources,
-                  }}
-                  testID={OFFICE_TEST_IDS.impactInputs}
-                />
+                {holderRecord === null ? (
+                  <MeterInputs
+                    inputs={impactInputs}
+                    sourceLink={impactSources}
+                    testID={OFFICE_TEST_IDS.impactInputs}
+                  />
+                ) : (
+                  <View style={PARTS} testID={OFFICE_TEST_IDS.impactInputs}>
+                    {ofIssues.length === 0 ? null : <MeterInputs inputs={ofIssues} />}
+                    <View
+                      style={[RECORD, { backgroundColor: theme.color.bg }]}
+                      testID={OFFICE_TEST_IDS.impactRecord}
+                    >
+                      <Text role="body">{holderRecord.lead}</Text>
+                      {holderRecord.items.map((item) => (
+                        <Text key={item.key} role="body">
+                          <Link href={item.href} testID={item.testID}>
+                            {item.text}
+                          </Link>
+                        </Text>
+                      ))}
+                    </View>
+                    <MeterInputs inputs={ofOffice} sourceLink={impactSources} />
+                  </View>
+                )}
               </GroupCard>
             </View>
           ) : null}

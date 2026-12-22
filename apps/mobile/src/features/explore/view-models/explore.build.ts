@@ -19,13 +19,43 @@ import type { MapLevel } from '../map/layers';
 import type { MapSelection, OfficeMapProps } from '../map/office-map.types';
 
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
-import type { ExploreCell, ExploreFilters, ExploreMapSheet, ExploreSearch } from './explore.types';
+import type {
+  ExploreCell,
+  ExploreFilters,
+  ExploreMapSheet,
+  ExploreSearch,
+  ExploreSortChip,
+} from './explore.types';
 
 const FILTER_KEYS = Object.keys(DEFAULT_EXPLORE_FILTERS) as readonly (keyof ExploreFilters)[];
 
 /** The filters that differ from the defaults, the sort included. */
 export function activeFilterCount(filters: ExploreFilters): number {
   return FILTER_KEYS.filter((key) => filters[key] !== DEFAULT_EXPLORE_FILTERS[key]).length;
+}
+
+/** The chip that shows the filters' sort: the sort when it is one of the three, else none. */
+export function sortChipOf(filters: ExploreFilters): ExploreSortChip | null {
+  switch (filters.sort) {
+    case 'ease':
+    case 'impact':
+    case 'pay':
+      return filters.sort;
+    case 'opportunity':
+    case 'deadline':
+      return null;
+  }
+}
+
+/**
+ * The filters after a press on a sort chip: its sort, or the default order when it was already
+ * chosen. The chips and the filter sheet's radios set this one sort.
+ */
+export function filtersForSortChip(filters: ExploreFilters, chip: ExploreSortChip): ExploreFilters {
+  return {
+    ...filters,
+    sort: filters.sort === chip ? DEFAULT_EXPLORE_FILTERS.sort : chip,
+  };
 }
 
 /** The mixed grid with no filter and the default sort; the office list otherwise. */

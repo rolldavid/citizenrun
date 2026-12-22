@@ -2,6 +2,8 @@ import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
+import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
+import type { ViewerIssue } from '@/lib/view-models/win.types';
 import type {
   CandidacyView,
   FieldMeta,
@@ -10,6 +12,11 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
+import {
+  fixtureCampaignLinks,
+  fixturePositionModel,
+  fixturePositionTemplate,
+} from '@/lib/view-models/__fixtures__/civic';
 import {
   FIXTURE_AMES_ID,
   fixtureBlockFlow,
@@ -121,6 +128,13 @@ const CAROL_WYNN: PersonDetail = {
   },
 };
 
+/** The viewer of the fixtures: property taxes starred, then housing costs and tax breaks. */
+const FIXTURE_VIEWER_ISSUES: readonly ViewerIssue[] = [
+  { issueId: 'rent-housing', starred: false },
+  { issueId: 'property-taxes', starred: true },
+  { issueId: 'corporate-subsidies', starred: false },
+];
+
 /** The ready data of a person, as the builder gives it for a detail and the party rule's answer. */
 function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
   const links = {
@@ -143,6 +157,8 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     soliciting: showsSolicitingControl({ links, help: null }),
     record: null,
     funding: null,
+    positions: positionsOf(person.positions, FIXTURE_VIEWER_ISSUES),
+    support: supportLinksOf(person),
     // The posts block is not drawn until its first page answers.
     posts: null,
     share: noop,
@@ -161,7 +177,13 @@ const personReadyData: PersonReadyData = dataOf(CAROL_WYNN, true);
 function ready(data: PersonReadyData, seatOffice: SeatOfficeFacts | null = null): PersonViewModel {
   return {
     status: 'ready',
-    data: { ...data, depth: personDepthOf(data.person, seatOffice) },
+    data: {
+      ...data,
+      depth: personDepthOf(data.person, seatOffice),
+      // The positions and campaign links are always those of the fixture's own person.
+      positions: positionsOf(data.person.positions, FIXTURE_VIEWER_ISSUES),
+      support: supportLinksOf(data.person),
+    },
     refreshing: false,
     stale: false,
   };
@@ -993,4 +1015,54 @@ export const personPresident: PersonViewModel = ready(
     },
     nextElectionDetail: null,
   },
+);
+
+// "On your issues" and the campaign's own links (D-943, D-948). The positions, quotes and pages
+// are invented, on example.test.
+
+const CAROL_POSITIONS = [
+  fixturePositionModel({
+    slug: 'carol-wynn',
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    sentence: 'Voted for each of the 3 fixture resolutions on this issue.',
+    quote: 'Fixture words on keeping assessments fair for renters.',
+    basis: { votes: 3, bills: 0, statements: 1 },
+  }),
+  fixturePositionTemplate({
+    slug: 'carol-wynn',
+    issueId: 'property-taxes',
+    topicName: 'Property taxes',
+    quote: null,
+    basis: { votes: 7, bills: 0, statements: 0 },
+  }),
+  fixturePositionModel({
+    slug: 'carol-wynn',
+    issueId: 'corporate-subsidies',
+    topicName: 'Tax breaks',
+    sentence: 'Voted for both fixture resolutions on this issue.',
+    quote: null,
+    basis: { votes: 2, bills: 0, statements: 0 },
+  }),
+];
+
+// One summary by the model and one by the fixed rule; property taxes, starred, first.
+export const personPositions: PersonViewModel = ready(
+  dataOf({ ...CAROL_WYNN, positions: CAROL_POSITIONS }, true),
+);
+
+// The Record section shows and no issue of the viewer's has a vote, bill or statement.
+export const personPositionsNone: PersonViewModel = ready(
+  dataOf({ ...CAROL_WYNN, positions: [] }, true),
+);
+
+// A candidate whose campaign publishes its site and its donation and volunteer pages.
+export const personSupportLinks: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_UNCLAIMED,
+      campaignLinks: fixtureCampaignLinks('carol-wynn', ['website', 'donate', 'volunteer']),
+    },
+    true,
+  ),
 );

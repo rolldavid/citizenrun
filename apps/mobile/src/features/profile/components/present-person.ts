@@ -5,18 +5,21 @@ import { createElement } from 'react';
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import type { PersonDepth, Proof } from '@/lib/view-models/depth.types';
+import type { SupportLink } from '@/lib/view-models/win.types';
 import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { FilingTimelineStep } from '@/ui/components/filing-timeline';
 import type { ListRowProps } from '@/ui/components/list-row';
 import { OfficeTile } from '@/ui/components/office-tile';
 import type { PersonRowTag } from '@/ui/components/person-row';
+import type { PositionSummaryProps } from '@/ui/components/position-summary';
 import type { ProfileHeaderProps } from '@/ui/components/profile-header';
 import { formatList } from '@/ui/present/list';
 import { presentFactMark, presentFieldProof } from '@/ui/present/present-field-proof';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
 import { presentPartyFacts, presentPartyProof } from '@/ui/present/present-party';
 import type { PartyTags } from '@/ui/present/present-party';
+import { presentPosition } from '@/ui/present/present-position';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
 import { PERSON_TEST_IDS } from './person-test-ids';
@@ -418,4 +421,194 @@ export function presentPersonFacts(
     }
   }
   return facts;
+}
+
+/** What the page binds its position summaries to. */
+export type PositionsBind = {
+  /** The issues whose quotes are open. */
+  open: ReadonlySet<string>;
+  onToggle: (issueId: string) => void;
+  /** Kept for C-PositionSummary: an outside link opens itself. */
+  onOpenLink: (url: string) => void;
+};
+
+/**
+ * The "On your issues" group: one summary for each of the viewer's issues that has one, or the one
+ * sentence that says there is nothing to summarize.
+ */
+export type PersonPositions =
+  | { kind: 'none'; text: string }
+  | { kind: 'summaries'; summaries: readonly PositionSummaryProps[] };
+
+/**
+ * Where the person stands on the viewer's issues (D-943, D-948): C-PositionSummary's props for each
+ * position, in the order the view-model gives them, the starred issues first. Every person gets the
+ * same group: nothing in it depends on who wrote a summary or on what it says. An empty list reads
+ * as one sentence. Nothing is drawn while the summaries are switched off, nor on a retired profile.
+ */
+export function presentPersonPositions(
+  data: PersonReadyData,
+  t: TFunction,
+  ctx: PresentCtx,
+  bind: PositionsBind,
+): PersonPositions | null {
+  const { person, positions } = data;
+  if (positions === null || person.retiredAt !== null) {
+    return null;
+  }
+  if (positions.length === 0) {
+    return { kind: 'none', text: t('profile:positions.none') };
+  }
+  const context = { ...ctx, personName: person.name };
+  return {
+    kind: 'summaries',
+    summaries: positions.map((view) =>
+      // The page keeps no names of its own for the issues: the neutral name the API sends stands.
+      presentPosition(view, null, t, context, {
+        open: bind.open.has(view.issueId),
+        onToggle: () => {
+          bind.onToggle(view.issueId);
+        },
+        onOpenLink: bind.onOpenLink,
+        testID: `${PERSON_TEST_IDS.position}-${view.issueId}`,
+      }),
+    ),
+  };
+}
+
+/** One of the campaign's own pages, as a link with the site it opens. */
+export type PersonSupportLink = {
+  id: 'site' | 'donate' | 'volunteer';
+  label: string;
+  href: string;
+  host: string;
+  testID: string;
+};
+
+/** The campaign's own links, and where and when they were read. */
+export type PersonSupport = {
+  links: readonly PersonSupportLink[];
+  source: {
+    /** Where the links were read, and the day of the oldest check among them. */
+    text: string;
+    /** The pages they were read on, each as a link by its site. */
+    pages: readonly { href: string; label: string; testID: string }[];
+  };
+};
+
+/** An address as two links are compared: as it opens, less the slashes at its end. */
+function comparable(url: string | null): string | null {
+  const safe = url === null ? null : parseSafeUrl(url, SOURCE_URL_MAX);
+  return safe === null ? null : safe.url.replace(/\/+$/u, '');
+}
+
+/**
+ * The outside pages the header offers already: its one link, and the Donate and Volunteer of a
+ * claimed profile (D-095), which stand for everyone but the owner.
+ */
+function offeredAlready(data: PersonReadyData): ReadonlySet<string> {
+  const { person, owner, links } = data;
+  const urls: (string | null)[] = [headerLink(data)?.href ?? null];
+  if (owner === null) {
+    urls.push(links.donate === null ? null : person.donateUrl);
+    urls.push(links.volunteer === null ? null : person.volunteerUrl);
+  }
+  const offered = new Set<string>();
+  for (const url of urls) {
+    const address = comparable(url);
+    if (address !== null) {
+      offered.add(address);
+    }
+  }
+  return offered;
+}
+
+/** The sentence that says where the links were read: the campaign's site, public records, or both. */
+function supportSourceText(links: readonly SupportLink[], date: string, t: TFunction): string {
+  const fromSite = links.some((link) => link.sourceKind === 'campaign_site');
+  const fromRecords = links.some((link) => link.sourceKind !== 'campaign_site');
+  if (fromSite && fromRecords) {
+    return t('profile:support.sourceBoth', { date });
+  }
+  return fromSite
+    ? t('profile:support.source', { date })
+    : t('profile:support.sourceRecords', { date });
+}
+
+/**
+ * The campaign's own site and its official donation and volunteer pages (D-948), as plain outside
+ * links, the same for every candidate whose campaign publishes them: each with the site it opens,
+ * then where the links were read and when. A page the header offers already, as its link or as a
+ * claimed profile's Donate or Volunteer, is not offered twice. The day is the oldest check among
+ * the links drawn, so none is said to be fresher than it is. Null where nothing is left to draw,
+ * and on a retired profile.
+ */
+export function presentPersonSupport(
+  data: PersonReadyData,
+  t: TFunction,
+  ctx: PresentCtx,
+): PersonSupport | null {
+  const { person, support } = data;
+  if (support === null || person.retiredAt !== null) {
+    return null;
+  }
+  const offered = offeredAlready(data);
+  const drawn: { id: PersonSupportLink['id']; label: string; link: SupportLink }[] = [];
+  const add = (id: PersonSupportLink['id'], label: string, link: SupportLink | null): void => {
+    if (link === null) {
+      return;
+    }
+    const address = comparable(link.url);
+    if (address !== null && !offered.has(address)) {
+      drawn.push({ id, label, link });
+    }
+  };
+  add('site', t('profile:support.site'), support.site);
+  add('donate', t('profile:support.donate'), support.donate);
+  add('volunteer', t('profile:support.volunteer'), support.volunteer);
+  const [first] = drawn;
+  if (first === undefined) {
+    return null;
+  }
+
+  const sources = drawn.map((each) => each.link);
+  const oldest = sources.reduce(
+    (found, link) => (Date.parse(link.checkedAt) < Date.parse(found.checkedAt) ? link : found),
+    first.link,
+  );
+  // A page that is one of the links themselves is not named a second time as their source.
+  const own = new Set(sources.map((link) => comparable(link.url)));
+  const pages: PersonSupport['source']['pages'][number][] = [];
+  const seen = new Set<string>();
+  for (const link of sources) {
+    const page = parseSafeUrl(link.sourceUrl, SOURCE_URL_MAX);
+    const address = comparable(link.sourceUrl);
+    if (page === null || address === null || own.has(address) || seen.has(address)) {
+      continue;
+    }
+    seen.add(address);
+    pages.push({
+      href: page.url,
+      label: t('profile:timeline.source', { domain: page.domain }),
+      testID: `${PERSON_TEST_IDS.supportSource}-${String(pages.length + 1)}`,
+    });
+  }
+  return {
+    links: drawn.map(({ id, label, link }) => ({
+      id,
+      label,
+      href: link.url,
+      host: link.host,
+      testID: `${PERSON_TEST_IDS.support}-${id}`,
+    })),
+    source: {
+      // The check's calendar day as its instant writes it: no date is built.
+      text: supportSourceText(
+        sources,
+        formatDate(oldest.checkedAt.slice(0, 10), ctx.locale, 'medium'),
+        t,
+      ),
+      pages,
+    },
+  };
 }

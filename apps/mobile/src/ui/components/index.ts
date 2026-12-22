@@ -72,6 +72,8 @@ export * from './big-number';
 export * from './deal-line';
 export * from './meter';
 export * from './meter-inputs';
+export * from './win-path';
+export * from './position-summary';
 export * from './deadline-ring';
 export * from './deadline-block';
 export * from './deadline-line';

@@ -13,6 +13,7 @@ import type { SourceEntry } from '@/ui/present';
 
 import { FieldReportSheet } from './field-report-sheet';
 import { OFFICE_TEST_IDS } from './office-test-ids';
+import { presentRun } from './present-office';
 import type { OfficeBlockId, OfficePageActions } from './present-office';
 import { TracksSheet } from './tracks-sheet';
 
@@ -137,6 +138,7 @@ export function OfficeSheets({
         open={open === 'steps'}
         onClose={close}
         election={office.nextElectionDetail}
+        steps={presentRun(vm.data.run, office, t, ctx, actions).steps}
         t={t}
         ctx={ctx}
         onOpenSources={actions.openSources}

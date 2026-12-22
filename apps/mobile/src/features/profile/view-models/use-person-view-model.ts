@@ -15,6 +15,7 @@ import {
 import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
+import type { ViewerIssue } from '@/lib/view-models/win.types';
 import { links } from '@/platform/links';
 
 import { helpPressEvent } from '../data/help-offer';
@@ -51,6 +52,8 @@ import { postCells } from './user-profile.build';
 
 type ClaimCheck = NonNullable<ReturnType<typeof claimInputCheck>>;
 
+const NO_ISSUES: readonly ViewerIssue[] = [];
+
 /** SCR-c-slug. */
 export function usePersonViewModel(slug: string): PersonViewModel {
   // The feed item this page was opened from, if any: the share menu, Follow and "I'll help" report to it.
@@ -65,7 +68,8 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const seatOffice = useSeatOffice(seatSlug);
   const online = useIsOnline();
   const mapStyle = useMapStyle(online && seatOffice.data?.outline != null);
-  const signedIn = useMe().me !== null;
+  const me = useMe().me;
+  const signedIn = me !== null;
   const posts = usePersonPostPages(detail?.id ?? null);
   const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
   const shareMenu = useShareMenu();
@@ -278,6 +282,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
               },
               onRefresh,
               help,
+              viewerIssues: me?.issues ?? NO_ISSUES,
             }),
             onToggleFollow,
             claimedProfile: claimedProfileFor(ownerProfile),

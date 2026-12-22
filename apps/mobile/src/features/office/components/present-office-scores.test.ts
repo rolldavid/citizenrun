@@ -411,6 +411,63 @@ describe('what Ease is worked out from', () => {
       ['turnout', null, t('office:ease.input.turnoutUnknown')],
     ]);
   });
+
+  it('turnout input sentence by basis', () => {
+    const turnout = (note: string | null): (string | null)[] =>
+      presentEaseInputs(
+        officeWith({
+          easeInputs: [
+            {
+              key: 'turnout',
+              value: 3100,
+              known: true,
+              sourceUrl: 'https://example.test/fixture-registration-2024',
+              checkedAt: '2026-11-09T12:00:00.000Z',
+              contribution: 0,
+              note,
+            },
+          ],
+        }),
+        t,
+        ctx,
+      ).map((input) => input.sentence);
+    // The rate, then what it is a rate of: registered voters, adults, or the national table.
+    expect(turnout('turnout_registered')).toEqual([
+      'Turnout used to estimate the votes to win: 31%.',
+      'Turnout measured in past elections here, out of registered voters',
+    ]);
+    expect(turnout('turnout_adults')).toEqual([
+      'Turnout used to estimate the votes to win: 31%.',
+      'Turnout measured in past elections here, out of adults who live here',
+    ]);
+    expect(turnout('turnout_table')).toEqual([
+      'Turnout used to estimate the votes to win: 31%.',
+      'Turnout is the national average for this kind of election',
+    ]);
+    // With no basis sent the rate stands alone, and both lines name the same source.
+    expect(turnout(null)).toEqual(['Turnout used to estimate the votes to win: 31%.']);
+    const sourced = presentEaseInputs(
+      officeWith({
+        easeInputs: [
+          {
+            key: 'turnout',
+            value: 3100,
+            known: true,
+            sourceUrl: 'https://example.test/fixture-registration-2024',
+            checkedAt: '2026-11-09T12:00:00.000Z',
+            contribution: 0,
+            note: 'turnout_adults',
+          },
+        ],
+      }),
+      t,
+      ctx,
+    );
+    expect(sourced.map((input) => input.source)).toEqual([
+      'example.test. Checked Nov 9.',
+      'example.test. Checked Nov 9.',
+    ]);
+  });
 });
 
 describe('what Impact is worked out from', () => {

@@ -17,6 +17,7 @@
     "./calendar": "./src/calendar/index.ts",
     "./forms": "./src/forms/index.ts",
     "./filing-links": "./src/run/official-links.ts",
+    "./win-path": "./src/text/win-path.ts",
     "./testing": "./src/testing/index.ts",
     "./record": "./src/record/index.ts",
     "./funding": "./src/funding/index.ts",
