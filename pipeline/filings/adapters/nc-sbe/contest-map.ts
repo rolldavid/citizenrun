@@ -456,7 +456,7 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'sanitary-district',
     test: rx(
-      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) sanitary (?<land>land )?(?:district|dist|board)(?: [^()]+)?${NOTE}`,
+      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) sanitary (?<land>land |water and sewer )?(?:district|dist|board)(?: [^()]+)?${NOTE}`,
     ),
     resolve: (m, row, parse) => {
       const name = named(m, 'name');
@@ -466,8 +466,58 @@ export const NC_CONTEST_RULES: readonly ContestRule[] = [
           jurisdictionsNamed(parse, 'special_district', [
             `${name} sanitary district`,
             `${name} sanitary land district`,
+            `${name} sanitary water and sewer district`,
           ]),
           () => true,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'hospital-district',
+    test: rx(
+      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) hospital (?:board of trustees|authority|district)(?: [^()]+)?${NOTE}`,
+    ),
+    resolve: (m, row, parse) => {
+      const name = named(m, 'name');
+      return pickOne(
+        officesIn(
+          parse,
+          jurisdictionsNamed(parse, 'special_district', [
+            `${name} hospital`,
+            `${name} hospital authority`,
+            `${name} hospital district`,
+            `${name} memorial hospital`,
+          ]),
+          (office) => office.officeTypeId === 'hospital-district-board',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'water-sewer-district',
+    test: rx(
+      String.raw`(?:[a-z .'-]+? - )?(?<name>.+?) (?:water and sewer|water|sewer) (?:authority|district|board|h2go)(?: [^()]+)?${NOTE}`,
+    ),
+    resolve: (m, row, parse) => {
+      const name = named(m, 'name');
+      return pickOne(
+        officesIn(
+          parse,
+          jurisdictionsNamed(parse, 'special_district', [
+            `${name} water and sewer district`,
+            `${name} water and sewer authority`,
+            `${name} water district`,
+            `${name} water authority`,
+            `${name} water board`,
+            `${name} sewer district`,
+            `${name} sewer authority`,
+          ]),
+          (office) => office.officeTypeId === 'water-district-board',
         ),
         row,
         parse,

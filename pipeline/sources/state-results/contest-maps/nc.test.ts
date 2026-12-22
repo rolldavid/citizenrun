@@ -85,12 +85,50 @@ describe('North Carolina ENRS board primary suffixes', () => {
         contestName: 'FIXTURE COUNTY BOARD OF EDUCATION (REP)',
         districtText: null,
         partyText: 'REP',
-        candidates: [{ name: 'Fixture Candidate', partyText: 'REP', writeIn: false, votes: 10 }],
+        candidates: [{ name: 'Alex Fixture', partyText: 'REP', writeIn: false, votes: 10 }],
       }),
     ).toEqual({
       officeSlug: education.slug,
       kind: 'primary',
       party: 'republican',
+      electionKey: null,
+    });
+    const city = {
+      key: 'census:999997',
+      kind: 'city',
+      name: 'Fixture city',
+      parentKey: county.key,
+    };
+    const council = {
+      slug: 'fixture-city-council-001',
+      title: 'Fixture city Council, 001',
+      jurisdictionKey: city.key,
+      districtKey: 'parent_fallback:census:999997:001',
+      officeTypeId: 'city-council',
+      seats: 1,
+      placeholder: false,
+    };
+    expect(
+      resolve(
+        {
+          contestName: 'CITY OF FIXTURE CITY COUNCIL DISTRICT 01 (DEM)',
+          districtText: 'DISTRICT 01',
+          partyText: 'DEM',
+          candidates: [{ name: 'Blair Fixture', partyText: 'DEM', writeIn: false, votes: 12 }],
+        },
+        {
+          jurisdictions: [...parse.jurisdictions, city],
+          districts: [
+            ...parse.districts,
+            { key: council.districtKey, jurisdictionKey: city.key, name: 'Fixture city 001' },
+          ],
+          offices: [...parse.offices, council],
+        },
+      ),
+    ).toEqual({
+      officeSlug: council.slug,
+      kind: 'primary',
+      party: 'democratic',
       electionKey: null,
     });
     expect(resolveOffice(contestRow('NC', tally, date, url), parse)).toBeNull();
