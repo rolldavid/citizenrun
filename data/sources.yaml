@@ -39870,6 +39870,262 @@
     - data_as_of
     - data_loaded_at
 
+- id: tx-austincf-transactions
+  kind: dataset
+  name: 'Austin Campaign Finance - Transaction Detail, g4yx-aw9r'
+  publisher: "Austin City Clerk's Office"
+  url: https://datahub.austintexas.gov/resource/g4yx-aw9r.json
+  terms_url: https://data.austintexas.gov/stories/s/ranj-cccq
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Open Data Terms of Use page (the terms_url) answered 200, but its text is drawn by script and no sentence of it could be read; no published term seen limits automated reading or reuse. Individuals are kept only as totals."
+  licence_spdx: null
+  attribution: 'City of Austin, Texas - data.austintexas.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://datahub.austintexas.gov/resource/g4yx-aw9r.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [datahub.austintexas.gov]
+  notes: "Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://datahub.austintexas.gov/api/views/g4yx-aw9r.json (Public Domain, Austin City Clerk's Office, update frequency Daily, rowsUpdatedAt 2026-12-21T13:14:21Z) gives the 46 columns of fields. Every transaction of the electronic campaign finance reports filed with the City Clerk, 2022 on (by aggregate count, 149,706 rows). Candidates file form COH, corrected by CORCOH, a correction affidavit that re-files the whole report under a new report id (cor_flag X); a report id is R, the first day of the period covered, then a filing sequence. transaction_type Contribution rows of the COH, CORCOH and COHFR forms are the receipts; entity is INDIVIDUAL or ENTITY; office_sought names MAYOR or COUNCIL_MBR_DISTRICT_<nn>. The address, city, state and ZIP columns of a contributor and of a guarantor are never read; an individual's name is never requested and the employer and occupation are read only inside the adapter. robots.txt disallows only browse and page search paths; /resource/ and /api/views/ are allowed."
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state for scope TX-AUS once the adapter is registered and the scope's donor table is reviewed.",
+    }
+  fields:
+    - transaction_type
+    - filer_name
+    - transactor_name
+    - entity
+    - transaction_amount
+    - date_filed
+    - form
+    - report_id
+    - transaction
+    - transaction_id
+    - date_due
+    - report_type
+    - election_date
+    - election_type
+    - office_held
+    - office_sought
+    - link_to_report
+    - cor_flag
+    - schedule_reported
+    - transactor_address_2
+    - transactor_city
+    - transactor_state
+    - transactor_zip_code
+    - transaction_date
+    - transaction_description
+    - expense_description
+    - transactor_employer
+    - transactor_occupation
+    - lender_institution
+    - interest_rate
+    - maturity_date
+    - collateral
+    - personal_funds_deposited
+    - guarantor
+    - guarantor_name
+    - guarantor_address_2
+    - guarantor_city
+    - amount_guaranteed
+    - guarantor_employer
+    - guarantor_occupation
+    - outside_travel
+    - political_obligation
+    - reimbursement_intended
+    - returned_to_filer
+    - out_of_state_pac
+    - out_of_state_pac_id
+
+- id: tx-austincf-reports
+  kind: dataset
+  name: 'Austin Campaign Finance - Report Detail, b2pc-2s8n'
+  publisher: "Austin City Clerk's Office"
+  url: https://datahub.austintexas.gov/resource/b2pc-2s8n.json
+  terms_url: https://data.austintexas.gov/stories/s/ranj-cccq
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Open Data Terms of Use page (the terms_url) answered 200, but its text is drawn by script and no sentence of it could be read; no published term seen limits automated reading or reuse."
+  licence_spdx: null
+  attribution: 'City of Austin, Texas - data.austintexas.gov'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://datahub.austintexas.gov/resource/b2pc-2s8n.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [datahub.austintexas.gov]
+  notes: "Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://datahub.austintexas.gov/api/views/b2pc-2s8n.json (Public Domain, update frequency Daily, rowsUpdatedAt 2026-12-21T13:05:22Z) gives the 29 columns of fields. One row per report, 2022 on, with its period, office sought, total of political contributions (contrib_total) and unitemised line (unitemized_contrib_total), the second source (D-944): on the reports compared on the day, contrib_total less the unitemised line equals the report's itemised Contribution rows to the cent. contrib_balance is the report's cash on hand. The filer's address and phone columns are never read."
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state for scope TX-AUS once the adapter is registered and the scope's donor table is reviewed.",
+    }
+  fields:
+    - filer_name
+    - form_type
+    - report_type
+    - report_type2
+    - link_to_report
+    - date_filed
+    - filer_address_2
+    - filer_city
+    - report_id
+    - date_due
+    - name_as_reported
+    - filer_phone
+    - period_from
+    - period_to
+    - election_date
+    - election_type
+    - office_held
+    - office_sought
+    - unitemized_contrib_total
+    - contrib_total
+    - unitemized_expend_total
+    - expend_total
+    - contrib_balance
+    - outstand_loan
+    - unitemized_inkind_total
+    - unitemized_pledge_total
+    - unitemized_loan_total
+    - unitemized_unpaid_total
+    - unitemized_cred_card_total
+
+- id: il-chicago-lobby-compensation
+  kind: dataset
+  name: 'Chicago Lobbyist Data - Compensation, dw2f-w78u'
+  publisher: 'City of Chicago Board of Ethics'
+  url: https://data.cityofchicago.org/resource/dw2f-w78u.json
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'City of Chicago Data Terms of Use (read 2026-12-22): the City provides the data "as a service to the public" on an "as is" basis; an application using it must show, where it can be accessed, the City''s disclaimer that the data "has been modified for use from its original source, www.cityofchicago.org" and is used at one''s own risk. No term limits automated reading.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://data.cityofchicago.org/resource/dw2f-w78u.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [data.cityofchicago.org]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://data.cityofchicago.org/api/views/dw2f-w78u.json (Board of Ethics, "Data are updated daily. Lobbyist reporting is quarterly.", rowsUpdatedAt 2026-12-22T10:19:21Z) gives the 11 columns of fields: compensation received by registered lobbyists, per lobbyist, client and quarter, 2014 on (by aggregate count, about 3,000 to 3,700 rows a year). The adapter requests only grouped sums per client id and year with the client''s name; the lobbyist name columns are never requested. Some clients are individuals: a name stays in memory and is named only through a reviewed entry. The Gifts set (5d79-9xqr) names the officials given a gift by lobbyist, not by client, and is not read. robots.txt disallows only /api/odata/ and /api/collocate.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the adapter is built and tested only.',
+    }
+  fields:
+    - compensation_id
+    - period_start
+    - period_end
+    - lobbyist_id
+    - lobbyist_first_name
+    - lobbyist_middle_initial
+    - lobbyist_last_name
+    - compensation_amount
+    - client_id
+    - client_name
+    - created_date
+
+- id: md-moco-lobby-activity
+  kind: dataset
+  name: 'Montgomery County Lobbying Registration and Semi-Annual Activity Reporting, d6t5-ejmw'
+  publisher: 'Montgomery County Ethics Commission'
+  url: https://data.montgomerycountymd.gov/resource/d6t5-ejmw.json
+  terms_url: https://data.montgomerycountymd.gov/terms-of-use
+  terms_read_on: 2026-12-22
+  basis: "Public Domain (the dataset licence in its metadata). The portal's Terms of Use (read 2026-12-22) disclaim warranties and ask the user to indemnify the County; they place no limit on automated reading or reuse and ask for no attribution."
+  licence_spdx: null
+  attribution: 'Montgomery County, MD'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  robots_decisions:
+    - {
+        url: 'https://data.montgomerycountymd.gov/resource/d6t5-ejmw.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  hosts: [data.montgomerycountymd.gov]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-22: the metadata https://data.montgomerycountymd.gov/api/views/d6t5-ejmw.json (Public Domain, Ethics Commission, update frequency Daily, rowsUpdatedAt 2026-12-21T11:50:25Z) gives the 10 columns of fields: one row per registered lobbyist and principal (the person or entity that hired the lobbyist) a year, 2013 on (116 to 229 rows a year). firsthalf and secondhalf are, by the dataset description, "the total of expenses reported by Registered Lobbyists for the semi-annual period"; urlfirsthalf and urlsecondhalf link the reports on www2.montgomerycountymd.gov. The adapter requests only grouped sums per principal and year; the lobbyist, firm and additional lobbyist columns are never requested. robots.txt disallows only /api/odata/ and /api/collocate.'
+  fetch_class: api
+  credit: false
+  cadence: weekly
+  schedule:
+    {
+      none: 'Read by a city lobbying run once the lobbying registry has a local scope; until then the adapter is built and tested only.',
+    }
+  fields:
+    - year
+    - lobbyistname
+    - principal
+    - lobbyistfirm
+    - additionallobbyists
+    - lobbyingmatter
+    - firsthalf
+    - secondhalf
+    - urlfirsthalf
+    - urlsecondhalf
+
+- id: pa-phila-campfin
+  kind: adapter
+  adapter: none
+  reason: terms
+  name: 'Philadelphia Campaign Finance Reports (OpenDataPhilly)'
+  publisher: 'City of Philadelphia Board of Ethics'
+  url: https://opendataphilly.org/datasets/campaign-finance-reports/
+  terms_url: https://www.phila.gov/terms-of-use/
+  terms_read_on: 2026-12-22
+  basis: 'Not read. The dataset page states: "Browsing City data on this site constitutes acceptance of the license, the City''s terms of use" and "The City of Philadelphia reserves all rights in the database". The City''s Terms of Use (read 2026-12-22): "Distribution or republication in any other form or for any other purpose ... are strictly prohibited without the prior written permission of the City."'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [opendataphilly.org, phl.carto.com]
+  notes: 'Checked through the fetcher host lock on 2026-12-22: the page (licence "City of Philadelphia License", updated monthly) lists yearly transaction and contribution files 2019 on and the Carto tables campfin_contributions and campfin_balances on phl.carto.com, whose columns (read with a zero-row query) give a filer id, the candidate''s office and district, report totals and a report''s ending cash balance. robots.txt of opendataphilly.org disallows only /preview/; that of phl.carto.com disallows /api/ for named search engines only. No row is read until the City''s permission or a terms ruling allows republication.'
+
+- id: or-portland-lobbying
+  kind: adapter
+  adapter: none
+  reason: blocked
+  name: 'City of Portland Auditor lobbying registration'
+  publisher: "City of Portland Auditor's Office"
+  url: https://www.portland.gov/auditor/lobbying
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the page answered 403 to the fetcher on 2026-12-22, so its terms and any download were not seen.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.portland.gov]
+  notes: "The 403 page held no known challenge marker; under the crawl policy the host is stopped for the run and nothing more was attempted. City candidates file in the state's ORESTAR system, read by the Oregon adapter."
+
 - id: dc-ocf-cf
   kind: dataset
   name: 'District of Columbia Campaign Financial Contributions (OCF - Contributions Table)'
