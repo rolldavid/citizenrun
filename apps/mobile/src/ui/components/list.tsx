@@ -10,11 +10,12 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { JSX, ReactElement, RefObject } from 'react';
+import type { JSX, ReactElement, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type {
   AccessibilityActionEvent,
+  HostInstance,
   LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -28,6 +29,7 @@ import { useReducedMotion } from '@/ui/motion';
 import { useShell } from '@/ui/shells/app-shell';
 import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, space } from '@/ui/tokens';
 
@@ -86,9 +88,12 @@ export type ListProps<T> = {
   anchor?: 'top' | 'bottom';
   /** Each new value scrolls the list to its last item. */
   scrollToEndRequest?: number;
-  /** Not read yet. */
-  keyboardItems?: boolean; // DS-shortcuts
-  /** Not read yet. */
+  /** J and K move focus between the items, each one focusable group (DS-shortcuts). */
+  keyboardItems?: boolean;
+  /**
+   * Default true: the list's screen focus. False keeps the cells drawn and switches J, K and
+   * useListItemFocus off.
+   */
   keyboardActive?: boolean;
   /** An item's video, for the one-player rule and the preload; null for an item with none. */
   videoOf?: (item: T) => ListVideo | null;
@@ -151,6 +156,222 @@ const ActiveVideoContext = createContext<string | null>(null);
 /** True for the one video cell this list has made active. Read by C-VideoPlayer's caller. */
 export function useIsActiveVideo(videoKey: string): boolean {
   return useContext(ActiveVideoContext) === videoKey;
+}
+
+/**
+ * The keyboard focus of the list cell the caller is rendered in: 'self' when the cell itself has
+ * focus, 'within' when an element inside it has, null otherwise. Always null outside a C-List, in one
+ * without keyboardItems and in one whose keyboardActive is false.
+ */
+export type ListItemFocus = 'self' | 'within' | null;
+
+const ItemFocusContext = createContext<ListItemFocus>(null);
+
+export function useListItemFocus(): ListItemFocus {
+  return useContext(ItemFocusContext);
+}
+
+type FocusedCell = { key: string; self: boolean };
+
+/** What a cell can be asked to do: take focus. */
+type CellHost = { focus: () => void };
+
+/** The scope's parts that never change: the cells by item key, and the key whose cell waits for focus. */
+type ScopeApi = {
+  /** Records the cell drawn for `key`; the returned function forgets it. */
+  register: (key: string, cell: CellHost) => () => void;
+  /** Focuses the cell of `key` now when it is drawn, else as soon as it is. */
+  focusKey: (key: string) => void;
+  /** True, once, for the cell whose key waits for focus. */
+  takePending: (key: string) => boolean;
+  setFocused: (update: (focused: FocusedCell | null) => FocusedCell | null) => void;
+};
+
+type ScopeState = { focused: FocusedCell | null; active: boolean };
+
+const ScopeApiContext = createContext<ScopeApi | null>(null);
+const ScopeStateContext = createContext<ScopeState>({ focused: null, active: false });
+
+function ignoreFocusKey(): void {
+  return undefined;
+}
+
+/**
+ * The keyboard focus of a C-List with keyboardItems: which cell has focus, held here and never in a
+ * recycled cell (D-178), and the cells by item key, so J and K can move focus. While `active` is
+ * false focus is still followed, and every cell answers null.
+ */
+export function ListKeyboardScope({
+  active,
+  children,
+}: {
+  active: boolean;
+  children: ReactNode;
+}): JSX.Element {
+  const [focused, setFocused] = useState<FocusedCell | null>(null);
+  const [api] = useState<ScopeApi>(() => {
+    const cells = new Map<string, CellHost>();
+    let pending: string | null = null;
+    return {
+      register: (key, cell) => {
+        cells.set(key, cell);
+        return () => {
+          if (cells.get(key) === cell) cells.delete(key);
+        };
+      },
+      focusKey: (key) => {
+        const cell = cells.get(key);
+        if (cell === undefined) {
+          pending = key;
+          return;
+        }
+        pending = null;
+        cell.focus();
+      },
+      takePending: (key) => {
+        if (pending !== key) return false;
+        pending = null;
+        return true;
+      },
+      setFocused,
+    };
+  });
+  return (
+    <ScopeApiContext.Provider value={api}>
+      <ScopeStateContext.Provider value={{ focused, active }}>
+        {children}
+      </ScopeStateContext.Provider>
+    </ScopeApiContext.Provider>
+  );
+}
+
+/**
+ * The scope's focus and its mover, for C-List's keys and its tests. Outside a scope: no focus, and a
+ * mover that does nothing.
+ */
+export function useListKeyboardScope(): {
+  focused: FocusedCell | null;
+  focusKey: (key: string) => void;
+} {
+  const api = useContext(ScopeApiContext);
+  const { focused } = useContext(ScopeStateContext);
+  return { focused, focusKey: api?.focusKey ?? ignoreFocusKey };
+}
+
+/**
+ * One item of a C-List with keyboardItems: one focusable group (DS-focus "Groups") that adds no
+ * padding, margin or ground, and tells what it holds whether it has focus.
+ */
+export function ListCell({
+  itemKey,
+  testID,
+  children,
+}: {
+  itemKey: string;
+  testID: string;
+  children: ReactNode;
+}): JSX.Element {
+  const api = useContext(ScopeApiContext);
+  const { focused, active } = useContext(ScopeStateContext);
+  const ref = useRef<HostInstance>(null);
+
+  // A recycled cell takes a new item key: it is recorded under the new key and forgotten under the
+  // old, so focus meant for an item that scrolled away never lands here.
+  useLayoutEffect(() => {
+    const cell = ref.current;
+    if (api === null || cell === null) return undefined;
+    const unregister = api.register(itemKey, cell);
+    if (api.takePending(itemKey)) cell.focus();
+    return unregister;
+  }, [api, itemKey]);
+
+  const focus: ListItemFocus =
+    active && focused?.key === itemKey ? (focused.self ? 'self' : 'within') : null;
+
+  return (
+    <View
+      ref={ref}
+      focusable={true}
+      role="group"
+      testID={testID}
+      onFocus={(event) => {
+        const self = event.target === event.currentTarget;
+        api?.setFocused(() => ({ key: itemKey, self }));
+      }}
+      onBlur={() => {
+        api?.setFocused((current) => (current?.key === itemKey ? null : current));
+      }}
+    >
+      <ItemFocusContext.Provider value={focus}>{children}</ItemFocusContext.Provider>
+    </View>
+  );
+}
+
+/**
+ * The item J or K moves focus to: with no item focused, the first visible item (or the first); else
+ * the next or the previous item, and null where there is none (K on the first, J on the last loaded).
+ */
+export function nextFocusIndex(
+  current: number | null,
+  delta: 1 | -1,
+  count: number,
+  firstVisible: number | null,
+): number | null {
+  if (current === null) return firstVisible ?? 0;
+  const next = Math.min(Math.max(current + delta, 0), count - 1);
+  return next === current ? null : next;
+}
+
+/**
+ * J and K of a C-List with keyboardItems: each puts the item it reaches at the top of the list's
+ * viewport with a cut (MO-cut), and focuses its cell once the cell is drawn.
+ */
+function ListKeys<T>({
+  listRef,
+  keys,
+  visibleIndices,
+  enabled,
+}: {
+  listRef: RefObject<FlashListRef<T> | null>;
+  keys: readonly string[];
+  /** The indices in view, as the list last heard them. */
+  visibleIndices: RefObject<{ indices: readonly number[] }>;
+  enabled: boolean;
+}): null {
+  const { t } = useTranslation('common');
+  const scope = useListKeyboardScope();
+  const move = (delta: 1 | -1): void => {
+    const at = scope.focused === null ? -1 : keys.indexOf(scope.focused.key);
+    const { indices } = visibleIndices.current;
+    const firstVisible = indices.length === 0 ? null : Math.min(...indices);
+    const index = nextFocusIndex(at === -1 ? null : at, delta, keys.length, firstVisible);
+    if (index === null) return;
+    const key = keys[index];
+    if (key === undefined) return;
+    void listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0 });
+    scope.focusKey(key);
+  };
+  useShortcut(
+    {
+      key: 'j',
+      description: t('ui.shortcuts.nextItem'),
+      handler: () => {
+        move(1);
+      },
+    },
+    enabled,
+  );
+  useShortcut(
+    {
+      key: 'k',
+      description: t('ui.shortcuts.previousItem'),
+      handler: () => {
+        move(-1);
+      },
+    },
+    enabled,
+  );
+  return null;
 }
 
 type VideoPairs<T> = NonNullable<FlashListProps<T>['viewabilityConfigCallbackPairs']>;
@@ -429,6 +650,8 @@ export function List<T>({
   anchor = 'top',
   scrollToEndRequest,
   onVisibleChange,
+  keyboardItems = false,
+  keyboardActive = true,
   videoOf,
   testID,
 }: ListProps<T>): JSX.Element {
@@ -572,7 +795,15 @@ export function List<T>({
     <FlashList
       ref={listRef}
       data={items}
-      renderItem={({ item, index }) => renderItem(item, index)}
+      renderItem={({ item, index }) =>
+        keyboardItems ? (
+          <ListCell itemKey={keyOf(item)} testID={`${testID}-cell`}>
+            {renderItem(item, index)}
+          </ListCell>
+        ) : (
+          renderItem(item, index)
+        )
+      }
       keyExtractor={keyOf}
       {...(typeOf === undefined ? {} : { getItemType: typeOf })}
       numColumns={columns}
@@ -623,7 +854,8 @@ export function List<T>({
           })}
       viewabilityConfig={ITEM_VISIBILITY}
       onViewableItemsChanged={
-        onVisibleChange === undefined
+        // J and K start from the first item in view.
+        onVisibleChange === undefined && !keyboardItems
           ? null
           : ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
               const keys = viewableItems.map((token) => keyOf(token.item));
@@ -633,7 +865,7 @@ export function List<T>({
                 ),
                 keys,
               };
-              onVisibleChange(keys);
+              onVisibleChange?.(keys);
             }
       }
       {...(activation.pairs === null ? {} : { viewabilityConfigCallbackPairs: activation.pairs })}
@@ -675,6 +907,15 @@ export function List<T>({
     />
   );
 
+  const pulled =
+    pull === null || onRefresh === undefined ? (
+      list
+    ) : (
+      <pull.ListPull onRefresh={onRefresh} refreshing={refreshing} testID={`${testID}-pull`}>
+        {list}
+      </pull.ListPull>
+    );
+
   return (
     <View
       style={ROOT}
@@ -696,12 +937,18 @@ export function List<T>({
       {...refreshAction}
     >
       <ActiveVideoContext.Provider value={activation.activeKey}>
-        {pull === null || onRefresh === undefined ? (
-          list
+        {keyboardItems ? (
+          <ListKeyboardScope active={keyboardActive}>
+            {pulled}
+            <ListKeys
+              listRef={listRef}
+              keys={items.map(keyOf)}
+              visibleIndices={visible}
+              enabled={keyboardActive && items.length > 0}
+            />
+          </ListKeyboardScope>
         ) : (
-          <pull.ListPull onRefresh={onRefresh} refreshing={refreshing} testID={`${testID}-pull`}>
-            {list}
-          </pull.ListPull>
+          pulled
         )}
       </ActiveVideoContext.Provider>
     </View>
