@@ -370,7 +370,7 @@ describe('the command line', () => {
     }
     expect(help).toContain('templates --check');
     expect(help).toContain(
-      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--dry-run]',
+      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]',
     );
     expect(help).toContain('--plan-out <path>');
   });
@@ -1021,6 +1021,27 @@ describe('bundle', () => {
     expect(events(run.lines, 'bundle.result')[0]?.failed).toEqual(['template_valid:ZZ']);
   });
 
+  it('passes the artifact folder on, with --artifact-all for a complete one', async () => {
+    const run = bundleDeps({ status: 'unchanged' });
+    const dir = join(tmpdir(), 'bundle-artifact');
+    expect(await main(['bundle', '--artifact-dir', dir], run.deps)).toBe(0);
+    expect(await main(['bundle', '--artifact-dir', dir, '--artifact-all'], run.deps)).toBe(0);
+    expect(run.calls).toEqual([
+      { kind: 'full', dryRun: false, states: 'all', artifactDir: dir, artifactAll: false },
+      { kind: 'full', dryRun: false, states: 'all', artifactDir: dir, artifactAll: true },
+    ]);
+  });
+
+  it('refuses --artifact-all without --artifact-dir, and an artifact of a plan', async () => {
+    const run = bundleDeps({ status: 'unchanged' });
+    expect(await main(['bundle', '--artifact-all'], run.deps)).toBe(2);
+    expect(await main(['bundle', '--artifact-dir'], run.deps)).toBe(2);
+    expect(
+      await main(['bundle', '--plan-out', '/tmp/plan.json', '--artifact-dir', '/tmp/a'], run.deps),
+    ).toBe(2);
+    expect(run.calls).toEqual([]);
+  });
+
   it('refuses a kind other than full or geometry', async () => {
     const run = bundleDeps({ status: 'unchanged' });
     expect(await main(['bundle', '--kind', 'filings'], run.deps)).toBe(2);
@@ -1062,6 +1083,56 @@ describe('bundle', () => {
     // only their order is looked at here.
     await main(['bundle', '--state', 'NC'], deps).catch(() => 1);
     expect(ran).toEqual(['s03-templates:NC', 's04-expand:NC', 's05-deadlines:NC', 's10-derive:NC']);
+  });
+});
+
+describe('promote', () => {
+  const VERSION = '20270614T090700Z-full';
+
+  it('needs --version and exactly one of --from and --pack', async () => {
+    const { deps } = fixtureDeps();
+    for (const args of [
+      ['--from', '/tmp/a'],
+      ['--version', VERSION],
+      ['--version', VERSION, '--from', '/tmp/a', '--pack', '/tmp/b'],
+      ['--version', VERSION, '--from', '/tmp/a', '--all'],
+      ['--version', VERSION, '--all'],
+      ['--version', '20270614T090700Z-geometry', '--from', '/tmp/a'],
+    ]) {
+      expect(await main(['promote', ...args], deps), args.join(' ')).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a refused promotion exits 1 and leaves no object in the target, its run record included', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    const empty = await mkdtemp(join(tmpdir(), 'promote-empty-'));
+    try {
+      expect(await main(['promote', '--version', VERSION, '--from', empty], deps)).toBe(1);
+      expect(bucketCalls.made[0]?.keys()).toEqual([]);
+      expect(bucketCalls.records).toEqual([]);
+      // A pack reads the pipeline's own home, which keeps its run records.
+      expect(await main(['promote', '--version', VERSION, '--pack', empty], deps)).toBe(1);
+      expect(bucketCalls.records).toHaveLength(1);
+    } finally {
+      await rm(empty, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('the artifact folder of filings', () => {
+  it('needs a value, and a run that publishes', async () => {
+    const { deps } = fixtureDeps();
+    for (const args of [
+      ['filings', '--artifact-dir'],
+      ['filings', '--artifact-dir', '/tmp/a', '--no-publish'],
+      ['filings', '--artifact-dir', '/tmp/a', '--plan-out', '/tmp/plan.json'],
+      ['filings', 'publish', '--run', 'run-one', '--artifact-dir'],
+      ['filings', 'publish', '--artifact-dir', '/tmp/a'],
+    ]) {
+      expect(await main(args, deps), args.join(' ')).toBe(2);
+    }
   });
 });
 

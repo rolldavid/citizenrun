@@ -49,8 +49,9 @@ import {
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
 import { SampleError, SampleKindsSchema, buildSampleKinds } from './bundle/sample-kinds.ts';
 import { PromotableVersionSchema } from './bundle/promote-artifact.ts';
-import { promoteFromDir } from './bundle/promote.ts';
-import type { PromoteResult } from './bundle/promote.ts';
+import { writeFilingsArtifact } from './bundle/filings-bundle.ts';
+import { packFromBucket, promoteFromDir } from './bundle/promote.ts';
+import type { PackResult, PromoteResult } from './bundle/promote.ts';
 import {
   changedSources,
   hourlyEntries,
@@ -562,6 +563,11 @@ export type Command = {
    * that only reads.
    */
   dryOnly?: true;
+  /**
+   * True for a run whose bucket is not the pipeline's home: it leaves no run record, so the bucket
+   * holds only what the command itself writes.
+   */
+  leavesNoRecord?: (args: ParsedArgs) => boolean;
 };
 
 function requireFetcher(fetcher: PipelineFetcher | null): PipelineFetcher {
@@ -1201,8 +1207,12 @@ function deriveCommand(module: StageModule): Command {
 }
 
 const BUNDLE_USAGE =
-  'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--dry-run]';
+  'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--artifact-dir <dir> [--artifact-all]] [--dry-run]';
 const STAGES_RAN = 'stages-ran';
+/** The folder a published bundle's promotion artifact is written to (PIPE-promote). */
+const ARTIFACT_DIR = 'artifact-dir';
+/** `bundle --artifact-all`: the complete artifact in place of the incremental one. */
+const ARTIFACT_ALL = 'artifact-all';
 
 function bundleCommand(deps: CliDeps): Command {
   return {
@@ -1210,13 +1220,25 @@ function bundleCommand(deps: CliDeps): Command {
     usage: BUNDLE_USAGE,
     // stage 3 grounds its quotes through the fetcher
     needsFetcher: () => true,
+    beforeEnv(args) {
+      const all = args.flags.get(ARTIFACT_ALL);
+      if (
+        (all !== undefined && (all !== SWITCH_ON || !args.flags.has(ARTIFACT_DIR))) ||
+        (args.flags.has(ARTIFACT_DIR) && args.flags.has(PLAN_OUT))
+      ) {
+        console.error('--artifact-dir writes a published bundle; --artifact-all needs it');
+        console.error(`usage: pnpm run pipeline ${BUNDLE_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
     async run(ctx, args) {
       const kind = args.flags.get('kind') ?? 'full';
       const planOut = args.flags.get(PLAN_OUT);
       const stagesRan = args.flags.get(STAGES_RAN);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== 'kind' && flag !== PLAN_OUT && flag !== STAGES_RAN,
+          (flag) => !['kind', PLAN_OUT, STAGES_RAN, ARTIFACT_DIR, ARTIFACT_ALL].includes(flag),
         ) ||
         (kind !== 'full' && kind !== 'geometry') ||
         (planOut !== undefined && stagesRan !== undefined) ||
@@ -1252,9 +1274,17 @@ function bundleCommand(deps: CliDeps): Command {
           return 1;
         }
       }
+      const artifactDir = folderFlag(args, ARTIFACT_DIR) ?? null;
       const result = await deps.runBundle(
         ctx,
-        { kind, dryRun: args.dryRun, states: stagesRan === undefined ? wanted : [] },
+        {
+          kind,
+          dryRun: args.dryRun,
+          states: stagesRan === undefined ? wanted : [],
+          ...(artifactDir === null
+            ? {}
+            : { artifactDir, artifactAll: args.flags.has(ARTIFACT_ALL) }),
+        },
         deps.bundleDeps(),
       );
       ctx.log.info('bundle.result', {
@@ -1740,8 +1770,8 @@ const wavesCommand: Command = {
 };
 
 const FILINGS_USAGE =
-  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--no-publish] [--dry-run] | filings [--state <ST,ST|all>] [--due] --plan-out <path> [--dry-run]';
-const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--dry-run]';
+  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--no-publish | --artifact-dir <dir>] [--dry-run] | filings [--state <ST,ST|all>] [--due] --plan-out <path> [--dry-run]';
+const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--artifact-dir <dir>] [--dry-run]';
 const NO_PUBLISH = 'no-publish';
 const HOURLY = 'hourly';
 /** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
@@ -1992,11 +2022,12 @@ function filingsStates(args: ParsedArgs): readonly string[] | null {
  * `--no-publish` it writes the stage outputs and the run's records only, running exactly the run's
  * planned sources when the run has a plan. With `--plan-out` it fetches nothing: it plans the run
  * (with `--due`, the sources due this hour; without, every source of the named states), writes the
- * plan to the home and `{ states }` to the path, and prints `states=<JSON array>` (PIPE-wf-filings). With no
+ * plan to the home and `{ states }` to the path, and prints `states=<JSON array>` (PIPE-wf-filings).
+ * With `--artifact-dir` a published bundle's promotion artifact is written there. With no
  * adapter registered it prints so and exits 0 without reading the environment.
  */
 function filingsCommand(deps: CliDeps): Command {
-  const allowed = new Set(['source', FROM_ARCHIVE, NO_PUBLISH, DUE, PLAN_OUT]);
+  const allowed = new Set(['source', FROM_ARCHIVE, NO_PUBLISH, DUE, PLAN_OUT, ARTIFACT_DIR]);
   return {
     name: 'filings',
     usage: FILINGS_USAGE,
@@ -2011,6 +2042,7 @@ function filingsCommand(deps: CliDeps): Command {
         switches.some((value) => value !== undefined && value !== SWITCH_ON) ||
         sources === undefined ||
         (args.flags.has(DUE) && !planning) ||
+        (args.flags.has(ARTIFACT_DIR) && (planning || args.flags.has(NO_PUBLISH))) ||
         (planning &&
           (sources !== null || args.flags.has(FROM_ARCHIVE) || args.flags.has(NO_PUBLISH)))
       ) {
@@ -2059,6 +2091,7 @@ function filingsCommand(deps: CliDeps): Command {
         adapters: registry.adapters,
         jurisdictions: registry.jurisdictions,
         publish: !noPublish,
+        artifactDir: folderFlag(args, ARTIFACT_DIR) ?? null,
         plan: noPublish ? await readRunPlan(ctx.bucket, ctx.runId) : null,
         localOnly: localOnlySources(
           registry.adapters,
@@ -2081,7 +2114,8 @@ function filingsCommand(deps: CliDeps): Command {
 
 /**
  * `filings publish --run <id>` (PIPE-wf-filings): the run's one filings-only bundle from every state job's
- * record, then the run's report under `reports/filings/`. Exit 1 when the publication was refused
+ * record, then the run's report under `reports/filings/`, then with `--artifact-dir` a published
+ * bundle's promotion artifact. Exit 1 when the publication was refused
  * or a changed source did not read back.
  */
 const filingsPublishCommand: Command = {
@@ -2091,7 +2125,7 @@ const filingsPublishCommand: Command = {
   beforeEnv(args) {
     const run = args.flags.get('run');
     if (
-      [...args.flags.keys()].some((flag) => flag !== 'run') ||
+      [...args.flags.keys()].some((flag) => flag !== 'run' && flag !== ARTIFACT_DIR) ||
       args.states !== null ||
       run === undefined ||
       !/^[A-Za-z0-9-]{1,64}$/.test(run)
@@ -2107,6 +2141,10 @@ const filingsPublishCommand: Command = {
     console.log(
       `${args.dryRun ? 'dry run ' : ''}filings publish: ${result.publication.status}, ${String(result.report.sources.length)} sources attempted, ${String(published)} published, ${String(result.report.registration_list_changed.length)} lists changed, ${String(result.report.registration_page_changed.length)} pages changed`,
     );
+    const dir = folderFlag(args, ARTIFACT_DIR) ?? null;
+    if (dir !== null && result.publication.status === 'published') {
+      await writeFilingsArtifact(ctx, { version: result.publication.version, dir });
+    }
     return result.exitCode;
   },
 };
@@ -6833,11 +6871,21 @@ function promoteSummary(version: string, result: PromoteResult): string {
   }
 }
 
+function packSummary(version: string, result: PackResult): string {
+  return result.status === 'packed'
+    ? `promote ${version}: packed files=${String(result.files)} bytes=${String(result.bytes)} complete=${String(result.complete)}`
+    : `promote ${version}: refused ${result.reason}`;
+}
+
+/** `promote --pack --all`: the complete artifact in place of the incremental one. */
+const PACK_ALL = 'all';
+
 /**
  * `promote --version <v> (--from <dir> | --pack <dir> [--all])` (PIPE-promote): exactly one of
- * `--from` and `--pack`. This build promotes a `money` artifact with `--from`; a `full` or
- * `filings` version and `--pack` exit 2. `--dry-run` runs steps 1 to 7 and prints the keys step 8
- * would upload.
+ * `--from` and `--pack`. `--from` promotes an artifact of any kind to the `DATA_*` bucket, leaving
+ * no run record in it; `--pack` writes the artifact of a published full or filings version.
+ * `--dry-run` runs steps 1 to 7 and prints the keys step 8 would upload, or counts what `--pack`
+ * would write.
  */
 function promoteCommand(): Command {
   const usageError = (message: string): Promise<number> => {
@@ -6849,12 +6897,13 @@ function promoteCommand(): Command {
     name: 'promote',
     usage: PROMOTE_USAGE,
     needsFetcher: () => false,
+    leavesNoRecord: (args) => args.flags.has('from'),
     beforeEnv(args) {
       const version = args.flags.get('version');
       const from = args.flags.get('from');
       const pack = args.flags.get('pack');
       const unknown = [...args.flags.keys()].filter(
-        (flag) => !['version', 'from', 'pack', 'all'].includes(flag),
+        (flag) => !['version', 'from', 'pack', PACK_ALL].includes(flag),
       );
       if (args.states !== null || unknown.length > 0) {
         return usageError('promote takes --version, --from or --pack, --all and --dry-run only');
@@ -6865,26 +6914,28 @@ function promoteCommand(): Command {
       if ((from === undefined) === (pack === undefined)) {
         return usageError('promote needs exactly one of --from <dir> and --pack <dir>');
       }
-      if (pack !== undefined) {
-        return usageError(
-          version.endsWith('-money')
-            ? 'a money version is promoted with --from only'
-            : '--pack is not available in this build',
-        );
+      if (pack !== undefined && !/-(full|filings)$/.test(version)) {
+        return usageError('a version of this kind is promoted with --from only');
       }
-      if (args.flags.has('all')) {
-        return usageError('--all is an option of --pack only');
-      }
-      if (!version.endsWith('-money')) {
-        return usageError('this build promotes a money artifact only');
-      }
-      if (from === '') {
-        return usageError('--from names a folder');
+      const all = args.flags.get(PACK_ALL);
+      if (all !== undefined && (all !== SWITCH_ON || pack === undefined)) {
+        return usageError('--all takes no value and is an option of --pack only');
       }
       return Promise.resolve(null);
     },
     async run(ctx, args) {
       const version = args.flags.get('version') ?? '';
+      const packDir = folderFlag(args, 'pack');
+      if (typeof packDir === 'string') {
+        const packed = await packFromBucket(ctx, {
+          version,
+          dir: packDir,
+          all: args.flags.has(PACK_ALL),
+          dryRun: args.dryRun,
+        });
+        console.log(packSummary(version, packed));
+        return packed.status === 'refused' ? 1 : 0;
+      }
       const dir = folderFlag(args, 'from');
       if (typeof dir !== 'string') {
         return 2;
@@ -7222,7 +7273,9 @@ export async function main(
   const chartersOnly =
     ownSpendingOnlySwitch === null ? null : takeSwitch(ownSpendingOnlySwitch.argv, CHARTERS_ONLY);
   const noticesSwitch = chartersOnly === null ? null : takeSwitch(chartersOnly.argv, NOTICES);
-  const replayState = noticesSwitch === null ? null : takeReplayState(noticesSwitch.argv);
+  const artifactAll = noticesSwitch === null ? null : takeSwitch(noticesSwitch.argv, ARTIFACT_ALL);
+  const packAll = artifactAll === null ? null : takeSwitch(artifactAll.argv, PACK_ALL);
+  const replayState = packAll === null ? null : takeReplayState(packAll.argv);
   if (
     help === null ||
     check === null ||
@@ -7256,6 +7309,8 @@ export async function main(
     ownSpendingOnlySwitch === null ||
     chartersOnly === null ||
     noticesSwitch === null ||
+    artifactAll === null ||
+    packAll === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7321,6 +7376,8 @@ export async function main(
       [ownSpendingOnlySwitch.on, OWN_SPENDING_ONLY],
       [chartersOnly.on, CHARTERS_ONLY],
       [noticesSwitch.on, NOTICES],
+      [artifactAll.on, ARTIFACT_ALL],
+      [packAll.on, PACK_ALL],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
@@ -7404,7 +7461,7 @@ export async function main(
     thrown = { error };
     throw error;
   } finally {
-    if (!args.dryRun) {
+    if (!args.dryRun && command.leavesNoRecord?.(args) !== true) {
       await writeRunRecord(
         ctx,
         buildRunRecord({
