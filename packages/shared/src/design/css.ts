@@ -319,7 +319,8 @@ export const DOCUMENT_PAGE_CSS: string =
 /**
  * The rules of the hero the server writes into a public page, one per line. The block mirrors the
  * app's public page at each breakpoint: the band at its top is where the announcement bar and the
- * app bar will stand, and its column is where the app's content column stands.
+ * app bar will stand, and its column is where the app's content column stands. The app renders
+ * beneath it, in its own box, until the hero is removed.
  */
 function publicHeroRules(): string[] {
   const title = `font:${cssFont('title')};letter-spacing:${String(typeRoles.title.tracking)}em`;
@@ -366,6 +367,14 @@ function publicHeroRules(): string[] {
     '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
     `.os-hero__confidence,.os-hero__source{display:block;font:${meta};color:var(--text-secondary);text-align:right}`,
     `.os-hero__note{padding-top:${px(space.x3)};font:${label}}`,
+    // The take-over. The hero stays in the page's flow, so a visitor whose app never starts reads
+    // it as a plain page, and it is drawn over the app's root, which is set in the one box it keeps
+    // once the hero is removed: the viewport's, from its top left corner. Removing the hero then
+    // moves nothing of the app's. The body's margin is the one react-native-web clears when the
+    // app starts; cleared here, the hero does not move when that happens.
+    'body{margin:0}',
+    '#os-hero{position:relative;z-index:1}',
+    '#os-hero~#root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0}',
   ];
 }
 
