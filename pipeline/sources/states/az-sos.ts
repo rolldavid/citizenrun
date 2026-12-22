@@ -26,6 +26,7 @@ import { z } from 'zod';
 import { bucketKeys } from '../../lib/bucket.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
+import type { StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { AmountFormatError, parseCents } from '../../money/amounts.ts';
 import type { CategoryResult, ContributorHash } from '../../money/categories/classify.ts';
@@ -62,8 +63,12 @@ export const AZ_SEARCH_PAGE = 'https://seethemoney.az.gov/Reporting/AdvancedSear
 export const AZ_EXPORT_URL = 'https://seethemoney.az.gov/Reporting/ExportReport/';
 /** The income export of every office measured 27 to 47 MB a cycle on 2026-12-21. */
 export const AZ_MAX_BYTES = 200_000_000;
+/** Extended pre-answer headers timeout for slow server-side CSV exports on seethemoney.az.gov. */
+export const AZ_EXPORT_HEADERS_TIMEOUT_MS = 120_000;
 /** Default daily request budget per run to stay within the host's 2,000-a-day cap. */
 export const AZ_DAILY_REQUEST_CAP = 2_000;
+/** Retries for a timeout before the server begins answering (zero bytes read). */
+export const AZ_TIMEOUT_RETRIES = 2;
 
 /** The page's election cycles (its CycleId values) as read on 2026-12-21, by the cycle's last year. */
 export const AZ_CYCLES: Readonly<Record<number, string>> = {
@@ -896,23 +901,51 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
     return entry;
   };
 
-  /** Streams one export through the fetcher; any answer but a stream ends the run's read. */
+  /**
+   * Streams one export through the fetcher; any answer but a stream ends the run's read. A timeout
+   * before the answer began (zero bytes read) is retried up to AZ_TIMEOUT_RETRIES times, so no row
+   * is ever counted twice.
+   */
   const stream = async (
     ctx: RunContext,
     url: string,
     consume: (body: Readable) => Promise<void>,
+    headersTimeoutMs?: number,
   ): Promise<void> => {
-    if (requests >= maxRequests) {
-      throw new AzSourceRefused(AZ_DATASET_ID, 'daily_cap');
+    const state = { answered: false };
+    let result: StreamResult | null = null;
+    for (let attempt = 0; attempt <= AZ_TIMEOUT_RETRIES; attempt += 1) {
+      if (requests >= maxRequests) {
+        throw new AzSourceRefused(AZ_DATASET_ID, 'daily_cap');
+      }
+      requests += 1;
+      result = await ctx.fetcher.stream(
+        {
+          url,
+          class: 'dataset',
+          state: AZ_STATE,
+          maxBytes: AZ_MAX_BYTES,
+          ...(headersTimeoutMs === undefined ? {} : { headersTimeoutMs }),
+        },
+        async (body) => {
+          state.answered = true;
+          await consume(body);
+          return 'done';
+        },
+      );
+      if (
+        state.answered ||
+        result.kind !== 'error' ||
+        result.reason !== 'timeout' ||
+        attempt === AZ_TIMEOUT_RETRIES
+      ) {
+        break;
+      }
+      ctx.log.info('az_sos.timeout_retry', { dataset: AZ_DATASET_ID, attempt: attempt + 1 });
     }
-    requests += 1;
-    const result = await ctx.fetcher.stream(
-      { url, class: 'dataset', state: AZ_STATE, maxBytes: AZ_MAX_BYTES },
-      async (body) => {
-        await consume(body);
-        return 'done';
-      },
-    );
+    if (result === null) {
+      throw new AzExportFailed('no_request');
+    }
     switch (result.kind) {
       case 'streamed':
         return;
@@ -1032,6 +1065,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
               throw new AzFieldsChanged(AZ_DATASET_ID, missing);
             }
           },
+          AZ_EXPORT_HEADERS_TIMEOUT_MS,
         );
         let rows = 0;
         for (const office of offices) {
@@ -1134,6 +1168,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
                 throw new AzFieldsChanged(AZ_DATASET_ID, missing);
               }
             },
+            AZ_EXPORT_HEADERS_TIMEOUT_MS,
           );
         }
         bump(cycleDropped, 'malformed_line', cycleCounts.malformed);

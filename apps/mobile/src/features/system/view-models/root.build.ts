@@ -88,6 +88,7 @@ export function buildShell(input: {
   me: Me | null;
   unreadActivity: number;
   unreadMessages: number;
+  showGetAppBar: boolean;
 }): RootViewModel['shell'] {
   const replacesNavigator = systemReplacesNavigator(input.system);
   return {
@@ -96,7 +97,7 @@ export function buildShell(input: {
     unread: { messages: input.unreadMessages, activity: input.unreadActivity },
     place: placeOf(input.me),
     signedIn: input.session.kind === 'ready',
-    showGetAppBar: false,
+    showGetAppBar: input.showGetAppBar,
     suspended: suspensionOf(input.me),
   };
 }

@@ -277,7 +277,8 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-309
             quote: '(1) Subject to subsection (2) of this section, the city council of a city of the primary class shall have the power by ordinance to fix the salaries of the officers and employees of the city and provide by ordinance for the forfeiting of the salary of any officer or employee.'
             citation: Neb. Rev. Stat. 15-309(1)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -426,7 +427,8 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-310
             quote: 'The officers and employees in cities of the first class shall receive such compensation as the mayor and city council shall fix by ordinance.'
             citation: Neb. Rev. Stat. 16-310
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -580,7 +582,8 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-108
             quote: 'The officers and employees of a city of the second class shall receive such compensation as the mayor and city council shall fix by ordinance.'
             citation: Neb. Rev. Stat. 17-108
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -658,7 +661,8 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-209
             quote: 'The appointive officials and other employees of the village shall receive such compensation as the chairperson and village board of trustees shall designate by ordinance;'
             citation: Neb. Rev. Stat. 17-209
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

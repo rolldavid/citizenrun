@@ -95,4 +95,14 @@ describe('the optimistic failure store', () => {
     expect(received).toHaveLength(1);
     expect(received[0]).toMatchObject({ action: 'run', code: 'daily_limit_reached' });
   });
+
+  it('accepts the metrics refresh action', () => {
+    const received: OptimisticFailure[] = [];
+    listen((failure) => received.push(failure));
+
+    reportOptimisticFailure({ action: 'metricsRefresh', code: 'internal' });
+
+    expect(received).toHaveLength(1);
+    expect(received[0]).toMatchObject({ action: 'metricsRefresh', code: 'internal' });
+  });
 });

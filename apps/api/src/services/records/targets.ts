@@ -28,6 +28,7 @@ import {
   memberVoteKey,
   ownWordsShown,
   parseClaimKey,
+  parseCommitteeSeatKey,
   parseFundingNoneKey,
   parseItemUrl,
   parseLocalMemberVoteKey,
@@ -35,6 +36,7 @@ import {
   parseMemberVoteKey,
   parsePersonQuoteKey,
   parseTopicLineKey,
+  recordShownForScope,
   topicLineKey,
   topicLinesShown,
 } from '@citizenrun/shared/record';
@@ -43,6 +45,7 @@ import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { spendingPeopleOfEntity } from './clock-elections.ts';
 import { topicListsPublished } from './context.ts';
+import { seatSourceUrl } from './person-service.ts';
 import { recordScopeOf } from './record-scope.ts';
 import { recordSectionsOf } from './section-gate.ts';
 import { topicLineMoneyScope } from './topic-lines.ts';
@@ -123,6 +126,8 @@ const RECORD_TARGET_TYPES = [
   'topic_line',
   'entity_topic_link',
   'person_document',
+  'committee_assignment',
+  'executive_action',
 ] as const;
 type RecordOnlyTargetType = (typeof RECORD_TARGET_TYPES)[number];
 const RECORD_TARGET_SET: ReadonlySet<string> = new Set(RECORD_TARGET_TYPES);
@@ -987,6 +992,136 @@ async function resolvePersonDocument(
   };
 }
 
+/**
+ * A committee seat by its key, `<committee key>|<person key>`: the seat's committee as its row
+ * (`targetId`), shown while the Record section shows the committee's scope and the committee is not
+ * retired. The cited page must be on the seat's own hosts: its sources' and its committee's pages.
+ */
+async function resolveCommitteeAssignment(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  const parts = parseCommitteeSeatKey(targetKey);
+  if (parts === null) {
+    return recordMissing('committee_assignment', targetKey);
+  }
+  // index: record_committees_source_key_key, people_source_key_key, committee_seats_pkey
+  const [row] = await tx.execute<{
+    committee_id: string;
+    scope: string;
+    url: string | null;
+    source_url: string;
+    retired: boolean;
+    sources: string[];
+    person_id: string;
+    slug: string;
+  }>(
+    sql`select s.committee_id, c.scope, c.url, c.source_url, c.retired_at is not null as retired,
+               s.sources, p.id as person_id, p.slug
+        from record_committees c
+        join committee_seats s on s.committee_id = c.id
+        join people p on p.id = s.person_id
+        where c.source_key = ${parts.committeeKey} and p.source_key = ${parts.personKey}`,
+    'objects',
+  );
+  if (row === undefined) {
+    return recordMissing('committee_assignment', targetKey);
+  }
+  const target = { targetType: 'committee_assignment' as const, targetKey };
+  const shows =
+    ctx.switches.recordsOn &&
+    recordShownForScope(ctx, row.scope) &&
+    !row.retired &&
+    !withdrawn(await activeOverridesFor(tx, [target]), target);
+  return {
+    ...NO_RECORD_FIELDS,
+    ...target,
+    targetId: row.committee_id,
+    personId: row.person_id,
+    personIds: [row.person_id],
+    personSlug: row.slug,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('committee_assignment', {
+      ...NO_HOST_FACTS,
+      itemHosts: hostsOf([
+        ...row.sources.map((sourceId) => seatSourceUrl(sourceId, parts.committeeKey)),
+        row.url,
+        row.source_url,
+      ]),
+    }),
+    clockPersonIds: [row.person_id],
+    // A committee seat has no item link: it is reported by its target alone.
+    itemUrl: null,
+  };
+}
+
+/** An executive act's key (T-executive_actions): `exec:<scope>:<office kind>:<source id>`. */
+const EXECUTIVE_ACTION_KEY = /^exec:(US|[A-Z]{2}):[a-z_0-9]+:.+$/;
+const EXECUTIVE_ACTION_KEY_MAX = 300;
+
+/**
+ * An executive act by its key: shown while the Record section shows its scope. The person is its
+ * holder on its date where the rows place one. The cited page must be on the act's own hosts.
+ */
+async function resolveExecutiveAction(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  if (targetKey.length > EXECUTIVE_ACTION_KEY_MAX || !EXECUTIVE_ACTION_KEY.test(targetKey)) {
+    return recordMissing('executive_action', targetKey);
+  }
+  // index: executive_actions_source_key_key, people_pkey
+  const [row] = await tx.execute<{
+    id: string;
+    scope: string;
+    person_id: string | null;
+    slug: string | null;
+    source_url: string;
+    document_url: string | null;
+  }>(
+    sql`select x.id, x.scope, x.person_id, p.slug, x.source_url, x.document_url
+        from executive_actions x
+        left join people p on p.id = x.person_id
+        where x.source_key = ${targetKey}`,
+    'objects',
+  );
+  if (row === undefined) {
+    return recordMissing('executive_action', targetKey);
+  }
+  const target = { targetType: 'executive_action' as const, targetKey };
+  const shows =
+    ctx.switches.recordsOn &&
+    recordShownForScope(ctx, row.scope) &&
+    !withdrawn(await activeOverridesFor(tx, [target]), target);
+  const people = row.person_id === null ? [] : [row.person_id];
+  return {
+    ...NO_RECORD_FIELDS,
+    ...target,
+    targetId: row.id,
+    personId: row.person_id,
+    personIds: people,
+    personSlug: row.slug,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('executive_action', {
+      ...NO_HOST_FACTS,
+      itemHosts: hostsOf([row.source_url, row.document_url]),
+    }),
+    clockPersonIds: people,
+    // An executive act has no item link: it is reported by its target alone.
+    itemUrl: null,
+  };
+}
+
 async function resolveTopicLine(
   tx: Db | Tx,
   ctx: RecordContext,
@@ -1139,6 +1274,10 @@ export async function resolveRecordTarget(
       return resolveEntityTopicLink(tx, ctx, target.targetKey);
     case 'person_document':
       return resolvePersonDocument(tx, ctx, target.targetKey);
+    case 'committee_assignment':
+      return resolveCommitteeAssignment(tx, ctx, target.targetKey);
+    case 'executive_action':
+      return resolveExecutiveAction(tx, ctx, target.targetKey);
   }
 }
 

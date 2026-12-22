@@ -115,6 +115,23 @@ describe('la-results', () => {
     ).rejects.toThrow(ResultsFormatError);
   });
 
+  it('extracts closed-primary party from workbook qualifiers without altering open contests', async () => {
+    const list = await laResults.parse(bytes('election-results-2026-06-27.xlsx'), DATE);
+    const demSen = list.find(
+      (t) => t.contestName === 'U. S. Senator' && t.districtText === 'Democratic Party',
+    );
+    const repSen = list.find(
+      (t) => t.contestName === 'U. S. Senator' && t.districtText === 'Republican Party',
+    );
+    const repPsc = list.find(
+      (t) => t.contestName === 'PSC' && t.districtText === 'District 1 - Republican Party',
+    );
+    expect(demSen?.partyText).toBe('DEM');
+    expect(repSen?.partyText).toBe('REP');
+    expect(repPsc?.partyText).toBe('REP');
+    expect(find(list, 'Sheriff', 'Jackson').partyText).toBeNull();
+  });
+
   it('the workbook URL is the one the results page builds', () => {
     expect(laWorkbookUrl(DATE)).toBe(
       'https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/20260627/Election+Results+(06-27-2026).xlsx',

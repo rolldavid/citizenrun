@@ -1489,4 +1489,79 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
     expect(coRead.counts['member_not_a_member']).toBe(3);
     expectQuotesClean(coRead, coBoardHtml);
   });
+
+  it('reads single-member-column contact tables, board of education/directors headings, 3-line seat cards, and sub-district/Roman seats', () => {
+    expect(seatLabelOf('Sub-District 3')).toBe('Subdistrict 3');
+    expect(seatKey('Subdistrict 3')).toBe('3');
+    expect(seatLabelOf('District IX')).toBe('District IX');
+    expect(seatKey('District IX')).toBe('9');
+
+    // Single-member-column + contact table (common on IL/MI/WI/NY/PA municipal and school sites).
+    const singleColHtml = `<main><h1>Board of Trustees</h1><table>
+      <tr><th>Trustee</th><th>Email</th><th>Phone</th></tr>
+      <tr><td>Avery Quill</td><td>aquill@fixture.example.gov</td><td>(555) 010-1001</td></tr>
+      <tr><td>Blake Marrow</td><td>bmarrow@fixture.example.gov</td><td>(555) 010-1002</td></tr>
+    </table></main>`;
+    const singleColRead = page(singleColHtml);
+    expect(singleColRead.family).toBe('table');
+    expect(summary(singleColRead).map((m) => [m.name, m.role])).toEqual([
+      ['Avery Quill', 'member'],
+      ['Blake Marrow', 'member'],
+    ]);
+    expectQuotesClean(singleColRead, singleColHtml);
+
+    // Reject a generic bare "Name" + "Email" table (could be staff or committee).
+    const genericNameHtml = `<main><h1>Contact Directory</h1><table>
+      <tr><th>Name</th><th>Email</th></tr>
+      <tr><td>Avery Quill</td><td>aquill@fixture.example.gov</td></tr>
+      <tr><td>Blake Marrow</td><td>bmarrow@fixture.example.gov</td></tr>
+    </table></main>`;
+    expect(page(genericNameHtml).members).toEqual([]);
+
+    // Board of Directors heading with 3-line (Name, Title, Seat, Term) profile cards.
+    const boardCardsHtml = `<main>
+      <h1>Board of Directors</h1>
+      <div class="board-member">
+        <p>Morgan Ellery</p>
+        <p>Board President</p>
+        <p>Sub-District 1</p>
+        <p>Term Expires: June 2028</p>
+      </div>
+      <div class="board-member">
+        <p>Reese Calloway</p>
+        <p>Vice President</p>
+        <p>Sub-District 2</p>
+        <p>Term Expires: June 2028</p>
+      </div>
+    </main>`;
+    const boardCardsRead = page(boardCardsHtml);
+    expect(boardCardsRead.family).toBe('council_roster');
+    expect(summary(boardCardsRead).map((m) => [m.name, m.seat, m.end])).toEqual([
+      ['Morgan Ellery', 'Subdistrict 1', '2028-06'],
+      ['Reese Calloway', 'Subdistrict 2', '2028-06'],
+    ]);
+    expectQuotesClean(boardCardsRead, boardCardsHtml);
+
+    // Village President & Board of Trustees heading with 3-line <p> blocks.
+    const villageHtml = `<main>
+      <h1>Village President &amp; Board of Trustees</h1>
+      <p><strong>Harper Lune</strong><br>Village Trustee<br>Ward 1<br>Term Expires: 2029</p>
+      <p><strong>Dana Okafor-Reyes</strong><br>Village Trustee<br>Ward 2<br>Term Expires: 2027</p>
+    </main>`;
+    const villageRead = page(villageHtml);
+    expect(villageRead.family).toBe('council_roster');
+    expect(summary(villageRead).map((m) => [m.name, m.seat, m.end])).toEqual([
+      ['Harper Lune', 'Ward 1', '2029'],
+      ['Dana Okafor-Reyes', 'Ward 2', '2027'],
+    ]);
+    expectQuotesClean(villageRead, villageHtml);
+
+    // Reject Foundation Board of Directors (non-governing nonprofit).
+    const foundationHtml = `<main>
+      <h1>Education Foundation Board of Directors</h1>
+      <div class="board-member"><p>Morgan Ellery</p><p>Director</p></div>
+      <div class="board-member"><p>Reese Calloway</p><p>Director</p></div>
+    </main>`;
+    expect(page(foundationHtml).members).toEqual([]);
+  });
 });

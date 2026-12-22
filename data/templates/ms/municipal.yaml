@@ -51,7 +51,8 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2018/html/HB/1100-1199/HB1114SG.htm
             quote: 'the mayor and board of aldermen of all municipalities operating under this chapter shall have the power and authority to appoint a street commissioner, and such other officers and employees as may be necessary, and to prescribe the duties and fix the compensation of all such officers and employees.'
             citation: 'Miss. Code Ann. 21-3-5'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -124,7 +125,8 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2018/html/HB/1100-1199/HB1114SG.htm
             quote: 'the mayor and board of aldermen of all municipalities operating under this chapter shall have the power and authority to appoint a street commissioner, and such other officers and employees as may be necessary, and to prescribe the duties and fix the compensation of all such officers and employees.'
             citation: 'Miss. Code Ann. 21-3-5'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

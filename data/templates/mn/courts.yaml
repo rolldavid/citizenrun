@@ -29,7 +29,12 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/480.04'
+        quote: 'The court shall have power to issue to all courts of inferior jurisdiction and to all corporations and individuals, writs of error, certiorari, mandamus, prohibition, quo warranto and all other writs and processes, whether especially provided for by statute or not, that are necessary to the execution of the laws and the furtherance of justice.'
+        citation: 'Minn. Stat. § 480.04'
     pay:
       kind: 'salary'
       amount_cents: 23642900
@@ -97,7 +102,12 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/480.04'
+        quote: 'The court shall have power to issue to all courts of inferior jurisdiction and to all corporations and individuals, writs of error, certiorari, mandamus, prohibition, quo warranto and all other writs and processes, whether especially provided for by statute or not, that are necessary to the execution of the laws and the furtherance of justice.'
+        citation: 'Minn. Stat. § 480.04'
     pay:
       kind: 'salary'
       amount_cents: 21493500

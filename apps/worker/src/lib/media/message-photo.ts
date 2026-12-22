@@ -16,11 +16,12 @@ import type { JobContext } from '../../context.ts';
 import { RetryableJobError } from '../../jobs/types.ts';
 import {
   ObjectTooLargeError,
-  deleteKeys,
   getObjectBytes,
   headObject,
+  listKeys,
   putObject,
 } from '../bucket-ops.ts';
+import { deleteMediaObjects } from '../media-delete.ts';
 import { isExactBlocked, isNearBlocked } from './blocklist.ts';
 import { imageBand } from './classifier-bands.ts';
 import { ClassifierError } from './classifier.ts';
@@ -104,15 +105,32 @@ async function blockMessage(ctx: JobContext, message: LoadedMessage): Promise<'b
   return 'blocked';
 }
 
+// A photo its sender removed while it was processing: the original and every derivative already
+// written under the message's prefix go through the media trash (OPS-media-trash).
+async function deleteRemovedObjects(
+  ctx: JobContext,
+  input: { conversationId: string; messageId: string; uploadKey: string | null },
+): Promise<void> {
+  const objects = input.uploadKey === null ? [] : [input.uploadKey];
+  const { prefix } = messageMediaKeys(input.conversationId, input.messageId);
+  for await (const item of listKeys(ctx.storage.media, prefix, ctx.signal)) {
+    objects.push(item.key);
+  }
+  await deleteMediaObjects(ctx.storage.media, objects, 'cleanup', {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
+}
+
 // Step 2: removed by its sender while processing. Every object goes, the row leaves `processing`,
 // and nobody is told.
 async function discardRemoved(ctx: JobContext, message: LoadedMessage): Promise<void> {
-  const keys = messageMediaKeys(message.conversation_id, message.id);
-  const objects = [keys.full, keys.thumb];
-  if (message.upload_key !== null) {
-    objects.unshift(message.upload_key);
-  }
-  await deleteKeys(ctx.storage.media, objects, { signal: ctx.signal });
+  await deleteRemovedObjects(ctx, {
+    conversationId: message.conversation_id,
+    messageId: message.id,
+    uploadKey: message.upload_key,
+  });
   await ctx.db.transaction(async (tx) => {
     if (message.upload_id !== null) {
       await markOriginalDeleted(ctx, tx, message.upload_id);
@@ -364,12 +382,14 @@ export async function deliverMessagePhoto(
 
   // After the commit: never a bucket call inside a transaction.
   if (result === 'discarded') {
-    await deleteKeys(ctx.storage.media, [input.uploadKey, keys.full, keys.thumb], {
+    await deleteRemovedObjects(ctx, { conversationId, messageId, uploadKey: input.uploadKey });
+  } else if (result === 'sent') {
+    // A delivered photo's original goes, through the media trash (OPS-media-trash).
+    await deleteMediaObjects(ctx.storage.media, [input.uploadKey], 'cleanup', {
+      now: ctx.now(),
+      log: ctx.log,
       signal: ctx.signal,
     });
-  } else if (result === 'sent') {
-    // A delivered photo's original goes.
-    await deleteKeys(ctx.storage.media, [input.uploadKey], { signal: ctx.signal });
     await markOriginalDeleted(ctx, ctx.db, uploadId);
   }
   return result;

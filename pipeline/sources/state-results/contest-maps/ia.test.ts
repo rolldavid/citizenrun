@@ -25,6 +25,9 @@ function office(
 const POLK = 'census:190153';
 const LINN = 'census:190113';
 const DES_MOINES = 'census:190201';
+const DM_SCHOOL = 'census:190301';
+const DMACC = 'census:190401';
+const POLK_SWCD = 'census:190501';
 
 const PARSE: ParseContext = {
   state: 'IA',
@@ -35,6 +38,24 @@ const PARSE: ParseContext = {
     { key: POLK, name: 'Polk County', kind: 'county', parentKey: 'state:IA' },
     { key: LINN, name: 'Linn County', kind: 'county', parentKey: 'state:IA' },
     { key: DES_MOINES, name: 'Des Moines city', kind: 'city', parentKey: POLK },
+    {
+      key: DM_SCHOOL,
+      name: 'Des Moines Independent School District',
+      kind: 'school_district',
+      parentKey: POLK,
+    },
+    {
+      key: DMACC,
+      name: 'Des Moines Area Community College',
+      kind: 'school_district',
+      parentKey: 'state:IA',
+    },
+    {
+      key: POLK_SWCD,
+      name: 'Polk County Soil and Water Conservation District',
+      kind: 'special_district',
+      parentKey: POLK,
+    },
   ],
   districts: [
     { key: 'tiger:state:19', jurisdictionKey: 'state:IA', name: 'Iowa' },
@@ -139,6 +160,34 @@ const PARSE: ParseContext = {
       POLK,
     ),
     office(
+      'ia-polk-hospital',
+      'hospital-district-board',
+      'Polk County Hospital Trustees',
+      'tiger:county:19153',
+      POLK,
+    ),
+    office(
+      'ia-dmacc-d4',
+      'community-college-board',
+      'Des Moines Area Community College Board of Directors, District 4',
+      `parent_fallback:${DMACC}:district-4`,
+      DMACC,
+    ),
+    office(
+      'ia-dm-school-board',
+      'school-board',
+      'Des Moines Independent School District Board of Directors',
+      'tiger:unsd:1908970',
+      DM_SCHOOL,
+    ),
+    office(
+      'ia-polk-swcd',
+      'soil-water-conservation-board',
+      'Polk County Soil and Water Conservation District Commissioners',
+      'tiger:county:19153',
+      POLK_SWCD,
+    ),
+    office(
       'ia-des-moines-mayor',
       'mayor',
       'Des Moines city Mayor',
@@ -225,6 +274,27 @@ const CASES: readonly {
     jurisdiction: 'Polk County',
     slug: 'ia-polk-auditor',
   },
+  {
+    rule: 'county-hospital-trustees',
+    office: 'Polk County Public Hospital Trustees',
+    slug: 'ia-polk-hospital',
+  },
+  {
+    rule: 'community-college-board',
+    office: 'Des Moines Area Community College Board of Directors - District 4',
+    slug: 'ia-dmacc-d4',
+  },
+  {
+    rule: 'school-board',
+    office: 'Des Moines Independent School District Board of Directors',
+    slug: 'ia-dm-school-board',
+  },
+  {
+    rule: 'soil-water',
+    office: 'Soil and Water Conservation District Commissioner',
+    jurisdiction: 'Polk County',
+    slug: 'ia-polk-swcd',
+  },
   { rule: 'municipal-mayor', office: 'Des Moines Mayor', slug: 'ia-des-moines-mayor' },
   {
     rule: 'municipal-council',
@@ -281,6 +351,29 @@ describe('ia results contest map', () => {
     expect(resolveOffice(row('Des Moines City Council At-Large'), PARSE)).toBe(
       'ia-des-moines-council-at-large',
     );
+    expect(
+      resolveOffice(row('United States Representative - District 3 - Democratic Party'), PARSE),
+    ).toBe('ia-us-house-3');
+    expect(resolveOffice(row('State Senator - District 17 - Republican Party'), PARSE)).toBe(
+      'ia-state-senate-17',
+    );
+    expect(
+      resolveOffice(
+        row('County Auditor & Commissioner of Elections - Democratic Party', {
+          jurisdiction: 'Polk County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ia-polk-auditor');
+    expect(resolveOffice(row('DMACC Director District 4'), PARSE)).toBe('ia-dmacc-d4');
+    expect(resolveOffice(row('Des Moines CSD School Board'), PARSE)).toBe('ia-dm-school-board');
+    expect(resolveOffice(row('Mayor - Des Moines'), PARSE)).toBe('ia-des-moines-mayor');
+    expect(resolveOffice(row('Des Moines City Council - Ward 3'), PARSE)).toBe(
+      'ia-des-moines-council-ward-3',
+    );
+    expect(
+      resolveOffice(row('Polk County Soil and Water Conservation District Commissioners'), PARSE),
+    ).toBe('ia-polk-swcd');
   });
 
   it('rejects presidential, judicial retention, public measures, placeholders, and out-of-range seats', () => {

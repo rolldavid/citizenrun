@@ -109,7 +109,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/71/00.059.001.000..HTM'
         quote: 'The board shall be an independent administrative board and consist of 11 members: the State Treasurer, ex officio, the Secretary of Banking and Securities, ex officio, two Senators, two members of the House of Representatives and five members appointed by the Governor'
         citation: '71 Pa.C.S. § 5901(a)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 25387000
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Governor $253,870 4.2% $264,533'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule (Nov. 10, 2026), Governor'
     pay_range: null
     benefits: null
     eligibility:
@@ -184,8 +190,19 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
       citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
-    powers: []
-    pay: null
+    powers:
+      - power: state-legislation
+        relevance: 1
+        source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM
+        quote: 'he shall be President of the Senate. As such, he may vote in case of a tie on any question except the final passage of a bill or joint resolution, the adoption of a conference report or the concurrence in amendments made by the House of Representatives.'
+        citation: 'Pa. Const. art. IV, § 4'
+    pay:
+      kind: salary
+      amount_cents: 21324800
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Lieutenant Governor $213,248 4.2% $222,204'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule (Nov. 10, 2026), Lieutenant Governor'
     pay_range: null
     benefits: null
     eligibility:
@@ -270,7 +287,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1980/0/0164..HTM'
         quote: 'The Attorney General shall have the power to prosecute in any county criminal court the following cases:'
         citation: 'Commonwealth Attorneys Act § 205(a)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21121900
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Attorney General $211,219 4.2% $220,090'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule (Nov. 10, 2026), Attorney General'
     pay_range: null
     benefits: null
     eligibility:
@@ -349,8 +372,19 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
       citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
-    powers: []
-    pay: null
+    powers:
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM
+        quote: 'The financial affairs of any entity funded or financially aided by the Commonwealth, and all departments, boards, commissions, agencies, instrumentalities, authorities and institutions of the Commonwealth, shall be subject to audits made in accordance with generally accepted auditing standards.'
+        citation: 'Pa. Const. art. VIII, § 10'
+    pay:
+      kind: salary
+      amount_cents: 21121900
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Auditor General $211,219 4.2% $220,090'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule (Nov. 10, 2026), Auditor General'
     pay_range: null
     benefits: null
     eligibility: []
@@ -420,7 +454,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
         quote: 'The board shall be an independent administrative board and shall consist of 15 members: the Secretary of Education, ex officio; the State Treasurer, ex officio;'
         citation: '24 Pa.C.S. § 8501(a)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21121900
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'State Treasurer $211,219 4.2% $220,090'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule (Nov. 10, 2026), State Treasurer'
     pay_range: null
     benefits: null
     eligibility: []

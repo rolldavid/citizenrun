@@ -580,11 +580,21 @@ describe('Montana statute pass, school', () => {
     expect(powerRows(board.slug)).toEqual([]);
   });
 
-  it('the county superintendent has no statute power an id names', () => {
-    // 20-3-205's duties (supervision, oaths, classification, levy computations reported to the
-    // commissioners) match no power id, and the type has no national default.
-    expect(mergedEntry('county', 'county-superintendent-of-schools').powers).toEqual([]);
-    expect(powerRows(mergedOffice(FLATHEAD_COUNTY, 'school-superintendent').slug)).toEqual([]);
+  it('the county superintendent carries school supervision powers', () => {
+    // MCA § 20-3-205(1) vests general supervision of county schools in the county superintendent.
+    expect(
+      mergedEntry('county', 'county-superintendent-of-schools').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+      ]),
+    ).toEqual([['school-governance', 2, 'MCA § 20-3-205(1)']]);
+    expect(
+      powerRows(mergedOffice(FLATHEAD_COUNTY, 'school-superintendent').slug).map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([['school-governance', 2]]);
   });
 
   it('terms start as the law says', () => {

@@ -29,7 +29,12 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect9/'
+        quote: 'The Supreme Court shall have jurisdiction to review, upon appeal, any decision of the district courts, or the judges thereof, any order of the public utilities commission, any order of the industrial accident board'
+        citation: 'Idaho Const. art. V, § 9'
     pay: null
     pay_range: null
     benefits: null
@@ -106,7 +111,12 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2406/'
+        quote: 'the Idaho court of appeals shall have jurisdiction to hear and to decide all cases assigned to it by the Idaho supreme court; provided, that the supreme court shall not assign cases invoking the supreme court’s original jurisdiction, nor appeals from imposition of sentences of capital punishment in criminal cases'
+        citation: 'Idaho Code § 1-2406(1)'
     pay: null
     pay_range: null
     benefits: null

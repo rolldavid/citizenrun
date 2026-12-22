@@ -303,7 +303,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-668/
+            quote: 'The officers shall seal the envelopes and direct them to the clerk of the circuit court for the county or city.'
+            citation: 'Va. Code § 24.2-668(A)'
         pay:
           rule: county_pay
         pay_range: null
@@ -982,7 +987,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-668/
+            quote: 'The officers shall seal the envelopes and direct them to the clerk of the circuit court for the county or city.'
+            citation: 'Va. Code § 24.2-668(A)'
         pay:
           rule: county_pay
         pay_range: null
@@ -1046,7 +1056,22 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/charters/virginia-beach/
+            quote: 'The mayor shall preside over the meetings of the council, shall act as head of the city government for ceremonial purposes and shall have such other rights and duties as the council may prescribe, in addition to all the rights and privileges of councilmen of the city.'
+            citation: 'Virginia Beach City Charter § 3.07'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/charters/virginia-beach/
+            quote: 'The mayor shall preside over the meetings of the council, shall act as head of the city government for ceremonial purposes and shall have such other rights and duties as the council may prescribe, in addition to all the rights and privileges of councilmen of the city.'
+            citation: 'Virginia Beach City Charter § 3.07'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/charters/virginia-beach/
+            quote: 'The mayor shall preside over the meetings of the council, shall act as head of the city government for ceremonial purposes and shall have such other rights and duties as the council may prescribe, in addition to all the rights and privileges of councilmen of the city.'
+            citation: 'Virginia Beach City Charter § 3.07'
         pay:
           local: true
         pay_range: null
@@ -1105,7 +1130,22 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/charters/norfolk/
+            quote: 'On and after July 1, 2006, the city council shall consist of seven members, each elected from single-member wards as provided in § 3.2, and a mayor elected at-large.'
+            citation: 'Norfolk City Charter § 5.1'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/charters/norfolk/
+            quote: 'On and after July 1, 2006, the city council shall consist of seven members, each elected from single-member wards as provided in § 3.2, and a mayor elected at-large.'
+            citation: 'Norfolk City Charter § 5.1'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/charters/norfolk/
+            quote: 'On and after July 1, 2006, the city council shall consist of seven members, each elected from single-member wards as provided in § 3.2, and a mayor elected at-large.'
+            citation: 'Norfolk City Charter § 5.1'
         pay:
           local: true
         pay_range: null
@@ -1160,7 +1200,22 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/charters/richmond/
+            quote: "the mayor shall have the power to veto any city ordinance by written notice of veto delivered to the city clerk within 14 calendar days of council's actions"
+            citation: 'Richmond City Charter § 5.05'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/charters/richmond/
+            quote: "the mayor shall have the power to veto any city ordinance by written notice of veto delivered to the city clerk within 14 calendar days of council's actions"
+            citation: 'Richmond City Charter § 5.05'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/charters/richmond/
+            quote: 'the mayor shall submit to the council: (a) separate current expense budgets for the general operation of the city government, for the public schools and for each utility as defined in Chapter 13 of this charter; (b) a budget message; and (c) a capital budget.'
+            citation: 'Richmond City Charter § 6.02'
         pay:
           local: true
         pay_range: null
@@ -2300,7 +2355,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2356,7 +2412,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2412,7 +2469,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2468,7 +2526,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2524,7 +2583,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2580,7 +2640,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2636,7 +2697,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2692,7 +2754,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2748,7 +2811,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2804,7 +2868,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2860,7 +2925,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2916,7 +2982,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2972,7 +3039,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3028,7 +3096,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3084,7 +3153,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3136,7 +3206,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3188,7 +3259,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3240,7 +3312,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3292,7 +3365,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3344,7 +3418,8 @@ government_types:
             source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
             quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
             citation: 'Va. Code § 40.1-57.2(A)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3808,7 +3883,13 @@ special_districts:
             source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
             quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
             citation: 'Va. Code § 10.1-546'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-531/
+          quote: 'A district director shall receive no compensation for his services, but shall be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of his duties.'
+          citation: 'Va. Code § 10.1-531'
         pay_range: null
         benefits: null
         eligibility:
@@ -3859,7 +3940,13 @@ special_districts:
             source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
             quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
             citation: 'Va. Code § 10.1-546'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-531/
+          quote: 'A district director shall receive no compensation for his services, but shall be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of his duties.'
+          citation: 'Va. Code § 10.1-531'
         pay_range: null
         benefits: null
         eligibility:
@@ -3910,7 +3997,13 @@ special_districts:
             source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
             quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
             citation: 'Va. Code § 10.1-546'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-531/
+          quote: 'A district director shall receive no compensation for his services, but shall be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of his duties.'
+          citation: 'Va. Code § 10.1-531'
         pay_range: null
         benefits: null
         eligibility:
@@ -3961,7 +4054,13 @@ special_districts:
             source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
             quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
             citation: 'Va. Code § 10.1-546'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-531/
+          quote: 'A district director shall receive no compensation for his services, but shall be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of his duties.'
+          citation: 'Va. Code § 10.1-531'
         pay_range: null
         benefits: null
         eligibility:

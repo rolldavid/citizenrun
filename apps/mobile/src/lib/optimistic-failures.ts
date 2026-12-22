@@ -9,7 +9,8 @@ export type OptimisticAction =
   | 'unlike'
   | 'run'
   | 'repost' // E-POST-07
-  | 'unrepost'; // E-POST-08
+  | 'unrepost' // E-POST-08
+  | 'metricsRefresh';
 export type OptimisticFailure = {
   readonly seq: number;
   readonly action: OptimisticAction;

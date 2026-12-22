@@ -1,4 +1,5 @@
-// The record pages (E-RWEB-01 to E-RWEB-07, D-949): the shell for everyone, indexed, with head tags
+// The record pages (E-RWEB-01 to E-RWEB-08, D-949): the shell for everyone, indexed (all but
+// E-RWEB-08, which is `noindex`), with head tags
 // from the meta builders and a page-data block holding the exact logged-out body of the screen's
 // `/v1` read, rebuilt on every request under the switches, holds and overrides in force. The
 // values come from the funding, record and people services only; nothing here reads a table.
@@ -18,6 +19,7 @@ import { committeePageName, fundingVisible } from '../services/funding/web-statu
 import { loadPersonDetail } from '../services/people/get-person.ts';
 import { resolveRecordContext } from '../services/records/context.ts';
 import { listCorrections } from '../services/records/corrections.ts';
+import { listPersonExecutiveActions } from '../services/records/executive-actions.ts';
 import { buildMeasureDetail } from '../services/records/measures.ts';
 import { buildPersonRecord } from '../services/records/person-record.ts';
 import { buildRubric } from '../services/records/rubric.ts';
@@ -47,6 +49,10 @@ const MEASURE_SLUG_MAX = 160;
 const CORRECTIONS_FIRST_PAGE = { limit: 20 } as const;
 // The first page of E-REC-02 with no query, as the screen reads it.
 const VOTES_FIRST_PAGE = { bodyKey: null, group: 'votes', cursor: null, limit: 20 } as const;
+// The first page of E-REC-12 with every kind, as the screen reads it (E-RWEB-08).
+const ACTIONS_FIRST_PAGE = { kind: null, cursor: null, limit: 20 } as const;
+// The fourth segment of E-RWEB-08's path; no issue id of the reference list is this word.
+const ACTIONS_SEGMENT = 'actions';
 
 type PageInput = { deps: Deps; now: Date; t: TFunction; origin: string };
 
@@ -131,25 +137,40 @@ async function methodPagesVisible(input: PageInput): Promise<boolean> {
 }
 
 /**
- * A record or measure path whose subject shows, before its data block. `issueId` is set for an
- * issue route.
+ * Which page under `/c/:slug/record` a path names: the Record section (E-RWEB-05), one issue's
+ * votes (E-RWEB-06) or the executive actions (E-RWEB-08).
  */
+type RecordView = { kind: 'record' } | { kind: 'issue'; issueId: string } | { kind: 'actions' };
+
+/** The sub-path of a record view, for its canonical path and its redirects. */
+function recordRest(view: RecordView): string {
+  switch (view.kind) {
+    case 'record':
+      return '/record';
+    case 'issue':
+      return `/record/${view.issueId}`;
+    case 'actions':
+      return `/record/${ACTIONS_SEGMENT}`;
+  }
+}
+
+/** A record or measure path whose subject shows, before its data block. */
 type RecordSubject =
-  | { kind: 'shown_person'; id: string; slug: string; name: string; issueId: string | null }
+  | { kind: 'shown_person'; id: string; slug: string; name: string; view: RecordView }
   | { kind: 'shown_measure'; slug: string; identifier: string };
 
 /**
- * E-RWEB-05 and E-RWEB-06: the person a record path names, with no viewer (L-person-resolve
- * through the person read's service): shown, a 301 to the lower-case or survivor's same sub-path,
- * or not found (unknown, roster-only, the Record section not shown by E-REC-01's rule, or an
- * unknown issue).
+ * E-RWEB-05, E-RWEB-06 and E-RWEB-08: the person a record path names, with no viewer
+ * (L-person-resolve through the person read's service): shown, a 301 to the lower-case or
+ * survivor's same sub-path, or not found (unknown, roster-only, the Record section not shown by
+ * E-REC-01's rule, or an unknown issue).
  */
 async function recordPersonGate(
   input: PageInput,
   slug: string,
-  issueId: string | null,
+  view: RecordView,
 ): Promise<RecordPageResult | RecordSubject> {
-  const rest = issueId === null ? '/record' : `/record/${issueId}`;
+  const rest = recordRest(view);
   const lower = slug.toLowerCase();
   if (lower !== slug) {
     return LOWER_SLUG.test(lower)
@@ -173,10 +194,10 @@ async function recordPersonGate(
   if (!(await recordSectionShown(input.deps, input.now, person.id))) {
     return NOT_FOUND;
   }
-  if (issueId !== null && !(await issueExists(input.deps, issueId))) {
+  if (view.kind === 'issue' && !(await issueExists(input.deps, view.issueId))) {
     return NOT_FOUND;
   }
-  return { kind: 'shown_person', id: person.id, slug: person.slug, name: person.name, issueId };
+  return { kind: 'shown_person', id: person.id, slug: person.slug, name: person.name, view };
 }
 
 /**
@@ -199,10 +220,42 @@ async function measureGate(
 }
 
 /**
- * The answer for a record or measure path (E-RWEB-05 to E-RWEB-07): a redirect or not found as the
+ * E-RWEB-08: the executive actions page, `noindex`, whose data block is the logged-out body of
+ * E-REC-12's first page with every kind, built with no viewer.
+ */
+async function actionsPage(
+  input: PageInput,
+  gate: { id: string; slug: string; name: string },
+): Promise<RecordPageResult> {
+  const page = await listPersonExecutiveActions(input.deps.db, await readContext(input), {
+    personId: gate.id,
+    ...ACTIONS_FIRST_PAGE,
+  });
+  if (page === 'not_found') {
+    return NOT_FOUND;
+  }
+  const path = `/c/${gate.slug}${recordRest({ kind: 'actions' })}`;
+  return {
+    kind: 'page',
+    meta: {
+      ...recordPageMeta({ name: gate.name, path }, input.t, input.origin),
+      robots: 'noindex',
+    },
+    data: {
+      v: 1,
+      route: 'person_record_actions',
+      params: { slug: gate.slug },
+      mode: 'placeholder',
+      data: page,
+    },
+  };
+}
+
+/**
+ * The answer for a record or measure path (E-RWEB-05 to E-RWEB-08): a redirect or not found as the
  * gate answered, else the page whose data block is the logged-out body of E-REC-01, E-REC-02's
- * first page or E-REC-03 (D-949), built with no viewer under the switches, holds and overrides in
- * force.
+ * first page, E-REC-12's first page or E-REC-03 (D-949), built with no viewer under the switches,
+ * holds and overrides in force.
  */
 async function subjectPage(
   input: PageInput,
@@ -214,6 +267,10 @@ async function subjectPage(
   if (gate.kind !== 'shown_person') {
     return gate;
   }
+  const { view } = gate;
+  if (view.kind === 'actions') {
+    return actionsPage(input, gate);
+  }
   const ctx = await readContext(input);
   const record = await buildPersonRecord(input.deps.db, input.deps, ctx, {
     id: gate.id,
@@ -223,7 +280,7 @@ async function subjectPage(
   if (record === 'not_found') {
     return NOT_FOUND;
   }
-  if (gate.issueId === null) {
+  if (view.kind === 'record') {
     const path = `/c/${gate.slug}/record`;
     return {
       kind: 'page',
@@ -239,14 +296,14 @@ async function subjectPage(
   }
   const page = await buildVoteRowsPage(input.deps.db, ctx, {
     id: gate.id,
-    issueId: gate.issueId,
+    issueId: view.issueId,
     ...VOTES_FIRST_PAGE,
   });
   if (page === 'not_found') {
     return NOT_FOUND;
   }
-  const topic = record.topics.find((item) => item.issueId === gate.issueId) ?? null;
-  const path = `/c/${gate.slug}/record/${gate.issueId}`;
+  const topic = record.topics.find((item) => item.issueId === view.issueId) ?? null;
+  const path = `/c/${gate.slug}${recordRest(view)}`;
   const line =
     topic === null
       ? null
@@ -257,7 +314,7 @@ async function subjectPage(
     data: {
       v: 1,
       route: 'person_record_issue',
-      params: { slug: gate.slug, issueId: gate.issueId },
+      params: { slug: gate.slug, issueId: view.issueId },
       mode: 'placeholder',
       data: page,
     },
@@ -352,10 +409,14 @@ export async function resolveRecordPage(input: PageInput, path: string): Promise
   const issueId = segments[3];
   if (first === 'c' && third === 'record' && second !== undefined) {
     if (segments.length === 3) {
-      return subjectPage(input, await recordPersonGate(input, second, null));
+      return subjectPage(input, await recordPersonGate(input, second, { kind: 'record' }));
+    }
+    // E-RWEB-08 before E-RWEB-06: `actions` is the executive actions page, never an issue id.
+    if (segments.length === 4 && issueId === ACTIONS_SEGMENT) {
+      return subjectPage(input, await recordPersonGate(input, second, { kind: 'actions' }));
     }
     if (segments.length === 4 && issueId !== undefined) {
-      return subjectPage(input, await recordPersonGate(input, second, issueId));
+      return subjectPage(input, await recordPersonGate(input, second, { kind: 'issue', issueId }));
     }
   }
   if (segments.length === 2 && first === 'measures' && second !== undefined) {

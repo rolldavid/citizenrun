@@ -69,6 +69,18 @@ type ExecutiveActionDbRow = {
   checked_at: Date | string;
 };
 
+/**
+ * No active withdrawal override on the act `action` names (L-record-hold): a withdrawn act is
+ * neither listed nor counted, so a page, a count and the newest few are all read without it. A held
+ * act stays, sent under review by the caller.
+ */
+export function executiveNotWithdrawn(action: SQL): SQL {
+  return sql`not exists (
+      select 1 from record_overrides wo
+      where wo.status = 'active' and wo.target_type = 'executive_action' and wo.action = 'withdraw'
+        and wo.target_key = ${action}.source_key)`;
+}
+
 function linkOf(kind: ExecutiveActionLink['kind'], url: string): ExecutiveActionLink {
   return { kind, url, host: new URL(url).host.toLowerCase() };
 }
@@ -133,6 +145,7 @@ async function executiveActionsWhere(
           and e.scope = any(${sql.param([...q.scopes])}::text[])
           and ${ofKinds}
           and ${after}
+          and ${executiveNotWithdrawn(sql`e`)}
         order by e.action_date desc, e.source_key
         limit ${q.limit}`,
     'objects',
@@ -142,27 +155,28 @@ async function executiveActionsWhere(
 
 /**
  * E-REC-12's rows: the person's executive actions in every office they acted in, each naming its
- * office, of the scopes given, `action_date` descending then key ascending. One statement.
+ * office, of the scopes given and not withdrawn, `action_date` descending then key ascending. One
+ * statement.
  */
 export function personExecutiveActions(
   db: Db | Tx,
   personId: string,
   q: ExecutiveActionsQuery,
 ): Promise<ExecutiveActionListRow[]> {
-  // index: executive_actions_person
+  // index: executive_actions_person, record_overrides_one_target
   return executiveActionsWhere(db, sql`e.person_id = ${personId}::uuid`, q);
 }
 
 /**
- * E-REC-13's rows: the office's executive actions, the holder known or not, of the scopes given,
- * `action_date` descending then key ascending. One statement.
+ * E-REC-13's rows: the office's executive actions, the holder known or not, of the scopes given and
+ * not withdrawn, `action_date` descending then key ascending. One statement.
  */
 export function officeExecutiveActions(
   db: Db | Tx,
   officeId: string,
   q: ExecutiveActionsQuery,
 ): Promise<ExecutiveActionListRow[]> {
-  // index: executive_actions_office
+  // index: executive_actions_office, record_overrides_one_target
   return executiveActionsWhere(db, sql`e.office_id = ${officeId}::uuid`, q);
 }
 

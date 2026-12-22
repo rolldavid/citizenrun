@@ -6,18 +6,21 @@ export function CountyClerk(props: OfficeArtRoles) {
   return (
     <G>
       <Path
+        fill={props.spot}
+        d="M42 8h12a6 6 0 0 1 6 6 6 6 0 0 1-6 6H42a6 6 0 0 1-6-6 6 6 0 0 1 6-6"
+      />
+      <Path
         fill={props.ink}
-        d="M46.5 8a3 3 0 0 1 3 0L85 29.5a2 2 0 0 1-1 3.5H12a2 2 0 0 1-1-3.5Z"
+        d="M42 24a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v14l10 10H32l10-10ZM18 46h60a4 4 0 0 1 4 4v11H14V50a4 4 0 0 1 4-4m0 15h60v3a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3z"
       />
       <Path
         fill={props.tone}
-        d="M47.5 16a1.5 1.5 0 0 1 1 0l20 11a1 1 0 0 1-.5 2H28a1 1 0 0 1-.5-2Z"
+        d="M18 74a3 3 0 0 1 2-1h56a3 3 0 0 1 2 1l10.5 10.5A2 2 0 0 1 87 88H9a2 2 0 0 1-1.5-3.5Z"
       />
       <Path
-        fill={props.ink}
-        d="M11 35h74a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2m5 9h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m30 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2M11 74h74a2 2 0 0 1 2 2v5H9v-5a2 2 0 0 1 2-2m-5 7h84a2 2 0 0 1 2 2v5H4v-5a2 2 0 0 1 2-2"
+        fill={props.paper}
+        d="M32 78.5h32a2 2 0 0 1 2 2 2 2 0 0 1-2 2H32a2 2 0 0 1-2-2 2 2 0 0 1 2-2"
       />
-      <Path fill={props.spot} d="M42 72V57a6 6 0 0 1 12 0v15z" />
     </G>
   );
 }

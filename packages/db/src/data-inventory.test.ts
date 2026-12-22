@@ -48,6 +48,7 @@ const STORAGE_LOCATIONS = [
   'media/og/',
   'media/messages/',
   'media/sitemaps/',
+  'media/trash/',
   'media/people/',
   'data/raw/filings/',
 ] as const;
@@ -207,6 +208,15 @@ describe('the data inventory', () => {
       expect(row?.cells['Kept for'] ?? '', `the retention of ${location}`).not.toBe('');
     }
     expect(rows.map((row) => row.name).sort()).toEqual([...STORAGE_LOCATIONS].sort());
+  });
+
+  it('the media trash has a row with its seven-day retention', () => {
+    const trash = tableUnder(inventory, 'Storage locations').find(
+      (row) => row.name === 'media/trash/',
+    );
+    expect(trash, 'no row for media/trash/').toBeDefined();
+    expect(trash?.cells['Kept for'] ?? '').toContain('7 days');
+    expect(trash?.cells.Class).toBe('restricted');
   });
 
   it('every outbound host maps to a processor row', () => {

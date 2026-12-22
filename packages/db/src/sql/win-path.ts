@@ -175,8 +175,8 @@ function scopePairs(people: readonly WinPathRecordPerson[]): {
  * bodies on measures with a listed label on the issue (a local body's as `local_vote`), the measures
  * they sponsored as primary in those bodies with such a label (dated by their earliest dated
  * version), and their executive actions of the given scopes whose measure carries such a label. A
- * row under an active hold or withdrawal (the member vote, or the measure's label) is left out.
- * Date descending, then key. One statement.
+ * row under an active hold or withdrawal (the member vote, the executive act, or the measure's
+ * label) is left out. Date descending, then key. One statement.
  */
 async function latestRows(db: Db | Tx, q: WinPathRecordQuery): Promise<WinPathLatestRow[]> {
   const pairs = bodyPairs(q.people);
@@ -250,6 +250,7 @@ async function latestRows(db: Db | Tx, q: WinPathRecordQuery): Promise<WinPathLa
           join measure_labels l on l.measure_id = m.id and ${listedLabel(sql`l`)}
           where l.issue_id = any(${issues}::text[])
             and ${notHeld('measure_label', sql`m.source_key`)}
+            and ${notHeld('executive_action', sql`e.source_key`)}
             and (m.body_id is null or exists (
               select 1 from record_bodies b where b.id = m.body_id and b.stage <> 'off'))
           order by e.person_id, e.id, l.issue_id
@@ -506,9 +507,9 @@ type SummaryDbRow = {
  * The stored position summaries of a person on the issues (T-position_summaries, D-943), each with
  * the person's summary tiers now and every cited key resolved as the Record section lists it: a
  * member vote of the person on a measure with a listed label of the issue; a measure the person
- * sponsored as primary with such a label; an executive action of the person on such a measure; or
- * the person's current own words on the issue. Holds and body stages are the caller's to apply.
- * One statement; none for no issue.
+ * sponsored as primary with such a label; an executive action of the person on such a measure, under
+ * no active hold or withdrawal; or the person's current own words on the issue. The other holds and
+ * the body stages are the caller's to apply. One statement; none for no issue.
  */
 export async function winPathSummaryRows(
   db: Db | Tx,
@@ -527,7 +528,8 @@ export async function winPathSummaryRows(
   // index: position_summaries_pair_key, people primary key, roll_calls_source_key_key,
   // member_votes primary key, measures_source_key_key, measure_sponsors primary key,
   // executive_actions_source_key_key, person_quotes_source_key_key, measure_labels_measure,
-  // officeholders by person, candidacies by person
+  // record_holds_one_target, record_overrides_one_target, officeholders by person,
+  // candidacies by person
   const rows = await db.execute<SummaryDbRow>(
     sql`/* win-path-record */
         with ps as (
@@ -572,6 +574,7 @@ export async function winPathSummaryRows(
           join executive_actions e on e.source_key = ci.key and e.person_id = ${person}
           join measures m on m.id = e.measure_id and m.retired_at is null
           where ${labelled(sql`m.id`)}
+            and ${notHeld('executive_action', sql`e.source_key`)}
             and (m.body_id is null or exists (
               select 1 from record_bodies b where b.id = m.body_id and b.stage <> 'off'))
           union all

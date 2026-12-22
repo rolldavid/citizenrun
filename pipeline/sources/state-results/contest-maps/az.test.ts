@@ -1,0 +1,378 @@
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { resolveOffice } from './az.ts';
+
+function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
+  return {
+    name: 'Fixture One',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: officeText,
+    district_text: null,
+    jurisdiction_text: null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: '2024-11-05',
+    source_url: 'https://azsos.gov/elections/results-data',
+    ...overrides,
+  };
+}
+
+const JURISDICTIONS: readonly ContestJurisdiction[] = [
+  { key: 'state:AZ', kind: 'state', name: 'Arizona', parentKey: null },
+  { key: 'census:040001', kind: 'county', name: 'Maricopa County', parentKey: null },
+  { key: 'census:040002', kind: 'county', name: 'Pima County', parentKey: null },
+  { key: 'census:040100', kind: 'city', name: 'Phoenix city', parentKey: null },
+  { key: 'census:040101', kind: 'city', name: 'Tucson city', parentKey: null },
+  {
+    key: 'census:040200',
+    kind: 'school_district',
+    name: 'Mesa Unified School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:040201',
+    kind: 'school_district',
+    name: 'Maricopa County Community College District',
+    parentKey: null,
+  },
+];
+
+const OFFICES: readonly ContestOffice[] = [
+  {
+    slug: 'az-us-sen-c1',
+    title: 'U.S. Senator, Class 1',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-us-sen-c3',
+    title: 'U.S. Senator, Class 3',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-cd-4',
+    title: 'U.S. Representative, Arizona District 4',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:cd:0404',
+    officeTypeId: 'us-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-gov',
+    title: 'Governor of Arizona',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'governor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-ltgov',
+    title: 'Lieutenant Governor of Arizona',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'statewide-executive-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-sos',
+    title: 'Arizona Secretary of State',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'secretary-of-state',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-ag',
+    title: 'Arizona Attorney General',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'attorney-general',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-treas',
+    title: 'Arizona State Treasurer',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'state-treasurer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-mine',
+    title: 'Arizona State Mine Inspector',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'statewide-executive-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-corp',
+    title: 'Arizona Corporation Commissioner',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'utility-commission',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'az-spi',
+    title: 'Superintendent of Public Instruction',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:state:04',
+    officeTypeId: 'state-education-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-sen-12',
+    title: 'Arizona State Senator, District 12',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:sldu:04012',
+    officeTypeId: 'state-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-rep-12',
+    title: 'Arizona State Representative, District 12',
+    jurisdictionKey: 'state:AZ',
+    districtKey: 'tiger:sldl:04012',
+    officeTypeId: 'state-house',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'az-maricopa-sup-3',
+    title: 'Maricopa County Board of Supervisors, District 3',
+    jurisdictionKey: 'census:040001',
+    districtKey: 'parent_fallback:census:040001:district-3',
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-maricopa-sheriff',
+    title: 'Maricopa County Sheriff',
+    jurisdictionKey: 'census:040001',
+    districtKey: 'census:040001',
+    officeTypeId: 'sheriff',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-maricopa-attorney',
+    title: 'Maricopa County Attorney',
+    jurisdictionKey: 'census:040001',
+    districtKey: 'census:040001',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-maricopa-recorder',
+    title: 'Maricopa County Recorder',
+    jurisdictionKey: 'census:040001',
+    districtKey: 'census:040001',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-maricopa-clerk-sup',
+    title: 'Maricopa County Clerk of the Superior Court',
+    jurisdictionKey: 'census:040001',
+    districtKey: 'census:040001',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-maricopa-school-supt',
+    title: 'Maricopa County School Superintendent',
+    jurisdictionKey: 'census:040001',
+    districtKey: 'census:040001',
+    officeTypeId: 'school-superintendent',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-pima-superior-judge',
+    title: 'Judge of the Superior Court, Pima County',
+    jurisdictionKey: 'census:040002',
+    districtKey: 'census:040002',
+    officeTypeId: 'trial-judge',
+    seats: 30,
+    placeholder: false,
+  },
+  {
+    slug: 'az-phoenix-mayor',
+    title: 'Phoenix city Mayor',
+    jurisdictionKey: 'census:040100',
+    districtKey: 'census:040100',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-phoenix-d5',
+    title: 'Phoenix city Council, District 5',
+    jurisdictionKey: 'census:040100',
+    districtKey: 'parent_fallback:census:040100:district-5',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-tucson-w3',
+    title: 'Tucson city Council, Ward 3',
+    jurisdictionKey: 'census:040101',
+    districtKey: 'parent_fallback:census:040101:ward-3',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-mesa-usd',
+    title: 'Mesa Unified School District Governing Board',
+    jurisdictionKey: 'census:040200',
+    districtKey: 'census:040200',
+    officeTypeId: 'school-board',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'az-mcccd-p2',
+    title: 'Maricopa County Community College District Governing Board, Precinct 2',
+    jurisdictionKey: 'census:040201',
+    districtKey: 'parent_fallback:census:040201:precinct-2',
+    officeTypeId: 'community-college-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'az-mcccd-al',
+    title: 'Maricopa County Community College District Governing Board, At Large',
+    jurisdictionKey: 'census:040201',
+    districtKey: 'census:040201',
+    officeTypeId: 'community-college-board',
+    seats: 2,
+    placeholder: false,
+  },
+];
+
+const PARSE: ParseContext = {
+  today: '2026-12-20',
+  checkedAt: '2026-12-20T00:00:00Z',
+  state: 'AZ',
+  jurisdictions: JURISDICTIONS,
+  districts: [],
+  offices: OFFICES,
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+describe('AZ results contest map', () => {
+  it('resolves federal, statewide, and legislative contests with party and ordinal variants', () => {
+    expect(resolveOffice(row('U.S. Senator'), PARSE)).toBe('az-us-sen-c1');
+    expect(
+      resolveOffice(
+        row('United States Senator - Democratic', { election_date: '2022-08-02' }),
+        PARSE,
+      ),
+    ).toBe('az-us-sen-c3');
+    expect(resolveOffice(row('U.S. Representative in Congress - District 4 (REP)'), PARSE)).toBe(
+      'az-cd-4',
+    );
+    expect(resolveOffice(row('4th Congressional District'), PARSE)).toBe('az-cd-4');
+    expect(resolveOffice(row('Governor'), PARSE)).toBe('az-gov');
+    expect(resolveOffice(row('Lieutenant Governor'), PARSE)).toBe('az-ltgov');
+    expect(resolveOffice(row('Secretary of State - Democratic'), PARSE)).toBe('az-sos');
+    expect(resolveOffice(row('Attorney General'), PARSE)).toBe('az-ag');
+    expect(resolveOffice(row('State Treasurer'), PARSE)).toBe('az-treas');
+    expect(resolveOffice(row('State Mine Inspector'), PARSE)).toBe('az-mine');
+    expect(resolveOffice(row('Corporation Commissioner'), PARSE)).toBe('az-corp');
+    expect(resolveOffice(row('Superintendent of Public Instruction'), PARSE)).toBe('az-spi');
+    expect(resolveOffice(row('State Senator - District 12 (DEM)'), PARSE)).toBe('az-sen-12');
+    expect(resolveOffice(row('State Representative, Legislative District 12'), PARSE)).toBe(
+      'az-rep-12',
+    );
+  });
+
+  it('resolves county row officers without confusing Recorder and Clerk of the Superior Court', () => {
+    expect(resolveOffice(row('Maricopa County Board of Supervisors, District 3'), PARSE)).toBe(
+      'az-maricopa-sup-3',
+    );
+    expect(resolveOffice(row('Maricopa County Sheriff'), PARSE)).toBe('az-maricopa-sheriff');
+    expect(resolveOffice(row('Maricopa County Attorney'), PARSE)).toBe('az-maricopa-attorney');
+    expect(resolveOffice(row('Maricopa County Recorder'), PARSE)).toBe('az-maricopa-recorder');
+    expect(resolveOffice(row('Maricopa County Clerk of the Superior Court'), PARSE)).toBe(
+      'az-maricopa-clerk-sup',
+    );
+    expect(resolveOffice(row('Maricopa County School Superintendent'), PARSE)).toBe(
+      'az-maricopa-school-supt',
+    );
+    expect(resolveOffice(row('Judge of the Superior Court, Pima County'), PARSE)).toBe(
+      'az-pima-superior-judge',
+    );
+  });
+
+  it('resolves municipal, school district, and community college contests', () => {
+    expect(resolveOffice(row('Mayor - City of Phoenix 4YR'), PARSE)).toBe('az-phoenix-mayor');
+    expect(
+      resolveOffice(
+        row('Council Member - City of Phoenix', { district_text: 'District 5' }),
+        PARSE,
+      ),
+    ).toBe('az-phoenix-d5');
+    expect(resolveOffice(row('Tucson Council Member Ward 3'), PARSE)).toBe('az-tucson-w3');
+    expect(resolveOffice(row('Governing Board - Mesa Unified School District No. 4'), PARSE)).toBe(
+      'az-mesa-usd',
+    );
+    expect(
+      resolveOffice(
+        row('Maricopa County Community College District Governing Board, Precinct 2'),
+        PARSE,
+      ),
+    ).toBe('az-mcccd-p2');
+    expect(
+      resolveOffice(
+        row('Maricopa County Community College District Governing Board, At-Large'),
+        PARSE,
+      ),
+    ).toBe('az-mcccd-al');
+  });
+
+  it('rejects retention ballots, propositions, presidential tickets, out-of-range districts, and wrong state', () => {
+    for (const label of [
+      'President of the United States',
+      'Proposition 139',
+      'Supreme Court Justice Retention - Shall Fixture One Be Retained?',
+      'Precinct Committeeman',
+      'U.S. Representative District 10',
+      'State Senator District 31',
+    ]) {
+      expect(resolveOffice(row(label), PARSE), label).toBeNull();
+    }
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'NV' })).toBeNull();
+  });
+});

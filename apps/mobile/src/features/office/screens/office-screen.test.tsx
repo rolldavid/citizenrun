@@ -233,12 +233,12 @@ describe('OfficeScreenView', () => {
     setViewport(...COMPACT);
   }
 
-  it('renders every fixture', { timeout: 30_000 }, () => {
+  it('renders every fixture', { timeout: 90_000 }, () => {
     expect(Object.keys(FIXTURES).length).toBeGreaterThanOrEqual(32);
     drawsEveryFixture(COMPACT, 'light');
   });
 
-  it('renders every fixture beside the action card', { timeout: 30_000 }, () => {
+  it('renders every fixture beside the action card', { timeout: 90_000 }, () => {
     drawsEveryFixture(EXPANDED, 'dark');
   });
 

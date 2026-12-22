@@ -427,10 +427,10 @@ describe('New Hampshire statute pass, special-district', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // No section read (RSA 52, 670, 38, 41) states a village district officer's pay or a maximum:
-    // nothing is written, so every pay column is empty.
+    // RSA 31:9-b: village district elected officials are paid as approved by vote of the district
+    // ({ local: true }), with no statutory ceiling, so every pay column stays empty for the crawl.
     for (const entry of familyEntries()) {
-      expect([entry.pay, entry.pay_range], entry.key).toEqual([null, null]);
+      expect([entry.pay, entry.pay_range], entry.key).toEqual([{ local: true }, null]);
     }
     for (const [unit, name] of VILLAGES) {
       for (const office of ['Commissioner', 'Moderator', 'Clerk', 'Treasurer']) {

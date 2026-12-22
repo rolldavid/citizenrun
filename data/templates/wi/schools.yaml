@@ -311,7 +311,13 @@ statewide:
         source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/X,1'
         quote: 'The supervision of public instruction shall be vested in a state superintendent and such other officers as the legislature shall direct;'
         citation: 'Wis. Const. art. X, sec. 1'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14618300
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4'
+      quote: 'State Superintendent, Public Instruction 7 $146,183 $150,551 $153,567'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.03, incumbent column for the term that began July 7, 2025, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility: []

@@ -658,7 +658,8 @@ government_types:
             source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
             quote: 'The board of county commissioners of each county of the state, except the city and county of Denver and the city and county of Broomfield, shall comprise the board of equalization of such county.'
             citation: 'C.R.S. 39-8-101'
-        pay: null
+        pay:
+          rule: county_pay
         pay_range: null
         benefits: null
         eligibility: []

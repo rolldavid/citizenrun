@@ -79,7 +79,13 @@ statewide:
         source_url: 'https://www.cga.ct.gov/current/pub/chap_277.htm'
         quote: 'There shall continue to be a Public Utilities Regulatory Authority within the Department of Energy and Environmental Protection, which shall consist of five electors of this state, appointed by the Governor with the advice and consent of both houses of the General Assembly.'
         citation: 'Conn. Gen. Stat. § 16-2(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22671100
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
+      quote: 'On and after July 1, 2022, (A) the Chief Justice of the Supreme Court, two hundred twenty-six thousand seven hundred eleven dollars;'
+      citation: 'Conn. Gen. Stat. § 3-2(a); § 51-47(a)(1)(A) (term commencing January 4, 2023)'
     pay_range: null
     benefits: null
     eligibility:
@@ -144,7 +150,13 @@ statewide:
         source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
         quote: 'The lieutenant-governor shall by virtue of his office, be president of the senate, and have, when in committee of the whole, a right to debate, and when the senate is equally divided, to give the casting vote.'
         citation: 'Conn. Const. art. IV, § 17'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18948300
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
+      citation: 'Conn. Gen. Stat. § 3-2(b); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
     pay_range: null
     benefits: null
     eligibility:
@@ -209,7 +221,13 @@ statewide:
         source_url: 'https://www.cga.ct.gov/current/pub/chap_141.htm'
         quote: "the Secretary's regulations, declaratory rulings, instructions and opinions, if in written form, and any order issued under subsection (b) of this section, shall be presumed as correctly interpreting and effectuating the administration of elections and primaries under this title, except for chapters 155 to 158, inclusive"
         citation: 'Conn. Gen. Stat. § 9-3(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18948300
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
+      citation: 'Conn. Gen. Stat. § 3-77(a); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -274,7 +292,13 @@ statewide:
         source_url: 'https://www.cga.ct.gov/current/pub/chap_032.htm'
         quote: "The Treasurer is authorized to invest or reinvest the civil list funds and all other funds under the Treasurer's control in United States government obligations, United States agency obligations, shares or interests in an investment company or investment trust registered under the Investment Company Act of 1940, whose portfolio is limited to obligations of the United States, its agencies or instrumentalities, or repurchase agreements fully collateralized by such obligations, United States postal service obligations, certificates of deposit, commercial paper, savings accounts and bank acceptances."
         citation: 'Conn. Gen. Stat. § 3-31a'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18948300
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
+      citation: 'Conn. Gen. Stat. § 3-11(a); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -329,7 +353,13 @@ statewide:
         source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
         quote: 'The treasurer, secretary of the state, and comptroller shall canvass publicly the votes for senators and representatives.'
         citation: 'Conn. Const. art. III, § 7'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18948300
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
+      citation: 'Conn. Gen. Stat. § 3-111; § 51-47(a)(1)(G) (term commencing January 4, 2023)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -384,7 +414,13 @@ statewide:
         source_url: 'https://www.cga.ct.gov/current/pub/chap_556.htm'
         quote: 'The commissioner may request the Attorney General to bring an action in Superior Court for injunctive relief requiring compliance with any statute, regulation, order or permit administered, adopted or issued by the commissioner.'
         citation: 'Conn. Gen. Stat. § 31-2(c)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 18948300
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_872.htm'
+      quote: 'and (G) each judge of the Superior Court, one hundred eighty-nine thousand four hundred eighty-three dollars.'
+      citation: 'Conn. Gen. Stat. § 3-124(b); § 51-47(a)(1)(G) (term commencing January 4, 2023)'
     pay_range: null
     benefits: null
     eligibility:
@@ -441,7 +477,13 @@ statewide:
     track_set: 'ct_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: 'The members of the board shall serve without compensation, but shall be reimbursed for any expenditures or loss of salary or wages which they incur through service on the board.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -474,7 +516,13 @@ statewide:
     track_set: 'ct_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: 'The members of the board shall serve without compensation, but shall be reimbursed for any expenditures or loss of salary or wages which they incur through service on the board.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -507,7 +555,13 @@ statewide:
     track_set: 'ct_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: 'The members of the board shall serve without compensation, but shall be reimbursed for any expenditures or loss of salary or wages which they incur through service on the board.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -540,7 +594,13 @@ statewide:
     track_set: 'ct_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: 'The members of the board shall serve without compensation, but shall be reimbursed for any expenditures or loss of salary or wages which they incur through service on the board.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)'
     pay_range: null
     benefits: null
     eligibility: []

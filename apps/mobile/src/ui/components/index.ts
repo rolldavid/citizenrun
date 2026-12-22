@@ -201,3 +201,9 @@ export * from './record-pointer';
 export * from './basis-sheet';
 export { ICONS, ICON_NAMES } from '@/ui/icons';
 export type { IconName } from '@/ui/icons';
+export * from './get-app-bar';
+export * from './nudge';
+// C-QrCode is drawn only through a dynamic import, by whoever opens the popover: `@/ui` takes the
+// popover and the badges, and never the code itself (D-164).
+export * from './qr-popover';
+export * from './store-badges';

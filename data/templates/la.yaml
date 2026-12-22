@@ -1434,7 +1434,12 @@ statewide:
       source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81529
       quote: '"Party primary office" means an office of senator or representative in the United States Congress, justice of the supreme court, the State Board of Elementary and Secondary Education, and the Public Service Commission.'
       citation: R.S. 18:2(9)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://legis.la.gov/legis/LawPrint.aspx?d=206475'
+        quote: 'In criminal matters, its appellate jurisdiction extends only to questions of law.'
+        citation: 'La. Const. art. V, § 5(C)'
     pay: null
     pay_range: null
     benefits: null

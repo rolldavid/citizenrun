@@ -594,6 +594,12 @@ const YONKERS_COUNCIL_KEYS = [
   'yonkers-council-district-6',
 ];
 
+const CHARTER_MAYOR: readonly PowerRow[] = [
+  ['public-employee-bargaining', 3],
+  ['zoning-land-use', 2],
+  ['tax-abatements', 2],
+];
+
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'nyc-mayor': [['zoning-land-use', 2]],
   // The wave's own rows, from Charter §§ 93 and 94.
@@ -607,13 +613,18 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   ],
   'village-mayor': VILLAGE_BOARD,
   'village-trustees': VILLAGE_BOARD,
+  'buffalo-mayor': CHARTER_MAYOR,
   'buffalo-comptroller': [['public-fund-investment', 3]],
   ...Object.fromEntries(BUFFALO_DISTRICTS.map((d) => [`buffalo-council-${d}`, BUFFALO_COUNCIL])),
+  'rochester-mayor': CHARTER_MAYOR,
   ...Object.fromEntries(ROCHESTER_COUNCIL_KEYS.map((k) => [k, GENERAL_CITY_COUNCIL])),
+  'syracuse-mayor': CHARTER_MAYOR,
   'syracuse-council-president': SYRACUSE_LEVY,
   'syracuse-councilors-at-large': SYRACUSE_LEVY,
   'syracuse-council': SYRACUSE_LEVY,
+  'albany-mayor': CHARTER_MAYOR,
   'albany-treasurer': [['public-fund-investment', 3]],
+  'yonkers-mayor': CHARTER_MAYOR,
   ...Object.fromEntries(YONKERS_COUNCIL_KEYS.map((k) => [k, GENERAL_CITY_COUNCIL])),
   'town-supervisor': [
     ['zoning-land-use', 3],
@@ -694,17 +705,11 @@ describe('New York statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The public advocate and the mayors and officers of the charter cities hold no power an id
-    // names in the sections read; the placeholders get none.
+    // The public advocate, the city auditors and the placeholders carry no powers.
     for (const key of [
       'nyc-public-advocate',
-      'buffalo-mayor',
-      'rochester-mayor',
-      'syracuse-mayor',
       'syracuse-auditor',
-      'albany-mayor',
       'albany-chief-city-auditor',
-      'yonkers-mayor',
       'city-mayor',
       'city-council',
       'town-council',

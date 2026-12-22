@@ -786,7 +786,8 @@ government_types:
         track_set: ct_muni_partisan
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

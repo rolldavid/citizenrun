@@ -611,10 +611,13 @@ describe('Georgia statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Court of Appeals' jurisdiction (Art. VI, Sec. V, Para. III) names no power an id covers,
-    // and its type has no default: no rows.
-    expect(entry('court-of-appeals-judge').powers).toEqual([]);
-    expect(powersOf(STATE, 'Judge of the Court of Appeals of Georgia')).toEqual([]);
+    // The Court of Appeals carries appellate review under Ga. Const. art. VI, § V, ¶ III.
+    expect(entry('court-of-appeals-judge').powers.map((p) => p.power)).toEqual([
+      'bail-and-sentencing',
+    ]);
+    expect(
+      powersOf(STATE, 'Judge of the Court of Appeals of Georgia').map((p) => p.power_id),
+    ).toEqual(['bail-and-sentencing']);
     // The trial judge's default housing-court is carried only where a section read gives it: the
     // magistrates (§ 15-10-2(a)(6)), not the superior, state or probate courts.
     const carried = (key: string) => entry(key).powers.map((p) => p.power);
@@ -622,12 +625,12 @@ describe('Georgia statute pass, court', () => {
     expect(carried('state-court-judge-fulton')).toEqual(['bail-and-sentencing']);
     expect(carried('probate-judge')).toEqual(['bail-and-sentencing']);
     expect(carried('chief-magistrate')).toEqual(['bail-and-sentencing', 'housing-court']);
-    // Every court entry but the Court of Appeals now has its own list.
+    // Every court entry now has its own list.
     expect(
       courtEntries()
         .filter((e) => e.powers.length === 0)
         .map((e) => e.key),
-    ).toEqual(['court-of-appeals-judge']);
+    ).toEqual([]);
   });
 
   it('trial courts sit on their county unions', () => {

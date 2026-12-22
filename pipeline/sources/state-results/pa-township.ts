@@ -1,29 +1,200 @@
-// Allegheny's Clarity ballots use identical headings for borough and township tax
-// collectors and auditors, and carry countywide Court of Common Pleas (5th Judicial
-// District, wholly Allegheny County) returns. Regular cycles are covered here.
+// Pennsylvania county Clarity ballots use identical headings for borough and township tax
+// collectors and auditors, and carry countywide Court of Common Pleas (single-county judicial
+// districts) returns. Registered regular cycles for Allegheny, Delaware, and Erie are covered here.
 import type { ElectionKind } from '@citizenrun/shared';
 import type { ParseContext } from '../../filings/types.ts';
 import { foldUnitName } from '../../stages/contests/resolve.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
 import type { ContestTally } from './types.ts';
 
-const county = '42003';
 const kinds = ['borough', 'municipality', 'city', 'town', 'township'];
 const countyExport =
-  /^https:\/\/results\.enr\.clarityelections\.com\/PA\/Allegheny\/(117758|118632|123625|124195)\/\d{1,12}\/reports\/detailxml\.zip$/u;
+  /^https:\/\/results\.enr\.clarityelections\.com\/PA\/(Allegheny|Delaware|Erie)\/(\d{1,9})\/\d{1,12}\/reports\/detailxml\.zip$/u;
 
-type AlleghenyExport = {
+type PaCountyExport = {
+  readonly countyFips: string;
+  readonly region: string;
+  readonly courtTitle: string;
   readonly id: string;
-  readonly label: string;
+  readonly labels: ReadonlySet<string>;
   readonly primary: boolean;
+  readonly homeRuleExcluded: RegExp;
 };
 
-const alleghenyDates = new Map<string, AlleghenyExport>([
-  ['2023-05-16', { id: '117758', label: '2023 Primary', primary: true }],
-  ['2023-11-07', { id: '118632', label: '2023 General', primary: false }],
-  ['2025-05-20', { id: '123625', label: '2025 Primary', primary: true }],
-  ['2025-11-04', { id: '124195', label: '2025 General', primary: false }],
+const ALLEGHENY_EXCLUDED = /^(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)$/u;
+const NONE_EXCLUDED = /^$/u;
+
+const paCountyExports = new Map<string, PaCountyExport>([
+  [
+    'Allegheny|2022-05-17',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '112982',
+      labels: new Set(['2022 Primary']),
+      primary: true,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2022-11-08',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '115752',
+      labels: new Set(['2022 General']),
+      primary: false,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2023-05-16',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '117758',
+      labels: new Set(['2023 Primary']),
+      primary: true,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2023-11-07',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '118632',
+      labels: new Set(['2023 General']),
+      primary: false,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2024-04-23',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '120751',
+      labels: new Set(['2024 Primary']),
+      primary: true,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2024-11-05',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '122424',
+      labels: new Set(['2024 General']),
+      primary: false,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2025-05-20',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '123625',
+      labels: new Set(['2025 Primary']),
+      primary: true,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2025-11-04',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '124195',
+      labels: new Set(['2025 General']),
+      primary: false,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2026-05-19',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '126196',
+      labels: new Set(['2026 Primary']),
+      primary: true,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Allegheny|2026-11-03',
+    {
+      countyFips: '42003',
+      region: 'Allegheny',
+      courtTitle: 'Judge of the Court of Common Pleas of Allegheny County',
+      id: '127287',
+      labels: new Set(['2026 General']),
+      primary: false,
+      homeRuleExcluded: ALLEGHENY_EXCLUDED,
+    },
+  ],
+  [
+    'Delaware|2026-11-03',
+    {
+      countyFips: '42045',
+      region: 'Delaware',
+      courtTitle: 'Judge of the Court of Common Pleas of Delaware County',
+      id: '127482',
+      labels: new Set(['2026 General', '2026 General Election', 'General Election']),
+      primary: false,
+      homeRuleExcluded: NONE_EXCLUDED,
+    },
+  ],
+  [
+    'Erie|2024-11-05',
+    {
+      countyFips: '42049',
+      region: 'Erie',
+      courtTitle: 'Judge of the Court of Common Pleas of Erie County',
+      id: '122589',
+      labels: new Set(['2024 General', '2024 General Election', 'General Election']),
+      primary: false,
+      homeRuleExcluded: NONE_EXCLUDED,
+    },
+  ],
+  [
+    'Erie|2026-05-19',
+    {
+      countyFips: '42049',
+      region: 'Erie',
+      courtTitle: 'Judge of the Court of Common Pleas of Erie County',
+      id: '126273',
+      labels: new Set([
+        '2026 Primary',
+        '2026 General Primary Election',
+        'General Primary Election',
+        'Primary Election',
+      ]),
+      primary: true,
+      homeRuleExcluded: NONE_EXCLUDED,
+    },
+  ],
 ]);
+
+function normalizePaParty(code: string | null | undefined): 'DEM' | 'REP' | null {
+  if (!code) return null;
+  const upper = code.trim().toUpperCase();
+  if (upper === 'DEM' || upper === 'DEMOCRATIC PARTY' || upper === 'DEMOCRATIC') return 'DEM';
+  if (upper === 'REP' || upper === 'REPUBLICAN PARTY' || upper === 'REPUBLICAN') return 'REP';
+  return null;
+}
 
 function bindElection(
   officeSlug: string,
@@ -58,39 +229,49 @@ export function resolvePaTownship(
   parse: ParseContext,
   inventory: InventoryResolveContext,
 ): ResolvedResultContest | null {
-  const exp = alleghenyDates.get(electionDate);
+  const urlMatch = countyExport.exec(sourceUrl);
+  const region = urlMatch?.[1];
+  const exportId = urlMatch?.[2];
+  const exp = region ? paCountyExports.get(`${region}|${electionDate}`) : undefined;
   if (
     !exp ||
     parse.state !== 'PA' ||
     electionDate > parse.today ||
-    tally.jurisdictionText !== 'Allegheny' ||
+    tally.jurisdictionText !== exp.region ||
     tally.districtText !== null ||
-    tally.electionLabel !== exp.label ||
-    countyExport.exec(sourceUrl)?.[1] !== exp.id
+    !tally.electionLabel ||
+    !exp.labels.has(tally.electionLabel) ||
+    exportId !== exp.id
   )
     return null;
 
-  // Allegheny County is the entire 5th Judicial District (42 Pa.C.S. § 901(a)).
-  const court = /^(?:(DEM|REP) )?Judge of the Court of Common Pleas$/u.exec(tally.contestName);
+  const county = exp.countyFips;
+  const tallyParty = normalizePaParty(tally.partyText);
+
+  // Single-county judicial districts (42 Pa.C.S. § 901(a)): Allegheny (5th), Erie (6th), Delaware (32nd).
+  const court =
+    /^(?:(DEM|REP|Dem|Rep) )?Judge of the Court of Common Pleas(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
+      tally.contestName,
+    );
   if (court) {
-    const partyCode = court[1] ?? null;
+    const partyCode = normalizePaParty(court[1] ?? court[2] ?? null);
     if (
       (partyCode !== null) !== exp.primary ||
-      tally.partyText !== partyCode ||
+      tallyParty !== partyCode ||
       (tally.magnitude !== null && tally.magnitude < 1)
     )
       return null;
     const named = tally.candidates.filter((c) => !c.writeIn);
     if (
       !named.some((c) => c.votes > 0) ||
-      (exp.primary && named.some((c) => c.partyText !== partyCode))
+      (exp.primary && named.some((c) => normalizePaParty(c.partyText) !== partyCode))
     )
       return null;
     const offices = parse.offices.filter(
       (o) =>
         o.jurisdictionKey === 'state:PA' &&
         o.officeTypeId === 'trial-judge' &&
-        o.title === 'Judge of the Court of Common Pleas of Allegheny County' &&
+        o.title === exp.courtTitle &&
         !o.placeholder,
     );
     const [office] = offices;
@@ -102,25 +283,26 @@ export function resolvePaTownship(
 
   // Third-class city and Clairton municipality Controller / Treasurer (8/11 Pa.C.S.).
   const cityOfficer =
-    /^(?:(DEM|REP) )?(Controller|Treasurer) (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \(|$))([A-Z][A-Za-z.' -]*?)(?: \(\d Year Term\))?$/u.exec(
+    /^(?:(DEM|REP|Dem|Rep) )?(Controller|Treasurer) ([A-Z][A-Za-z.' -]*?)(?: \(\d Year Term\))?(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
       tally.contestName,
     );
   if (cityOfficer) {
-    const partyCode = cityOfficer[1] ?? null;
+    const partyCode = normalizePaParty(cityOfficer[1] ?? cityOfficer[4] ?? null);
     const role = cityOfficer[2];
     const cityName = cityOfficer[3];
     if (
       !role ||
       !cityName ||
+      exp.homeRuleExcluded.test(cityName) ||
       (partyCode !== null) !== exp.primary ||
-      tally.partyText !== partyCode ||
+      tallyParty !== partyCode ||
       tally.magnitude !== 1
     )
       return null;
     const named = tally.candidates.filter((c) => !c.writeIn);
     if (
       !named.some((c) => c.votes > tally.writeInTotal) ||
-      (exp.primary && named.some((c) => c.partyText !== partyCode))
+      (exp.primary && named.some((c) => normalizePaParty(c.partyText) !== partyCode))
     )
       return null;
     const folded = foldUnitName(cityName, kinds);
@@ -149,26 +331,30 @@ export function resolvePaTownship(
     return bindElection(office.slug, electionDate, kind, party, parse);
   }
 
-  const taxHeading = /^(?:(DEM|REP) )?Tax Collector ([A-Z][A-Za-z.' -]*)$/u.exec(tally.contestName);
+  const taxHeading =
+    /^(?:(DEM|REP|Dem|Rep) )?Tax Collector ([A-Z][A-Za-z.' -]*?)(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
+      tally.contestName,
+    );
   const auditorHeading =
     taxHeading === null
-      ? /^(?:(DEM|REP|Dem|Rep) )?Auditor ([A-Z][A-Za-z.' -]*?)(?: \((\d) Year Term\))?$/u.exec(
+      ? /^(?:(DEM|REP|Dem|Rep) )?Auditor ([A-Z][A-Za-z.' -]*?)(?: \((\d) Year Term\))?(?: - (DEM|REP|Dem|Rep|Democratic Party|Republican Party))?$/u.exec(
           tally.contestName,
         )
       : null;
 
   const isTax = taxHeading !== null;
   const rawName = taxHeading?.[2] ?? auditorHeading?.[2];
-  const rawParty = taxHeading?.[1] ?? auditorHeading?.[1] ?? null;
+  const rawParty =
+    taxHeading?.[1] ?? taxHeading?.[3] ?? auditorHeading?.[1] ?? auditorHeading?.[4] ?? null;
   const termYears = auditorHeading?.[3] ?? null;
-  const partyCode = rawParty ? rawParty.toUpperCase() : null;
+  const partyCode = normalizePaParty(rawParty);
   if (!rawName || (partyCode !== null) !== exp.primary) return null;
   if (isTax) {
-    if (tally.magnitude !== 1 || tally.partyText !== partyCode) return null;
+    if (tally.magnitude !== 1 || tallyParty !== partyCode) return null;
   } else {
     if (
       (tally.magnitude !== null && tally.magnitude < 1) ||
-      (exp.primary ? tally.partyText?.toUpperCase() !== partyCode : tally.partyText !== null)
+      (exp.primary ? tallyParty !== partyCode : tally.partyText !== null)
     )
       return null;
   }
@@ -177,12 +363,12 @@ export function resolvePaTownship(
   if (isTax) {
     if (
       !named.some((c) => c.votes > tally.writeInTotal) ||
-      (exp.primary && named.some((c) => c.partyText !== partyCode))
+      (exp.primary && named.some((c) => normalizePaParty(c.partyText) !== partyCode))
     )
       return null;
   } else if (
     !named.some((c) => c.votes > 0) ||
-    (exp.primary && named.some((c) => c.partyText?.toUpperCase() !== partyCode))
+    (exp.primary && named.some((c) => normalizePaParty(c.partyText) !== partyCode))
   ) {
     return null;
   }
@@ -223,7 +409,7 @@ export function resolvePaTownship(
     offices.length !== 1 ||
     office.placeholder ||
     office.seats !== expectedSeats ||
-    !/^tiger:cousub:42003\d{5}$/u.test(office.districtKey)
+    !new RegExp(`^tiger:cousub:${county}\\d{5}$`, 'u').test(office.districtKey)
   )
     return null;
   const refs = inventory.offices.filter((o) => o.slug === office.slug);

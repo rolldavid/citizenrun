@@ -51,7 +51,12 @@ statewide:
       source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
       quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
       citation: 'Ark. Code § 7-7-203(c)(1)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'Every bill which shall have passed both houses of the General Assembly, shall be presented to the Governor; if he approve it, he shall sign it; but if he shall not approve it, he shall return it, with his objections, to the house in which it originated;'
+        citation: 'Ark. Const. art. 6, § 15'
     pay: null
     pay_range: null
     benefits: null
@@ -757,7 +762,17 @@ legislature:
     pay: null
     schedule: 'ar_senate'
     track_set: 'ar_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives,'
+        citation: 'Ark. Const. art. 5, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives,'
+        citation: 'Ark. Const. art. 5, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -817,7 +832,17 @@ legislature:
     pay: null
     schedule: 'ar_preferential_primary'
     track_set: 'ar_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives,'
+        citation: 'Ark. Const. art. 5, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf'
+        quote: 'The legislative power of the people of this State shall be vested in a General Assembly, which shall consist of the Senate and House of Representatives,'
+        citation: 'Ark. Const. art. 5, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

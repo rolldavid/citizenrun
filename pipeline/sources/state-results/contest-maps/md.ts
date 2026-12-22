@@ -72,7 +72,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'circuit-court-judge',
-    test: /^judge circuit court$/u,
+    test: /^judge(?: of the)? circuit court$/u,
     officeTypeId: 'trial-judge',
     title: /^judge of the circuit court for /u,
     place: 'county',
@@ -80,7 +80,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'orphans-court-judge',
-    test: /^judge orphans' court$/u,
+    test: /^judge(?: of the)? orphans' court$/u,
     officeTypeId: 'trial-judge',
     title: /^judge of the orphans' court/u,
     place: 'county',
@@ -96,7 +96,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'county-council-at-large',
-    test: /^county council at large$/u,
+    test: /^county council at[- ]large$/u,
     officeTypeId: 'county-commission',
     title: null,
     place: 'county',
@@ -104,7 +104,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'county-council-president',
-    test: /^pres county council$/u,
+    test: /^(?:pres(?:ident)?(?: of the)? county council|county council president)$/u,
     officeTypeId: 'county-commission',
     title: null,
     place: 'county',
@@ -120,7 +120,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'county-commissioner-at-large',
-    test: /^county commissioner at large$/u,
+    test: /^county commissioners? at[- ]large$/u,
     officeTypeId: 'county-commission',
     title: null,
     place: 'county',
@@ -128,7 +128,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'county-commissioner-president',
-    test: /^pres county commission$/u,
+    test: /^(?:pres(?:ident)?(?: of the)? county commiss(?:ion|ioners?)|county commissioners? president)$/u,
     officeTypeId: 'county-commission',
     title: null,
     place: 'county',
@@ -136,7 +136,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'county-commissioner',
-    test: /^county commissioner$/u,
+    test: /^(?:board of )?county commissioners?$/u,
     officeTypeId: 'county-commission',
     title: null,
     place: 'county',
@@ -144,7 +144,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'board-of-education-at-large',
-    test: /^board of ed at large$/u,
+    test: /^board of (?:ed|education) at[- ]large$/u,
     officeTypeId: 'school-board',
     title: null,
     place: 'county',
@@ -152,7 +152,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'board-of-education',
-    test: /^board of education$/u,
+    test: /^board of (?:education|school commissioners)$/u,
     officeTypeId: 'school-board',
     title: null,
     place: 'county',
@@ -176,7 +176,7 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
   },
   {
     id: 'clerk-of-the-circuit-court',
-    test: /^clerk circuit court$/u,
+    test: /^clerk(?: of the)? circuit court$/u,
     officeTypeId: 'county-row-other',
     title: /^clerk of the circuit court/u,
     place: 'county',
@@ -214,6 +214,38 @@ export const MD_RESULTS_RULES: readonly MdOfficeRule[] = [
     place: 'municipality',
     seat: 'by_text',
   },
+  {
+    id: 'baltimore-mayor',
+    test: /^mayor$/u,
+    officeTypeId: 'mayor',
+    title: null,
+    place: 'county',
+    seat: 'by_text',
+  },
+  {
+    id: 'baltimore-council-president',
+    test: /^(?:pres(?:ident)? city council|city council president)$/u,
+    officeTypeId: 'city-council',
+    title: /city council president$/u,
+    place: 'county',
+    seat: 'by_text',
+  },
+  {
+    id: 'baltimore-council',
+    test: /^city council(?: member)?$/u,
+    officeTypeId: 'city-council',
+    title: /city council member/u,
+    place: 'county',
+    seat: 'by_text',
+  },
+  {
+    id: 'baltimore-comptroller',
+    test: /^city comptroller$/u,
+    officeTypeId: 'city-officer',
+    title: /comptroller$/u,
+    place: 'county',
+    seat: 'by_text',
+  },
 ];
 
 /** The file's district code as a district text: `01A` is `District 1A`, `003` `District 3`, `A` `District A`; other text as written. */
@@ -234,7 +266,7 @@ function municipalTexts(officeText: string): readonly string[] {
     const place = mayor[1] ?? '';
     return [`mayor - city of ${place}`, `mayor - town of ${place}`];
   }
-  const council = /^(?!county\b|pres\b)(.+) council$/u.exec(cell);
+  const council = /^(?!county\b|pres\b|city\b)(.+) council$/u.exec(cell);
   if (council !== null) {
     const place = council[1] ?? '';
     return [`council - city of ${place}`, `council - town of ${place}`];

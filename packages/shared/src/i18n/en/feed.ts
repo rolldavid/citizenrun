@@ -38,4 +38,12 @@ export const feed = {
     deadline: 'A filing deadline for {{office}} is coming up',
     popular: 'Popular across the country',
   },
+  landing: {
+    title: 'See the offices you could run for.',
+    body: 'What each one pays, what it decides, and how to file. Every figure links to its source.',
+    signUp: 'Sign up',
+    sampleTitle: 'Offices across the country',
+    cardReason: 'An office you could run for',
+    end: 'Sign up to see the offices where you live.',
+  },
 } as const;

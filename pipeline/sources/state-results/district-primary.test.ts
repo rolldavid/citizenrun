@@ -197,6 +197,9 @@ describe('state archive district primaries', () => {
       expect(result('CT', ct, d)).toBeNull();
     for (const d of ['2022-08-09', '2024-08-13', date])
       expect(result('CT', ct, d)).toEqual(primary);
+    expect(
+      result('CT', { ...ct, contestName: 'State Senator' }, '2024-08-13', context('CT', 'sldu')),
+    ).toEqual(primary);
     expect(result('CT', ct, date, { ...parse, today: '2026-08-10' })).toBeNull();
     expect(
       result('CT', ct, date, { ...parse, offices: [...parse.offices, ...parse.offices] }),

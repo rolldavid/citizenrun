@@ -589,7 +589,7 @@ describe('FundingPeriod', () => {
     const items = within(root).getAllByRole('listitem');
     expect(items).toHaveLength(5);
     const link = within(root).getByRole('link', {
-      name: 'See all on the state site, opens in your browser',
+      name: 'See all on the state site disclosure.example.org, opens in your browser',
     });
     expect(link).toBe(within(root).getByTestId('funding.state-see-all'));
     expect(items.at(-1)?.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -602,6 +602,22 @@ describe('FundingPeriod', () => {
     expect(label.style.fontSize).toBe('16px');
     expect(host.style.fontSize).toBe('12px');
     expect(host.style.color).toBe(written(color.light.textSecondary));
+  });
+
+  it('names the state site link by every word it shows', () => {
+    for (const state of ['stateScope', 'stateAsFiled', 'stateAsFiledNoSummary'] as const) {
+      const group = onlyGroup(state);
+      if (group.siteLink === null) throw new Error('missing site link');
+      const link = within(draw(STATES[state])).getByTestId(group.siteLink.testID);
+      const name = link.getAttribute('aria-label') ?? '';
+      // The label and the site under it are both drawn in the link, so both are in its name.
+      expect(within(link).getByText(group.siteLink.label), state).toBeDefined();
+      expect(within(link).getByText(group.siteLink.host), state).toBeDefined();
+      expect(name.startsWith(`${group.siteLink.label} ${group.siteLink.host}`), state).toBe(true);
+      expect(name, state).toBe(
+        `${group.siteLink.label} ${group.siteLink.host}, opens in your browser`,
+      );
+    }
   });
 
   it('no site link elsewhere', () => {

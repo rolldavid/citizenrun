@@ -443,11 +443,12 @@ describe('New Mexico statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No section read gives the State Auditor a power an id names, and its type
-    // (statewide-executive-other) has no national default, so the office has no power rows.
-    expect(entry('state-auditor').powers).toEqual([]);
-    const auditor = slugOf('New Mexico State Auditor');
-    expect(merged.expand.officePowers.filter((p) => p.office_key === auditor)).toEqual([]);
+    // The State Auditor carries quoted public-fund-investment oversight from the Office of the
+    // State Auditor.
+    expect(entry('state-auditor').powers.map((p) => [p.power, p.relevance, p.source_url])).toEqual([
+      ['public-fund-investment', 2, 'https://www.osa.nm.gov/'],
+    ]);
+    expect(powerRows('New Mexico State Auditor')).toEqual(asRows(entry('state-auditor').powers));
     // Both chambers carry their constitutional lawmaking powers with quotes.
     expect(
       merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),

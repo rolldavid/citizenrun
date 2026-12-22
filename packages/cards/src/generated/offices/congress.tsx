@@ -5,19 +5,16 @@ import type { OfficeArtRoles } from '../types.ts';
 export function Congress(props: OfficeArtRoles) {
   return (
     <G>
+      <Path fill={props.tone} d="M8.5 33h79v28h-79z" />
       <Path
         fill={props.ink}
-        d="M46.5 8a3 3 0 0 1 3 0L85 29.5a2 2 0 0 1-1 3.5H12a2 2 0 0 1-1-3.5Z"
+        d="M33 12h30a3 3 0 0 1 3 3v4H30v-4a3 3 0 0 1 3-3m-13 7h56a3 3 0 0 1 3 3v4H17v-4a3 3 0 0 1 3-3M8 26h80a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2m.5 8H14v26H8.5zM19 34h5.5v26H19zm10.5 0H35v26h-5.5zM40 34h5.5v26H40zm10.5 0H56v26h-5.5zM61 34h5.5v26H61zm10.5 0H77v26h-5.5zM82 34h5.5v26H82zM7 60h82a3 3 0 0 1 3 3v25H4V63a3 3 0 0 1 3-3"
       />
       <Path
-        fill={props.tone}
-        d="M47.5 16a1.5 1.5 0 0 1 1 0l20 11a1 1 0 0 1-.5 2H28a1 1 0 0 1-.5-2Z"
+        fill={props.paper}
+        d="M40 90V74a8 8 0 0 1 16 0v16ZM13 69h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2m14 0h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2m38 0h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2m14 0h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2"
       />
-      <Path
-        fill={props.ink}
-        d="M11 35h74a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2m5 9h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m30 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2M11 74h74a2 2 0 0 1 2 2v5H9v-5a2 2 0 0 1 2-2m-5 7h84a2 2 0 0 1 2 2v5H4v-5a2 2 0 0 1 2-2"
-      />
-      <Path fill={props.spot} d="M42 72V57a6 6 0 0 1 12 0v15z" />
+      <Path fill={props.spot} d="M42 88V74a6 6 0 0 1 12 0v14Z" />
     </G>
   );
 }

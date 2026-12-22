@@ -707,13 +707,26 @@ describe('California statute pass, merged', () => {
       ['housing-court', 2, `${LEGINFO}?lawCode=CCP&sectionNum=1174`],
     ]);
     // Cal. Const. art. VI, § 16(d)(1): "elected upon receiving a majority of the votes on the
-    // question". The appellate courts have no power an id names.
+    // question". The Supreme Court reviews capital appeals and PUC decisions.
     const supreme = run.template.template.statewide.find((e) => e.key === 'supreme-court');
     expect([supreme?.retention?.threshold_pct.value, supreme?.retention?.comparison]).toEqual([
       50,
       'more_than',
     ]);
-    expect(powers(run, 'Justice of the Supreme Court of California')).toEqual([]);
+    expect(
+      powers(run, 'Justice of the Supreme Court of California').map(([id, rel, url]) => [
+        id,
+        rel,
+        url,
+      ]),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'https://supreme.courts.ca.gov/about-court/court-and-judicial-branch',
+      ],
+      ['utility-rates', 1, 'https://supreme.courts.ca.gov/about-court/court-and-judicial-branch'],
+    ]);
     // The composed module gives the question at the gubernatorial general, without party.
     const justice = office(run, 'Justice of the Supreme Court of California');
     expect(

@@ -360,6 +360,66 @@ describe('J-legal.hold', () => {
       expect(await bytesOf('legal', `holds/${payload.holdId}/${key}`), key).toBe(expected.get(key));
     }
     expect((await holdRow(payload.holdId))?.objectKeys).toEqual(heldKeys);
+    // Held material never stays in the media trash (D-281, D-491).
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+  });
+
+  it('no trash copy', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const post = await photoPost(author.id, 1);
+    // A video item of the same post: its object, its poster and its original.
+    const video = await insertUpload(db, {
+      userId: author.id,
+      purpose: 'post',
+      kind: 'video',
+      contentType: 'video/mp4',
+      declaredBytes: 64,
+      bytes: 64,
+      consumedAt: NOW,
+    });
+    const media = await insertPostMedia(db, {
+      postId: post.postId,
+      uploadId: video.id,
+      kind: 'video',
+      position: 1,
+    });
+    const videoKeys = [media.objectKey, media.posterKey, video.key].filter(
+      (key): key is string => key !== null,
+    );
+    for (const key of videoKeys) {
+      await putTestObject('media', key, new Uint8Array(64).fill(7), 'video/mp4');
+    }
+    const people = await correspondents();
+    const photo = await photoMessage(people.conversationId, people.sender.id, 'sent');
+    const postKeys = [...(post.items[0]?.keys ?? []), ...videoKeys];
+    const messageKeys = [photo.mediaKey, photo.thumbKey, photo.originalKey];
+
+    const holds = [hold('post', post.postId), hold('message', photo.id)];
+    captureLogs().clear();
+    for (const payload of holds) {
+      const result = await run(payload);
+      expect(result.outcome, String(result.error)).toBe('completed');
+    }
+
+    for (const [payload, keys] of [
+      [holds[0], postKeys],
+      [holds[1], messageKeys],
+    ] as const) {
+      const holdId = payload?.holdId ?? '';
+      expect(await listTestKeys('legal', `holds/${holdId}/`)).toEqual(
+        keys.map((key) => `holds/${holdId}/${key}`).sort(),
+      );
+      for (const key of keys) {
+        expect(await bytesOf('media', key), key).toBeNull();
+      }
+    }
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    const reasons = captureLogs()
+      .lines.filter((line) => line.parsed.event === 'media.deleted')
+      .map((line) => line.parsed['reason']);
+    expect(reasons).toHaveLength(postKeys.length + messageKeys.length);
+    expect(reasons).toEqual(reasons.map(() => 'restricted'));
   });
 
   it('a missing object is skipped and the hold still completes', async () => {
