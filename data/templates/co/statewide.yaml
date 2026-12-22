@@ -97,7 +97,20 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
         quote: 'There is hereby created the department of labor and employment, the head of which shall be the executive director of the department of labor and employment, which office is hereby created. The governor shall appoint said executive director, with the consent of the senate,'
         citation: 'C.R.S. 24-1-121(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13463200
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      quote: 'Governor | $134,632 | $149,230'
+      citation: 'Colorado Legislative Council Staff, table 1, Governor, Current 2026 Annual Salary'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 14923000
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf'
+      quote: 'Governor $134,632 $149,230'
+      citation: 'Colorado Legislative Council Staff, table 1, Governor, New 2027 Annual Salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -172,7 +185,20 @@ statewide:
       quote: "The nomination of a major political party for lieutenant governor shall be made by the party's candidate for governor."
       citation: 'C.R.S. 1-4-502(3)(a)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10202700
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      quote: 'Lieutenant Governor | $102,027 | $106,086'
+      citation: 'Colorado Legislative Council Staff, table 1, Lieutenant Governor, Current 2026 Annual Salary'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 10608600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf'
+      quote: 'Lieutenant Governor $102,027 $106,086'
+      citation: 'Colorado Legislative Council Staff, table 1, Lieutenant Governor, New 2027 Annual Salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -262,7 +288,20 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
         quote: 'To promulgate, publish, and distribute, either in conjunction with copies of the election laws pursuant to section 1-1-108 or separately, such rules as the secretary of state finds necessary for the proper administration and enforcement of the election laws,'
         citation: 'C.R.S. 1-1-107(2)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10202700
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      quote: 'Secretary of State | $102,027 | $128,621'
+      citation: 'Colorado Legislative Council Staff, table 1, Secretary of State, Current 2026 Annual Salary'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 12862100
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf'
+      quote: 'Secretary of State $102,027 $128,621'
+      citation: 'Colorado Legislative Council Staff, table 1, Secretary of State, New 2027 Annual Salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -342,7 +381,20 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
         quote: 'May independently initiate and bring civil and criminal actions to enforce state laws, including actions brought pursuant to: (I) The "Colorado Antitrust Act of 1992" or the "Colorado State Antitrust Act of 2023", article 4 of title 6; (II) The "Colorado Consumer Protection Act", article 1 of title 6; (III) The "Unfair Practices Act", article 2 of title 6; (IV) Article 12 of title 6; (V) Section 6-1-110; (VI) Section 11-51-603.5; (VII) Section 11-61-102; (VIII) Section 24-34-505.5; (IX) Section 25.5-4-306; (X) Article 4 of title 8, subject to section 24-31-1303 (2);'
         citation: 'C.R.S. 24-31-101(1)(i)(X)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11767700
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      quote: 'Attorney General | $117,677 | $170,000'
+      citation: 'Colorado Legislative Council Staff, table 1, Attorney General, Current 2026 Annual Salary'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf'
+      quote: 'Attorney General $117,677 $170,000'
+      citation: 'Colorado Legislative Council Staff, table 1, Attorney General, New 2027 Annual Salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -432,7 +484,20 @@ statewide:
         source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
         quote: 'The board consists of the following sixteen trustees: (a) The state treasurer;'
         citation: 'C.R.S. 24-51-203(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10202700
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      quote: 'State Treasurer | $102,027 | $130,385'
+      citation: 'Colorado Legislative Council Staff, table 1, State Treasurer, Current 2026 Annual Salary'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 13038500
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf'
+      quote: 'State Treasurer $102,027 $130,385'
+      citation: 'Colorado Legislative Council Staff, table 1, State Treasurer, New 2027 Annual Salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -840,10 +905,27 @@ legislature:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    pay: null
+    # The two Senate cohorts first share a single rate on January 1, 2027.
+    pay:
+      kind: 'salary'
+      amount_cents: 5080200
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf'
+      quote: 'Members of Colorado State Senate (with terms beginning prior to January 8, 2025) $43,977 $50,802 Members of Colorado State Senate (with terms beginning on or after January 8, 2025) $47,561 $50,802'
+      citation: 'Colorado Legislative Council Staff, table 1, Members of Colorado State Senate, New 2027 Annual Salary'
     schedule: 'co_legislature'
     track_set: 'co_major_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -899,10 +981,33 @@ legislature:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4756100
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county'
+      quote: 'Members of Colorado House of Representatives | $47,561 | $50,802'
+      citation: 'Colorado Legislative Council Staff, table 1, Members of Colorado House of Representatives, Current 2026 Annual Salary'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 5080200
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf'
+      quote: 'Members of Colorado House of Representatives $47,561 $50,802'
+      citation: 'Colorado Legislative Council Staff, table 1, Members of Colorado House of Representatives, New 2027 Annual Salary'
     schedule: 'co_legislature'
     track_set: 'co_major_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'

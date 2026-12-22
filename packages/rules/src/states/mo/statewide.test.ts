@@ -267,9 +267,12 @@ describe('MO statewide part, rules', () => {
       expect(statewide?.fee?.value).toEqual({ kind: 'none' });
       expect(statewide?.signatures?.value).toEqual({ kind: 'fixed', count: 10_000 });
       expect(statewide?.signatures?.citation.citation).toBe('RSMo 115.321.3');
+      expect(statewide?.withdrawalDeadline?.value).toBe('2024-08-20');
+      expect(statewide?.withdrawalDeadline?.citation.citation).toBe('RSMo 115.359.1');
       const district = trackOf(office(REPRESENTATIVE), GENERAL_2026, 'independent');
       expect(district?.signatures?.value).toEqual({ kind: 'fixed', count: 10_000 });
       expect(district?.signatures?.citation.quote).toContain('whichever is less');
+      expect(district?.withdrawalDeadline?.value).toBe('2026-08-18');
       // The write-in: 5:00 p.m. on the second Friday before the general, October 23, 2026, under
       // the 2026 text of RSMo 115.453.
       const writeIn = trackOf(office(REPRESENTATIVE), GENERAL_2026, 'write_in');
@@ -419,7 +422,7 @@ describe('MO statewide part, rules', () => {
         'RSMo 130.021.5',
       );
       expect(plan.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-        'RSMo 115.349.1',
+        track === 'independent' ? 'RSMo 115.327' : 'RSMo 115.349.1',
       );
     }
   });

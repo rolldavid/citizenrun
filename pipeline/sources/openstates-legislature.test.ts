@@ -13,6 +13,7 @@ import {
   OPENSTATES_PEOPLE_COMMIT_URL,
   OPENSTATES_PEOPLE_TARBALL,
 } from './openstates-executive.ts';
+import { PeopleRevisionUnavailable } from './openstates-executive.ts';
 import { legislatorTerms, loadLegislature, parseLegislator } from './openstates-legislature.ts';
 import type { LegislatorRoles } from './openstates-legislature.ts';
 
@@ -162,5 +163,75 @@ describe('loadLegislature', () => {
     expect(LEGISLATURE_PATH.test(`${ROOT}/data/nc/legislature/Fixture.yml`)).toBe(true);
     expect(LEGISLATURE_PATH.test(`${ROOT}/data/nc/executive/Fixture.yml`)).toBe(false);
     expect(LEGISLATURE_PATH.test(`${ROOT}/data/nc/legislature/sub/Fixture.yml`)).toBe(false);
+  });
+});
+
+describe('a temporary failure of the current revision lookup', () => {
+  async function approved(comment = COMMIT) {
+    const bucket = createMemoryBucket();
+    const archive = buildTarGz(
+      [
+        {
+          path: ROOT + '/data/nc/legislature/' + RUN + '.yml',
+          body: await savedText(RUN),
+          pathBy: 'pax',
+        },
+      ],
+      { comment },
+    );
+    const ok = scriptFetcher(bucket, (r) =>
+      r.url === OPENSTATES_PEOPLE_COMMIT_URL
+        ? { body: JSON.stringify({ sha: COMMIT }), contentType: 'application/json' }
+        : r.url === OPENSTATES_PEOPLE_TARBALL
+          ? { body: archive, contentType: 'application/x-gzip' }
+          : undefined,
+    );
+    const prev = await loadLegislature(s09Context(bucket, ok, { runId: 'first' }));
+    expect(prev.retainedAt).toBeUndefined();
+    const refused = scriptFetcher(bucket, () => ({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+    }));
+    const retry = s09Context(bucket, refused, { runId: 'retry', now: '2026-11-27T06:00:00Z' });
+    return { bucket, archive, prev, refused, retry };
+  }
+  it('uses the original date, digest, commit and current seat rule, with one request per run', async () => {
+    const { prev, refused, retry, bucket } = await approved();
+    const r = await loadLegislature(retry);
+    expect(r.retainedAt).toBe('2026-11-26T00:00:00.000Z');
+    expect(r.people).toEqual(prev.people);
+    expect(r.commit).toBe(COMMIT);
+    expect((await loadLegislature(retry)).people).toBe(r.people);
+    expect(refused.requests).toHaveLength(1);
+    const stale = s09Context(bucket, refused, { runId: 'expired', now: '2026-11-28T00:00:00Z' });
+    await expect(loadLegislature(stale)).rejects.toBeInstanceOf(PeopleRevisionUnavailable);
+    await expect(loadLegislature(stale)).rejects.toBeInstanceOf(PeopleRevisionUnavailable);
+    expect(refused.requests).toHaveLength(2);
+  });
+  it('withholds a corrupt file and one whose embedded revision differs', async () => {
+    const { bucket, archive, prev, retry } = await approved();
+    await bucket.putBytes(prev.key, new Uint8Array(archive.length), 'application/x-gzip');
+    await expect(loadLegislature(retry)).rejects.toBeInstanceOf(PeopleRevisionUnavailable);
+    const moved = await approved('2'.repeat(40));
+    await expect(loadLegislature(moved.retry)).rejects.toBeInstanceOf(PeopleRevisionUnavailable);
+  });
+  it('does not substitute a previous file for an explicitly changed commit, bad json or a terms refusal', async () => {
+    const { bucket } = await approved();
+    for (const [id, body] of [
+      ['different', JSON.stringify({ sha: '9'.repeat(40) })],
+      ['bad', '[]'],
+    ] as const) {
+      const fetcher = scriptFetcher(bucket, (r) =>
+        r.url === OPENSTATES_PEOPLE_COMMIT_URL
+          ? { body, contentType: 'application/json' }
+          : undefined,
+      );
+      await expect(loadLegislature(s09Context(bucket, fetcher, { runId: id }))).rejects.toThrow();
+    }
+    const blocked = scriptFetcher(bucket, () => ({ kind: 'disallowed', reason: 'terms_unread' }));
+    await expect(
+      loadLegislature(s09Context(bucket, blocked, { runId: 'terms' })),
+    ).rejects.toThrow();
   });
 });

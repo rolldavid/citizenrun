@@ -1,10 +1,11 @@
 import { authIdentities, sessions, users } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { captureOsEvents, insertConversation, insertUser } from '@citizenrun/db/testing';
+import type { OsEventCapture } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
-import type { ErrorCode } from '@citizenrun/shared';
+import type { ErrorCode, OsEvent } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertIdentity, insertSession } from '../../testing/factories.ts';
@@ -414,5 +415,92 @@ describe('POST /v1/auth/apple/notifications', () => {
     expect(limited.headers.get('retry-after')).toBe(String(toHourEnd));
     // Another address is not limited.
     expect((await notify(undefined, { ip: '203.0.113.201' })).status).toBe(400);
+  });
+});
+
+// E-16 and E-12 for Apple's notices: the user's sockets close, and an account that starts deleting
+// moves its conversation partners' badges (D-242, D-467). The notices are signed by the fake key
+// set, with the fake Apple variables of FakeIdentityProviders.
+describe('POST /v1/auth/apple/notifications live events', () => {
+  let capture: OsEventCapture;
+
+  beforeEach(async () => {
+    capture = await captureOsEvents(testApp.deps.db);
+  });
+
+  afterEach(async () => {
+    await capture.stop();
+  });
+
+  async function settle(): Promise<void> {
+    await capture.flush();
+    capture.clear();
+  }
+
+  function byUserAndType(events: readonly OsEvent[]): OsEvent[] {
+    return [...events].sort((a, b) => `${a.u}|${a.t}`.localeCompare(`${b.u}|${b.t}`));
+  }
+
+  /** Two other users, each sharing one conversation with `userId`, one of them a request. */
+  async function twoPartners(userId: string): Promise<[string, string]> {
+    const first = await insertUser(testApp.deps.db);
+    const second = await insertUser(testApp.deps.db);
+    await insertConversation(testApp.deps.db, { users: [userId, first.id] });
+    await insertConversation(testApp.deps.db, { users: [second.id, userId], status: 'request' });
+    return [first.id, second.id];
+  }
+
+  it('consent-revoked sends session_ended without s', async () => {
+    const { user, subject } = await appleUser();
+    await settle();
+
+    await expectOk(await send({ type: 'consent-revoked', sub: subject }));
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended' }]);
+  });
+
+  it('account-deleted for a user with another identity sends only session_ended', async () => {
+    const { user, subject } = await appleUser();
+    await twoPartners(user.id);
+    await settle();
+
+    await expectOk(await send({ type: 'account-deleted', sub: subject }));
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended' }]);
+    expect((await stateOf(user.id)).status).toBe('active');
+  });
+
+  it('account-deleted for an Apple-only user sends session_ended and unread to each conversation partner', async () => {
+    const { user, subject } = await appleUser(null);
+    const [first, second] = await twoPartners(user.id);
+    await settle();
+
+    await expectOk(await send({ type: 'account-deleted', sub: subject }));
+
+    await capture.flush();
+    expect(byUserAndType(capture.events)).toStrictEqual(
+      byUserAndType([
+        { u: user.id, t: 'session_ended' },
+        { u: first, t: 'unread' },
+        { u: second, t: 'unread' },
+      ]),
+    );
+    expect((await stateOf(user.id)).status).toBe('deleting');
+  });
+
+  it('email-disabled sends nothing', async () => {
+    const { user, subject } = await appleUser('relay-live@example.test');
+    await twoPartners(user.id);
+    await settle();
+
+    await expectOk(
+      await send({ type: 'email-disabled', sub: subject, email: 'relay-live@example.test' }),
+    );
+
+    await capture.flush();
+    expect(capture.events).toEqual([]);
+    expect((await stateOf(user.id)).emailStatus).toBe('disabled');
   });
 });

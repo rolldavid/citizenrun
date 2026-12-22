@@ -1,0 +1,10 @@
+{
+  "url": "https://data.sf.gov/api/views/9ggq-m8hp.json",
+  "fetchedAt": "2026-12-21T20:27:54.385Z",
+  "sha256": "e001c665b23ee5695b18ddc881b138024539ebae9192a7d074325cd8b50a523e",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "5fce371fd92e369b522b4ba7f5a871780287c4561e1983f27e1d1935d28f5517",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -14,6 +15,7 @@ import {
   ensureDotgovEdition,
   loadDotgov,
   readDotgov,
+  storedUnitDomains,
 } from './dotgov.ts';
 
 const FIXTURE = join(import.meta.dirname, '__fixtures__', 'dotgov', 'zz-current-full.csv');
@@ -103,6 +105,38 @@ describe('the .gov registry', () => {
       }
     }
     expect(JSON.stringify(rows)).not.toContain(CONTACT);
+  });
+
+  it('accepts the current district labels and withholds suborganizations from unit discovery', () => {
+    const csv = [
+      DOTGOV_HEADER.join(','),
+      'testwater.gov,Special district,Example Water District,,West,ZZ,',
+      'testschool.gov,School district,Example ISD,,West,ZZ,',
+      'testcourt.gov,City,City of Example,Court,West,ZZ,',
+      'teststate.gov,State district,Example State District,,West,ZZ,',
+    ].join('\n');
+    expect(readDotgov(Buffer.from(csv), true).map((r) => r.domainType)).toEqual([
+      'Special District',
+      'School District',
+    ]);
+  });
+
+  it('only uses intact current receipts and never fetches a replacement during body discovery', async () => {
+    for (const edition of ['2026-10-26', '2026-10-27', '2026-11-27']) {
+      const { bucket, ctx, fetcher } = scriptedRun(() => undefined);
+      const bytes = await fixture();
+      await storeEdition(bucket, edition, bytes);
+      expect(await storedUnitDomains(ctx)).toBeNull();
+      const key = bucketKeys.dataset(DOTGOV_DATASET, edition, EDITION_RECORD_FILE);
+      const record = await bucket.getJson(key, EditionRecordSchema);
+      if (!record?.files[0]) throw new Error('fixture');
+      record.files[0].sha256 = createHash('sha256').update(bytes).digest('hex');
+      await bucket.putJson(key, record, EditionRecordSchema);
+      expect((await storedUnitDomains(ctx))?.edition).toEqual(
+        edition === '2026-10-27' ? edition : undefined,
+      );
+      expect(fetcher.requests).toEqual([]);
+    }
   });
 
   it('a header change fails', async () => {

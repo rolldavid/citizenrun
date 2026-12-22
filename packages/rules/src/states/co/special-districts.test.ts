@@ -176,6 +176,49 @@ describe('CO special-district rules', () => {
     }
   });
 
+  it('distinguishes the regular write-in affidavit from self-nomination and the RTD petition', () => {
+    for (const type of [
+      'special-district-other',
+      'water-district-board',
+      'fire-district-board',
+      'hospital-district-board',
+    ]) {
+      const plan = rules.runPlan(type, 'write_in', '2026-12-20');
+      if (!plan) throw Error('Missing district write-in plan');
+      assertRunPlanTemplate(plan, 'CO');
+      const steps = new Map(plan.steps.map((s) => [s.id, s]));
+      expect(steps.get('prepare_declaration')).toMatchObject({
+        anchor: 'closes_on',
+        formKinds: ['declaration'],
+        note: {
+          ruleCitation: 'C.R.S. 1-13.5-305',
+          quote: expect.stringContaining('qualified to assume the duties'),
+        },
+      });
+      expect(steps.get('file_paperwork')?.note?.quote).toContain('not later than sixty-four days');
+      expect(steps.get('confirm_on_ballot')?.note?.quote).toContain('if instructed by resolution');
+      expect(steps.get('collect_signatures')?.note).toBeNull();
+      expect(plan.steps.some((s) => s.note?.quote.includes('self-nomination'))).toBe(false);
+      expect(rules.runPlan(type, 'write_in', '2026-12-19')).toBeNull();
+    }
+    expect(rules.runPlan('transit-board', 'write_in', '2027-01-01')).toBeNull();
+    const intent = rules
+      .filingTracks({ office: BOARD, contest: regular(2027) })
+      .find((t) => t.track === 'write_in');
+    expect(intent).toMatchObject({
+      opensOn: null,
+      closesOn: { value: '2027-03-01' },
+      closesTime: null,
+      fee: null,
+      signatures: null,
+      whereToFile: {
+        value: 'the designated election official',
+        citation: { quote: expect.stringContaining('an affidavit of intent') },
+      },
+    });
+    expect(intent?.whereToFile?.citation.quote).not.toBe(intent?.closesOn.citation.quote);
+  });
+
   it('run plan for a special-district self-nominee', () => {
     const template = rules.runPlan('fire-district-board', 'nonpartisan', '2026-12-01');
     const declaration = template?.steps.find((s) => s.id === 'prepare_declaration');

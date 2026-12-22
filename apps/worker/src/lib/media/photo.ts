@@ -14,7 +14,8 @@ export const PHOTO_MAX_INPUT_PIXELS = 50_000_000; // D-250
 export const PHOTO_JPEG_QUALITY = 82; // D-250
 export const AVATAR_SIZES = [1080, 320] as const; // L-object-keys
 export const POST_WIDTHS = [1080, 320] as const; // D-250
-export type PhotoKind = 'avatar' | 'post'; // later milestones add their kinds
+export const PERSON_WIDTH = 320; // L-object-keys, D-273
+export type PhotoKind = 'avatar' | 'post' | 'person';
 export type PhotoOutput = {
   name: '1080.jpg' | '320.jpg';
   bytes: Uint8Array;
@@ -139,6 +140,10 @@ async function outputsOf(input: Uint8Array, kind: PhotoKind, side: number): Prom
         outputs.push(await widthOutput(input, width));
       }
       return outputs;
+    case 'person':
+      // One output, aspect kept: a square crop would distort a person's photo.
+      outputs.push(await widthOutput(input, PERSON_WIDTH));
+      return outputs;
     default:
       return assertNever(kind);
   }
@@ -164,7 +169,8 @@ async function blurhashOf(small: PhotoOutput): Promise<string> {
  * format but JPEG, PNG and WebP, `too_many_pixels` above PHOTO_MAX_INPUT_PIXELS (checked before any
  * decode), and `undecodable` for anything sharp refuses. Avatars give two centred squares, 1080 and
  * 320 on a side or the short side when that is smaller; post photos give 1080 and 320 wide, aspect
- * kept and never enlarged. Outputs are made one at a time.
+ * kept and never enlarged; person photos give 320 wide only, aspect kept and never enlarged.
+ * Outputs are made one at a time.
  */
 export async function processPhoto(input: Uint8Array, kind: PhotoKind): Promise<ProcessedPhoto> {
   const metadata = await readMetadata(input);

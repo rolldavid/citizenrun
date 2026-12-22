@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-03 10:45:09.321131+00",
+      "2023-03-03 10:45:09.32115+00",
+      "{}",
+      "ocd-vote/e2867d73-31bb-4dbc-9280-a843a66c8d92",
+      "",
+      "Placed on calendar pursuant to JR 6F-6",
+      "{}",
+      "2023-03-02",
+      "fail",
+      "ocd-bill/e7a870be-6995-4e82-9a9a-b8e37b716e96",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/78003"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ea6f1cb0-e282-4542-94d1-26b76e0a55ff",
+        "yes",
+        "15",
+        "ocd-vote/e2867d73-31bb-4dbc-9280-a843a66c8d92"
+      ],
+      [
+        "0e15bf68-4af5-4760-9ab2-89c80e2d9802",
+        "no",
+        "18",
+        "ocd-vote/e2867d73-31bb-4dbc-9280-a843a66c8d92"
+      ],
+      [
+        "13c8737b-9d56-485d-afda-014b608d61a2",
+        "excused",
+        "2",
+        "ocd-vote/e2867d73-31bb-4dbc-9280-a843a66c8d92"
+      ],
+      [
+        "fb7128fa-5769-4c07-b9b9-f1912fd9633b",
+        "absent",
+        "0",
+        "ocd-vote/e2867d73-31bb-4dbc-9280-a843a66c8d92"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-24 22:52:39.251669+00",
+      "2023-03-03 10:43:52.690163+00",
+      "{}",
+      "ocd-bill/e7a870be-6995-4e82-9a9a-b8e37b716e96",
+      "HB 1116",
+      "prohibit the use of state resources in hosting lewd or lascivious content.",
+      "{bill}",
+      "{Education,\"Higher Education\",\"Obscenity and Public Indecency\",\"Speech and Expression\"}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-24",
+      "2023-03-02",
+      "Placed on calendar pursuant to JR 6F-6 , Passed, YEAS 15, NAYS 18 S.J. 412",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e53c9461-2777-4566-8d1a-2c73fb2ec41a",
+        "Introduced",
+        "2023-01-24",
+        "ocd-bill/e7a870be-6995-4e82-9a9a-b8e37b716e96",
+        "{}",
+        ""
+      ],
+      [
+        "d3939bb9-2492-4989-baff-b66bdcc3ffe0",
+        "House State Affairs Engrossed",
+        "2023-02-13",
+        "ocd-bill/e7a870be-6995-4e82-9a9a-b8e37b716e96",
+        "{}",
+        ""
+      ],
+      [
+        "95489be8-d892-4eba-8ceb-90bf15074143",
+        "1116B",
+        "",
+        "ocd-bill/e7a870be-6995-4e82-9a9a-b8e37b716e96",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

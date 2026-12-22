@@ -222,8 +222,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -273,8 +284,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -324,8 +346,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -375,8 +408,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -426,8 +470,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -477,8 +532,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -528,8 +594,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -579,8 +656,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -630,8 +718,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -681,8 +780,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -732,8 +842,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -783,8 +904,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -834,8 +966,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -885,8 +1028,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -936,8 +1090,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -987,8 +1152,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1038,8 +1214,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1089,8 +1276,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1140,8 +1338,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1191,8 +1400,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1242,8 +1462,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1293,8 +1524,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1344,8 +1586,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1395,8 +1648,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1446,8 +1710,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1497,8 +1772,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1548,8 +1834,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1599,8 +1896,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1650,8 +1958,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1701,8 +2020,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1752,8 +2082,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1803,8 +2144,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1854,8 +2206,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1905,8 +2268,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -1956,8 +2330,19 @@ statewide:
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K7-1.htm'
+        quote: 'School district boundaries may be changed by detachment, annexation, division or dissolution or any combination thereof by the regional board of school trustees or by the State Superintendent of Education as provided in subsection (l) of Section 7-6.'
+        citation: '105 ILCS 5/7-1(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-20.htm'
+      quote: 'Members of the regional board of school trustees shall serve without remuneration; however, the necessary expenses including travel attendant upon any meeting of the board shall be paid from the fund from which all other expenses of the board are paid.'
+      citation: '105 ILCS 5/6-20'
     pay_range: null
     benefits: null
     eligibility:
@@ -2011,7 +2396,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2066,7 +2456,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2121,7 +2516,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2176,7 +2576,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2231,7 +2636,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2286,7 +2696,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2341,7 +2756,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2396,7 +2816,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2451,7 +2876,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2506,7 +2936,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2561,7 +2996,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2616,7 +3056,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2671,7 +3116,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2726,7 +3176,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2781,7 +3236,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2836,7 +3296,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2891,7 +3356,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -2946,7 +3416,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3001,7 +3476,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3056,7 +3536,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3111,7 +3596,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3166,7 +3656,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3221,7 +3716,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3276,7 +3776,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3331,7 +3836,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3386,7 +3896,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3441,7 +3956,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3496,7 +4016,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3551,7 +4076,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3606,7 +4136,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3661,7 +4196,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3716,7 +4256,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3771,7 +4316,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3826,7 +4376,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null
@@ -3881,7 +4436,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
       quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
       citation: '105 ILCS 5/3-1'
-    powers: []
+    powers:
+      - power: 'school-governance'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-14.2.htm'
+        quote: 'Except in regions established within that portion of a Class II county school unit outside of a city of 500,000 or more inhabitants, the county superintendent of schools shall exercise supervision and control over all school districts within the county.'
+        citation: '105 ILCS 5/3-14.2'
     pay: null
     pay_range: null
     benefits: null

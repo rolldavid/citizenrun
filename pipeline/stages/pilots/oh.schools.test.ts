@@ -369,11 +369,20 @@ describe('Ohio statute pass, school', () => {
         ['school-tax-abatements', 2, `${ORC}3735.671`, 'R.C. 3735.671(A)(1)'],
         ['property-tax-levy', 2, `${ORC}5705.21`, 'R.C. 5705.21(A)'],
         ['public-employee-bargaining', 2, `${ORC}3317.14`, 'R.C. 3317.14'],
+        [
+          'public-fund-investment',
+          2,
+          `${ORC}135.142`,
+          'R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits',
+        ],
       ]);
     }
     expect(powersOf(BOARDS[0])).toEqual(listed('board-of-education'));
     expect(powersOf(BOARDS[1])).toEqual(listed('edison-local-board-of-education'));
     expect(powersOf(BOARDS[2])).toEqual(listed('non-operating-board-of-education'));
+    expect(powersOf(BOARDS[0]).find((p) => p[0] === 'public-fund-investment')?.[2]).toContain(
+      'by a two-thirds vote of its members, may authorize the treasurer',
+    );
     expect(powersOf(BOARDS[0]).find((p) => p[0] === 'school-governance')?.[2]).toBe(
       'Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.',
     );

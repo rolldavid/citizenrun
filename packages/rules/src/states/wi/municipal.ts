@@ -22,8 +22,8 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statutePage } from './statutes.ts';
 
-const STATUTES = 'https://docs.legis.wisconsin.gov/document/statutes/';
 const APRIL = 4;
 const JANUARY = 1;
 const DECEMBER = 12;
@@ -56,7 +56,7 @@ function cite(
   quote: string,
   validFrom: IsoDate = IN_FORCE,
 ): Citation {
-  return { citation, sourceUrl: `${STATUTES}${section}`, quote, validFrom, validTo: null };
+  return { citation, sourceUrl: statutePage(section), quote, validFrom, validTo: null };
 }
 
 function computed<T>(value: T, citation: Citation): Computed<T> {
@@ -171,8 +171,16 @@ const CLOSING_TIME = '17:00';
  */
 function signaturesOf(office: OfficeRef): Computed<SignatureRule> | null {
   if (
+    office.state === 'WI' &&
     office.templateKey === ALDERPERSONS_KEY &&
+    office.officeTypeId === 'city-council' &&
+    office.jurisdictionKind === 'city' &&
+    office.schedule === WI_MUNI_CITY &&
+    // Expansion binds these seats to an exact district of the council. A city boundary,
+    // a polling ward or a parent fallback cannot identify an aldermanic district.
+    /^ward:55[0-9]{5}:(?:aldermanic-)?district-[1-9][0-9]*$/u.test(office.districtKey ?? '') &&
     office.population !== null &&
+    office.population > 0 &&
     office.population < FIRST_CLASS_POPULATION
   ) {
     return computed(ALDERPERSON_RANGE, ALDERPERSON_SIGNATURES);
@@ -279,7 +287,8 @@ function plan(caucus: boolean): RunPlanTemplate {
     state: 'WI',
     validFrom: RUN_PLAN_FROM,
     steps: [
-      step('check_eligibility', 'always', null, [], null),
+      // The collection step is hidden when the signature count is unknown.
+      step('check_eligibility', 'always', null, [], caucus ? null : note(PAPERS)),
       step('choose_ballot_line', 'partisan', null, [], caucus ? note(CAUCUS) : null),
       step('collect_signatures', 'signatures', 'petition_due', ['petition'], note(PAPERS)),
       step('prepare_declaration', 'always', 'closes_on', ['declaration'], note(DECLARATION)),

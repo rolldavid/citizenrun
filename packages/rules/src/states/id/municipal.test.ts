@@ -238,6 +238,8 @@ describe('Idaho municipal family', () => {
       '2029-09-07',
       '17:00',
     ]);
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.withdrawalDeadline?.value).toBe('2029-09-07');
     expect(writeIn?.closesOn.citation.citation).toBe('Idaho Code § 34-1407(1)');
   });
 
@@ -258,7 +260,7 @@ describe('Idaho municipal family', () => {
     for (const date of ['2023-11-07', '2027-11-02']) {
       const [declaration] = tracksOf(date);
       expect(declaration?.fee?.value).toEqual({ kind: 'fixed', cents: 4000 });
-      expect(declaration?.signatures).toBeNull();
+      expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
       expect(
         declaration?.alternatives.map((a) => [
           a.kind,
@@ -289,7 +291,7 @@ describe('Idaho municipal family', () => {
     for (const type of idMunicipalPart.runPlanOfficeTypes) {
       for (const track of tracks) {
         const plan = idMunicipalPart.runPlan(type, track, '2027-08-16');
-        if (track !== 'nonpartisan') {
+        if (track === null) {
           expect(plan).toBeNull();
           continue;
         }
@@ -305,7 +307,9 @@ describe('Idaho municipal family', () => {
           ['file_paperwork', 'closes_on'],
           ['confirm_on_ballot', null],
         ]);
-        expect(plan.steps[3]?.note?.ruleCitation).toBe('Idaho Code § 50-410(1)');
+        expect(plan.steps[3]?.note?.ruleCitation).toBe(
+          track === 'write_in' ? 'Idaho Code § 34-1407(1)' : 'Idaho Code § 50-410(1)',
+        );
       }
     }
     expect(idMunicipalPart.runPlan('mayor', 'nonpartisan', '2014-06-30')).toBeNull();

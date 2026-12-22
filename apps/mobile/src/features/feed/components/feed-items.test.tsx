@@ -2,10 +2,17 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { it, expect, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import type { SuggestionEntry } from '@/lib/view-models/common.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { FontsProvider } from '@/ui/fonts';
 import { pressOrder } from '@/ui/components/__fixtures__/following-link';
-import { homeFeed, homeNoLocation } from '../view-models/home.fixtures';
+import {
+  homeFeed,
+  homeItemResults,
+  homeNoLocation,
+  homeSuggestionsPerson,
+} from '../view-models/home.fixtures';
 import { FeedItemView, useFeedCanvases } from './feed-items';
 import type { Row } from './feed-items';
 import { menuFor } from './home-overlays';
@@ -153,4 +160,124 @@ it('disables write actions offline without disabling the explanation or share ac
   expect(menu.find((item) => item.id === 'share')?.disabled).toBe(false);
   for (const item of menu) if (item.disabled) item.onSelect();
   expect(close).not.toHaveBeenCalled();
+});
+
+type SuggestionsRow = Extract<Row, { kind: 'suggestions' }>;
+
+/** The suggested candidates' module, each entry's follow action a spy kept under the entry's name. */
+function watchedSuggestions(): { row: SuggestionsRow; follows: Map<string, Mock<() => void>> } {
+  const row = homeSuggestionsPerson.data.items.find((item) => item.kind === 'suggestions');
+  if (row?.kind !== 'suggestions') throw new Error('missing suggestions');
+  const follows = new Map<string, Mock<() => void>>();
+  const people = row.people.map((person): SuggestionEntry => {
+    if (person.kind !== 'person') throw new Error('not a person');
+    const follow = vi.fn<() => void>();
+    follows.set(person.entry.person.name, follow);
+    return { ...person, entry: { ...person.entry, onToggleFollow: follow } };
+  });
+  return { row: { ...row, people }, follows };
+}
+
+it('follows a suggested person from the module, and only that person', () => {
+  const { row, follows } = watchedSuggestions();
+  renderWithProviders(<Item row={row} />);
+  const names = ['Fixture Candidate Lee', 'Fixture Candidate Ortiz', 'Fixture Candidate Park'];
+  expect([...follows.keys()]).toEqual(names);
+  const states = row.people.map((person) => {
+    if (person.kind !== 'person') throw new Error('not a person');
+    const { id, name, viewer } = person.entry.person;
+    const button = screen.getByTestId(`feed.suggestions-${id}`);
+    expect(button.getAttribute('role')).toBe('button');
+    expect(button.getAttribute('aria-label')).toBe(
+      `${viewer.following ? 'Following' : 'Follow'} ${name}`,
+    );
+    return button.textContent;
+  });
+  expect(states).toEqual(['Follow', 'Following', 'Follow']);
+  // A candidate's row is an account's row: a name and the public reason, nothing more.
+  const module = screen.getByTestId('feed.suggestions');
+  expect(module.textContent).not.toMatch(/Filed|Qualified|On the ballot|Claimed|Verified/);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Follow Fixture Candidate Lee' }));
+  expect(follows.get('Fixture Candidate Lee')).toHaveBeenCalledTimes(1);
+  expect(follows.get('Fixture Candidate Ortiz')).not.toHaveBeenCalled();
+  expect(follows.get('Fixture Candidate Park')).not.toHaveBeenCalled();
+});
+
+it('does not open the person when the follow button is pressed', () => {
+  const { row, follows } = watchedSuggestions();
+  renderWithProviders(<Item row={row} />);
+  const lee = row.people[0];
+  if (lee?.kind !== 'person') throw new Error('not a person');
+  const link = screen.getByTestId(`feed.suggestions-row-${lee.entry.person.id}`);
+  const button = screen.getByTestId(`feed.suggestions-${lee.entry.person.id}`);
+  expect(link.getAttribute('href')).toBe(`/c/${lee.entry.person.slug}`);
+  // Two targets side by side: the button is no part of the link.
+  expect(link.contains(button)).toBe(false);
+  expect(button.closest('a')).toBeNull();
+  pressOrder.length = 0;
+  fireEvent.click(button);
+  expect(follows.get(lee.entry.person.name)).toHaveBeenCalledTimes(1);
+  expect(pressOrder).toEqual([]);
+  // The link still opens the person.
+  fireEvent.click(link);
+  expect(pressOrder).toEqual([`follow /c/${lee.entry.person.slug}`]);
+  expect(follows.get(lee.entry.person.name)).toHaveBeenCalledTimes(1);
+});
+
+it('never follows an account for a person that shares its id', () => {
+  const { row } = watchedSuggestions();
+  const account = homeFeed.data.aside?.suggestions;
+  if (!account || typeof account === 'string') throw new Error('missing aside suggestions');
+  const user = account.find((entry) => entry.kind === 'user');
+  const person = row.people[0];
+  if (user?.kind !== 'user' || person?.kind !== 'person') throw new Error('missing entries');
+  const followUser = vi.fn<() => void>();
+  const followPerson = vi.fn<() => void>();
+  const people: SuggestionEntry[] = [
+    { ...user, entry: { ...user.entry, onToggleFollow: followUser } },
+    {
+      ...person,
+      entry: {
+        ...person.entry,
+        person: { ...person.entry.person, id: user.entry.user.id },
+        onToggleFollow: followPerson,
+      },
+    },
+  ];
+  renderWithProviders(<Item row={{ ...row, people }} />);
+  fireEvent.click(screen.getByRole('button', { name: `Follow ${person.entry.person.name}` }));
+  expect(followPerson).toHaveBeenCalledTimes(1);
+  expect(followUser).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: `Follow ${user.entry.user.name ?? ''}` }));
+  expect(followUser).toHaveBeenCalledTimes(1);
+  expect(followPerson).toHaveBeenCalledTimes(1);
+});
+
+it('offers Report on a new filing and on no other office card', () => {
+  const ids = (row: Row | undefined) => menuFor(row, t, vi.fn()).map((item) => item.id);
+  const offices = data.items.filter((item) => item.kind === 'office');
+  const filing = offices.find((item) => item.item.type === 'new_filing');
+  if (!filing) throw new Error('missing filing');
+  expect(ids(filing)).toEqual(['share', 'why', 'hide', 'report']);
+  // Report is worded and drawn as the items before it: nothing in the menu is destructive.
+  expect(menuFor(filing, t, vi.fn()).some((item) => item.destructive === true)).toBe(false);
+  offices.push(...homeItemResults.data.items.slice(0, 1).filter((item) => item.kind === 'office'));
+  for (const type of ['run_against', 'sleeper_win', 'results', 'deadline'] as const) {
+    const row = offices.find((item) => item.item.type === type);
+    if (!row) throw new Error(`missing ${type}`);
+    expect(ids(row)).toEqual(['share', 'why', 'hide']);
+  }
+  const carousels = data.items.filter((item) => item.kind === 'carousel');
+  expect(carousels.length).toBeGreaterThan(0);
+  for (const row of carousels) {
+    expect(ids(row)).toEqual(expect.arrayContaining(['why', 'hide']));
+    expect(ids(row)).not.toContain('report');
+  }
+  // The menu follows the item's own menu: with no report target there is no Report.
+  expect(ids({ ...filing, menu: { ...filing.menu, onReport: null } })).toEqual([
+    'share',
+    'why',
+    'hide',
+  ]);
 });

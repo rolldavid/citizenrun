@@ -1,0 +1,238 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-14 20:11:59.612731+00",
+      "2023-02-15 02:10:47.752217+00",
+      "{}",
+      "ocd-vote/d71db557-c04e-42b1-a55d-7fdfe1a5747b",
+      "",
+      "S:Recall from Committee passed Pursuant to SR 5-5 19-12-0-0-0",
+      "{}",
+      "2023-02-14T19:17:00+00:00",
+      "pass",
+      "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e0fdaaa3-4bca-494f-bc20-3c68d274155d",
+        "yes",
+        "19",
+        "ocd-vote/d71db557-c04e-42b1-a55d-7fdfe1a5747b"
+      ],
+      [
+        "48d69cec-7d28-4b8d-9ef0-6262c64f6f73",
+        "no",
+        "12",
+        "ocd-vote/d71db557-c04e-42b1-a55d-7fdfe1a5747b"
+      ],
+      [
+        "fd1c3e7d-1f1b-4d9a-94f0-d95558b52756",
+        "absent",
+        "0",
+        "ocd-vote/d71db557-c04e-42b1-a55d-7fdfe1a5747b"
+      ],
+      [
+        "78b207a2-db95-4f21-a650-3054a2a9481c",
+        "excused",
+        "0",
+        "ocd-vote/d71db557-c04e-42b1-a55d-7fdfe1a5747b"
+      ],
+      [
+        "c6e7b29f-2d87-42fb-814f-3f4f27c5af00",
+        "other",
+        "0",
+        "ocd-vote/d71db557-c04e-42b1-a55d-7fdfe1a5747b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-11 18:05:31.33892+00",
+      "2023-03-07 16:10:54.735656+00",
+      "{\"chapter\": \"CH0151\", \"wy_bill_id\": 11088, \"effective_date\": \"2023-03-02\", \"wy_enrolled_number\": \"HEA0070\"}",
+      "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+      "HB 103",
+      "Political party affiliation declaration and changes.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2023-01-11T17:54:03+00:00",
+      "2023-03-02T23:27:50+00:00",
+      "Assigned Chapter Number 151",
+      "2023-02-24T19:32:03+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "27cfc213-327e-4f39-b95c-9beea05f22fb",
+        "Introduced",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{}",
+        ""
+      ],
+      [
+        "60397feb-e3e2-4c10-be62-fa739a4140f8",
+        "Enrolled",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{}",
+        ""
+      ],
+      [
+        "7b6a9db6-b981-46e3-8930-fe96478f594a",
+        "Amendment HB0103H3001 (3rd reading) - Representative Sommers (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Representative Sommers\", \"amendmentNumber\": \"HB0103H3001\"}",
+        ""
+      ],
+      [
+        "01a1fad1-2af9-4400-95ab-d3c5dc0c5d16",
+        "Amendment HB0103H3002 (3rd reading) - Representative Zwonitzer, Dn (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0103H3002\"}",
+        ""
+      ],
+      [
+        "2ccb179c-0406-4db5-862b-c3b58a1cd5e7",
+        "Amendment HB0103HS001 (Standing Committee) - House Corporations, Elections & Political Subdivis (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"House Corporations, Elections & Political Subdivis\", \"amendmentNumber\": \"HB0103HS001\"}",
+        ""
+      ],
+      [
+        "23f34c00-d424-4ba9-bc9f-b6fdb380cbb0",
+        "Amendment HB0103S2001 (2nd reading) - Senator Landen (Adopted)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Landen\", \"amendmentNumber\": \"HB0103S2001\"}",
+        ""
+      ],
+      [
+        "2945bc15-6c10-454e-b647-b72ce7a2671f",
+        "Amendment HB0103S2002 (2nd reading) - Senator Driskill (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"HB0103S2002\"}",
+        ""
+      ],
+      [
+        "28563eb3-d115-438f-8a79-a02eaf44490c",
+        "Amendment HB0103S2003 (2nd reading) - Senator Nethercott (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Nethercott\", \"amendmentNumber\": \"HB0103S2003\"}",
+        ""
+      ],
+      [
+        "41ab4b51-01ff-455a-96d9-ce607da09196",
+        "Amendment HB0103S3001 (3rd reading) - Senator Biteman (Adopted)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Biteman\", \"amendmentNumber\": \"HB0103S3001\"}",
+        ""
+      ],
+      [
+        "eaf5a085-4a4e-4600-9884-cca926e2ac15",
+        "Amendment HB0103S3002 (3rd reading) - Senator Rothfuss (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Rothfuss\", \"amendmentNumber\": \"HB0103S3002\"}",
+        ""
+      ],
+      [
+        "3d20817a-c600-4edf-8c3b-75aef298c020",
+        "Amendment HB0103S3003 (3rd reading) - Senator Scott (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Scott\", \"amendmentNumber\": \"HB0103S3003\"}",
+        ""
+      ],
+      [
+        "127340c5-db2b-4066-a4d1-b4126949f9d5",
+        "Amendment HB0103S3004 (3rd reading) - Senator Case (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Case\", \"amendmentNumber\": \"HB0103S3004\"}",
+        ""
+      ],
+      [
+        "d9a9ae52-6307-4e6c-b963-5202449c2480",
+        "Amendment HB0103SW001 (Committee of the Whole) - Senator Rothfuss (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Rothfuss\", \"amendmentNumber\": \"HB0103SW001\"}",
+        ""
+      ],
+      [
+        "09f1a304-3422-4c5a-b54d-b045ba62d056",
+        "Amendment HB0103SW002 (Committee of the Whole) - Senator Barlow (Failed)",
+        "",
+        "ocd-bill/8378a7a1-e2a3-4e20-b266-8fc7b4168f4f",
+        "{\"sponsor\": \"Senator Barlow\", \"amendmentNumber\": \"HB0103SW002\"}",
+        ""
+      ]
+    ]
+  }
+}

@@ -3,7 +3,11 @@
 # offices file the same Certificate of Announcement with their county clerk, and municipal
 # candidates file the municipal forms with the municipal recorder or clerk; the forms themselves
 # are the Secretary of State's.
+# These two certificates say “for 2026 elections”. Keep checking their
+# stable URLs. Recheck the election year and ordinary vs write-in ballot
+# lines before admitting replacements. Municipal (410/403) forms differ.
 - id: wv-certificate-of-announcement
+  past_sha256: 19d745aa2215d563105cd6689924a9fd0b9970e429543dcff697c43943c68004
   kind: declaration
   title: Candidate Certificate of Announcement
   office_types:
@@ -33,6 +37,7 @@
   source_url: https://sos.wv.gov/media/407/download?inline
   field_map: null
 - id: wv-write-in-certificate-of-announcement
+  past_sha256: b99236c0a34faa6d5ecdae1d95c0a655a03a637af0084a11bda14714dba0e672
   kind: declaration
   title: Write-in Candidate Certificate of Announcement
   office_types:
@@ -219,7 +224,9 @@
   ballot_line: null
   source_url: https://sos.wv.gov/media/415/download?inline
   field_map: null
+# Form C-8 specifies the 2026 general election and an August 3 filing date.
 - id: wv-nomination-by-convention
+  past_sha256: 9a1fcc133fefccaa330eb8c9cfe52fbe15b5a1f28759b06b40db028b34148a93
   kind: other
   title: Nomination by Convention
   office_types: null

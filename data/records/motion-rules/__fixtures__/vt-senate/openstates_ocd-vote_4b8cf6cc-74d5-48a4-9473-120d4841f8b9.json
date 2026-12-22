@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-08 13:21:53.668633+00",
+      "2024-12-16 13:17:08.85444+00",
+      "{}",
+      "ocd-vote/4b8cf6cc-74d5-48a4-9473-120d4841f8b9",
+      "5/11/2023--Read 3rd time & passed in concurrence with proposal of amendment on roll call, requested by Senator Clarkson, Passed -- Needed 15 of 30 to Pass -- Yeas = 24, Nays = 6--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/100",
+      "Read 3rd time & passed in concurrence with proposal of amendment on roll call, requested by Senator Clarkson, Passed -- Needed 15 of 30 to Pass -- Yeas = 24, Nays = 6",
+      "{passage}",
+      "2023-05-11",
+      "pass",
+      "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5d95ba85-de8f-44dd-a6b2-d2b08b9995f0",
+        "yes",
+        "24",
+        "ocd-vote/4b8cf6cc-74d5-48a4-9473-120d4841f8b9"
+      ],
+      [
+        "753b0add-6a6a-4b95-b22d-de1ee04ce199",
+        "no",
+        "6",
+        "ocd-vote/4b8cf6cc-74d5-48a4-9473-120d4841f8b9"
+      ],
+      [
+        "43b27de9-0ae7-4480-835a-9e18b6bf6cd7",
+        "not voting",
+        "0",
+        "ocd-vote/4b8cf6cc-74d5-48a4-9473-120d4841f8b9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 22:22:34.754961+00",
+      "2024-10-30 02:09:59.082564+00",
+      "{}",
+      "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+      "H 217",
+      "An act relating to child care, early education, workers' compensation, and unemployment insurance",
+      "{bill}",
+      "{}",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-02-09",
+      "2023-06-20",
+      "Delivered to Secretary of State on June 23, 2023",
+      "2023-06-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2cec1ee4-7faf-49ec-baae-3d96e9a36991",
+        "As Introduced",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "8cc7bf65-af68-4193-b0ca-46eb56de75ad",
+        "As Passed By the House (Official)",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "bcfd5d0f-0d01-4376-9a96-360efaaf7d8b",
+        "As Passed By the House (Unofficial)",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "82af8a3d-7967-40d0-95c4-aaf6e71aa287",
+        "Senate Proposal of Amendment (Official)",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "b5ae1588-ac64-448f-b0bf-5e4eb95af978",
+        "Senate Proposal of Amendment (Unofficial)",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "1fe4d9de-b033-4ba0-8412-8b1f6ce2b6d7",
+        "As Passed by Both House and Senate (Official)",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "de90afef-43f3-4590-aef4-caa1f8090e46",
+        "As Passed by Both House and Senate (Unofficial)",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "28b9a4f6-2db5-4112-a516-d2601c3977ba",
+        "As Enacted",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ],
+      [
+        "0075eadc-bff5-4c43-95c9-96be8b283c61",
+        "Act Summary",
+        "",
+        "ocd-bill/8c7f4bc7-9103-48d6-a765-440788575a71",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

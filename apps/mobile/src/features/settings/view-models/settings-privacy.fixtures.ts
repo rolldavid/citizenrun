@@ -20,6 +20,9 @@ function readyWith(
       errorCode: null,
       onSetTagPolicy: noop,
       onSetPersonalize: noop,
+      onSetDmPolicy: noop,
+      onSetAcceptsHelp: noop,
+      showAcceptsHelp: false,
       ...rest,
     },
     refreshing: false,
@@ -29,7 +32,7 @@ function readyWith(
 
 export const privacyM1 = readyWith() satisfies SettingsPrivacyViewModel;
 
-// "Who can tag me" set to the people the viewer follows (R-132)
+// "Who can tag me" set to the people the viewer follows
 export const privacyTags = readyWith({
   me: { tagPolicy: 'following' },
 }) satisfies SettingsPrivacyViewModel;
@@ -53,6 +56,40 @@ export const privacyPersonalizeOff = readyWith({
 export const privacyPersonalizeSaving = readyWith({
   me: { personalize: true },
   saving: 'personalize',
+}) satisfies SettingsPrivacyViewModel;
+
+// Every control, with anyone able to start a conversation and offers of help accepted
+export const privacyAll = readyWith({
+  me: { dmPolicy: 'everyone', acceptsHelp: true },
+  showAcceptsHelp: true,
+}) satisfies SettingsPrivacyViewModel;
+
+// The help switch off
+export const privacyHelpOff = readyWith({
+  me: { dmPolicy: 'everyone', acceptsHelp: false },
+  showAcceptsHelp: true,
+}) satisfies SettingsPrivacyViewModel;
+
+export const privacySavingHelp = readyWith({
+  me: { dmPolicy: 'everyone', acceptsHelp: true },
+  showAcceptsHelp: true,
+  saving: 'acceptsHelp',
+}) satisfies SettingsPrivacyViewModel;
+
+// No claimed profile and no public declaration: no help switch
+export const privacyNoHelpSwitch = readyWith({
+  me: { dmPolicy: 'everyone', acceptsHelp: true },
+  showAcceptsHelp: false,
+}) satisfies SettingsPrivacyViewModel;
+
+// "Who can message me" set to the people the viewer follows
+export const privacyDmFollowing = readyWith({
+  me: { dmPolicy: 'following' },
+}) satisfies SettingsPrivacyViewModel;
+
+export const privacyDmSaving = readyWith({
+  me: { dmPolicy: 'everyone' },
+  saving: 'dmPolicy',
 }) satisfies SettingsPrivacyViewModel;
 
 export const privacyLoading = { status: 'loading' } satisfies SettingsPrivacyViewModel;

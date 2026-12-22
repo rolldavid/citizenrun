@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-24 21:49:21.081702+00",
+      "2026-10-21 04:52:28.721251+00",
+      "{}",
+      "ocd-vote/e0deca9f-dc51-481a-9638-03ae050c2bb2",
+      "",
+      "Passage",
+      "{passage}",
+      "2026-02-24",
+      "pass",
+      "ocd-bill/f8411c2b-14a7-4145-8ecd-207d669360f3",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/02-24-0217.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1f2faf38-4640-452d-85fc-63939f11a096",
+        "yes",
+        "25",
+        "ocd-vote/e0deca9f-dc51-481a-9638-03ae050c2bb2"
+      ],
+      [
+        "3054796a-e2c7-4bfa-b1bf-86ea40eeb93a",
+        "no",
+        "9",
+        "ocd-vote/e0deca9f-dc51-481a-9638-03ae050c2bb2"
+      ],
+      [
+        "22064915-12c9-4733-af8b-949073107e3d",
+        "absent",
+        "0",
+        "ocd-vote/e0deca9f-dc51-481a-9638-03ae050c2bb2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-12 21:33:27.375283+00",
+      "2026-10-31 04:24:54.449374+00",
+      "{}",
+      "ocd-bill/f8411c2b-14a7-4145-8ecd-207d669360f3",
+      "SB 927",
+      "Clarifying Commissioner of Agriculture's authority to regulate bees",
+      "{bill}",
+      "{Agriculture}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-02-12",
+      "2026-03-14",
+      "Senate requests House to concur",
+      "2026-03-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "03ebccbd-237b-480b-a135-9c383f485511",
+        "Introduced Version",
+        "",
+        "ocd-bill/f8411c2b-14a7-4145-8ecd-207d669360f3",
+        "{}",
+        ""
+      ],
+      [
+        "5d0600ba-a977-49b3-a537-e7e0e23d7a86",
+        "sb927 sfa martin _2 3-14 adopted.htm",
+        "",
+        "ocd-bill/f8411c2b-14a7-4145-8ecd-207d669360f3",
+        "{}",
+        "amendment"
+      ],
+      [
+        "9c1a9e35-4f9c-4c61-a106-3a317588cd76",
+        "sb927 hfa heckert 3-11 _1 adopted.htm",
+        "",
+        "ocd-bill/f8411c2b-14a7-4145-8ecd-207d669360f3",
+        "{}",
+        "amendment"
+      ],
+      [
+        "dbb5bb7c-8059-4942-bf40-474333ad4f94",
+        "sb927 h gov am _1 adopted.htm",
+        "",
+        "ocd-bill/f8411c2b-14a7-4145-8ecd-207d669360f3",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

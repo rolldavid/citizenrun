@@ -15,6 +15,8 @@
 // Const. art. V, secs. 19 and 27.4(c)); the positions the circuit sections add stand in the years
 // those sections name. Every other seat, and every retention question, is elected in a year its
 // result-derived cycle gives (D-942), and else in no year (D-923).
+import { OTHER_WAIVER, waiverNotice } from './fee-waiver.ts';
+import { DISTRICT_SIGNATURES, independentPlan } from './independent.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { KeyCycleLike } from '../../cycles.ts';
@@ -520,11 +522,6 @@ const PETITION_WINDOW = section(
   'The secretary of state or any election authority shall not accept for filing any petition for the formation of a new party or for the nomination of an independent candidate which is submitted prior to 8:00 a.m. on the day immediately following the general election next preceding the general election for which the petition is submitted or which is submitted after 5:00 p.m. on the fifteenth Monday immediately preceding the general election for which the petition is submitted.',
   '2018-11-07',
 );
-const PETITION_SIGNATURES = section(
-  '115.321',
-  'If the independent candidate is to be nominated for a district or county office, the petition shall be signed by the number of registered voters in the district or county which is equal to at least two percent of the total number of voters who voted at the last election for candidates for the office being sought or is equal to ten thousand voters, whichever is less.',
-  '1993-08-28',
-);
 const PETITION_WHERE_CIRCUIT = section(
   '115.321',
   'Any person desiring to be an independent candidate for any office to be filled by voters throughout the state, or for any congressional district, state senate district, state representative district, or circuit judge district, shall file a petition with the secretary of state.',
@@ -540,6 +537,19 @@ const WRITE_IN = section(
   'Write-in votes shall be counted only for candidates for election to office who have filed a declaration of intent to be a write-in candidate for election to office with the proper election authority, who shall then notify the proper filing officer of the write-in candidate prior to 5:00 p.m. on the second Friday immediately preceding the election day;',
   '2026-08-28',
 );
+const WITHDRAWAL_PRIMARY = section(
+  '115.359',
+  "Any person who has filed a declaration of candidacy for nomination and who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the primary election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
+  '2018-11-07',
+);
+const WITHDRAWAL_GENERAL = section(
+  '115.359',
+  "Any person nominated for an office who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the general election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
+  '2018-11-07',
+);
+
+/** The eleventh Tuesday before a Tuesday election: 77 days. */
+const WITHDRAWAL_DAYS_BEFORE = 77;
 
 /** The most signatures an independent's petition needs: the lesser of two percent and 10,000. */
 const PETITION_SIGNATURE_CAP = 10_000;
@@ -574,11 +584,14 @@ function declarationTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
       ? computed({ kind: 'fixed', cents: FEE_COUNTY_CENTS }, COUNTY_FEE)
       : computed({ kind: 'fixed', cents: FEE_CIRCUIT_CENTS }, CIRCUIT_FEE),
     signatures: null,
-    alternatives: [],
+    alternatives: [OTHER_WAIVER],
     whereToFile: associate
       ? computed('the county election authority', WHERE_ASSOCIATE)
       : computed('the Secretary of State', WHERE_CIRCUIT),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      daysBefore(contestDate, WITHDRAWAL_DAYS_BEFORE),
+      WITHDRAWAL_PRIMARY,
+    ),
   };
 }
 
@@ -586,20 +599,21 @@ function declarationTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
 function petitionTrack(office: OfficeRef, general: IsoDate): TrackOut {
   const due = computed(daysBefore(general, PETITION_DAYS_BEFORE_GENERAL), PETITION_WINDOW);
   const previousGeneral = novemberElectionDay(yearOf(general) - 2);
+  const opens = computed(addDays(previousGeneral, 1), PETITION_WINDOW);
   return {
     track: 'independent',
-    opensOn: computed(addDays(previousGeneral, 1), PETITION_WINDOW),
+    opensOn: opens,
     closesOn: due,
     closesTime: computed(FIVE_PM, PETITION_WINDOW),
-    petitionOpens: null,
+    petitionOpens: opens,
     petitionDue: due,
     fee: computed({ kind: 'none' }, NO_INDEPENDENT_FEE),
-    signatures: computed({ kind: 'fixed', count: PETITION_SIGNATURE_CAP }, PETITION_SIGNATURES),
+    signatures: computed({ kind: 'fixed', count: PETITION_SIGNATURE_CAP }, DISTRICT_SIGNATURES),
     alternatives: [],
     whereToFile: isAssociate(office)
       ? computed('the county election authority', PETITION_WHERE_COUNTY)
       : computed('the Secretary of State', PETITION_WHERE_CIRCUIT),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(general, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL_GENERAL),
   };
 }
 
@@ -615,7 +629,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed('the proper election authority', WRITE_IN),
     withdrawalDeadline: null,
   };
 }
@@ -724,6 +738,19 @@ export const MO_COURT_RUN_PLAN: RunPlanTemplate = {
   campaignFundsChildcare: null,
 };
 
+const waiver = waiverNotice('other');
+const PRIMARY_PLAN: RunPlanTemplate = {
+  ...MO_COURT_RUN_PLAN,
+  steps: MO_COURT_RUN_PLAN.steps.map((step) =>
+    step.id === 'pay_filing_fee'
+      ? {
+          ...step,
+          note: { quote: waiver.quote, sourceUrl: waiver.sourceUrl, ruleCitation: waiver.citation },
+        }
+      : step,
+  ),
+};
+
 function runPlan(
   officeTypeId: string,
   kind: TrackKind | null,
@@ -736,7 +763,10 @@ function runPlan(
   ) {
     return null;
   }
-  return MO_COURT_RUN_PLAN;
+  if (kind === 'party_primary') return PRIMARY_PLAN;
+  return kind === 'independent'
+    ? independentPlan(MO_COURT_RUN_PLAN, DISTRICT_SIGNATURES)
+    : MO_COURT_RUN_PLAN;
 }
 
 /** Missouri's courts family. */

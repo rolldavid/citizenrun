@@ -1,5 +1,5 @@
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
-import type { PersonDetail } from '@citizenrun/shared';
+import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
 import type { RecordSectionModel, RecordSectionPerson } from '@/features/record';
@@ -14,6 +14,59 @@ import type {
 import type { ViewState } from '@/lib/view-state';
 
 import type { PostCell } from './user-profile.types';
+
+// SCR-c-slug
+export type PersonPhotoFailure =
+  | 'photos_blocked' // PickOutcome 'denied' with state 'blocked'
+  | 'unsupported_format'
+  | 'photo_too_large'
+  | 'prepare_failed' // PrepareOutcome 'rejected' and 'failed'
+  | 'upload_failed' // SendOutcome 'refused' or 'failed', or 'expired' twice
+  | 'rate_limited' // E-UPL-01 429
+  | 'generic'; // any other refusal of E-UPL-01 or E-PPL-07
+
+// SCR-c-slug
+export type PersonPhotoUpload =
+  | { status: 'idle' }
+  | { status: 'uploading'; sentBytes: number; totalBytes: number }
+  | { status: 'failed'; failure: PersonPhotoFailure };
+
+/** "Is this you?" (D-798): the claim control, its dialog and its stage. */
+export type PersonClaim = {
+  status: 'none' | 'pending' | 'approved' | 'rejected' | 'revoked'; // person.viewer.claimStatus
+  dialog: 'closed' | 'form' | 'sent'; // the claim dialog and its stage
+  website: string; // the website field's first value: person.website, else ''
+  pending: { code: string; senderEmail: string; sendTo: string } | null; // E-PPL-05's 201 answer, else person.viewer.pendingClaim
+  sending: boolean;
+  errorCode: ErrorCode | null;
+  fieldError: 'website' | 'senderEmail' | null; // the field errorCode is drawn on; null draws it as the dialog's notice
+  onOpen: () => void; // dialog 'form'; with no session, sign-in with next=/c/<slug>
+  onClaim: (input: { website: string; senderEmail: string }) => void; // the client checks, then E-PPL-05
+  onClose: () => void; // dialog 'closed'; nothing while sending
+};
+
+/** "I'll help" (E-HELP-01, E-HELP-02). */
+export type PersonHelp = {
+  offered: boolean;
+  sending: boolean;
+  errorCode: ErrorCode | null; // SCR-c-slug: E-HELP-01's refusal
+  onToggle: () => void;
+};
+
+/** The owner's own controls. */
+export type PersonOwner = {
+  photoPending: boolean;
+  photoUpload: PersonPhotoUpload; // SCR-c-slug: the owner's upload during this visit
+  linksSaving: boolean;
+  linksError: ErrorCode | null; // SCR-c-slug: E-PPL-06's refusal
+  editHref: Href; // SCR-c-slug: '/settings/profile'
+  onChoosePhoto: () => void;
+  onSaveLinks: (links: {
+    website: string | null;
+    donateUrl: string | null;
+    volunteerUrl: string | null;
+  }) => void; // E-PPL-06
+};
 
 /**
  * Block 5b's section as the page draws it inline: the person's own, which the funding feature reads
@@ -33,7 +86,11 @@ export type PersonReadyData = {
 
   person: PersonDetail;
   showParty: boolean; // the current office is partisan and the party is known
-  onToggleFollow: (() => void) | null; // null until person follows exist
+  claimedProfile: { bio: string | null; link: string | null; linkDomain: string | null } | null; // SCR-c-slug: the owner's bio and link from E-USR-01; null while that read loads or fails
+  onToggleFollow: (() => void) | null; // null with no session and for the owner
+  claim: PersonClaim | null; // null when person.tools.claims is false or the viewer is the owner
+  help: PersonHelp | null; // null without person.help or a shown owner
+  owner: PersonOwner | null; // not null when person.viewer.isOwner
   links: {
     website: (() => void) | null;
     donate: (() => void) | null;
@@ -49,10 +106,22 @@ export type PersonReadyData = {
   menu: ItemMenu; // Share; Report when signed in
   report: ReportFlow;
   block: BlockFlow; // a person is not a user until a claim: nothing offers it yet
+  messageHref: Href | null; // '/messages/to-<claimedBy.id>' when the owner's canMessage is true; null otherwise and for the owner
   onRefresh: () => void;
 };
 
 /** The keys the page's social layer fills in, beside the person builder's. */
-export type PersonSocialKey = 'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block';
+export type PersonSocialKey =
+  | 'posts'
+  | 'share'
+  | 'shareMenu'
+  | 'menu'
+  | 'report'
+  | 'block'
+  | 'messageHref'
+  | 'claimedProfile'
+  | 'claim'
+  | 'help'
+  | 'owner';
 
 export type PersonViewModel = ViewState<PersonReadyData>;

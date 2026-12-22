@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-02 01:38:25.337541+00",
+      "2023-03-02 01:38:25.337561+00",
+      "{}",
+      "ocd-vote/95eb4538-8ff2-4e01-9181-7f47027be4c5",
+      "",
+      "Concurred in amendments",
+      "{amendment}",
+      "2023-03-01",
+      "pass",
+      "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "0",
+      "https://sdlegislature.gov/api/Votes/77860"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "45298cdf-2227-40f9-8d3e-f6ce204e73f8",
+        "yes",
+        "68",
+        "ocd-vote/95eb4538-8ff2-4e01-9181-7f47027be4c5"
+      ],
+      [
+        "74bf9ec2-5827-46cf-bd32-c6bb6f6216a4",
+        "no",
+        "0",
+        "ocd-vote/95eb4538-8ff2-4e01-9181-7f47027be4c5"
+      ],
+      [
+        "91d51760-3e56-4445-8ca6-1dca26cccb7e",
+        "excused",
+        "2",
+        "ocd-vote/95eb4538-8ff2-4e01-9181-7f47027be4c5"
+      ],
+      [
+        "6918efb1-0d95-4d19-83a1-54a2c1dd9c43",
+        "absent",
+        "0",
+        "ocd-vote/95eb4538-8ff2-4e01-9181-7f47027be4c5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-23 18:15:06.178285+00",
+      "2023-04-19 16:43:44.252211+00",
+      "{}",
+      "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+      "HB 1108",
+      "revise provisions related to abandoned mobile or manufactured homes.",
+      "{bill}",
+      "{\"Judicial Remedies\",\"Manufactured Homes\"}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-23",
+      "2023-03-27",
+      "Signed by the Governor on 2023-03-27 H.J. 545",
+      "2023-03-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "964c0e51-e5ad-4a6b-bae5-be115d16c917",
+        "Introduced",
+        "2023-01-23",
+        "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+        "{}",
+        ""
+      ],
+      [
+        "b46392fb-6da0-4f36-9252-5a5bb0b6da30",
+        "House Local Government Engrossed",
+        "2023-01-31",
+        "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+        "{}",
+        ""
+      ],
+      [
+        "eedf1279-28a7-43d3-add7-ff4e8e53a883",
+        "Senate Commerce and Energy Engrossed",
+        "2023-02-23",
+        "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+        "{}",
+        ""
+      ],
+      [
+        "2dd4f15f-931a-4804-a455-d9629cbe093e",
+        "Enrolled",
+        "2023-03-03",
+        "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+        "{}",
+        ""
+      ],
+      [
+        "e194ad9d-c6da-4fa1-ae3b-4d0266f1bcef",
+        "1108A",
+        "",
+        "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+        "{}",
+        ""
+      ],
+      [
+        "18ff300f-92f8-49a3-adf7-9a41ea6c7d37",
+        "1108B",
+        "",
+        "ocd-bill/0ae73033-95ad-4d66-a628-36e059c496f7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

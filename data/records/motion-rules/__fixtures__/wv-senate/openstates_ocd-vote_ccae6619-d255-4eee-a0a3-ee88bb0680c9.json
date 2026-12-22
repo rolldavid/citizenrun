@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:41:46.416732+00",
+      "2026-10-28 04:41:46.416751+00",
+      "{}",
+      "ocd-vote/ccae6619-d255-4eee-a0a3-ee88bb0680c9",
+      "",
+      "Effective July 1, 2026",
+      "{}",
+      "2026-01-29",
+      "pass",
+      "ocd-bill/53656105-8745-4a82-8244-a0050b13473e",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/01-29-0025.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d296cba6-776b-450b-8fd2-e90d3ecdcc65",
+        "yes",
+        "34",
+        "ocd-vote/ccae6619-d255-4eee-a0a3-ee88bb0680c9"
+      ],
+      [
+        "437fa682-72be-4a54-aa7e-fad9d9cc4bdf",
+        "no",
+        "0",
+        "ocd-vote/ccae6619-d255-4eee-a0a3-ee88bb0680c9"
+      ],
+      [
+        "c0f0f375-76a4-4e60-b1b6-3c62f1b032b3",
+        "absent",
+        "0",
+        "ocd-vote/ccae6619-d255-4eee-a0a3-ee88bb0680c9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-17 05:49:31.526219+00",
+      "2026-10-28 04:06:45.027018+00",
+      "{}",
+      "ocd-bill/53656105-8745-4a82-8244-a0050b13473e",
+      "SB 445",
+      "Adding Potomac State College as eligible institution for participation in Learn and Earn Program",
+      "{bill}",
+      "{\"Education (Higher)\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-01-16",
+      "2026-01-30",
+      "To House Education",
+      "2026-01-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eabe3dd9-330f-4989-acb2-94ee1d82063a",
+        "Introduced Version",
+        "",
+        "ocd-bill/53656105-8745-4a82-8244-a0050b13473e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

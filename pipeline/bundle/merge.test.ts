@@ -7,8 +7,11 @@ import type { Evidence } from '../lib/confidence.ts';
 import { UnknownFactFieldError } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { loadPrecinctRollout } from '../lib/data-files.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { WA_ADJUSTMENT } from '../pay/washington-service.ts';
+import { MO_BOARD_SERVICE, MI_BOARD_SERVICE } from '../pay/board-service.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { FULL_FILES, emptyRows } from './assemble.ts';
 import type { Assembled, AssembledRows, OriginIndex } from './assemble.ts';
@@ -74,6 +77,234 @@ const ORIGINS: OriginIndex = new Map([
 ]);
 
 describe('mergeFacts', () => {
+  it('keeps an independently reported salary separate from a register daily stipend', () => {
+    const rate = proof({ quote: 'Fixture daily rate' });
+    const current = office(SLUG, {
+      pay_kind: 'stipend',
+      pay_period: 'day',
+      pay_amount_cents: 12000,
+      pay_annual_cents: null,
+      field_meta: { pay_kind: rate, pay_period: rate, pay_amount_cents: rate },
+    });
+    const rows = rowsWith({ offices: [current] });
+    expect(mergeFacts(rows, [], ORIGINS, NOW).rows.offices).toEqual([current]);
+    const mixed = mergeFacts(rows, [fact('pay_annual_cents', 600000)], ORIGINS, NOW);
+    expect(mixed.rows.offices[0]).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: 600000,
+    });
+    expect(mixed.dropped['daily_pay_mixed_proofs']).toBe(1);
+    expect(mixed.rows.offices[0]?.field_meta['pay_period']).toBeUndefined();
+  });
+
+  it('expires the five-year Washington ceiling independently of actual pay', () => {
+    const annual = proof();
+    const limit = proof({ source_url: WA_ADJUSTMENT });
+    const cached = office(SLUG, {
+      pay_period: 'year',
+      pay_kind: 'salary',
+      pay_amount_cents: 90000,
+      pay_annual_cents: 90000,
+      pay_max_cents: 16100,
+      pay_max_period: 'day',
+      pay_max_annual_cents: 1545600,
+      field_meta: {
+        pay_period: annual,
+        pay_kind: annual,
+        pay_amount_cents: annual,
+        pay_annual_cents: annual,
+        pay_max_cents: limit,
+        pay_max_period: limit,
+        pay_max_annual_cents: limit,
+      },
+    });
+    const on = (day: string) =>
+      mergeFacts(rowsWith({ offices: [cached] }), [], ORIGINS, new Date(day)).rows.offices[0];
+    for (const date of ['2024-01-01', '2028-12-31']) expect(on(date)).toEqual(cached);
+    for (const date of ['2023-12-31', '2029-01-01']) {
+      const result = on(date);
+      expect(result).toMatchObject({
+        pay_amount_cents: 90000,
+        pay_annual_cents: 90000,
+        pay_max_cents: null,
+        pay_max_period: null,
+        pay_max_annual_cents: null,
+      });
+      expect(result?.field_meta).toEqual({
+        pay_period: annual,
+        pay_kind: annual,
+        pay_amount_cents: annual,
+        pay_annual_cents: annual,
+      });
+    }
+  });
+
+  it('does not backfill a governing body from another official’s quoted salary', () => {
+    const rows = rowsWith({ offices: [office(SLUG)] });
+    const wrong = {
+      ...fact('pay_annual_cents', 7000000, {
+        kind: 'page',
+        quote: 'The Law Director has an annual salary of $70,000.',
+      }),
+      origin: 's09-local' as const,
+    };
+    expect(mergeFacts(rows, [wrong], ORIGINS, NOW).rows.offices[0]?.pay_annual_cents).toBeNull();
+    // S06 may independently identify the actual Law Director’s office.
+    const direct = { ...wrong, origin: 's06-extract' as const };
+    expect(mergeFacts(rows, [direct], ORIGINS, NOW).rows.offices[0]?.pay_annual_cents).toBe(
+      7000000,
+    );
+  });
+
+  it.each(['s09-local', 's06-extract'] as const)(
+    'rejects cached %s pay ceilings before resolving an independent local rate',
+    (origin) => {
+      const quote = 'Members receive up to $500 per month.';
+      const amount = { ...fact('pay_amount_cents', 50000, { kind: 'page', quote }), origin };
+      const period = {
+        ...amount,
+        field: 'pay_period',
+        value: 'month',
+        evidence: { ...amount.evidence, value: 'month' },
+      };
+      const kind = {
+        ...amount,
+        field: 'pay_kind',
+        value: 'stipend',
+        evidence: { ...amount.evidence, value: 'stipend' },
+      };
+      const limit = [amount, period, kind];
+      const rows = rowsWith({ offices: [office(SLUG)] });
+      const removed = mergeFacts(rows, limit, ORIGINS, NOW);
+      expect(removed.dropped).toEqual({ local_rate_unsupported: 3 });
+      expect(removed.rows.offices[0]).toMatchObject({
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_kind: null,
+        pay_annual_cents: null,
+      });
+      const independent = {
+        ...fact('pay_annual_cents', 450000, {
+          kind: 'page',
+          quote: 'Members earn $4,500 per year.',
+        }),
+        origin,
+      };
+      const current = mergeFacts(rows, [...limit, independent], ORIGINS, NOW);
+      expect(current.rows.offices[0]).toMatchObject({
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_kind: null,
+        pay_annual_cents: 450000,
+      });
+      const priorRows = rowsWith({
+        offices: [
+          office(SLUG, {
+            pay_amount_cents: 9000,
+            field_meta: { pay_amount_cents: proof({ checked_at: ago(400), confidence: 'high' }) },
+          }),
+        ],
+      });
+      const prior = mergeFacts(priorRows, limit, ORIGINS, NOW);
+      const fresh = freshenRows(prior.rows, limit, NOW);
+      expect(fresh.offices[0]?.field_meta['pay_amount_cents']?.confidence).toBe('medium');
+    },
+  );
+
+  it('removes the legacy WV school rate, retaining its separate ceiling and lower local proof', () => {
+    const limit = proof({ source_url: 'https://code.wvlegislature.gov/18-5-4/' });
+    const rows = rowsWith({
+      offices: [
+        office(SLUG, {
+          office_type_id: 'school-board',
+          pay_kind: 'per_meeting',
+          pay_period: 'meeting',
+          pay_amount_cents: 26_000,
+          pay_annual_cents: null,
+          pay_max_cents: 26_000,
+          pay_max_period: 'meeting',
+          pay_max_annual_cents: null,
+          field_meta: {
+            pay_kind: limit,
+            pay_period: limit,
+            pay_amount_cents: limit,
+            pay_max_cents: limit,
+            pay_max_period: limit,
+          },
+        }),
+      ],
+    });
+    const cleared = mergeFacts(rows, [], ORIGINS, NOW).rows.offices[0];
+    expect(cleared).toMatchObject({
+      pay_amount_cents: null,
+      pay_kind: null,
+      pay_period: null,
+      pay_max_cents: 26_000,
+      pay_max_period: 'meeting',
+    });
+    expect(cleared?.field_meta).toEqual({ pay_max_cents: limit, pay_max_period: limit });
+    const local = fact('pay_amount_cents', 20_000, { kind: 'page', quote: '$200 per meeting' });
+    const merged = mergeFacts(rows, [local], ORIGINS, NOW).rows.offices[0];
+    expect(merged?.pay_amount_cents).toBe(20_000);
+    expect(merged?.field_meta['pay_amount_cents']?.source_url).toBe(local.evidence.source_url);
+    expect(merged?.pay_max_cents).toBe(26_000);
+  });
+
+  it.each([
+    [MO_BOARD_SERVICE, 'school-board'],
+    [MI_BOARD_SERVICE, 'community-college-board'],
+  ])(
+    'does not mix base membership from %s with evidence of a separate local payment',
+    (url, type) => {
+      const rate = proof({ source_url: url });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            office_type_id: type,
+            pay_kind: 'none',
+            pay_period: 'year',
+            pay_amount_cents: 0,
+            pay_annual_cents: 0,
+            field_meta: {
+              pay_kind: rate,
+              pay_period: rate,
+              pay_amount_cents: rate,
+              pay_annual_cents: rate,
+            },
+          }),
+        ],
+      });
+      const local = fact('pay_amount_cents', 5000, { kind: 'page', quote: '$50 per meeting' });
+      const period = {
+        ...fact('pay_period', 0),
+        value: 'meeting',
+        evidence: { ...local.evidence, value: 'meeting' },
+      };
+      const positive = mergeFacts(rows, [local, period], ORIGINS, NOW).rows.offices[0];
+      expect(positive).toMatchObject({
+        pay_amount_cents: 5000,
+        pay_period: 'meeting',
+        pay_kind: null,
+        pay_annual_cents: null,
+      });
+      expect(positive?.field_meta['pay_annual_cents']).toBeUndefined();
+      expect(positive?.field_meta['pay_amount_cents']?.source_url).toBe(local.evidence.source_url);
+      expect(
+        mergeFacts(rows, [fact('filing_fee_cents', 5000)], ORIGINS, NOW).rows.offices[0]?.pay_kind,
+      ).toBe('none');
+      expect(
+        mergeFacts(rows, [fact('pay_annual_cents', 120000)], ORIGINS, NOW).rows.offices[0],
+      ).toMatchObject({
+        pay_amount_cents: null,
+        pay_kind: null,
+        pay_period: null,
+        pay_annual_cents: 120000,
+      });
+    },
+  );
+
   it.each([
     'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
     'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a',
@@ -130,6 +361,43 @@ describe('mergeFacts', () => {
       expect(on(invalid)?.field_meta['pay_annual_cents']).toBeUndefined();
     },
   );
+
+  it('invalidates undated and previous-year Ohio county rates without touching independent facts', () => {
+    const on = (date: string, citation: string, source: string) => {
+      const rate = proof({ source_url: source, rule_citation: citation });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            pay_kind: 'salary',
+            pay_period: 'year',
+            pay_annual_cents: 7_841_200,
+            pay_amount_cents: 7_841_200,
+            field_meta: {
+              pay_kind: rate,
+              pay_annual_cents: rate,
+              pay_amount_cents: rate,
+              pay_period: rate,
+              term_years: proof(),
+            },
+          }),
+        ],
+      });
+      return mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+    };
+    const current = 'https://codes.ohio.gov/ohio-revised-code/section-325.18';
+    const old = current + '/12-27-2018';
+    const annual = 'Ohio county base 2026, regular terms only';
+    expect(on('2026-12-31', annual, old)?.pay_annual_cents).toBe(7_841_200);
+    expect(on('2026-12-31', 'R.C. 325.18(B)(2)', current)?.pay_annual_cents).toBeNull();
+    expect(on('2027-01-01', annual, old)).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: null,
+    });
+    expect(on('2027-01-01', annual, old)?.field_meta).toEqual({ term_years: proof() });
+    expect(on('2027-01-01', annual, FIXTURE_URL)?.pay_annual_cents).toBe(7_841_200);
+  });
 
   it('drops a cached legislative salary on the day the term changes', () => {
     const old = proof({ source_url: 'https://www.cga.ct.gov/2025/rpt/pdf/2025-R-0151.pdf' });
@@ -622,6 +890,33 @@ describe('applyPlausibility', () => {
     expect(out.dropped).toEqual({ 'plausibility_dropped:pay_annual': 1 });
   });
 
+  it('withholds an implausible daily stipend as a group, preserving independent proofs', () => {
+    const rate = proof();
+    const rows = rowsWith({
+      offices: [
+        office(SLUG, {
+          pay_kind: 'stipend',
+          pay_period: 'day',
+          pay_amount_cents: 500001,
+          field_meta: {
+            pay_kind: rate,
+            pay_period: rate,
+            pay_amount_cents: rate,
+            term_years: rate,
+          },
+        }),
+      ],
+    });
+    const out = applyPlausibility(rows, new Map(), TODAY);
+    expect(out.rows.offices[0]).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      field_meta: { term_years: rate },
+    });
+    expect(out.dropped).toEqual({ 'plausibility_dropped:pay_per_day': 1 });
+  });
+
   it("pay within the template's pay_range is kept", () => {
     const rows = rowsWith({
       offices: [
@@ -937,6 +1232,39 @@ describe('the precinct ramp', () => {
       for (const seen of forms.values()) expect(seen.size).toBe(1);
     }
   }
+
+  it('admits Idaho from the checked-in rollout while Texas keeps its county form', async () => {
+    const order = (await loadPrecinctRollout()).map((row) => row.state);
+    expect(order[order.indexOf('MT') + 1]).toBe('ID');
+    const input = assembled({
+      ID: rolloutState('ID', '16', 2),
+      TX: rolloutState('TX', '48', 2),
+    });
+    const prior = { offices: 0, states: new Set<string>() };
+    for (const budget of [1, PRECINCT_RAMP_PER_BUNDLE]) {
+      const { assembled: out, ramp } = applyPrecinctRamp(input, order, prior, budget);
+      const admitted = budget >= 2;
+      expect(ramp.admitted).toEqual(admitted ? ['ID'] : []);
+      oneFormPerCounty(out);
+      for (const state of ['ID', 'TX']) {
+        const rows = stateRows(out, state);
+        const prefix = state.toLowerCase();
+        const usePrecincts = state === 'ID' && admitted;
+        const slugs = usePrecincts
+          ? [prefix + '-precinct-0', prefix + '-precinct-1']
+          : [prefix + '-county-precinct'];
+        expect(rows.offices.map((o) => o.slug)).toEqual([...slugs, prefix + '-county-committee']);
+        expect(rows.elections.map((e) => e.office_key)).toEqual([slugs[0]]);
+        expect(rows.filing_tracks.map((t) => t.election_key)).toEqual(
+          rows.elections.map((e) => e.source_key),
+        );
+        expect(rows.districts.some((d) => d.source_key.startsWith('county_approx:'))).toBe(true);
+        expect(out.geometry.get(state)?.some((d) => d.source_key.startsWith('tiger:vtd:'))).toBe(
+          usePrecincts,
+        );
+      }
+    }
+  });
 
   it(
     'the ramp admits states in order',

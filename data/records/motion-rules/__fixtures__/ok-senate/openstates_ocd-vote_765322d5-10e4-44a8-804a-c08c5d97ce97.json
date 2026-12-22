@@ -1,0 +1,246 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-07 16:33:37.456671+00",
+      "2024-11-19 05:18:02.299975+00",
+      "{}",
+      "ocd-vote/765322d5-10e4-44a8-804a-c08c5d97ce97",
+      "",
+      "Table Amendment",
+      "{passage}",
+      "2023-05-22",
+      "pass",
+      "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/Senate/SJR22_VOTES.HTM#61"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "22ff53b8-e4e4-45bd-be2d-f95e87489020",
+        "yes",
+        "34",
+        "ocd-vote/765322d5-10e4-44a8-804a-c08c5d97ce97"
+      ],
+      [
+        "573560bb-795e-429c-b4b4-1afe782aa81d",
+        "no",
+        "8",
+        "ocd-vote/765322d5-10e4-44a8-804a-c08c5d97ce97"
+      ],
+      [
+        "2182729e-7a15-4216-be4c-d8a8cffa2977",
+        "excused",
+        "6",
+        "ocd-vote/765322d5-10e4-44a8-804a-c08c5d97ce97"
+      ],
+      [
+        "20483b50-458a-41df-b9df-ddcb181bef6c",
+        "not voting",
+        "0",
+        "ocd-vote/765322d5-10e4-44a8-804a-c08c5d97ce97"
+      ],
+      [
+        "445d565f-d7cb-413c-a700-9d25e6acf6b1",
+        "other",
+        "0",
+        "ocd-vote/765322d5-10e4-44a8-804a-c08c5d97ce97"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 04:13:19.114723+00",
+      "2023-12-05 04:13:19.201774+00",
+      "{}",
+      "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+      "SJR 22",
+      "Joint resolution; approving and disapproving certain proposed permanent rules of state agencies.",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-05-15",
+      "2023-06-01",
+      "Approved by Governor 05/31/2023",
+      "2023-05-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ad50d7ea-1185-43ac-90e6-88171c9ade8a",
+        "Introduced",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "6fedc386-88dc-47f4-87c0-90eb77a500f0",
+        "Committee Substitute",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "eea9d4d6-5f31-45e0-9d71-5e59b514b383",
+        "Floor (House)",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "fc36fe27-5ac6-4edb-9f6a-84ef78a9aa9d",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "61dfd94c-f5a1-48a9-b777-62e2c063faae",
+        "Engrossed",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "802758c5-548b-4c97-b12e-eec5ebafb079",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "efd90a8d-61bc-4d6e-ac3c-8dea1fa1d2be",
+        "SJR22 (5-18-23) (BERGSTROM) FA1.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "2f882655-1b22-492b-ad3e-f3cc79dd6fa1",
+        "SJR22 (5-18-23) (BERGSTROM) FA2.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "163d9810-5719-4ac1-a91c-42232f8cd53d",
+        "SJR22 (5-18-23) (BERGSTROM) FA3.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "5e31231f-a05a-4693-a441-96c156f988ac",
+        "SJR22 (5-19-23) (BERGSTROM) FA4.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "1c9deeff-5255-402b-995e-f3fa6980eb7c",
+        "SJR22 (5-18-23) (BERGSTROM) WDFA1.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "f956b070-bdd7-4399-8377-b99fda4c7e0f",
+        "SJR22 (5-18-23) (BERGSTROM) WDFA2.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "88736ba5-841f-4468-99e2-ce04cc72ff4e",
+        "SJR22 (5-18-23) (BERGSTROM) WDFA3.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "f418146c-0a60-4c8a-a605-65b070263300",
+        "SJR22 (5-19-23) (BOREN) FA5.PDF",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ],
+      [
+        "f4f5749f-920e-4b4d-b224-0db8cea21e1c",
+        "Committee Amendment",
+        "",
+        "ocd-bill/e6acd854-a419-41b4-a915-2e0b892b44cf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

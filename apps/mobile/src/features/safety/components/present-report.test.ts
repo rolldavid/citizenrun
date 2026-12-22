@@ -41,6 +41,13 @@ const BY_TARGET: readonly (readonly [ReportFlow, string])[] = [
   [fixtures.reportChoosingUser, 'Report this account'],
   [fixtures.reportChoosingPerson, 'Report this profile'],
   [fixtures.reportChoosingDeclaration, 'Report this listing'],
+  [
+    {
+      ...fixtures.reportChoosingDeclaration,
+      target: { type: 'candidacy', id: '01890000-0000-7000-8000-000000000161' },
+    },
+    'Report this filing match',
+  ],
 ];
 
 describe('presentReportSheet', () => {

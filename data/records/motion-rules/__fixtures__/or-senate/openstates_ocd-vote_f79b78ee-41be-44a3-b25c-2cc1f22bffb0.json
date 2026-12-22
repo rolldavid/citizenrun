@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-12 20:25:16.827333+00",
+      "2025-08-28 12:24:45.018745+00",
+      "{}",
+      "ocd-vote/f79b78ee-41be-44a3-b25c-2cc1f22bffb0",
+      "",
+      "Senate concurred in House amendments and repassed bill.",
+      "{}",
+      "2025-06-12T18:37:46+00:00",
+      "pass",
+      "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2f88d3bc-d6f0-4880-bca1-481f15ade7cf",
+        "yes",
+        "25",
+        "ocd-vote/f79b78ee-41be-44a3-b25c-2cc1f22bffb0"
+      ],
+      [
+        "df737f92-4767-4409-b885-b8f6574f3607",
+        "no",
+        "3",
+        "ocd-vote/f79b78ee-41be-44a3-b25c-2cc1f22bffb0"
+      ],
+      [
+        "53d6ed1d-efec-4ed5-bc1d-dd04c8c4abdc",
+        "absent",
+        "2",
+        "ocd-vote/f79b78ee-41be-44a3-b25c-2cc1f22bffb0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-21 00:55:21.295651+00",
+      "2025-09-25 13:30:19.981655+00",
+      "{}",
+      "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+      "SB 875",
+      "Relating to the rights of children in care; and declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-21T16:44:32+00:00",
+      "2025-06-28T06:15:00+00:00",
+      "Veto sustained in accordance with Art. V, sec. 15b, Oregon Constitution.",
+      "2025-06-16T22:59:53+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "27dee659-dd97-40a7-93c5-1b69ece40218",
+        "A-Engrossed",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ],
+      [
+        "2eafe1e9-9e0a-4dd7-a3b0-d26c5fac3474",
+        "B-Engrossed",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ],
+      [
+        "36e2d23e-341b-4c8e-8803-732aace2ada9",
+        "Enrolled",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ],
+      [
+        "7a5c1095-b88b-49f5-8977-4cccfa87e866",
+        "House Amendments to A-Engrossed",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ],
+      [
+        "003faf6a-11e0-4f6e-b89f-522ec023a99d",
+        "Introduced",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ],
+      [
+        "3af950a5-d53a-490c-a0e9-9b264f3d580a",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ],
+      [
+        "e0beec01-d14a-43fa-8e4a-e9a4844e8c76",
+        "SHS Amendment -1",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ],
+      [
+        "5bd72a12-9e37-46d4-91f5-a05dc5e7eb61",
+        "HECHS Amendment -A2",
+        "",
+        "ocd-bill/cf6049b0-e553-488b-a1ad-270862d9f140",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

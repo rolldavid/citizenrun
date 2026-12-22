@@ -56,7 +56,7 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'village-mayor': ['pay', 'eligibility', 'powers', 'term_start'],
   'village-council': ['stagger', 'pay', 'eligibility', 'job_restrictions', 'powers'],
   'township-trustee': ['powers', 'term_start'],
-  'township-fiscal-officer': ['term_start'],
+  'township-fiscal-officer': ['powers', 'term_start'],
 };
 
 /**
@@ -569,14 +569,34 @@ describe('Ohio statute pass, municipal', () => {
       ['public-fund-investment', 2, `${RC}135.14`],
     ]);
     expectQuotesOf(COLDWATER_VILLAGE, 'Coldwater village Treasurer', 'larger-village-treasurer');
-    // The clerk, auditor and director of law have no entry powers: the city-officer default stays,
-    // with no quote (D-319).
-    expect(
-      powersOf(CELINA_CITY, 'Celina city Auditor').map((p) => [p.power_id, p.relevance, p.quote]),
-    ).toEqual([['public-fund-investment', 2, null]]);
-    // The fiscal officer's sections (R.C. 507.01 to 507.12) grant no power an id names, and its
-    // type has no default: no rows.
-    expect(ids(BLACK_CREEK_TOWNSHIP, 'Black Creek township Fiscal Officer')).toEqual([]);
+    // The president of council casts the tie-breaking vote on the city's legislative authority
+    // (R.C. 733.09(A)), and the director of law prosecutes mayor's court cases (R.C. 733.52).
+    expect(ids(CELINA_CITY, 'Celina city President of Council')).toEqual([
+      ['property-tax-levy', 1, `${RC}733.09`],
+      ['zoning-land-use', 1, `${RC}733.09`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city President of Council', 'city-council-president');
+    expect(ids(CELINA_CITY, 'Celina city Director of Law')).toEqual([
+      ['charging-decisions', 3, `${RC}733.52`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city Director of Law', 'city-director-of-law');
+    // The city auditor serves on the municipal treasury investment board (R.C. 731.57).
+    expect(ids(CELINA_CITY, 'Celina city Auditor')).toEqual([
+      ['public-fund-investment', 2, `${RC}731.57`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city Auditor', 'city-auditor');
+    // The fiscal officer performs treasury functions (R.C. 135.01(M)), and
+    // sets assistants' compensation within the budget (R.C. 507.021(A)–(B)).
+    const fiscal = 'Black Creek township Fiscal Officer';
+    expect(ids(BLACK_CREEK_TOWNSHIP, fiscal)).toEqual([
+      ['public-employee-bargaining', 1, `${RC}507.021`],
+      ['public-fund-investment', 2, `${RC}135.14`],
+    ]);
+    expectQuotesOf(BLACK_CREEK_TOWNSHIP, fiscal, 'township-fiscal-officer');
+    expect(entry('township-fiscal-officer').powers.map((p) => p.citation)).toEqual([
+      expect.stringContaining('135.01(L)–(M)'),
+      expect.stringContaining('assistants'),
+    ]);
   });
 
   it('terms start as the law says', () => {

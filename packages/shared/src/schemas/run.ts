@@ -147,3 +147,10 @@ export const CalendarFeedLinkSchema = z
   .meta({ id: 'CalendarFeedLink' });
 
 export type CalendarFeedLink = z.infer<typeof CalendarFeedLinkSchema>;
+
+/** The body of `POST /v1/surveys/filed-using-app` (E-RUN-06): the anonymous answer. */
+export const AnswerFiledSurveyBodySchema = z
+  .object({ answer: z.enum(['yes', 'no']) })
+  .meta({ id: 'AnswerFiledSurveyBody' });
+
+export type AnswerFiledSurveyBody = z.infer<typeof AnswerFiledSurveyBodySchema>;

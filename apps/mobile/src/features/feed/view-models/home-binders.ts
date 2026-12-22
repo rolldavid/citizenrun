@@ -1,5 +1,8 @@
 import type { FeedItem, OfficeSummary } from '@citizenrun/shared';
 
+import { canRepost } from '@/features/post';
+import type { RepostTarget } from '@/features/post';
+import type { ShareMenuExtras } from '@/lib/share-menu';
 import type {
   BlockFlow,
   Href,
@@ -34,7 +37,9 @@ export type HomeBinderInput = {
   open: (item: FeedItem, pageOfficeId: string | null) => void; // a press on the item: its open event and feed origin (SCR-home)
   navigate: (path: Href) => void; // the view-model's navigation function
   runOffice: (office: OfficeSummary, runState: OfficeActions['runState']) => void; // E-RUN-01 and the run plan
-  share: (target: ShareTarget, item: FeedItem | null) => void;
+  share: (target: ShareTarget, item: FeedItem | null, extras: ShareMenuExtras) => void;
+  openRepost: (target: RepostTarget, item: FeedItem | null) => void; // opens the repost dialog; the item is the event's origin
+  undoRepost: (originalId: string) => void; // E-POST-08, optimistic
   openWhy: (itemId: string) => void;
   hide: (item: FeedItem) => void;
   report: ReportFlow;
@@ -55,7 +60,25 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
         share === null
           ? null
           : () => {
-              input.share(share, item);
+              const { repost, shareToFollowers } = targets;
+              input.share(share, item, {
+                onRepost:
+                  repost === null
+                    ? null
+                    : () => {
+                        input.openRepost({ kind: 'post', postId: repost.postId }, item);
+                      },
+                onShareToFollowers:
+                  shareToFollowers === null
+                    ? null
+                    : () => {
+                        input.openRepost(
+                          { kind: 'office', officeId: shareToFollowers.officeId },
+                          item,
+                        );
+                      },
+                sendInMessage: targets.sendInMessage,
+              });
             },
       onWhy: () => {
         input.openWhy(item.id);
@@ -125,8 +148,17 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
 
   const post: HomeBinders['post'] = (view, item): PostEntry => {
     const path = `/p/${view.id}`;
+    // For a repost item the view is the original, so the repost acts on the original's id.
+    const repostable = canRepost(view, true);
+    const openRepost = (): void => {
+      input.openRepost({ kind: 'post', postId: view.id }, item);
+    };
     const onShare = (): void => {
-      input.share({ kind: 'post', post: view }, item);
+      input.share({ kind: 'post', post: view }, item, {
+        onRepost: repostable && !view.viewer.reposted ? openRepost : null,
+        onShareToFollowers: null,
+        sendInMessage: { type: 'post', post: view },
+      });
     };
     const ownMenu: ItemMenu = {
       onShare,
@@ -149,7 +181,12 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
         // For a repost this is the original.
         input.toggles.toggleLike(view);
       },
-      onToggleRepost: null,
+      onToggleRepost: repostable
+        ? () => {
+            if (view.viewer.reposted) input.undoRepost(view.id);
+            else openRepost();
+          }
+        : null,
       onOpenComments: () => {
         // The press reports open and leaves the origin for the post page, which reports comment.
         if (item !== null) input.open(item, null);
@@ -178,10 +215,15 @@ export function createHomeBinders(input: HomeBinderInput): HomeBinders {
           },
   });
 
-  const person: HomeBinders['person'] = (summary): PersonEntry => ({
+  const person: HomeBinders['person'] = (summary, item): PersonEntry => ({
     person: summary,
     href: summary.rosterOnly ? null : `/c/${summary.slug}`,
-    onToggleFollow: null,
+    // Home always has a session. The aside's suggestions have no origin and report nothing.
+    onToggleFollow: () => {
+      const event = feedActionEvent({ action: 'follow', following: summary.viewer.following });
+      if (item !== null && event !== null) input.record(item, null, event);
+      input.toggles.togglePersonFollow(summary);
+    },
   });
 
   const pageChange: HomeBinders['pageChange'] = (item) => (index) => {

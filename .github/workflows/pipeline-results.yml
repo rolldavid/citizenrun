@@ -2,7 +2,8 @@ name: pipeline-results
 
 on:
   schedule:
-    # hourly: election night, daily through the canvass, Mondays otherwise (D-945)
+    # hourly: election night, daily through the canvass, Mondays otherwise (D-945); money daily at
+    # 11 UTC and at 2, 5, 8, 14, 17, 20 and 23 UTC in report deadline windows (money --due)
     - cron: '37 * * * *'
   workflow_dispatch:
     inputs:
@@ -52,6 +53,7 @@ jobs:
     outputs:
       run_results: ${{ steps.plan.outputs.run_results }}
       run_money: ${{ steps.plan.outputs.run_money }}
+      money_due: ${{ steps.plan.outputs.money_due }}
       run_history: ${{ steps.plan.outputs.run_history }}
       matrix: ${{ steps.plan.outputs.matrix }}
       browser_matrix: ${{ steps.plan.outputs.browser_matrix }}
@@ -65,10 +67,13 @@ jobs:
           FROM_YEAR: ${{ inputs.from_year || '2018' }}
         run: |
           # The plan names each state's mode for this hour (D-945): election_night, canvass or
-          # weekly; a state with none is skipped. The FEC file is read on the Monday run at 11 UTC
-          # (D-324: FEC weekly). A dispatch reads the states it names in full and picks its jobs;
-          # history runs by dispatch only, never on the schedule.
+          # weekly; a state with none is skipped. Money runs every day at 11 UTC (37 11 * * *), every
+          # finance state, the FEC files read on Mondays only (D-324: FEC weekly, decided by the
+          # stage), and at 2, 5, 8, 14, 17, 20 and 23 UTC (37 2,5,8,14,17,20,23 * * *) as money --due,
+          # only the finance states in a report deadline window. A dispatch reads the states it names
+          # in full and picks its jobs; history runs by dispatch only, never on the schedule.
           run_history=false
+          money_due=false
           if [ "$EVENT" != "schedule" ] && [ "$COMMAND" = "history" ]; then
             case "$FROM_YEAR" in
               19[0-9][0-9] | 20[0-9][0-9]) ;;
@@ -82,7 +87,12 @@ jobs:
           if [ "$EVENT" = "schedule" ]; then
             matrix=$(jq -c '[.modes[] | {state, mode}]' "$RUNNER_TEMP/plan.json")
             if [ "$matrix" = "[]" ]; then run_results=false; else run_results=true; fi
-            if [ "$(date -u +%u-%H)" = "1-11" ]; then run_money=true; else run_money=false; fi
+            now=$(date -u +%u-%H)
+            case "${now#*-}" in
+              11) run_money=true ;;
+              02 | 05 | 08 | 14 | 17 | 20 | 23) run_money=true; money_due=true ;;
+              *) run_money=false ;;
+            esac
           else
             matrix=$(jq -c '[.states[] | {state: ., mode: "weekly"}]' "$RUNNER_TEMP/plan.json")
             case "$COMMAND" in
@@ -104,6 +114,7 @@ jobs:
             echo "run_history=$run_history"
             echo "matrix=$matrix"
             echo "browser_matrix=$browser_matrix"
+            echo "money_due=$money_due"
           } >> "$GITHUB_OUTPUT"
 
   # One job per planned state, in its mode. A canvass or weekly run builds the contest inventory
@@ -227,6 +238,12 @@ jobs:
         run: pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"
       - name: Results from the year
         run: pnpm run pipeline results --state "$STATE" --part all --from "$FROM_YEAR"
+      # CA has reviewed archive headings with no candidate rows. The first
+      # inventory prepares the resolver. Read the newly stored reports before
+      # expansion, without rerunning the election or browser collectors.
+      - name: Include newly stored California contest headings
+        if: matrix.state == 'CA'
+        run: pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"
 
   # The states whose results readers press their exports in a browser session (North Dakota's
   # WebForms export, D-1005) read them here, in the Playwright container with the browser on: the
@@ -294,11 +311,18 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       STATES: ${{ inputs.states || 'all' }}
+      DUE: ${{ needs.plan.outputs.money_due }}
       FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline money --state "$STATES"
+      # The deadline-window run reads only the finance states whose report is due (money --due).
+      - run: |
+          if [ "$DUE" = "true" ]; then
+            pnpm run pipeline money --state "$STATES" --due
+          else
+            pnpm run pipeline money --state "$STATES"
+          fi
 
   # The raw-filing self-test (PIPE-spike-fec-selftest), by dispatch only (PC12B-13). Raw filings never leave the
   # bucket, so nothing is uploaded (D-116).

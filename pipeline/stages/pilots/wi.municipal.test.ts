@@ -286,18 +286,10 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'wi-muni-village-treasurer': [['public-fund-investment', 2]],
   'wi-muni-village-trustees': VILLAGE_BOARD,
   'wi-muni-village-trustees-small': VILLAGE_BOARD,
-  // 60.61(2), (1m)(a): zoning where the county has none, and building codes; 60.10(2)(a): the levy
-  // when the town meeting authorizes it; 82.03(4): the highway funds.
-  'wi-muni-town-board': [
-    ['zoning-land-use', 2],
-    ['building-energy-codes', 2],
-    ['property-tax-levy', 2],
-    ['local-transport-funding', 3],
-    ['poll-worker-appointments', 2],
-    ['public-fund-investment', 2],
-  ],
-  // 7.15(1): the municipal clerk (5.02(10): the town and village clerk among them).
-  'wi-muni-town-clerk': [['election-administration', 2]],
+  // 60.34(2)(a): the town board designates the depository.
+  'wi-muni-town-board': [['public-fund-investment', 2]],
+  // 60.33(4)(a): the town clerk's election duties under chs. 5 to 12.
+  'wi-muni-town-clerk': [['election-administration', 3]],
   // 60.34(2)(a): deposits in the depository the town board designates.
   'wi-muni-town-treasurer': [['public-fund-investment', 2]],
 };
@@ -408,22 +400,20 @@ describe('Wisconsin statute pass, municipal', () => {
       ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
     }
     // The quotes the expansion carries are the statute's own words.
-    expect(
-      powerRows(BARABOO_TOWN, 'Baraboo town Board Supervisor').find(
-        ([power]) => power === 'local-transport-funding',
-      ),
-    ).toEqual([
-      'local-transport-funding',
-      3,
-      'The town board shall direct when and where all highway funds shall be expended.',
-      `${STATUTES}82/i/03`,
+    expect(powerRows(BARABOO_TOWN, 'Baraboo town Board Supervisor')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'the funds of the town in the name of the town in the public depository designated by the town board.',
+        `${STATUTES}60/v/34`,
+      ],
     ]);
     expect(powerRows(BARABOO_TOWN, 'Baraboo town Clerk')).toEqual([
       [
         'election-administration',
-        2,
-        'Each municipal clerk has charge and supervision of elections and registration in the municipality.',
-        `${STATUTES}7/i/15`,
+        3,
+        'Perform the duties required by chs. 5 to 12 relating to elections.',
+        `${STATUTES}60/v/33`,
       ],
     ]);
     expect(

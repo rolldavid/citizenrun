@@ -1,0 +1,172 @@
+# Published annual rates for regular judicial seats. Chief assignments have separate rates.
+schema_version: 1
+state: NM
+entries:
+  - key: supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 25165483
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9844JB Associate Justices * $251,654.83'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9844JB ordinary justice, excluding Chief Justice supplement'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: court-of-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 23907209
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9843JB Court of Appeals Judges $239,072.09'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9843JB regular Court of Appeals judge, excluding chief rate'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court-multicounty
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-court-(?:1|[4-9]|1[0-3])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22711849
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9842JB regular district judge, excluding chief rate'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court-bernalillo
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-court-2$'
+      special_district_functions: null
+      name_pattern: '^Bernalillo County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22711849
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9842JB regular district judge, excluding chief rate'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court-dona-ana
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-court-3$'
+      special_district_functions: null
+      name_pattern: '^Doña Ana County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22711849
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9842JB District Judges $227,118.49'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9842JB regular district judge, excluding chief rate'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: metropolitan-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^metropolitan-court$'
+      special_district_functions: null
+      name_pattern: '^Bernalillo County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21576256
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9566JB Metropolitan Judges $215,762.56'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9566JB regular metropolitan judge, excluding chief rate'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: magistrate-court-a-l
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^magistrate-court-(?:catron|chaves|cibola|colfax|curry|de-baca|dona-ana|eddy|grant|guadalupe|harding|hidalgo|lea|lincoln|los-alamos|luna)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13335878
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9841JB Magistrate Judges $133,358.784'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9841JB annual magistrate rate, rounded to the nearest cent'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: magistrate-court-m-z
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^magistrate-court-(?:mckinley|mora|otero|quay|rio-arriba|roosevelt|sandoval|san-juan|san-miguel|santa-fe|sierra|socorro|taos|torrance|union|valencia)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13335878
+      period: year
+      source_url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+      quote: '9841JB Magistrate Judges $133,358.784'
+      citation: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation, 9841JB annual magistrate rate, rounded to the nearest cent'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-11 01:21:31.639283+00",
+      "2026-10-31 19:28:42.707407+00",
+      "{}",
+      "ocd-vote/6801c6c3-94bb-42b0-9988-11134cd778d3",
+      "",
+      "IN CONCURRENCE",
+      "{passage}",
+      "2026-06-10T22:51:42+00:00",
+      "pass",
+      "ocd-bill/6db7340b-f75b-48b5-8c36-441999510de3",
+      null,
+      "aa9f3bc1-bedc-4883-bf15-958a0db378d8",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=22939"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f8ea5397-cb2d-4cb3-b58d-b117912f6d5c",
+        "yes",
+        "55",
+        "ocd-vote/6801c6c3-94bb-42b0-9988-11134cd778d3"
+      ],
+      [
+        "fb8cd8fe-d23b-47db-8259-5d28632dc107",
+        "no",
+        "14",
+        "ocd-vote/6801c6c3-94bb-42b0-9988-11134cd778d3"
+      ],
+      [
+        "9439b166-110a-4b5a-b8cb-1dc5e3e96ffd",
+        "other",
+        "6",
+        "ocd-vote/6801c6c3-94bb-42b0-9988-11134cd778d3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 18:37:44.051964+00",
+      "2026-06-18 19:19:06.263891+00",
+      "{}",
+      "ocd-bill/6db7340b-f75b-48b5-8c36-441999510de3",
+      "SB 2139",
+      "AN ACT RELATING TO EDUCATION -- FOUNDATION LEVEL SCHOOL SUPPORT",
+      "{bill}",
+      "{}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "aa9f3bc1-bedc-4883-bf15-958a0db378d8",
+      "2026-01-16",
+      "2026-06-18",
+      "06/18/2026 Signed by Governor",
+      "2026-06-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ad879414-24df-4cc6-ac7c-51935e11224c",
+        "2139",
+        "",
+        "ocd-bill/6db7340b-f75b-48b5-8c36-441999510de3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

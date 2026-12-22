@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-11-16 20:45:49.47243+00",
+      "2022-11-16 20:45:49.472448+00",
+      "{}",
+      "ocd-vote/b1abced8-40fd-4f1b-853d-0348fa33e6cd",
+      "",
+      "HR 240 PN 3634",
+      "{}",
+      "2022-11-16T05:00:00+00:00",
+      "pass",
+      "ocd-bill/ec8bf52b-99b8-4309-86fa-4a2c761e3cbe",
+      null,
+      "05d635ac-c504-4f81-9be0-88748e16b79a",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.legis.state.pa.us/CFDOCS/Legis/RC/Public/rc_view_action2.cfm?sess_yr=2021&sess_ind=0&rc_body=H&rc_nbr=1283#HR 240"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "71b24d17-1234-4b8f-a41f-87f16608ef2a",
+        "yes",
+        "107",
+        "ocd-vote/b1abced8-40fd-4f1b-853d-0348fa33e6cd"
+      ],
+      [
+        "0d74c547-2485-4f3c-9c1e-d59caacd3df9",
+        "no",
+        "85",
+        "ocd-vote/b1abced8-40fd-4f1b-853d-0348fa33e6cd"
+      ],
+      [
+        "dfcb3fba-9e18-493b-b68d-7868b98d7e3f",
+        "other",
+        "9",
+        "ocd-vote/b1abced8-40fd-4f1b-853d-0348fa33e6cd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-10-27 14:39:27.44871+00",
+      "2022-12-22 21:00:33.151518+00",
+      "{}",
+      "ocd-bill/ec8bf52b-99b8-4309-86fa-4a2c761e3cbe",
+      "HR 240",
+      "A Resolution impeaching Lawrence Samuel Krasner, District Attorney of Philadelphia, for misbehavior in office; and providing for the appointment of trial managers.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "05d635ac-c504-4f81-9be0-88748e16b79a",
+      "2022-10-26T04:00:00+00:00",
+      "2022-11-18T05:00:00+00:00",
+      "The following members were appointed to serve on the Select Committee: Representative Craig Williams - Chairman, Representative Timothy Bonner,  Representative Jared Solomon",
+      "2022-11-16T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6cd8f201-24d9-4a7a-be62-f5670b2b7376",
+        "Printer's No. 3634",
+        "",
+        "ocd-bill/ec8bf52b-99b8-4309-86fa-4a2c761e3cbe",
+        "{}",
+        ""
+      ],
+      [
+        "bca0035c-5dce-4c56-b159-3ff9bfe5a123",
+        "Printer's No. 3607",
+        "",
+        "ocd-bill/ec8bf52b-99b8-4309-86fa-4a2c761e3cbe",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

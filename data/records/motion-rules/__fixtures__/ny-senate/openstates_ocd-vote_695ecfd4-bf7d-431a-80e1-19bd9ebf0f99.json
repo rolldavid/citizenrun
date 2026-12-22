@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-09 00:13:02.035141+00",
+      "2025-05-09 00:13:02.035166+00",
+      "{}",
+      "ocd-vote/695ecfd4-bf7d-431a-80e1-19bd9ebf0f99",
+      "",
+      "Finance Vote - Version: C",
+      "{passage}",
+      "2025-05-08",
+      "pass",
+      "ocd-bill/031b95e8-bde1-4635-a6ca-cb8d64cbe61e",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "db3af737-1ceb-496c-9b79-905499468358",
+        "yes",
+        "16",
+        "ocd-vote/695ecfd4-bf7d-431a-80e1-19bd9ebf0f99"
+      ],
+      [
+        "1eea58e0-df38-44eb-9b4c-90f78755d359",
+        "no",
+        "6",
+        "ocd-vote/695ecfd4-bf7d-431a-80e1-19bd9ebf0f99"
+      ],
+      [
+        "917e6f04-60d1-4707-9b3b-b52fcb43f77d",
+        "excused",
+        "0",
+        "ocd-vote/695ecfd4-bf7d-431a-80e1-19bd9ebf0f99"
+      ],
+      [
+        "6be9863a-6184-4d46-b414-a10bda22163e",
+        "absent",
+        "0",
+        "ocd-vote/695ecfd4-bf7d-431a-80e1-19bd9ebf0f99"
+      ],
+      [
+        "dd10a5d9-5ef6-40e0-9e2c-04508607d31b",
+        "other",
+        "0",
+        "ocd-vote/695ecfd4-bf7d-431a-80e1-19bd9ebf0f99"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-22 19:38:28.981461+00",
+      "2026-11-26 14:02:51.493714+00",
+      "{}",
+      "ocd-bill/031b95e8-bde1-4635-a6ca-cb8d64cbe61e",
+      "S 3006",
+      "Enacts into law major components of legislation necessary to implement the state education, labor, housing and family assistance budget for the 2025-2026 state fiscal year",
+      "{bill}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-01-22",
+      "2025-05-09",
+      "SIGNED CHAP.56",
+      "2025-05-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "783c32fd-74ad-4a02-987c-a77aae9455dc",
+        "S3006",
+        "",
+        "ocd-bill/031b95e8-bde1-4635-a6ca-cb8d64cbe61e",
+        "{}",
+        ""
+      ],
+      [
+        "028cdce5-8920-4ca9-86f2-a69a8faa2b13",
+        "S3006A",
+        "",
+        "ocd-bill/031b95e8-bde1-4635-a6ca-cb8d64cbe61e",
+        "{}",
+        ""
+      ],
+      [
+        "4d1fb23d-d642-4ad1-b246-ece281e07553",
+        "S3006B",
+        "",
+        "ocd-bill/031b95e8-bde1-4635-a6ca-cb8d64cbe61e",
+        "{}",
+        ""
+      ],
+      [
+        "5e0f9238-cd88-48d0-ab3a-36a973fb270e",
+        "S3006C",
+        "",
+        "ocd-bill/031b95e8-bde1-4635-a6ca-cb8d64cbe61e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

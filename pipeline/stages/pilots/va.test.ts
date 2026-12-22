@@ -246,6 +246,29 @@ describe('VA pilot expansion', () => {
     }
   });
 
+  it('keeps separate filing, petition and authority evidence for the 2027 sheriff', () => {
+    const sheriff = slugOf(HENRICO, 'sheriff');
+    const upcoming = electionsOf(run, sheriff).filter((e) => e.election_date.startsWith('2027-'));
+    expect(upcoming).toHaveLength(3);
+    for (const election of upcoming) {
+      const [track] = tracksOf(run, election.source_key);
+      const primary = election.kind === 'primary';
+      expect(track).toMatchObject({
+        opens_on: primary ? '2027-03-15' : null,
+        petition_opens: '2027-01-01',
+        petition_due: primary ? '2027-04-01' : '2027-06-15',
+        signatures: 125,
+        fee_cents: null,
+      });
+      expect(track?.field_meta.signatures?.source_url).toContain(
+        primary ? 'section24.2-521/' : 'section24.2-506/',
+      );
+      expect(track?.field_meta.where_to_file?.source_url).toContain(
+        primary ? 'section24.2-522/' : 'section24.2-505/',
+      );
+    }
+  });
+
   it('every active unit of an elected type is an office holder or a placeholder', () => {
     // From the capture's listing: Henrico County and Richmond city hold offices; the two school
     // divisions hold their elected boards (the Department of Elections' school board schedules); the

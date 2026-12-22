@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:44:00.823106+00",
+      "2024-05-01 06:44:00.823136+00",
+      "{}",
+      "ocd-vote/f899bd98-8c97-4494-ae2d-24d608e52229",
+      "",
+      "HFA ROWE 2-2",
+      "{passage}",
+      "2024-02-05",
+      "fail",
+      "ocd-bill/a1ac05c1-0809-42df-ab8c-1edd9b1d1cb8",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 5018 in 2024#2024-02-05#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00090.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a0525a2f-a0c1-4445-8ead-dc8df24ccf18",
+        "yes",
+        "15",
+        "ocd-vote/f899bd98-8c97-4494-ae2d-24d608e52229"
+      ],
+      [
+        "c817b15f-adc4-487a-bf07-b4f27b481b1c",
+        "no",
+        "83",
+        "ocd-vote/f899bd98-8c97-4494-ae2d-24d608e52229"
+      ],
+      [
+        "5da705dd-19a1-4042-95cc-64669809e277",
+        "excused",
+        "0",
+        "ocd-vote/f899bd98-8c97-4494-ae2d-24d608e52229"
+      ],
+      [
+        "9febc222-57b1-4db5-b61d-c4f8e1564692",
+        "not voting",
+        "2",
+        "ocd-vote/f899bd98-8c97-4494-ae2d-24d608e52229"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-23 17:02:04.313197+00",
+      "2024-02-08 17:30:30.924008+00",
+      "{}",
+      "ocd-bill/a1ac05c1-0809-42df-ab8c-1edd9b1d1cb8",
+      "HB 5018",
+      "To provide for oversight and authority governing community air monitoring programs.",
+      "{bill}",
+      "{Environment}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-23",
+      "2024-02-08",
+      "To Energy, Industry, and Mining",
+      "2024-02-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5dfe731e-62d0-4e05-a551-46f68bf57d15",
+        "Committee Substitute",
+        "",
+        "ocd-bill/a1ac05c1-0809-42df-ab8c-1edd9b1d1cb8",
+        "{}",
+        ""
+      ],
+      [
+        "08ab94f2-3e3a-4b69-9921-58f1577bae64",
+        "Introduced Version",
+        "",
+        "ocd-bill/a1ac05c1-0809-42df-ab8c-1edd9b1d1cb8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

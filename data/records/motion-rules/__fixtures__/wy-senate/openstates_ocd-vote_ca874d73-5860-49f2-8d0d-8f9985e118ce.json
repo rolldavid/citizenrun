@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-14 08:06:16.673308+00",
+      "2023-02-15 02:10:33.551943+00",
+      "{}",
+      "ocd-vote/ca874d73-5860-49f2-8d0d-8f9985e118ce",
+      "",
+      "S 3rd Reading:Passed 30-1-0-0-0",
+      "{}",
+      "2023-01-13T17:15:07+00:00",
+      "pass",
+      "ocd-bill/6264267b-f507-4ff5-a042-a79d9042452a",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8c57fd83-9ec8-4c4b-a429-816806436371",
+        "yes",
+        "30",
+        "ocd-vote/ca874d73-5860-49f2-8d0d-8f9985e118ce"
+      ],
+      [
+        "60e0b9e1-490f-436a-9b8a-8638e6c1b9ca",
+        "no",
+        "1",
+        "ocd-vote/ca874d73-5860-49f2-8d0d-8f9985e118ce"
+      ],
+      [
+        "be98c82a-9593-4a05-bf13-1dece2723fa2",
+        "absent",
+        "0",
+        "ocd-vote/ca874d73-5860-49f2-8d0d-8f9985e118ce"
+      ],
+      [
+        "a6c6b0df-0aba-4530-ba49-33bdcb62d1fa",
+        "excused",
+        "0",
+        "ocd-vote/ca874d73-5860-49f2-8d0d-8f9985e118ce"
+      ],
+      [
+        "f7f72637-fe58-429f-bce4-24bd4b806e76",
+        "other",
+        "0",
+        "ocd-vote/ca874d73-5860-49f2-8d0d-8f9985e118ce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-10 00:03:05.255813+00",
+      "2023-02-28 04:10:55.506841+00",
+      "{\"wy_bill_id\": 10957, \"effective_date\": \"2023-03-01\"}",
+      "ocd-bill/6264267b-f507-4ff5-a042-a79d9042452a",
+      "SF 49",
+      "Safe school and climate act amendments.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-09T21:12:19+00:00",
+      "2023-02-28T03:05:54+00:00",
+      "H COW:H Did not consider for COW",
+      "2023-01-13T17:15:07+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6519f775-49cc-4c1a-8da6-811fd6f70c70",
+        "Introduced",
+        "",
+        "ocd-bill/6264267b-f507-4ff5-a042-a79d9042452a",
+        "{}",
+        ""
+      ],
+      [
+        "344cc69c-e0ca-4622-8a33-4067741da27d",
+        "Amendment SF0049SS001 (Standing Committee) - Senate Education Committee (Adopted)",
+        "",
+        "ocd-bill/6264267b-f507-4ff5-a042-a79d9042452a",
+        "{\"sponsor\": \"Senate Education Committee\", \"amendmentNumber\": \"SF0049SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

@@ -312,6 +312,9 @@ const NO_FEE = cite(
 
 const SECRETARY = 'the Secretary of State';
 const FIVE_PM = '17:00';
+// This petition evidence was checked against the 2027 Code. Preserve
+// earlier output without claiming that these statutes took effect in 2027.
+const PETITION_PROOF_FROM: IsoDate = '2027-01-01';
 
 function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
   return {
@@ -320,7 +323,10 @@ function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesOn,
     closesTime: computed(FIVE_PM, closesOn.citation),
     petitionOpens: null,
-    petitionDue: null,
+    // The primary petition accompanies the affidavit (§ 43.14). A chapter
+    // 45 petition follows the nonparty window (§§ 45.4, 44.4). Neither
+    // provision here sets the first day for circulating a petition.
+    petitionDue: closesOn.value >= PETITION_PROOF_FROM ? closesOn : null,
     fee: computed({ kind: 'none' }, NO_FEE),
     signatures: null,
     alternatives: [],
@@ -367,6 +373,12 @@ const NONPARTY_BY_PRIMARY = cite(
   'Nominations made pursuant to this chapter and chapter 45 which are required to be filed in the office of the state commissioner shall be filed in that office not more than ninety-nine days nor later than 5:00 p.m. on the first Tuesday after the first Monday in June in each even-numbered year.',
   '2025-07-01',
 );
+const NONPARTY_WITHDRAWAL = cite(
+  'Iowa Code 44.9(1)',
+  `${CODE}44.9.pdf`,
+  '1. In the office of the state commissioner, at least eighty-one days before the date of the election.',
+  '2025-07-01',
+);
 const NONPARTY: readonly Citation[] = [NONPARTY_BEFORE_GENERAL, NONPARTY_BY_PRIMARY];
 
 /**
@@ -387,6 +399,10 @@ function independent(office: OfficeRef, contest: ContestRef): TrackOut {
     opensOn: computed(opens, text),
     signatures: signatures(office),
     whereToFile: computed(SECRETARY, text),
+    withdrawalDeadline:
+      text === NONPARTY_BY_PRIMARY
+        ? computed(daysBefore(contest.date, 81), NONPARTY_WITHDRAWAL)
+        : null,
   };
 }
 
@@ -470,6 +486,18 @@ const PAPERS = cite(
   'Nomination papers shall include a petition and an affidavit of candidacy.',
   '2020-07-01',
 );
+const PETITION_ONLY = cite(
+  'Iowa Code 45.2',
+  `${CODE}45.2.pdf`,
+  'The name of a candidate placed upon the ballot by any other method than by petition shall not be added by petition for the same office in the same election.',
+  PETITION_PROOF_FROM,
+);
+const PETITION_AFFIDAVIT = cite(
+  'Iowa Code 45.3',
+  `${CODE}45.3.pdf`,
+  'Each candidate shall complete and file a signed, notarized affidavit of candidacy. The affidavit shall be filed at the same time as the nomination petition.',
+  PETITION_PROOF_FROM,
+);
 const COMMITTEE = cite(
   'Iowa Code 68A.201(1)(a)',
   `${CODE}68A.201.pdf`,
@@ -498,15 +526,27 @@ function step(
  * collecting signatures is anchored to the closing day. The plan with no track is the Lieutenant
  * Governor's party nomination at the state convention (Iowa Code 43.123), which files no paper.
  */
-function plan(convention: boolean): RunPlanTemplate {
+function plan(convention: boolean, petition: boolean): RunPlanTemplate {
   return {
     state: STATE,
-    validFrom: RUN_PLAN_FROM,
+    validFrom: petition ? PETITION_AFFIDAVIT.validFrom : RUN_PLAN_FROM,
     steps: [
       step('check_eligibility', 'always', null, [], note(ELIGIBLE)),
       step('choose_ballot_line', 'partisan', null, [], convention ? note(CONVENTION) : null),
-      step('collect_signatures', 'signatures', 'closes_on', ['petition'], note(PAPERS)),
-      step('prepare_declaration', 'always', 'closes_on', ['declaration'], note(PRIMARY_PAPERS)),
+      step(
+        'collect_signatures',
+        'signatures',
+        'closes_on',
+        ['petition'],
+        note(petition ? PETITION_ONLY : PAPERS),
+      ),
+      step(
+        'prepare_declaration',
+        'always',
+        'closes_on',
+        ['declaration'],
+        note(petition ? PETITION_AFFIDAVIT : PRIMARY_PAPERS),
+      ),
       step('register_committee', 'always', null, ['finance_registration'], note(COMMITTEE)),
       step('pay_filing_fee', 'fee', 'closes_on', [], null),
       step('file_paperwork', 'always', 'closes_on', [], null),
@@ -537,7 +577,10 @@ function runPlan(
   if (!PLAN_TRACKS.has(track)) {
     return null;
   }
-  return plan(track === null && officeTypeId === 'statewide-executive-other');
+  return plan(
+    track === null && officeTypeId === 'statewide-executive-other',
+    track === 'independent' && on >= PETITION_AFFIDAVIT.validFrom,
+  );
 }
 
 // ---------------------------------------------------------------------------------------------

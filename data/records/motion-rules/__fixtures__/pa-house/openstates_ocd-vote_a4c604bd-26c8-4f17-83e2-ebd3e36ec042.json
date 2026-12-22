@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-09 20:17:47.158796+00",
+      "2024-11-09 20:17:47.158821+00",
+      "{}",
+      "ocd-vote/a4c604bd-26c8-4f17-83e2-ebd3e36ec042",
+      "",
+      "MOTION TO MOVE PREVIOUS QUESTION",
+      "{}",
+      "2023-02-21T18:21:00+00:00",
+      "pass",
+      "ocd-bill/7cb4afe0-5d36-4975-8176-16b7395202a5",
+      null,
+      "6e2c5757-e3ef-42c5-a4f2-89e9a29e17d9",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=1&rcNum=2#HR 17"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2864255d-fb50-4200-b582-4fdec2189168",
+        "yes",
+        "102",
+        "ocd-vote/a4c604bd-26c8-4f17-83e2-ebd3e36ec042"
+      ],
+      [
+        "00c2e033-a25b-4fff-aa2a-a2be722a84cc",
+        "no",
+        "99",
+        "ocd-vote/a4c604bd-26c8-4f17-83e2-ebd3e36ec042"
+      ],
+      [
+        "9a6855ef-7b43-42d4-a9d6-c4aa41b757cf",
+        "other",
+        "2",
+        "ocd-vote/a4c604bd-26c8-4f17-83e2-ebd3e36ec042"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-21 20:06:08.383267+00",
+      "2024-11-09 20:17:43.006081+00",
+      "{}",
+      "ocd-bill/7cb4afe0-5d36-4975-8176-16b7395202a5",
+      "HR 17",
+      "A Resolution providing for the adoption of a temporary rule relating to the consideration of a resolution providing for the Operating Rules For The Special Session On Providing Justice To Otherwise Barred Victims Of Childhood Sexual Abuse (Special Session No. 1).",
+      "{resolution}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "6e2c5757-e3ef-42c5-a4f2-89e9a29e17d9",
+      "2023-02-21T05:00:00+00:00",
+      "2023-02-21T05:00:00+00:00",
+      "Adopted",
+      "2023-02-21T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fc4163d6-76ba-48c7-bc3f-cf12d4dff14b",
+        "Printer's No. PN0002",
+        "",
+        "ocd-bill/7cb4afe0-5d36-4975-8176-16b7395202a5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -2,6 +2,7 @@ import type { DeclarationDetail, OfficeDetail } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import {
+  claimSurveyDue,
   formEntriesOf,
   formsStateOf,
   officeHrefOf,
@@ -137,5 +138,34 @@ describe('run plan builder', () => {
         runPlanPhaseOf({ office: officeLoaded, declaration: declarationLoaded, running: false }),
       ).toEqual({ phase: 'plan', detail: DETAIL });
     });
+  });
+});
+
+describe('claimSurveyDue', () => {
+  const CLAIMED = {
+    ...DETAIL.declaration,
+    candidacyId: '01890000-0000-7000-8000-000000000171',
+    filed: false,
+    endedAt: null,
+  };
+
+  it('asks after an approved claim', () => {
+    expect(claimSurveyDue(CLAIMED, false)).toBe(true);
+  });
+
+  it('does not ask without a linked candidacy', () => {
+    expect(claimSurveyDue({ ...CLAIMED, candidacyId: null }, false)).toBe(false);
+  });
+
+  it('does not ask once filed', () => {
+    expect(claimSurveyDue({ ...CLAIMED, filed: true }, false)).toBe(false);
+  });
+
+  it('does not ask for an ended run', () => {
+    expect(claimSurveyDue({ ...CLAIMED, endedAt: '2026-11-20T15:00:00.000Z' }, false)).toBe(false);
+  });
+
+  it('does not ask while offline', () => {
+    expect(claimSurveyDue(CLAIMED, true)).toBe(false);
   });
 });

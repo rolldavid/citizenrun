@@ -199,6 +199,7 @@ export function documentsGate(
     readonly publishers: Readonly<Record<string, readonly string[]>>;
     readonly texts: ReadonlyMap<string, string>;
     readonly knownPerson: (personKey: string) => boolean;
+    readonly onFailure?: (reason: 'schema' | 'person_missing' | 'host' | 'quote') => void;
   },
 ): GateResult {
   const failures: string[] = [];
@@ -208,12 +209,14 @@ export function documentsGate(
     const key = typeof row.source_key === 'string' ? row.source_key : '(no key)';
     if (!BPersonDocumentSchema.safeParse(row).success || seen.has(key)) {
       failures.push(key);
+      i.onFailure?.('schema');
       seen.add(key);
       continue;
     }
     seen.add(key);
     if (!row.person_key.startsWith('filing:') && !i.knownPerson(row.person_key)) {
       failures.push(key);
+      i.onFailure?.('person_missing');
       continue;
     }
     const hosts = Object.hasOwn(i.publishers, row.publisher)
@@ -225,6 +228,7 @@ export function documentsGate(
     };
     if (!onHosts(row.document_url) || !onHosts(row.source_url)) {
       failures.push(key);
+      i.onFailure?.('host');
       continue;
     }
     if (row.quote !== null) {
@@ -237,6 +241,7 @@ export function documentsGate(
       }
       if (text === undefined || !hashes || !text.includes(row.quote)) {
         failures.push(key);
+        i.onFailure?.('quote');
       }
     }
   }

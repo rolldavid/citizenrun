@@ -19,6 +19,12 @@ import {
   partyRows,
   statePartyLabels,
 } from './assemble.ts';
+import {
+  bexarHeading,
+  bexarChairs,
+  txChairPage,
+} from '../sources/state-local-rosters/tx-precinct-scope.ts';
+import { VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { integrityCheck } from './checks.ts';
 import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import {
@@ -62,6 +68,65 @@ function inputs(state: StateInputs): BundleInputs {
 }
 
 describe('assemble', () => {
+  it('expires current Texas party chairs even when an older stage is reused', () => {
+    const key = 'fixture';
+    const checked = (day: string) => ({
+      person: proof({
+        source_url: txChairPage(bexarChairs),
+        quote: bexarHeading + '9.3.2026 … Chairs … 1001 … Avery Example … ELECTED',
+        checked_at: day + 'T04:00:00Z',
+      }),
+    });
+    const input = inputs({
+      ...stateInputs({ state: 'TX', expand: { offices: [office(key)] } }),
+      local: {
+        meta: stageMeta('s09-local', 'TX'),
+        people: ['a', 'b', 'c', 'd'].map((k) => person(k)),
+        person_aliases: [],
+        assets: [],
+        facts: [],
+        officeholders: [
+          holder(key, 'a', { field_meta: checked('2026-12-24') }),
+          holder(key, 'b', { field_meta: checked('2026-12-29') }),
+          holder(key, 'c', { field_meta: checked('2026-12-24'), until: '2026-12-25' }),
+          holder(key, 'd'),
+        ],
+      },
+    });
+    expect(assemble(input, '2026-12-30').states[0]?.rows.officeholders).toHaveLength(4);
+    expect(
+      assemble(input, '2026-12-31').states[0]?.rows.officeholders.map((h) => h.person_key),
+    ).toEqual(['b', 'c', 'd']);
+    const expired = assemble(input, '2027-01-02').states[0];
+    expect(expired?.rows.officeholders.map((h) => h.person_key)).toEqual(['c', 'd']);
+    expect(expired?.counts['tx_precinct_chairs_expired']).toBe(2);
+    expect(expired?.counts['holder_office_missing']).toBe(0);
+  });
+  it('expires only serving VT register links in a cached S09 after the term boundary', () => {
+    const key = 'vt-justice';
+    const fields = { person: proof({ source_url: VT_JP_URL }) };
+    const input = inputs({
+      ...stateInputs({ state: 'VT', expand: { offices: [office(key)] } }),
+      local: {
+        meta: stageMeta('s09-local', 'VT'),
+        people: [person('a'), person('b'), person('c')],
+        person_aliases: [],
+        assets: [],
+        facts: [],
+        officeholders: [
+          holder(key, 'a', { field_meta: fields }),
+          holder(key, 'b', { field_meta: fields, until: '2026-12-21' }),
+          holder(key, 'c'),
+        ],
+      },
+    });
+    expect(assemble(input, '2027-01-31').states[0]?.rows.officeholders).toHaveLength(3);
+    const after = assemble(input, '2027-02-01').states[0];
+    expect(after?.rows.officeholders.map((r) => r.person_key)).toEqual(['b', 'c']);
+    expect(after?.rows.people.map((r) => r.source_key)).toEqual(['b', 'c']);
+    expect(after?.counts['vt_justice_expired']).toBe(1);
+    expect(after?.counts['holder_office_missing']).toBe(0);
+  });
   it('a stage 9 person replaces the stage 2 row and adds the photo', () => {
     const senator = person('bioguide:Z000001');
     const withPhoto = person('bioguide:Z000001', { photo: PHOTO });
@@ -973,6 +1038,42 @@ describe('district registrations', () => {
 });
 
 describe('derived facts', () => {
+  it('rechecks cached derived cohorts against current office capacity without trimming winners', () => {
+    const key = 'zz-fixture-one';
+    const other = 'zz-fixture-two';
+    const rows = [
+      holder(key, 'result:zz1:one'),
+      holder(key, 'result:zz1:two'),
+      holder(other, 'result:zz2:one'),
+      holder(other, 'result:zz2:two'),
+    ];
+    const [state] = assemble(
+      inputs({
+        ...stateInputs({
+          expand: { offices: [office(key, { seats: 1 }), office(other, { seats: 2 })] },
+        }),
+        derive: {
+          meta: stageMeta('s10-derive'),
+          officeholders: rows,
+          people: rows.map((r) => person(r.person_key)),
+          person_aliases: rows.map((r) => ({
+            source_key: r.person_key + '|Fixture',
+            person_key: r.person_key,
+            alias: 'Fixture',
+          })),
+          facts: [],
+        },
+      }),
+    ).states;
+    expect(state?.rows.officeholders).toEqual(rows.slice(2));
+    expect(state?.rows.people.map((p) => p.source_key)).toEqual(
+      rows.slice(2).map((r) => r.person_key),
+    );
+    expect(state?.rows.person_aliases.map((p) => p.person_key)).toEqual(
+      rows.slice(2).map((r) => r.person_key),
+    );
+    expect(state?.counts).toMatchObject({ derived_over_seats: 2, derived_holder_superseded: 0 });
+  });
   it('derived holders and facts are assembled with origin s10-derive', () => {
     const open = 'zz-fixture-open-seat';
     const held = 'zz-fixture-held-seat';

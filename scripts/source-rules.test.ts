@@ -745,3 +745,109 @@ describe('no tree package', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+/** Folders a single-writer scan never enters. */
+const SCAN_SKIPPED_FOLDERS: ReadonlySet<string> = new Set([
+  'testing',
+  '__fixtures__',
+  'node_modules',
+  'dist',
+]);
+/** Test files, which may check what the module stored. */
+const SCAN_SKIPPED_FILE = /\.(test|int\.test|media\.test)\.tsx?$/;
+
+/** Every `.ts` (and, when asked, `.tsx`) file under `dir` that a single-writer scan reads. */
+function scannedFiles(dir: string, withTsx: boolean): string[] {
+  const extension = withTsx ? /\.tsx?$/ : /\.ts$/;
+  const found: string[] = [];
+  const visit = (path: string): void => {
+    let entries;
+    try {
+      entries = readdirSync(path, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const child = join(path, entry.name);
+      const rel = relative(ROOT, child);
+      if (entry.isDirectory()) {
+        if (!SCAN_SKIPPED_FOLDERS.has(entry.name) && !SKIPPED_PATHS.has(rel)) {
+          visit(child);
+        }
+      } else if (extension.test(entry.name) && !SCAN_SKIPPED_FILE.test(entry.name)) {
+        found.push(rel);
+      }
+    }
+  };
+  visit(join(ROOT, dir));
+  return found.sort();
+}
+
+/** The folders `<root>/<name>/src` of a workspace root such as `apps`. */
+function srcFolders(root: string): string[] {
+  return readdirSync(join(ROOT, root), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(ROOT, root, entry.name, 'src')))
+    .map((entry) => `${root}/${entry.name}/src`);
+}
+
+/** Source text without block comments, then without line comments not preceded by `:`. */
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+const MESSAGE_WRITES = [
+  /\.(insert|update|delete)\(\s*messages\s*\)/g,
+  /\b(insert\s+into|update|delete\s+from)\s+messages\b/gi,
+  /\b(insert\s+into|update|delete\s+from)\s+\$\{\s*messages\s*\}/gi,
+];
+
+/** Every write of the messages table in `text`: a Drizzle insert, update or delete, or SQL text. */
+function findMessageWrites(text: string): string[] {
+  return MESSAGE_WRITES.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => match[0]));
+}
+
+/** A notification sent from SQL. Case-sensitive, so English such as "notify you" never matches. */
+const SENDS_EVENT = /pg_notify|\bNOTIFY\b/;
+const EMITTER_FILE = 'packages/db/src/realtime.ts';
+
+describe('single writers', () => {
+  it('one module writes messages', () => {
+    // The helper first: each write form gives one match, and a module call, another table and a
+    // comment give none.
+    expect(findMessageWrites("db.update(messages).set({ status: 'sent' })")).toHaveLength(1);
+    expect(findMessageWrites("sql`update messages set status = 'sent'`")).toHaveLength(1);
+    expect(findMessageWrites('sql`delete from ${messages} where id = ${id}`')).toHaveLength(1);
+    expect(findMessageWrites('markMessageDelivered(tx, id, media)')).toEqual([]);
+    expect(findMessageWrites('db.update(messagesStats)')).toEqual([]);
+    expect(
+      findMessageWrites(stripComments('// update messages through the module\nconst a = 1;')),
+    ).toEqual([]);
+
+    const files = scannedFiles('apps/worker/src', false);
+    expect(files).toContain('apps/worker/src/jobs/cleanup/retention.ts');
+    const offenders = files.flatMap((file) =>
+      findMessageWrites(stripComments(readFileSync(join(ROOT, file), 'utf8'))).map(
+        (match) => `${file}: ${match}`,
+      ),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it('one emitter sends events', () => {
+    // The pattern first: a pg_notify call and a NOTIFY statement match; LISTEN and UNLISTEN do not.
+    expect(SENDS_EVENT.test('sql`select pg_notify(${c}, ${p})`')).toBe(true);
+    expect(SENDS_EVENT.test('sql`NOTIFY os_events`')).toBe(true);
+    expect(SENDS_EVENT.test("'LISTEN os_events'")).toBe(false);
+    expect(SENDS_EVENT.test("'UNLISTEN *'")).toBe(false);
+
+    const files = [...srcFolders('apps'), ...srcFolders('packages'), 'scripts'].flatMap((dir) =>
+      scannedFiles(dir, true),
+    );
+    expect(files).toContain(EMITTER_FILE);
+    expect(files).not.toContain('packages/shared/src/api/index.ts');
+    const senders = files.filter((file) =>
+      SENDS_EVENT.test(stripComments(readFileSync(join(ROOT, file), 'utf8'))),
+    );
+    expect(senders).toEqual([EMITTER_FILE]);
+  });
+});

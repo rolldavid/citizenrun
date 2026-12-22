@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-21 23:36:40.719781+00",
+      "2024-12-15 21:41:40.503372+00",
+      "{}",
+      "ocd-vote/05d46dd3-4596-421d-aa36-77fcdd1a999f",
+      "3/21/2024--House proposal of amendment concurred in on roll call requested by Senator Ingalls, Passed -- Needed 15 of 29 to Pass -- Yeas = 18, Nays = 11--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/145",
+      "House proposal of amendment concurred in on roll call requested by Senator Ingalls, Passed -- Needed 15 of 29 to Pass -- Yeas = 18, Nays = 11",
+      "{passage}",
+      "2024-03-21",
+      "pass",
+      "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b0d1c7c1-0377-4337-a1d5-9f7754605abe",
+        "yes",
+        "18",
+        "ocd-vote/05d46dd3-4596-421d-aa36-77fcdd1a999f"
+      ],
+      [
+        "f2d51368-2962-4eb7-a4c1-e6aeccee4184",
+        "no",
+        "11",
+        "ocd-vote/05d46dd3-4596-421d-aa36-77fcdd1a999f"
+      ],
+      [
+        "3c8734fa-6380-46ac-b8a7-1ddf79d108c4",
+        "not voting",
+        "1",
+        "ocd-vote/05d46dd3-4596-421d-aa36-77fcdd1a999f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 06:22:14.805835+00",
+      "2024-09-03 17:16:13.584252+00",
+      "{}",
+      "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+      "S 18",
+      "An act relating to banning flavored tobacco products and e-liquids",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-01-18",
+      "2024-04-11",
+      "Recommitted to Committee on Health and Welfare on motion of Senator Baruth",
+      "2024-03-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0bdba7f3-69ed-495b-a678-648aa0629c3b",
+        "As Introduced",
+        "",
+        "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+        "{}",
+        ""
+      ],
+      [
+        "37aec994-f266-4766-a39e-b82b91974405",
+        "As Passed By the Senate (Official)",
+        "",
+        "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+        "{}",
+        ""
+      ],
+      [
+        "6478cbc0-52f2-4194-9113-6b96ef8132de",
+        "As Passed By the Senate (Unofficial)",
+        "",
+        "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+        "{}",
+        ""
+      ],
+      [
+        "228175e6-e1c0-4039-b9a5-0b3e1dd90c67",
+        "House Proposal of Amendment (Official)",
+        "",
+        "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+        "{}",
+        ""
+      ],
+      [
+        "3830c6e7-2e1f-4be5-a118-0963120ffd30",
+        "House Proposal of Amendment (Unofficial)",
+        "",
+        "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+        "{}",
+        ""
+      ],
+      [
+        "f9276ffa-de37-40c4-8294-98c8974dfcb5",
+        "As Passed by Both House and Senate (Official)",
+        "",
+        "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+        "{}",
+        ""
+      ],
+      [
+        "3721cf21-2c95-4082-b4f5-9e9959c39e69",
+        "As Passed by Both House and Senate (Unofficial)",
+        "",
+        "ocd-bill/7f95436d-8bca-4124-981e-493b6c969c15",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -10,9 +10,16 @@ import {
   BResultSchema,
   looksPersonal,
   nameKey,
+  nameKeyReadings,
   parseName,
 } from '@citizenrun/shared';
-import type { BOfficeholder, BPerson, FieldMetaRow, PhotoRecord } from '@citizenrun/shared';
+import type {
+  BOfficeholder,
+  BPerson,
+  BResult,
+  FieldMetaRow,
+  PhotoRecord,
+} from '@citizenrun/shared';
 import { z } from 'zod';
 import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
@@ -58,8 +65,10 @@ import type { MunicipalityPerson } from '../sources/openstates-municipalities.ts
 import { WikidataQueryError, currentHolders } from '../sources/wikidata.ts';
 import type { WikidataHolder } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
-import { buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
+import { serviceHistory } from './people/history.ts';
+import { PAST_COUNTS, buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
 import type { HoldersOutput } from './people/holders.ts';
+import { readMayorTerm } from './people/nyc-mayor.ts';
 import {
   knownPartyEvidence,
   legislatorPartyEvidence,
@@ -423,6 +432,8 @@ async function resolvePeopleParty(
   state: string,
   built: HoldersOutput,
   parties: PartiesFile,
+  knownHolders: readonly BOfficeholder[],
+  results: readonly BResult[],
 ): Promise<PartyStep> {
   const checks: Check[] = [];
   const datasets: Datasets = {};
@@ -433,7 +444,7 @@ async function resolvePeopleParty(
   const knownCheckedAt = Date.parse(finished) < ctx.now.getTime() ? finished : nowIso;
 
   const holderRows: BOfficeholder[] = [
-    ...((await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? []),
+    ...knownHolders,
     ...((await loadStageRows(ctx, 's02-coops', state, 'officeholders', BOfficeholderSchema)) ?? []),
     ...built.officeholders,
   ];
@@ -448,7 +459,6 @@ async function resolvePeopleParty(
     }
     holdings.set(row.person_key, list);
   }
-  const results = (await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema)) ?? [];
   const filings = await stateFilings(ctx, state);
 
   const bioguides = new Set(
@@ -576,6 +586,33 @@ function personNameKey(person: Pick<BPerson, 'name' | 'first_name' | 'last_name'
   return nameKey(parts.first, parts.last);
 }
 
+/** All name-key readings of a person (including two-part/hyphenated surnames). */
+function personNameReadings(
+  person: Pick<BPerson, 'name' | 'first_name' | 'middle_name' | 'last_name'>,
+): readonly string[] {
+  const keys = new Set<string>();
+  const primary = personNameKey(person);
+  if (primary !== null) keys.add(primary);
+  if ((person.first_name ?? null) !== null || (person.last_name ?? null) !== null) {
+    for (const reading of nameKeyReadings({
+      first: person.first_name ?? null,
+      middle: person.middle_name ?? null,
+      last: person.last_name ?? null,
+    })) {
+      keys.add(reading);
+    }
+  }
+  for (const reading of nameKeyReadings(parseName(person.name, 'auto'))) {
+    keys.add(reading);
+  }
+  return [...keys];
+}
+
+const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'state-appellate-judge',
+  'trial-judge',
+]);
+
 /** Stage 9b's current local holders of a state, by office: the name keys and the person keys. */
 export type LocalHeld = ReadonlyMap<
   string,
@@ -606,8 +643,9 @@ async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
     };
     entry.people.add(row.person_key);
     const person = byKey.get(row.person_key);
-    const key = person === undefined ? null : personNameKey(person);
-    if (key !== null) entry.names.add(key);
+    if (person !== undefined) {
+      for (const key of personNameReadings(person)) entry.names.add(key);
+    }
     out.set(row.office_key, entry);
   }
   return out;
@@ -617,8 +655,10 @@ async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
  * B4 on stage 6's local roster holders: a holder stage 9b already holds (the same person key, or the
  * same name on the office) is left to stage 9b, which merged it with its other sources; any other
  * carries its page's proof and the seat and term end the page states (B3), each at medium. A term
- * end given only to the month leaves the column null. A statewide roster holder is left to stage 9b
- * the same way, since stage 9b places the state's judges; any other statewide holder is unchanged.
+ * end given only to the month leaves the column null. On a judicial office stage 9b already
+ * populates from CourtListener or a court directory, uncited stage 9 `roster:` and `wikidata:`
+ * rows are left to stage 9b (D-315) so they never stack above seat capacity. Likewise, unmatched
+ * `roster:` rows that would push a stage 9b-held office over its seat count are withheld.
  * A page quote holding a contact value keeps only its part before it that names the holder, and
  * with no such part the proof, and the term end it states, is not used (D-084).
  */
@@ -629,6 +669,10 @@ export function applyLocalRosters(input: {
   readonly officeRefs: readonly OfficeRefRow[];
   readonly local: LocalHeld;
 }): HoldersOutput {
+  const refBySlug = new Map<string, OfficeRefRow>();
+  for (const ref of input.officeRefs) {
+    if (!refBySlug.has(ref.slug)) refBySlug.set(ref.slug, ref);
+  }
   const statewide = new Set(
     input.officeRefs
       .filter((ref) => ref.jurisdiction_key === `state:${input.state}`)
@@ -642,21 +686,71 @@ export function applyLocalRosters(input: {
     list.push(row);
     rowsByOffice.set(row.office_key, list);
   }
+
+  // First identify which unmatched current `roster:` rows would push an office already held by
+  // stage 9b over its seat count (e.g. a roster row stage 9b deliberately withheld as over_seats).
+  const isRosterInLocal = (row: BOfficeholder): boolean => {
+    const held = input.local.get(row.office_key);
+    if (held === undefined) return false;
+    if (held.people.has(row.person_key)) return true;
+    const person = people.get(row.person_key);
+    const readings = person === undefined ? [] : personNameReadings(person);
+    if (readings.some((k) => held.names.has(k))) return true;
+    const ref = refBySlug.get(row.office_key);
+    return (
+      held.people.size > 0 && ref !== undefined && JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)
+    );
+  };
+  const remainingRosterByOffice = new Map<string, number>();
+  for (const row of input.built.officeholders) {
+    if (row.until !== null || !row.person_key.startsWith('roster:')) continue;
+    if (isRosterInLocal(row)) continue;
+    remainingRosterByOffice.set(
+      row.office_key,
+      (remainingRosterByOffice.get(row.office_key) ?? 0) + 1,
+    );
+  }
+  const overCapacityRoster = new Set<string>();
+  for (const [officeKey, extra] of remainingRosterByOffice) {
+    const held = input.local.get(officeKey);
+    const ref = refBySlug.get(officeKey);
+    if (
+      held !== undefined &&
+      held.people.size > 0 &&
+      ref !== undefined &&
+      held.people.size + extra > ref.seats
+    ) {
+      overCapacityRoster.add(officeKey);
+    }
+  }
+
   let left = 0;
+  let wikidataLeft = 0;
   let detailed = 0;
+  const droppedWikidata = new Set<string>();
   const officeholders: BOfficeholder[] = [];
   for (const row of input.built.officeholders) {
+    if (row.until === null && row.person_key.startsWith('wikidata:')) {
+      const ref = refBySlug.get(row.office_key);
+      const held = input.local.get(row.office_key);
+      if (
+        ref !== undefined &&
+        JUDICIAL_OFFICE_TYPES.has(ref.office_type_id) &&
+        held !== undefined &&
+        held.people.size > 0
+      ) {
+        wikidataLeft += 1;
+        droppedWikidata.add(row.person_key);
+        continue;
+      }
+      officeholders.push(row);
+      continue;
+    }
     if (!row.person_key.startsWith('roster:')) {
       officeholders.push(row);
       continue;
     }
-    const person = people.get(row.person_key);
-    const key = person === undefined ? null : personNameKey(person);
-    const held = input.local.get(row.office_key);
-    if (
-      held !== undefined &&
-      (held.people.has(row.person_key) || (key !== null && held.names.has(key)))
-    ) {
+    if (row.until === null && (isRosterInLocal(row) || overCapacityRoster.has(row.office_key))) {
       left += 1;
       continue;
     }
@@ -664,6 +758,8 @@ export function applyLocalRosters(input: {
       officeholders.push(row);
       continue;
     }
+    const person = people.get(row.person_key);
+    const key = person === undefined ? null : personNameKey(person);
     const pages = (rowsByOffice.get(row.office_key) ?? [])
       .filter(
         (page) => personNameKey({ name: page.name, first_name: null, last_name: null }) === key,
@@ -711,14 +807,20 @@ export function applyLocalRosters(input: {
     );
   }
   const used = new Set(officeholders.map((row) => row.person_key));
-  const kept = (personKey: string) => !personKey.startsWith('roster:') || used.has(personKey);
+  const kept = (personKey: string) =>
+    (!personKey.startsWith('roster:') && !droppedWikidata.has(personKey)) || used.has(personKey);
   return {
     ...input.built,
     people: input.built.people.filter((person) => kept(person.source_key)),
     aliases: input.built.aliases.filter((alias) => kept(alias.person_key)),
     officeholders,
     candidates: input.built.candidates.filter((candidate) => kept(candidate.personKey)),
-    counts: { ...input.built.counts, roster_in_local: left, roster_detailed: detailed },
+    counts: {
+      ...input.built.counts,
+      roster_in_local: left,
+      roster_detailed: detailed,
+      ...(wikidataLeft > 0 ? { wikidata_in_local: wikidataLeft } : {}),
+    },
   };
 }
 
@@ -832,7 +934,17 @@ async function runState(
       : ((await loadStageRows(ctx, 's04-expand', state, 'offices', BOfficeSchema)) ?? []).filter(
           (office) => office.office_type_id === 'mayor',
         );
+  const knownHolders =
+    (await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? [];
+  const history = await serviceHistory(ctx, state, officeRefs, knownHolders, datasets);
+  const results = (await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema)) ?? [];
+  const nycMayorTerm =
+    state === 'NY' && municipalities.length > 0
+      ? await readMayorTerm(ctx, officeRefs, results, template)
+      : null;
   const merged = buildHolders({
+    nycMayorTerm,
+    ...(history ? { history } : {}),
     state,
     today: ctx.today,
     now: ctx.now,
@@ -858,7 +970,7 @@ async function runState(
     officeRefs,
     local: await localHeld(ctx, state),
   });
-  const party = await resolvePeopleParty(ctx, state, built, parties);
+  const party = await resolvePeopleParty(ctx, state, built, parties, knownHolders, results);
   Object.assign(datasets, party.datasets);
   const outcomes = await resolvePhotos(
     ctx,
@@ -905,6 +1017,29 @@ async function runState(
         passed: true,
         detail: `roster_in_local=${count('roster_in_local')} roster_detailed=${count('roster_detailed')}`,
       },
+      ...(history
+        ? [
+            {
+              name: 'past_holders',
+              passed: true,
+              detail:
+                PAST_COUNTS.map((name) => name + '=' + count(name)).join(' ') +
+                ' district_matches=' +
+                String(history.overlap.size),
+            },
+          ]
+        : []),
+      ...(state === 'NY'
+        ? [
+            {
+              name: 'nyc_mayor_term',
+              passed: true,
+              detail:
+                `verified=${count('municipal_terms_verified')} conflicts=${count('municipal_term_conflicts')} green_book_election_year=${nycMayorTerm?.directoryElectionYear ?? 'unverified'}` +
+                (nycMayorTerm ? ' certified_election_year=2025' : ''),
+            },
+          ]
+        : []),
       { name: 'party', passed: true, detail: party.detail },
       ...party.checks,
     ],

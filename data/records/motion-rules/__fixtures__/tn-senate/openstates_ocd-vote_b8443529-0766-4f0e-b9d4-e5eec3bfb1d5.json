@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-21 09:39:15.693801+00",
+      "2026-11-09 09:40:09.212196+00",
+      "{}",
+      "ocd-vote/b8443529-0766-4f0e-b9d4-e5eec3bfb1d5",
+      "",
+      "FLOOR VOTE: Motion to Adopt Conference Committee Report  4/23/2026  Passed",
+      "{passage}",
+      "2026-04-23",
+      "pass",
+      "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "87c7fe0f-82eb-4e93-8864-406eed46e27a",
+        "yes",
+        "25",
+        "ocd-vote/b8443529-0766-4f0e-b9d4-e5eec3bfb1d5"
+      ],
+      [
+        "e0da8e8a-9b3a-48df-83c9-5dc4545a9ea2",
+        "no",
+        "5",
+        "ocd-vote/b8443529-0766-4f0e-b9d4-e5eec3bfb1d5"
+      ],
+      [
+        "500dc8d7-4c64-4d95-9f8c-381449689189",
+        "not voting",
+        "0",
+        "ocd-vote/b8443529-0766-4f0e-b9d4-e5eec3bfb1d5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-24 07:58:51.675419+00",
+      "2026-10-31 07:47:01.160178+00",
+      "{}",
+      "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+      "SB 2136",
+      "Gambling - As enacted, clarifies that gambling, the operation or possession of gambling devices, and the operation, conducting, or commercial promoting of online sweepstakes games and other forms of online or app-based gambling are unlawful and a violation of  the Tennessee Consumer Protection Act; expands the authority of the sports wagering council to investigate illegal gambling and gaming activity; expands the investigative authority of the attorney general to investigate unlawful activity within the purview of the attorney general. - Amends TCA Title 4; Title 4, Chapter 49; Title 8, Chapter 6, Part 4; Title 40, Chapter 2 and Title 47.",
+      "{bill}",
+      "{Gambling}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2026-01-23",
+      "2026-05-27",
+      "Pub. Ch. 1117",
+      "2026-05-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4d200c8f-7cd9-46dd-9d54-f984f5cab515",
+        "Current Version",
+        "",
+        "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+        "{}",
+        ""
+      ],
+      [
+        "e6c107c4-ffba-4123-9f09-4a0970cc4c9e",
+        "Amendment SA0505",
+        "",
+        "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "9df62c26-81f8-4d20-893e-aceb3406d2ee",
+        "Amendment HA0919",
+        "",
+        "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "146ceecb-3316-4ea0-b1d8-294617dac9f1",
+        "Amendment HA1152",
+        "",
+        "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "a6453ba7-9c95-42db-9eb7-567820bbc2e4",
+        "Amendment HA1157",
+        "",
+        "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0ace79b9-0ba4-44fc-828a-ba25da7167f1",
+        "Amendment HA1158",
+        "",
+        "ocd-bill/01567ed0-ac64-4cdc-85a7-cf2f5f28dd6c",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

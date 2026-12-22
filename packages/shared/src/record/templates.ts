@@ -46,6 +46,27 @@ export const RECORD_TEMPLATE_IDS = [
   'record.no_recorded_votes',
   'record.approved_unanimous',
   'record.prior_office',
+  'record.attendance',
+  'record.attendance_excused',
+  'record.committee_chair',
+  'record.committee_vice_chair',
+  'record.committee_ranking',
+  'record.committee_member',
+  'record.committee_ex_officio',
+  'record.committee_role',
+  'record.exec_summary',
+  'record.exec_signed',
+  'record.exec_vetoed',
+  'record.exec_line_item',
+  'record.exec_pocket',
+  'record.exec_unsigned',
+  'record.exec_order',
+  'record.exec_287g_jail_enforcement',
+  'record.exec_287g_task_force',
+  'record.exec_287g_warrant_service_officer',
+  'record.exec_action',
+  'record.from_minutes',
+  'record.from_legistar',
 ] as const;
 export type RecordTemplateId = (typeof RECORD_TEMPLATE_IDS)[number];
 
@@ -134,6 +155,27 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.link_form3l',
   'money.link_state_report',
   'money.platform_total',
+  'money.totals_conflict',
+  'money.own_spending_heading',
+  'money.own_spending_line',
+  'money.own_spending_line_mapped',
+  'money.own_spending_not_itemised',
+  'money.own_spending_conflict',
+  'money.link_own_spending',
+  'money.spend_purpose_total',
+  'money.spend_heading',
+  'money.spend_row',
+  'money.spend_people',
+  'money.link_spend_report',
+  'money.lobby_expense',
+  'money.lobby_expense_no_amount',
+  'money.lobby_employment',
+  'money.sources_classified',
+  'money.sources_individuals',
+  'money.sources_group',
+  'money.sources_smaller',
+  'money.sources_unclassified',
+  'money.sources_method',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -157,11 +199,17 @@ const RAISED = ['name', 'totalCents', 'cycle'] as const;
 const COMMITTEE_ONLY = ['committee'] as const;
 const CYCLE_ONLY = ['cycle'] as const;
 const REPORT_LINK = ['committee', 'report', 'coverageFrom', 'coverageThrough'] as const;
+const OWN_SPENDING_LINE = ['purpose', 'cents', 'count'] as const;
 const ORGANIZATION_ONLY = ['organization'] as const;
 const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'] as const;
 const POINTER_NONE = ['floorCents', 'name', 'fromCycle', 'toCycle', 'count', 'through'] as const;
 const FORM3L_PERIOD = ['recipientCommittee', 'periodFrom', 'periodTo'] as const;
 const STATE_IE = ['entity', 'amountCents', 'name', 'from', 'to'] as const;
+const COMMITTEE_SEAT = ['committee'] as const;
+const BILL_ACTION = ['identifier', 'title'] as const;
+const AGREEMENT_287G = ['agency', 'signed'] as const;
+const LOBBY_PARTIES = ['organization', 'person', 'period'] as const;
+const SHARE_ONLY = ['shareBp'] as const;
 
 /**
  * The keys of `RenderedLine.values` each template carries on the wire. A nested phrase travels as
@@ -224,6 +272,30 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'record.no_recorded_votes': NONE,
   'record.approved_unanimous': ['yes', 'no'],
   'record.prior_office': ['office', 'fromYear', 'toYear', 'x', 'count', 'phrase'],
+  // O-N: recorded votes present (`present`) out of roll calls held (`count`) in one period.
+  'record.attendance': ['present', 'count', 'from', 'to'],
+  'record.attendance_excused': COUNT_ONLY,
+  // A committee seat: one template per stored role; `role` is the source's own title (data).
+  'record.committee_chair': COMMITTEE_SEAT,
+  'record.committee_vice_chair': COMMITTEE_SEAT,
+  'record.committee_ranking': COMMITTEE_SEAT,
+  'record.committee_member': COMMITTEE_SEAT,
+  'record.committee_ex_officio': COMMITTEE_SEAT,
+  'record.committee_role': ['role', 'committee'],
+  'record.exec_summary': ['signed', 'vetoed', 'year'],
+  'record.exec_signed': BILL_ACTION,
+  'record.exec_vetoed': BILL_ACTION,
+  'record.exec_line_item': BILL_ACTION,
+  'record.exec_pocket': BILL_ACTION,
+  'record.exec_unsigned': BILL_ACTION,
+  'record.exec_order': ['number', 'title'],
+  'record.exec_287g_jail_enforcement': AGREEMENT_287G,
+  'record.exec_287g_task_force': AGREEMENT_287G,
+  'record.exec_287g_warrant_service_officer': AGREEMENT_287G,
+  // An act no other template names: the source's own words (`action`) and its date.
+  'record.exec_action': ['action', 'date'],
+  'record.from_minutes': ['date'],
+  'record.from_legistar': ['body'],
   'money.raised': RAISED,
   'money.raised_campaigns': RAISED,
   'money.direct': ['committee', 'amountCents', 'recipientCommittee', 'cycle'],
@@ -333,6 +405,31 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.link_state_report': ['agency'],
   // `platform` is data: the platform's display name.
   'money.platform_total': ['platform', 'amountCents', 'cycle'],
+  'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
+  // D-942 O-O: `purpose` is a SPENDING_PURPOSES code, rendered as its nested phrase.
+  'money.own_spending_heading': ['name', 'cycle', 'totalCents'],
+  'money.own_spending_line': OWN_SPENDING_LINE,
+  'money.own_spending_line_mapped': OWN_SPENDING_LINE,
+  'money.own_spending_not_itemised': ['cents'],
+  'money.own_spending_conflict': ['totalCents', 'secondSourceCents'],
+  'money.link_own_spending': NONE,
+  'money.spend_purpose_total': ['purpose', 'amountCents'],
+  // D-948: an organisation payee as filed (`payee` is data); people paid only as one total.
+  'money.spend_heading': NONE,
+  'money.spend_row': ['payee', 'amountCents', 'purpose', 'date'],
+  'money.spend_people': ['amountCents'],
+  'money.link_spend_report': NONE,
+  // `organization` is the reviewed employer's display name, `person` the official's, `period` a year.
+  'money.lobby_expense': ['organization', 'amountCents', 'person', 'period'],
+  'money.lobby_expense_no_amount': LOBBY_PARTIES,
+  'money.lobby_employment': LOBBY_PARTIES,
+  // D-946, D-948: `group` is a published category's name; shares are of the individuals' base.
+  'money.sources_classified': ['classifiedBp'],
+  'money.sources_individuals': ['amountCents'],
+  'money.sources_group': ['group', 'shareBp'],
+  'money.sources_smaller': SHARE_ONLY,
+  'money.sources_unclassified': SHARE_ONLY,
+  'money.sources_method': NONE,
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

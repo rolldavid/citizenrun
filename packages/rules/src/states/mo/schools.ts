@@ -7,6 +7,7 @@
 // not one. A district lying mostly in a county of 400,000 to 500,000 inhabitants elects in November
 // of even-numbered years from 2028 (RSMo 162.082, S.B. 1002, 2026). A body whose election years no
 // cited text gives is elected only in the years its result-derived cycle names (D-923, D-942).
+import { localDeclarationPlan, LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -105,6 +106,14 @@ const WRITE_IN = cite(
   'Write-in votes shall be counted only for candidates for election to office who have filed a declaration of intent to be a write-in candidate for election to office with the proper election authority, who shall then notify the proper filing officer of the write-in candidate prior to 5:00 p.m. on the second Friday immediately preceding the election day;',
   '2018-11-07',
 );
+const WITHDRAWAL = cite(
+  'RSMo 115.127.6',
+  '115.127',
+  'a candidate who has filed for an office or who has been duly nominated for an office may, at any time after the certification of the notice of election required in subsection 1 of section 115.125 but no later than 5:00 p.m. on the eighth Tuesday before the election, withdraw as a candidate pursuant to a court order',
+  MO_SCHOOL_TEXT_FROM,
+);
+/** The eighth Tuesday before a Tuesday election: 56 days. */
+const WITHDRAWAL_DAYS_BEFORE = 56;
 const TRUSTEE_FILING = cite(
   'RSMo 178.840.2',
   '178.840',
@@ -306,7 +315,7 @@ function declarationTrack(office: OfficeRef, date: IsoDate, holidays: StateHolid
     signatures: null,
     alternatives: [],
     whereToFile: whereToFile(office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }
 
@@ -328,7 +337,7 @@ function stLouisTrack(date: IsoDate, holidays: StateHolidays): TrackOut {
       'the board of election commissioners of the city of St. Louis',
       ST_LOUIS_PETITION,
     ),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }
 
@@ -346,7 +355,7 @@ function kansasCityTrack(office: OfficeRef, date: IsoDate): TrackOut {
     signatures: computed({ kind: 'fixed', count: atLarge ? 500 : 250 }, KANSAS_CITY_DECLARATION),
     alternatives: [],
     whereToFile: computed('the secretary of the board of directors', KANSAS_CITY_DECLARATION),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }
 
@@ -429,14 +438,20 @@ function runPlanFor(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (
+    track === 'write_in' &&
+    on >= LOCAL_FILING_FROM &&
+    (officeTypeId === 'school-board' || officeTypeId === 'community-college-board')
+  )
+    return localWriteInPlan(WRITE_IN);
   if (track !== 'nonpartisan' || on < MO_SCHOOL_TEXT_FROM) {
     return null;
   }
   if (officeTypeId === 'school-board') {
-    return SCHOOL_BOARD_PLAN;
+    return localDeclarationPlan(SCHOOL_BOARD_PLAN, on);
   }
   if (officeTypeId === 'community-college-board') {
-    return TRUSTEE_PLAN;
+    return localDeclarationPlan(TRUSTEE_PLAN, on);
   }
   return null;
 }

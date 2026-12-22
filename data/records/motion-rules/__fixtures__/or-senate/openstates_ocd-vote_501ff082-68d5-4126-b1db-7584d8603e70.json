@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-22 20:08:23.369532+00",
+      "2023-06-22 20:08:23.369548+00",
+      "{}",
+      "ocd-vote/501ff082-68d5-4126-b1db-7584d8603e70",
+      "",
+      "Under Special Order of Business, read final time.  Carried by Anderson.  Adopted.",
+      "{}",
+      "2023-06-22T17:19:59+00:00",
+      "pass",
+      "ocd-bill/50913092-ff1f-4f67-927b-46a3d19a6094",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bebdb0ae-0718-4f83-9a3e-0c9823b2c99e",
+        "yes",
+        "24",
+        "ocd-vote/501ff082-68d5-4126-b1db-7584d8603e70"
+      ],
+      [
+        "6f67689c-25cf-435b-a0ec-70a013f11d1d",
+        "no",
+        "0",
+        "ocd-vote/501ff082-68d5-4126-b1db-7584d8603e70"
+      ],
+      [
+        "9bbce7c7-5bca-416d-b3c7-42879504c929",
+        "absent",
+        "6",
+        "ocd-vote/501ff082-68d5-4126-b1db-7584d8603e70"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-23 10:03:40.954491+00",
+      "2023-07-31 20:05:07.503041+00",
+      "{}",
+      "ocd-bill/50913092-ff1f-4f67-927b-46a3d19a6094",
+      "HCR 21",
+      "Recognizing and honoring Officer Gary Lavaughn Sumpter for his service to this state.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-28T18:14:25+00:00",
+      "2023-06-25T01:40:40+00:00",
+      "Filed with Secretary of State.",
+      "2023-06-24T23:08:16+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "56e7ba30-a5cb-4157-90dc-b1a09d0d65d3",
+        "Enrolled",
+        "",
+        "ocd-bill/50913092-ff1f-4f67-927b-46a3d19a6094",
+        "{}",
+        ""
+      ],
+      [
+        "bd46a9fb-0ddb-41b2-b6b1-bc2999bf6544",
+        "Introduced",
+        "",
+        "ocd-bill/50913092-ff1f-4f67-927b-46a3d19a6094",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

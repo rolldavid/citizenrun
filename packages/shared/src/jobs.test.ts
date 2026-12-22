@@ -39,14 +39,14 @@ const TIME_OF_DAY = /^\d{2}:\d{2}$/.source;
 const PATTERN_KEYS: ReadonlySet<string> = new Set([
   /^\d{8}T\d{6}Z$/.source,
   /^[a-z0-9:_-]{1,80}$/.source,
-  // A money scope of the new_money event: federal or a state's code.
-  /^(federal|[A-Z]{2})$/.source,
+  // A money scope of the new_money event: federal, a state's code or a local scope.
+  /^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/.source,
 ]);
 // Leaves whose pattern allows more than 64 characters, with the bound their schema keeps.
 const LONGER_BOUND: Readonly<Record<string, number>> = {
   'record-notices.send.bodyKey': 80,
   // The body key of the new_votes event.
-  'notify.event|12.bodyKey': 80,
+  'notify.event|14.bodyKey': 80,
 };
 
 const EXCEPTIONS: ReadonlySet<string> = new Set(['ops.dead', 'ops.alert.values']);
@@ -405,12 +405,13 @@ describe('the job list', () => {
     expect(schema.safeParse({ ...postMedia, mediaId: 'not-a-uuid' }).success).toBe(false);
     expect(schema.safeParse({ ...postMedia, postId: SAMPLE_ID }).success).toBe(false);
     expect(schema.safeParse({ target: 'post_media' }).success).toBe(false);
-    // Message photos and person photos arrive with their paths in later milestones.
-    expect(schema.safeParse({ target: 'message', messageId: SAMPLE_ID }).success).toBe(false);
-    expect(
-      schema.safeParse({ target: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID })
-        .success,
-    ).toBe(false);
+    const message = { target: 'message', messageId: SAMPLE_ID };
+    expect(schema.parse(message)).toEqual(message);
+    expect(schema.safeParse({ ...message, messageId: 'not-a-uuid' }).success).toBe(false);
+    expect(schema.safeParse({ ...message, conversationId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ ...message, key: 'incoming/x.jpg' }).success).toBe(false);
+    const person = { target: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID };
+    expect(schema.parse(person)).toEqual(person);
     expect(walkSchema('media.process.image', schema).violations).toEqual([]);
   });
 
@@ -430,10 +431,8 @@ describe('the job list', () => {
     expect(schema.parse(upload)).toEqual(upload);
     expect(schema.safeParse({ ...upload, userId: SAMPLE_ID }).success).toBe(false);
     expect(schema.safeParse({ scope: 'upload' }).success).toBe(false);
-    // Person photos arrive with their path in a later milestone.
-    expect(
-      schema.safeParse({ scope: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID }).success,
-    ).toBe(false);
+    const person = { scope: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID };
+    expect(schema.parse(person)).toEqual(person);
     expect(walkSchema('uploads.cleanup', schema).violations).toEqual([]);
   });
 
@@ -983,7 +982,7 @@ describe('the records and money notice events', () => {
   });
 
   it('the long body key bound points at the new_votes event', () => {
-    const option = NotifyEventSchema.options[12];
+    const option = NotifyEventSchema.options[14];
     expect(option.shape.event.value).toBe('new_votes');
   });
 });
@@ -1034,8 +1033,10 @@ describe('the notification vocabularies', () => {
       'like',
       'comment',
       'reply',
+      'repost',
       'follow',
       'tag',
+      'help_offer',
       'public_declaration',
       'new_filing',
       'new_registration',
@@ -1119,11 +1120,8 @@ describe('the notification vocabularies', () => {
     expect(NotifyEventSchema.safeParse(notice).success).toBe(true);
     expect(NotifyEventSchema.safeParse({ ...notice, kind: 'links_decided' }).success).toBe(false);
     expect(
-      NotifyEventSchema.safeParse({
-        event: 'help_offer',
-        userId: SAMPLE_ID,
-        candidateUserId: SAMPLE_ID,
-      }).success,
+      NotifyEventSchema.safeParse({ event: 'claim_decided', claimId: SAMPLE_ID, userId: SAMPLE_ID })
+        .success,
     ).toBe(false);
     expect(
       NotifyEventSchema.safeParse({ event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID, x: 1 })
@@ -1158,10 +1156,12 @@ describe('the notification vocabularies', () => {
       'repost',
       'follow',
       'post_live',
+      'help_offer',
       'new_candidacy',
       'new_registration',
       'public_declaration',
       'deadline_changed',
+      'claim_decided',
       'report_decided',
       'account_notice',
       'admin_alert',
@@ -1186,11 +1186,11 @@ describe('the notification vocabularies', () => {
     };
     expect(NotifyPushSchema.safeParse(group).success).toBe(true);
     expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(true);
-    for (const type of ['new_registration', 'new_vote', 'new_money']) {
+    for (const type of ['repost', 'help_offer', 'new_registration', 'new_vote', 'new_money']) {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(true);
     }
-    // Reposts and help offers are batched from their own milestones; a single type never is.
-    for (const type of ['repost', 'help_offer', 'deadline_changed', 'admin_alert']) {
+    // A single type is never batched.
+    for (const type of ['claim_decision', 'deadline_changed', 'admin_alert']) {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(false);
     }
     expect(NotifyPushSchema.safeParse({ ...group, sessionIds: [] }).success).toBe(false);
@@ -1200,14 +1200,17 @@ describe('the notification vocabularies', () => {
         sessionIds: Array.from({ length: 11 }, () => SAMPLE_ID),
       }).success,
     ).toBe(false);
-    expect(
-      NotifyPushSchema.safeParse({
-        kind: 'message',
-        messageId: SAMPLE_ID,
-        recipientId: SAMPLE_ID,
-        sessionIds: null,
-      }).success,
-    ).toBe(false);
+    const message = {
+      kind: 'message',
+      messageId: SAMPLE_ID,
+      recipientId: SAMPLE_ID,
+      sessionIds: null,
+    };
+    expect(NotifyPushSchema.parse(message)).toEqual(message);
+    expect(NotifyPushSchema.safeParse({ ...message, sessionIds: [SAMPLE_ID] }).success).toBe(true);
+    expect(NotifyPushSchema.safeParse({ ...message, recipientId: undefined }).success).toBe(false);
+    // A push payload never carries the text it shows.
+    expect(NotifyPushSchema.safeParse({ ...message, body: 'hello' }).success).toBe(false);
   });
 
   it('the notification queues are job names', () => {
@@ -1428,5 +1431,93 @@ describe('the moderation and compliance payloads', () => {
       expect(schema.safeParse({ a: 1 }).success).toBe(false);
     }
     expect(ModeratedTextKindSchema.options).toEqual(['caption', 'comment', 'bio']);
+  });
+
+  it('a person follow parses', () => {
+    const event = {
+      event: 'follow',
+      followerId: SAMPLE_ID,
+      targetType: 'person',
+      targetId: SAMPLE_ID,
+    };
+    expect(NotifyEventSchema.parse(event)).toEqual(event);
+    expect(NotifyEventSchema.safeParse({ ...event, personId: SAMPLE_ID }).success).toBe(false);
+  });
+
+  it('a help offer event parses and refuses an extra key', () => {
+    const event = { event: 'help_offer', userId: SAMPLE_ID, candidateUserId: SAMPLE_ID };
+    expect(NotifyEventSchema.parse(event)).toEqual(event);
+    expect(NotifyEventSchema.safeParse({ ...event, conversationId: SAMPLE_ID }).success).toBe(
+      false,
+    );
+    expect(NotifyEventSchema.safeParse({ ...event, candidateUserId: 'not-a-uuid' }).success).toBe(
+      false,
+    );
+    expect(walkSchema('help_offer', NotifyEventSchema).violations).toEqual([]);
+  });
+
+  it('a claim decision event parses', () => {
+    const event = { event: 'claim_decided', claimId: SAMPLE_ID };
+    expect(NotifyEventSchema.parse(event)).toEqual(event);
+    expect(NotifyEventSchema.safeParse({ event: 'claim_decided' }).success).toBe(false);
+    expect(NotifyEventSchema.safeParse({ ...event, status: 'approved' }).success).toBe(false);
+  });
+
+  it('a links notice with a person subject parses', () => {
+    for (const kind of ['links_approved', 'links_rejected']) {
+      const notice = {
+        event: 'account_notice',
+        userId: SAMPLE_ID,
+        kind,
+        subjectType: 'person',
+        subjectId: SAMPLE_ID,
+      };
+      expect(NotifyEventSchema.parse(notice), kind).toEqual(notice);
+    }
+    expect(
+      NotifyEventSchema.safeParse({
+        event: 'account_notice',
+        userId: SAMPLE_ID,
+        kind: 'links_approved',
+        subjectType: 'office',
+        subjectId: SAMPLE_ID,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('a person photo media target parses', () => {
+    const schema = JOB_PAYLOADS['media.process.image'];
+    const payload: JobPayload<'media.process.image'> = {
+      target: 'person_photo',
+      personId: SAMPLE_ID,
+      uploadId: SAMPLE_ID,
+    };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ target: 'person_photo', personId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ ...payload, key: 'incoming/x.jpg' }).success).toBe(false);
+  });
+
+  it('a person photo cleanup parses', () => {
+    const schema = JOB_PAYLOADS['uploads.cleanup'];
+    const payload: JobPayload<'uploads.cleanup'> = {
+      scope: 'person_photo',
+      personId: SAMPLE_ID,
+      uploadId: SAMPLE_ID,
+    };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ scope: 'person_photo', uploadId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ ...payload, prefix: 'people/' }).success).toBe(false);
+  });
+
+  it('a person photo second look parses', () => {
+    const schema = JOB_PAYLOADS['moderate.photo'];
+    const payload: JobPayload<'moderate.photo'> = {
+      target: 'person_photo',
+      personId: SAMPLE_ID,
+      uploadId: SAMPLE_ID,
+    };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ ...payload, personId: 'not-a-uuid' }).success).toBe(false);
+    expect(schema.safeParse({ ...payload, userId: SAMPLE_ID }).success).toBe(false);
   });
 });

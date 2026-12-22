@@ -16,6 +16,7 @@ import { classifyChallenge, isRateLimitAnswer, isStrikeMarker } from './challeng
 import type { ChallengeMarker } from './challenge.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
+import { SCHOOL_ASSETS, schoolPageUrl } from './school-page.ts';
 import { HostLock } from './host-lock.ts';
 import { FALLBACK_ZONE, electionNightAllowed, isElectionNight } from './hours.ts';
 import {
@@ -25,6 +26,7 @@ import {
   assertHostClass,
   assertPathAllowed,
   hostIsOrUnder,
+  hostMinGapMs,
   isForbiddenHost,
   isSharedStorageHost,
   keyedApiFor,
@@ -224,6 +226,7 @@ type Trace = {
   robots: RobotsRecordValue | null;
   bytes: number;
   cached: boolean;
+  authenticated: boolean;
 };
 
 class TooLargeError extends Error {
@@ -392,11 +395,12 @@ function scanSmallBody(status: number, headers: Headers, body: Uint8Array): Chal
 export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   assertFetcherMayStart(deps.repoRoot);
   const { transport, clock, bucket, log } = deps;
-  // A keyed API's host keeps the gap its published hourly limit needs (D-981); every other host
-  // keeps MIN_GAP_MS.
+  // A keyed API's host keeps the gap its published hourly limit needs (D-981), and hosts in
+  // HOST_MIN_GAP_MS keep their gentler floor; every other host keeps MIN_GAP_MS.
   const gapFor = (host: string): number => {
+    const floor = hostMinGapMs(host, MIN_GAP_MS);
     const keyed = keyedApiFor(host, deps.hostRules);
-    return keyed === null ? MIN_GAP_MS : keyedApiGapMs(keyed.limitPerHour, MIN_GAP_MS);
+    return keyed === null ? floor : keyedApiGapMs(keyed.limitPerHour, floor);
   };
   const limiter = new HostLimiter(
     clock,
@@ -409,6 +413,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   );
   const token = productToken();
   const stopped = new Set<string>();
+  const stoppedAuthenticated = new Set<string>();
   // Hosts a crawl request may not contact before the instant a long Retry-After named (D-884).
   const deferred = new Map<string, number>();
   // Hosts that have answered a request other than robots.txt in this run.
@@ -604,8 +609,13 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     reason: BlockReason,
     entry: ChallengeEntry | null,
     strike: boolean,
+    authenticated = false,
   ): Promise<void> => {
     log.warn('fetch.host_blocked', { host, status, reason, ci: deps.isCi });
+    if (authenticated) {
+      stoppedAuthenticated.add(host);
+      return;
+    }
     if (!deps.isCi) {
       stopped.add(host);
       return;
@@ -626,7 +636,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     await recordHostResult(bucket, host, 'challenge', nowIso);
   };
 
-  /** In CI, a host tried again after its 30 days that answered without a block is ok again. */
+  /** In CI, a host tried again after its cooldown that answered without a block is ok again. */
   const liftIfBlocked = async (host: string, status: number): Promise<void> => {
     if (!deps.isCi) {
       return;
@@ -1126,7 +1136,21 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       if (isForbidden(host)) {
         throw new ForbiddenHostError(host);
       }
-      if (stopped.has(host)) {
+      // An approved authenticated transport (e.g. NYC Legistar with NYC_LEGISTAR_TOKEN) uses its
+      // own identity and credential, so an unauthenticated crawler block on another tenant of the
+      // same host does not starve it, while unauthenticated requests remain strictly blocked.
+      const withoutUserAgent = Object.fromEntries(
+        Object.entries(extraHeaders).filter(([name]) => name.toLowerCase() !== 'user-agent'),
+      );
+      const authenticatedTransport =
+        transport.authenticatesRequest?.({
+          url: target.url.href,
+          method,
+          headers: withoutUserAgent,
+          ...(body === undefined ? {} : { body }),
+        }) === true;
+      trace.authenticated = authenticatedTransport;
+      if (authenticatedTransport ? stoppedAuthenticated.has(host) : stopped.has(host)) {
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
       const now = clock.now();
@@ -1137,7 +1161,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         }
         deferred.delete(host);
       }
-      if (deps.isCi && (await registry()).isBlocked(host, now)) {
+      if (!authenticatedTransport && deps.isCi && (await registry()).isBlocked(host, now)) {
         if (entry) await queueForLocalFetch(bucket, host, { ...entry, queued_at: isoAt(now) });
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
@@ -1291,9 +1315,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
 
       switch (outcome.kind) {
         case 'retry':
-          // The retries are spent. Three 429s in a row after back-off block the host (D-326).
+          // The retries are spent. Three 429s in a row after back-off cool the host down
+          // (`RATE_LIMIT_RETRY_MS` in CI, stopped locally) without striking it (D-326).
           if (outcome.status === 429 && consecutive429 >= MAX_RETRIES) {
-            await block(host, outcome.status, 'repeated_429', entry, false);
+            await block(host, outcome.status, 'repeated_429', entry, false, authenticatedTransport);
             return { kind: 'challenge', status: outcome.status };
           }
           return { kind: 'error', status: outcome.status, reason: 'http_status' };
@@ -1304,6 +1329,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             outcome.reason,
             entry,
             strikesHost(outcome.marker ?? outcome.strikeMarker, outcome.status, req.class, keyed),
+            authenticatedTransport,
           );
           return {
             kind: 'challenge',
@@ -1311,7 +1337,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             ...(outcome.marker === undefined ? {} : { marker: outcome.marker }),
           };
         case 'redirect': {
-          await liftIfBlocked(host, outcome.status);
+          if (!authenticatedTransport) await liftIfBlocked(host, outcome.status);
           hops += 1;
           if (hops > MAX_REDIRECTS) {
             return { kind: 'error', status: outcome.status, reason: 'too_many_redirects' };
@@ -1345,12 +1371,12 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           continue;
         }
         case 'final':
-          if (trace.status !== null) {
+          if (trace.status !== null && !authenticatedTransport) {
             await liftIfBlocked(host, trace.status);
           }
           return outcome.result;
         case 'body': {
-          await liftIfBlocked(host, outcome.status);
+          if (!authenticatedTransport) await liftIfBlocked(host, outcome.status);
           const contentType = outcome.headers.get('content-type');
           const stored = await storeRawBody(bucket, outcome.body, contentType);
           trace.bytes = outcome.body.byteLength;
@@ -1444,10 +1470,43 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       deps.modeRules ?? NO_MODE_RULES,
       registerOnly ? {} : await hostModes(),
     );
-    if (effective.mode === 'http') {
-      return null;
-    }
+    if (effective.mode === 'http' && !req.schoolShell) return null;
     const host = target.url.hostname.toLowerCase();
+    if (req.schoolShell) {
+      // An application shell gets no exception to a registered mode, hold,
+      // path restriction or challenge, including on the publisher's CDNs.
+      if (
+        mode.kind !== 'fetch' ||
+        req.class !== 'crawl' ||
+        (req.method ?? 'GET') !== 'GET' ||
+        req.body ||
+        req.headers ||
+        req.conditional ||
+        req.followRedirect ||
+        req.purpose ||
+        req.transientStream ||
+        req.formPdf ||
+        !schoolPageUrl(req.url) ||
+        effective.sourceId !== null ||
+        effective.mode !== 'http' ||
+        keyValues.some((k) => req.url.includes(k))
+      )
+        return { kind: 'disallowed', reason: 'blocked_host' };
+      if (!deps.browser) return { kind: 'disallowed', reason: 'needs_browser' };
+      const modes = await hostModes();
+      for (const source of [host, ...SCHOOL_ASSETS]) {
+        if (
+          isForbidden(source) ||
+          stopped.has(source) ||
+          Object.hasOwn(modes, source) ||
+          (deps.modeRules?.byHost.has(source) ?? false) ||
+          (deps.isCi && (await registry()).isBlocked(source, clock.now()))
+        )
+          return { kind: 'disallowed', reason: 'blocked_host' };
+        if ((deferred.get(source) ?? 0) > clock.now())
+          return { kind: 'disallowed', reason: 'retry_later' };
+      }
+    }
     trace.host = host;
     assertHostClass(host, req.class);
     assertPathAllowed(host, target.url.pathname);
@@ -1470,7 +1529,14 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         });
       }
       log.info('fetch.local_only', { host, mode: effective.mode, ci: deps.isCi });
-      return { kind: 'disallowed', reason: 'local_only' };
+      return {
+        kind: 'disallowed',
+        reason: 'local_only',
+        ...(req.checkCitation && effective.mode === 'browser-local'
+          ? { localBrowser: true as const }
+          : {}),
+        ...(req.formPdf && effective.mode === 'manual' ? { manualForm: true as const } : {}),
+      };
     }
     if (termsUnread(target.url.href)) {
       // Ruling R2: the browser's first request to a host waits for its terms reading. A mode that
@@ -1528,7 +1594,14 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   const run = async (asked: FetchRequest, mode: Mode): Promise<FetchResult | Streamed> => {
     const req = withGithubToken(asked);
     const started = clock.now();
-    const trace: Trace = { host: null, status: null, robots: null, bytes: 0, cached: false };
+    const trace: Trace = {
+      host: null,
+      status: null,
+      robots: null,
+      bytes: 0,
+      cached: false,
+      authenticated: false,
+    };
     let result: FetchResult | Streamed;
     try {
       const routed = await routeByMode(req, mode, trace);
@@ -1536,6 +1609,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         result = await requestPath(req, mode, trace);
         if (
           trace.host !== null &&
+          !trace.authenticated &&
           (result.kind === 'ok' || result.kind === 'not_modified' || result.kind === 'streamed')
         ) {
           await resetStrikes(trace.host);

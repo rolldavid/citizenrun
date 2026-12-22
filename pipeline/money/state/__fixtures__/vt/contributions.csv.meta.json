@@ -1,0 +1,13 @@
+{
+  "url": "https://campaignfinance.vermont.gov/public/cf/downloads",
+  "fetchedAt": "2026-12-21T12:20:10.445Z",
+  "sha256": "d944e523d018d587cd870b3912771859986ea65dcaa47e4d56203eba745b58c0",
+  "contentType": "text/csv",
+  "originalSha256": "1d28be0f123d05e9de680460d5ba7b7990d502378df6007e75978e040b9a2583",
+  "transformations": [
+    "cut to 13 rows of the 2024 file: committees 289764 and 281152, a report filed twice and one organisation under two spellings",
+    "redacted: individuals' and candidates' own names replaced by fixture values; a non-individual's name filed with a given name or reading as personal replaced",
+    "redacted: every address, city and ZIP code replaced by fixture values; goods donated and comments emptied",
+    "transaction ids replaced by FIXTURE-<n>; filers, types, classes, reports, dates and amounts as filed; organisations keep their names"
+  ]
+}

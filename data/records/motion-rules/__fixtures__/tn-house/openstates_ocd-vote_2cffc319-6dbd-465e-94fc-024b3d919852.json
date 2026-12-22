@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-21 09:27:01.940026+00",
+      "2026-11-09 09:47:30.750114+00",
+      "{}",
+      "ocd-vote/2cffc319-6dbd-465e-94fc-024b3d919852",
+      "",
+      "FLOOR VOTE: REGULAR CALENDAR   AS AMENDED PASSAGE ON THIRD CONSIDERATION  4/16/2026  Passed",
+      "{passage}",
+      "2026-04-16",
+      "pass",
+      "ocd-bill/cdea310f-07e5-418b-9753-d418d5de4708",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "022f9209-2f86-48b9-aafd-ccb69da1d306",
+        "yes",
+        "74",
+        "ocd-vote/2cffc319-6dbd-465e-94fc-024b3d919852"
+      ],
+      [
+        "aafea5e9-23ff-47cd-9f4d-1b3f640cd7e5",
+        "no",
+        "8",
+        "ocd-vote/2cffc319-6dbd-465e-94fc-024b3d919852"
+      ],
+      [
+        "062cd278-ca43-4d38-bc18-87f46de83069",
+        "not voting",
+        "9",
+        "ocd-vote/2cffc319-6dbd-465e-94fc-024b3d919852"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 21:01:52.581995+00",
+      "2026-10-31 08:35:18.023764+00",
+      "{}",
+      "ocd-bill/cdea310f-07e5-418b-9753-d418d5de4708",
+      "HB 1034",
+      "Contracts - As enacted, requires a court to apply rebuttable presumptions when determining the reasonableness in time of a restrictive covenant sought to be enforced after the termination of an employment or business relationship; makes related changes. - Amends TCA Title 50; Title 63 and Title 68.",
+      "{bill}",
+      "{Contracts}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-02-05",
+      "2026-05-15",
+      "Pub. Ch. 934",
+      "2026-05-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fb799a10-86bf-4a99-9446-c5f575282269",
+        "Current Version",
+        "",
+        "ocd-bill/cdea310f-07e5-418b-9753-d418d5de4708",
+        "{}",
+        ""
+      ],
+      [
+        "03a38a6e-8d0a-441c-8e53-7c58164c005c",
+        "Amendment HA0616",
+        "",
+        "ocd-bill/cdea310f-07e5-418b-9753-d418d5de4708",
+        "{}",
+        "amendment"
+      ],
+      [
+        "301a3d7b-5de3-4460-b8c5-6eca63777c23",
+        "Amendment HA0617",
+        "",
+        "ocd-bill/cdea310f-07e5-418b-9753-d418d5de4708",
+        "{}",
+        "amendment"
+      ],
+      [
+        "530ae5b7-b539-43cc-8285-4c18ab1bf20b",
+        "Amendment SA1007",
+        "",
+        "ocd-bill/cdea310f-07e5-418b-9753-d418d5de4708",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

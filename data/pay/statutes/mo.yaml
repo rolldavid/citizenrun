@@ -1,4 +1,4 @@
-# Missouri Register, FY27, Appendix D. Only positions identified by the schedule.
+# Judicial entries from the Missouri Register, FY27, Appendix D. Only positions identified by the schedule.
 schema_version: 1
 state: MO
 entries:
@@ -149,3 +149,87 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  # General school law acknowledges the unpaid membership rule in the
+  # insurance provision. RSMo 162.511 extends ordinary restrictions to urban
+  # districts. Leave St. Louis's own 162.581 proof and special boards alone.
+  - key: ordinary-school-board-membership
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^board-of-education(?:-kansas-city-(?:at-large|subdistrict)|-independence|-st-charles-county)?$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+      quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+      citation: 'RSMo 162.013, ordinary board membership only. Excludes separately compensated secretary or treasurer duties (162.301, 162.391, 162.521 and 162.551).'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Section 162.013, effective August 28, 1977, permits indemnity insurance. No benefit or reimbursement is inferred. See also the Missouri School Boards’ Association, https://www.mosba.org/page/school-board-recognition-month/.'
+
+  - key: mo-township-clerk-meetings
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-clerk$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule: &mo-township-meetings
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.230
+      effective_from: '2005-08-28'
+      review_through: '2027-03-31'
+      base:
+        kind: up_to
+        amount_cents: 5000
+        period: day
+        condition: 'The first meeting each month has a ceiling of $50 per day. Verify the rate set locally.'
+        quote: '(1) The township clerk, as clerk, the township trustee, as trustee, members of the township board, shall each receive a maximum amount of fifty dollars per day for the first meeting each month and a maximum amount of twenty dollars for each meeting thereafter during the month;'
+        citation: 'RSMo § 65.230(1). First meeting of the month.'
+      alternate:
+        kind: up_to
+        amount_cents: 2000
+        period: meeting
+        condition: 'Each later meeting during the same month has a ceiling of $20 per meeting. Verify the rate set locally.'
+        quote: '(1) The township clerk, as clerk, the township trustee, as trustee, members of the township board, shall each receive a maximum amount of fifty dollars per day for the first meeting each month and a maximum amount of twenty dollars for each meeting thereafter during the month;'
+        citation: 'RSMo § 65.230(1). Later meetings within the month.'
+      effective:
+        quote: 'Effective - 28 Aug 2005'
+        citation: 'RSMo § 65.230, effective August 28, 2005.'
+      eligibility:
+        quote: '65.230. Compensation of officers. — The following township officers shall be entitled to compensation at the following rates for each day necessarily devoted by them to the services of the township in discharging the duties of their respective offices:'
+        citation: 'RSMo § 65.230. Applies to necessary township service.'
+      limits:
+        quote: '(3) Township officials may receive an hourly wage set by the township board for labor performed for the benefit of the township. Such wage shall not exceed the local prevailing wage limits and shall not include pay received for attending monthly meetings or pay received by the treasurer for performing duties required of his or her office.'
+        citation: 'RSMo § 65.230(3). A separate labor wage excludes monthly meeting pay.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Conditional meeting limits only. Exclude trustee and treasurer compensation under RSMo § 65.230(2) and any separate hourly wage.'
+
+  - key: mo-township-board-meetings
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-board$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule: *mo-township-meetings
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Conditional meeting limits only. Exclude trustee and treasurer compensation under RSMo § 65.230(2) and any separate hourly wage.'

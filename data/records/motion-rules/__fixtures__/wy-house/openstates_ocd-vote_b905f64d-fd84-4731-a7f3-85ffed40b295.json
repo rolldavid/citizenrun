@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-22 00:11:34.379058+00",
+      "2023-02-22 00:11:34.379075+00",
+      "{}",
+      "ocd-vote/b905f64d-fd84-4731-a7f3-85ffed40b295",
+      "",
+      "SF0009JC001: H Adopted SF0009JC001: 36-26-0-0-0",
+      "{}",
+      "2023-02-21T23:44:11+00:00",
+      "pass",
+      "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0c7b68ba-2f85-497c-a00c-ed817ad136a8",
+        "yes",
+        "36",
+        "ocd-vote/b905f64d-fd84-4731-a7f3-85ffed40b295"
+      ],
+      [
+        "5bc24390-ab0b-4dd9-8483-19e6e740835a",
+        "no",
+        "26",
+        "ocd-vote/b905f64d-fd84-4731-a7f3-85ffed40b295"
+      ],
+      [
+        "b1151e10-9398-4237-b4d2-1a36dc5d29b7",
+        "absent",
+        "0",
+        "ocd-vote/b905f64d-fd84-4731-a7f3-85ffed40b295"
+      ],
+      [
+        "83bc3f88-d158-4d35-be3b-6b2840f3993d",
+        "excused",
+        "0",
+        "ocd-vote/b905f64d-fd84-4731-a7f3-85ffed40b295"
+      ],
+      [
+        "c2112759-3563-43a6-b639-3c612a6f1d74",
+        "other",
+        "0",
+        "ocd-vote/b905f64d-fd84-4731-a7f3-85ffed40b295"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-02 08:03:42.173152+00",
+      "2023-03-01 06:10:56.706026+00",
+      "{\"chapter\": \"CH0107\", \"wy_bill_id\": 10799, \"effective_date\": \"2023-07-01\", \"wy_enrolled_number\": \"SEA0053\"}",
+      "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+      "SF 9",
+      "Medicaid coverage-licensed pharmacists.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-11-30T19:59:07+00:00",
+      "2023-02-27T23:34:22+00:00",
+      "Assigned Chapter Number 107",
+      "2023-02-15T21:54:09+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e6bb7f1d-8092-4807-8f25-683709fdb0d9",
+        "Introduced",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{}",
+        ""
+      ],
+      [
+        "ced1145b-b63d-4b2b-b1b5-76cd5adc5329",
+        "Enrolled",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{}",
+        ""
+      ],
+      [
+        "69c721ea-eaaa-4020-8000-a3a7def39e1c",
+        "Amendment SF0009H2001 (2nd reading) - Representative Zwonitzer, Dn (Divided)",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"SF0009H2001\"}",
+        ""
+      ],
+      [
+        "82e0f5b8-2174-427b-8a93-49d321974fb5",
+        "Amendment SF0009H2001.01 (2nd reading) - Representative Zwonitzer, Dn (Corrected, Adopted)",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"SF0009H2001.01\"}",
+        ""
+      ],
+      [
+        "211fad42-9092-4b4c-96ad-0daf00bd94fe",
+        "Amendment SF0009H2001.02 (2nd reading) - Representative Zwonitzer, Dn (Corrected, Failed)",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"SF0009H2001.02\"}",
+        ""
+      ],
+      [
+        "ce2474d6-0dd1-4091-83e9-c379f9f1b4ef",
+        "Amendment SF0009H3001 (3rd reading) - Representative Zwonitzer, Dn (Adopted)",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"SF0009H3001\"}",
+        ""
+      ],
+      [
+        "65899e0b-b62d-4127-a694-fc9bd1788fb3",
+        "Amendment SF0009HS001 (Standing Committee) - House Labor, Health and Social Services Committee (Adopted)",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{\"sponsor\": \"House Labor, Health and Social Services Committee\", \"amendmentNumber\": \"SF0009HS001\"}",
+        ""
+      ],
+      [
+        "24157b4a-7bff-4816-b4a0-8698e6a660c5",
+        "Amendment SF0009HW001 (Committee of the Whole) - Representative Yin (Withdrawn)",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{\"sponsor\": \"Representative Yin\", \"amendmentNumber\": \"SF0009HW001\"}",
+        ""
+      ],
+      [
+        "120177b6-8a16-4670-baf0-f8b485c4a4a0",
+        "Amendment SF0009JC001 (Conference Committee)",
+        "",
+        "ocd-bill/f838591b-5f01-4a04-af06-a2a61abb6b9e",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0009JC001\"}",
+        ""
+      ]
+    ]
+  }
+}

@@ -5,6 +5,7 @@
 // district through the rule. Nothing here is mapped by judgement.
 import type { ConcurrentTopOffice } from '@citizenrun/rules';
 import type { BElection, ElectionKind } from '@citizenrun/shared';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import type { MedslRow } from '../sources/medsl.ts';
 import type { LabelFeature, MedslDistrictRule } from '../sources/medsl-labels/index.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
@@ -108,6 +109,37 @@ export function titleKey(value: string): string {
     .replace(/[^A-Z ]/g, '')
     .replace(/ +/g, ' ')
     .trim();
+}
+
+const STATE_TITLE_NAMES: ReadonlyMap<string, string> = new Map(
+  PIPELINE_STATES.map((row) => [row.code, titleKey(row.name)]),
+);
+
+const JUDICIAL_TYPES: ReadonlySet<string> = new Set(['state-appellate-judge', 'trial-judge']);
+
+/**
+ * A statewide office title's key with the state's own name decoration removed (`Lieutenant Governor
+ * of Alabama` -> `LIEUTENANT GOVERNOR`, `Minnesota State Auditor` -> `STATE AUDITOR`, `Clerk of
+ * the Montana Supreme Court` -> `CLERK OF THE SUPREME COURT`).
+ */
+export function stripStateTitleKey(value: string, state: string): string {
+  const key = titleKey(value);
+  const stateName = STATE_TITLE_NAMES.get(state);
+  if (stateName === undefined) {
+    return key;
+  }
+  if (key.startsWith(`${stateName} `)) {
+    return key.slice(stateName.length + 1);
+  }
+  if (key.endsWith(` OF ${stateName}`)) {
+    return key.slice(0, -(stateName.length + 4));
+  }
+  const ofThe = ` OF THE ${stateName} `;
+  const idx = key.indexOf(ofThe);
+  if (idx !== -1) {
+    return `${key.slice(0, idx)} OF THE ${key.slice(idx + ofThe.length)}`;
+  }
+  return key;
 }
 
 function senateOffice(row: MedslRow, ctx: MapContext): { slug: string } | { unmapped: Unmapped } {
@@ -226,9 +258,23 @@ function statewideOffice(
   if (offices.length === 1) {
     return { slug: only.slug };
   }
-  // Several offices of one type are told apart by title.
+  // Several offices of one type are told apart by title; non-judicial statewide templates often
+  // decorate titles with the state's own name (`Lieutenant Governor of Alabama`, `Minnesota State
+  // Auditor`) or omit a leading `State` (`Controller` vs `STATE CONTROLLER`), so fall back cleanly
+  // when exact matching finds none.
   const wanted = titleKey(row.office);
-  const matches = offices.filter((office) => titleKey(office.title) === wanted);
+  const exact = offices.filter((office) => titleKey(office.title) === wanted);
+  let matches =
+    exact.length > 0 || JUDICIAL_TYPES.has(typeId)
+      ? exact
+      : offices.filter((office) => stripStateTitleKey(office.title, ctx.state) === wanted);
+  if (matches.length === 0 && !JUDICIAL_TYPES.has(typeId)) {
+    const bareWanted = wanted.replace(/^STATE /u, '');
+    matches = offices.filter(
+      (office) =>
+        stripStateTitleKey(office.title, ctx.state).replace(/^STATE /u, '') === bareWanted,
+    );
+  }
   const [match] = matches;
   return match === undefined || matches.length !== 1
     ? { unmapped: 'statewide_ambiguous' }

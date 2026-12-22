@@ -1,0 +1,180 @@
+// Kentucky Court of Justice. Each county page lists judicial divisions and
+// the circuit court clerk. Read only those cards, never contact blocks.
+import { nameKey } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import { kyCounties, kyPeriod, kyStream } from './ky.ts';
+import {
+  countsOf,
+  directoryRow,
+  holderName,
+  readFailure,
+  rowCarriesContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+} from './types.ts';
+
+const root = 'https://www.kycourts.gov/Courts/County-Information/Pages/';
+export const KY_COURTS = { key: 'ky-courts', url: root + 'default.aspx' };
+export const kyPages = kyCounties
+  .map((n, i) => {
+    const label = n === 'Larue' ? 'LaRue' : n;
+    return {
+      county: n + ' County',
+      label,
+      fips: String(21001 + 2 * i),
+      url: root + label + '.aspx',
+    };
+  })
+  .filter((p) => p.fips !== '21067' && p.fips !== '21111');
+export type KyPage = (typeof kyPages)[number];
+
+export function kyPosition(place: string) {
+  const match =
+    /^([1-9]\d?)(st|nd|rd|th) Judicial (Circuit|District)(?: Division ([1-9]\d?))?$/.exec(place);
+  if (!match) return null;
+  const n = Number(match[1]);
+  const suffix = n >= 11 && n <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  if (suffix !== match[2]) return null;
+  const kind = match[3] === 'Circuit' ? 'circuit' : 'district';
+  return { area: 'court-' + kind + '-' + String(n), division: match[4] ? Number(match[4]) : null };
+}
+
+export function kyCourtFact(
+  page: KyPage,
+  full: string,
+  title: string,
+  court: string,
+  place: string,
+  day: string,
+) {
+  if (!kyPeriod(day)) return null;
+  const clerk = place === 'Circuit Court Clerk';
+  if (clerk) {
+    if (court !== '' || title !== 'Circuit Court Clerk') return null;
+  } else {
+    const match = kyPosition(place);
+    if (!match) return null;
+    const circuit = match.area.startsWith('court-circuit-');
+    if (circuit ? !['Family Court', 'Circuit Court'].includes(court) : court !== 'District Court')
+      return null;
+    if (
+      title !== 'Judge' &&
+      !(title === 'Chief Judge' && court === 'Family Court') &&
+      !(
+        circuit
+          ? /^(?:Vice[- ])?Chief (?:Regional )?Circuit Judge$/
+          : /^(?:Vice[- ])?Chief (?:Regional )?District Judge$/
+      ).test(title)
+    )
+      return null;
+  }
+  const p = holderName(full);
+  if (
+    !p?.first ||
+    !p.last ||
+    p.full !== full ||
+    !nameKey(p.first, p.last) ||
+    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
+    /\b(?:elect|vacan\w*|deputy|clerk|judge|chief|justice|staff|acting|interim|retir\w*|resigned|deceased|former|pending|office|unknown|unfilled|not|available|tbd|unavailable|contact|open|or|and|senior|assigned|court|temporary|appointed|honorable)\b/iu.test(
+      full,
+    )
+  )
+    return null;
+  const row = directoryRow({
+    directory: KY_COURTS.key,
+    unit: { kind: 'county', state: 'KY', name: page.county, county: null },
+    officeTitle: title,
+    bodyName: court || null,
+    seat: clerk ? null : place,
+    holder: p,
+    sourceUrl: page.url,
+    readOn: day,
+    quote: [page.label, full, title, ...(clerk ? [] : [court, place])].join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+
+export function kyCourtRows(html: string, page: KyPage, day: string) {
+  const $ = load(html, { sourceCodeLocationInfo: true }),
+    list = $('.card-row');
+  if (
+    !kyPeriod(day) ||
+    $('h1').length !== 1 ||
+    words($('h1').text()) !== page.label ||
+    list.length !== 1 ||
+    !list[0]?.sourceCodeLocation?.endTag ||
+    list.find('[hidden],[aria-hidden=true]').length
+  )
+    return null;
+  const rows: DirectoryRow[] = [],
+    bad = new Set<string>();
+  for (const card of list.find('.media-body').toArray()) {
+    const el = $(card),
+      h = el.children('h4'),
+      name = el.children('h3'),
+      location = el.children('p');
+    const place = words(location.text()),
+      court = words(h.children('.court-name').text()),
+      clerk = place === 'Circuit Court Clerk';
+    if (court === 'Court of Appeals' || court === 'Supreme Court') continue;
+    const area = clerk ? 'clerk' : kyPosition(place)?.area;
+    if (
+      !area ||
+      name.length !== 1 ||
+      location.length !== 1 ||
+      (clerk ? h.length !== 0 : h.length !== 1) ||
+      h.children('.court-name').length !== (clerk ? 0 : 1)
+    )
+      return null;
+    const title = clerk ? place : words(h.clone().children().remove().end().text());
+    const row = kyCourtFact(page, words(name.text()), title, court, place, day);
+    if (row) rows.push(row);
+    else bad.add(area);
+  }
+  // A vacancy or ambiguous service on one card invalidates its whole bench.
+  return rows.filter((r) => !bad.has(r.seat ? (kyPosition(r.seat)?.area ?? '') : 'clerk'));
+}
+
+function published(html: string) {
+  const $ = load(html);
+  const values = $('select#ddCounty option')
+    .toArray()
+    .filter((el) => words($(el).text()) === $(el).attr('value'))
+    .map((el) => $(el).attr('value'));
+  return kyPages.every((p) => values.filter((s) => s === p.label).length === 1);
+}
+
+export async function readKyCourts(ctx: RunContext): Promise<DirectoryRead> {
+  const { key: directory, url } = KY_COURTS;
+  if (!kyPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  const rows: DirectoryRow[] = [],
+    failed: string[] = [];
+  const stop = Date.now() + 10 * 60 * 1000;
+  let errors = 0;
+  for (const [i, page] of kyPages.entries()) {
+    if (Date.now() >= stop) return { kind: 'deferred', directory };
+    const b = await kyStream(ctx, page.url, 650000);
+    if (!Buffer.isBuffer(b)) {
+      if (!i || b.kind !== 'fetch_error' || ++errors > 2) return readFailure(directory, b);
+      failed.push(page.url);
+      continue;
+    }
+    const html = b.toString('utf8');
+    if (!i && !published(html)) return { kind: 'format', directory, url };
+    const found = kyCourtRows(html, page, ctx.today);
+    if (!found?.length) failed.push(page.url);
+    else rows.push(...found);
+  }
+  if (rows.length < 150) return { kind: 'format', directory, url };
+  return {
+    kind: 'ok',
+    directory,
+    rows,
+    counts: countsOf(rows, kyPages.length, 0, failed.length),
+    failed,
+    refused: [],
+    unreadLines: [],
+  };
+}

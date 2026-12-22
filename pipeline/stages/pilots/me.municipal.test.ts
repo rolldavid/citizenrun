@@ -182,7 +182,7 @@ describe('Maine municipal family', () => {
 // The statute pass (D-942): the select board and the plantation assessors (whom 30-A M.R.S. 7007
 // makes the plantation's select board) carry the powers Titles 21-A, 23, 30-A and 36 grant the
 // municipal officers and the assessors, each with its granting sentence; the plantation clerk and
-// treasurer carry their own; the moderator and the collector of taxes hold no power an id names.
+// treasurer carry their own. The moderator supervises voting under 2524(3).
 // No section read fixes the day a town or plantation officer's term begins. Run on the merged
 // template with the registered module, over this family's saved units. Expected values are written
 // by hand from the fragment and its cited sections.
@@ -192,6 +192,7 @@ const STATUTES = 'https://legislature.maine.gov/statutes/';
 const MERGED = join(repoRoot(), 'data', 'templates', 'me');
 
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'town-meeting-moderator': [['election-administration', 1]],
   'town-select-board': [
     ['zoning-land-use', 2],
     ['property-assessment', 2],
@@ -293,9 +294,7 @@ describe('Maine statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The moderator presides over the meeting and the collector collects the tax: no id names
-    // either power, and `township-officer` has no national default, so neither has a row.
-    expect(entry('town-meeting-moderator').powers).toEqual([]);
+    // Tax collection alone is not a power in the reference list.
     expect(entry('plantation-tax-collector').powers).toEqual([]);
     // A placeholder office gets no power rows (PIPE-expand step 2), so the council each city's
     // charter sizes carries none.
@@ -303,6 +302,8 @@ describe('Maine statute pass, municipal', () => {
 
     const cases: [string, string, string][] = [
       [APPLETON_TOWN, 'Appleton town Select Board', 'town-select-board'],
+      [APPLETON_TOWN, 'Appleton town Moderator', 'town-meeting-moderator'],
+      [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Moderator', 'town-meeting-moderator'],
       [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Assessors', 'plantation-assessors'],
       [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Clerk', 'plantation-clerk'],
       [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Treasurer', 'plantation-treasurer'],
@@ -335,9 +336,15 @@ describe('Maine statute pass, municipal', () => {
       'The assessors and the chief assessor of a primary assessing area shall ascertain as nearly as may be the nature, amount and value as of the first day of each April of the real estate and personal property subject to be taxed',
       `${STATUTES}36/title36sec708.html`,
     ]);
-    // Offices with no quoted power have no rows: the moderator, the collector and the placeholder
-    // council.
-    expect(powerRows(APPLETON_TOWN, 'Appleton town Moderator')).toEqual([]);
+    // The moderator supervises meeting votes. No statewide poll or regular poll-worker duties.
+    expect(powerRows(APPLETON_TOWN, 'Appleton town Moderator')).toEqual([
+      [
+        'election-administration',
+        1,
+        'As soon as the moderator has been elected and sworn, the moderator shall preside over and supervise the voting at the meeting and may appoint a deputy moderator to assist the moderator.',
+        `${STATUTES}30-A/title30-Asec2524.html`,
+      ],
+    ]);
     expect(
       powerRows(MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Collector of Taxes'),
     ).toEqual([]);

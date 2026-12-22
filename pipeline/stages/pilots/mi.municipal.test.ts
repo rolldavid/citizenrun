@@ -435,22 +435,9 @@ const LEVY: PowerRow = ['property-tax-levy', 2];
 const ABATEMENTS: PowerRow = ['tax-abatements', 2];
 const POLLING_PLACES: PowerRow = ['election-administration', 2];
 const INVESTMENT: PowerRow = ['public-fund-investment', 2];
-// The township board: county road millage paid to the county road commission (MCL 247.670); funds
-// for police protection or the sheriff's (MCL 41.181(1)); the depository of the treasurer's money
-// (MCL 41.77(2)). A charter township board adopts the budget and provides for the levy (MCL
-// 42.27(1)).
-const TOWNSHIP_BOARD: PowerRow[] = [
-  ZONING,
-  LEVY,
-  ABATEMENTS,
-  ['local-transport-funding', 2],
-  ['police-jail-budget', 2],
-  INVESTMENT,
-  POLLING_PLACES,
-];
-// MCL 168.26: the supervisor, clerk and treasurer are the board of township election
-// commissioners, which appoints the election inspectors (MCL 168.674(1)).
-const INSPECTORS: PowerRow = ['poll-worker-appointments', 2];
+// The township board's collective powers, shared by its members (MCL 41.70, 42.5): the depository
+// of the treasurer's money (MCL 41.77(2)) and the police and fire appropriations (MCL 41.801(2)).
+const TOWNSHIP_BOARD: PowerRow[] = [INVESTMENT, ['police-jail-budget', 2]];
 // The village council: its general tax up to 1-1/4% (MCL 69.1(2)) and its highway and street tax
 // (MCL 69.2); the president is a voting member of the council (MCL 64.1).
 const VILLAGE_COUNCIL: PowerRow[] = [
@@ -474,10 +461,10 @@ const DETROIT_COUNCIL: PowerRow[] = [
 ];
 
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
-  'mi-muni-township-supervisor': [...TOWNSHIP_BOARD, INSPECTORS],
-  // MCL 168.497(1): registration with the clerk of the county, township or city.
-  'mi-muni-township-clerk': [['election-administration', 2], INSPECTORS],
-  'mi-muni-township-treasurer': [INVESTMENT, INSPECTORS],
+  'mi-muni-township-supervisor': TOWNSHIP_BOARD,
+  // MCL 168.761(1): the clerk checks registration on absent voter applications.
+  'mi-muni-township-clerk': [...TOWNSHIP_BOARD, ['election-administration', 3]],
+  'mi-muni-township-treasurer': TOWNSHIP_BOARD,
   'mi-muni-township-trustees': TOWNSHIP_BOARD,
   'mi-muni-charter-township-trustees': TOWNSHIP_BOARD,
   // Detroit City Charter: the veto (sec. 4-117), the proposed budget the council may amend (sec.
@@ -612,26 +599,26 @@ describe('Michigan statute pass, municipal', () => {
 
     // The quotes the expansion carries are the law's own words.
     expect(
-      powersOf(RAY, 'Ray township Trustee').find((r) => r.power_id === 'zoning-land-use'),
+      powersOf(RAY, 'Ray township Trustee').find((r) => r.power_id === 'public-fund-investment'),
     ).toMatchObject({
-      relevance: 3,
+      relevance: 2,
       quote:
-        'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.',
-      source_url: `${MCL}125-3401`,
+        'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.',
+      source_url: `${MCL}41-77`,
     });
     expect(
       powersOf(CLINTON, 'Clinton charter township Trustee').find(
-        (r) => r.power_id === 'property-tax-levy',
+        (r) => r.power_id === 'police-jail-budget',
       ),
     ).toMatchObject({
       quote:
-        'prior to the commencement of the fiscal year, the township board shall, by resolution, adopt the budget for the next fiscal year, make an appropriation of the money needed for township purposes, and provide for a levy of taxes upon real and personal property.',
-      source_url: `${MCL}42-27`,
+        'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.',
+      source_url: `${MCL}41-801`,
     });
+    // The township board's list replaces the national defaults: no levy row.
     expect(
-      powersOf(RAY, 'Ray township Trustee').find((r) => r.power_id === 'property-tax-levy')
-        ?.source_url,
-    ).toBe(`${MCL}141-436`);
+      powersOf(RAY, 'Ray township Trustee').some((r) => r.power_id === 'property-tax-levy'),
+    ).toBe(false);
     expect(
       powersOf(DETROIT, 'Detroit city Board of Police Commissioners, District 1').map((r) => [
         r.quote,

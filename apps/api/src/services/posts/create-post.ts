@@ -36,7 +36,7 @@ export type CreatePostWrite = {
 };
 
 // D-288: a new account's text is released after 10 seconds unless screening holds it.
-const RELEASE_AFTER_SECONDS = 10;
+export const RELEASE_AFTER_SECONDS = 10;
 
 function uuidArray(ids: readonly string[]) {
   return sql`${sql.param([...ids])}::uuid[]`;

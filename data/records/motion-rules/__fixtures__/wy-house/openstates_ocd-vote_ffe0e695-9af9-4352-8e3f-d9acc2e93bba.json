@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-19 22:10:41.720527+00",
+      "2024-03-26 00:15:41.925355+00",
+      "{}",
+      "ocd-vote/ffe0e695-9af9-4352-8e3f-d9acc2e93bba",
+      "",
+      ":Recall from Committee failed Pursuant to HR 5-6 30-31-1-0-0",
+      "{}",
+      "2024-02-19T20:17:12+00:00",
+      "fail",
+      "ocd-bill/704a1608-0a6f-4e8b-846a-3af4b5cf4426",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1521f845-dbc0-44a4-9cc0-74b653191e94",
+        "yes",
+        "30",
+        "ocd-vote/ffe0e695-9af9-4352-8e3f-d9acc2e93bba"
+      ],
+      [
+        "d9fed664-cb11-46ed-976b-5ea1e84aa382",
+        "no",
+        "31",
+        "ocd-vote/ffe0e695-9af9-4352-8e3f-d9acc2e93bba"
+      ],
+      [
+        "424fe56b-5b40-4885-adf7-f6ae6c7b4743",
+        "absent",
+        "0",
+        "ocd-vote/ffe0e695-9af9-4352-8e3f-d9acc2e93bba"
+      ],
+      [
+        "5d35eba7-1ea3-4c1e-8454-141a299a927d",
+        "excused",
+        "1",
+        "ocd-vote/ffe0e695-9af9-4352-8e3f-d9acc2e93bba"
+      ],
+      [
+        "4bc2edcc-5caa-4c2d-90f6-f73028c1c3bd",
+        "other",
+        "0",
+        "ocd-vote/ffe0e695-9af9-4352-8e3f-d9acc2e93bba"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-04 16:02:59.179718+00",
+      "2024-11-16 08:55:20.911241+00",
+      "{\"wy_bill_id\": 11635, \"effective_date\": \"2024-03-01\"}",
+      "ocd-bill/704a1608-0a6f-4e8b-846a-3af4b5cf4426",
+      "HB 44",
+      "Parental rights in minor child’s health care.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2024-01-04T14:52:33+00:00",
+      "2024-03-05T21:55:52+00:00",
+      "H:Died in Committee Returned Bill Pursuant to HR 5-4",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c0a5c77e-0cee-44b5-992e-50bf30d64eb7",
+        "Introduced",
+        "",
+        "ocd-bill/704a1608-0a6f-4e8b-846a-3af4b5cf4426",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-08 00:04:46.891606+00",
+      "2025-05-26 07:52:34.738112+00",
+      "{}",
+      "ocd-vote/edd2c4a6-05c6-4af1-a71a-c08371a3f2b0",
+      "",
+      "Motion to Recommit",
+      "{passage}",
+      "2025-02-06T06:00:00+00:00",
+      "pass",
+      "ocd-bill/f4c3c02f-1dda-4474-b2f5-ec9560f99786",
+      null,
+      "9b91388c-6dbd-4645-9681-f309cb5343a4",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2025/pdf/votes/senate/0310061.pdf#SB2515"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0510337f-b7dc-4072-b57c-5d32fdc36388",
+        "yes",
+        "15",
+        "ocd-vote/edd2c4a6-05c6-4af1-a71a-c08371a3f2b0"
+      ],
+      [
+        "5db57ce9-45c2-46d6-af8f-764a1552c795",
+        "no",
+        "34",
+        "ocd-vote/edd2c4a6-05c6-4af1-a71a-c08371a3f2b0"
+      ],
+      [
+        "d7d15cd0-cd3d-4452-8033-7e9045fdd029",
+        "absent",
+        "0",
+        "ocd-vote/edd2c4a6-05c6-4af1-a71a-c08371a3f2b0"
+      ],
+      [
+        "b0a3c116-6a9b-481d-9674-f5f5fb202302",
+        "not voting",
+        "0",
+        "ocd-vote/edd2c4a6-05c6-4af1-a71a-c08371a3f2b0"
+      ],
+      [
+        "aa081599-62f2-4cf8-bfb4-a8365c493620",
+        "other",
+        "0",
+        "ocd-vote/edd2c4a6-05c6-4af1-a71a-c08371a3f2b0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-23 01:44:32.254829+00",
+      "2025-03-19 19:02:26.287062+00",
+      "{\"summary\": \"AN ACT TO ENACT THE \\\"REQUIRING EFFICIENCY FOR OUR COLLEGES AND UNIVERSITIES SYSTEM (REFOCUS) ACT\\\"; TO ESTABLISH THE \\\"MISSISSIPPI UNIVERSITY SYSTEM EFFICIENCY TASK FORCE\\\" TO EXAMINE THE EFFICIENCY AND EFFECTIVENESS OF THE PUBLIC UNIVERSITY SYSTEM IN MISSISSIPPI, AS IT RELATES TO THE UNIVERSITIES' COLLECTIVE MISSION OF ENROLLING AND GRADUATING MORE DEGREED MISSISSIPPIANS AND RETAINING THEM IN THE STATE, AND ANTICIPATED NATIONWIDE CHALLENGES WITH REGARD TO DEMOGRAPHIC SHIFTS AND A PROJECTED OVERALL DECLINE IN ENROLLMENT; TO REQUIRE THE TASK FORCE TO DEVELOP RECOMMENDATIONS TO THE LEGISLATURE ON CHANGES TO POLICY AND LAWS IN MISSISSIPPI WITH A GOAL OF INCREASING THE EFFICIENCY OF THE PUBLIC UNIVERSITY SYSTEM IN THE STATE; TO SET THE MEMBERSHIP OF THE TASK FORCE; TO PROVIDE FOR OTHER PROVISIONS RELATED THERETO, INCLUDING PER DIEM AND VOTING; TO ESTABLISH THE PURPOSE OF SECTION 4 OF THIS ACT; TO DEFINE TERMS; TO REQUIRE PUBLIC INSTITUTIONS OF HIGHER LEARNING AND COMMUNITY COLLEGES TO ENSURE THAT EACH UNIT DOES NOT ESTABLISH OR MAINTAIN A DIVERSITY, EQUITY AND INCLUSION OFFICE; TO ENSURE UNIVERSITIES AND COLLEGES TREAT EACH STUDENT, FACULTY, AND STAFF MEMBER FAIRLY; TO REQUIRE UNIVERSITIES AND COLLEGES TO MAKE A REPORT TO THEIR RESPECTIVE GOVERNING BOARDS; TO REQUIRE THE GOVERNING BOARDS TO MAKE REPORTS TO THE LEGISLATURE; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/f4c3c02f-1dda-4474-b2f5-ec9560f99786",
+      "SB 2515",
+      "REFOCUS Act; enact.",
+      "{bill}",
+      "{\"Judiciary A\",\"Universities and Colleges\"}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "9b91388c-6dbd-4645-9681-f309cb5343a4",
+      "2025-01-20T06:00:00+00:00",
+      "2025-03-12T05:00:00+00:00",
+      "Died On Calendar",
+      "2025-02-06T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5a65692a-d2a8-479f-8a8d-053fde40262b",
+        "Current version",
+        "",
+        "ocd-bill/f4c3c02f-1dda-4474-b2f5-ec9560f99786",
+        "{}",
+        ""
+      ],
+      [
+        "1591c7ce-9989-46b1-b550-0c0b3a9a56ed",
+        "As Introduced",
+        "",
+        "ocd-bill/f4c3c02f-1dda-4474-b2f5-ec9560f99786",
+        "{}",
+        ""
+      ],
+      [
+        "92bcc9cf-ab8e-4131-8209-09f9d6c3c10d",
+        "Committee Substitute",
+        "",
+        "ocd-bill/f4c3c02f-1dda-4474-b2f5-ec9560f99786",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

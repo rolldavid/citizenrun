@@ -164,6 +164,35 @@ describe('makeRouteHandler', () => {
     expect(calls.slots).toEqual(['cf.example.test', 'cf.example.test']);
   });
 
+  it('aborts Google analytics hosts before robots or host slots and records nothing', async () => {
+    const { routeDeps, calls } = deps();
+    const starts: RequestStart[] = [];
+    const handler = makeRouteHandler(routeDeps, (start) => starts.push(start), {
+      documentOnly: false,
+    });
+    for (const url of [
+      'https://www.googletagmanager.com/gtag/js?id=G-123',
+      'https://www.google-analytics.com/g/collect?v=2',
+      'https://region1.google-analytics.com/g/collect?v=2',
+      'https://analytics.google.com/g/collect',
+      'https://stats.g.doubleclick.net/r/collect',
+    ]) {
+      expect(await handle(handler, fakeRequest(url, 'script')), url).toEqual([
+        'abort:blockedbyclient',
+      ]);
+    }
+    expect(starts).toEqual([]);
+    expect(calls.robots).toEqual([]);
+    expect(calls.slots).toEqual([]);
+    expect(
+      await handle(
+        handler,
+        fakeRequest('https://data.iowa.gov/catalog/dataset/917', 'document', true),
+      ),
+    ).toEqual(['continue']);
+    expect(starts.map((start) => start.host)).toEqual(['data.iowa.gov']);
+  });
+
   it('with documentOnly a script or stylesheet request is aborted and records nothing', async () => {
     const { routeDeps, calls } = deps();
     const starts: RequestStart[] = [];

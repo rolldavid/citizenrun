@@ -164,7 +164,7 @@ export function OverTarget({ left, children }: { left: number; children: ReactNo
 }
 
 /** True for a leading element that is a decorative avatar with no photo and initials to print. */
-function printsInitials(leading: ReactNode): leading is ReactElement<AvatarProps> {
+export function printsInitials(leading: ReactNode): leading is ReactElement<AvatarProps> {
   if (!isValidElement<AvatarProps>(leading) || leading.type !== Avatar) {
     return false;
   }

@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-18 00:07:31.172594+00",
+      "2023-02-15 02:11:07.455054+00",
+      "{}",
+      "ocd-vote/dd80f057-fc99-4631-b0e9-36fc37b78553",
+      "",
+      "H COW:Failed 12-49-1-0-0",
+      "{}",
+      "2023-01-17T22:01:14+00:00",
+      "fail",
+      "ocd-bill/939fed7c-e51e-469f-accf-756b5f20fe2d",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "67fcfd9a-6ed1-4b2d-8dd7-ecd87f940620",
+        "yes",
+        "12",
+        "ocd-vote/dd80f057-fc99-4631-b0e9-36fc37b78553"
+      ],
+      [
+        "84ff262a-8fc2-4e20-9077-ad6ca06fc44e",
+        "no",
+        "49",
+        "ocd-vote/dd80f057-fc99-4631-b0e9-36fc37b78553"
+      ],
+      [
+        "d8cc8ccc-d5c2-460c-9370-c48dffb887cd",
+        "absent",
+        "0",
+        "ocd-vote/dd80f057-fc99-4631-b0e9-36fc37b78553"
+      ],
+      [
+        "adbef9fe-81c1-432c-b3fa-046610a7c86d",
+        "excused",
+        "1",
+        "ocd-vote/dd80f057-fc99-4631-b0e9-36fc37b78553"
+      ],
+      [
+        "ce9a67e3-2abb-4cbc-b24d-4c851aea31eb",
+        "other",
+        "0",
+        "ocd-vote/dd80f057-fc99-4631-b0e9-36fc37b78553"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-20 08:04:50.466199+00",
+      "2023-02-18 00:10:49.628216+00",
+      "{\"wy_bill_id\": 11039, \"effective_date\": \"2023-03-01\"}",
+      "ocd-bill/939fed7c-e51e-469f-accf-756b5f20fe2d",
+      "HB 55",
+      "Election ballot order and party affiliation.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-19T22:44:17+00:00",
+      "2023-01-17T22:01:14+00:00",
+      "H COW:Failed 12-49-1-0-0",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "964779f4-3d18-4621-8e8c-2105f43950ca",
+        "Introduced",
+        "",
+        "ocd-bill/939fed7c-e51e-469f-accf-756b5f20fe2d",
+        "{}",
+        ""
+      ],
+      [
+        "db6f6f4d-dd90-49fe-be7e-6cfbb5726cf6",
+        "Amendment HB0055HS001 (Standing Committee) - House Corporations, Elections & Political Subdivis (Adopted)",
+        "",
+        "ocd-bill/939fed7c-e51e-469f-accf-756b5f20fe2d",
+        "{\"sponsor\": \"House Corporations, Elections & Political Subdivis\", \"amendmentNumber\": \"HB0055HS001\"}",
+        ""
+      ]
+    ]
+  }
+}

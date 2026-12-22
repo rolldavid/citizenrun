@@ -603,28 +603,16 @@ describe('Oregon statute pass, merged', () => {
     );
   });
 
-  it("special districts: a fire district board's levy and its fire chief", () => {
-    // ORS 478.410(1) (the tax, bounded by the budget committee: 2) and 478.260(1) (the chief, 3).
+  it("special districts: a fire district board's rows wait on grounded quotes", () => {
+    // ORS 478.410(1), 478.260(1) and 478.390 are written only where each quote is grounded (the
+    // expand stage's district scope); the saved run carries no grounding marks, so no rows.
     expect(
       powersOf(
         capture('special-districts'),
         FIRE,
         'Deschutes County Rural Fire Protection District 2 Board of Directors',
       ),
-    ).toEqual([
-      [
-        'property-tax-levy',
-        2,
-        '(1) To provide funds for defraying expenses for the establishment, equipment and maintenance of the district, the district board may provide for a tax on the assessed value of all taxable property within the district.',
-        `${ORS}ors478.html`,
-      ],
-      [
-        'public-employee-bargaining',
-        3,
-        '(1) The district board shall select a fire chief and assistants and fix their compensation.',
-        `${ORS}ors478.html`,
-      ],
-    ]);
+    ).toEqual([]);
     // An unclassified district's placeholder carries none.
     expect(
       powersOf(capture('special-districts'), UNCLASSIFIED, 'Tumalo Basin Sewer Disrict'),

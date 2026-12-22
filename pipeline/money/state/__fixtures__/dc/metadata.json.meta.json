@@ -1,0 +1,10 @@
+{
+  "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Service_WebMercator/MapServer/34?f=json",
+  "fetchedAt": "2026-12-21T20:29:01.772Z",
+  "sha256": "f61f1d3ce280c4e35df8b828d38bcf8cdf52717d02e448582384568ab3bd87e0",
+  "contentType": "application/json;charset=UTF-8",
+  "originalSha256": "24813f2961e721b86fbcfda4be0631283456f5970ff6888184c6dcc5dd2fcd99",
+  "transformations": [
+    "cut to the name and type of every entry of fields; every other key of the metadata removed"
+  ]
+}

@@ -83,6 +83,30 @@ const SEED_FACTS_FILE = 'apps/mobile/e2e/.stack/seed-facts.json';
  */
 export const SEED_FACTS: readonly { key: string; sql: string }[] = [
   {
+    // The slug of the person seed_user_09's approved claim names (seed step 080-candidates); null
+    // in that step's no-candidacy form.
+    key: 'claimedPerson',
+    sql: `
+      select to_json(p.slug)
+      from claims c
+      join people p on p.id = c.person_id
+      join users u on u.id = c.user_id
+      where u.handle = 'seed_user_09' and c.status = 'approved'
+      limit 1`,
+  },
+  {
+    // The first person, by slug, created from filings, unclaimed, current and listed, with at
+    // least one candidacy; null when none.
+    key: 'unclaimedPerson',
+    sql: `
+      select to_json(p.slug)
+      from people p
+      where p.claimed_by is null and p.origin ->> 'created_by' = 'filing'
+        and p.roster_only = false and p.retired_at is null and p.merged_into is null
+        and exists (select 1 from candidacies c where c.person_id = p.id)
+      order by p.slug limit 1`,
+  },
+  {
     // The first Durham County office, by slug, that offers a party line and an independent line
     // (L-ballot-select rule 1): an upcoming party primary with a party_primary track and an
     // upcoming general with an independent track; null when none.
@@ -608,6 +632,8 @@ export function stackEnv(input: {
   if (role === 'api') {
     env.ENABLE_DEV_ROUTES = 'true';
     env.CLIENT_IP_HEADER = 'x-real-ip';
+    // The fixture claims address a claim's answer names (D-798).
+    env.CLAIMS_EMAIL = 'claims@example.test';
     if (mode === 'standIn' && reviewCode !== null) {
       env.REVIEW_SIGNIN_EMAILS = reviewSignInEmails();
       env.REVIEW_SIGNIN_CODE = reviewCode;
@@ -778,6 +804,11 @@ async function writeSeedFacts(root: string, base: Env): Promise<void> {
     facts[fact.key] = value;
   }
   Object.assign(facts, await readSeedFacts(seededQuery(root, base)));
+  if (facts['claimedPerson'] === null) {
+    console.error(
+      'seed fact claimedPerson is null: the sample holds no candidacy (OI-local-fetches)',
+    );
+  }
   const file = join(root, SEED_FACTS_FILE);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, `${JSON.stringify(facts, null, 2)}\n`);

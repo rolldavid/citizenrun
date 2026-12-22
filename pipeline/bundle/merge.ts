@@ -14,6 +14,14 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
+import { precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { cityEd } from '../sources/nyc-precincts.ts';
+import { checkCityMap } from './nyc-precincts.ts';
+import { washingtonPrecinct } from '../sources/wa-precincts.ts';
+import { checkTexasMap } from './tx-precincts.ts';
+import { checkWashingtonMap } from './wa-precincts.ts';
+import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
+import { checkedOregonCounties } from './or-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import {
@@ -34,13 +42,20 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
-import { cachedPayInForce } from '../pay/appropriations.ts';
+import { excludesBodyRate, excludesLocalRate } from '../pay/local-rate.ts';
+import { membershipOnly } from '../pay/board-service.ts';
+import { cachedPayInForce, maximumInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { Assembled, AssembledRows, AssembledState, OriginIndex } from './assemble.ts';
 import { settleDeadlineNotices } from './notices.ts';
 import type { NoticeOffice } from './notices.ts';
+import { fieldReportFacts, fieldReportNotices } from './field-report-resolutions.ts';
+import type { MergedValue } from './field-report-resolutions.ts';
+import { readFieldReportState } from '../extract/field-reports.ts';
+import type { FieldReportState } from '../extract/field-reports.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -217,6 +232,28 @@ function dropPlaceholderValues(
   });
 }
 
+// The amount, period and kind share a proof on governing-body pages. Exclude
+// unsupported groups before they can displace an independent verified rate.
+function* currentFacts(facts: readonly Fact[], dropped?: Dropped): Generator<Fact> {
+  for (const fact of facts) {
+    if (
+      fact.table === 'offices' &&
+      (fact.origin === 's09-local' || fact.origin === 's06-extract') &&
+      (fact.field === 'pay_amount_cents' ||
+        fact.field === 'pay_annual_cents' ||
+        fact.field === 'pay_period' ||
+        fact.field === 'pay_kind') &&
+      (fact.evidence.kind === 'page' || fact.evidence.kind === 'scanned') &&
+      (excludesLocalRate(fact.evidence.quote) ||
+        (fact.origin === 's09-local' && excludesBodyRate(fact.evidence.quote)))
+    ) {
+      if (dropped) count(dropped, 'local_rate_unsupported');
+      continue;
+    }
+    yield fact;
+  }
+}
+
 /**
  * For each row and field with at least one fact: the facts' evidence plus the owning stage's
  * value as evidence (when not null), resolved by PIPE-confidence. `conflicts` counts the fields
@@ -232,18 +269,44 @@ export function mergeFacts(
   // A successful stage can be reused after its fiscal year has closed. Remove its
   // expired rates before resolving any independent evidence for those fields.
   const today = now.toISOString().slice(0, 10);
+  const daily = new Map<string, BOffice>();
+  const dropped: Dropped = {};
+  const grouped = groupFacts(currentFacts(facts, dropped));
+  const maximum = ['pay_max_cents', 'pay_max_period', 'pay_max_annual_cents'] as const;
   const currentOffices = rows.offices.map((office) => {
+    // A district-specific payment may be for additional duties. Withhold the
+    // membership-only default as a group, even for a nonannual local payment.
+    const paidLocally =
+      membershipOnly(office.field_meta['pay_amount_cents']?.source_url) &&
+      ['pay_amount_cents', 'pay_annual_cents'].some((field) =>
+        grouped
+          .get(factKey({ table: 'offices', key: office.source_key, field }))
+          ?.some((e) => typeof e.value === 'number' && e.value > 0 && isHttps(e.source_url)),
+      );
     const expired = (
       ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
     ).filter(
-      (field) => !cachedPayInForce(office.field_meta[field], today, office.pay_annual_cents),
+      (field) =>
+        (paidLocally && membershipOnly(office.field_meta[field]?.source_url)) ||
+        !cachedPayInForce(
+          office.field_meta[field],
+          today,
+          office.pay_annual_cents,
+          office.office_type_id,
+        ),
     );
-    if (expired.length === 0) return office;
-    const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };
-    for (const field of expired) current[field] = null;
+    // S04 emits the three ceiling fields as one composite proof. Do not
+    // preserve part of a lapsed schedule or discard a separate paid rate.
+    const lapsed = maximum.some(
+      (field) => !maximumInForce(office.field_meta[field]?.source_url, today),
+    );
+    if (expired.length === 0 && office.pay_period === 'day') daily.set(office.source_key, office);
+    if (expired.length === 0 && !lapsed) return office;
+    const drop = lapsed ? [...expired, ...maximum] : expired;
+    const current = { ...office, field_meta: withoutMeta(office.field_meta, drop) };
+    for (const field of drop) current[field] = null;
     return current;
   });
-  const grouped = groupFacts(facts);
   let conflicts = 0;
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
@@ -290,7 +353,30 @@ export function mergeFacts(
   const holders = mergeHolderFacts(rows.officeholders, grouped, now);
   out.officeholders = holders.rows;
   conflicts += holders.conflicts;
-  const dropped: Dropped = {};
+  // A local fact can win a single field. Never combine its amount with a register's
+  // daily period or its annual figure with a stipend. Retain the register history.
+  if (daily.size) {
+    out.offices = out.offices.map((office) => {
+      const prior = daily.get(office.source_key);
+      if (!prior) return office;
+      const fields = ['pay_period', 'pay_kind', 'pay_amount_cents', 'pay_annual_cents'] as const;
+      if (fields.every((field) => office[field] === prior[field])) return office;
+      const proof = prior.field_meta['pay_amount_cents'];
+      const mixed = fields.filter((field) => {
+        const merged = office.field_meta[field];
+        return (
+          office[field] !== null &&
+          merged?.source_url === proof?.source_url &&
+          merged?.quote === proof?.quote
+        );
+      });
+      if (!mixed.length) return office;
+      count(dropped, 'daily_pay_mixed_proofs');
+      const safe = { ...office, field_meta: withoutMeta(office.field_meta, mixed) };
+      for (const field of mixed) safe[field] = null;
+      return safe;
+    });
+  }
   out.offices = dropPlaceholderValues(out.offices, facts, origins, dropped);
   return { rows: out, conflicts, dropped };
 }
@@ -418,7 +504,8 @@ export function freshenRows(
   now: Date,
   settled: readonly string[] = [],
 ): AssembledRows {
-  const merged = new Set([...facts.map((fact) => factKey(fact)), ...settled]);
+  const merged = new Set(settled);
+  for (const fact of currentFacts(facts)) merged.add(factKey(fact));
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
     (out as Record<MetaTable, unknown[]>)[table] = rows[table].map((row) => ({
@@ -501,7 +588,11 @@ function dropOfficeValues(
     if (failure === null) break;
     drop(
       failure.check,
-      failure.check === 'pay_per_meeting' ? ['pay_amount_cents'] : ['pay_annual_cents'],
+      failure.check === 'pay_per_day'
+        ? ['pay_amount_cents', 'pay_period', 'pay_kind']
+        : failure.check === 'pay_per_meeting'
+          ? ['pay_amount_cents']
+          : ['pay_annual_cents'],
     );
   }
   if (row.filing_fee_cents !== null) {
@@ -661,11 +752,13 @@ export function applyPlausibility(
 export const PRECINCT_RAMP_PER_BUNDLE = 60_000;
 
 const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
-const VTD_PREFIX = 'tiger:vtd:';
 const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
 export type PreviousPrecincts = {
+  readonly nycMap?: true;
+  readonly washingtonMap?: true;
+  readonly oregonCounties?: ReadonlySet<string>;
   readonly offices: number;
   readonly states: ReadonlySet<string>;
 };
@@ -691,9 +784,7 @@ export class PreviousBundleUnreadable extends Error {
 export function isPrecinctOffice(
   office: Pick<BOffice, 'office_type_id' | 'district_key'>,
 ): boolean {
-  return (
-    office.office_type_id === PRECINCT_OFFICE_TYPE && office.district_key.startsWith(VTD_PREFIX)
-  );
+  return office.office_type_id === PRECINCT_OFFICE_TYPE && precinctDistrictKey(office.district_key);
 }
 
 const PublishedOfficeSchema = z.looseObject({
@@ -724,6 +815,9 @@ export async function previousPrecincts(
     throw new PreviousBundleUnreadable(`the full bundle ${manifest.version} lists no offices file`);
   }
   let offices = 0;
+  let nycMap = false;
+  let washingtonMap = false;
+  const oregonCounties = new Set<string>();
   const states = new Set<string>();
   for (const entry of entries) {
     const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
@@ -740,9 +834,21 @@ export async function previousPrecincts(
       offices += 1;
       const state = PARTY_STATE.exec(row.jurisdiction_key)?.[1];
       if (state !== undefined) states.add(state);
+      if (state === 'NY' && cityEd(row.district_key)) nycMap = true;
+      if (state === 'WA' && washingtonPrecinct(row.district_key)) washingtonMap = true;
+      if (state === 'OR') {
+        const county = oregonPrecinct(row.district_key)?.map.county;
+        if (county) oregonCounties.add(county);
+      }
     }
   }
-  return { offices, states };
+  return {
+    offices,
+    states,
+    ...(nycMap ? { nycMap: true as const } : {}),
+    ...(washingtonMap ? { washingtonMap: true as const } : {}),
+    ...(oregonCounties.size ? { oregonCounties } : {}),
+  };
 }
 
 /** One state's rows without the given offices (with their dependants) and, when asked, its voting districts. */
@@ -754,7 +860,7 @@ function withoutForm(
   const { rows } = state;
   const districts = new Set(
     dropDistricts
-      ? rows.districts.filter((d) => d.source_key.startsWith(VTD_PREFIX)).map((d) => d.source_key)
+      ? rows.districts.filter((d) => precinctDistrictKey(d.source_key)).map((d) => d.source_key)
       : [],
   );
   if (offices.size === 0 && districts.size === 0) return state;
@@ -783,6 +889,7 @@ function withoutForm(
     rows: {
       ...rows,
       districts: rows.districts.filter((d) => !districts.has(d.source_key)),
+      district_fallbacks: rows.district_fallbacks.filter((d) => !districts.has(d.district_key)),
       offices: rows.offices.filter((o) => !offices.has(o.source_key)),
       office_pay_years: rows.office_pay_years.filter((row) => !offices.has(row.office_key)),
       office_powers: rows.office_powers.filter((p) => !powers.has(p.source_key)),
@@ -811,6 +918,17 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
 ): { assembled: Assembled; ramp: PrecinctRamp } {
+  checkCityMap(assembled, previous.nycMap === true);
+  checkWashingtonMap(assembled, previous.washingtonMap === true);
+  const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
+  const oregonReady = checkedOregonCounties(
+    assembled,
+    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
+  );
+  const retainMap = (key: string) => {
+    const local = oregonPrecinct(key);
+    return !local || oregonReady.has(local.map.county);
+  };
   const formOf = (office: BOffice) => assembled.officeRefs.get(office.slug)?.ramp;
   const precinctCount = new Map(
     assembled.states.map((s) => [
@@ -828,7 +946,13 @@ export function applyPrecinctRamp(
   const limit = previous.offices + perBundle;
   const held: string[] = [];
   for (const state of rollout) {
-    if (admitted.has(state) || !precinctCount.has(state)) continue;
+    if (
+      admitted.has(state) ||
+      !precinctCount.has(state) ||
+      (state === 'TX' && !texasReady) ||
+      (state === 'OR' && oregonReady.size === 0)
+    )
+      continue;
     const n = precinctCount.get(state) ?? 0;
     if (held.length === 0 && total + n <= limit) {
       admitted.add(state);
@@ -849,11 +973,28 @@ export function applyPrecinctRamp(
       if (rows !== undefined) {
         geometry.set(
           state.state,
-          rows.filter((row) => !row.source_key.startsWith(VTD_PREFIX)),
+          rows.filter((row) => !precinctDistrictKey(row.source_key)),
         );
       }
     }
-    return withoutForm(state, offices, !keep);
+    const result = withoutForm(state, offices, !keep);
+    // S01 may contain a newly reviewed county while S04 still carries county offices.
+    if (keep && state.state === 'OR') {
+      const shapes = geometry.get('OR');
+      if (shapes)
+        geometry.set(
+          'OR',
+          shapes.filter((r) => retainMap(r.source_key)),
+        );
+      return {
+        ...result,
+        rows: {
+          ...result.rows,
+          districts: result.rows.districts.filter((d) => retainMap(d.source_key)),
+        },
+      };
+    }
+    return result;
   });
   return {
     assembled: { ...assembled, states, geometry },
@@ -863,5 +1004,62 @@ export function applyPrecinctRamp(
       admitted: rollout.filter((state) => admitted.has(state)),
       held,
     },
+  };
+}
+
+/** The correction loop's evidence for the merge, by the state of each report's office. */
+export type FieldReportMerge = {
+  /** The loop's state file; null when absent. */
+  readonly state: FieldReportState | null;
+  readonly facts: ReadonlyMap<string, readonly Fact[]>;
+  readonly notices: ReadonlyMap<string, readonly NoticeRow[]>;
+};
+
+/**
+ * Reads `pipeline-state/field-reports/processed.json` (PIPE-field-report-loop "Into the bundle")
+ * and splits its facts and notices by the state whose rows hold each report's office; a report on
+ * an office no state holds adds nothing. An invalid file throws FieldReportStateError.
+ */
+export async function readFieldReportMerge(
+  bucket: DataBucket,
+  states: readonly Pick<AssembledState, 'state' | 'rows'>[],
+): Promise<FieldReportMerge> {
+  const state = await readFieldReportState(bucket);
+  const facts = new Map<string, readonly Fact[]>();
+  const notices = new Map<string, readonly NoticeRow[]>();
+  if (state === null) return { state, facts, notices };
+  const officeState = new Map<string, string>();
+  for (const assembled of states) {
+    for (const office of assembled.rows.offices) officeState.set(office.slug, assembled.state);
+  }
+  const byState = new Map<string, FieldReportState['reports']>();
+  for (const [id, record] of Object.entries(state.reports)) {
+    const st = officeState.get(record.office_slug);
+    if (st === undefined) continue;
+    const reports = byState.get(st) ?? {};
+    reports[id] = record;
+    byState.set(st, reports);
+  }
+  for (const [st, reports] of byState) {
+    const part: FieldReportState = { ...state, reports };
+    facts.set(st, fieldReportFacts(part));
+    notices.set(st, fieldReportNotices(part));
+  }
+  return { state, facts, notices };
+}
+
+/** The merged value of a row's column over the merged offices, elections and filing tracks. */
+export function mergedValueOf(
+  rows: Pick<AssembledRows, 'offices' | 'elections' | 'filing_tracks'>,
+): MergedValue {
+  const tables = {
+    offices: new Map(rows.offices.map((row) => [row.source_key, row])),
+    elections: new Map(rows.elections.map((row) => [row.source_key, row])),
+    filing_tracks: new Map(rows.filing_tracks.map((row) => [row.source_key, row])),
+  };
+  return (table, key, column) => {
+    const row = tables[table].get(key) as Readonly<Record<string, unknown>> | undefined;
+    if (row === undefined) return undefined;
+    return row[column] ?? null;
   };
 }

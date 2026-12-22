@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-15 03:05:57.853322+00",
+      "2023-06-15 03:05:57.853339+00",
+      "{}",
+      "ocd-vote/5dae1f02-bc5a-4b52-b269-25ce49e1b8aa",
+      "",
+      "AS AMENDED",
+      "{passage}",
+      "2023-06-14",
+      "pass",
+      "ocd-bill/c0b7809a-4d7b-4ea3-aa1a-bfd4f0df42b3",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20535"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "15d8d440-0c1d-4d33-93cb-4e4977702930",
+        "yes",
+        "60",
+        "ocd-vote/5dae1f02-bc5a-4b52-b269-25ce49e1b8aa"
+      ],
+      [
+        "50f6f4a7-cabf-4858-aaa8-c1f376179336",
+        "no",
+        "8",
+        "ocd-vote/5dae1f02-bc5a-4b52-b269-25ce49e1b8aa"
+      ],
+      [
+        "eddc32b5-3bf4-4dad-8ffb-9595b01e3457",
+        "other",
+        "6",
+        "ocd-vote/5dae1f02-bc5a-4b52-b269-25ce49e1b8aa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-19 16:42:53.799125+00",
+      "2023-06-28 05:09:32.489488+00",
+      "{}",
+      "ocd-bill/c0b7809a-4d7b-4ea3-aa1a-bfd4f0df42b3",
+      "SB 1030",
+      "AN ACT RELATING TO HUMAN SERVICES -- QUALITY SELF-DIRECTED SERVICES (Relative to the provision of home and community based services, provides for the merger of the Independent Provider Program into the Personal Choice Program so that the state has one self-directed program for direct support services.)",
+      "{bill}",
+      "{\"Human Services\"}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-05-19",
+      "2023-06-23",
+      "06/23/2023 Signed by Governor",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c3ba890a-9b0f-46e4-ba40-9bfef17876f9",
+        "1030  SUB A as amended",
+        "",
+        "ocd-bill/c0b7809a-4d7b-4ea3-aa1a-bfd4f0df42b3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

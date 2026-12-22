@@ -5,9 +5,11 @@ import { IsoDateSchema, RefIdSchema, SlugSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { DataBucket } from '../../lib/bucket.ts';
 import type { Observation } from './feedback.ts';
+import { batchSummary, checkBatches, voteBatchPath, VoteBatchesSchema } from './vote-batches.ts';
 import { readHolderInputs } from './holder-inputs.ts';
 import { flag, signals, signalSource } from './holder-signals.ts';
 import type { HolderSignals, Signal } from './holder-signals.ts';
+import { BodyEvidenceSchema, voteSummary } from './vote-feedback.ts';
 
 export const holderKey = 'reports/collection/v1/holders/latest.json';
 const count = z.int().nonnegative();
@@ -28,6 +30,8 @@ const mask = z
   .min(0)
   .max(2 ** signals.length - 1);
 const pair = z.strictObject({
+  // Older editions had only the published-call counts.
+  votes: z.array(BodyEvidenceSchema).optional(),
   office: SlugSchema,
   id: z.string().regex(/^[a-f0-9]{64}$/u),
   state,
@@ -74,6 +78,9 @@ export const HolderLedgerSchema = z
     for (const row of book.rows) {
       if (
         ids.has(row.id) ||
+        (row.votes &&
+          (new Set(row.votes.map((v) => v.body)).size !== row.votes.length ||
+            !(row.known & flag('memberLink')))) ||
         row.linked > row.expected ||
         row.hits & ~row.known ||
         row.gained & ~row.hits ||
@@ -184,8 +191,10 @@ export function assignmentLedger(
     addCounts(g.gains, gained);
     addCounts(g.losses, lost);
     addCounts(g.compared, compared);
+    const { votes, ...base } = raw;
     rows.push({
-      ...raw,
+      ...base,
+      ...(votes && g.known & flag('memberLink') ? { votes } : {}),
       hits,
       known: g.known,
       compared,
@@ -293,6 +302,7 @@ export function assignmentSummary(book: HolderLedger) {
         amount(sum((g) => g.withCalls)) +
         ' assignments with a known start date and eligible calls. Missing chambers, missing sessions and earlier service require separate review.',
     );
+  lines.push(...voteSummary(book.rows));
   return lines.join('\n');
 }
 
@@ -307,11 +317,31 @@ export async function publishAssignments(
   const input = await readHolderInputs(bucket, version, fullDigest, data);
   const prior = await bucket.getJson(holderKey, HolderLedgerSchema);
   if (prior && prior.day > day) throw Error('Assignment history is newer');
+  // The pinned report is independent of money. On the first run after an upgrade
+  // the day may already have an assignment ledger, but no matching vote work yet.
+  const report =
+    input.pins.records &&
+    !input.unavailable.has('voteLinked') &&
+    !input.unavailable.has('issueLinked')
+      ? VoteBatchesSchema.parse({
+          schema: 1,
+          day,
+          full: version,
+          records: input.pins.records,
+          packets: data.batches(),
+        })
+      : null;
+  if (report) checkBatches(report, input.rows);
+  async function publishVotes() {
+    await input.verify();
+    if (!report) return '';
+    await bucket.putJson(voteBatchPath(report), report, VoteBatchesSchema);
+    return '\n' + batchSummary(report);
+  }
   // A retry against the same day and identical inputs must preserve the original
   // comparison. Never publish movement against the previous attempt itself.
   if (prior && prior.day === day && JSON.stringify(input.pins) === JSON.stringify(prior.pins)) {
-    await input.verify();
-    return assignmentSummary(prior);
+    return assignmentSummary(prior) + (await publishVotes());
   }
   const book = assignmentLedger(day, inventory, input, prior);
   const key =
@@ -323,7 +353,7 @@ export async function publishAssignments(
       .join('_') +
     '.json';
   await bucket.putJson(key, book, HolderLedgerSchema);
-  await input.verify();
+  const review = await publishVotes();
   await bucket.putJson(holderKey, book, HolderLedgerSchema);
-  return assignmentSummary(book);
+  return assignmentSummary(book) + review;
 }

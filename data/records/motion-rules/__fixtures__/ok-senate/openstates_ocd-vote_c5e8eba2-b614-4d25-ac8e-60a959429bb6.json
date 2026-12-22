@@ -1,0 +1,222 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-30 11:40:10.40344+00",
+      "2024-11-19 19:00:06.414915+00",
+      "{}",
+      "ocd-vote/c5e8eba2-b614-4d25-ac8e-60a959429bb6",
+      "",
+      "Ccr",
+      "{passage}",
+      "2024-05-29",
+      "pass",
+      "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/Senate/HB1105_VOTES.HTM#691"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "64f3e405-bfc6-483f-a0b0-31a3262c306e",
+        "yes",
+        "36",
+        "ocd-vote/c5e8eba2-b614-4d25-ac8e-60a959429bb6"
+      ],
+      [
+        "a4b01fd2-13ac-4931-845d-bab1ecf81329",
+        "no",
+        "7",
+        "ocd-vote/c5e8eba2-b614-4d25-ac8e-60a959429bb6"
+      ],
+      [
+        "33c7cc88-3870-4875-a962-1e7793e98dba",
+        "excused",
+        "5",
+        "ocd-vote/c5e8eba2-b614-4d25-ac8e-60a959429bb6"
+      ],
+      [
+        "952d0d4b-3b28-4cee-b35b-4cd6c80a3dd7",
+        "not voting",
+        "0",
+        "ocd-vote/c5e8eba2-b614-4d25-ac8e-60a959429bb6"
+      ],
+      [
+        "b3f8eb8c-7e4f-460a-8cef-cf48260bd627",
+        "other",
+        "0",
+        "ocd-vote/c5e8eba2-b614-4d25-ac8e-60a959429bb6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 06:22:33.528816+00",
+      "2024-10-07 18:37:27.955481+00",
+      "{}",
+      "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+      "HB 1105",
+      "Initiative and referendum; filing and signature gathering of petitions; increasing time limit for filing objection; emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-02-06",
+      "2024-05-30",
+      "Approved by Governor 05/31/2024",
+      "2024-05-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c12f374c-327d-45ae-974d-c23361a593f8",
+        "Introduced",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "9f3eea62-763b-4c8d-8c26-b891fd6a013c",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "56a5f83f-0cd7-4f77-b7e8-383fa06e098d",
+        "Floor (House)",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "62b2ac0b-ec19-4b23-92a9-c1b3bef5b790",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "5bc03944-73ec-4d84-9724-7803db163ef5",
+        "Engrossed",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "0991122d-a67c-46bc-a373-1022f82c5ea4",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "b514dc18-9fe9-4bfb-9e84-981e71b70063",
+        "House Conference Committee Substitute",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "443a1fa7-35cd-4073-8828-7d9c3b942f8d",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "ed821967-417d-449f-85d5-e788d9e2b0e7",
+        "HB1105 (4-23-24) (DANIELS) FA1.PDF",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "57d2d64a-0e58-4e9e-9946-2cf8a39117f5",
+        "HB1105 (4-23-24) (DANIELS) WDFA1.PDF",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "e746a42c-049c-48fc-8ffd-e34952b03411",
+        "1 Floor Amendment by MCCALL",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ],
+      [
+        "9e299f05-19d1-4091-ae3b-b0f109ab08e4",
+        "HB1105 FULLPCS1 CHARLES MCCALL-LRB.PDF",
+        "",
+        "ocd-bill/0982f884-6237-41f8-b584-a39591583e0d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

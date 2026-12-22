@@ -954,12 +954,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers:
+        powers: &ct-town-clerk-powers
           - power: election-administration
-            relevance: 2
-            source_url: https://www.cga.ct.gov/current/pub/chap_145.htm
-            quote: 'Immediately after the deadline for certification of all candidates whose names are to appear on the ballot, and in sufficient time to begin issuing absentee ballots on the day prescribed by law, the municipal clerk shall prepare the absentee ballots and have them printed.'
-            citation: 'Conn. Gen. Stat. § 9-135b(a)'
+            relevance: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'the town clerk shall provide a provisional ballot packet to such moderator or moderators.'
+            citation: 'Conn. Gen. Stat. § 9-232j, provisional ballots at federal elections'
         pay:
           local: true
         pay_range: null
@@ -1005,12 +1005,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers:
+        powers: &ct-town-treasurer-powers
           - power: public-fund-investment
             relevance: 2
             source_url: https://www.cga.ct.gov/current/pub/chap_112.htm
             quote: 'The treasurer of any municipality, as defined in section 7-359, upon approval by the budget-making authority, as defined in said section, of any metropolitan district, of any regional school district, of any district as defined in section 7-324, and of any other municipal corporation or authority authorized to issue bonds, notes or other obligations under the provisions of the general statutes or any special act may invest the proceeds received from the sale of bonds, notes or other obligations, or other funds, including the general fund, as hereinafter provided:'
-            citation: 'Conn. Gen. Stat. § 7-400(a)'
+            citation: 'Conn. Gen. Stat. § 7-400, budget approval and authorized investments, towns under § 7-359'
         pay:
           local: true
         pay_range: null
@@ -1100,12 +1100,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers:
+        powers: &ct-town-board-of-assessment-appeals-powers
           - power: assessment-appeals
-            relevance: 2
+            relevance: 3
             source_url: https://www.cga.ct.gov/current/pub/chap_203.htm
-            quote: 'The board shall determine all appeals for which the board conducts an appeal hearing and send written notification of the final determination of such appeals to each such person within one week after such determination has been made.'
-            citation: 'Conn. Gen. Stat. § 12-111(a)(3)'
+            quote: 'The board of assessment appeals may reduce the assessment of any person as reflected on the grand list by reducing the valuation, number, quantity or amount of any item of estate therein, or by deleting any item which ought not to be retained in it, provided any such reduction or deletion shall be recorded in the minutes of the meeting of said board.'
+            citation: 'Conn. Gen. Stat. § 12-113, assessment reductions subject to statutory procedures'
         pay:
           local: true
         pay_range: null
@@ -1279,12 +1279,7 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers:
-          - power: election-administration
-            relevance: 2
-            source_url: https://www.cga.ct.gov/current/pub/chap_145.htm
-            quote: 'Immediately after the deadline for certification of all candidates whose names are to appear on the ballot, and in sufficient time to begin issuing absentee ballots on the day prescribed by law, the municipal clerk shall prepare the absentee ballots and have them printed.'
-            citation: 'Conn. Gen. Stat. § 9-135b(a)'
+        powers: *ct-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -1335,12 +1330,7 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers:
-          - power: public-fund-investment
-            relevance: 2
-            source_url: https://www.cga.ct.gov/current/pub/chap_112.htm
-            quote: 'The treasurer of any municipality, as defined in section 7-359, upon approval by the budget-making authority, as defined in said section, of any metropolitan district, of any regional school district, of any district as defined in section 7-324, and of any other municipal corporation or authority authorized to issue bonds, notes or other obligations under the provisions of the general statutes or any special act may invest the proceeds received from the sale of bonds, notes or other obligations, or other funds, including the general fund, as hereinafter provided:'
-            citation: 'Conn. Gen. Stat. § 7-400(a)'
+        powers: *ct-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -1440,12 +1430,7 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers:
-          - power: assessment-appeals
-            relevance: 2
-            source_url: https://www.cga.ct.gov/current/pub/chap_203.htm
-            quote: 'The board shall determine all appeals for which the board conducts an appeal hearing and send written notification of the final determination of such appeals to each such person within one week after such determination has been made.'
-            citation: 'Conn. Gen. Stat. § 12-111(a)(3)'
+        powers: *ct-town-board-of-assessment-appeals-powers
         pay:
           local: true
         pay_range: null
@@ -1492,15 +1477,15 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-190'
         powers:
           - power: election-administration
-            relevance: 2
-            source_url: https://www.cga.ct.gov/current/pub/chap_143.htm
-            quote: 'The registrars, on the Tuesday of the fifth week before each regular election, shall be in session for the purpose of completing a correct list of all electors who will be entitled to vote at such election.'
-            citation: 'Conn. Gen. Stat. § 9-35(a)'
+            relevance: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'In each municipality or political subdivision in which a special election or referendum is to be held, the registrars of voters shall prepare an updated list of the names and addresses of those persons who acquired voting privileges after the completion of the revised registry list and prior to the day of such special election or referendum.'
+            citation: 'Conn. Gen. Stat. § 9-172b(a), special election or referendum voter lists'
           - power: poll-worker-appointments
             relevance: 3
             source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
             quote: 'The registrars of voters in the several towns and, in towns where there are different registrars for different voting districts, the registrars of voters in such districts shall appoint the moderators of regular and special state and municipal elections in their respective towns or districts.'
-            citation: 'Conn. Gen. Stat. § 9-229(a)'
+            citation: 'Conn. Gen. Stat. § 9-229(a), appointment of moderators'
         pay:
           local: true
         pay_range: null

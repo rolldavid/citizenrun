@@ -16,9 +16,19 @@ export type PushData = { url: string; nid: string | null; t: string };
 /** The facts of an office a push may name, read from current rows when sending. */
 export type PushOfficeFacts = { id: string; slug: string; title: string; timezone: string | null };
 
-/** The account notices pushed so far; the two links notices are not pushed yet. */
+/** The account notices that are pushed: every kind of 03c section 4.5. */
 export type PushedNotice =
-  'export_ready' | 'suspended' | 'restored' | 'content_removed' | 'post_failed' | 'profile_reset';
+  | 'export_ready'
+  | 'suspended'
+  | 'restored'
+  | 'content_removed'
+  | 'post_failed'
+  | 'profile_reset'
+  | 'links_approved'
+  | 'links_rejected';
+
+/** A person a push names, read from current rows when sending: its slug and its name. */
+export type PushPersonFacts = { slug: string; name: string };
 
 /**
  * The headline vote of a `new_vote` push, read when sending: the holder's recorded option as stored
@@ -38,7 +48,8 @@ export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'e
  */
 export type PushRow =
   | {
-      type: 'like' | 'comment' | 'reply' | 'tag';
+      // A repost's postId is its original's.
+      type: 'like' | 'comment' | 'reply' | 'repost' | 'tag';
       id: string;
       actorId: string;
       actorHandle: string;
@@ -46,6 +57,14 @@ export type PushRow =
       groupKey: string;
     }
   | { type: 'follow'; id: string; actorId: string; actorHandle: string; groupKey: string }
+  | { type: 'help_offer'; id: string; actorId: string; actorHandle: string; groupKey: string }
+  | {
+      type: 'claim_decision';
+      id: string;
+      claimId: string;
+      decision: 'approved' | 'rejected' | 'revoked';
+      person: PushPersonFacts;
+    }
   | { type: 'report_outcome'; id: string; reportId: string; outcome: 'actioned' | 'dismissed' }
   | {
       type: 'public_declaration';
@@ -121,6 +140,8 @@ export type PushRow =
       subjectType: NoticeSubjectType;
       /** `users.suspended_reason` read at send time, for a suspension; null otherwise. */
       suspendedReason: SuspendedReason | null;
+      /** The subject person of a links notice, read at send time; null for every other kind. */
+      person: PushPersonFacts | null;
     };
 
 /** A push ready to send, but for the token it goes to. */
@@ -138,7 +159,11 @@ type RenderContext = {
   locale?: string;
 };
 
-type SocialRow = Extract<PushRow, { type: 'like' | 'comment' | 'reply' | 'tag' | 'follow' }>;
+type SocialRow = Extract<
+  PushRow,
+  { type: 'like' | 'comment' | 'reply' | 'repost' | 'tag' | 'follow' | 'help_offer' }
+>;
+type ClaimDecisionRow = Extract<PushRow, { type: 'claim_decision' }>;
 type ReportOutcomeRow = Extract<PushRow, { type: 'report_outcome' }>;
 
 type PublicDeclarationRow = Extract<PushRow, { type: 'public_declaration' }>;
@@ -487,10 +512,14 @@ function socialSingle(type: SocialRow['type'], actor: string, t: NotificationsT)
       return t('notifications:comment.single', { actor, ...PLAIN_TEXT });
     case 'reply':
       return t('notifications:reply.single', { actor, ...PLAIN_TEXT });
+    case 'repost':
+      return t('notifications:repost.single', { actor, ...PLAIN_TEXT });
     case 'follow':
       return t('notifications:follow.single', { actor, ...PLAIN_TEXT });
     case 'tag':
       return t('notifications:tag.single', { actor, ...PLAIN_TEXT });
+    case 'help_offer':
+      return t('notifications:helpOffer.single', { actor, ...PLAIN_TEXT });
     default:
       return assertNever(type);
   }
@@ -511,17 +540,21 @@ function socialGrouped(
       return t('notifications:comment.grouped', values);
     case 'reply':
       return t('notifications:reply.grouped', values);
+    case 'repost':
+      return t('notifications:repost.grouped', values);
     case 'follow':
       return t('notifications:follow.grouped', values);
     case 'tag':
       return t('notifications:tag.grouped', values);
+    case 'help_offer':
+      return t('notifications:helpOffer.grouped', values);
     default:
       return assertNever(type);
   }
 }
 
-// Rows of several push groups. `follow` and `tag` have one group a day, so they have no such key
-// and stay grouped.
+// Rows of several push groups. `follow`, `tag` and `help_offer` have one group a day, so they have
+// no such key and stay grouped.
 function socialMany(
   type: SocialRow['type'],
   actor: string,
@@ -536,8 +569,11 @@ function socialMany(
       return t('notifications:comment.pushMany', values);
     case 'reply':
       return t('notifications:reply.pushMany', values);
+    case 'repost':
+      return t('notifications:repost.pushMany', values);
     case 'follow':
     case 'tag':
+    case 'help_offer':
       return socialGrouped(type, actor, count, t);
     default:
       return assertNever(type);
@@ -545,9 +581,21 @@ function socialMany(
 }
 
 function socialUrl(row: SocialRow): string {
-  return row.type === 'follow'
-    ? notificationDeepLink({ type: 'follow', actorHandle: row.actorHandle })
-    : notificationDeepLink({ type: row.type, postId: row.postId });
+  switch (row.type) {
+    case 'follow':
+      return notificationDeepLink({ type: 'follow', actorHandle: row.actorHandle });
+    case 'help_offer':
+      return notificationDeepLink({ type: 'help_offer' });
+    case 'repost':
+      return notificationDeepLink({ type: 'repost', originalId: row.postId });
+    case 'like':
+    case 'comment':
+    case 'reply':
+    case 'tag':
+      return notificationDeepLink({ type: row.type, postId: row.postId });
+    default:
+      return assertNever(row);
+  }
 }
 
 // One row → the single key; rows of one group_key → grouped; rows of several → pushMany (4.5).
@@ -569,6 +617,30 @@ function socialText(rows: readonly SocialRow[], t: NotificationsT): PushText {
       ? socialMany(newest.type, actor, others, t)
       : socialGrouped(newest.type, actor, others, t);
   return { title: null, body, url };
+}
+
+// The claimant's claim, by its decision; the person's current name.
+function claimDecisionText(row: ClaimDecisionRow, t: NotificationsT): PushText {
+  const values = { person: row.person.name, ...PLAIN_TEXT };
+  let body: string;
+  switch (row.decision) {
+    case 'approved':
+      body = t('notifications:claimDecision.approved', values);
+      break;
+    case 'rejected':
+      body = t('notifications:claimDecision.rejected', values);
+      break;
+    case 'revoked':
+      body = t('notifications:claimDecision.revoked', values);
+      break;
+    default:
+      return assertNever(row.decision);
+  }
+  return {
+    title: null,
+    body,
+    url: notificationDeepLink({ type: 'claim_decision', personSlug: row.person.slug }),
+  };
 }
 
 function reportOutcomeText(row: ReportOutcomeRow, t: NotificationsT): PushText {
@@ -647,16 +719,38 @@ function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
       return t('notifications:accountNotice.postFailed', PLAIN_TEXT);
     case 'profile_reset':
       return t('notifications:accountNotice.profileReset', PLAIN_TEXT);
+    case 'links_approved':
+      return t('notifications:accountNotice.linksApproved', {
+        person: personOf(row).name,
+        ...PLAIN_TEXT,
+      });
+    case 'links_rejected':
+      return t('notifications:accountNotice.linksRejected', {
+        person: personOf(row).name,
+        ...PLAIN_TEXT,
+      });
     default:
       return assertNever(row.notice);
   }
+}
+
+// The person a links notice names; RangeError without one.
+function personOf(row: AccountNoticeRow): PushPersonFacts {
+  if (row.person === null) {
+    throw new RangeError('A links notice names its person.');
+  }
+  return row.person;
 }
 
 function accountNoticeText(row: AccountNoticeRow, ctx: RenderContext): PushText {
   return {
     title: null,
     body: accountNoticeBody(row, ctx),
-    url: notificationDeepLink({ type: 'account_notice', notice: row.notice, personSlug: null }),
+    url: notificationDeepLink({
+      type: 'account_notice',
+      notice: row.notice,
+      personSlug: row.person?.slug ?? null,
+    }),
   };
 }
 
@@ -683,7 +777,8 @@ function finish(
 /**
  * The push for the rows one J-notify.push job carries, newest first. Throws RangeError for an
  * empty list, for rows of two types, for two rows of a type that is never batched, for a
- * reminder whose day count is negative, or for a suspension while the support address is null.
+ * reminder whose day count is negative, for a suspension while the support address is null, or
+ * for a links notice without its person.
  */
 export function renderPush(rows: readonly PushRow[], ctx: RenderContext): RenderedPush {
   const newest = rows[0];
@@ -694,14 +789,20 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
     case 'like':
     case 'comment':
     case 'reply':
+    case 'repost':
     case 'follow':
     case 'tag':
+    case 'help_offer':
       return finish(
         socialText(sameType(rows, newest.type), ctx.t),
         newest.type,
         newest.id,
         `n:${newest.type}`,
       );
+    case 'claim_decision': {
+      const row = onlyRow(sameType(rows, 'claim_decision'));
+      return finish(claimDecisionText(row, ctx.t), row.type, row.id, `n:claim:${row.claimId}`);
+    }
     case 'report_outcome': {
       const row = onlyRow(sameType(rows, 'report_outcome'));
       return finish(reportOutcomeText(row, ctx.t), row.type, row.id, `n:report:${row.reportId}`);

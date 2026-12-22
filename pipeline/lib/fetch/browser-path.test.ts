@@ -15,6 +15,7 @@ import { openBrowserPath } from './browser-path.ts';
 import type { FileAnswer, PathDriver, PathPage, PathResponse } from './browser-path.ts';
 import { HostRegistrySchema } from './hosts.ts';
 import { readHostModes } from './host-modes.ts';
+import { MS_2027_CALENDAR } from './ms-calendar.ts';
 import { MIN_GAP_MS } from './rate.ts';
 import { TestClock, makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
 import type { TestFetcher } from './test-fakes.ts';
@@ -39,6 +40,8 @@ type Scripted = {
   readonly reload?: boolean;
   /** The rendered document; the body when absent. */
   readonly dom?: string;
+  readonly visible?: string;
+  readonly finalUrl?: string;
   /** A navigation to it starts a download of these bytes. */
   readonly download?: Uint8Array;
 };
@@ -92,6 +95,16 @@ class FakeBrowser {
         outcome.value = 'abort';
         return Promise.resolve();
       },
+      fetch: () =>
+        Promise.resolve({
+          status: () => this.site(url).status,
+          dispose: () => Promise.resolve(),
+        } as Awaited<ReturnType<NonNullable<GateRoute['fetch']>>>),
+      fulfill: () => {
+        outcome.value = 'continue';
+        this.sent.push({ url, type, at: this.clock.now() });
+        return Promise.resolve();
+      },
       continue: () => {
         outcome.value = 'continue';
         this.sent.push({ url, type, at: this.clock.now() });
@@ -140,7 +153,8 @@ class FakeBrowser {
       goto: (url) => loadDocument(url),
       settle: () => Promise.resolve(),
       content: () => Promise.resolve(shown?.dom ?? shown?.body ?? ''),
-      url: () => at ?? 'about:blank',
+      visibleText: () => Promise.resolve(shown?.visible ?? ''),
+      url: () => shown?.finalUrl ?? at ?? 'about:blank',
       navigateForFile: async (url, maxBytes): Promise<FileAnswer> => {
         const answer = this.site(url);
         if (answer.download === undefined) {
@@ -159,7 +173,8 @@ class FakeBrowser {
         return {
           kind: 'download',
           bytes: answer.download.byteLength > maxBytes ? null : answer.download,
-          url,
+          url: answer.finalUrl ?? url,
+          status: answer.status,
         };
       },
       pressForDownload: (text) => {
@@ -474,6 +489,119 @@ describe('download', () => {
     expect(await bucket.head(key)).toBeNull();
   });
 
+  it.each([true, false])(
+    'keeps the original candidate PDF rather than a viewer (attachment %s)',
+    async (attachment) => {
+      const bytes = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+      const { path, bucket } = await open({
+        site: () =>
+          attachment
+            ? { status: 200, download: bytes }
+            : {
+                status: 200,
+                body: bytes.toString(),
+                contentType: 'application/pdf',
+                dom: '<p>Viewer only</p>',
+              },
+      });
+      const result = await path.render({ url: PAGE, class: 'adapter', formPdf: true });
+      if (result.kind !== 'ok') throw new Error('form lost');
+      expect(result.cacheKey).toBe(bucketKeys.rawCache(result.sha256, 'pdf'));
+      expect(Buffer.from((await bucket.getBytes(result.cacheKey)) ?? [])).toEqual(bytes);
+      expect(result.via).toBe('browser');
+    },
+  );
+
+  describe.each([
+    {
+      url: 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34',
+      state: 'AK',
+      class: 'crawl',
+    },
+    { url: MS_2027_CALENDAR, state: 'MS', class: 'crawl' },
+  ] as const)('approved $state PDF', (report) => {
+    it.each([true, false])(
+      'reads only the approved original (attachment %s)',
+      async (attachment) => {
+        const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+        const { path, bucket, browser } = await open({
+          site: () => ({
+            status: 200,
+            contentType: 'application/pdf',
+            dom: '<p>viewer</p>',
+            ...(attachment ? { download: pdf } : { body: pdf.toString() }),
+          }),
+        });
+        const accepted = await path.render(report);
+        if (accepted.kind !== 'ok') throw Error('PDF missing');
+        expect(accepted.contentType).toBe('application/pdf');
+        expect(accepted.cacheKey).toBe(bucketKeys.rawCache(accepted.sha256, 'pdf'));
+        expect(Buffer.from((await bucket.getBytes(accepted.cacheKey)) ?? [])).toEqual(pdf);
+        expect(browser.sent).toHaveLength(1);
+        for (const other of [
+          { ...report, state: 'AL' },
+          { ...report, url: report.url + '&other=1' },
+          { ...report, class: 'adapter' as const },
+        ]) {
+          const result = await path.render(other);
+          if (result.kind === 'ok') expect(result.cacheKey).not.toEqual(accepted.cacheKey);
+        }
+      },
+    );
+
+    it('never substitutes a page, redirected PDF or error response for the reviewed file', async () => {
+      const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+      for (const response of [
+        { status: 403, body: 'Access denied' },
+        { status: 403, download: pdf },
+        { status: 200, download: pdf, finalUrl: 'https://example.test/other.pdf' },
+        { status: 200, body: '<p>Viewer</p>', contentType: 'text/html' },
+        { status: 200, download: Buffer.from('not a PDF') },
+        { status: 200, download: Buffer.from('%PDF-' + 'x'.repeat(300)) },
+      ]) {
+        const { path, browser } = await open({ site: () => response });
+        expect((await path.render({ ...report, maxBytes: 150 })).kind).not.toBe('ok');
+        expect(browser.sent).toHaveLength(1);
+      }
+      const { path, browser } = await open({
+        site: () => ({ status: 200, download: pdf }),
+        refusePath: () => true,
+      });
+      expect((await path.render(report)).kind).toBe('disallowed');
+      expect(browser.sent).toHaveLength(0);
+    });
+  });
+
+  it('rejects a document that claims another MIME type even with a PDF prefix in Mississippi', async () => {
+    const { path } = await open({
+      site: () => ({ status: 200, body: '%PDF-1.7\nfixture\n%%EOF', contentType: 'text/html' }),
+    });
+    expect(
+      (await path.render({ url: MS_2027_CALENDAR, state: 'MS', class: 'crawl' })).kind,
+    ).not.toBe('ok');
+  });
+
+  it('retains the browser size, voter file and challenge gates on candidate PDF requests', async () => {
+    for (const [body, expected] of [
+      ['%PDF-1.7\n' + 'x'.repeat(400), 'error'],
+      ['Name,Voter ID\nFixture,1\n', 'disallowed'],
+    ] as const) {
+      const { path } = await open({ site: () => ({ status: 200, download: Buffer.from(body) }) });
+      const response = await path.render({
+        url: PAGE,
+        class: 'adapter',
+        formPdf: true,
+        maxBytes: 160,
+      });
+      expect(response.kind).toBe(expected);
+    }
+    const { path } = await open({ site: () => ({ status: 403, body: 'Access denied' }) });
+    expect((await path.render({ url: PAGE, class: 'adapter', formPdf: true })).kind).not.toBe('ok');
+    await expect(
+      path.render({ url: PAGE, class: 'adapter', formPdf: true, method: 'POST' }),
+    ).rejects.toThrow('adapter GET');
+  });
+
   it('a navigation download goes only to its key, never to the raw cache', async () => {
     const { path, bucket } = await open({
       site: () => ({ status: 200, download: new Uint8Array(Buffer.from('name,office\nA,B\n')) }),
@@ -557,4 +685,21 @@ describe('close', () => {
     ]);
     expect(manifest.rows()[0]?.sha256).toMatch(/^[0-9a-f]{64}$/);
   });
+});
+
+it('accepts only an unchanged board URL whose rendered main text is visible', async () => {
+  const url = 'https://district.example.test/page/board-members';
+  const dom = '<main><h1>Board Members</h1><p>Board President</p></main>',
+    visible = 'Board Members Board President';
+  for (const check of [
+    { visible, finalUrl: url },
+    { visible, finalUrl: PAGE },
+    { visible: 'Board Members', finalUrl: url },
+  ]) {
+    const { path } = await open({ site: () => ({ status: 200, body: '<html/>', dom, ...check }) });
+    const answer = await path.render({ url, class: 'crawl', schoolShell: true });
+    if (check.finalUrl !== url)
+      expect(answer).toMatchObject({ kind: 'error', reason: 'redirect_refused' });
+    else expect(answer.kind).toBe(check.visible === visible ? 'ok' : 'error');
+  }
 });

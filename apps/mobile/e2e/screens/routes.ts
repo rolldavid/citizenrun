@@ -329,6 +329,35 @@ async function exploreMapCountySelected(page: Page): Promise<void> {
   await sheet.waitFor();
 }
 
+/** How many times the seeded feed is scrolled to find a new-filing card, and how far each time. */
+const NEW_FILING_TRIES = 40;
+const NEW_FILING_WHEEL_PX = 900;
+const NEW_FILING_WAIT_MS = 400;
+
+/**
+ * Scrolls the seeded Home feed until a new-filing card is drawn, and brings the first one into
+ * view. The card's box is a link named by the filing's alt text ("<name> filed for <office>, ..."),
+ * a phrase no other card of the feed holds. The feed draws only what is near the screen, so it is
+ * scrolled a little at a time.
+ */
+async function scrollToNewFilingCard(page: Page): Promise<void> {
+  const card = page.getByRole('link', { name: / filed for / });
+  // The wheel scrolls what is under the pointer: the feed, in the middle of the window.
+  const size = page.viewportSize();
+  if (size !== null) {
+    await page.mouse.move(size.width / 2, size.height / 2);
+  }
+  for (let i = 0; i < NEW_FILING_TRIES; i += 1) {
+    if ((await card.count()) > 0) {
+      await card.first().scrollIntoViewIfNeeded();
+      return;
+    }
+    await page.mouse.wheel(0, NEW_FILING_WHEEL_PX);
+    await page.waitForTimeout(NEW_FILING_WAIT_MS);
+  }
+  throw new Error('no new-filing card in the seeded feed');
+}
+
 export const SCREENS: ScreenEntry[] = [
   // The whole gallery, at either text size, is taller than one capture takes at every viewport, so
   // it has no entry of its own: the design review captures it one section at a time, in the
@@ -706,6 +735,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-filing-timeline',
+    path: '/dev/gallery?only=filing-timeline',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-big-number',
     path: '/dev/gallery?only=big-number',
     auth: 'none',
@@ -936,6 +971,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-notification-row',
     path: '/dev/gallery?only=notification-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-conversation-row',
+    path: '/dev/gallery?only=conversation-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble',
+    path: '/dev/gallery?only=message-bubble',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1650,6 +1697,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-filing-timeline-x130',
+    path: '/dev/gallery?only=filing-timeline&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-big-number-x130',
     path: '/dev/gallery?only=big-number&textScale=1.3',
     auth: 'none',
@@ -1880,6 +1933,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-notification-row-x130',
     path: '/dev/gallery?only=notification-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-conversation-row-x130',
+    path: '/dev/gallery?only=conversation-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble-x130',
+    path: '/dev/gallery?only=message-bubble&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3286,6 +3351,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'home-home-new-filing-menu',
+    path: '/dev/screens/home/homeNewFilingMenu',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-new-filing-report',
+    path: '/dev/screens/home/homeNewFilingReport',
+    auth: 'none',
+  },
+  {
     id: 'home-home-item-issue-spotlight',
     path: '/dev/screens/home/homeItemIssueSpotlight',
     auth: 'none',
@@ -3303,6 +3378,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'home-home-item-suggestions',
     path: '/dev/screens/home/homeItemSuggestions',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-suggestions-person',
+    path: '/dev/screens/home/homeSuggestionsPerson',
     auth: 'none',
   },
   {
@@ -3450,6 +3530,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-record-complete',
+    path: '/dev/screens/office-slug/officeRecordComplete',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-record-partial',
+    path: '/dev/screens/office-slug/officeRecordPartial',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-retired',
     path: '/dev/screens/office-slug/officeRetired',
     auth: 'none',
@@ -3473,6 +3563,31 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-candidates',
     path: '/dev/screens/office-slug/officeCandidates',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidates-committee',
+    path: '/dev/screens/office-slug/officeCandidatesCommittee',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidate-no-date',
+    path: '/dev/screens/office-slug/officeCandidateNoDate',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidates-show-all',
+    path: '/dev/screens/office-slug/officeCandidatesShowAll',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidate-report',
+    path: '/dev/screens/office-slug/officeCandidateReport',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidates-signed-out',
+    path: '/dev/screens/office-slug/officeCandidatesSignedOut',
     auth: 'none',
   },
   {
@@ -3737,6 +3852,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-run-run-plan-stale',
     path: '/dev/screens/office-slug-run/runPlanStale',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-filed-survey',
+    path: '/dev/screens/office-slug-run/runPlanFiledSurvey',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-claim-approved',
+    path: '/dev/screens/office-slug-run/runPlanClaimApproved',
     auth: 'none',
   },
   // The officeholder page, in the app's shell with no item lit.
@@ -4823,6 +4948,46 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-funding-funding-local-scope',
+    path: '/dev/screens/c-slug-funding/fundingLocalScope',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-statewide-scope',
+    path: '/dev/screens/c-slug-funding/fundingStatewideScope',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-campaign-spending',
+    path: '/dev/screens/c-slug-funding/fundingCampaignSpending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-spending-people-only',
+    path: '/dev/screens/c-slug-funding/fundingSpendingPeopleOnly',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-lobbying',
+    path: '/dev/screens/c-slug-funding/fundingLobbying',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-sources',
+    path: '/dev/screens/c-slug-funding/fundingSources',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-sources-few-classified',
+    path: '/dev/screens/c-slug-funding/fundingSourcesFewClassified',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-depth-text-scale',
+    path: '/dev/screens/c-slug-funding/fundingDepthTextScale?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-funding-person-funding-row-link',
     path: '/dev/screens/c-slug-funding/personFundingRowLink',
     auth: 'none',
@@ -5132,6 +5297,46 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/funding-section/fundingTopicRowsFailed',
     auth: 'none',
   },
+  {
+    id: 'funding-section-funding-local-scope',
+    path: '/dev/screens/funding-section/fundingLocalScope',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-statewide-scope',
+    path: '/dev/screens/funding-section/fundingStatewideScope',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-campaign-spending',
+    path: '/dev/screens/funding-section/fundingCampaignSpending',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-spending-people-only',
+    path: '/dev/screens/funding-section/fundingSpendingPeopleOnly',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-lobbying',
+    path: '/dev/screens/funding-section/fundingLobbying',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-sources',
+    path: '/dev/screens/funding-section/fundingSources',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-sources-few-classified',
+    path: '/dev/screens/funding-section/fundingSourcesFewClassified',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-depth-text-scale',
+    path: '/dev/screens/funding-section/fundingDepthTextScale?textScale=1.3',
+    auth: 'none',
+  },
   // The person's Record and the Record section alone.
   {
     id: 'c-slug-record-person-record-loading',
@@ -5156,6 +5361,56 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-record-prior-office',
     path: '/dev/screens/c-slug-record/recordPriorOffice',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-attendance',
+    path: '/dev/screens/c-slug-record/recordAttendance',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-committees',
+    path: '/dev/screens/c-slug-record/recordCommittees',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-executive-governor',
+    path: '/dev/screens/c-slug-record/recordExecutiveGovernor',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-executive-287g',
+    path: '/dev/screens/c-slug-record/recordExecutive287g',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-documents',
+    path: '/dev/screens/c-slug-record/recordDocuments',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-document-held',
+    path: '/dev/screens/c-slug-record/recordDocumentHeld',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-lens-mine',
+    path: '/dev/screens/c-slug-record/recordLensMine',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-lens-all',
+    path: '/dev/screens/c-slug-record/recordLensAll',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-lens-no-issues',
+    path: '/dev/screens/c-slug-record/recordLensNoIssues',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-depth-text-scale',
+    path: '/dev/screens/c-slug-record/recordDepthTextScale?textScale=1.3',
     auth: 'none',
   },
   {
@@ -5206,6 +5461,56 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'record-section-record-prior-office',
     path: '/dev/screens/record-section/recordPriorOffice',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-attendance',
+    path: '/dev/screens/record-section/recordAttendance',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-committees',
+    path: '/dev/screens/record-section/recordCommittees',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-executive-governor',
+    path: '/dev/screens/record-section/recordExecutiveGovernor',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-executive-287g',
+    path: '/dev/screens/record-section/recordExecutive287g',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-documents',
+    path: '/dev/screens/record-section/recordDocuments',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-document-held',
+    path: '/dev/screens/record-section/recordDocumentHeld',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-lens-mine',
+    path: '/dev/screens/record-section/recordLensMine',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-lens-all',
+    path: '/dev/screens/record-section/recordLensAll',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-lens-no-issues',
+    path: '/dev/screens/record-section/recordLensNoIssues',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-depth-text-scale',
+    path: '/dev/screens/record-section/recordDepthTextScale?textScale=1.3',
     auth: 'none',
   },
   {
@@ -5423,6 +5728,52 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-issue-record-issue-local',
     path: '/dev/screens/c-slug-record-issue/recordIssueLocal',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-minutes-votes',
+    path: '/dev/screens/c-slug-record-issue/recordMinutesVotes',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-legistar-votes',
+    path: '/dev/screens/c-slug-record-issue/recordLegistarVotes',
+    auth: 'none',
+  },
+  // A person's executive actions, every state of the paged list.
+  {
+    id: 'c-slug-record-actions-record-actions-loading',
+    path: '/dev/screens/c-slug-record-actions/recordActionsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-ready',
+    path: '/dev/screens/c-slug-record-actions/recordActionsReady',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-empty',
+    path: '/dev/screens/c-slug-record-actions/recordActionsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-error',
+    path: '/dev/screens/c-slug-record-actions/recordActionsError',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-offline',
+    path: '/dev/screens/c-slug-record-actions/recordActionsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-not-found',
+    path: '/dev/screens/c-slug-record-actions/recordActionsNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-actions-record-actions-by-issue',
+    path: '/dev/screens/c-slug-record-actions/recordActionsByIssue',
     auth: 'none',
   },
   // The directed rows with the first row's detail sheet open.
@@ -5772,6 +6123,9 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'user',
     prepare: exploreMapCountySelected,
   },
+  // The live Home feed on the running stack, at its first new-filing card. Its day counts depend on
+  // today.
+  { id: 'home-new-filing-live', path: '/', auth: 'user', prepare: scrollToNewFilingCard },
   // An unknown pair renders the not-found content.
   { id: 'dev-screens-unknown-pair', path: '/dev/screens/none/none', auth: 'none' },
   // The design review's 130% text size.
@@ -5957,6 +6311,16 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/create/createTagPickerEmpty',
     auth: 'none',
   },
+  {
+    id: 'create-create-tag-picker-people',
+    path: '/dev/screens/create/createTagPickerPeople',
+    auth: 'none',
+  },
+  {
+    id: 'create-create-tag-picker-person-chosen',
+    path: '/dev/screens/create/createTagPickerPersonChosen',
+    auth: 'none',
+  },
   { id: 'create-create-tag-limit', path: '/dev/screens/create/createTagLimit', auth: 'none' },
   { id: 'create-create-paused', path: '/dev/screens/create/createPaused', auth: 'none' },
   {
@@ -6034,6 +6398,51 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'home-post-processing', path: '/dev/screens/home/postProcessing', auth: 'none' },
   { id: 'home-post-held', path: '/dev/screens/home/postHeld', auth: 'none' },
   { id: 'home-post-failed', path: '/dev/screens/home/postFailed', auth: 'none' },
+  {
+    id: 'home-home-messages-unread',
+    path: '/dev/screens/home/homeMessagesUnread',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-messages-unread-capped',
+    path: '/dev/screens/home/homeMessagesUnreadCapped',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-reposted-by-viewer',
+    path: '/dev/screens/home/homeRepostedByViewer',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog',
+    path: '/dev/screens/home/homeRepostDialog',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog-sending',
+    path: '/dev/screens/home/homeRepostDialogSending',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog-error',
+    path: '/dev/screens/home/homeRepostDialogError',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-office-share-dialog',
+    path: '/dev/screens/home/homeOfficeShareDialog',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-share-menu-post',
+    path: '/dev/screens/home/homeShareMenuPost',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-share-menu-office',
+    path: '/dev/screens/home/homeShareMenuOffice',
+    auth: 'none',
+  },
   // SCR-p-id: the post page, its dialog form and its overlays.
   { id: 'p-id-post-loading', path: '/dev/screens/p-id/postLoading', auth: 'none' },
   { id: 'p-id-post-photo', path: '/dev/screens/p-id/postPhoto', auth: 'none' },
@@ -6062,6 +6471,21 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'p-id-post-block-dialog', path: '/dev/screens/p-id/postBlockDialog', auth: 'none' },
   { id: 'p-id-post-delete-confirm', path: '/dev/screens/p-id/postDeleteConfirm', auth: 'none' },
   { id: 'p-id-post-share-menu', path: '/dev/screens/p-id/postShareMenu', auth: 'none' },
+  {
+    id: 'p-id-post-repost-dialog',
+    path: '/dev/screens/p-id/postRepostDialog',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-reposted',
+    path: '/dev/screens/p-id/postReposted',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-repost-error',
+    path: '/dev/screens/p-id/postRepostError',
+    auth: 'none',
+  },
   { id: 'p-id-post-long-caption', path: '/dev/screens/p-id/postLongCaption', auth: 'none' },
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
@@ -6163,6 +6587,11 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'u-handle-user-block-error', path: '/dev/screens/u-handle/userBlockError', auth: 'none' },
   { id: 'u-handle-user-share-menu', path: '/dev/screens/u-handle/userShareMenu', auth: 'none' },
+  {
+    id: 'u-handle-user-can-message',
+    path: '/dev/screens/u-handle/userCanMessage',
+    auth: 'none',
+  },
   { id: 'u-handle-user-error', path: '/dev/screens/u-handle/userError', auth: 'none' },
   { id: 'u-handle-user-offline', path: '/dev/screens/u-handle/userOffline', auth: 'none' },
   { id: 'u-handle-user-stale', path: '/dev/screens/u-handle/userStale', auth: 'none' },
@@ -6189,6 +6618,8 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-no-posts', path: '/dev/screens/c-slug/personNoPosts', auth: 'none' },
   { id: 'c-slug-person-report-sheet', path: '/dev/screens/c-slug/personReportSheet', auth: 'none' },
   { id: 'c-slug-person-share-menu', path: '/dev/screens/c-slug/personShareMenu', auth: 'none' },
+  // The Message slot of the actions.
+  { id: 'c-slug-person-message', path: '/dev/screens/c-slug/personMessage', auth: 'none' },
   // Blocked accounts.
   {
     id: 'settings-blocked-blocked-list',
@@ -6245,6 +6676,117 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-privacy-privacy-personalize-saving',
     path: '/dev/screens/settings-privacy/privacyPersonalizeSaving',
+    auth: 'none',
+  },
+  // Who can message me, with every control.
+  {
+    id: 'settings-privacy-privacy-all',
+    path: '/dev/screens/settings-privacy/privacyAll',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-dm-following',
+    path: '/dev/screens/settings-privacy/privacyDmFollowing',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-dm-saving',
+    path: '/dev/screens/settings-privacy/privacyDmSaving',
+    auth: 'none',
+  },
+  // A candidate's page: unclaimed, claimed, the owner's and the claim dialog.
+  { id: 'c-slug-person-unclaimed', path: '/dev/screens/c-slug/personUnclaimed', auth: 'none' },
+  { id: 'c-slug-person-claimed', path: '/dev/screens/c-slug/personClaimed', auth: 'none' },
+  {
+    id: 'c-slug-person-claimed-offered',
+    path: '/dev/screens/c-slug/personClaimedOffered',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-help-error', path: '/dev/screens/c-slug/personHelpError', auth: 'none' },
+  { id: 'c-slug-person-own', path: '/dev/screens/c-slug/personOwn', auth: 'none' },
+  {
+    id: 'c-slug-person-own-photo-pending',
+    path: '/dev/screens/c-slug/personOwnPhotoPending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-photo-uploading',
+    path: '/dev/screens/c-slug/personOwnPhotoUploading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-photo-failed',
+    path: '/dev/screens/c-slug/personOwnPhotoFailed',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-links-saving',
+    path: '/dev/screens/c-slug/personOwnLinksSaving',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-own-links-error',
+    path: '/dev/screens/c-slug/personOwnLinksError',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-claim-form', path: '/dev/screens/c-slug/personClaimForm', auth: 'none' },
+  {
+    id: 'c-slug-person-claim-sending',
+    path: '/dev/screens/c-slug/personClaimSending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-claim-mismatch',
+    path: '/dev/screens/c-slug/personClaimMismatch',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-claim-sent', path: '/dev/screens/c-slug/personClaimSent', auth: 'none' },
+  { id: 'c-slug-person-claim-error', path: '/dev/screens/c-slug/personClaimError', auth: 'none' },
+  {
+    id: 'c-slug-person-claim-pending',
+    path: '/dev/screens/c-slug/personClaimPending',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-claim-rejected',
+    path: '/dev/screens/c-slug/personClaimRejected',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-committee-only',
+    path: '/dev/screens/c-slug/personCommitteeOnly',
+    auth: 'none',
+  },
+  { id: 'c-slug-person-tools-off', path: '/dev/screens/c-slug/personToolsOff', auth: 'none' },
+  // "I'll help" on a user's profile.
+  { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
+  { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
+  { id: 'u-handle-user-help-error', path: '/dev/screens/u-handle/userHelpError', auth: 'none' },
+  // The own profile of a candidate: the claimed state and the people who offered to help.
+  {
+    id: 'profile-own-profile-claimed',
+    path: '/dev/screens/profile/ownProfileClaimed',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-supporters',
+    path: '/dev/screens/profile/ownProfileSupporters',
+    auth: 'none',
+  },
+  // The help switch.
+  {
+    id: 'settings-privacy-privacy-help-off',
+    path: '/dev/screens/settings-privacy/privacyHelpOff',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-saving-help',
+    path: '/dev/screens/settings-privacy/privacySavingHelp',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-no-help-switch',
+    path: '/dev/screens/settings-privacy/privacyNoHelpSwitch',
     auth: 'none',
   },
   // The profile form's refusals.
@@ -6337,8 +6879,18 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'explore-explore-grid-posts', path: '/dev/screens/explore/exploreGridPosts', auth: 'none' },
   {
+    id: 'explore-explore-grid-candidate-unknown',
+    path: '/dev/screens/explore/exploreGridCandidateUnknown',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-search-accounts',
     path: '/dev/screens/explore/exploreSearchAccounts',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-search-people-only',
+    path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },
@@ -6352,10 +6904,246 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityAccountNotices',
     auth: 'none',
   },
+  {
+    id: 'activity-activity-reposts',
+    path: '/dev/screens/activity/activityReposts',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-candidates',
+    path: '/dev/screens/activity/activityCandidates',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-claim-sent',
+    path: '/dev/screens/activity/activityClaimSent',
+    auth: 'none',
+  },
   { id: 'office-slug-office-posts', path: '/dev/screens/office-slug/officePosts', auth: 'none' },
+  {
+    id: 'office-slug-office-share-dialog',
+    path: '/dev/screens/office-slug/officeShareDialog',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-share-menu',
+    path: '/dev/screens/office-slug/officeShareMenu',
+    auth: 'none',
+  },
   {
     id: 'office-slug-office-report-sheet',
     path: '/dev/screens/office-slug/officeReportSheet',
+    auth: 'none',
+  },
+  // Messages: the inbox and Requests, in the app's shell with Messages active.
+  { id: 'messages-inbox-loading', path: '/dev/screens/messages/inboxLoading', auth: 'none' },
+  { id: 'messages-inbox-ready', path: '/dev/screens/messages/inboxReady', auth: 'none' },
+  { id: 'messages-inbox-empty', path: '/dev/screens/messages/inboxEmpty', auth: 'none' },
+  { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
+  { id: 'messages-inbox-picker', path: '/dev/screens/messages/inboxPicker', auth: 'none' },
+  {
+    id: 'messages-inbox-picker-sharing',
+    path: '/dev/screens/messages/inboxPickerSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-picker-loading',
+    path: '/dev/screens/messages/inboxPickerLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-picker-empty',
+    path: '/dev/screens/messages/inboxPickerEmpty',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
+  { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
+  { id: 'messages-inbox-offline', path: '/dev/screens/messages/inboxOffline', auth: 'none' },
+  { id: 'messages-inbox-stale', path: '/dev/screens/messages/inboxStale', auth: 'none' },
+  {
+    id: 'messages-inbox-help-thread',
+    path: '/dev/screens/messages/inboxHelpThread',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-loading',
+    path: '/dev/screens/messages-requests/requestsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-ready',
+    path: '/dev/screens/messages-requests/requestsReady',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-empty',
+    path: '/dev/screens/messages-requests/requestsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-error',
+    path: '/dev/screens/messages-requests/requestsError',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-offline',
+    path: '/dev/screens/messages-requests/requestsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-stale',
+    path: '/dev/screens/messages-requests/requestsStale',
+    auth: 'none',
+  },
+  // A thread, each state of it; on a wide screen beside the list of conversations.
+  {
+    id: 'messages-id-thread-loading',
+    path: '/dev/screens/messages-id/threadLoading',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-active', path: '/dev/screens/messages-id/threadActive', auth: 'none' },
+  { id: 'messages-id-thread-new', path: '/dev/screens/messages-id/threadNew', auth: 'none' },
+  {
+    id: 'messages-id-thread-new-active',
+    path: '/dev/screens/messages-id/threadNewActive',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-incoming',
+    path: '/dev/screens/messages-id/threadRequestIncoming',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-outgoing',
+    path: '/dev/screens/messages-id/threadRequestOutgoing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-awaiting-reply',
+    path: '/dev/screens/messages-id/threadAwaitingReply',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-blocked',
+    path: '/dev/screens/messages-id/threadBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-paused', path: '/dev/screens/messages-id/threadPaused', auth: 'none' },
+  {
+    id: 'messages-id-thread-suspended',
+    path: '/dev/screens/messages-id/threadSuspended',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-pending',
+    path: '/dev/screens/messages-id/threadPending',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-failed', path: '/dev/screens/messages-id/threadFailed', auth: 'none' },
+  {
+    id: 'messages-id-thread-photo-processing',
+    path: '/dev/screens/messages-id/threadPhotoProcessing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-photo-blocked',
+    path: '/dev/screens/messages-id/threadPhotoBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-photo', path: '/dev/screens/messages-id/threadPhoto', auth: 'none' },
+  {
+    id: 'messages-id-thread-removed',
+    path: '/dev/screens/messages-id/threadRemoved',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-collapsed',
+    path: '/dev/screens/messages-id/threadCollapsed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-revealed',
+    path: '/dev/screens/messages-id/threadRevealed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-kinds',
+    path: '/dev/screens/messages-id/threadSharedKinds',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-unavailable',
+    path: '/dev/screens/messages-id/threadSharedUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sharing',
+    path: '/dev/screens/messages-id/threadSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment',
+    path: '/dev/screens/messages-id/threadAttachment',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-uploading',
+    path: '/dev/screens/messages-id/threadAttachmentUploading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-failed',
+    path: '/dev/screens/messages-id/threadAttachmentFailed',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-links', path: '/dev/screens/messages-id/threadLinks', auth: 'none' },
+  { id: 'messages-id-thread-muted', path: '/dev/screens/messages-id/threadMuted', auth: 'none' },
+  {
+    id: 'messages-id-thread-older-loading',
+    path: '/dev/screens/messages-id/threadOlderLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-older-failed',
+    path: '/dev/screens/messages-id/threadOlderFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-text',
+    path: '/dev/screens/messages-id/threadLongText',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-not-found',
+    path: '/dev/screens/messages-id/threadNotFound',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-error', path: '/dev/screens/messages-id/threadError', auth: 'none' },
+  {
+    id: 'messages-id-thread-offline',
+    path: '/dev/screens/messages-id/threadOffline',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-stale', path: '/dev/screens/messages-id/threadStale', auth: 'none' },
+  {
+    id: 'messages-id-thread-help-waiting',
+    path: '/dev/screens/messages-id/threadHelpWaiting',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-help-replied',
+    path: '/dev/screens/messages-id/threadHelpReplied',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-help-candidate',
+    path: '/dev/screens/messages-id/threadHelpCandidate',
+    auth: 'none',
+  },
+  // The two panes of a wide screen with a thread open.
+  {
+    id: 'messages-split-inbox-expanded',
+    path: '/dev/screens/messages-split/inboxExpanded',
     auth: 'none',
   },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },

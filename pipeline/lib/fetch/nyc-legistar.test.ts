@@ -2,8 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { loadEnv, nycLegistarToken } from '../../env.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { bucketKeys } from '../bucket.ts';
 import { repoRoot } from '../paths.ts';
 import { createFetcher } from './fetcher.ts';
+import { HostRegistrySchema } from './hosts.ts';
+import { nyOpenLegTransport } from './ny-openleg.ts';
 import { nycLegistarRequest, nycLegistarTransport } from './nyc-legistar.ts';
 import {
   EMPTY_RULES,
@@ -238,6 +241,106 @@ describe('NYC Legistar read credential', () => {
         token,
       );
       await expect(transport.send(request())).rejects.toThrow(/^NYC Legistar request failed$/u);
+    }
+  });
+
+  it('proceeds in CI and locally when webapi.legistar.com is blocked for the default crawler, while unauthenticated requests remain blocked', async () => {
+    const seattleUrl = 'https://webapi.legistar.com/v1/seattle/Bodies?$top=1';
+    for (const isCi of [true, false]) {
+      const clock = new TestClock('2026-12-21T12:00:00.000Z');
+      const bucket = createMemoryBucket();
+      const { log, lines } = captureLogger();
+      const wire = new FakeTransport(clock, (r, u) => {
+        if (u.pathname === '/robots.txt') return { status: 404 };
+        if (
+          u.pathname === '/v1/nyc/Bodies' &&
+          r.headers['User-Agent'] === 'GovMeetingsLegistarAPI' &&
+          u.searchParams.get('token') === token
+        ) {
+          return { status: 200, headers: { 'content-type': 'application/json' }, body: '[]' };
+        }
+        return { status: 403, body: 'Forbidden' };
+      });
+      const fetcher = createFetcher({
+        clock,
+        bucket,
+        log,
+        transport: nyOpenLegTransport(nycLegistarTransport(wire, token), undefined),
+        repoRoot: repoRoot(),
+        stateDir: await tempStateDir(),
+        isCi,
+        userAgent: userAgent('0.0.0'),
+        hostRules: EMPTY_RULES,
+        apiKeys: {},
+        zoneForState: () => null,
+        electionDatesForState: () => [],
+      });
+      try {
+        // 1. An unauthenticated probe on Seattle receives a 403 and blocks webapi.legistar.com.
+        expect(await fetcher.fetch({ url: seattleUrl, class: 'api' })).toEqual({
+          kind: 'challenge',
+          status: 403,
+        });
+        // 2. Subsequent unauthenticated requests are strictly blocked before hitting the wire.
+        const beforeBlocked = wire.pages().length;
+        expect(await fetcher.fetch({ url: seattleUrl, class: 'api' })).toEqual({
+          kind: 'disallowed',
+          reason: 'blocked_host',
+        });
+        expect(wire.pages()).toHaveLength(beforeBlocked);
+        // 3. Authenticated NYC Legistar still proceeds with its approved identity and credential.
+        const nycResult = await fetcher.fetch({
+          url,
+          class: 'api',
+          ...nycLegistarRequest(url),
+        });
+        expect(nycResult).toMatchObject({ kind: 'ok', finalUrl: url, status: 200 });
+        expect(wire.pages().at(-1)?.headers['User-Agent']).toBe('GovMeetingsLegistarAPI');
+        expect(wire.pages().at(-1)?.url).toBe(url + '&token=' + token);
+        // 4. D-326's 30-day CI block (and local stop) stays intact for unauthenticated requests.
+        if (isCi) {
+          const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+          expect(registry?.['webapi.legistar.com']?.status).toBe('blocked_from_ci');
+        }
+        const beforeUnauth = wire.pages().length;
+        expect(await fetcher.fetch({ url: seattleUrl, class: 'api' })).toEqual({
+          kind: 'disallowed',
+          reason: 'blocked_host',
+        });
+        expect(wire.pages()).toHaveLength(beforeUnauth);
+        expect(JSON.stringify(lines)).not.toContain(token);
+      } finally {
+        await fetcher.close();
+      }
+      // 5. Without NYC_LEGISTAR_TOKEN set, even a marked NYC request remains blocked in CI.
+      if (isCi) {
+        const noTokenWire = new FakeTransport(clock, () => ({ status: 200, body: '[]' }));
+        const unauthFetcher = createFetcher({
+          clock,
+          bucket,
+          log,
+          transport: nycLegistarTransport(noTokenWire, undefined),
+          repoRoot: repoRoot(),
+          stateDir: await tempStateDir(),
+          isCi: true,
+          userAgent: userAgent('0.0.0'),
+          hostRules: EMPTY_RULES,
+          apiKeys: {},
+          zoneForState: () => null,
+          electionDatesForState: () => [],
+        });
+        try {
+          expect(
+            await unauthFetcher.fetch({ url, class: 'api', ...nycLegistarRequest(url) }),
+          ).toEqual({
+            kind: 'disallowed',
+            reason: 'blocked_host',
+          });
+          expect(noTokenWire.requests).toHaveLength(0);
+        } finally {
+          await unauthFetcher.close();
+        }
+      }
     }
   });
 });

@@ -1,0 +1,236 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-09-28 00:16:17.091434+00",
+      "2024-09-28 00:16:17.091455+00",
+      "{}",
+      "ocd-vote/481a01f8-fa7b-44a9-92a3-c40ea6a6a56a",
+      "",
+      "(H) 2nd Reading Motion to Amend Carried",
+      "{}",
+      "2023-03-29T20:40:00+00:00",
+      "pass",
+      "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+      "9368291c-4c0b-49ff-a947-81866a2c5ce6",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3300ecd5-71ba-4a95-9f7f-7d8ed6dab767",
+        "yes",
+        "53",
+        "ocd-vote/481a01f8-fa7b-44a9-92a3-c40ea6a6a56a"
+      ],
+      [
+        "cfa46579-81e6-4a3a-9885-2445057e7cfb",
+        "no",
+        "47",
+        "ocd-vote/481a01f8-fa7b-44a9-92a3-c40ea6a6a56a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-12 23:12:34.772453+00",
+      "2024-09-27 22:53:44.482926+00",
+      "{\"by_request_of\": \"Office of Budget and Program Planning\", \"bill_draft_number\": \"LC0012\"}",
+      "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+      "HB 12",
+      "Montana historic preservation grants",
+      "{bill}",
+      "{\"Appropriations  (see also: State Finance)\",\"Arts and Antiquities\"}",
+      "ocd-organization/7508efaf-3ca6-436d-8858-45b2f73a78d9",
+      "da0967fb-36d5-4416-86c9-f39662572511",
+      "2022-07-14T19:45:14+00:00",
+      "2023-05-22T18:34:10+00:00",
+      "Chapter Number Assigned",
+      "2023-05-11T23:00:00+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"2023 Chapter 710, HB 12\", \"effective\": null, \"publication\": \"Montanta Chapter Laws\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cfab913f-51d1-4c77-9b8e-bcc016b2fe00",
+        "HB0012_1.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "5cf7108f-e62c-4378-bb7e-cf87d9e86d63",
+        "HB0012_2.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "475af10d-748e-41bb-bf7b-69bb6bdde297",
+        "HB0012_3.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "9d200fd3-30a6-4086-bf34-0b399d5a257f",
+        "HB0012_X.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "3b90876e-619d-43d7-933b-d9ee800b4215",
+        "HB0012.001.015_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "c6c87768-946e-4edd-ace8-4647e4ca63c8",
+        "HB0012.001.016_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "0e29c1b5-8cc6-48ea-958c-6f151d70b5f9",
+        "HB0012.001.018_combo_final-condensed.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "ad2d7c42-4e93-4d32-a86b-6a14a97cf248",
+        "HB0012.001.018_combo_final-full.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "faa20270-db79-4293-922e-84923cd9746e",
+        "HB0012.002.001.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "bb099764-78a3-4f80-8a00-c29886703d80",
+        "HB0012.002.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "6eeacb2c-8abd-4eee-8372-a1f40315b410",
+        "HB0012.002.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "512d40b6-da2c-4bb9-923f-e4cd420c41f6",
+        "HB0012.002.002.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "376d12d1-d421-487b-9613-a47893491435",
+        "HB0012.002.002_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "f2f2df48-f60b-4428-9951-d936757fd244",
+        "HB0012.002.002_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "e70cf735-8f91-4683-bc82-af095fa8d14a",
+        "HB0012.003.001_Amendments-in-Context_final-condensed.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ],
+      [
+        "023650df-0276-4d3e-af71-64b97a422460",
+        "HB0012.003.001_Amendments-in-Context_final-full.pdf",
+        "",
+        "ocd-bill/c2293fad-5719-453d-bda0-c3f662f725e5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

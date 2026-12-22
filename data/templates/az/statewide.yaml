@@ -591,10 +591,26 @@ legislature:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2400000
+      period: 'year'
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Legislators $24,000 $24,000 $24,000 $24,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Legislators, annual base salary, January 2026 and January 2027 columns.'
     schedule: 'az_legislature'
     track_set: 'az_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -652,10 +668,26 @@ legislature:
       source_url: 'https://www.azleg.gov/const/7/10.htm'
       quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
       citation: 'Ariz. Const. art. 7, sec. 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 2400000
+      period: 'year'
+      source_url: https://www.azjlbc.gov/27AR/425.pdf
+      quote: 'Legislators $24,000 $24,000 $24,000 $24,000'
+      citation: 'Arizona JLBC, FY 2027 Appropriations Report, p. 426. Legislators, annual base salary, January 2026 and January 2027 columns.'
     schedule: 'az_legislature'
     track_set: 'az_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p1.htm'
+        quote: 'The legislative authority of the state shall be vested in the legislature, consisting of a senate and a house of representatives,'
+        citation: 'Ariz. Const. art. IV, pt. 1, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'

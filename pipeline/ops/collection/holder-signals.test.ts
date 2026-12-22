@@ -24,6 +24,7 @@ const motion = {
   body_key: chamber.body_key,
   measure_key: 'bill',
   version_key: 'bill@a',
+  kind: 'passage' as const,
   not_counted_reason: null,
 };
 const issue = {
@@ -193,5 +194,128 @@ describe('current assignment evidence', () => {
     expect(has(data, 'fundingCycle')).toBe(true);
     expect(has(data, 'reportedReceipts')).toBe(true);
     expect(has(data, 'financingMix')).toBe(false);
+  });
+});
+
+describe('upstream chamber reconciliation', () => {
+  it('reports the wider list separately from a complete but short publication', () => {
+    const data = holderSignals(day);
+    data.holder(current, 'KY');
+    data.person(person);
+    data.member({
+      ...chamber,
+      first_day: '2026-01-02',
+      roll_calls_in_service: 1000,
+      roll_calls_linked: 810,
+    });
+    data.label(issue);
+    data.label({ ...issue, measure_key: 'audited', status: 'audited', audited_on: '2026-04-01' });
+    for (const [i, r] of [
+      { version_key: null },
+      { measure_key: 'unmatched' },
+      {},
+      { measure_key: 'audited' },
+      { measure_key: 'excused' },
+    ].entries()) {
+      const source_key = 'm' + String(i);
+      data.call({ ...motion, ...r, source_key });
+      data.vote({ ...yes, roll_call_key: source_key, option: i === 4 ? 'excused' : 'yes' });
+    }
+    const r = data.rows()[0];
+    expect(r).toMatchObject({
+      expected: 5,
+      linked: 5,
+      votes: [
+        {
+          body: 'ky-house',
+          window: 'aligned',
+          source: { expected: 1000, linked: 810 },
+          publicCalls: 5,
+          linked: 5,
+          choices: 4,
+          missingVersion: 1,
+          missingTopic: 1,
+          needsReview: 1,
+          reviewed: 1,
+        },
+      ],
+    });
+    expect(has(data, 'publishedCalls95')).toBe(true);
+    expect(data.rows()).toEqual([r]);
+    expect(JSON.stringify(r)).not.toContain(person.source_key);
+  });
+  it('withholds comparisons for an earlier or uncertain assignment', () => {
+    for (const since of [seat.since, null]) {
+      const data = holderSignals(day);
+      data.holder({ ...current, since }, 'KY');
+      data.person(person);
+      data.member({ ...chamber, roll_calls_in_service: 100, roll_calls_linked: 77 });
+      data.call(motion);
+      data.vote(yes);
+      expect(data.rows()[0]?.votes).toMatchObject([
+        { source: null, window: since ? 'prior-service' : 'unknown-start' },
+      ]);
+    }
+  });
+});
+
+describe('vote evidence routing', () => {
+  it('accounts for all choices while preserving non-scoring votes and earlier text', () => {
+    const data = body();
+    data.label(issue);
+    for (const [i, detail] of (
+      [
+        { kind: 'unknown', version_key: null, not_counted_reason: 'motion_kind' },
+        { kind: 'amendment', version_key: null, not_counted_reason: 'motion_kind' },
+        { kind: 'procedure', version_key: null, not_counted_reason: 'motion_kind' },
+        { kind: 'killing', version_key: null, not_counted_reason: 'motion_kind' },
+        { not_counted_reason: 'not_deciding' },
+        { not_counted_reason: 'not_contested' },
+        { not_counted_reason: 'two_deciding_kinds' },
+        { not_counted_reason: 'text_changed' },
+        { version_key: null, not_counted_reason: 'no_version' },
+        { kind: 'fast_track', version_key: 'bill@b' },
+        {},
+      ] as const
+    ).entries()) {
+      const source_key = 'r' + String(i);
+      data.call({ ...motion, ...detail, source_key });
+      data.vote({ ...yes, roll_call_key: source_key });
+    }
+    expect(data.rows()[0]?.votes?.[0]).toMatchObject({
+      choices: 11,
+      missingVersion: 5,
+      missingTopic: 1,
+      needsReview: 5,
+      reviewed: 0,
+      routing: {
+        unknownMotion: 1,
+        otherMotion: 3,
+        excludedDecision: 3,
+        changedText: 1,
+        needVersion: 1,
+        needTopic: 1,
+        needService: 0,
+        needAudit: 1,
+        reviewed: 0,
+      },
+    });
+    expect(has(data, 'issueLinked')).toBe(true);
+    expect(has(data, 'reviewedIssue')).toBe(false);
+  });
+  it('does not count a tagged vote outside a confirmed service interval', () => {
+    const data = holderSignals(day);
+    data.holder({ ...current, since: null }, 'KY');
+    data.person(person);
+    data.member(chamber);
+    data.label({ ...issue, status: 'audited', audited_on: '2026-03-25' });
+    data.call(motion);
+    data.vote(yes);
+    expect(data.rows()[0]?.votes?.[0]).toMatchObject({
+      choices: 1,
+      needsReview: 1,
+      routing: { needService: 1, needAudit: 0, reviewed: 0 },
+    });
+    expect(has(data, 'reviewedIssue')).toBe(false);
   });
 });

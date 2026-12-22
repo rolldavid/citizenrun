@@ -1,4 +1,10 @@
-import type { DeclarationDetail, ErrorCode, FormView, OfficeDetail } from '@citizenrun/shared';
+import type {
+  DeclarationDetail,
+  DeclarationView,
+  ErrorCode,
+  FormView,
+  OfficeDetail,
+} from '@citizenrun/shared';
 
 import type { Href } from '@/lib/view-models/common.types';
 
@@ -53,6 +59,13 @@ export function winSourceOf(
     return null;
   }
   return { url: entry.sourceUrl, checkedAt: entry.checkedAt };
+}
+
+/** True when an approved claim linked this declaration to a candidacy and the runner has not marked it filed: the filing question's second trigger. */
+export function claimSurveyDue(declaration: DeclarationView, stale: boolean): boolean {
+  return (
+    declaration.candidacyId !== null && !declaration.filed && declaration.endedAt === null && !stale
+  );
 }
 
 /** Which of the plan's states the queries are in; the first match wins. */

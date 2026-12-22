@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-10 23:54:47.334975+00",
+      "2025-04-10 23:54:47.335013+00",
+      "{}",
+      "ocd-vote/450a138b-6aaa-4dc9-b016-10d3c50b968f",
+      "",
+      "SHALL THE BILL BE REJECTED",
+      "{passage}",
+      "2025-04-10",
+      "fail",
+      "ocd-bill/a720dde5-4d72-4a7e-be37-c628fc80d6f4",
+      null,
+      "be541274-8649-4437-a70d-e102712145c1",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "SB 748 in 2025#2025-04-10#https://www.wvlegislature.gov/legisdocs/2025/RS/votes/house/00494.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1d742deb-38d3-42cf-8ffb-0a82e66659d3",
+        "yes",
+        "46",
+        "ocd-vote/450a138b-6aaa-4dc9-b016-10d3c50b968f"
+      ],
+      [
+        "e3dafe14-d79a-4eee-92bf-28ff937db872",
+        "no",
+        "50",
+        "ocd-vote/450a138b-6aaa-4dc9-b016-10d3c50b968f"
+      ],
+      [
+        "b69e9045-4d09-4d32-94fe-57b36d06598b",
+        "excused",
+        "0",
+        "ocd-vote/450a138b-6aaa-4dc9-b016-10d3c50b968f"
+      ],
+      [
+        "d38c90c4-e1f2-427b-afaf-b5457f5e79ad",
+        "not voting",
+        "4",
+        "ocd-vote/450a138b-6aaa-4dc9-b016-10d3c50b968f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-13 17:54:46.722559+00",
+      "2025-04-12 15:46:09.523866+00",
+      "{}",
+      "ocd-bill/a720dde5-4d72-4a7e-be37-c628fc80d6f4",
+      "SB 748",
+      "Creating Safer Communities Act",
+      "{bill}",
+      "{Counties,Taxation}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "be541274-8649-4437-a70d-e102712145c1",
+      "2025-03-13",
+      "2025-04-13",
+      "On 3rd reading, House Calendar",
+      "2025-03-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "10c30af8-95d9-447e-8815-f782ba93e304",
+        "Committee Substitute",
+        "",
+        "ocd-bill/a720dde5-4d72-4a7e-be37-c628fc80d6f4",
+        "{}",
+        ""
+      ],
+      [
+        "ed773289-b62c-4305-aaf2-8381c05d025f",
+        "Introduced Version",
+        "",
+        "ocd-bill/a720dde5-4d72-4a7e-be37-c628fc80d6f4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

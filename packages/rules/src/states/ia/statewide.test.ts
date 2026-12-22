@@ -122,6 +122,37 @@ const PARTISAN = (primary: string, general: string, parties: readonly string[]) 
 const TWO = ['democratic', 'republican'] as const;
 
 describe('IA statewide part, rules', () => {
+  it('dates the petition for each route and keeps primary papers off independent instructions', () => {
+    const regular: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+    for (const ref of [REPRESENTATIVE, US_REPRESENTATIVE]) {
+      const primary = trackOf(office(ref), PRIMARY_2028, 'party_primary');
+      const independent = trackOf(office(ref), regular, 'independent');
+      expect(primary?.petitionDue?.value).toBe('2028-03-17');
+      expect(independent?.petitionDue?.value).toBe('2028-06-06');
+      for (const track of [primary, independent]) {
+        expect(track?.petitionDue).toEqual(track?.closesOn);
+        expect(track?.petitionOpens).toBeNull();
+      }
+    }
+    expect(trackOf(office(REPRESENTATIVE), GENERAL_2024, 'independent')?.petitionDue).toBeNull();
+    const instructions = (track: TrackKind) =>
+      rules
+        .runPlan('state-house', track, '2028-02-28')
+        ?.steps.slice(2, 4)
+        .map((s) => s.note);
+    expect(instructions('independent')?.map((n) => n?.ruleCitation)).toEqual([
+      'Iowa Code 45.2',
+      'Iowa Code 45.3',
+    ]);
+    expect(instructions('independent')?.[1]?.quote).toContain(
+      'at the same time as the nomination petition',
+    );
+    expect(instructions('party_primary')?.map((n) => n?.ruleCitation)).toEqual([
+      'Iowa Code 43.14(1)',
+      'Iowa Code 43.11(2)',
+    ]);
+  });
+
   it('the 2026 primary nomination window', async () => {
     await eachZone(() => {
       const track = trackOf(office(GOVERNOR), PRIMARY_2026, 'party_primary');
@@ -197,8 +228,9 @@ describe('IA statewide part, rules', () => {
       expect(in2024?.closesOn.value).toBe('2024-08-24');
       expect(in2024?.closesOn.citation.validTo).toBe('2025-06-30');
       expect(in2024?.signatures?.value).toEqual({ kind: 'fixed', count: 100 });
+      expect(in2024?.withdrawalDeadline).toBeNull();
       // 2026 (Iowa Code 44.4(1) as amended in 2025): from Monday, February 23 to 5:00 p.m. on the
-      // primary day, Tuesday, June 2, 2026.
+      // primary day, Tuesday, June 2, 2026; withdrawal 81 days before the general (Iowa Code 44.9(1)).
       const in2026 = trackOf(office(GOVERNOR), GENERAL_2026, 'independent');
       expect(in2026?.opensOn?.value).toBe('2026-02-23');
       expect(in2026?.closesOn.value).toBe('2026-06-02');
@@ -206,6 +238,8 @@ describe('IA statewide part, rules', () => {
       expect(in2026?.closesOn.citation.validFrom).toBe('2025-07-01');
       expect(in2026?.whereToFile?.value).toBe('the Secretary of State');
       expect(in2026?.fee?.value).toEqual({ kind: 'none' });
+      expect(in2026?.withdrawalDeadline?.value).toBe('2026-08-14');
+      expect(in2026?.withdrawalDeadline?.citation.citation).toBe('Iowa Code 44.9(1)');
       // The Lieutenant Governor files as a team with the Governor, on the Governor's petition.
       const team = trackOf(office(LIEUTENANT_GOVERNOR), GENERAL_2026, 'independent');
       expect(team?.signatures?.value).toEqual({ kind: 'fixed', count: 3500 });

@@ -252,9 +252,15 @@ describe('South Dakota party part', () => {
   it("a delegate's petition circulates from 1 January and closes at five p.m.", () => {
     const contest: ContestRef = { date: '2028-06-06', kind: 'primary', party: 'republican' };
     const [track] = rules.filingTracks({ office: delegate, contest });
+    expect(track?.opensOn).toEqual({ value: '2028-01-01', citation: PETITION_DEADLINE });
     expect(track?.petitionOpens).toEqual({ value: '2028-01-01', citation: CIRCULATION_OPENS });
+    const [precinct] = rules.filingTracks({ office: committee, contest });
+    expect(precinct?.opensOn).toBeNull();
+    expect(precinct?.petitionOpens).toBeNull();
     expect(track?.closesTime?.value).toBe('17:00');
     expect(track?.petitionDue?.value).toBe('2028-03-21');
+    expect(track?.withdrawalDeadline?.value).toBe('2028-03-23');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('SDCL 12-6-8.1');
     expect(track?.whereToFile?.value).toBe('the county auditor');
     expect(track?.whereToFile?.citation.citation).toBe('SDCL 12-6-4');
     // The lesser of one percent of the party's vote for governor and fifty (12-6-7): not a rule

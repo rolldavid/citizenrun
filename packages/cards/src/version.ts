@@ -5,4 +5,4 @@
  * fold table, an illustration, an issue icon, the wordmark, or a `cards` catalog string. The test
  * `preview version lock` refuses a changed share or preview golden without a raise.
  */
-export const PREVIEW_TEMPLATE_VERSION = 1;
+export const PREVIEW_TEMPLATE_VERSION = 2;

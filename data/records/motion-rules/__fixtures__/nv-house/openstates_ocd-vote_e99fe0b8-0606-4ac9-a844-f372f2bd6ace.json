@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-31 09:29:38.654422+00",
+      "2026-11-19 07:58:07.48141+00",
+      "{}",
+      "ocd-vote/e99fe0b8-0606-4ac9-a844-f372f2bd6ace",
+      "",
+      "Assembly (1st Reprint)",
+      "{passage}",
+      "2025-05-30T07:00:00+00:00",
+      "fail",
+      "ocd-bill/4e324c4b-c926-4e9a-9980-e01a4dd27940",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c189ccca-fa4e-4a32-a948-f9a2c5441323",
+        "yes",
+        "25",
+        "ocd-vote/e99fe0b8-0606-4ac9-a844-f372f2bd6ace"
+      ],
+      [
+        "73a91008-706d-45df-8d5f-dd99ad1d6e2d",
+        "no",
+        "17",
+        "ocd-vote/e99fe0b8-0606-4ac9-a844-f372f2bd6ace"
+      ],
+      [
+        "8f1b8b53-9108-4ff2-92e6-a366bcc925cc",
+        "excused",
+        "0",
+        "ocd-vote/e99fe0b8-0606-4ac9-a844-f372f2bd6ace"
+      ],
+      [
+        "583ac1fa-45df-4543-8ae3-e245cac723f5",
+        "not voting",
+        "0",
+        "ocd-vote/e99fe0b8-0606-4ac9-a844-f372f2bd6ace"
+      ],
+      [
+        "365f0918-dd22-4002-90df-40f617638013",
+        "absent",
+        "0",
+        "ocd-vote/e99fe0b8-0606-4ac9-a844-f372f2bd6ace"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-24 21:43:54.109966+00",
+      "2026-11-19 07:35:02.513611+00",
+      "{\"BDR\": \"BDR 55-999\"}",
+      "ocd-bill/4e324c4b-c926-4e9a-9980-e01a4dd27940",
+      "AB 500",
+      "Provides for the licensure and regulation of payments banks. (BDR 55-999)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2025-03-24T07:00:00+00:00",
+      "2025-06-03T07:00:00+00:00",
+      "(No further action taken.)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ed8cf235-22f3-4150-9b35-98e3323a3435",
+        "As Introduced",
+        "",
+        "ocd-bill/4e324c4b-c926-4e9a-9980-e01a4dd27940",
+        "{}",
+        ""
+      ],
+      [
+        "65f3b12d-d409-4764-940f-7ddcfaf51838",
+        "Amendment 890",
+        "",
+        "ocd-bill/4e324c4b-c926-4e9a-9980-e01a4dd27940",
+        "{}",
+        "amendment"
+      ],
+      [
+        "3005c892-8c08-45e6-ab86-69c6a526829b",
+        "Reprint 1",
+        "",
+        "ocd-bill/4e324c4b-c926-4e9a-9980-e01a4dd27940",
+        "{}",
+        ""
+      ],
+      [
+        "3de11997-fc1c-4b5f-b573-d7fd7c6f4cae",
+        "Amendment 966",
+        "",
+        "ocd-bill/4e324c4b-c926-4e9a-9980-e01a4dd27940",
+        "{}",
+        "amendment"
+      ],
+      [
+        "6069a71a-a001-468d-a784-dd5fd99055fe",
+        "Reprint 2",
+        "",
+        "ocd-bill/4e324c4b-c926-4e9a-9980-e01a4dd27940",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

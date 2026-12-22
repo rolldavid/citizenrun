@@ -1,0 +1,200 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-27 16:54:43.272889+00",
+      "2026-10-26 11:27:56.151071+00",
+      "{}",
+      "ocd-vote/d9d91269-7f4a-4944-a244-f1cf02810c67",
+      "",
+      "Third Reading",
+      "{passage}",
+      "2026-03-25",
+      "pass",
+      "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/House/HJR1067_VOTES.HTM#1457"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2e7d7705-ae96-4c82-a9f1-fce7d82f317d",
+        "yes",
+        "72",
+        "ocd-vote/d9d91269-7f4a-4944-a244-f1cf02810c67"
+      ],
+      [
+        "ffe577f1-672b-4bba-9998-c8fdc5758519",
+        "no",
+        "20",
+        "ocd-vote/d9d91269-7f4a-4944-a244-f1cf02810c67"
+      ],
+      [
+        "9df71ee5-a2ae-4a80-bee1-120382808472",
+        "excused",
+        "7",
+        "ocd-vote/d9d91269-7f4a-4944-a244-f1cf02810c67"
+      ],
+      [
+        "4e1c2596-f071-443a-bd01-7301f121343b",
+        "other",
+        "0",
+        "ocd-vote/d9d91269-7f4a-4944-a244-f1cf02810c67"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 00:09:42.853745+00",
+      "2026-05-06 18:06:31.375644+00",
+      "{}",
+      "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+      "HJR 1067",
+      "Joint resolution; terminating effect of Medicaid expansion coverage mandate under specified condition; providing certain construction.",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2026-02-02",
+      "2026-05-05",
+      "Conference granted, SCs named Daniels, Paxton, Rosino, Rader, Kern, Kirt",
+      "2026-04-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a2555e19-ee8d-4b23-80e1-db7e60e51c4c",
+        "Introduced",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "20d89658-a12b-420d-95e9-82cf7a293e39",
+        "Senate Committee Substitute for House Bill",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "25484d55-1768-4417-adf8-6c92f39deac1",
+        "Floor (House)",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "59209866-f54c-4c85-aefa-32706b9a8ef8",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "bb06d17d-3c96-47db-9b25-533dbb48a473",
+        "Engrossed",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "734a7496-4533-48c6-93ab-35ebede07c6a",
+        "Amended And Engrossed",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "77d29120-72d7-4083-b1da-5d12d7b18620",
+        "HJR1067 (4-08-26) (DANIELS) FA1.PDF",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "629145e7-0f41-4b8b-ad3c-af21a796cc7c",
+        "HJR1067 (4-08-26) (DANIELS) WDFA1.PDF",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "a3eb1cf4-732d-4701-9512-82286f88a747",
+        "1 Floor Amendment by EAVES",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ],
+      [
+        "1aaa75b8-adc5-4097-ba39-998759da923d",
+        "Committee Amendment",
+        "",
+        "ocd-bill/2fe08680-07f7-4da7-aa16-7ef799d0dd48",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

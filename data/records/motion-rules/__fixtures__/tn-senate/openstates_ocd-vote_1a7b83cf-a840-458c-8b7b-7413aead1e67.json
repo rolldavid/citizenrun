@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-21 09:03:53.695229+00",
+      "2026-11-09 09:27:31.641861+00",
+      "{}",
+      "ocd-vote/1a7b83cf-a840-458c-8b7b-7413aead1e67",
+      "",
+      "FLOOR VOTE: Third Consideration  4/6/2026  Passed",
+      "{passage}",
+      "2026-04-06",
+      "pass",
+      "ocd-bill/9a6de06f-f5be-4de4-b63e-ad8b05e72afd",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "73c4a9d5-59b0-4b91-8ce3-4d1e95626482",
+        "yes",
+        "26",
+        "ocd-vote/1a7b83cf-a840-458c-8b7b-7413aead1e67"
+      ],
+      [
+        "8f399115-42ba-42f9-8b0f-da0860903f75",
+        "no",
+        "6",
+        "ocd-vote/1a7b83cf-a840-458c-8b7b-7413aead1e67"
+      ],
+      [
+        "25edc36f-04a3-4fa2-8554-755561c47300",
+        "not voting",
+        "0",
+        "ocd-vote/1a7b83cf-a840-458c-8b7b-7413aead1e67"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 07:35:05.110754+00",
+      "2026-10-31 08:21:49.941911+00",
+      "{}",
+      "ocd-bill/9a6de06f-f5be-4de4-b63e-ad8b05e72afd",
+      "HB 1704",
+      "Immigration - As enacted, creates the Class A misdemeanor of intentionally failing or refusing to depart when a final order of removal is outstanding; creates the Class A misdemeanor of intentionally entering, attempting to enter, or being found in this state after being denied admission, excluded, deported, or removed from the United States. - Amends TCA Title 4; Title 7; Title 38; Title 39; Title 40 and Title 41.",
+      "{bill}",
+      "{Immigration}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2026-01-15",
+      "2026-04-27",
+      "Pub. Ch. 771",
+      "2026-04-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8fc15291-4672-4058-8771-3e40e88384bd",
+        "Current Version",
+        "",
+        "ocd-bill/9a6de06f-f5be-4de4-b63e-ad8b05e72afd",
+        "{}",
+        ""
+      ],
+      [
+        "f577ddb4-5ebc-47dd-a5d3-99ccb1cc6bfd",
+        "Amendment HA0650",
+        "",
+        "ocd-bill/9a6de06f-f5be-4de4-b63e-ad8b05e72afd",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ae577aa5-61e5-4aca-a5cf-26153b769ddd",
+        "Amendment SA0934",
+        "",
+        "ocd-bill/9a6de06f-f5be-4de4-b63e-ad8b05e72afd",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

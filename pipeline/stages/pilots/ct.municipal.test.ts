@@ -312,6 +312,36 @@ describe('Connecticut municipal family', () => {
     expect(dates(officeTitled(UNION, 'Registrar of voters, Union town').slug)).toEqual(REGISTRARS);
   });
 
+  it('keeps each town duty on the cited office in November and May towns', () => {
+    for (const key of [ANDOVER, UNION]) {
+      const rows = officesOf(run, key)
+        .filter((office) => office.office_type_id === 'township-officer')
+        .map((office) => {
+          const powers = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+          for (const p of powers) {
+            expect(p.quote).toBeTruthy();
+            if (p.power_id === 'public-fund-investment') {
+              expect(p.quote).toContain('upon approval by the budget-making authority');
+            }
+          }
+          return [
+            office.title.split(',')[0],
+            powers.map((p) => [p.power_id, p.relevance, p.source_url?.split('/').at(-1)]).sort(),
+          ];
+        });
+      expect(Object.fromEntries(rows)).toEqual({
+        'Board of assessment appeals member': [['assessment-appeals', 3, 'chap_203.htm']],
+        'Collector of taxes': [],
+        'Registrar of voters': [
+          ['election-administration', 3, 'chap_146.htm'],
+          ['poll-worker-appointments', 3, 'chap_146.htm'],
+        ],
+        'Town clerk': [['election-administration', 1, 'chap_146.htm']],
+        'Town treasurer': [['public-fund-investment', 2, 'chap_112.htm']],
+      });
+    }
+  });
+
   it('elections follow the schedules', () => {
     expect(dates(officeTitled(ANDOVER, 'First selectman, Andover town').slug)).toEqual(NOVEMBER);
     expect(dates(officeTitled(ANDOVER, 'Registrar of voters, Andover town').slug)).toEqual(
@@ -350,6 +380,12 @@ describe('Connecticut municipal family', () => {
     const general = electionsOf(run, slug).find(
       (e) => e.kind === 'general' && e.election_date === '2027-11-02',
     );
+    const [nominating] = tracksOf(run, general?.source_key ?? '');
+    expect(nominating?.petition_opens).toBe('2027-01-04');
+    expect(nominating?.field_meta.petition_opens?.source_url).toBe(
+      'https://www.cga.ct.gov/current/pub/chap_153.htm',
+    );
+    expect(nominating?.where_to_file).toContain('97th day');
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [
         t.track,
@@ -462,22 +498,55 @@ const FIRST_SELECTMAN: Cited[] = [
     'Conn. Gen. Stat. § 7-474(a); the first selectman is the chief executive officer, § 7-12a',
   ],
 ];
-// The treasurer invests with the budget-making authority's approval (§ 7-400(a)); the board of
-// assessment appeals decides appeals, which may go on to the Superior Court (§§ 12-111, 12-117a);
-// the clerk prepares and prints the absentee ballots (§ 9-135b(a)); the registrars complete the
-// registry list (§ 9-35(a)) and appoint the moderators (§ 9-229(a)).
+// The treasurer invests with the budget-making authority's approval (§ 7-400); the board of
+// assessment appeals may reduce assessments (§ 12-113); a town's clerk provides the provisional
+// ballot packets (§ 9-232j) and Waterbury's prepares and prints the absentee ballots (§ 9-135b(a));
+// a town's registrars prepare the special election lists (§ 9-172b(a)), a city's complete the
+// registry list (§ 9-35(a)), and both appoint the moderators (§ 9-229(a)).
 const TREASURER: Cited[] = [
-  ['public-fund-investment', 2, CHAP('112'), 'Conn. Gen. Stat. § 7-400(a)'],
+  [
+    'public-fund-investment',
+    2,
+    CHAP('112'),
+    'Conn. Gen. Stat. § 7-400, budget approval and authorized investments, towns under § 7-359',
+  ],
 ];
 const ASSESSMENT_APPEALS: Cited[] = [
-  ['assessment-appeals', 2, CHAP('203'), 'Conn. Gen. Stat. § 12-111(a)(3)'],
+  [
+    'assessment-appeals',
+    3,
+    CHAP('203'),
+    'Conn. Gen. Stat. § 12-113, assessment reductions subject to statutory procedures',
+  ],
 ];
 const CLERK: Cited[] = [
   ['election-administration', 2, CHAP('145'), 'Conn. Gen. Stat. § 9-135b(a)'],
 ];
+const TOWN_CLERK_POWERS: Cited[] = [
+  [
+    'election-administration',
+    1,
+    CHAP('146'),
+    'Conn. Gen. Stat. § 9-232j, provisional ballots at federal elections',
+  ],
+];
 const REGISTRAR_POWERS: Cited[] = [
   ['election-administration', 2, CHAP('143'), 'Conn. Gen. Stat. § 9-35(a)'],
   ['poll-worker-appointments', 3, CHAP('146'), 'Conn. Gen. Stat. § 9-229(a)'],
+];
+const TOWN_REGISTRAR_POWERS: Cited[] = [
+  [
+    'election-administration',
+    3,
+    CHAP('146'),
+    'Conn. Gen. Stat. § 9-172b(a), special election or referendum voter lists',
+  ],
+  [
+    'poll-worker-appointments',
+    3,
+    CHAP('146'),
+    'Conn. Gen. Stat. § 9-229(a), appointment of moderators',
+  ],
 ];
 
 const CITED: Record<string, Cited[]> = {
@@ -530,17 +599,17 @@ const CITED: Record<string, Cited[]> = {
   'city-legislative-body': [],
   'town-first-selectman': FIRST_SELECTMAN,
   'town-selectmen': SELECTMEN,
-  'town-clerk': CLERK,
+  'town-clerk': TOWN_CLERK_POWERS,
   'town-treasurer': TREASURER,
   'town-tax-collector': [],
   'town-board-of-assessment-appeals': ASSESSMENT_APPEALS,
   'union-first-selectman': FIRST_SELECTMAN,
   'union-selectmen': SELECTMEN,
-  'union-clerk': CLERK,
+  'union-clerk': TOWN_CLERK_POWERS,
   'union-treasurer': TREASURER,
   'union-tax-collector': [],
   'union-board-of-assessment-appeals': ASSESSMENT_APPEALS,
-  'town-registrars': REGISTRAR_POWERS,
+  'town-registrars': TOWN_REGISTRAR_POWERS,
 };
 
 describe('Connecticut statute pass, municipal', () => {
@@ -643,7 +712,7 @@ describe('Connecticut statute pass, municipal', () => {
       expect(rows.length, title).toBe(CITED[key]?.length);
     }
     // Quotes word for word: a registrar's appointment of the moderators, the assessment appeals
-    // board's decision, a town clerk's absentee ballots and the Hartford Council's levy.
+    // board's reductions, a town clerk's provisional ballots and the Hartford Council's levy.
     expect(
       powersOf(ANDOVER, 'Registrar of voters, Andover town')
         .filter((r) => r.power_id === 'poll-worker-appointments')
@@ -657,10 +726,10 @@ describe('Connecticut statute pass, municipal', () => {
     expect(
       powersOf(UNION, 'Board of assessment appeals member, Union town').map((r) => r.quote),
     ).toEqual([
-      'The board shall determine all appeals for which the board conducts an appeal hearing and send written notification of the final determination of such appeals to each such person within one week after such determination has been made.',
+      'The board of assessment appeals may reduce the assessment of any person as reflected on the grand list by reducing the valuation, number, quantity or amount of any item of estate therein, or by deleting any item which ought not to be retained in it, provided any such reduction or deletion shall be recorded in the minutes of the meeting of said board.',
     ]);
     expect(powersOf(ANDOVER, 'Town clerk, Andover town').map((r) => r.quote)).toEqual([
-      'Immediately after the deadline for certification of all candidates whose names are to appear on the ballot, and in sufficient time to begin issuing absentee ballots on the day prescribed by law, the municipal clerk shall prepare the absentee ballots and have them printed.',
+      'the town clerk shall provide a provisional ballot packet to such moderator or moderators.',
     ]);
     expect(
       powersOf(HARTFORD, 'Court of Common Council member, Hartford city')

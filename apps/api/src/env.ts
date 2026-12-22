@@ -17,6 +17,7 @@ export type ApiOwnerInputVariable = {
     | 'RESEND_API_KEY'
     | 'EMAIL_FROM'
     | 'ADMIN_EMAILS'
+    | 'CLAIMS_EMAIL'
     | 'REVIEW_SIGNIN_EMAILS'
     | 'REVIEW_SIGNIN_CODE'
     | 'APPLE_TEAM_ID'
@@ -82,6 +83,8 @@ export type ApiEnv = Readonly<{
   RESEND_API_KEY: string | null;
   EMAIL_FROM: string | null;
   ADMIN_EMAILS: readonly string[] | null;
+  /** The address claimants email their claim to, lower-cased, or null: claims are off (D-798). */
+  CLAIMS_EMAIL: string | null;
   /** The validated raw list of review sign-in addresses (L-review-signin), or null. */
   REVIEW_SIGNIN_EMAILS: string | null;
   REVIEW_SIGNIN_CODE: string | null;
@@ -129,6 +132,7 @@ export const API_OWNER_INPUTS: readonly ApiOwnerInputVariable[] = Object.freeze(
   Object.freeze({ variable: 'RESEND_API_KEY', ownerInput: 'OI-resend' } as const),
   Object.freeze({ variable: 'EMAIL_FROM', ownerInput: 'OI-resend' } as const),
   Object.freeze({ variable: 'ADMIN_EMAILS', ownerInput: 'OI-admin-emails' } as const),
+  Object.freeze({ variable: 'CLAIMS_EMAIL', ownerInput: 'OI-admin-emails' } as const),
   Object.freeze({ variable: 'REVIEW_SIGNIN_EMAILS', ownerInput: 'OI-store-submission' } as const),
   Object.freeze({ variable: 'REVIEW_SIGNIN_CODE', ownerInput: 'OI-store-submission' } as const),
   Object.freeze({ variable: 'APPLE_TEAM_ID', ownerInput: 'OI-apple-identifiers' } as const),
@@ -164,6 +168,8 @@ const MAX_PATH_LENGTH = 4096;
 const MAX_MEDIA_VALUE_LENGTH = 200;
 const MAX_ADMIN_EMAIL_LENGTH = 254;
 const MAX_ADMIN_EMAILS = 50;
+const MIN_CLAIMS_EMAIL_LENGTH = 3;
+const MAX_CLAIMS_EMAIL_LENGTH = 254;
 // The review list has its own bound: staging's holds `perf_01` and `load_01` to `load_50`, 51
 // addresses (09 section 1.3, 10 TC-32), beside the store-review accounts.
 const MAX_REVIEW_SIGNIN_EMAILS = 100;
@@ -358,6 +364,17 @@ function parseEmailList(raw: string, maxItems: number): Parsed<readonly string[]
   return { kind: 'ok', value: Object.freeze(items) };
 }
 
+const ClaimsEmailSchema = z.email().min(MIN_CLAIMS_EMAIL_LENGTH).max(MAX_CLAIMS_EMAIL_LENGTH);
+
+// D-798: one address, trimmed and lower-cased.
+function parseClaimsEmail(raw: string): Parsed<string> {
+  const value = raw.trim().toLowerCase();
+  if (value === '') {
+    return UNSET;
+  }
+  return ClaimsEmailSchema.safeParse(value).success ? { kind: 'ok', value } : INVALID;
+}
+
 function matching(pattern: RegExp): (raw: string) => Parsed<string> {
   return (raw) => (pattern.test(raw) ? { kind: 'ok', value: raw } : INVALID);
 }
@@ -422,6 +439,7 @@ type OwnerValues = {
   RESEND_API_KEY: string | null;
   EMAIL_FROM: string | null;
   ADMIN_EMAILS: readonly string[] | null;
+  CLAIMS_EMAIL: string | null;
   REVIEW_SIGNIN_EMAILS: string | null;
   REVIEW_SIGNIN_CODE: string | null;
   APPLE_TEAM_ID: string | null;
@@ -467,6 +485,7 @@ function parseOwnerInputs(
       isEmailFrom(raw) ? { kind: 'ok', value: raw } : INVALID,
     ),
     ADMIN_EMAILS: read('ADMIN_EMAILS', (raw) => parseEmailList(raw, MAX_ADMIN_EMAILS)),
+    CLAIMS_EMAIL: read('CLAIMS_EMAIL', parseClaimsEmail),
     REVIEW_SIGNIN_EMAILS: read('REVIEW_SIGNIN_EMAILS', (raw) =>
       parseEmailList(raw, MAX_REVIEW_SIGNIN_EMAILS),
     ),
@@ -518,6 +537,7 @@ function parseOwnerInputs(
     RESEND_API_KEY: pairUsable ? valueOf(parsed.RESEND_API_KEY) : null,
     EMAIL_FROM: pairUsable ? valueOf(parsed.EMAIL_FROM) : null,
     ADMIN_EMAILS: valueOf(parsed.ADMIN_EMAILS),
+    CLAIMS_EMAIL: valueOf(parsed.CLAIMS_EMAIL),
     REVIEW_SIGNIN_EMAILS: reviewEmails.kind === 'ok' ? (source.REVIEW_SIGNIN_EMAILS ?? null) : null,
     REVIEW_SIGNIN_CODE: valueOf(parsed.REVIEW_SIGNIN_CODE),
     APPLE_TEAM_ID: valueOf(parsed.APPLE_TEAM_ID),
@@ -695,6 +715,7 @@ export function loadEnv(
     RESEND_API_KEY: owner.RESEND_API_KEY,
     EMAIL_FROM: owner.EMAIL_FROM,
     ADMIN_EMAILS: owner.ADMIN_EMAILS,
+    CLAIMS_EMAIL: owner.CLAIMS_EMAIL,
     REVIEW_SIGNIN_EMAILS: owner.REVIEW_SIGNIN_EMAILS,
     REVIEW_SIGNIN_CODE: owner.REVIEW_SIGNIN_CODE,
     APPLE_TEAM_ID: owner.APPLE_TEAM_ID,

@@ -18,8 +18,10 @@ import type { DailyParserId } from './daily-file.ts';
 
 const STATES = [
   ...['AL', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID'],
-  ...['IL', 'IN', 'KS', 'LA', 'MA', 'ME', 'MO', 'NC', 'NH', 'TX', 'UT', 'VA'],
-  ...['WA'],
+  ...['IL', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MS'],
+  ...['MT', 'NC', 'ND', 'NE', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'OR'],
+  ...['PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VA', 'VT', 'WA', 'WI', 'WV'],
+  ...['WY'],
 ];
 const PILOTS = ['NC', 'WA', 'TX', 'LA', 'VA'];
 
@@ -152,6 +154,34 @@ describe('data/records/daily/', () => {
 describe('DailyRecordsFileSchema', () => {
   it('accepts a valid file', () => {
     expect(DailyRecordsFileSchema.safeParse(VALID).success).toBe(true);
+  });
+
+  it('accepts DC with its district ocd-jurisdiction and rejects state:dc (DL-S21-C7)', () => {
+    const dcValid = {
+      state: 'DC',
+      openstates: {
+        jurisdiction: 'ocd-jurisdiction/country:us/district:dc/government',
+        sessions: [{ id: '26', name: 'Council Period 26', start: '2025-01-02', end: '2026-12-31' }],
+      },
+      own_source: {
+        host: 'lims.dccouncil.gov',
+        listing_url: 'https://lims.dccouncil.gov/',
+        format: 'json',
+        parser: null,
+        reason: 'Open States API covers DC Council daily.',
+      },
+      chambers: ['dc-legislature'],
+    };
+    expect(DailyRecordsFileSchema.safeParse(dcValid).success).toBe(true);
+    expect(
+      DailyRecordsFileSchema.safeParse({
+        ...dcValid,
+        openstates: {
+          ...dcValid.openstates,
+          jurisdiction: 'ocd-jurisdiction/country:us/state:dc/government',
+        },
+      }).success,
+    ).toBe(false);
   });
 
   it('an http listing fails', () => {

@@ -387,10 +387,15 @@ describe('UT school and education rules', () => {
       { track: 'nonpartisan', opensOn: '2026-01-02', closesOn: '2026-01-08', closesTime: '17:00' },
     ]);
     expect(tracks[0]?.fee?.value).toEqual({ kind: 'fixed', cents: 5000 });
+    expect(tracks[0]?.signatures?.value).toEqual({ kind: 'none' });
     expect(tracks[0]?.whereToFile?.value).toBe('the county clerk');
-    expect(dates(tracksFor(LOCAL_BOARD, GENERAL_2026)).map((t) => [t.track, t.closesOn])).toEqual([
+    const localGeneral = tracksFor(LOCAL_BOARD, GENERAL_2026);
+    expect(dates(localGeneral).map((t) => [t.track, t.closesOn])).toEqual([
       ['write_in', '2026-08-28'],
     ]);
+    expect(localGeneral[0]?.signatures?.value).toEqual({ kind: 'none' });
+    expect(localGeneral[0]?.whereToFile?.value).toBe('the county clerk');
+    expect(localGeneral[0]?.whereToFile?.citation.citation).toBe('Utah Code 20A-9-101(6)(c)');
     // A contest before the cited texts took effect gets no track it cannot cite.
     expect(tracksFor(LOCAL_BOARD, { date: '2024-06-25', kind: 'primary', party: null })).toEqual(
       [],
@@ -488,4 +493,16 @@ describe('UT school and education rules', () => {
       }),
     ).toBeNull();
   });
+});
+
+it('keeps state board alternatives separate from local board evidence', () => {
+  const p: ContestRef = { date: '2028-06-27', kind: 'primary', party: 'democratic' };
+  const g: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+  const tracks = [...tracksFor(STATE_BOARD_DISTRICT_3, p), ...tracksFor(STATE_BOARD_DISTRICT_3, g)];
+  expect(tracks).toHaveLength(3);
+  for (const track of tracks)
+    expect(track.whereToFile?.citation.citation).toBe('Utah Code 20A-9-101(6)(b)–(d)');
+  expect(tracksFor(LOCAL_BOARD, p)[0]?.whereToFile?.citation.citation).toBe(
+    'Utah Code 20A-14-203(1)(a)',
+  );
 });

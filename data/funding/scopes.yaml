@@ -10,6 +10,9 @@
   official_hosts: [data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov]
   totals_as_filed: false
   state_site_url: https://www.pdc.wa.gov/political-disclosure-reporting-data
+  statewide: true
+  local:
+    jurisdictions: all
 - scope: TX
   topic_lines_live: false
   window_rule: two_year_dated
@@ -17,6 +20,7 @@
   official_hosts: [prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov]
   totals_as_filed: false
   state_site_url: https://www.ethics.texas.gov/data-reports/campaign-finance/search/
+  statewide: true
 - scope: VA
   topic_lines_live: false
   window_rule: election_cycle_by_chamber
@@ -24,6 +28,7 @@
   official_hosts: [apps.elections.virginia.gov, cfreports.elections.virginia.gov]
   totals_as_filed: false
   state_site_url: https://cfreports.elections.virginia.gov/
+  statewide: true
 - scope: NC
   topic_lines_live: false
   window_rule: two_year_dated
@@ -31,3 +36,144 @@
   official_hosts: [cf.ncsbe.gov]
   totals_as_filed: false
   state_site_url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
+  statewide: true
+- scope: AR
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [ethics-disclosures.sos.arkansas.gov]
+  totals_as_filed: false
+  state_site_url: https://ethics-disclosures.sos.arkansas.gov/public/cf/downloads
+  statewide: true
+- scope: AZ
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [seethemoney.az.gov]
+  totals_as_filed: false
+  state_site_url: https://seethemoney.az.gov/Reporting/AdvancedSearch/
+  statewide: true
+- scope: CA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov]
+  totals_as_filed: false
+  state_site_url: https://powersearch.sos.ca.gov/
+  statewide: true
+- scope: DC
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [maps2.dcgis.dc.gov, opendata.dc.gov, efiling.ocf.dc.gov]
+  totals_as_filed: false
+  state_site_url: https://efiling.ocf.dc.gov/ContributionExpenditure
+  local:
+    jurisdictions: [census:124214]
+- scope: IA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [data.iowa.gov, webapp.iecdb.iowa.gov]
+  totals_as_filed: false
+  state_site_url: https://webapp.iecdb.iowa.gov/publicReports/searchable-database
+  statewide: true
+- scope: KS
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [www.kssos.org]
+  totals_as_filed: false
+  state_site_url: https://www.kssos.org/elections/cfr_viewer/cfr_examiner_entry.aspx
+  statewide: true
+- scope: KY
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [secure.kentucky.gov]
+  totals_as_filed: false
+  state_site_url: https://secure.kentucky.gov/kref/publicsearch/CandidateSearch
+  statewide: true
+- scope: MA
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [ocpf2.blob.core.windows.net, www.ocpf.us]
+  totals_as_filed: false
+  state_site_url: https://www.ocpf.us/Reports/SearchItems
+  statewide: true
+- scope: MN
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [cfb.mn.gov]
+  totals_as_filed: false
+  state_site_url: https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/
+  statewide: true
+- scope: ND
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [cfrs.sos.nd.gov, cf.sos.nd.gov]
+  totals_as_filed: false
+  state_site_url: https://cfrs.sos.nd.gov/public/home
+  statewide: true
+- scope: UT
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [disclosures.utah.gov]
+  totals_as_filed: false
+  state_site_url: https://disclosures.utah.gov/Search/AdvancedSearch
+  statewide: true
+- scope: VT
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.vermont.gov]
+  totals_as_filed: false
+  state_site_url: https://campaignfinance.vermont.gov/public/cf/downloads
+  statewide: true
+- scope: WI
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [campaignfinance.wi.gov]
+  totals_as_filed: false
+  state_site_url: https://campaignfinance.wi.gov/browse-data/transactions
+  statewide: true
+- scope: WY
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [www.wycampaignfinance.gov]
+  totals_as_filed: false
+  state_site_url: https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_SystemConfiguration/SearchContributions.aspx
+  statewide: true
+- scope: CA-LAC
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [data.lacity.org, ethics.lacity.gov]
+  totals_as_filed: false
+  state_site_url: https://ethics.lacity.gov/data/campaigns/contributions/
+  local:
+    jurisdictions: [census:161174, census:101250]
+- scope: CA-SF
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [data.sf.gov, sfethics.org]
+  totals_as_filed: false
+  state_site_url: https://sfethics.org/disclosures/campaign-finance-disclosure/campaign-finance-disclosure-data
+  local:
+    jurisdictions: [census:161258]
+- scope: NY-NYC
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [www.nyccfb.info]
+  totals_as_filed: false
+  state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
+  local:
+    jurisdictions: [census:194805]

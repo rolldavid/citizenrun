@@ -19,3 +19,7 @@ export * from './category-shares.ts';
 export * from './form3l.ts';
 export * from './state-agency.ts';
 export * from './state-summary.ts';
+export * from './agreement.ts';
+export * from './vocab.ts';
+export * from './own-spending.ts';
+export * from './own-spending-agreement.ts';

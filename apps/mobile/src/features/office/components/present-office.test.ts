@@ -1,10 +1,12 @@
 import { FIELD_REPORT_FIELDS, createI18n } from '@citizenrun/shared';
 import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type { OfficeReadyData, OfficeViewModel } from '@/features/office/view-models/office.types';
+import { presentPersonRow } from '@/ui/present';
 
 import {
   fieldLabel,
@@ -14,16 +16,20 @@ import {
   presentActionCard,
   presentBoard,
   presentBudget,
+  presentCandidateRow,
   presentControls,
   presentFiling,
   presentIssueChips,
+  presentMinimalNotice,
   presentNotices,
   presentPageSources,
   presentPay,
+  presentRecordMark,
   presentRunning,
   presentTracks,
   presentWhere,
   reportFieldLabel,
+  unknownActOnFields,
 } from './present-office';
 import type { OfficePageActions } from './present-office';
 
@@ -156,14 +162,187 @@ describe('the notices', () => {
   it('minimal lists the missing act-on fields', () => {
     const notices = presentNotices(dataOf(fixtures.officeMinimal).office, t, vi.fn());
     expect(notices.map((notice) => notice.text)).toEqual([
-      'Not known yet: pay, filing fee, and where to file.',
+      'Not known yet: pay, filing fee, signatures, and where to file.',
     ]);
+    expect(notices.map((notice) => notice.key)).toEqual(['minimal']);
     // With every act-on value known the notice is not drawn.
     expect(presentNotices(officeWith({ completeness: 'minimal' }), t, vi.fn())).toEqual([]);
   });
 
+  it('the minimal notice stands after the retired one and before the filing ones', () => {
+    const minimal = dataOf(fixtures.officeMinimal).office;
+    const idsOf = (over: Partial<OfficeDetail>): string[] =>
+      presentNotices({ ...minimal, ...over }, t, vi.fn()).map((notice) => notice.testID);
+    expect(idsOf({ retiredAt: '2026-10-01T00:00:00.000Z', filingStatus: 'closed' })).toEqual([
+      'office.notice-retired',
+      'office.notice-minimal',
+      'office.notice-closed',
+    ]);
+    expect(idsOf({ filingStatus: 'no_election' })).toEqual([
+      'office.notice-minimal',
+      'office.notice-no-election',
+    ]);
+  });
+
   it('a complete office with an open window has no notice', () => {
     expect(presentNotices(OFFICE, t, vi.fn())).toEqual([]);
+  });
+});
+
+const ALL_ACT_ON_UNKNOWN: Partial<OfficeDetail> = {
+  payAnnualCents: null,
+  payAmountCents: null,
+  filingFeeCents: null,
+  signaturesRequired: null,
+  whereToFile: null,
+  filingDeadline: null,
+};
+
+describe('the record completeness', () => {
+  it('unknown act-on fields in order', () => {
+    expect(unknownActOnFields(officeWith(ALL_ACT_ON_UNKNOWN))).toEqual([
+      'pay',
+      'filingFee',
+      'signatures',
+      'whereToFile',
+      'filingDeadline',
+    ]);
+    expect(unknownActOnFields(OFFICE)).toEqual([]);
+  });
+
+  it('pay from either amount', () => {
+    const fields = unknownActOnFields(
+      officeWith({ ...ALL_ACT_ON_UNKNOWN, payAnnualCents: null, payAmountCents: 30000 }),
+    );
+    expect(fields).toEqual(['filingFee', 'signatures', 'whereToFile', 'filingDeadline']);
+    expect(
+      unknownActOnFields(
+        officeWith({ ...ALL_ACT_ON_UNKNOWN, payAnnualCents: 360000, payAmountCents: null }),
+      ),
+    ).not.toContain('pay');
+  });
+
+  it('a zero fee is known', () => {
+    const fields = unknownActOnFields(officeWith({ ...ALL_ACT_ON_UNKNOWN, filingFeeCents: 0 }));
+    expect(fields).toEqual(['pay', 'signatures', 'whereToFile', 'filingDeadline']);
+    // No signatures to gather is a known number too.
+    expect(
+      unknownActOnFields(officeWith({ ...ALL_ACT_ON_UNKNOWN, signaturesRequired: 0 })),
+    ).not.toContain('signatures');
+  });
+
+  it('no mark before the label exists', () => {
+    expect(OFFICE.completeness).toBeNull();
+    expect(presentRecordMark(OFFICE)).toBeNull();
+  });
+
+  it('the mark carries the level', () => {
+    for (const level of ['complete', 'partial', 'minimal'] as const) {
+      expect(presentRecordMark(officeWith({ completeness: level }))).toEqual({
+        kind: 'record',
+        level,
+      });
+    }
+    // A placeholder's mark is drawn like any other.
+    expect(presentRecordMark(dataOf(fixtures.officePlaceholder).office)).toEqual({
+      kind: 'record',
+      level: 'minimal',
+    });
+  });
+
+  it('minimal notice only for a minimal non-placeholder office', () => {
+    const unknown = { ...ALL_ACT_ON_UNKNOWN, placeholder: false };
+    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: 'minimal' }), t)).toEqual({
+      kind: 'info',
+      text: 'Not known yet: pay, filing fee, signatures, where to file, and filing deadline.',
+      testID: 'office.notice-minimal',
+    });
+    expect(
+      presentMinimalNotice(
+        officeWith({ ...unknown, completeness: 'minimal', placeholder: true }),
+        t,
+      ),
+    ).toBeNull();
+    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: 'partial' }), t)).toBeNull();
+    expect(
+      presentMinimalNotice(officeWith({ ...unknown, completeness: 'complete' }), t),
+    ).toBeNull();
+    expect(presentMinimalNotice(officeWith({ ...unknown, completeness: null }), t)).toBeNull();
+  });
+
+  it('the notice joins one, two and several names as the page joins every list', () => {
+    const textOf = (over: Partial<OfficeDetail>): string | undefined =>
+      presentMinimalNotice(officeWith({ completeness: 'minimal', ...over }), t)?.text;
+    expect(textOf({ whereToFile: null })).toBe('Not known yet: where to file.');
+    expect(textOf({ filingFeeCents: null, filingDeadline: null })).toBe(
+      'Not known yet: filing fee and filing deadline.',
+    );
+    expect(textOf({ signaturesRequired: null, whereToFile: null, filingDeadline: null })).toBe(
+      'Not known yet: signatures, where to file, and filing deadline.',
+    );
+  });
+
+  it('no notice without words', () => {
+    expect(unknownActOnFields(OFFICE)).toEqual([]);
+    expect(
+      presentMinimalNotice(officeWith({ completeness: 'minimal', placeholder: false }), t),
+    ).toBeNull();
+  });
+
+  it('the fixtures carry the label their names say', () => {
+    const complete = dataOf(fixtures.officeRecordComplete).office;
+    expect(complete.completeness).toBe('complete');
+    expect(unknownActOnFields(complete)).toEqual([]);
+    for (const field of [
+      'payAnnualCents',
+      'filingFeeCents',
+      'signaturesRequired',
+      'whereToFile',
+      'filingDeadline',
+    ] as const) {
+      expect(['medium', 'high'], field).toContain(complete.fieldMeta[field]?.confidence);
+    }
+
+    const partial = dataOf(fixtures.officeRecordPartial).office;
+    expect(partial.completeness).toBe('partial');
+    expect(unknownActOnFields(partial)).toEqual(['signatures', 'whereToFile']);
+    // A value that is not known has no proof.
+    expect(partial.fieldMeta.signaturesRequired).toBeUndefined();
+    expect(partial.fieldMeta.whereToFile).toBeUndefined();
+
+    const minimal = dataOf(fixtures.officeMinimal).office;
+    expect(minimal.completeness).toBe('minimal');
+    expect(minimal.placeholder).toBe(false);
+    expect(unknownActOnFields(minimal)).toEqual(['pay', 'filingFee', 'signatures', 'whereToFile']);
+    expect(minimal.fieldMeta.filingDeadline).toBeDefined();
+    for (const field of [
+      'payAnnualCents',
+      'payAmountCents',
+      'payPeriod',
+      'payKind',
+      'filingFeeCents',
+      'signaturesRequired',
+      'whereToFile',
+    ] as const) {
+      expect(minimal[field], field).toBeNull();
+      expect(minimal.fieldMeta[field], field).toBeUndefined();
+    }
+
+    const placeholder = dataOf(fixtures.officePlaceholder).office;
+    expect(placeholder.completeness).toBe('minimal');
+    expect(placeholder.placeholder).toBe(true);
+
+    // Every other state was loaded before records carried the label.
+    const labelled = Object.entries(fixtures)
+      .filter(([, vm]) => vm.status === 'ready' && vm.data.office.completeness !== null)
+      .map(([name]) => name)
+      .sort();
+    expect(labelled).toEqual([
+      'officeMinimal',
+      'officePlaceholder',
+      'officeRecordComplete',
+      'officeRecordPartial',
+    ]);
   });
 });
 
@@ -193,6 +372,28 @@ describe('pay and time', () => {
     expect(unknown.figure.number.accessibilityLabel).toBe('Pay not known yet.');
     // An unknown is said once: a section with no proof draws no source row.
     expect(unknown.sources).toEqual([]);
+  });
+
+  it('shows and reads a daily stipend in its stated unit', () => {
+    const pay = presentPay(
+      officeWith({
+        payKind: 'stipend',
+        payAnnualCents: null,
+        payAmountCents: 12000,
+        payPeriod: 'day',
+      }),
+      t,
+      ctx,
+      pageActions(),
+    );
+    expect(pay.figure).toMatchObject({
+      kind: 'number',
+      number: {
+        value: { text: '$120' },
+        label: 'per day of service',
+        accessibilityLabel: 'Pays $120 per day of service.',
+      },
+    });
   });
 
   it('unpaid', () => {
@@ -558,20 +759,39 @@ describe('who is running, and the action card', () => {
   });
 
   it('show all', () => {
-    const candidates = dataOf(fixtures.officeCandidates);
+    const candidates = dataOf(fixtures.officePointersOff);
     const running = presentRunning(candidates.candidates, candidates.declaredRunners, t, ctx);
     expect(running.rows.map((row) => row.tag)).toEqual([
       { label: 'Filed', variant: 'solid' },
       { label: 'Committee registered', variant: 'outline' },
     ]);
     expect(running.rows[1]?.line).toBe('Registered a campaign committee');
+    // Every person who filed has the same row id, and no control unless the page gives one.
     expect(running.rows.map((row) => row.testID)).toEqual([
-      'office.candidate-01890000-0000-7000-8000-000000000121',
-      'office.candidate-01890000-0000-7000-8000-000000000122',
+      'office.candidate-row',
+      'office.candidate-row',
     ]);
+    expect(running.rows.map((row) => row.action)).toEqual([null, null]);
     expect(running.showAll?.label).toBe('Show all 3');
     expect(running.none).toBeNull();
     expect(running.count).toBe('3');
+  });
+
+  it('gives each filed row the control of its own candidacy', () => {
+    const data = dataOf(fixtures.officeCandidates);
+    const asked: string[] = [];
+    const running = presentRunning(data.candidates, data.declaredRunners, t, ctx, (candidacy) => {
+      asked.push(candidacy.id);
+      return createElement('span', { id: candidacy.id });
+    });
+    const ids = data.candidates.entries.map(({ candidacy }) => candidacy.id);
+    expect(ids).toHaveLength(4);
+    expect(asked).toEqual(ids);
+    expect(
+      running.rows.map((row) => (row.action?.props as { id?: string } | undefined)?.id),
+    ).toEqual(ids);
+    // The people who only say they are running get none from it.
+    expect(running.declared?.rows.map((row) => row.action)).toEqual([null]);
   });
 
   it('the action card counts the days beside their date', () => {
@@ -607,5 +827,82 @@ describe('who is running, and the action card', () => {
       expect(card.closingLine, name).not.toBe('');
     }
     expect(presentActionCard(dataOf(fixtures.officeAllUnknown).office, t, ctx).days).toBeNull();
+  });
+});
+
+describe("a filed candidate's row", () => {
+  type Item = OfficeReadyData['candidates']['entries'][number];
+  /** One of the four people who filed, by its place in the fixture. */
+  function filed(index: number): Item {
+    const item = dataOf(fixtures.officeCandidates).candidates.entries[index];
+    if (item === undefined) {
+      throw new Error('the fixture holds four filed candidates');
+    }
+    return item;
+  }
+  const LEE = filed(0);
+  const PARK = filed(2);
+  const REYES = filed(3);
+  /** Lee's row item with parts of the candidacy replaced. */
+  function leeWith(over: Partial<Item['candidacy']>): Item {
+    return { ...LEE, candidacy: { ...LEE.candidacy, ...over } };
+  }
+
+  it('words a filed candidacy with its date', () => {
+    expect(LEE.candidacy).toMatchObject({ status: 'filed', filedOn: '2027-03-02' });
+    expect(presentCandidateRow(LEE, t, ctx, null).line).toBe(
+      'Filed Mar 2 · created from public filings',
+    );
+  });
+
+  it('words a committee registration', () => {
+    expect(PARK.candidacy).toMatchObject({ status: 'committee_registered', filedOn: null });
+    expect(presentCandidateRow(PARK, t, ctx, null).line).toBe('Registered a campaign committee');
+    // A committee is never worded as a filing, whatever date stands beside it.
+    const dated = leeWith({ status: 'committee_registered', filedOn: '2027-03-02' });
+    expect(presentCandidateRow(dated, t, ctx, null).line).toBe('Registered a campaign committee');
+  });
+
+  it('words a filing with no date', () => {
+    const undated = leeWith({ status: 'qualified', filedOn: null });
+    expect(presentCandidateRow(undated, t, ctx, null).line).toBe('Created from public filings');
+  });
+
+  it('takes the tag from presentPersonRow', () => {
+    expect(presentCandidateRow(LEE, t, ctx, null).tag).toEqual({
+      label: 'Filed',
+      variant: 'solid',
+    });
+    expect(REYES.candidacy.status).toBe('withdrawn');
+    expect(presentCandidateRow(REYES, t, ctx, null).tag).toEqual({
+      label: 'Withdrew',
+      variant: 'outline',
+    });
+    // Every status is a word in one of the tag's two looks, the one the shared presenter gives.
+    for (const item of [LEE, PARK, REYES]) {
+      expect(presentCandidateRow(item, t, ctx, null).tag).toEqual(
+        presentPersonRow({ kind: 'candidate', ...item, testID: 'office.candidate-row' }, t, ctx)
+          .tag,
+      );
+    }
+  });
+
+  it('links the row and passes the menu', () => {
+    const menu = createElement('span');
+    const withMenu = presentCandidateRow(LEE, t, ctx, menu);
+    expect(LEE.entry.href).toBe('/c/fixture-candidate-lee');
+    expect(withMenu.href).toBe(LEE.entry.href);
+    expect(withMenu.action).toBe(menu);
+    expect(withMenu.testID).toBe('office.candidate-row');
+    const visitor = presentCandidateRow(LEE, t, ctx, null);
+    expect(visitor.action).toBeNull();
+    expect(visitor.href).toBe(LEE.entry.href);
+    expect(visitor.testID).toBe('office.candidate-row');
+    // The row is the same for every person: the name, with no handle and no party.
+    expect(visitor.name).toBe('Fixture Candidate Lee');
+    expect(visitor.handle).toBeNull();
+    // A person known from a roster alone has no page, and the row is not a link.
+    const roster = { ...LEE, entry: { ...LEE.entry, href: null } };
+    expect(presentCandidateRow(roster, t, ctx, null).href).toBeNull();
   });
 });

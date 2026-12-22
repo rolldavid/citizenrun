@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-12-23 16:22:17.698694+00",
+      "2026-01-13 16:14:22.39653+00",
+      "{}",
+      "ocd-vote/9deb324d-0cfa-426a-be0c-8c50cff95d62",
+      "",
+      "AMEND",
+      "{passage}",
+      "2025-12-22T05:00:00+00:00",
+      "pass",
+      "ocd-bill/5c014ca7-492e-4975-84d2-fc4edbb8313b",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "A2090_upper_AMEND"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "13b55da3-f300-47d8-9750-459c0a21e741",
+        "yes",
+        "24",
+        "ocd-vote/9deb324d-0cfa-426a-be0c-8c50cff95d62"
+      ],
+      [
+        "339b22e7-9f3e-4174-9184-951cd6a87bd0",
+        "no",
+        "12",
+        "ocd-vote/9deb324d-0cfa-426a-be0c-8c50cff95d62"
+      ],
+      [
+        "fdb93f96-e7a5-4564-a015-cf0d5d8b4277",
+        "other",
+        "4",
+        "ocd-vote/9deb324d-0cfa-426a-be0c-8c50cff95d62"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-12 06:56:04.453119+00",
+      "2026-01-13 01:21:54.437959+00",
+      "{}",
+      "ocd-bill/5c014ca7-492e-4975-84d2-fc4edbb8313b",
+      "A 2090",
+      "Requires solid waste management district to develop strategy to reduce food waste; requires DEP to adopt certain rules and regulations regarding composting facilities.*",
+      "{bill}",
+      "{FOOD,\"SOLID WASTE\"}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-09T05:00:00+00:00",
+      "2026-01-12T05:00:00+00:00",
+      "Approved P.L.2025, c.228.",
+      "2025-12-22T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "90a54039-58fe-4649-8652-8b40d02087ea",
+        "Introduced Version",
+        "",
+        "ocd-bill/5c014ca7-492e-4975-84d2-fc4edbb8313b",
+        "{}",
+        ""
+      ],
+      [
+        "23445a1f-79c3-465d-b43c-b2f3d84d730f",
+        "Reprint ABU 6/27/25 1R",
+        "",
+        "ocd-bill/5c014ca7-492e-4975-84d2-fc4edbb8313b",
+        "{}",
+        ""
+      ],
+      [
+        "1a82a387-c7f0-49cc-9beb-7e94be4ea645",
+        "Reprint Senate 12/22/25 2R",
+        "",
+        "ocd-bill/5c014ca7-492e-4975-84d2-fc4edbb8313b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

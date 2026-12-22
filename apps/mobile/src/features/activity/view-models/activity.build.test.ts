@@ -9,14 +9,19 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import {
+  CLAIM_LOOKUP_MAX,
   activityAction,
   activityHref,
   activityListStatus,
   buildActivity,
+  claimActionOf,
+  claimActionStatus,
+  claimPromptPeople,
   isShownInActivity,
   localDayOf,
   unreadHeads,
 } from './activity.build';
+import type { ClaimAction, ClaimPrompt } from './activity.build';
 
 const OTHER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f71';
 const DECLARATION_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
@@ -198,6 +203,7 @@ function page(
 }
 
 const noop = (): void => undefined;
+const noClaim = (): null => null;
 
 describe('isShownInActivity', () => {
   it('keeps the kinds Activity draws', () => {
@@ -208,11 +214,16 @@ describe('isShownInActivity', () => {
       'like',
       'comment',
       'reply',
+      'repost',
       'follow',
       'tag',
+      'help_offer',
+      'new_filing',
       'public_declaration',
+      'claim_prompt',
       'deadline_reminder',
       'deadline_changed',
+      'claim_decision',
       'report_outcome',
       'account_notice',
     ]);
@@ -222,7 +233,15 @@ describe('isShownInActivity', () => {
   });
 
   it('social rows show and later kinds do not', () => {
-    for (const type of ['like', 'comment', 'reply', 'follow', 'tag', 'report_outcome'] as const) {
+    for (const type of [
+      'like',
+      'comment',
+      'reply',
+      'repost',
+      'follow',
+      'tag',
+      'report_outcome',
+    ] as const) {
       expect(isShownInActivity(VIEWS[type]), type).toBe(true);
     }
     for (const notice of [
@@ -235,16 +254,9 @@ describe('isShownInActivity', () => {
     ] as const) {
       expect(isShownInActivity({ ...VIEWS.account_notice, notice }), notice).toBe(true);
     }
-    expect(isShownInActivity(VIEWS.repost)).toBe(false);
-    expect(isShownInActivity(VIEWS.claim_prompt)).toBe(false);
-    expect(isShownInActivity(VIEWS.help_offer)).toBe(false);
-    expect(isShownInActivity(VIEWS.new_filing)).toBe(false);
     expect(isShownInActivity(VIEWS.new_registration)).toBe(false);
     expect(isShownInActivity(VIEWS.new_vote)).toBe(false);
     expect(isShownInActivity(VIEWS.new_money)).toBe(false);
-    expect(isShownInActivity(VIEWS.claim_decision)).toBe(false);
-    expect(isShownInActivity({ ...VIEWS.account_notice, notice: 'links_approved' })).toBe(false);
-    expect(isShownInActivity({ ...VIEWS.account_notice, notice: 'links_rejected' })).toBe(false);
     // E-NOTIF-01 never lists it (D-801); were it sent, it is dropped like an unknown type.
     const adminAlert = { ...COMMON, type: 'admin_alert' } as unknown as NotificationView;
     expect(isShownInActivity(adminAlert)).toBe(false);
@@ -264,10 +276,57 @@ describe('isShownInActivity', () => {
       zone: 'America/New_York',
       onOpen: noop,
       onToggleFollow: noop,
+      claimAction: noClaim,
     });
     expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
       id(3),
     ]);
+  });
+});
+
+describe('repost rows', () => {
+  it('keeps a repost row with href /p/<original id> and no action', () => {
+    const grouped: Extract<NotificationView, { type: 'repost' }> = {
+      ...VIEWS.repost,
+      id: id(4),
+      post: { ...POST, id: id(905), kind: 'post' },
+      actors: [USER, { ...USER, id: id(906), handle: 'test_bell' }],
+      actorCount: 3,
+      count: 3,
+    };
+    const built = buildActivity({
+      pages: [page([grouped])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+      claimAction: noClaim,
+    });
+    const rows = built.days.flatMap((day) => day.rows);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.notification).toBe(grouped);
+    expect(rows[0]?.href).toBe(`/p/${id(905)}`);
+    expect(rows[0]?.action).toBeNull();
+    // A single reposter is not followed back from the row.
+    expect(activityAction(VIEWS.repost, noop)).toBeNull();
+  });
+
+  it('still drops an unknown type', () => {
+    const unknownType = {
+      ...WITH_ACTOR,
+      id: id(5),
+      type: 'a_later_type',
+    } as unknown as NotificationView;
+    const built = buildActivity({
+      pages: [page([unknownType, { ...VIEWS.repost, id: id(6) }])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+      claimAction: noClaim,
+    });
+    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
+      id(6),
+    ]);
+    expect(activityHref(unknownType)).toBeNull();
   });
 });
 
@@ -290,12 +349,13 @@ describe('activityHref', () => {
   });
 
   it('has no link for a kind it does not draw', () => {
-    expect(activityHref(VIEWS.repost)).toBeNull();
-    expect(activityHref(VIEWS.claim_prompt)).toBeNull();
     expect(activityHref(VIEWS.new_registration)).toBeNull();
     expect(activityHref(VIEWS.new_vote)).toBeNull();
     expect(activityHref(VIEWS.new_money)).toBeNull();
-    expect(activityHref({ ...VIEWS.account_notice, notice: 'links_approved' })).toBeNull();
+    // A links notice whose subject is not a person has no page to open.
+    expect(
+      activityHref({ ...VIEWS.account_notice, notice: 'links_approved', subjectType: 'user' }),
+    ).toBeNull();
   });
 
   it('each row links where the push goes', () => {
@@ -303,6 +363,7 @@ describe('activityHref', () => {
     expect(activityHref(VIEWS.comment)).toBe(`/p/${OTHER_ID}`);
     expect(activityHref(VIEWS.reply)).toBe(`/p/${OTHER_ID}`);
     expect(activityHref(VIEWS.tag)).toBe(`/p/${OTHER_ID}`);
+    expect(activityHref(VIEWS.repost)).toBe(`/p/${OTHER_ID}`);
     // The newest follower, never the viewer's own profile; a grouped follow links to that one too.
     expect(activityHref(VIEWS.follow)).toBe('/u/test_ames');
     const newest = { ...USER, id: id(903), handle: 'test_bell' };
@@ -370,6 +431,7 @@ describe('buildActivity', () => {
         zone: 'America/New_York',
         onOpen: noop,
         onToggleFollow: noop,
+        claimAction: noClaim,
       });
       return built.days.map((day) => [day.date, day.rows.map((row) => row.notification.id)]);
     };
@@ -393,6 +455,7 @@ describe('buildActivity', () => {
       zone: 'America/New_York',
       onOpen: noop,
       onToggleFollow: noop,
+      claimAction: noClaim,
     });
     expect(built.days.map((day) => day.date)).toEqual(['2027-03-07', '2027-03-06', '2027-03-05']);
     expect(built.days[0]?.rows.map((row) => row.notification.id)).toEqual([id(1), id(2)]);
@@ -417,6 +480,7 @@ describe('buildActivity', () => {
       zone: 'America/New_York',
       onOpen: noop,
       onToggleFollow: noop,
+      claimAction: noClaim,
     });
     expect(built.pinned.map((row) => row.notification.id)).toEqual([id(10)]);
     const dayIds = built.days.flatMap((day) => day.rows.map((row) => row.notification.id));
@@ -446,6 +510,7 @@ describe('buildActivity', () => {
       onToggleFollow: (user) => {
         followed.push(user.id);
       },
+      claimAction: noClaim,
     });
     const [row, follow] = built.days[0]?.rows ?? [];
     expect(built.days[0]?.rows).toHaveLength(2);
@@ -473,14 +538,18 @@ describe('unreadHeads', () => {
         [{ ...VIEWS.deadline_changed, id: id(4) }],
         'next',
       ),
-      page([{ ...VIEWS.repost, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')], [], 'next'),
+      page(
+        [{ ...VIEWS.help_offer, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')],
+        [],
+        'next',
+      ),
       page([
         { ...VIEWS.account_notice, id: id(7) },
         { ...VIEWS.deadline_reminder, id: id(8) },
       ]),
     ];
-    expect(unreadHeads(pages, new Set())).toEqual([id(1), id(6), id(7), id(8)]);
-    expect(unreadHeads(pages, new Set([id(6)]))).toEqual([id(1), id(7), id(8)]);
+    expect(unreadHeads(pages, new Set())).toEqual([id(1), id(5), id(6), id(7), id(8)]);
+    expect(unreadHeads(pages, new Set([id(6)]))).toEqual([id(1), id(5), id(7), id(8)]);
   });
 });
 
@@ -497,5 +566,201 @@ describe('activityListStatus', () => {
     expect(activityListStatus({ ...base, isFetchNextPageError: true })).toBe('moreFailed');
     expect(activityListStatus({ ...base, hasNextPage: false })).toBe('end');
     expect(activityListStatus(base)).toBe('ready');
+  });
+});
+
+describe('candidate rows', () => {
+  const LINKS_PERSON = id(907);
+
+  it('keeps the candidate notice types and drops an unknown one', () => {
+    const futureType = {
+      ...COMMON,
+      id: id(26),
+      type: 'future_type',
+    } as unknown as NotificationView;
+    const kept: NotificationView[] = [
+      { ...VIEWS.new_filing, id: id(20) },
+      { ...VIEWS.claim_prompt, id: id(21), read: true },
+      { ...VIEWS.claim_decision, id: id(22) },
+      { ...VIEWS.help_offer, id: id(23) },
+      {
+        ...VIEWS.account_notice,
+        id: id(24),
+        notice: 'links_approved',
+        subjectType: 'person',
+        subjectId: LINKS_PERSON,
+      },
+      {
+        ...VIEWS.account_notice,
+        id: id(25),
+        notice: 'links_rejected',
+        subjectType: 'person',
+        subjectId: LINKS_PERSON,
+      },
+    ];
+    for (const n of kept) expect(isShownInActivity(n), n.type).toBe(true);
+    expect(isShownInActivity(futureType)).toBe(false);
+    const built = buildActivity({
+      pages: [page([...kept, futureType])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+      claimAction: noClaim,
+    });
+    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual(
+      kept.map((n) => n.id),
+    );
+  });
+
+  it('links each new type to its page', () => {
+    expect(activityHref(VIEWS.new_filing)).toBe('/c/fixture-person');
+    expect(activityHref(VIEWS.claim_prompt)).toBe('/c/fixture-person');
+    for (const decision of ['approved', 'rejected', 'revoked'] as const) {
+      expect(activityHref({ ...VIEWS.claim_decision, decision }), decision).toBe(
+        '/c/fixture-person',
+      );
+    }
+    expect(activityHref(VIEWS.help_offer)).toBe('/profile');
+    expect(
+      activityHref({
+        ...VIEWS.help_offer,
+        actors: [USER, { ...USER, id: id(908) }],
+        actorCount: 2,
+        count: 2,
+      }),
+    ).toBe('/profile');
+    for (const notice of ['links_approved', 'links_rejected'] as const) {
+      expect(
+        activityHref({
+          ...VIEWS.account_notice,
+          notice,
+          subjectType: 'person',
+          subjectId: LINKS_PERSON,
+        }),
+        notice,
+      ).toBe(`/c/${LINKS_PERSON}`);
+    }
+  });
+
+  it('claimActionStatus', () => {
+    const claimed = { ...PERSON, claimed: true };
+    const known = (
+      claimStatus: 'pending' | 'approved' | 'rejected' | 'revoked' | null,
+      claimsOn = true,
+    ) => ({ claimStatus, claimsOn });
+    expect(claimActionStatus(claimed, 'unknown')).toBeNull();
+    expect(claimActionStatus(claimed, known(null))).toBeNull();
+    expect(claimActionStatus(PERSON, 'unknown')).toBe('idle');
+    expect(claimActionStatus(PERSON, known('pending'))).toBe('sent');
+    for (const status of ['approved', 'rejected', 'revoked'] as const) {
+      expect(claimActionStatus(PERSON, known(status)), status).toBeNull();
+    }
+    expect(claimActionStatus(PERSON, known(null, false))).toBeNull();
+    expect(claimActionStatus(PERSON, known(null))).toBe('idle');
+  });
+
+  it('an idle press opens the dialog on the person page and a sent press does nothing', () => {
+    const opened: [string, string][] = [];
+    const open = (personId: string, href: string) => {
+      opened.push([personId, href]);
+    };
+    const idle = claimActionOf(VIEWS.claim_prompt, 'unknown', open);
+    expect(idle).toMatchObject({ kind: 'claim', status: 'idle' });
+    idle?.onPress();
+    expect(opened).toEqual([[PERSON.id, '/c/fixture-person']]);
+    const sent = claimActionOf(
+      VIEWS.claim_prompt,
+      { claimStatus: 'pending', claimsOn: true },
+      open,
+    );
+    expect(sent).toMatchObject({ kind: 'claim', status: 'sent' });
+    sent?.onPress();
+    expect(opened).toHaveLength(1);
+    const claimedPrompt = { ...VIEWS.claim_prompt, person: { ...PERSON, claimed: true } };
+    expect(claimActionOf(claimedPrompt, 'unknown', open)).toBeNull();
+  });
+
+  it('a pinned claim prompt keeps its claim action', () => {
+    const prompt: ClaimPrompt = { ...VIEWS.claim_prompt, id: id(30), read: false, pinned: true };
+    const filing = { ...VIEWS.new_filing, id: id(31), createdAt: '2027-01-21T14:00:00.000Z' };
+    const calls: string[] = [];
+    const claimAction = (n: ClaimPrompt): ClaimAction => {
+      calls.push(n.id);
+      return { kind: 'claim', status: 'idle', onPress: noop };
+    };
+    const unread = buildActivity({
+      pages: [page([filing], [prompt])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+      claimAction,
+    });
+    expect(unread.pinned.map((row) => row.notification.id)).toEqual([id(30)]);
+    expect(unread.pinned[0]?.action).toMatchObject({ kind: 'claim', status: 'idle' });
+    const dayRows = unread.days.flatMap((day) => day.rows);
+    expect(dayRows.map((row) => row.notification.id)).toEqual([id(31)]);
+    expect(dayRows[0]?.action).toBeNull();
+    expect(calls).toEqual([id(30)]);
+
+    // Once opened, the API lists it in its day: the same action, its stored flag kept.
+    const opened = { ...prompt, read: true };
+    const read = buildActivity({
+      pages: [page([opened, filing])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+      claimAction,
+    });
+    expect(read.pinned).toEqual([]);
+    const readRows = read.days.flatMap((day) => day.rows);
+    expect(readRows.map((row) => row.notification.id)).toEqual([id(30), id(31)]);
+    expect(readRows[0]?.notification.pinned).toBe(true);
+    expect(readRows[0]?.action).toMatchObject({ kind: 'claim', status: 'idle' });
+    expect(readRows[1]?.action).toBeNull();
+    expect(calls).toEqual([id(30), id(30)]);
+  });
+
+  it('moves no claim prompt between the two lists', () => {
+    // Where the API lists a prompt decides where it stands, not its read or pinned flag.
+    const inPinned: ClaimPrompt = { ...VIEWS.claim_prompt, id: id(32), read: true };
+    const inItems: ClaimPrompt = { ...VIEWS.claim_prompt, id: id(33), read: false };
+    const built = buildActivity({
+      pages: [page([inItems], [inPinned])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+      claimAction: noClaim,
+    });
+    expect(built.pinned.map((row) => row.notification.id)).toEqual([id(32)]);
+    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
+      id(33),
+    ]);
+  });
+
+  it('looks up the distinct people of the claim prompts, pinned first, five at most', () => {
+    const person = (n: number): PersonSummary => ({
+      ...PERSON,
+      id: id(800 + n),
+      slug: `p-${String(n)}`,
+    });
+    const prompt = (n: number, who: number): ClaimPrompt => ({
+      ...VIEWS.claim_prompt,
+      id: id(n),
+      person: person(who),
+    });
+    const pages = [
+      page(
+        [prompt(40, 2), { ...VIEWS.new_filing, id: id(41), person: person(9) }, prompt(42, 1)],
+        [prompt(43, 1), { ...VIEWS.deadline_changed, id: id(44) }],
+        'next',
+      ),
+      // A later page's pinned list is not read: only the first page carries it.
+      page([prompt(45, 3), prompt(46, 4), prompt(47, 5), prompt(48, 6)], [prompt(49, 7)]),
+    ];
+    expect(CLAIM_LOOKUP_MAX).toBe(5);
+    expect(claimPromptPeople(pages).map((p) => p.id)).toEqual(
+      [1, 2, 3, 4, 5].map((n) => id(800 + n)),
+    );
+    expect(claimPromptPeople([])).toEqual([]);
   });
 });

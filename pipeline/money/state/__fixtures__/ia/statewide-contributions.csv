@@ -1,0 +1,9 @@
+contribution_received_date,committee_cd,committee_type,committee_nm,transaction_type,first_nm,last_nm,address_line_1,address_line_2,city,state,zip_code,amount,check_number,contr_committee_cd,organization_nm
+2023-01-04,5173,Governor,Kim Reynolds for Iowa,CON,,,123 Fixture St,,Testville,ZZ,00000,250,FIXTURE-1,9845,LS2group PAC
+2023-01-04,5173,Governor,Kim Reynolds for Iowa,CON,,,123 Fixture St,,Testville,ZZ,00000,500,FIXTURE-2,9847,Iowa Propane Gas Political Action Committee
+2023-01-04,5173,Governor,Kim Reynolds for Iowa,CON,,,123 Fixture St,,Testville,ZZ,00000,5000,FIXTURE-3,6059,Iowa Automobile Dealers Association PAC
+2023-08-08,5173,Governor,Kim Reynolds for Iowa,CON,,,123 Fixture St,,Testville,ZZ,00000,400,FIXTURE-4,9059,Des Moines County Republican Central Committee
+2023-01-01,5173,Governor,Kim Reynolds for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,15,,,
+2023-01-01,5173,Governor,Kim Reynolds for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,5,,,
+2023-01-01,5173,Governor,Kim Reynolds for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,10,,,
+2023-01-01,5173,Governor,Kim Reynolds for Iowa,CON,Fixture,Person,123 Fixture St,,Testville,ZZ,00000,15,,,

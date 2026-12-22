@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 23:03:54.408123+00",
+      "2024-11-13 23:03:54.408147+00",
+      "{}",
+      "ocd-vote/b859a9fe-7b43-4764-84c8-8f910809eefb",
+      "",
+      "HB 2407",
+      "{}",
+      "2024-06-27T21:07:00+00:00",
+      "pass",
+      "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=1307#HB 2106"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ea58ee97-ea00-47d3-8a37-faf27a6533ac",
+        "yes",
+        "199",
+        "ocd-vote/b859a9fe-7b43-4764-84c8-8f910809eefb"
+      ],
+      [
+        "b81214cf-02c5-4cc3-b6d9-c3c9dbb3cf7a",
+        "no",
+        "3",
+        "ocd-vote/b859a9fe-7b43-4764-84c8-8f910809eefb"
+      ],
+      [
+        "e370f7cb-e53a-4237-9871-865e045cd951",
+        "other",
+        "1",
+        "ocd-vote/b859a9fe-7b43-4764-84c8-8f910809eefb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-14 01:00:41.736406+00",
+      "2024-12-03 09:14:32.197482+00",
+      "{}",
+      "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+      "HB 2106",
+      "An Act amending Title 34 (Game) of the Pennsylvania Consolidated Statutes, in hunting and furtaking, repealing provisions relating to hunting on Sunday prohibited, providing for temporary Sunday hunting authorized and for hunting and training on Sunday, repealing provisions relating to trespass on private property while hunting and to hunting on Sunday without written permission, providing for the offense of trespass on private land while hunting or furtaking and for the offense of hunting, trapping or taking game or wildlife without written permission and further providing for training dogs on small game; in special licenses and permits, further providing for field dog trials; and imposing penalties.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2024-03-14T04:00:00+00:00",
+      "2024-06-30T04:00:00+00:00",
+      "Referred to Game & Fisheries",
+      "2024-06-27T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "01e69dd0-7580-434d-a21f-0eb348e90a19",
+        "Printer's No. PN3427",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "2f2f4f7e-b174-4ee1-ad98-ed8c7d1ec547",
+        "Printer's No. PN3418",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "d78fabd1-71e6-4e3d-a391-78ce3dd3f1e4",
+        "Printer's No. PN3165",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "6b183fbc-32b4-43fd-9342-004b8bc382b5",
+        "House Amendment A04960",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "0f42deed-6983-44a2-9b7b-6812276ad42a",
+        "House Amendment A04962",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "a882c798-4e7d-40b7-90ce-134aa4703e3e",
+        "House Amendment A04966",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "80db2029-e5d6-4cc7-8af3-c9be87042f7c",
+        "House Amendment A05161",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "31079496-368c-4d2f-84d1-5a53e09c82f2",
+        "Printer's No. PN2690",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ],
+      [
+        "40cd0e80-ee1d-4ca5-b000-f80ca0f7695d",
+        "House Amendment A04453",
+        "",
+        "ocd-bill/dddd41fe-391f-4d5f-bba7-9d37afa519d0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -12,12 +12,15 @@ import { sdHolidays } from '@citizenrun/rules/states/sd/holidays';
 import { sdStatewidePart } from '@citizenrun/rules/states/sd/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { buildKnownBodies } from '../s02-known.ts';
+import { district, GROUNDED, knownInput } from '../s02-known.fixtures.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -152,6 +155,63 @@ describe('SD statewide family', () => {
     expect([...named].sort()).toEqual(
       [...new Set([...sdStatewidePart.schedules, ...sdStatewidePart.trackSets])].sort(),
     );
+  });
+
+  it('applies the approved 2027 session salary in its own year with independent chamber proofs', async () => {
+    const input = await knownInput({
+      state: 'SD',
+      stateFips: '46',
+      stateName: 'South Dakota',
+      districts: [
+        district('SD', 'tiger:sldu:46001', 'State Senate District 1'),
+        district('SD', 'tiger:sldl:46001', 'State House District 1'),
+      ],
+      rules: sdRules,
+      openStates: [],
+      legislators: [],
+    });
+    const source = 'https://boardsandcommissions.sd.gov/bcuploads/20261020m_draft.pdf';
+    for (const [today, senateProof, active] of [
+      ['2026-12-31', true, false],
+      ['2027-01-01', true, true],
+      ['2027-06-30', false, true],
+      ['2027-12-31', true, true],
+      ['2028-01-01', true, false],
+    ] as const) {
+      const grounded = {
+        'legislature.1.pay': GROUNDED,
+        ...(senateProof ? { 'legislature.0.pay': GROUNDED } : {}),
+      };
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const members = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(members).toHaveLength(2);
+      for (const office of members) {
+        const paid = active && (office.office_type_id === 'state-house' || senateProof);
+        expect([
+          office.pay_kind,
+          office.pay_period,
+          office.pay_amount_cents,
+          office.pay_annual_cents,
+        ]).toEqual(paid ? ['salary', 'year', 1649200, 1649200] : [null, null, null, null]);
+        const meta = office.field_meta['pay_annual_cents'];
+        expect(meta?.source_url).toBe(paid ? source : undefined);
+        if (paid)
+          expect(meta?.quote).toContain(
+            '2027 session salary for members of the Legislature to $16,492',
+          );
+      }
+      expect(cachedPayInForce({ source_url: source, quote: null }, today, 1649200)).toBe(active);
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
   });
 
   it('the House counts follow the statute', async () => {
@@ -400,13 +460,14 @@ describe('South Dakota statute pass, statewide', () => {
     expect(entry('state-auditor').powers).toEqual([]);
     const auditor = mergedOffice('South Dakota State Auditor');
     expect(merged.expand.officePowers.filter((p) => p.office_key === auditor.slug)).toEqual([]);
-    // The chambers keep their national defaults (article III grants no power beyond lawmaking
-    // that an id names); stage 2 writes them, at low with no quote.
+    // Both chambers carry the constitutional lawmaking powers (S.D. Const. art. III, § 1).
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
-      expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
-        ['state-legislation', 2],
-        ['state-health-law', 2],
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2, 'S.D. Const. art. III, § 1'],
+        ['state-health-law', 2, 'S.D. Const. art. III, § 1'],
       ]);
     }
     // A pass entry replaces its type's defaults: the Attorney General's default

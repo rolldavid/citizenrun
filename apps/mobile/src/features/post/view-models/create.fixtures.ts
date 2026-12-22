@@ -1,4 +1,4 @@
-import type { FlagState } from '@citizenrun/shared';
+import type { FlagState, PersonSummary } from '@citizenrun/shared';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
@@ -79,6 +79,44 @@ const RESULTS: readonly TagResult[] = [
   { kind: 'office', office: COUNCIL },
   { kind: 'user', user: BELL },
   { kind: 'user', user: DIAZ },
+];
+
+// Two filed candidates, invented and the same as the office page's, defined again here since
+// fixture files are not shared across features.
+function candidate(id: string, name: string, claimed: boolean): PersonSummary {
+  return {
+    id,
+    slug: name.toLowerCase().replaceAll(' ', '-'),
+    name,
+    party: null,
+    partyLabel: {
+      kind: 'unknown',
+      key: null,
+      name: null,
+      lines: [],
+      sourceUrl: null,
+      asOf: null,
+      stale: false,
+      conflict: false,
+    },
+    photo: null,
+    photoCredit: null,
+    claimed,
+    rosterOnly: false,
+    retiredAt: null,
+    viewer: { following: false },
+  };
+}
+
+const LEE = candidate('01890000-0000-7000-8000-000000000921', 'Fixture Candidate Lee', true);
+const ORTIZ = candidate('01890000-0000-7000-8000-000000000922', 'Fixture Candidate Ortiz', false);
+
+/** One office, the two people, one account: the picker's order. */
+const PEOPLE_RESULTS: readonly TagResult[] = [
+  { kind: 'office', office: TREASURER },
+  { kind: 'person', person: LEE },
+  { kind: 'person', person: ORTIZ },
+  { kind: 'user', user: BELL },
 ];
 
 const THREE_TAGS: readonly ChosenTag[] = [
@@ -174,6 +212,15 @@ export const createDetailsTags = details({ tags: THREE_TAGS }) satisfies CreateV
 
 export const createTagPicker = details({
   tagPicker: { status: 'ready', results: RESULTS, onQueryChange: noop, onToggle: noop },
+}) satisfies CreateViewModel;
+
+export const createTagPickerPeople = details({
+  tagPicker: { status: 'ready', results: PEOPLE_RESULTS, onQueryChange: noop, onToggle: noop },
+}) satisfies CreateViewModel;
+
+export const createTagPickerPersonChosen = details({
+  tags: [{ id: LEE.id, kind: 'person', label: LEE.name }],
+  tagPicker: { status: 'ready', results: PEOPLE_RESULTS, onQueryChange: noop, onToggle: noop },
 }) satisfies CreateViewModel;
 
 export const createTagPickerLoading = details({

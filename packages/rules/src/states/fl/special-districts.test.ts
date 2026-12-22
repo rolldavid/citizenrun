@@ -50,7 +50,7 @@ describe('fixtures reproduce the published calendars', () => {
     rules,
     fixtures,
     declaredRules: FL_SPECIAL_DISTRICTS_DECLARED_RULES,
-    officialHosts: ['dos.fl.gov', 'www.flsenate.gov'],
+    officialHosts: ['www.leg.state.fl.us', 'dos.fl.gov', 'www.flsenate.gov'],
     // Every board of the fragment is elected on a nonpartisan ballot (ss. 191.005(1)(a),
     // 582.18(1), 388.101(1)); no party nominates.
     partisanOfficeTypes: [],
@@ -67,7 +67,7 @@ describe('the state test declarations', () => {
         rules: partRulesForTest('FL', flSpecialDistrictsPart, flHolidays),
         fixtures: FL_SPECIAL_DISTRICTS_FIXTURES,
         declaredRules: FL_SPECIAL_DISTRICTS_STATE_DECLARED_RULES,
-        officialHosts: ['dos.fl.gov', 'www.flsenate.gov'],
+        officialHosts: ['www.leg.state.fl.us', 'dos.fl.gov', 'www.flsenate.gov'],
         partisanOfficeTypes: [],
         partyPrimaryExempt: false,
       }),
@@ -183,6 +183,9 @@ describe('Florida special-districts family rules', () => {
   it('the fee is $25 and the petition is an alternative', () => {
     const [track] = tracksOf(FIRE_COMMISSIONER, general(2026, '2026-11-03'));
     expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 2500 });
+    expect(track?.fee?.citation.sourceUrl).toBe(
+      'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.061.html',
+    );
     expect(track?.fee?.citation.citation).toBe('s. 99.061(3), F.S.');
     expect(evaluateFee(track?.fee?.value ?? { kind: 'none' }, office(FIRE_COMMISSIONER, 'f'))).toBe(
       2500,
@@ -210,6 +213,14 @@ describe('Florida special-districts family rules', () => {
     expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
     expect(writeIn?.fee?.citation.citation).toBe('s. 99.061(4)(b), F.S.');
     expect(writeIn?.alternatives).toEqual([]);
+  });
+
+  it('retains both possible write-in officers until the county footprint is known', () => {
+    const [ordinary, writeIn] = tracksOf(FIRE_COMMISSIONER, general(2030, '2030-11-05'));
+    expect(writeIn?.whereToFile?.value).toEqual(ordinary?.whereToFile?.value);
+    expect(writeIn?.whereToFile?.citation.quote).toContain('single-county');
+    expect(writeIn?.whereToFile?.citation.quote).toContain('multicounty');
+    expect(writeIn?.whereToFile?.citation.citation).toContain('99.061(3)');
   });
 
   it('no track at a primary', () => {

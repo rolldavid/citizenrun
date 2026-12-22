@@ -6,6 +6,11 @@ export const notifications = {
     deadlines: 'Filing deadlines',
     account: 'Your account',
   },
+  message: {
+    photo: 'Sent a photo.',
+    shared: 'Shared a card.',
+    generic: 'Sent you a message.',
+  },
   email: {
     footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',
@@ -41,6 +46,13 @@ export const notifications = {
     pushMany_one: '{{actor}} and {{count}} other person replied to your comments.',
     pushMany_other: '{{actor}} and {{count}} other people replied to your comments.',
   },
+  repost: {
+    single: '{{actor}} reposted your post.',
+    grouped_one: '{{actor}} and {{count}} other person reposted your post.',
+    grouped_other: '{{actor}} and {{count}} other people reposted your post.',
+    pushMany_one: '{{actor}} and {{count}} other person reposted your posts.',
+    pushMany_other: '{{actor}} and {{count}} other people reposted your posts.',
+  },
   follow: {
     single: '{{actor}} followed you.',
     grouped_one: '{{actor}} and {{count}} other person followed you.',
@@ -50,6 +62,11 @@ export const notifications = {
     single: '{{actor}} tagged you in a post.',
     grouped_one: '{{actor}} and {{count}} other person tagged you in posts.',
     grouped_other: '{{actor}} and {{count}} other people tagged you in posts.',
+  },
+  helpOffer: {
+    single: '{{actor}} offered to help your campaign.',
+    grouped_one: '{{actor}} and {{count}} other person offered to help your campaign.',
+    grouped_other: '{{actor}} and {{count}} other people offered to help your campaign.',
   },
   publicDeclaration: {
     single: "{{actor}} says they're running for {{office}}. Not verified.",
@@ -111,6 +128,11 @@ export const notifications = {
     body: 'The filing details for {{office}} changed. Check your run plan.',
     generic: "Filing details changed for an office you're running for. Check your run plan.",
   },
+  claimDecision: {
+    approved: 'Your claim to the profile of {{person}} was approved.',
+    rejected: 'Your claim to the profile of {{person}} was not approved.',
+    revoked: 'Your claim to the profile of {{person}} was withdrawn by an admin.',
+  },
   reportOutcome: {
     actioned: 'Thanks for your report. We took action on the content or the account.',
     dismissed: 'Thanks for your report. We reviewed it and found no break of the content policy.',
@@ -135,6 +157,9 @@ export const notifications = {
     exportReady: 'Your data export is ready. Download it from Settings within 24 hours.',
     profileReset:
       'We removed part of your profile because it broke the content policy. Check your profile.',
+    linksApproved: 'The new links for {{person}} are now on the profile.',
+    linksRejected:
+      'The links you sent for {{person}} were not approved. The earlier links stay on the profile.',
   },
   adminAlert: {
     childSafetyReport: 'A child-safety report needs review now.',

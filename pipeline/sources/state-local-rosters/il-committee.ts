@@ -213,7 +213,7 @@ export function parseSangamonReport(
         last = at(columns.last),
         status = at(columns.status);
       const stated = status[0]?.str;
-      const m = stated && /^(Elected|Appointed) (\d{1,2}\/\d{1,2}\/\d{2})$/u.exec(stated);
+      const m = stated && /^(Elected|Appointed) (\d{1,2}\/\d{1,2}\/(?:\d{2}|\d{4}))$/u.exec(stated);
       const date = m && m[2] && writtenDate(m[2]);
       if (
         !m ||

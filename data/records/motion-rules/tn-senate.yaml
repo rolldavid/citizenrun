@@ -1,0 +1,52 @@
+# DATA-records-motion-rules
+# The source writes each roll call as the body that took it, a colon, the action, its date and its
+# result: "SENATE JUDICIARY COMMITTEE: Recommended for passage ... 2/7/2023 Passed" or
+# "FLOOR VOTE: as Amended Third Consideration 2/13/2023 Passed". On the floor a motion on an
+# amendment, the previous question or a referral names the stage after it and is read first. The
+# Senate passes the bills of the Consent Calendar on one motion, written "Motion to Adopt" (the
+# measure's history: "Passed Senate"; Senate Rule 38). A failed motion to concur is non-concurrence
+# (Senate Rule 44); a minority conference report is moved as a substitute for the majority's
+# (Senate Rule 64).
+body: tn-senate
+version: '2026.1'
+rules:
+  - id: tn-senate-committee
+    match: { question_pattern: '^[^:]*COMMITTEE[^:]*:.*$' }
+    kind: committee
+  - id: tn-senate-amendment
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?!.*\bconcur\b)(?:.*\bAmend(?:ment)? ?# ?\d.*|Motion to Amend \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?)$',
+      }
+    kind: amendment
+  - id: tn-senate-previous-question-referral-and-other-motions
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: .*\b(?:Previous Question|Re-Refer to Committee|Motion to Reconsider|Motion To Non Concur|Minority Conference Report|Appoint Conference Committee|ADJOURN SINE DIE)\b.*$',
+      }
+    kind: procedure
+  - id: tn-senate-motion-not-given
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:More School )?\d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: procedure
+  - id: tn-senate-third-consideration-or-consent-calendar
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:REGULAR CALENDAR )?(?:as Amended )?(?:Motion to Adopt(?: Third Consideration| Third and Final Reading| as Amended)?|Third Consideration(?: as Amended)?) \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: passage
+  - id: tn-senate-concur-in-house-amendments
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:as Amended )?(?:Motion to Concur(?: House Amendment (?:# ?|No\. )\d+| Amend# ?\d+ by (?:Senator )?\w+| Concur in House Amend# ?\d+)?|Concur in House Amend# ?\d+) \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: passage
+  - id: tn-senate-conference-committee-report
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: Motion to Adopt Conference Committee Report \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: passage
+default: unknown

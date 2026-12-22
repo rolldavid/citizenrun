@@ -446,8 +446,9 @@ const STATUTE_POWERS: readonly (readonly [
     'rural-fire-protection-district-directors',
     'ors478.html',
     [
-      ['property-tax-levy', 2, 'ORS 478.410(1)'],
-      ['public-employee-bargaining', 3, 'ORS 478.260(1)'],
+      ['property-tax-levy', 3, 'ORS 478.410(1)'],
+      ['public-employee-bargaining', 2, 'ORS 478.260(1)'],
+      ['public-fund-investment', 1, 'ORS 478.390'],
     ],
   ],
   [
@@ -562,11 +563,17 @@ describe('Oregon statute pass, special-district', () => {
         expect(power.source_url, `${key} ${power.power}`).toBe(`${ORS}${page}`);
       }
       const rows = powersOf(pid6);
+      // A rural fire protection district's rows are written only where each quote is grounded
+      // (the expand stage's district scope); this run carries no grounding marks, so none.
       expect(
         rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPowerId),
         key,
       ).toEqual(
-        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPowerId),
+        key === 'rural-fire-protection-district-directors'
+          ? []
+          : written.powers
+              .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+              .sort(byPowerId),
       );
     }
     expect(

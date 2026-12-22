@@ -150,7 +150,7 @@ statewide:
       amount_cents: 10336900
       period: 'year'
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
-      quote: '(2) Lieutenant Governor $103,369 $105,436 $110,602'
+      quote: 'Each elective officer of the Executive Department is entitled to an annual salary as follows: Annual Annual Annual Salary Salary Salary as of as of as of July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602'
       citation: '32 V.S.A. § 1003(a)(2)'
     pay_range: null
     benefits: null
@@ -221,7 +221,7 @@ statewide:
       amount_cents: 15441300
       period: 'year'
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
-      quote: '(3) Secretary of State $154,413 $157,501 $165,219'
+      quote: 'Each elective officer of the Executive Department is entitled to an annual salary as follows: Annual Annual Annual Salary Salary Salary as of as of as of July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219'
       citation: '32 V.S.A. § 1003(a)(3)'
     pay_range: null
     benefits: null
@@ -282,7 +282,7 @@ statewide:
       amount_cents: 15441300
       period: 'year'
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
-      quote: '(4) State Treasurer $154,413 $157,501 $165,219'
+      quote: 'Each elective officer of the Executive Department is entitled to an annual salary as follows: Annual Annual Annual Salary Salary Salary as of as of as of July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219 (4) State Treasurer $154,413 $157,501 $165,219'
       citation: '32 V.S.A. § 1003(a)(4)'
     pay_range: null
     benefits: null
@@ -338,7 +338,7 @@ statewide:
       amount_cents: 15441300
       period: 'year'
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
-      quote: '(5) Auditor of Accounts $154,413 $157,501 $165,219'
+      quote: 'Each elective officer of the Executive Department is entitled to an annual salary as follows: Annual Annual Annual Salary Salary Salary as of as of as of July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219 (4) State Treasurer $154,413 $157,501 $165,219 (5) Auditor of Accounts $154,413 $157,501 $165,219'
       citation: '32 V.S.A. § 1003(a)(5)'
     pay_range: null
     benefits: null
@@ -404,7 +404,7 @@ statewide:
       amount_cents: 18489400
       period: 'year'
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
-      quote: '(6) Attorney General $184,894 $188,592 $197,833'
+      quote: 'Each elective officer of the Executive Department is entitled to an annual salary as follows: Annual Annual Annual Salary Salary Salary as of as of as of July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561 (2) Lieutenant Governor $103,369 $105,436 $110,602 (3) Secretary of State $154,413 $157,501 $165,219 (4) State Treasurer $154,413 $157,501 $165,219 (5) Auditor of Accounts $154,413 $157,501 $165,219 (6) Attorney General $184,894 $188,592 $197,833'
       citation: '32 V.S.A. § 1003(a)(6)'
     pay_range: null
     benefits: null

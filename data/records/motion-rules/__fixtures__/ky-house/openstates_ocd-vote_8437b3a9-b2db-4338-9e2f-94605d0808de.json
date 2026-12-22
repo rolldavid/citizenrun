@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 05:45:26.736653+00",
+      "2026-11-19 05:45:26.736675+00",
+      "{}",
+      "ocd-vote/8437b3a9-b2db-4338-9e2f-94605d0808de",
+      "",
+      "Lay on the Clerks Desk",
+      "{passage}",
+      "2025-03-11T15:44:31-04:00",
+      "fail",
+      "ocd-bill/ca4b8a1c-0483-4aec-b8c2-384ffbceda3d",
+      null,
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b5b3cef7-fa41-4747-94ef-8b8b2d830bf4",
+        "yes",
+        "19",
+        "ocd-vote/8437b3a9-b2db-4338-9e2f-94605d0808de"
+      ],
+      [
+        "8feac58d-fc47-4f31-bdb7-c5bfca0844c9",
+        "no",
+        "61",
+        "ocd-vote/8437b3a9-b2db-4338-9e2f-94605d0808de"
+      ],
+      [
+        "3a996fd7-4555-45a1-adc8-9a4e0e394cfa",
+        "other",
+        "20",
+        "ocd-vote/8437b3a9-b2db-4338-9e2f-94605d0808de"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-20 00:53:06.228901+00",
+      "2026-11-19 05:40:52.720809+00",
+      "{\"BDR\": \"1339\"}",
+      "ocd-bill/ca4b8a1c-0483-4aec-b8c2-384ffbceda3d",
+      "HB 775",
+      "AN ACT relating to fiscal matters.",
+      "{bill}",
+      "{\"Cities, First Class\",\"Counties with Cities of the First Class\",\"Economic Development\",\"State Agencies\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "b9777917-afeb-4cc3-aca5-472d907c695a",
+      "2025-02-19T05:00:00+00:00",
+      "2025-03-27T04:00:00+00:00",
+      "became law without Governor's Signature (Acts Ch. 98)",
+      "2025-03-14T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "947d5b32-a5c3-4afc-803e-1b2fac3a3ecd",
+        "Acts Chapter 98",
+        "",
+        "ocd-bill/ca4b8a1c-0483-4aec-b8c2-384ffbceda3d",
+        "{}",
+        ""
+      ],
+      [
+        "d74a7cf4-a44b-4efd-b063-0902f42493dc",
+        "Current/Final",
+        "",
+        "ocd-bill/ca4b8a1c-0483-4aec-b8c2-384ffbceda3d",
+        "{}",
+        ""
+      ],
+      [
+        "a1201163-1d83-464e-856b-45e9898b6e61",
+        "Introduced",
+        "",
+        "ocd-bill/ca4b8a1c-0483-4aec-b8c2-384ffbceda3d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

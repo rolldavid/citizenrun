@@ -4,7 +4,9 @@ import { foldUnitName, placeGroup } from './contests/resolve.ts';
 import type { InventoryOfficeRef, UnitIndexEntry } from './contests/resolve.ts';
 import { loadLocalContestRules } from './contests/rules.ts';
 import type { LocalContestRule } from './contests/rules.ts';
+import { ContestTally, buildResult } from './s07-results-aggregate.ts';
 import {
+  IndianaTrusteeReturns,
   inventoryOffices,
   localGroup,
   localOfficeLookup,
@@ -220,5 +222,118 @@ describe("the export sources' placing rules", () => {
         'CO',
       ),
     ).toEqual(expect.objectContaining({ reason: 'no_rule' }));
+  });
+});
+
+describe('Indiana township trustee general elections', () => {
+  const county = { ...unit(COUNTY_KEY, 'Example County'), countyGeoids: ['18001'] };
+  const town: UnitIndexEntry = {
+    ...unit('census:900002', 'Sample township'),
+    kind: 'township',
+    countyGeoids: ['18001'],
+  };
+  const other = { ...town, key: 'census:900003', countyGeoids: ['18003'] };
+  const office: InventoryOfficeRef = {
+    slug: 'in-sample-township-trustee',
+    identity: 'census:900002|township-trustee|tiger:cousub:1800100001',
+    jurisdiction_key: town.key,
+    office_type_id: 'township-officer',
+    district_key: 'tiger:cousub:1800100001',
+    title: 'Sample township Trustee',
+  };
+  const trustee = {
+    ...row('SAMPLE TOWNSHIP TRUSTEE, EXAMPLE COUNTY', ''),
+    statePo: 'IN',
+    year: 2022,
+    date: '2022-11-08',
+    countyName: 'EXAMPLE',
+    countyFips: '18001',
+    jurisdictionName: 'EXAMPLE',
+    jurisdictionFips: '18001',
+  };
+  const context = async (): Promise<LocalMapContext> => ({
+    state: 'IN',
+    rules: await loadLocalContestRules(),
+    units: [county, other, town],
+    offices: [office],
+  });
+  it('matches the reporting county even for a shared name and rejects conflicting labels and election inputs on a cached lookup', async () => {
+    const lookup = localOfficeLookup(await context());
+    expect(lookup(trustee)).toEqual({ slug: office.slug });
+    expect(lookup({ ...trustee, office: 'SAMPLE TOWNSHIP TRUSTEE' })).toEqual({
+      slug: office.slug,
+    });
+    for (const patch of [
+      { year: 2026 },
+      { date: '2022-05-03' },
+      { special: true },
+      { stage: 'PRI' },
+      { magnitude: 3 },
+      { magnitude: null },
+      { statePo: 'OH' },
+      { countyName: 'OTHER' },
+      { jurisdictionName: 'OTHER' },
+      { countyFips: '18003' },
+      { jurisdictionFips: null },
+      { district: '1' },
+      { office: 'SAMPLE TOWNSHIP TRUSTEE, OTHER COUNTY' },
+      { office: 'SAMPLE TOWNSHIP BOARD' },
+      { office: 'SAMPLE TRUSTEE' },
+      { office: 'SAMPLE TOWNSHIP SCHOOL TRUSTEE' },
+    ])
+      expect(lookup({ ...trustee, ...patch })).toEqual({ unmapped: 'local_unplaced' });
+    expect(lookup(trustee)).toEqual({ slug: office.slug });
+  });
+  it('requires a unique active township inside the named county and an exact template office', async () => {
+    const ctx = await context();
+    for (const units of [
+      [town],
+      [county, other],
+      [county, { ...town, active: false }],
+      [county, town, { ...town, key: other.key }],
+      [county, { ...town, countyGeoids: ['18001', '18003'] }],
+    ]) {
+      expect(localOfficeOf(trustee, { ...ctx, units })).toHaveProperty('unmapped');
+    }
+    for (const patch of [
+      { title: 'Sample township Deputy Trustee' },
+      { identity: 'contest:IN|census:900002|township-officer|all' },
+      { identity: 'census:900002|township-clerk|tiger:cousub:1800100001' },
+      {
+        district_key: 'tiger:cousub:1800300001',
+        identity: 'census:900002|township-trustee|tiger:cousub:1800300001',
+      },
+    ]) {
+      expect(localOfficeOf(trustee, { ...ctx, offices: [{ ...office, ...patch }] })).toEqual({
+        unmapped: 'no_office',
+      });
+    }
+  });
+  it('withholds incomplete and zero-vote returns and keeps a positive unopposed result without a margin', () => {
+    const guard = new IndianaTrusteeReturns();
+    const tally = new ContestTally(office.slug, trustee.date, 'general', null);
+    expect(guard.hold(trustee.office, tally)).toBe('no_trustee_votes');
+    const line = {
+      candidate: 'Sample Candidate',
+      votes: 0,
+      party: null,
+      writein: false,
+      magnitude: 1,
+    };
+    tally.add(line);
+    expect(guard.hold(trustee.office, tally)).toBe('no_trustee_votes');
+    expect(guard.hold('COUNTY TREASURER', tally)).toBeNull();
+    tally.add({ ...line, votes: 34 });
+    expect(guard.hold(trustee.office, tally)).toBeNull();
+    expect(
+      buildResult(tally.input(), {
+        turnoutClass: 'midterm_general',
+        sourceUrl: 'https://example.org/results',
+        checkedAt: '2026-12-21T00:00:00.000Z',
+        electionKeys: new Set(),
+      }),
+    ).toMatchObject({ row: { winner_votes: 34, contested: false, margin_votes: null } });
+    guard.reject({ ...trustee, magnitude: 2 });
+    expect(guard.hold(trustee.office, tally)).toBe('incomplete_trustee');
   });
 });

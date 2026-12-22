@@ -225,7 +225,7 @@ describe('Nevada municipal family', () => {
       declaration?.withdrawalDeadline?.value,
       declaration?.whereToFile?.value,
       declaration?.fee,
-      declaration?.signatures,
+      declaration?.signatures?.value,
     ]).toEqual([
       'nonpartisan',
       '2030-03-04',
@@ -234,7 +234,7 @@ describe('Nevada municipal family', () => {
       '2030-03-19',
       'the city clerk',
       null,
-      null,
+      { kind: 'none' },
     ]);
     expect(declaration?.closesOn.citation.citation).toBe('NRS 293C.175(2)(b)');
     expect(declaration?.whereToFile?.citation.citation).toBe('NRS 293C.175(2)');

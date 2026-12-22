@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-22 22:06:50.205141+00",
+      "2023-05-23 04:07:49.520487+00",
+      "{}",
+      "ocd-vote/d6242603-cdab-4101-b390-19ce212c0eab",
+      "",
+      "Final reading.  Carried by Golden.  Adopted.",
+      "{passage}",
+      "2023-03-22T18:26:29+00:00",
+      "pass",
+      "ocd-bill/e73b2e60-9eac-4f35-8533-ec747133d432",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "baf407e0-9e47-42a0-bee7-981831960ef8",
+        "yes",
+        "29",
+        "ocd-vote/d6242603-cdab-4101-b390-19ce212c0eab"
+      ],
+      [
+        "a0922a83-a72b-463c-b9fa-0521f091e027",
+        "no",
+        "0",
+        "ocd-vote/d6242603-cdab-4101-b390-19ce212c0eab"
+      ],
+      [
+        "4418a4f5-46d7-4062-897f-2924fe873a44",
+        "absent",
+        "1",
+        "ocd-vote/d6242603-cdab-4101-b390-19ce212c0eab"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:51.391427+00",
+      "2023-03-28 00:06:06.285823+00",
+      "{}",
+      "ocd-bill/e73b2e60-9eac-4f35-8533-ec747133d432",
+      "HCR 1",
+      "Commending Southern Oregon University on its 150th anniversary.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:10:20+00:00",
+      "2023-03-27T19:49:33+00:00",
+      "Filed with Secretary of State.",
+      "2023-03-27T19:19:46+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "46f5bbcc-e2d7-4ee8-bac5-202559667d82",
+        "Enrolled",
+        "",
+        "ocd-bill/e73b2e60-9eac-4f35-8533-ec747133d432",
+        "{}",
+        ""
+      ],
+      [
+        "3f715add-51b4-4e24-91d6-f7ed8a072108",
+        "Introduced",
+        "",
+        "ocd-bill/e73b2e60-9eac-4f35-8533-ec747133d432",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 01:08:50.875418+00",
+      "2023-06-16 19:11:45.66344+00",
+      "{}",
+      "ocd-vote/682ab398-2931-4b6e-80d4-4095a8e709e5",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-06-15",
+      "pass",
+      "ocd-bill/94b1bc0c-fd85-4afa-8893-0aa5ea97d9e3",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20564"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ced50208-75b2-405a-ae64-2252a61e7998",
+        "yes",
+        "71",
+        "ocd-vote/682ab398-2931-4b6e-80d4-4095a8e709e5"
+      ],
+      [
+        "7de33e1a-522b-4db1-b1f1-43d4848a72b9",
+        "no",
+        "0",
+        "ocd-vote/682ab398-2931-4b6e-80d4-4095a8e709e5"
+      ],
+      [
+        "2a1907e0-1533-42f8-b0d1-9c0d238664c1",
+        "other",
+        "4",
+        "ocd-vote/682ab398-2931-4b6e-80d4-4095a8e709e5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-07 12:36:48.918038+00",
+      "2023-06-30 01:10:05.494901+00",
+      "{}",
+      "ocd-bill/94b1bc0c-fd85-4afa-8893-0aa5ea97d9e3",
+      "HB 5007",
+      "AN ACT RELATING TO HEALTH AND SAFETY -- LEAD POISONING PREVENTION ACT (Establishes a lead water supply replacement program for public and private service lines and requires disclosure to tenants and buyers of real property of the presence of lead service lines.)",
+      "{bill}",
+      "{Environment,\"Health & Safety\",\"Landlord & Tenant\",Property,Water}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-01-06",
+      "2023-06-24",
+      "06/24/2023 Signed by Governor",
+      "2023-06-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2f5500f0-21b1-4a1a-97b0-dd92a326783a",
+        "5007  SUB A",
+        "",
+        "ocd-bill/94b1bc0c-fd85-4afa-8893-0aa5ea97d9e3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

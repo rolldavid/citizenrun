@@ -253,8 +253,14 @@ describe('South Carolina counties family rules', () => {
     expect(track.closesOn.citation.citation).toBe('S.C. Code § 7-11-15(A)');
     expect(track.whereToFile?.value).toBe('county board of voter registration and elections');
     expect(track.whereToFile?.citation.citation).toBe('S.C. Code § 7-11-15(A)(3)');
-    // The fee's $100 floor and the petition's 10,000 cap have no rule form: neither is stated.
-    expect([track.fee, track.signatures, track.withdrawalDeadline]).toEqual([null, null, null]);
+    // One percent of the term's salary (4% of annual pay for a 4-year term), $100 floor (§ 7-13-40).
+    expect(track.fee?.value).toEqual({
+      kind: 'percent_of_annual_pay',
+      percent: 4,
+      minimumCents: 10_000,
+    });
+    expect(track.fee?.citation.citation).toBe('S.C. Code § 7-13-40');
+    expect([track.signatures, track.withdrawalDeadline]).toEqual([null, null]);
     // A solicitor files with the State Election Commission.
     const solicitor = trackOf(
       SOLICITOR_13,
@@ -271,13 +277,16 @@ describe('South Carolina counties family rules', () => {
       { date: '2026-11-03', kind: 'general', party: null },
       'independent',
     );
-    expect([track.closesOn.value, track.closesTime?.value, track.opensOn]).toEqual([
-      '2026-07-15',
-      '12:00',
-      null,
-    ]);
+    expect([
+      track.closesOn.value,
+      track.petitionDue?.value,
+      track.closesTime?.value,
+      track.opensOn,
+      track.withdrawalDeadline?.value,
+    ]).toEqual(['2026-07-15', '2026-07-15', '12:00', null, '2026-10-04']);
     expect(track.closesOn.citation.citation).toBe('S.C. Code § 7-13-351');
     expect(track.whereToFile?.citation.citation).toBe('S.C. Code § 7-11-70');
+    expect(track.withdrawalDeadline?.citation.citation).toBe('S.C. Code § 7-13-390');
     // Worked by hand from 7-13-351: Saturday, July 15, 2028 moves to Monday, July 17, and
     // Saturday, July 15, 2034 to Monday, July 17, 2034.
     for (const [general, due] of [
@@ -307,6 +316,13 @@ describe('South Carolina counties family rules', () => {
       'S.C. Code § 7-11-15(A), as amended by 2026 Act No. 137',
     );
     expect(in2028.closesOn.citation.validFrom).toBe('2027-01-01');
+    expect(in2028.closesOn.citation.sourceUrl).toBe('https://www.scstatehouse.gov/code/t07c011');
+    expect(in2028.fee?.value).toEqual({
+      kind: 'percent_of_annual_pay',
+      percent: 4,
+      minimumCents: 10_000,
+    });
+    expect(in2028.fee?.citation.citation).toBe('S.C. Code § 7-11-15(B)');
     const in2030 = trackOf(
       COUNCIL,
       { date: '2030-06-11', kind: 'primary', party: 'democratic' },

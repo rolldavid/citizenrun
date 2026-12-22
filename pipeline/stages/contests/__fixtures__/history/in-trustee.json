@@ -1,0 +1,40 @@
+{
+  "note": "Indiana 2022 MEDSL single-seat general election. Only the office and place labels are retained. Census 2026 identifies the township within the reporting county.",
+  "groups": [
+    {
+      "state": "IN",
+      "source": "medsl",
+      "year": 2022,
+      "election_date": "2022-11-08",
+      "kind": "general",
+      "special": false,
+      "magnitude": 1,
+      "office_text": "BLUE CREEK TOWNSHIP TRUSTEE, ADAMS COUNTY",
+      "district_text": null,
+      "jurisdiction_text": "ADAMS",
+      "county_fips": "18001",
+      "key": "IN|census:204429|township-officer|all"
+    }
+  ],
+  "unplaced": [],
+  "units": [
+    {
+      "key": "census:163419",
+      "kind": "county",
+      "name": "Adams County",
+      "county_geoids": [
+        "18001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:204429",
+      "kind": "township",
+      "name": "Blue Creek township",
+      "county_geoids": [
+        "18001"
+      ],
+      "active": true
+    }
+  ]
+}

@@ -1,8 +1,17 @@
-import { comments, moderationFlags, posts, reports } from '@citizenrun/db';
+import { candidacies, comments, moderationFlags, posts, reports } from '@citizenrun/db';
 import {
+  getTestDb,
   insertBlock,
+  insertCandidacy,
   insertComment,
+  insertConversation,
   insertDeclaration,
+  insertDistrict,
+  insertElection,
+  insertFollow,
+  insertJurisdiction,
+  insertMessage,
+  insertOffice,
   insertPerson,
   insertPost,
   insertPostMedia,
@@ -15,13 +24,15 @@ import {
   CreateReportResponseSchema,
   ERROR_CODES,
   ErrorEnvelopeSchema,
+  FeedPageSchema,
   LIMITS,
   REPORT_REASONS,
+  candidacyItemKey,
   newId,
 } from '@citizenrun/shared';
 import type { ErrorCode, ReportReason } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { eq, sql } from 'drizzle-orm';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -39,8 +50,16 @@ const UNKNOWN_ID = '00000000-0000-7000-8000-00000000ffff';
 const REPORTS_PER_MINUTE = 10;
 // TEST-NET-3 addresses (RFC 5737), one per reporter where a case needs distinct addresses.
 const ADDRESSES = ['203.0.113.21', '203.0.113.22', '203.0.113.23', '203.0.113.24'] as const;
+const LONG_TIMEOUT_MS = 120_000;
 
 let testApp: TestApp;
+
+beforeAll(async () => {
+  // The template's partitions are from the day it was built; the feed read writes to both.
+  const harness = getTestDb();
+  await harness.execute(sql`select os_ensure_month_partitions('feed_events', 2)`);
+  await harness.execute(sql`select os_ensure_month_partitions('feed_features', 2)`);
+});
 
 beforeEach(async () => {
   testApp = await createTestApp();
@@ -397,20 +416,188 @@ describe('POST /v1/reports', () => {
     expect(await reportRows(viewer.id)).toHaveLength(0);
   });
 
-  it('message, conversation and candidacy targets are 400 in this milestone', async () => {
+  it('a candidacy report creates one open row and a repeat returns it', async () => {
     const viewer = await member();
-    for (const targetType of ['message', 'conversation', 'candidacy']) {
-      const response = await report(
-        { targetType, targetId: newId(), reason: 'spam' },
+    const candidacy = await insertCandidacy(testApp.deps.db);
+    const body = { targetType: 'candidacy', targetId: candidacy.id, reason: 'voting_misinfo' };
+    const id = await created(await report(body, { auth: viewer.auth }));
+    const repeat = await report(body, { auth: viewer.auth });
+    expect(repeat.status).toBe(200);
+    expect(CreateReportResponseSchema.parse(await repeat.json()).id).toBe(id);
+    expect(await reportRows(viewer.id)).toMatchObject([
+      { id, targetType: 'candidacy', targetId: candidacy.id, status: 'open' },
+    ]);
+  });
+
+  it('an unknown candidacy id gets 404', async () => {
+    const viewer = await member();
+    await expectEnvelope(
+      await report(
+        { targetType: 'candidacy', targetId: UNKNOWN_ID, reason: 'spam' },
         { auth: viewer.auth },
-      );
-      expect(response.status).toBe(400);
-      const body: { error: { code: string; fields: Record<string, string> } } =
-        await response.json();
-      expect(body.error.code).toBe('invalid_request');
-      expect(body.error.fields).toHaveProperty('targetType');
-    }
+      ),
+      'not_found',
+    );
     expect(await reportRows(viewer.id)).toHaveLength(0);
+  });
+
+  it('a candidacy report holds nothing and enqueues no moderate.text job', async () => {
+    const { db } = testApp.deps;
+    const candidacy = await insertCandidacy(db);
+    // Three counting reports from three addresses: enough to hold a post, nothing for a candidacy.
+    for (const [index, reason] of (['spam', 'impersonation', 'other'] as const).entries()) {
+      const reporter = await member();
+      await created(
+        await report(
+          { targetType: 'candidacy', targetId: candidacy.id, reason },
+          { auth: reporter.auth, ip: ADDRESSES[index] ?? ADDRESSES[0] },
+        ),
+      );
+    }
+    expect(await queuedJobs(db, 'moderate.text')).toHaveLength(0);
+    expect(await queuedJobs(db, 'notify.event')).toHaveLength(0);
+    expect(await db.select().from(moderationFlags)).toHaveLength(0);
+    const [row] = await db.select().from(candidacies).where(eq(candidacies.id, candidacy.id));
+    expect(row?.status).toBe(candidacy.status);
+  });
+
+  it('a threat report on a candidacy alerts admins at once', async () => {
+    const reporter = await member();
+    const candidacy = await insertCandidacy(testApp.deps.db);
+    const id = await created(
+      await report(
+        { targetType: 'candidacy', targetId: candidacy.id, reason: 'threat' },
+        { auth: reporter.auth },
+      ),
+    );
+    const alerts = (await queuedJobs(testApp.deps.db, 'notify.event')).map((job) => job.data);
+    expect(alerts).toEqual([
+      { event: 'admin_alert', kind: 'threat_report', subjectType: 'report', subjectId: id },
+    ]);
+    expect(await queuedJobs(testApp.deps.db, 'moderate.text')).toHaveLength(0);
+  });
+
+  it(
+    'a candidacy report pulls the new-filing card until it is dismissed',
+    async () => {
+      const { db } = testApp.deps;
+      // An office of a state with no state_rules row, followed by the viewer: it gets no office
+      // card that would take its one place in the snapshot (L-feed-pace).
+      const jurisdiction = await insertJurisdiction(db, { state: 'ZW' });
+      const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+      const office = await insertOffice(db, {
+        jurisdictionId: jurisdiction.id,
+        districtId: district.id,
+      });
+      const election = await insertElection(db, { officeId: office.id });
+      const candidacy = await insertCandidacy(db, {
+        electionId: election.id,
+        createdAt: new Date(testApp.deps.clock.now().getTime() - DAY_MS),
+      });
+      const viewer = await member();
+      await insertFollow(db, { followerId: viewer.id, targetType: 'office', targetId: office.id });
+      const key = candidacyItemKey(candidacy.id);
+      async function cardKeys(query: Record<string, string> = {}): Promise<string[]> {
+        const response = await testApp.request.get('/v1/feed', {
+          auth: viewer.auth,
+          query: { limit: '30', ...query },
+        });
+        const text = await response.text();
+        expect(response.status, text).toBe(200);
+        return FeedPageSchema.parse(JSON.parse(text)).items.map((item) => item.key);
+      }
+
+      // Before: the card is served.
+      expect(await cardKeys({ refresh: '1' })).toContain(key);
+
+      // During: the open report pulls it from the same snapshot.
+      const reporter = await member();
+      const reportId = await created(
+        await report(
+          { targetType: 'candidacy', targetId: candidacy.id, reason: 'voting_misinfo' },
+          { auth: reporter.auth },
+        ),
+      );
+      expect(await cardKeys()).not.toContain(key);
+
+      // After: a dismissed report lets it back.
+      await db
+        .update(reports)
+        .set({ status: 'dismissed', decidedAt: testApp.deps.clock.now() })
+        .where(eq(reports.id, reportId));
+      expect(await cardKeys()).toContain(key);
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it('message and conversation targets are accepted', async () => {
+    const viewer = await member();
+    const other = await member();
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [viewer.id, other.id],
+    });
+    const message = await insertMessage(testApp.deps.db, {
+      conversationId: conversation.id,
+      senderId: other.id,
+      createdAt: new Date(testApp.deps.clock.now().getTime() - MINUTE_MS),
+    });
+    const byMessage = await created(
+      await report(
+        { targetType: 'message', targetId: message.id, reason: 'harassment' },
+        { auth: viewer.auth },
+      ),
+    );
+    const byConversation = await created(
+      await report(
+        { targetType: 'conversation', targetId: conversation.id, reason: 'spam' },
+        { auth: viewer.auth },
+      ),
+    );
+    const rows = await reportRows(viewer.id);
+    expect(
+      rows
+        .map((row) => ({ id: row.id, type: row.targetType, target: row.targetId }))
+        .sort((x, y) => x.type.localeCompare(y.type)),
+    ).toEqual([
+      { id: byConversation, type: 'conversation', target: message.id },
+      { id: byMessage, type: 'message', target: message.id },
+    ]);
+    for (const row of rows) {
+      expect(row.status).toBe('open');
+      expect(row.context).not.toBeNull();
+    }
+  });
+
+  it('the 21st report in a day still gives 429 for a message target', async () => {
+    const viewer = await member();
+    const other = await member();
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [viewer.id, other.id],
+    });
+    const message = await insertMessage(testApp.deps.db, {
+      conversationId: conversation.id,
+      senderId: other.id,
+      createdAt: new Date(testApp.deps.clock.now().getTime() - MINUTE_MS),
+    });
+    const oldest = new Date(testApp.deps.clock.now().getTime() - 23 * HOUR_MS);
+    await testApp.deps.db.insert(reports).values(
+      Array.from({ length: LIMITS.reportsPerDay }, (_, index) =>
+        makeReport({
+          reporterId: viewer.id,
+          targetId: newId(),
+          createdAt: new Date(oldest.getTime() + index * SECOND_MS),
+        }),
+      ),
+    );
+    for (const body of [
+      { targetType: 'message', targetId: message.id, reason: 'spam' },
+      { targetType: 'conversation', targetId: conversation.id, reason: 'spam' },
+    ]) {
+      const response = await report(body, { auth: viewer.auth });
+      await expectEnvelope(response, 'daily_limit_reached');
+      expect(response.headers.get('retry-after')).not.toBeNull();
+    }
+    expect(await reportRows(viewer.id)).toHaveLength(LIMITS.reportsPerDay);
   });
 
   it('three reports from three users at three addresses hold a live post', async () => {

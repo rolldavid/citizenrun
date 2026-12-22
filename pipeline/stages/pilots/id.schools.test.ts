@@ -417,7 +417,7 @@ describe('Idaho statute pass, school', () => {
     ]);
   }
 
-  // Idaho Code 33-801, 33-802 and 33-1271(1): the budget, the levies and the negotiation agreement
+  // Idaho Code 33-801, 33-802, 33-1271(1) and 33-701(10): budgets, levies, negotiation and investments
   // of every school district's board, the elementary districts' included. No section read gives a
   // board a part in a tax abatement, so that default is not carried.
   const trusteePowers = [
@@ -439,6 +439,12 @@ describe('Idaho statute pass, school', () => {
       'The board of trustees of each school district, including specially chartered districts, or designated representatives of such district, is hereby empowered to and shall, upon its own initiative or upon the request of a local education organization representing a majority of the professional employees, enter into a negotiation agreement with the local education organization or designated representatives of such organization.',
       `${LEG}idstat/Title33/T33CH12/SECT33-1271/`,
     ],
+    [
+      'public-fund-investment',
+      2,
+      'To invest any money coming into the hands of the school district in investments permitted by section 67-1210, Idaho Code.',
+      `${LEG}idstat/Title33/T33CH7/SECT33-701/`,
+    ],
   ];
 
   it('statute powers carry their quotes', () => {
@@ -449,7 +455,7 @@ describe('Idaho statute pass, school', () => {
       'Melba Joint School District 136 Board of Trustees, Zone 3',
     );
     // The expand stage writes an office's rows in power-id order.
-    const trusteeRows = [trusteePowers[1], trusteePowers[2], trusteePowers[0]];
+    const trusteeRows = [trusteePowers[1], trusteePowers[2], trusteePowers[3], trusteePowers[0]];
     expect(powerRows(melba?.slug)).toEqual(trusteeRows);
     const pleasantValley = mergedOffice(
       PLEASANT_VALLEY,

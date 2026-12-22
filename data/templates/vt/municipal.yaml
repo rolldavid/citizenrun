@@ -750,42 +750,17 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: &selectboard-powers
-          - power: zoning-land-use
-            relevance: 3
-            source_url: https://legislature.vermont.gov/statutes/section/24/117/04442
-            quote: 'A bylaw, bylaw amendment, or bylaw repeal shall be adopted by a majority of the members of the legislative body at a meeting that is held after the final public hearing, and shall be effective 21 days after adoption unless, by action of the legislative body, the bylaw, bylaw amendment, or bylaw repeal is warned for adoption by the municipality by Australian ballot at a special or regular meeting of the municipality.'
-            citation: '24 V.S.A. § 4442(c)'
-          - power: building-energy-codes
-            relevance: 2
-            source_url: https://legislature.vermont.gov/statutes/section/24/083/03101
-            quote: 'The mayor and board of aldermen of a city, the selectboard of a town, or the trustees of an incorporated village, may, in accordance with this chapter, establish codes and regulations for the construction, maintenance, repair, and alteration of buildings and other structures within the municipality.'
-            citation: '24 V.S.A. § 3101(a)'
-          - power: property-tax-levy
-            relevance: 2
-            source_url: https://legislature.vermont.gov/statutes/section/17/055/02664
-            quote: 'If a town votes specific amounts in lieu of a rate on a dollar of the grand list, the selectboard shall, after the grand list book has been computed and lodged in the office of the town clerk, set the tax rate necessary to raise the specific amounts voted.'
-            citation: '17 V.S.A. § 2664'
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://legislature.vermont.gov/statutes/section/24/055/01931
-            quote: 'The legislative body, and in its stead, the town manager, when appointed pursuant to chapter 37 of this title, of a municipality as defined in section 2001 of this title may establish a police department and appoint police officers and a chief of police who shall be a police officer.'
-            citation: '24 V.S.A. § 1931(a)'
-          - power: public-health-programs
-            relevance: 2
-            source_url: https://legislature.vermont.gov/statutes/section/18/011/00615
-            quote: 'A local health officer shall not incur significant expense to the town or city for the prevention, removal, or destruction of any public health hazard or the mitigation of any public health risk without the consent and approval of the selectboard of such town or city.'
-            citation: '18 V.S.A. § 615'
+        powers: &vt-town-selectboard-powers
           - power: local-transport-funding
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
-            quote: 'It shall be the duty and responsibility of the selectboard of the town to, or acting as a board, it shall have the authority to: (1) See that town highways and bridges are properly laid out, constructed, maintained, altered, widened, vacated, discontinued, and operated, when the safety of the public requires, in accordance with the provisions of this title.'
-            citation: '19 V.S.A. § 304(a)(1)'
+            quote: 'Prepare a transportation plan and capital budget for transportation for voter approval.'
+            citation: '19 V.S.A. § 304(a)(19), selectboard duties'
           - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
-            quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
-            citation: '21 V.S.A. § 1725(b)'
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: 'When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.'
+            citation: '24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay'
         pay: null
         pay_range: null
         benefits: null
@@ -833,7 +808,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -881,7 +856,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -929,7 +904,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -977,7 +952,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1025,7 +1000,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1073,7 +1048,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1121,7 +1096,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1169,7 +1144,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1217,7 +1192,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1265,7 +1240,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1313,7 +1288,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *selectboard-powers
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1648,12 +1623,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: &town-moderator-powers
+        powers: &vt-town-moderator-powers
           - power: election-administration
-            relevance: 2
+            relevance: 1
             source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
             quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
-            citation: '17 V.S.A. § 2658'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay:
           local: true
         pay_range: null
@@ -1695,7 +1670,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-moderator-powers
+        powers: *vt-town-moderator-powers
         pay:
           local: true
         pay_range: null
@@ -1737,7 +1712,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-moderator-powers
+        powers: *vt-town-moderator-powers
         pay:
           local: true
         pay_range: null
@@ -1779,7 +1754,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-moderator-powers
+        powers: *vt-town-moderator-powers
         pay:
           local: true
         pay_range: null
@@ -1821,7 +1796,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-moderator-powers
+        powers: *vt-town-moderator-powers
         pay:
           local: true
         pay_range: null
@@ -1863,12 +1838,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: &town-clerk-powers
+        powers: &vt-town-clerk-powers
           - power: election-administration
             relevance: 2
-            source_url: https://legislature.vermont.gov/statutes/section/17/043/02144b
-            quote: 'A town clerk shall review all applications to the voter checklist and shall approve those applications that meet the requirements of this chapter.'
-            citation: '17 V.S.A. § 2144b(a)(1)'
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: 'Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.'
+            citation: '17 V.S.A. § 2534(b)'
         pay:
           local: true
         pay_range: null
@@ -1910,7 +1885,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -1952,7 +1927,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -1994,7 +1969,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2036,7 +2011,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2078,7 +2053,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2120,7 +2095,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2162,7 +2137,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2204,7 +2179,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2246,7 +2221,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2288,7 +2263,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2330,7 +2305,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-clerk-powers
+        powers: *vt-town-clerk-powers
         pay:
           local: true
         pay_range: null
@@ -2372,12 +2347,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: &town-treasurer-powers
+        powers: &vt-town-treasurer-powers
           - power: public-fund-investment
             relevance: 2
             source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
             quote: 'Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.'
-            citation: '24 V.S.A. § 1571(b)'
+            citation: '24 V.S.A. § 1571(b), subject to legislative body approval'
         pay:
           local: true
         pay_range: null
@@ -2419,7 +2394,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2461,7 +2436,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2503,7 +2478,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2545,7 +2520,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2587,7 +2562,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2629,7 +2604,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2671,7 +2646,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2713,7 +2688,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2755,7 +2730,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2797,7 +2772,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2839,7 +2814,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-treasurer-powers
+        powers: *vt-town-treasurer-powers
         pay:
           local: true
         pay_range: null
@@ -2888,17 +2863,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: &town-listers-powers
+        powers: &vt-town-listers-powers
           - power: property-assessment
             relevance: 3
             source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
-            quote: 'the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.'
-            citation: '32 V.S.A. § 4041'
-          - power: assessment-appeals
-            relevance: 2
-            source_url: https://legislature.vermont.gov/statutes/section/32/129/04222
-            quote: 'The listers shall meet at the time and place designated in such notice to hear all persons aggrieved as aforesaid who have filed their objections in writing and on that day, and from day to day thereafter, shall hear those appearing in person or by agents or attorneys until all such objections have been heard and considered.'
-            citation: '32 V.S.A. § 4222'
+            quote: 'On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.'
+            citation: '32 V.S.A. § 4041, property appraisal by listers'
         pay:
           local: true
         pay_range: null
@@ -2947,7 +2917,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -2996,7 +2966,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3045,7 +3015,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3094,7 +3064,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3143,7 +3113,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3192,7 +3162,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3241,7 +3211,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3290,7 +3260,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3339,7 +3309,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3388,7 +3358,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null
@@ -3437,7 +3407,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: *town-listers-powers
+        powers: *vt-town-listers-powers
         pay:
           local: true
         pay_range: null

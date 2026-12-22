@@ -1,8 +1,10 @@
 // The pure half of PIPE-records-openstates: a state's decoded dump rows to roll calls, member
 // votes, party tallies, service dates, measures, version dates, sponsors and source links. No
 // clock, environment or network here; the stage passes `checkedAt`.
+import { mississippiBillSourceUrl, newMexicoBillSourceUrl } from './openstates-history.ts';
 import { marylandBillSourceUrl } from './openstates-maryland.ts';
 import { oklahomaBillSourceUrl } from './openstates-oklahoma.ts';
+import { vermontBillSourceUrl } from './openstates-vermont.ts';
 import { createHash } from 'node:crypto';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import {
@@ -47,6 +49,12 @@ export type RawEvent = {
   readonly motionClassification: string | null;
   /** The first 10 characters of `start_date`. */
   readonly voteDate: string;
+  /** Full `start_date` from the dump when available, used for same-day chronological tie-breaking. */
+  readonly startDateRaw?: string | null;
+  /** Open States `identifier` column when present in the dump. */
+  readonly identifier?: string | null;
+  /** Open States `dedupe_key` column when present in the dump. */
+  readonly dedupeKey?: string | null;
   readonly result: string | null;
   readonly billId: string | null;
   /** `opencivicdata_votecount`: option to value, summed. */
@@ -302,7 +310,17 @@ export function iowaBillSourceUrl(
   return isSafe(encoded) ? encoded : null;
 }
 
+const BILL_SOURCE_REPAIRS = new Map([
+  ['MD', marylandBillSourceUrl],
+  ['MS', mississippiBillSourceUrl],
+  ['NM', newMexicoBillSourceUrl],
+  ['OK', oklahomaBillSourceUrl],
+  ['VT', vermontBillSourceUrl],
+]);
+
 const CA_LEGISLATURE = 'leginfo.legislature.ca.gov';
+const CA_BILL_PAGE =
+  /^https?:\/\/leginfo\.legislature\.ca\.gov\/faces\/billNavClient\.xhtml(?:[?#]|$)/i;
 
 /**
  * Prefer existing valid sources. Iowa's exact raw-space case is handled above.
@@ -328,8 +346,8 @@ export function measureSourceUrl(
     if (encoded !== null) bump(counts, 'bill_source_url_encoded');
     return encoded;
   }
-  if (bill.state === 'MD' || bill.state === 'OK') {
-    const repair = bill.state === 'MD' ? marylandBillSourceUrl : oklahomaBillSourceUrl;
+  const repair = BILL_SOURCE_REPAIRS.get(bill.state);
+  if (repair) {
     const secure = repair(urls, officialHosts, bill);
     if (secure !== null) bump(counts, 'bill_source_url_upgraded');
     return secure;
@@ -338,12 +356,17 @@ export function measureSourceUrl(
   const session = bill.session;
   if (session === undefined || !/^20[0-9][13579]20[0-9]{2}$/.test(session)) return null;
   if (Number(session.slice(0, 4)) + 1 !== Number(session.slice(4))) return null;
-  if (!/^(AB|SB) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
+  // The 2025-26 regular session also publishes these resolutions and amendments.
+  // This checks the source identity only. Classification stays with the original record.
+  const otherMeasure =
+    session === '20252026' &&
+    /^(ACR|SCR|AJR|SJR|ACA|SCA|HR|SR) [1-9][0-9]{0,3}$/.test(bill.identifier);
+  if (!otherMeasure && !/^(AB|SB) [1-9][0-9]{0,3}$/.test(bill.identifier)) return null;
   const id = session + '0' + bill.identifier.replace(' ', '');
   const raw = urls.find(
     (url) => url === `http://${CA_LEGISLATURE}/faces/billNavClient.xhtml?bill_id=${id}`,
   );
-  if (raw === undefined) return null;
+  if (raw === undefined || urls.some((url) => CA_BILL_PAGE.test(url) && url !== raw)) return null;
   const upgraded = upgrade(raw);
   if (upgraded === null || !isSafe(upgraded)) return null;
   bump(counts, 'bill_source_url_upgraded');
@@ -488,6 +511,99 @@ function bodyByteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+const RI_VOTE_REPORT_ID = /\/[HS]Votes\/votereport\.asp\?id=(\d+)/i;
+const VT_ROLL_CALL_ID = /\/loadBillRollCallDetails\/\d{4}\/(\d+)/i;
+const PA_ROLL_CALL_ID = /(?:^RC#|[?&]rcNum=)(\d+)/i;
+const WHOLE_NUMBER = /^(\d{1,12})$/;
+const ISO_TIME_WITH_CLOCK =
+  /^\d{4}-\d{2}-\d{2}[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?$/;
+
+/**
+ * Deterministic roll-call ordering key for `decideRollCalls` (DL-S21-C3):
+ * 1. Explicit monotonic source sequence number (RI votereport.asp id, VT loadBillRollCallDetails,
+ *    PA RC#/rcNum, or pure numeric dedupe_key/identifier such as NE) so `compareRollNumbers`
+ *    compares them numerically.
+ * 2. Normalized UTC time-of-day when `start_date` carries an explicit clock (OR, WY, PA, etc.).
+ * 3. Fallback to the vote event id's last 12 characters.
+ */
+export function extractRollNumber(
+  event: Pick<RawEvent, 'id' | 'startDateRaw' | 'identifier' | 'dedupeKey' | 'sources'>,
+): string {
+  const candidates = [event.identifier ?? '', event.dedupeKey ?? '', ...event.sources].filter(
+    (value) => value !== '',
+  );
+  for (const text of candidates) {
+    const ri = RI_VOTE_REPORT_ID.exec(text);
+    if (ri?.[1] !== undefined) return ri[1];
+    const vt = VT_ROLL_CALL_ID.exec(text);
+    if (vt?.[1] !== undefined) return vt[1];
+    const pa = PA_ROLL_CALL_ID.exec(text);
+    if (pa?.[1] !== undefined) return pa[1];
+  }
+  const numericKey = (event.dedupeKey ?? '').trim();
+  if (WHOLE_NUMBER.test(numericKey)) return numericKey;
+  const numericId = (event.identifier ?? '').trim();
+  if (WHOLE_NUMBER.test(numericId)) return numericId;
+
+  const rawDate = (event.startDateRaw ?? '').trim();
+  if (rawDate !== '' && ISO_TIME_WITH_CLOCK.test(rawDate)) {
+    const ms = Date.parse(rawDate);
+    if (Number.isFinite(ms)) {
+      const iso = new Date(ms).toISOString();
+      const time = iso.slice(11, 19);
+      return `${time}Z|${event.id.slice(-8)}`;
+    }
+  }
+  return event.id.slice(-12);
+}
+
+const ACTION_TEXT_BODIES: ReadonlySet<string> = new Set([
+  'or-house',
+  'or-senate',
+  'wy-house',
+  'wy-senate',
+  'ne-legislature',
+]);
+
+const EXPLICIT_FAIL_TEXT =
+  /\b(?:bill failed|failed to (?:pass|adopt|advance|concur|override)|do pass failed|failed introduction|refused to concur|motion failed|did not pass|not adopted|indefinitely postponed|failed\b\s*[:\d])/i;
+const EXPLICIT_PASS_TEXT =
+  /\b(?:passed on final reading|3rd reading:\s*passed|bill passed|adopted|advanced to|readvanced to|concurred in|concur:\s*passed)\b/i;
+
+/**
+ * Resolve `passed` for chambers where Open States dump `result` disagrees with the chamber's own
+ * action text (DL-S21-C4: OR, WY, NE). Explicit unambiguous action text wins over a disagreeing
+ * dump flag; conflicting pass/fail wording yields null rather than guessing.
+ */
+export function resolveRollCallPassed(
+  bodyKey: string,
+  motion: string,
+  dumpResult: string,
+): { readonly passed: boolean | null; readonly corrected: boolean } {
+  const dumpPassed = dumpResult === 'pass' ? true : dumpResult === 'fail' ? false : null;
+  if (!ACTION_TEXT_BODIES.has(bodyKey)) {
+    return { passed: dumpPassed, corrected: false };
+  }
+  const hasFail = EXPLICIT_FAIL_TEXT.test(motion);
+  const hasPass = !hasFail && EXPLICIT_PASS_TEXT.test(motion);
+  if (hasFail && EXPLICIT_PASS_TEXT.test(motion)) {
+    // Both fail and pass markers appear (e.g. "failed to adopt ... and repass bill"):
+    // "failed to adopt" is explicitly negated; confirm whether a standalone pass also exists.
+    const stripped = motion.replace(/\bfailed to (?:pass|adopt|advance|concur|override)\b/gi, '');
+    if (EXPLICIT_PASS_TEXT.test(stripped)) {
+      return { passed: null, corrected: dumpPassed !== null };
+    }
+    return { passed: false, corrected: dumpPassed !== false };
+  }
+  if (hasFail) {
+    return { passed: false, corrected: dumpPassed !== false };
+  }
+  if (hasPass) {
+    return { passed: true, corrected: dumpPassed !== true };
+  }
+  return { passed: dumpPassed, corrected: false };
+}
+
 /**
  * One vote event as a roll call and its linked member votes, or null when it is
  * skipped (counted). Rows without a `voter_id` are never written and no voter name is kept.
@@ -585,12 +701,13 @@ export function buildRollCall(
       : null;
   if (event.billId !== null && bill === null) bump(counts, 'vote_events_bill_missing');
   const title = bill === null ? '' : cleanText(bill.title ?? '');
-  const passed = result === 'pass' ? true : result === 'fail' ? false : null;
+  const resolved = resolveRollCallPassed(event.bodyKey, motion, result);
+  if (resolved.corrected) bump(counts, 'roll_call_passed_from_action_text');
   const rollCall: IngestRollCall = {
     source_key: sourceKey,
     body_key: event.bodyKey,
     session: ctx.sessionIdentifier,
-    roll_number: event.id.slice(-12),
+    roll_number: extractRollNumber(event),
     vote_date: event.voteDate,
     motion_text: cutChars(motion, MOTION_MAX),
     question: cutChars(motion, QUESTION_MAX),
@@ -605,7 +722,7 @@ export function buildRollCall(
     party_tallies: partyTallies,
     tally_only: tallyOnly,
     result: cutChars(result, RESULT_MAX),
-    passed,
+    passed: resolved.passed,
     source_url: link.url,
     cross_check: 'openstates',
     checked_at: ctx.checkedAt,

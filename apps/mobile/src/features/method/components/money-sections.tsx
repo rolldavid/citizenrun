@@ -27,6 +27,16 @@ export type MoneyPart = NonNullable<ReadyData['money']>;
 export type Money = Extract<MoneyPart, { status: 'ready' }>['data'];
 type FilerStatus = Money['filersByStatus'][number]['status'];
 
+/**
+ * The anchors of the two sections that say where the depth of the Funding and Record sections comes
+ * from: how donors are grouped, and where executive actions are read.
+ */
+export type DepthAnchor = 'sources' | 'executive';
+/** Every anchor a section of the page is drawn under. */
+export type PageAnchor = MethodSectionAnchor | DepthAnchor;
+/** The anchors of the sections the money part draws. */
+type MoneyAnchor = MethodAnchor | 'sources';
+
 /** The page's sections that say how money is shown, in the page's order. */
 export const MONEY_ANCHORS = [
   'money',
@@ -35,10 +45,11 @@ export const MONEY_ANCHORS = [
   'order',
   'pages',
   'platforms',
+  'sources',
   'status',
   'not-shown',
   'cannot-show',
-] as const satisfies readonly MethodAnchor[];
+] as const satisfies readonly MoneyAnchor[];
 
 const STATUSES = [
   'reconciled',
@@ -69,7 +80,7 @@ function known(text: string): DisplayValue {
 }
 
 /** The headings of the page's sections, by anchor: an anchor is a part of an address, not a key. */
-export function sectionTitles(t: MethodT): Readonly<Record<MethodSectionAnchor, string>> {
+export function sectionTitles(t: MethodT): Readonly<Record<PageAnchor, string>> {
   return {
     money: t('method:section.money'),
     kinds: t('method:section.kinds'),
@@ -77,6 +88,8 @@ export function sectionTitles(t: MethodT): Readonly<Record<MethodSectionAnchor, 
     order: t('method:section.order'),
     pages: t('method:section.pages'),
     platforms: t('method:section.platforms'),
+    sources: t('method:sources.title'),
+    executive: t('method:executive.title'),
     status: t('method:section.status'),
     'not-shown': t('method:section.notShown'),
     'cannot-show': t('method:section.cannotShow'),
@@ -91,11 +104,11 @@ export function sectionTitles(t: MethodT): Readonly<Record<MethodSectionAnchor, 
 }
 
 /** The id of a section, and of a table in it. */
-export function sectionTestID(anchor: MethodSectionAnchor): string {
+export function sectionTestID(anchor: PageAnchor): string {
   return `${SECTION_ID}-${anchor}`;
 }
 
-function tableTestID(anchor: MethodAnchor): string {
+function tableTestID(anchor: MoneyAnchor): string {
   return `${sectionTestID(anchor)}-table`;
 }
 
@@ -119,7 +132,7 @@ export function NumberedList({ items }: { items: readonly string[] }): JSX.Eleme
 
 export type MoneySectionsProps = {
   money: Money;
-  titles: Readonly<Record<MethodAnchor, string>>;
+  titles: Readonly<Record<MoneyAnchor, string>>;
   /** The anchor the page lands on, and where its heading is handed over; null for none. */
   landing: string | null;
   landingRef: RefObject<ViewInstance | null>;
@@ -127,10 +140,11 @@ export type MoneySectionsProps = {
 };
 
 /**
- * The nine sections that say how money is shown: what Funding lists, the kinds of row, the numbers
- * the rules use, the order, which committees have a page, the payment platforms, how complete each
- * committee's rows are with today's counts, whose rows are not shown, and what no public record
- * shows. Every figure is the one that was sent; a count nobody sent is not known yet, never zero.
+ * The ten sections that say how money is shown: what Funding lists, the kinds of row, the numbers
+ * the rules use, the order, which committees have a page, the payment platforms, how donors are
+ * grouped, how complete each committee's rows are with today's counts, whose rows are not shown,
+ * and what no public record shows. Every figure is the one that was sent; a count nobody sent is
+ * not known yet, never zero.
  */
 export function MoneySections({
   money,
@@ -142,7 +156,7 @@ export function MoneySections({
   const { t, plain, lines, locale } = words;
   const { thresholds, ruleM } = money;
   const section = (
-    anchor: MethodAnchor,
+    anchor: MoneyAnchor,
   ): { anchor: string; title: string; ref?: RefObject<ViewInstance | null>; testID: string } => ({
     anchor,
     title: titles[anchor],
@@ -275,6 +289,10 @@ export function MoneySections({
             testID={tableTestID('platforms')}
           />
         )}
+      </MethodSection>
+
+      <MethodSection {...section('sources')}>
+        <Paragraphs texts={[t('method:sources.body')]} />
       </MethodSection>
 
       <MethodSection {...section('status')}>

@@ -851,11 +851,12 @@ describe('Arizona statute pass, school', () => {
   });
 
   it('elected superintendents, and no elected regents', () => {
-    for (const [county, name] of [
-      [MARICOPA, 'Maricopa'],
-      [GREENLEE, 'Greenlee'],
+    for (const [county, name, salary] of [
+      [MARICOPA, 'Maricopa', 9_660_000],
+      [GREENLEE, 'Greenlee', 8_380_000],
     ] as const) {
       const office = mergedOffice(county, 'school-superintendent');
+      expect(office.pay_annual_cents).toBe(salary);
       expect([office.title, office.seats]).toEqual([`${name} County School Superintendent`, 1]);
     }
     const state = mergedOffice('state:AZ', 'state-education-board');

@@ -229,11 +229,11 @@ describe('South Dakota counties fragment', () => {
     );
     expect(
       tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
-    ).toEqual([['party_primary', null, '2026-03-31']]);
+    ).toEqual([['party_primary', '2026-01-01', '2026-03-31']]);
     const general = electionsOf(run, sheriff.slug).find((e) => e.kind === 'general');
-    expect(tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
-      ['independent', '2026-04-28'],
-    ]);
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([['independent', '2026-01-01', '2026-04-28']]);
   });
 
   it('no write-in track', () => {

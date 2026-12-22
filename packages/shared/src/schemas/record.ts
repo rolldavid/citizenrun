@@ -400,6 +400,8 @@ export const CommitteeSeatViewSchema = z
     sources: z.array(z.strictObject({ sourceId: z.string().min(1).max(60), url: HttpsUrlSchema })),
     conflict: z.boolean(),
     checkedAt: InstantSchema,
+    // The seat as a sentence: one `record.committee_*` line by its role.
+    line: RenderedLineSchema,
   })
   .meta({ id: 'CommitteeSeatView' });
 export type CommitteeSeatView = z.infer<typeof CommitteeSeatViewSchema>;
@@ -427,6 +429,9 @@ export const AttendancePeriodSchema = z
     complete: z.boolean(),
     sourceUrl: HttpsUrlSchema,
     asOf: DateSchema,
+    // `record.attendance` (present out of held, O-N), then `record.attendance_excused` when the
+    // source records excused absences.
+    lines: LinesSchema,
   })
   .meta({ id: 'AttendancePeriod' });
 export type AttendancePeriod = z.infer<typeof AttendancePeriodSchema>;
@@ -467,6 +472,8 @@ export const ExecutiveActionRowSchema = z
       z.object({ kind: z.enum(['source', 'document']), url: z.string(), host: z.string() }),
     ),
     checkedAt: InstantSchema,
+    // The act as a sentence: one `record.exec_*` line by its kind.
+    line: RenderedLineSchema,
   })
   .meta({ id: 'ExecutiveActionRow' });
 export type ExecutiveActionRow = z.infer<typeof ExecutiveActionRowSchema>;
@@ -476,6 +483,20 @@ export const ExecutiveActionRowPageSchema = pageSchema(
   'ExecutiveActionRowPage',
 );
 export type ExecutiveActionRowPage = z.infer<typeof ExecutiveActionRowPageSchema>;
+
+/**
+ * The executive block of a person's Record section: `record.exec_summary` per year, newest first,
+ * the latest acts, the count of every act shown, and the app path of the whole list.
+ */
+export const PersonExecutiveSchema = z
+  .object({
+    summary: LinesSchema,
+    latest: z.array(ExecutiveActionRowSchema).max(3),
+    total: CountSchema,
+    href: z.string(),
+  })
+  .meta({ id: 'PersonExecutive' });
+export type PersonExecutive = z.infer<typeof PersonExecutiveSchema>;
 
 /** The claimed owner's reply on one topic, plain text. */
 export const PersonReplySchema = z
@@ -585,6 +606,8 @@ export const PersonRecordSchema = z
     minutesUrl: HttpsUrlSchema.nullable(),
     bodies: z.array(RecordBodyViewSchema),
     topics: z.array(RecordTopicSchema),
+    // Null for a person with no executive act shown.
+    executive: PersonExecutiveSchema.nullable(),
     footers: LinesSchema,
     itemUrl: z.string(),
   })
@@ -725,6 +748,9 @@ export const RecordVoteRowSchema = z
     // The minutes' vote sentence as printed (`roll_calls.source_quote`); null for a structured row
     // and while the vote or the measure is held.
     sourceQuote: z.string().nullable(),
+    // `record.from_minutes` for a vote read from the minutes, `record.from_legistar` for a Legistar
+    // record; null for any other source.
+    sourceLine: RenderedLineSchema.nullable(),
     itemUrl: z.string(),
   })
   .meta({ id: 'RecordVoteRow' });

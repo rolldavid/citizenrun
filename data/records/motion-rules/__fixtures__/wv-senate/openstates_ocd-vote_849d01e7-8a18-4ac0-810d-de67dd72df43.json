@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:39:28.83924+00",
+      "2026-10-28 04:39:28.839259+00",
+      "{}",
+      "ocd-vote/849d01e7-8a18-4ac0-810d-de67dd72df43",
+      "",
+      "Constitutional Rule Suspended",
+      "{}",
+      "2026-03-14",
+      "pass",
+      "ocd-bill/6a41b6bf-8902-40eb-9eec-8ad94e590fa3",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/03-14-0607.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dff6a6d5-720e-45ff-bc5a-a0b270dd4f79",
+        "yes",
+        "34",
+        "ocd-vote/849d01e7-8a18-4ac0-810d-de67dd72df43"
+      ],
+      [
+        "5b0366a3-2ac7-4eb1-9ba8-27df054f5d2e",
+        "no",
+        "0",
+        "ocd-vote/849d01e7-8a18-4ac0-810d-de67dd72df43"
+      ],
+      [
+        "4368f2c8-ab54-4cff-a6e7-f2940e10ce6a",
+        "absent",
+        "0",
+        "ocd-vote/849d01e7-8a18-4ac0-810d-de67dd72df43"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-06 17:40:29.803596+00",
+      "2026-10-28 04:28:35.203747+00",
+      "{}",
+      "ocd-bill/6a41b6bf-8902-40eb-9eec-8ad94e590fa3",
+      "HB 5277",
+      "Supplemental Appropriation to the Department of Health Facilities-Welch Community Hospital, William R. Sharpe Jr. Hospital, and Mildred Mitchell-Bateman Hospital from the Unappropriated Surplus Balance",
+      "{bill}",
+      "{\"Governor -- Bills Requested By\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-02-06",
+      "2026-06-26",
+      "Chapter 41, Acts, Regular Session, 2026",
+      "2026-03-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "86327793-36b5-4663-9d32-70fb24afb4fa",
+        "Enrolled Version",
+        "",
+        "ocd-bill/6a41b6bf-8902-40eb-9eec-8ad94e590fa3",
+        "{}",
+        ""
+      ],
+      [
+        "fd32704e-469e-42be-8a27-f49f62ff4888",
+        "Engrossed Version",
+        "",
+        "ocd-bill/6a41b6bf-8902-40eb-9eec-8ad94e590fa3",
+        "{}",
+        ""
+      ],
+      [
+        "a583b08f-aa1e-475a-9b1c-56725c62211b",
+        "Introduced Version",
+        "",
+        "ocd-bill/6a41b6bf-8902-40eb-9eec-8ad94e590fa3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

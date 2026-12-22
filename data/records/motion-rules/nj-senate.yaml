@@ -1,0 +1,48 @@
+# DATA-records-motion-rules
+# The source writes each floor roll call with the action code of the Legislature's own vote record
+# ("3RDG FINAL PASSAGE", "CONCUR ASMB AMEND") and files the committee votes under the chamber with
+# the committee's report ("Reported out of Senate committee with amendments"). A conditionally
+# vetoed bill is amended to the Governor's recommendations on second reading ("ADOPT GR") and then
+# passed again on third reading, which the vote record writes "CONCUR GOV REC" (Senate Rules 23:4
+# and 23:5). "TABLE MOTION" tables a pending motion to amend the bill on the floor; "SENATE
+# SUBSTITUTE" adopts a Senate substitute for the bill; "MOTION" is a motion to suspend a rule.
+body: nj-senate
+version: '2026.1'
+rules:
+  - id: nj-senate-committee-report
+    match:
+      {
+        question_pattern: '^(Not r|R)eported( favorably| without recommendation)? out of ((Assembly|Senate) )?[Cc]ommittee( with [Aa]mendments| with [Ss]ubstitutes| as a substitute)?$',
+      }
+    kind: committee
+  - id: nj-senate-adopt-governors-recommendations
+    match: { question: 'ADOPT GR' }
+    kind: amendment
+  - id: nj-senate-amend
+    match: { question: 'AMEND' }
+    kind: amendment
+  - id: nj-senate-substitute
+    match: { question: 'SENATE SUBSTITUTE' }
+    kind: amendment
+  - id: nj-senate-table-a-motion
+    match: { question: 'TABLE MOTION' }
+    kind: amendment
+  - id: nj-senate-motion
+    match: { question: 'MOTION' }
+    kind: procedure
+  - id: nj-senate-reconsider-or-rescind
+    match: { question_pattern: '^(RECONSIDER|RESCIND VOTE)$' }
+    kind: procedure
+  - id: nj-senate-suspend-a-rule
+    match: { question_pattern: '^SUSPEND (RULE )?[0-9]+:[0-9]+[a-z]?$' }
+    kind: procedure
+  - id: nj-senate-concur-in-assembly-amendments
+    match: { question_pattern: '^CONCUR ASMB AM(END|/AM)$' }
+    kind: passage
+  - id: nj-senate-pass-with-governors-recommendations
+    match: { question: 'CONCUR GOV REC' }
+    kind: passage
+  - id: nj-senate-final-passage
+    match: { question: '3RDG FINAL PASSAGE' }
+    kind: passage
+default: unknown

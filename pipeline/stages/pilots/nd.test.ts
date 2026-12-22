@@ -659,20 +659,21 @@ describe('North Dakota statute pass, merged', () => {
     expect(powersOf('counties', SLOPE_COUNTY, 'Slope County Board of Commissioners')).toEqual([]);
   });
 
-  it('municipal: a township board zones and levies, its assessor assesses, its clerk has none', () => {
-    // 58-03-11 at 3; 58-06-01(9), 24-06-19, 57-09-04, 58-04-01 and 21-04-05, each 2.
+  it('municipal: a township board equalizes and names the depository, its assessor and clerk act', () => {
+    // 57-09-01 and 57-09-04 at 3; 24-06-02 and 21-04-05, each 2.
     expect(cited('municipal', MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors')).toEqual([
-      ['assessment-appeals', 2, CODE('t57c09')],
-      ['election-administration', 2, CODE('t58c04')],
+      ['assessment-appeals', 3, CODE('t57c09')],
       ['local-transport-funding', 2, CODE('t24c06')],
-      ['property-tax-levy', 2, CODE('t58c06')],
       ['public-fund-investment', 2, CODE('t21c04')],
-      ['zoning-land-use', 3, CODE('t58c03')],
     ]);
+    // 57-09-04 and 57-09-06 at 3.
     expect(cited('municipal', MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([
-      ['property-assessment', 2, CODE('t57c02')],
+      ['property-assessment', 3, CODE('t57c09')],
     ]);
-    expect(powersOf('municipal', MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual([]);
+    // 58-04-05 and 58-04-13 at 2: the clerk keeps the poll list.
+    expect(cited('municipal', MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual([
+      ['election-administration', 2, CODE('t58c04')],
+    ]);
     // A commission city's board zones its own territory (40-47-01) at 3.
     const fargo = powersOf('municipal', FARGO, 'Fargo city Board of City Commissioners');
     expect(fargo.find((r) => r[0] === 'zoning-land-use')?.slice(0, 2)).toEqual([

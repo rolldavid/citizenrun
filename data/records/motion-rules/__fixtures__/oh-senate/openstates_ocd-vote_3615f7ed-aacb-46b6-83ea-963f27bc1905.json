@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-09 03:35:21.711459+00",
+      "2024-05-09 03:35:21.711484+00",
+      "{}",
+      "ocd-vote/3615f7ed-aacb-46b6-83ea-963f27bc1905",
+      "",
+      "Reported - Substitute",
+      "{committee-passage}",
+      "2024-05-08",
+      "pass",
+      "ocd-bill/1fa996cd-7fea-4855-99ef-573a2ca4bfe5",
+      null,
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "ocd-organization/401c065d-0f85-4c93-b87b-1675a7ef6c1a",
+      "0",
+      "HB114:790523"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c48f0edd-4ed1-4717-9955-b53f079f683c",
+        "yes",
+        "4",
+        "ocd-vote/3615f7ed-aacb-46b6-83ea-963f27bc1905"
+      ],
+      [
+        "225e68e1-d067-41ec-bb25-751a49ed1221",
+        "no",
+        "1",
+        "ocd-vote/3615f7ed-aacb-46b6-83ea-963f27bc1905"
+      ],
+      [
+        "9d5da9be-2f63-498c-a9dc-9e48f81b7c72",
+        "absent",
+        "0",
+        "ocd-vote/3615f7ed-aacb-46b6-83ea-963f27bc1905"
+      ],
+      [
+        "b29bfbf0-6e52-46e7-9275-10e386e8eba8",
+        "excused",
+        "0",
+        "ocd-vote/3615f7ed-aacb-46b6-83ea-963f27bc1905"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-16 16:47:33.344578+00",
+      "2024-12-13 21:47:29.435677+00",
+      "{}",
+      "ocd-bill/1fa996cd-7fea-4855-99ef-573a2ca4bfe5",
+      "HB 114",
+      "Allow candidate pay certain child care costs with campaign funds",
+      "{bill}",
+      "{\"Campaign Finance\",Elections,Elections}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "62f7aff3-c56d-44d0-a4d3-61a3b34a2940",
+      "2023-03-16",
+      "2024-05-08",
+      "Reported",
+      "2024-05-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cbe8f2fd-2dd4-4c70-aa2e-cf99c261c91a",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/1fa996cd-7fea-4855-99ef-573a2ca4bfe5",
+        "{}",
+        ""
+      ],
+      [
+        "32f6136b-e70e-419d-b5a1-15650a314c54",
+        "As Reported by the Senate General Government Committee",
+        "",
+        "ocd-bill/1fa996cd-7fea-4855-99ef-573a2ca4bfe5",
+        "{}",
+        ""
+      ],
+      [
+        "63f6fc7f-c2c7-42f1-a1dc-25b36db2497f",
+        "As Passed by the House",
+        "",
+        "ocd-bill/1fa996cd-7fea-4855-99ef-573a2ca4bfe5",
+        "{}",
+        ""
+      ],
+      [
+        "70049343-89f0-4044-8f2a-db48610b7506",
+        "As Reported by the House Government Oversight Committee",
+        "",
+        "ocd-bill/1fa996cd-7fea-4855-99ef-573a2ca4bfe5",
+        "{}",
+        ""
+      ],
+      [
+        "99fabfe3-241e-45d9-8d9f-f6d2e822cdd4",
+        "As Introduced",
+        "",
+        "ocd-bill/1fa996cd-7fea-4855-99ef-573a2ca4bfe5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

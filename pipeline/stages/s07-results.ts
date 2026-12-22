@@ -124,7 +124,7 @@ import type {
   Unmapped,
 } from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
-import { inventoryOffices, localOfficeLookup } from './s07-results-local.ts';
+import { IndianaTrusteeReturns, inventoryOffices, localOfficeLookup } from './s07-results-local.ts';
 import type { LocalMapContext, LocalOffice, LocalUnmapped } from './s07-results-local.ts';
 import { ContestsInputMissing, DEFAULT_S03_CONTESTS_DEPS } from './s03-contests.ts';
 import type { HistoryStageModule } from './s03-contests.ts';
@@ -152,6 +152,12 @@ import {
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
+import {
+  DISTRICT_HISTORY,
+  districtHistory,
+  geometryDigest,
+  type DistrictHistory,
+} from './shared/district-history.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S07_RESULTS_FILES = Object.freeze({
@@ -737,6 +743,10 @@ async function readLocalRows(
   x: Parameters<typeof readYear>[1],
   read: YearRead,
 ): Promise<void> {
+  const trustees =
+    x.state === 'IN' && source.datasetId === 'medsl-precinct-2022'
+      ? new IndianaTrusteeReturns()
+      : null;
   try {
     for await (const item of readMedslLocalRows(source.lines(), x.state)) {
       if (source.datasetId === MEDSL_LOCAL_2018.datasetId) {
@@ -759,12 +769,22 @@ async function readLocalRows(
       }
       const found = x.local(item);
       if ('unmapped' in found) {
+        trustees?.reject(item);
         bump(read.counts, found.unmapped === 'no_office' ? 'local_no_office' : 'local_unplaced');
         addUnmapped(read.unmapped, item, found.unmapped, 1);
         continue;
       }
       const kind = contestKind(medsl, found.slug, item.date, x.retention);
       accumulate(read, item, kind, found.slug, source, x);
+    }
+    if (trustees !== null) {
+      for (const [key, acc] of read.contests) {
+        if (acc.origin.dataverse !== MEDSL_LOCAL_DATAVERSE) continue;
+        const reason = trustees.hold(acc.origin.office, acc.tally);
+        if (reason === null) continue;
+        bump(read.counts, 'skipped:' + reason);
+        read.contests.delete(key);
+      }
     }
   } catch (error) {
     if (!(error instanceof MedslHeaderError) || source.datasetId === MEDSL_LOCAL_2018.datasetId) {
@@ -1412,6 +1432,7 @@ async function runPart(
     return part === 'state' ? keepElectorOutput(ctx, opts) : electorPart(ctx, opts);
   }
   const hosts = await (deps.resultsHosts ?? defaultResultsHosts)();
+  let crosswalk: readonly DistrictHistory[] = [];
   const write = async (
     results: readonly Readonly<Record<string, unknown>>[],
     unmapped: readonly Readonly<Record<string, unknown>>[],
@@ -1423,12 +1444,14 @@ async function runPart(
       await opts.out.writeRows(S07_RESULTS_FILES.results, results),
       await opts.out.writeRows(S07_RESULTS_FILES.unmapped, unmapped),
       await opts.out.writeRows(S07_RESULTS_FILES.coverage, coverage),
+      ...(crosswalk.length === 0 ? [] : [await opts.out.writeRows(DISTRICT_HISTORY, crosswalk)]),
     ],
     checks,
     datasets,
   });
 
   if (part === 'state') {
+    crosswalk = await districtHistory(ctx, state);
     // Never the MEDSL path: the previous output's MEDSL rows, files and checks are kept.
     const previous = await previousOutput(ctx, state);
     const medsl = previous.results.filter((item) => !isStateExportRow(item.row, hosts));
@@ -1515,6 +1538,7 @@ async function runPart(
   if (fresh.kind === 'failed') {
     return fresh.result;
   }
+  crosswalk = fresh.crosswalk;
   const previous = await previousOutput(ctx, state);
   const previousExport = previous.results.filter((item) => isStateExportRow(item.row, hosts));
   const medsl: (StoredRow | BResult)[] = [...fresh.results];
@@ -1607,6 +1631,7 @@ type MedslPart =
       kind: 'rows';
       results: readonly BResult[];
       historyKeys: ReadonlySet<string>;
+      crosswalk: readonly DistrictHistory[];
       unmapped: readonly UnmappedRow[];
       coverage: z.infer<typeof CoverageRowSchema>[];
       /** The conflicts report's rows of the precincts whose modes sum to more than their TOTAL. */
@@ -1684,6 +1709,7 @@ async function medslPart(
   if (stateFips === undefined) {
     throw new ResultsInputMissing(state, 's01-base districts output with the state district');
   }
+  const geometrySha256 = await geometryDigest(ctx, state);
   const geometry = await loadStageRows(ctx, 's01-base', state, 'geometry', BGeometrySchema);
   if (geometry === null) {
     throw new ResultsInputMissing(state, 's01-base geometry output');
@@ -1730,6 +1756,7 @@ async function medslPart(
 
   // 3. Past layers and the overlap.
   const past: PastShape[] = [];
+  const layers: { year: number; layer: PastLayer; file: string; pastSha256: string }[] = [];
   const pastFeatures = new Map<string, string[]>();
   // The names a label rule reads (D-313), of the legislative layers.
   const pastNames = new Map<string, LabelFeature[]>();
@@ -1744,7 +1771,8 @@ async function medslPart(
         });
         continue;
       }
-      const dataset = pastDataset(layer);
+      layers.push({ year, layer, file: loaded.file, pastSha256: loaded.sha256 });
+      const dataset = loaded.dataset ?? pastDataset(layer);
       datasets[`${dataset}:${String(year)}`] = datasetEntry(ctx, dataset, String(year));
       pastFeatures.set(
         `${String(year)}|${layer}`,
@@ -1774,6 +1802,12 @@ async function medslPart(
             log: ctx.log,
           },
         );
+  const crosswalk = await districtHistory(ctx, state, {
+    stateFips,
+    geometrySha256,
+    layers,
+    overlap,
+  });
   const map = mapContext({
     state,
     stateFips,
@@ -2017,6 +2051,7 @@ async function medslPart(
     kind: 'rows',
     results,
     historyKeys,
+    crosswalk,
     unmapped: unmappedRows,
     coverage,
     modeConflicts,

@@ -18,6 +18,7 @@ import {
   setUserIssues,
 } from '@citizenrun/db/testing';
 import {
+  CandidacyViewPageSchema,
   EASE_WEIGHTS,
   ERROR_CODES,
   ErrorEnvelopeSchema,
@@ -523,6 +524,50 @@ describe('GET /v1/offices/:idOrSlug', () => {
     expect((await detailOf(single.slug)).boardControl).toBeNull();
   });
 
+  it('negotiates daily pay while keeping the separate maximum, rank and unrelated proof', async () => {
+    const office = await cityOffice({
+      payKind: 'stipend',
+      payPeriod: 'day',
+      payAmountCents: 12500,
+      payMaxCents: 15000,
+      payMaxPeriod: 'day',
+      hoursPerWeek: '5',
+      fieldMeta: {
+        pay_kind: PROOF,
+        pay_amount_cents: PROOF,
+        pay_period: PROOF,
+        pay_max_cents: PROOF,
+        pay_max_period: PROOF,
+        hours_per_week: PROOF,
+      },
+    });
+    const [old, current] = await Promise.all([
+      detailOf(office.slug, { client: 'web/1.4.0' }),
+      detailOf(office.slug, { client: 'web/1.4.0', headers: { 'X-OS-Pay-Period': 'day' } }),
+    ]);
+    expect(current).toMatchObject({ payKind: 'stipend', payPeriod: 'day', payAmountCents: 12500 });
+    expect(old).toMatchObject({
+      payKind: null,
+      payPeriod: null,
+      payAmountCents: null,
+      payAnnualCents: null,
+      termPayCents: null,
+      effectiveHourlyCents: null,
+      payMaxPeriod: 'day',
+      payMaxCents: 15000,
+      paySort: current.paySort,
+      rankInputs: current.rankInputs,
+    });
+    for (const key of ['payKind', 'payPeriod', 'payAmountCents'] as const) {
+      expect(old.fieldMeta[key]).toBeUndefined();
+      expect(current.fieldMeta[key]).toBeDefined();
+    }
+    for (const key of ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek'] as const) {
+      expect(old.fieldMeta[key]).toBeDefined();
+      expect(old.fieldMeta[key]).toEqual(current.fieldMeta[key]);
+    }
+  });
+
   it('term pay and hourly pay', async () => {
     const paid = await cityOffice({
       payAnnualCents: 5_294_100,
@@ -700,6 +745,41 @@ describe('GET /v1/offices/:idOrSlug', () => {
 });
 
 // E-OFF-01's score cases: the scores of the office page.
+describe('GET /v1/offices/:idOrSlug candidates', () => {
+  it('OfficeDetail holds at most 20 candidates and candidatesCount counts them all', async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice();
+    const sooner = await insertElection(db, { officeId: office.id, electionDate: day(30) });
+    const later = await insertElection(db, { officeId: office.id, electionDate: day(90) });
+    const past = await insertElection(db, { officeId: office.id, electionDate: day(-30) });
+    for (let n = 0; n < 12; n += 1) {
+      await insertCandidacy(db, {
+        electionId: later.id,
+        status: n % 2 === 0 ? 'on_ballot' : 'committee_registered',
+      });
+      await insertCandidacy(db, {
+        electionId: sooner.id,
+        status: n % 3 === 0 ? 'filed' : 'qualified',
+      });
+    }
+    // Neither a past election's candidacy nor a roster-only person is counted.
+    await insertCandidacy(db, { electionId: past.id });
+    const roster = await insertPerson(db, { rosterOnly: true });
+    await insertCandidacy(db, { electionId: sooner.id, personId: roster.id });
+
+    const detail = await detailOf(office.slug);
+    expect(detail.candidatesCount).toBe(24);
+    expect(detail.candidates).toHaveLength(20);
+    // The first 20 of E-OFF-02's order.
+    const response = await get(`${office.id}/candidates`, { query: { limit: '20' } });
+    const listed = CandidacyViewPageSchema.parse(await response.json());
+    expect(detail.candidates.map((item) => item.id)).toEqual(listed.items.map((item) => item.id));
+    expect(detail.candidates.slice(0, 12).every((item) => item.electionId === sooner.id)).toBe(
+      true,
+    );
+  });
+});
+
 describe('GET /v1/offices/:idOrSlug scores', () => {
   // S = 0.8, P = 1, T = 1, as J-score.offices would store them.
   const SCORED = { scale: '0.8', pivot: '1', termFactor: '1', ease: '50' } as const;

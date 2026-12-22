@@ -77,7 +77,13 @@ async function official(slug = 'fixture-legislator') {
 }
 
 async function linesOf(personId: string, scope = STATE): Promise<StateLobbyingLine[]> {
-  const lines = await personLobbyingLines(testApp.deps.db, await readContext(), personId, scope);
+  const lines = await personLobbyingLines(
+    testApp.deps.db,
+    await readContext(),
+    personId,
+    scope,
+    'Fixture Legislator',
+  );
   return lines.map((l) => StateLobbyingLineSchema.parse(l));
 }
 
@@ -128,6 +134,15 @@ describe("a person's state lobbying lines", () => {
       amountText: 'Travel and lodging',
       sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
       checkedAt: expect.stringMatching(/Z$/) as unknown,
+      // The employer's report about the official: the organisation, the official and the year.
+      line: {
+        template: 'money.lobby_expense_no_amount',
+        values: {
+          organization: lines[1]?.employerName ?? '',
+          person: 'Fixture Legislator',
+          period: 2025,
+        },
+      },
     });
     expect(lines[0]).toMatchObject({ amountCents: 500_000, amountText: '$5,000' });
   });
@@ -197,7 +212,10 @@ describe("a person's state lobbying lines", () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]?.employerName).toBe('Fixture Employer Reviewed');
     expect(JSON.stringify(lines).toUpperCase()).not.toContain(SPELLING_MARKER);
-    expect([...keysOf(lines)].sort()).toEqual([...LINE_KEYS].sort());
+    // The line's own keys: a template, and the organisation, the official and the year it names.
+    expect([...keysOf(lines)].sort()).toEqual(
+      [...LINE_KEYS, 'line', 'template', 'values', 'organization', 'person', 'period'].sort(),
+    );
     expect([...keysOf(lines)].filter((k) => /vote|roll|position|label|claim/i.test(k))).toEqual([]);
     expect(findForbiddenKeys(lines)).toEqual([]);
   });
@@ -412,6 +430,93 @@ describe('a state scope and a Form 3L row, service level', () => {
       { template: 'money.link_state_report', values: { agency: 'Fixture State Ethics Agency' } },
     ]);
     expect(rows.map((r) => r.committee.name)).toEqual(['Fixture ZZ Builders', 'Fixture ZZ Guild']);
+  });
+
+  it('totalsCheck carries the conflict line for a conflicting period and is null for a federal period', async () => {
+    const db = testApp.deps.db;
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    const summaryUrl = 'https://cf.example.test/fixture-summary/1';
+    const read = async (personId: string) => {
+      const built = await buildPersonMoney(
+        db,
+        await readContext(),
+        personId,
+        {},
+        { credits: m.credits },
+      );
+      if (built === 'not_found') {
+        throw new Error('not found');
+      }
+      return PersonMoneySchema.parse(built);
+    };
+    // A state person cycle from a bundle with no totals check sends none.
+    const before = await read(m.race.candidateB.id);
+    expect(before.periods.map((p) => p.totalsCheck)).toEqual([null]);
+
+    // The summary states 1% more than the itemised rows: stored as a conflict, sent as filed.
+    await db.execute(
+      sql`update money_person_cycles
+          set second_source_cents = 505000, second_source_url = ${summaryUrl},
+              totals_agreement = 'conflict'
+          where person_id = ${m.race.candidateB.id}::uuid and scope = 'ZZ'`,
+    );
+    const conflict = await read(m.race.candidateB.id);
+    const [period] = conflict.periods;
+    expect(period?.totalsCheck).toEqual({
+      agreement: 'conflict',
+      rowsCents: 500_000,
+      secondSourceCents: 505_000,
+      secondSourceUrl: summaryUrl,
+      line: {
+        template: 'money.totals_conflict',
+        values: {
+          name: 'Fixture Candidate B',
+          agency: 'Fixture State Ethics Agency',
+          rowsCents: 500_000,
+          secondSourceCents: 505_000,
+          from: '2023-01-01',
+          to: '2024-12-31',
+        },
+      },
+    });
+    // The state summary is a separate field and is unchanged by the check.
+    expect(conflict.stateSummary).toEqual(before.stateSummary);
+
+    // An agreeing period has the figures and no line; with no known agency a conflict has no line.
+    await db.execute(
+      sql`update money_person_cycles
+          set second_source_cents = 500400, second_source_url = ${summaryUrl},
+              totals_agreement = 'agrees'
+          where person_id = ${m.race.candidateA.id}::uuid and scope = 'ZZ'`,
+    );
+    const agrees = await read(m.race.candidateA.id);
+    expect(agrees.periods[0]?.totalsCheck).toMatchObject({
+      agreement: 'agrees',
+      rowsCents: 500_000,
+      secondSourceCents: 500_400,
+      line: null,
+    });
+    const unknownAgency = await buildPersonMoney(
+      db,
+      await readContext(),
+      m.race.candidateB.id,
+      {},
+      { credits: [] },
+    );
+    if (unknownAgency === 'not_found') {
+      throw new Error('not found');
+    }
+    expect(unknownAgency.periods[0]?.totalsCheck).toMatchObject({
+      agreement: 'conflict',
+      secondSourceCents: 505_000,
+      line: null,
+    });
+
+    const federal = await read(m.memberF.id);
+    expect(federal.scope).toBe('federal');
+    expect(federal.periods.length).toBeGreaterThan(0);
+    expect(federal.periods.every((p) => p.totalsCheck === null)).toBe(true);
   });
 
   it('a Form 3L row whose year has no threshold is not listed and is logged', async () => {

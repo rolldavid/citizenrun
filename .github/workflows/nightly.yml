@@ -237,7 +237,8 @@ jobs:
             fi
           fi
           adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
-          maestro test apps/mobile/.maestro "\${args[@]}"
+          jq -e 'has("claimedPerson") and .claimedPerson == null' apps/mobile/e2e/.stack/seed-facts.json > /dev/null && echo 'candidate.yaml not run: the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim' || true
+          maestro test apps/mobile/.maestro \$(jq -r 'if has("claimedPerson") and .claimedPerson == null then "--exclude-tags candidate" else empty end' apps/mobile/e2e/.stack/seed-facts.json) "\${args[@]}"
           EOF
           chmod +x "$RUNNER_TEMP/maestro-run.sh"
       - name: Run the flows

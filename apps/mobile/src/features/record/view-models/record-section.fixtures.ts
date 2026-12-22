@@ -7,6 +7,19 @@ import type { ShareMenuViewModel } from '../data/share';
 
 import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
 import {
+  FIXTURE_AGENCY,
+  GOVERNOR,
+  SHERIFF,
+  SHERIFF_OFFICE,
+  attendancePeriod,
+  committeeSeat,
+  executiveBlock,
+  executiveRow,
+  personDocument,
+  personDocuments,
+  personService,
+} from './depth-fixture-builders';
+import {
   COMMITTEE_A,
   COMMITTEE_B,
   COMMITTEE_C,
@@ -33,8 +46,9 @@ import {
   topic,
 } from './record-fixture-builders';
 import type { FixturePerson, FixtureTopic } from './record-fixture-builders';
-import { fundingTopicHref } from './record-section.build';
+import { fundingTopicHref, lensTopics } from './record-section.build';
 import type {
+  RecordLens,
   RecordSectionData,
   RecordSectionModel,
   ReplyEditorState,
@@ -61,6 +75,9 @@ const HISTORY_CLOSED: RecordSectionData['quoteHistory'] = {
   onClose: noop,
 };
 
+/** The lens of a viewer with no issues: not shown, every topic listed. */
+const LENS_HIDDEN: RecordLens = { value: 'all', onChange: noop, shown: false };
+
 function data(
   answer: PersonRecord,
   over: Partial<RecordSectionData> & { person?: FixturePerson } = {},
@@ -68,6 +85,11 @@ function data(
   const { person = DANA, ...rest } = over;
   return {
     record: answer,
+    topics: answer.topics,
+    lens: LENS_HIDDEN,
+    actionsHref: answer.executive?.href ?? null,
+    service: null,
+    documents: null,
     personName: person.name,
     fundingHref: (input) => fundingTopicHref(person.slug, input),
     topicListHref,
@@ -659,4 +681,197 @@ export const recordPriorOffice = ready({
     { ...TOPIC_A_VOTES, listedCount: 14, families: [...TOPIC_A_VOTES.families, PRIOR_FAMILY] },
     TOPIC_B_THIN,
   ],
+});
+
+// The record in depth: committee seats and attendance under the body, executive actions for an
+// office that takes them, filed documents, and the lens over the topics.
+
+const SENATE_ATTENDANCE = [
+  attendancePeriod({
+    session: '2025-2026',
+    from: '2025-01-13',
+    to: '2026-10-30',
+    held: 1190,
+    present: 1182,
+    excused: 6,
+  }),
+  attendancePeriod({
+    session: '2023-2024',
+    from: '2023-01-09',
+    to: '2024-12-20',
+    held: 1044,
+    present: 1001,
+    excused: null,
+  }),
+];
+
+const SENATE_SEATS = [
+  committeeSeat({
+    committeeKey: 'zz-senate-ways-and-means',
+    name: 'Fixture Committee on Ways and Means',
+    role: 'chair',
+    rank: 1,
+  }),
+  committeeSeat({
+    committeeKey: 'zz-senate-transportation',
+    name: 'Fixture Committee on Transportation',
+    role: 'member',
+  }),
+  committeeSeat({
+    committeeKey: 'zz-senate-transportation-rail',
+    name: 'Fixture Subcommittee on Rail',
+    role: 'other',
+    roleAsWritten: 'Co-chair',
+    parent: {
+      committeeKey: 'zz-senate-transportation',
+      name: 'Fixture Committee on Transportation',
+    },
+  }),
+];
+
+export const recordAttendance: RecordSectionModel = ready(DIRECTED, {
+  service: personService({ attendance: SENATE_ATTENDANCE }),
+});
+
+export const recordCommittees: RecordSectionModel = ready(DIRECTED, {
+  service: personService({ committees: SENATE_SEATS }),
+});
+
+const GOVERNOR_ACTIONS = [
+  executiveRow({
+    kind: 'bill_signed',
+    n: 141,
+    date: '2026-05-12',
+    title: 'An act concerning fixture program 141',
+  }),
+  executiveRow({
+    kind: 'bill_vetoed',
+    n: 139,
+    date: '2026-05-08',
+    title: 'An act concerning fixture program 139',
+  }),
+  executiveRow({
+    kind: 'executive_order',
+    n: 7,
+    date: '2026-03-02',
+    title: 'Fixture order on the state water plan',
+  }),
+];
+
+const GOVERNOR_RECORD: PersonRecord = record({
+  person: GOVERNOR,
+  coverage: 'no_covered_office',
+  coverageLine: line('record.no_covered_office'),
+  footers: [],
+  executive: executiveBlock({
+    years: [
+      { year: 2026, signed: 212, vetoed: 9 },
+      { year: 2025, signed: 305, vetoed: 14 },
+    ],
+    latest: GOVERNOR_ACTIONS,
+    total: 548,
+  }),
+});
+
+export const recordExecutiveGovernor: RecordSectionModel = ready(GOVERNOR_RECORD, {
+  person: GOVERNOR,
+});
+
+export const recordExecutive287g: RecordSectionModel = ready(
+  record({
+    person: SHERIFF,
+    coverage: 'no_covered_office',
+    coverageLine: line('record.no_covered_office'),
+    footers: [],
+    executive: executiveBlock({
+      person: SHERIFF,
+      years: [],
+      latest: [
+        executiveRow({
+          kind: 'agreement_287g',
+          n: 1,
+          date: '2025-04-17',
+          title: FIXTURE_AGENCY,
+          agreementModel: 'jail_enforcement',
+          person: SHERIFF,
+          office: SHERIFF_OFFICE,
+        }),
+      ],
+      total: 1,
+    }),
+  }),
+  { person: SHERIFF },
+);
+
+const ETHICS_COMMISSION = 'Fixture State Ethics Commission';
+const DISCLOSURE_OFFICE = 'Fixture Office of Public Disclosure';
+
+function senatorDocuments(held: boolean) {
+  return personDocuments({
+    financialDisclosures: [
+      personDocument({
+        key: 'fd-2026',
+        family: 'financial_disclosure',
+        kind: 'annual_statement',
+        publisher: DISCLOSURE_OFFICE,
+        title: 'Statement of financial interests, 2025',
+        quote: null,
+        date: '2026-04-15',
+      }),
+      personDocument({
+        key: 'fd-2025',
+        family: 'financial_disclosure',
+        kind: 'annual_statement',
+        publisher: DISCLOSURE_OFFICE,
+        title: 'Statement of financial interests, 2024',
+        quote: null,
+        date: '2025-04-14',
+      }),
+    ],
+    ethics: [
+      personDocument({
+        key: 'ethics-2026-03',
+        family: 'ethics',
+        kind: 'ethics_letter',
+        publisher: ETHICS_COMMISSION,
+        title: 'Letter closing complaint 2026-03',
+        quote: 'The Commission will take no further action on this complaint.',
+        date: '2026-08-21',
+        underReview: held,
+      }),
+    ],
+  });
+}
+
+export const recordDocuments: RecordSectionModel = ready(DIRECTED, {
+  documents: senatorDocuments(false),
+});
+
+export const recordDocumentHeld: RecordSectionModel = ready(DIRECTED, {
+  documents: senatorDocuments(true),
+});
+
+/** The viewer's issues: topic B, and one the record holds no topic for. */
+const VIEWER_ISSUES = [TOPIC_B.issueId, TOPIC_D.issueId];
+
+export const recordLensMine: RecordSectionModel = ready(DIRECTED, {
+  lens: { value: 'mine', onChange: noop, shown: true },
+  topics: lensTopics(DIRECTED.topics, VIEWER_ISSUES, 'mine'),
+});
+
+export const recordLensAll: RecordSectionModel = ready(DIRECTED, {
+  lens: { value: 'all', onChange: noop, shown: true },
+  topics: lensTopics(DIRECTED.topics, VIEWER_ISSUES, 'all'),
+});
+
+export const recordLensNoIssues: RecordSectionModel = ready(DIRECTED, {
+  lens: LENS_HIDDEN,
+  topics: lensTopics(DIRECTED.topics, [], 'mine'),
+});
+
+// Every depth family of the senator at once, drawn at 130% text.
+export const recordDepthTextScale: RecordSectionModel = ready(DIRECTED, {
+  lens: { value: 'all', onChange: noop, shown: true },
+  service: personService({ committees: SENATE_SEATS, attendance: SENATE_ATTENDANCE }),
+  documents: senatorDocuments(false),
 });

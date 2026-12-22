@@ -510,3 +510,80 @@ export const recordIssueLocal = ready({
     }),
   ]),
 });
+
+/** The council's rows as the Legistar record holds them: each marked with where it was read. */
+const LEGISTAR_LINE = line('record.from_legistar', { body: COUNCIL.name });
+
+/** The local page of the council member, with these rows. */
+function localPage(rows: readonly RecordVoteRow[]): RecordIssueViewModel {
+  if (recordIssueLocal.status !== 'ready') {
+    throw new RangeError('recordIssueLocal is a ready page');
+  }
+  return { ...recordIssueLocal, data: { ...recordIssueLocal.data, votes: paged(rows) } };
+}
+
+export const recordLegistarVotes = localPage(
+  recordIssueLocal.status === 'ready'
+    ? recordIssueLocal.data.votes.items.map((row) => ({ ...row, sourceLine: LEGISTAR_LINE }))
+    : [],
+);
+
+/** A row read from the council's published minutes: its printed sentence and its marker. */
+function minutesVote(o: {
+  vote: string;
+  matter: string;
+  date: string;
+  number: string;
+  title: string;
+  quote: string;
+  option: 'yes' | 'no';
+  yes: number;
+  no: number;
+  contest: 'unanimous' | 'contested';
+  minutes: string;
+}): RecordVoteRow {
+  return {
+    ...localVote({ ...o, localLine: null }),
+    links: [
+      {
+        kind: 'roll_call',
+        host: CITY_HOST,
+        url: `https://${CITY_HOST}/minutes/${o.date}.pdf`,
+      },
+      { kind: 'measure', host: CITY_HOST, url: `https://${CITY_HOST}/matters/${o.matter}` },
+    ],
+    readFrom: 'minutes',
+    sourceQuote: o.minutes,
+    sourceLine: line('record.from_minutes', { date: o.date }),
+  };
+}
+
+export const recordMinutesVotes = localPage([
+  minutesVote({
+    vote: '2002',
+    matter: '6002',
+    date: '2026-03-04',
+    number: '0142',
+    title: 'A resolution approving a fixture park lease',
+    quote: 'a lease of the fixture park to the parks district',
+    option: 'yes',
+    yes: 5,
+    no: 2,
+    contest: 'contested',
+    minutes:
+      'Resolution FX 2026-0142 was adopted by the following vote: five ayes, two noes, no abstentions.',
+  }),
+  minutesVote({
+    vote: '2001',
+    matter: '6001',
+    date: '2026-02-18',
+    number: '0117',
+    title: 'An ordinance amending the fixture parking code',
+    quote: 'parking time limits on fixture streets',
+    option: 'no',
+    yes: 4,
+    no: 3,
+    contest: 'contested',
+    minutes: 'Ordinance FX 2026-0117 passed on a vote of four to three.',
+  }),
+]);

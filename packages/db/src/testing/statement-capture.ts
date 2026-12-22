@@ -40,6 +40,8 @@ export const FEATURE_TABLES: readonly string[] = [
   'donor_categories',
   'money_category_breakdowns',
   'money_win_benchmarks',
+  'money_spending_lines',
+  'money_spending_payees',
   'person_quotes',
   'person_replies',
   'record_scope_rules',

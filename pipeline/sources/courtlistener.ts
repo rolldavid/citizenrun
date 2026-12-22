@@ -590,9 +590,12 @@ export type JudicialOffice = {
   readonly officeTypeId: string;
   readonly title: string;
   readonly label: string | null;
+  /** Optional seat count; when provided, over-capacity placements on this office are withheld. */
+  readonly seats?: number;
 };
 
-export type JudgeSkipReason = 'no_office' | 'court_ambiguous' | 'seat_unknown' | 'seat_ambiguous';
+export type JudgeSkipReason =
+  'no_office' | 'court_ambiguous' | 'seat_unknown' | 'seat_ambiguous' | 'over_seats';
 
 export type JudgeMatch =
   | { readonly slug: string; readonly seatLabel: string | null }
@@ -713,16 +716,96 @@ function singular(word: string): string {
 }
 
 /**
- * The words that name a court in a court's name or an office's title: folded, numbers made
- * tokens, plurals made singular, the state's own name and title words dropped, and `appellate`
+ * Statutory partition of New York's 62 counties into its 13 Supreme Court Judicial Districts
+ * (N.Y. Judiciary Law § 140), so CourtListener's county-level NY Supreme Court entries
+ * (`New York Supreme Court, Erie County`) resolve to the statutory Judicial District office.
+ */
+const NY_SUPREME_JUDICIAL_DISTRICT: Readonly<Record<string, string>> = Object.freeze({
+  'new york': '1',
+  kings: '2',
+  albany: '3',
+  columbia: '3',
+  greene: '3',
+  rensselaer: '3',
+  schoharie: '3',
+  sullivan: '3',
+  ulster: '3',
+  clinton: '4',
+  essex: '4',
+  franklin: '4',
+  fulton: '4',
+  hamilton: '4',
+  montgomery: '4',
+  saratoga: '4',
+  schenectady: '4',
+  'st lawrence': '4',
+  'saint lawrence': '4',
+  warren: '4',
+  washington: '4',
+  herkimer: '5',
+  jefferson: '5',
+  lewis: '5',
+  oneida: '5',
+  onondaga: '5',
+  oswego: '5',
+  broome: '6',
+  chemung: '6',
+  chenango: '6',
+  cortland: '6',
+  delaware: '6',
+  madison: '6',
+  otsego: '6',
+  schuyler: '6',
+  tioga: '6',
+  tompkins: '6',
+  cayuga: '7',
+  livingston: '7',
+  monroe: '7',
+  ontario: '7',
+  seneca: '7',
+  steuben: '7',
+  wayne: '7',
+  yates: '7',
+  allegany: '8',
+  cattaraugus: '8',
+  chautauqua: '8',
+  erie: '8',
+  genesee: '8',
+  niagara: '8',
+  orleans: '8',
+  wyoming: '8',
+  dutchess: '9',
+  orange: '9',
+  putnam: '9',
+  rockland: '9',
+  westchester: '9',
+  nassau: '10',
+  suffolk: '10',
+  queens: '11',
+  bronx: '12',
+  richmond: '13',
+});
+
+/**
+ * The words that name a court in a court's name or an office's title: folded, possessive `'s`
+ * dropped, numbers made tokens, plurals made singular, the state's own name (except when it names
+ * a county, parish or city such as `New York County`) and title words dropped, and `appellate`
  * dropped beside `appeal` (`Court of Appeal, First Appellate District`). Sorted and unique.
  */
 export function courtTokens(text: string, stateName: string): readonly string[] {
-  // The state's name goes as a whole phrase, so `West Georgia Judicial Circuit` keeps `west`.
-  const withoutState = foldText(text).replace(
-    new RegExp(`\\b(?:state of )?${foldText(stateName)}\\b`, 'g'),
-    ' ',
-  );
+  const foldedState = foldText(stateName);
+  // The state's name goes as a whole phrase, so `West Georgia Judicial Circuit` keeps `west`,
+  // and county/parish/city names matching the state (`New York County`) are preserved.
+  const withoutState = foldText(text.replace(/['’]s\b/gu, ''))
+    .replace(new RegExp(`\\bstate of ${foldedState}\\b`, 'g'), ' ')
+    .replace(new RegExp(`(?<!\\b(?:county|parish|city))\\s+of\\s+${foldedState}\\b`, 'g'), ' ')
+    .replace(
+      new RegExp(
+        `(?<!\\b(?:county|parish|city)\\s+of\\s+)\\b${foldedState}\\b(?!\\s+(?:county|parish|city)\\b(?!\\s+of\\b))`,
+        'g',
+      ),
+      ' ',
+    );
   const words = numberTokens(withoutState.split(' ').filter((word) => word !== ''))
     .map(singular)
     .filter((word) => !COURT_STOPWORDS.has(word));
@@ -731,6 +814,28 @@ export function courtTokens(text: string, stateName: string): readonly string[] 
     set.delete('appellate');
   }
   return [...set].sort();
+}
+
+function nySupremeDistrictTokens(court: string): readonly string[] | null {
+  const folded = foldText(court.replace(/['’]s\b/gu, ''));
+  if (!folded.includes('supreme') || folded.includes('appellate') || folded.includes('division')) {
+    return null;
+  }
+  const candidates: string[] = [];
+  const beforeCounty = /\b(?:([a-z]+)\s+)?([a-z]+)\s+county\b/.exec(folded);
+  if (beforeCounty?.[2] !== undefined) {
+    if (beforeCounty[1] !== undefined) candidates.push(`${beforeCounty[1]} ${beforeCounty[2]}`);
+    candidates.push(beforeCounty[2]);
+  }
+  const afterCountyOf = /\bcounty of\s+([a-z]+(?:\s+[a-z]+)?)$/.exec(folded);
+  if (afterCountyOf?.[1] !== undefined) {
+    candidates.push(afterCountyOf[1]);
+  }
+  for (const county of candidates) {
+    const jd = NY_SUPREME_JUDICIAL_DISTRICT[county];
+    if (jd !== undefined) return [`#${jd}`, 'court', 'district', 'supreme'];
+  }
+  return null;
 }
 
 function sameTokens(a: readonly string[], b: readonly string[]): boolean {
@@ -745,6 +850,13 @@ function stateName(code: string): string {
   return PIPELINE_STATES.find((state) => state.code === code)?.name ?? code;
 }
 
+// Court-name normalization removes title words. A separately modeled
+// leadership position still needs the corresponding explicit role.
+function leadership(office: JudicialOffice) {
+  if (office.officeTypeId !== 'state-appellate-judge') return null;
+  return /^(?:chief|presiding) (?:justice|judge)\b/.exec(foldText(office.title))?.[0] ?? null;
+}
+
 /**
  * The office a judge holds among the state's `offices`, by court and seat only (never by name):
  * an office of the judge's type whose title names the judge's court and nothing more; else, when
@@ -753,15 +865,46 @@ function stateName(code: string): string {
  * does not name, give no office: the judge is listed, not placed.
  */
 export function matchJudge(
-  judge: Pick<JudgeRecord, 'state' | 'court' | 'officeTypeId' | 'seatLabel'>,
+  judge: Pick<JudgeRecord, 'state' | 'court' | 'officeTypeId' | 'seatLabel' | 'role'>,
   offices: readonly JudicialOffice[],
 ): JudgeMatch {
   const name = stateName(judge.state);
-  const wanted = courtTokens(judge.court, name);
+  const baseWanted = courtTokens(judge.court, name);
+  const nyJd =
+    judge.state === 'NY' && judge.officeTypeId === 'trial-judge'
+      ? nySupremeDistrictTokens(judge.court)
+      : null;
+  const wanted = nyJd ?? baseWanted;
   const own = offices
     .filter((office) => office.officeTypeId === judge.officeTypeId)
     .map((office) => ({ office, tokens: courtTokens(office.title, name) }));
-  const exact = own.filter(({ tokens }) => sameTokens(tokens, wanted));
+  let named = own.filter(({ tokens }) => sameTokens(tokens, wanted));
+  // Surrogate's Court titles omit "Court" in NY (`Kings County Surrogate`).
+  if (named.length === 0 && wanted.includes('surrogate') && wanted.includes('court')) {
+    const withoutCourt = wanted.filter((word) => word !== 'court');
+    named = own.filter(({ tokens }) => sameTokens(tokens, withoutCourt));
+  }
+  const leaders = named.filter(({ office }) => leadership(office) !== null);
+  if (leaders.length) {
+    const role = foldText(judge.role ?? '');
+    const matching = leaders.filter(({ office }) => leadership(office) === role);
+    if (
+      matching.length === 1 &&
+      matching[0] &&
+      (judge.seatLabel === null || foldText(judge.seatLabel) === role)
+    ) {
+      return { slug: matching[0].office.slug, seatLabel: judge.seatLabel };
+    }
+    // Preserve any ambiguity with a second unnumbered office. A numbered
+    // seat can only match by its own label, never by the court name alone.
+    if (named.length > 1 || matching.length > 0) {
+      return {
+        unmatched: 'court_ambiguous',
+        candidates: named.map(({ office }) => office.slug).sort(),
+      };
+    }
+  }
+  const exact = named.filter(({ office }) => leadership(office) === null);
   if (exact.length === 1 && exact[0] !== undefined) {
     return { slug: exact[0].office.slug, seatLabel: judge.seatLabel };
   }
@@ -771,8 +914,16 @@ export function matchJudge(
       candidates: exact.map(({ office }) => office.slug).sort(),
     };
   }
-  const wider = own.filter(({ tokens }) => wanted.every((word) => tokens.includes(word)));
+  const wider = own.filter(
+    ({ office, tokens }) =>
+      leadership(office) === null && wanted.every((word) => tokens.includes(word)),
+  );
   if (wider.length === 0) {
+    if (leaders.length)
+      return {
+        unmatched: 'seat_unknown',
+        candidates: leaders.map(({ office }) => office.slug).sort(),
+      };
     return { unmatched: 'no_office', candidates: [] };
   }
   const candidates = wider.map(({ office }) => office.slug).sort();
@@ -825,9 +976,19 @@ export function placeJudges(
     court_ambiguous: 0,
     seat_unknown: 0,
     seat_ambiguous: 0,
+    over_seats: 0,
   };
   const placed: JudgePlacement[] = [];
   const skipped: JudgeSkip[] = [];
+  const leaders = new Set<string>();
+  const seatsByOffice = new Map<string, number>();
+  for (const offices of officesByState.values()) {
+    for (const office of offices) {
+      if (leadership(office)) leaders.add(office.slug);
+      if (office.seats !== undefined) seatsByOffice.set(office.slug, office.seats);
+    }
+  }
+  const claims = new Map<string, JudgeEntry[]>();
   for (const entry of entries) {
     const offices = officesByState.get(entry.judge.state);
     if (offices === undefined || offices.length === 0) {
@@ -840,10 +1001,61 @@ export function placeJudges(
       skipped.push({ ...entry, reason: match.unmatched, candidates: match.candidates });
       continue;
     }
-    counts['placed'] = (counts['placed'] ?? 0) + 1;
+    if (leaders.has(match.slug)) {
+      const group = claims.get(match.slug) ?? [];
+      group.push(entry);
+      claims.set(match.slug, group);
+      continue;
+    }
     placed.push({ ...entry, officeKey: match.slug, seatLabel: match.seatLabel });
   }
-  return { placed, skipped, counts };
+  for (const [officeKey, group] of claims) {
+    const first = group[0];
+    if (
+      group.length === 1 &&
+      first &&
+      (!first.second ||
+        [first.second.role, first.second.seatLabel].every(
+          (value) => value === null || foldText(value) === foldText(first.judge.role ?? ''),
+        ))
+    )
+      placed.push({ ...first, officeKey, seatLabel: first.judge.seatLabel });
+    else
+      for (const entry of group) {
+        counts['seat_ambiguous'] = (counts['seat_ambiguous'] ?? 0) + 1;
+        skipped.push({ ...entry, reason: 'seat_ambiguous', candidates: [officeKey] });
+      }
+  }
+  // Withhold stale CourtListener cohorts when distinct placed judges exceed office capacity.
+  const peopleByOffice = new Map<string, Set<string>>();
+  for (const entry of placed) {
+    const set = peopleByOffice.get(entry.officeKey) ?? new Set<string>();
+    set.add(judgePersonKey(entry.judge, entry.officeKey));
+    peopleByOffice.set(entry.officeKey, set);
+  }
+  const overCapacity = new Set<string>();
+  for (const [officeKey, people] of peopleByOffice) {
+    const seats = seatsByOffice.get(officeKey);
+    if (seats !== undefined && people.size > seats) {
+      overCapacity.add(officeKey);
+    }
+  }
+  const kept: JudgePlacement[] = [];
+  for (const entry of placed) {
+    if (overCapacity.has(entry.officeKey)) {
+      counts['over_seats'] = (counts['over_seats'] ?? 0) + 1;
+      skipped.push({
+        judge: entry.judge,
+        second: entry.second,
+        reason: 'over_seats',
+        candidates: [entry.officeKey],
+      });
+    } else {
+      kept.push(entry);
+    }
+  }
+  counts['placed'] = kept.length;
+  return { placed: kept, skipped, counts };
 }
 
 // --- holder rows ---

@@ -128,3 +128,466 @@ describe('Connecticut district returns', () => {
     ).toBeNull();
   });
 });
+
+describe('Connecticut municipal election returns', () => {
+  const source = { id: 'ct-sots-results', resolver: 'inventory' } as const;
+  const key = 'census:991234';
+  const districtKey = 'tiger:cousub:0911000123';
+  const unit = { key, name: 'Fixture town', kind: 'township', parentKey: null };
+  const area = { key: districtKey, jurisdictionKey: key, name: unit.name };
+  const seat = {
+    slug: 'ct-fixture-first-selectman',
+    title: 'First selectman, Fixture town',
+    jurisdictionKey: key,
+    districtKey,
+    officeTypeId: 'township-board',
+    seats: 1,
+    placeholder: false,
+  };
+  const ctx = { ...parse, jurisdictions: [unit], districts: [area], offices: [seat] };
+  const ballot = {
+    ...tally,
+    contestName: 'First Selectman',
+    jurisdictionText: 'Fixture',
+    districtText: 'Fixture',
+    electionLabel: 'Municipal',
+  };
+  const date = '2025-11-04';
+  const place = (row: ContestTally, context: ParseContext, day = date) =>
+    resolveResultContest('CT', row, day, 'https://example.test/results', context, source);
+  it.each([
+    ['2019-11-05', 'Municipal'],
+    ['2021-11-02', 'Municipal'],
+    ['2023-11-07', 'General'],
+    [date, 'Municipal'],
+  ])('uses the reviewed regular election date and label for %s', (day, electionLabel) => {
+    expect(place({ ...ballot, electionLabel }, ctx, day)).toEqual({
+      officeSlug: seat.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
+  it.each([
+    ['City/Town Treasurer', 'Town treasurer'],
+    ['Tax Collector', 'Collector of taxes'],
+    ['City/Town Clerk', 'Town clerk'],
+  ])('requires the separate title and type for %s', (contestName, title) => {
+    const r = { ...ballot, contestName };
+    const o = { ...seat, officeTypeId: 'township-officer', title: title + ', Fixture town' };
+    const c = { ...ctx, offices: [o] };
+    expect(place(r, c)?.officeSlug).toBe(o.slug);
+    expect(place(r, ctx)).toBeNull();
+    if (contestName === 'City/Town Clerk') expect(place(r, c, '2021-11-02')).toBeNull();
+  });
+  it('holds other ballots, split territories, multi-seat contests and unverified votes', () => {
+    for (const patch of [
+      { contestName: 'Selectman' },
+      { contestName: 'First Selectman Partial Term' },
+      { contestName: 'Registrar of Voters' },
+      { electionLabel: 'Primary' },
+      { electionLabel: 'General' },
+      { electionLabel: 'Special' },
+      { partyText: 'DEM' },
+      { jurisdictionText: null },
+      { districtText: null },
+      { districtText: 'Fixture - 1st Taxing' },
+      { magnitude: 2 },
+      { candidates: tally.candidates.map((c) => ({ ...c, votes: 0 })) },
+    ])
+      expect(place({ ...ballot, ...patch }, ctx)).toBeNull();
+    for (const day of ['2019-05-06', '2023-12-26', '2025-11-03', '2023-11-07'])
+      expect(place(ballot, ctx, day)).toBeNull();
+    expect(place(ballot, { ...ctx, today: '2025-11-03' })).toBeNull();
+  });
+  it('holds an ambiguous place, conflicting area or seat and mismatched election calendar', () => {
+    for (const patch of [
+      {
+        jurisdictions: [
+          unit,
+          { ...unit, key: 'census:111222', name: 'Fixture borough', kind: 'city' },
+        ],
+      },
+      { jurisdictions: [unit, unit] },
+      { districts: [area, area] },
+      { districts: [{ ...area, name: 'Other town' }] },
+      { districts: [{ ...area, key: 'tiger:place:0900001' }] },
+      { offices: [seat, seat] },
+      ...[
+        { seats: 2 },
+        { placeholder: true },
+        { districtKey: 'other' },
+        { officeTypeId: 'township-officer' },
+        { title: 'Other, Fixture town' },
+      ].map((change) => ({ offices: [{ ...seat, ...change }] })),
+    ])
+      expect(place(ballot, { ...ctx, ...patch })).toBeNull();
+    const election = {
+      key: 'fixture',
+      officeSlug: seat.slug,
+      kind: 'general' as const,
+      party: null,
+      date,
+    };
+    expect(place(ballot, { ...ctx, elections: [election] })?.electionKey).toBe('fixture');
+    for (const elections of [
+      [election, election],
+      [{ ...election, kind: 'special' as const }],
+      [{ ...election, party: 'democratic' }],
+    ])
+      expect(place(ballot, { ...ctx, elections })).toBeNull();
+  });
+
+  it('places CT city Mayor on municipal dates and CT statewide executives on even-year generals', () => {
+    const cityKey = 'census:995678';
+    const cityUnit = { key: cityKey, name: 'Hartford city', kind: 'city', parentKey: null };
+    const mayorSeat: ContestOffice = {
+      slug: 'ct-hartford-mayor',
+      title: 'Mayor, Hartford city',
+      jurisdictionKey: cityKey,
+      districtKey: 'tiger:place:0937000',
+      officeTypeId: 'mayor',
+      seats: 1,
+      placeholder: false,
+    };
+    const govSeat: ContestOffice = {
+      slug: 'ct-governor',
+      title: 'Governor of Connecticut',
+      jurisdictionKey: 'state:CT',
+      districtKey: 'tiger:state:09',
+      officeTypeId: 'governor',
+      seats: 1,
+      placeholder: false,
+    };
+    const extended: ParseContext = {
+      ...ctx,
+      jurisdictions: [cityUnit],
+      offices: [mayorSeat, govSeat],
+    };
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Mayor',
+          jurisdictionText: 'Hartford',
+          districtText: 'Hartford',
+          electionLabel: 'General',
+        },
+        extended,
+        '2023-11-07',
+      ),
+    ).toEqual({
+      officeSlug: 'ct-hartford-mayor',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveCtGeneral(
+        {
+          ...tally,
+          contestName: 'Governor and Lieutenant Governor',
+          districtText: null,
+          jurisdictionText: null,
+        },
+        '2022-11-08',
+        extended,
+      ),
+    ).toEqual({
+      officeSlug: 'ct-governor',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
+
+  it('places 2025 municipal town boards, Hartford and Waterbury charter offices, registrars, and probate judges', () => {
+    const hartfordKey = 'census:995678';
+    const waterburyKey = 'census:995679';
+    const richCtx: ParseContext = {
+      ...ctx,
+      jurisdictions: [
+        unit,
+        { key: hartfordKey, name: 'Hartford city', kind: 'city', parentKey: null },
+        { key: waterburyKey, name: 'Waterbury city', kind: 'city', parentKey: null },
+      ],
+      offices: [
+        seat,
+        {
+          slug: 'ct-fixture-baa',
+          title: 'Board of assessment appeals member, Fixture town',
+          jurisdictionKey: key,
+          districtKey,
+          officeTypeId: 'township-officer',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-fixture-selectman',
+          title: 'Selectman, Fixture town',
+          jurisdictionKey: key,
+          districtKey,
+          officeTypeId: 'township-board',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-fixture-registrar',
+          title: 'Registrar of voters, Fixture town',
+          jurisdictionKey: key,
+          districtKey,
+          officeTypeId: 'township-officer',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-hartford-registrar',
+          title: 'Registrar of voters, Hartford city',
+          jurisdictionKey: hartfordKey,
+          districtKey: 'tiger:place:0937000',
+          officeTypeId: 'city-officer',
+          seats: 2,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-hartford-council',
+          title: 'Court of Common Council member, Hartford city',
+          jurisdictionKey: hartfordKey,
+          districtKey: 'tiger:place:0937000',
+          officeTypeId: 'city-council',
+          seats: 9,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-hartford-treasurer',
+          title: 'City treasurer, Hartford city',
+          jurisdictionKey: hartfordKey,
+          districtKey: 'tiger:place:0937000',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-hartford-constables',
+          title: 'Constable, Hartford city',
+          jurisdictionKey: hartfordKey,
+          districtKey: 'tiger:place:0937000',
+          officeTypeId: 'city-officer',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-hartford-boe',
+          title: 'Hartford Board of Education',
+          jurisdictionKey: 'census:999001',
+          districtKey: 'tiger:unsd:0901920',
+          officeTypeId: 'school-board',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-waterbury-aldermen-1',
+          title: 'Board of Aldermen member, Waterbury city District 1',
+          jurisdictionKey: waterburyKey,
+          districtKey: 'parent_fallback:census:995679:district-1',
+          officeTypeId: 'city-council',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-waterbury-sheriff',
+          title: 'City sheriff, Waterbury city',
+          jurisdictionKey: waterburyKey,
+          districtKey: 'tiger:place:0980000',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-waterbury-boe',
+          title: 'Waterbury Board of Education',
+          jurisdictionKey: 'census:999002',
+          districtKey: 'tiger:unsd:0904830',
+          officeTypeId: 'school-board',
+          seats: 10,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-probate-10',
+          title: 'Judge of probate, Farmington Regional Probate District',
+          jurisdictionKey: 'state:CT',
+          districtKey: 'union:ct:court-probate-farmington-regional',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ct-probate-39',
+          title: 'Judge of probate, West Haven city',
+          jurisdictionKey: 'census:995680',
+          districtKey: 'tiger:place:0982800',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(place({ ...ballot, contestName: 'Board of Assessment Appeals' }, richCtx)).toEqual({
+      officeSlug: 'ct-fixture-baa',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      place(
+        { ...ballot, contestName: 'Board of Assessment Appeals To Fill Vacancy for Two Years' },
+        richCtx,
+      ),
+    ).toEqual({
+      officeSlug: 'ct-fixture-baa',
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      place({ ...ballot, contestName: 'Board of Assessment Appeals Alternate' }, richCtx),
+    ).toBeNull();
+    expect(place({ ...ballot, contestName: 'Selectman' }, richCtx)).toEqual({
+      officeSlug: 'ct-fixture-selectman',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Registrar of Voters',
+          jurisdictionText: 'Hartford',
+          districtText: 'Hartford',
+          electionLabel: 'General',
+        },
+        richCtx,
+        '2022-11-08',
+      )?.officeSlug,
+    ).toBe('ct-hartford-registrar');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'City/Town Council',
+          jurisdictionText: 'Hartford',
+          districtText: 'Hartford',
+          electionLabel: 'General',
+        },
+        richCtx,
+        '2023-11-07',
+      )?.officeSlug,
+    ).toBe('ct-hartford-council');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'City/Town Treasurer',
+          jurisdictionText: 'Hartford',
+          districtText: 'Hartford',
+          electionLabel: 'General',
+        },
+        richCtx,
+        '2023-11-07',
+      )?.officeSlug,
+    ).toBe('ct-hartford-treasurer');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Constables',
+          jurisdictionText: 'Hartford',
+          districtText: 'Hartford',
+          electionLabel: 'General',
+        },
+        richCtx,
+        '2023-11-07',
+      )?.officeSlug,
+    ).toBe('ct-hartford-constables');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Board of Education',
+          jurisdictionText: 'Hartford',
+          districtText: 'Hartford',
+        },
+        richCtx,
+      )?.officeSlug,
+    ).toBe('ct-hartford-boe');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Board of Aldermen/women',
+          jurisdictionText: 'Waterbury',
+          districtText: 'Waterbury - 01',
+        },
+        richCtx,
+      )?.officeSlug,
+    ).toBe('ct-waterbury-aldermen-1');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Sheriff City Sheriff',
+          jurisdictionText: 'Waterbury',
+          districtText: 'Waterbury',
+        },
+        richCtx,
+      )?.officeSlug,
+    ).toBe('ct-waterbury-sheriff');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Board of Education',
+          jurisdictionText: 'Waterbury',
+          districtText: 'Waterbury',
+        },
+        richCtx,
+      )?.officeSlug,
+    ).toBe('ct-waterbury-boe');
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Judge of Probate',
+          jurisdictionText: null,
+          districtText: '10',
+          electionLabel: 'General',
+        },
+        richCtx,
+        '2022-11-08',
+      ),
+    ).toEqual({
+      officeSlug: 'ct-probate-10',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      place(
+        {
+          ...ballot,
+          contestName: 'Judge of Probate To Fill Vacancy',
+          jurisdictionText: 'West Haven',
+          districtText: '39',
+        },
+        richCtx,
+      ),
+    ).toEqual({
+      officeSlug: 'ct-probate-39',
+      kind: 'special',
+      party: null,
+      electionKey: null,
+    });
+  });
+});

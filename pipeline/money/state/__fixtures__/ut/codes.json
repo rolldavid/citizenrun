@@ -1,0 +1,110 @@
+{
+  "fileYear": 2026,
+  "years": {
+    "2017": {
+      "rows": 9066,
+      "bytes": 1337920,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2018": {
+      "rows": 30553,
+      "bytes": 4629479,
+      "malformedLines": 1,
+      "csvErrors": 0
+    },
+    "2019": {
+      "rows": 13906,
+      "bytes": 2073447,
+      "malformedLines": 1,
+      "csvErrors": 0
+    },
+    "2020": {
+      "rows": 41775,
+      "bytes": 6317447,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2021": {
+      "rows": 8664,
+      "bytes": 1250551,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2022": {
+      "rows": 31696,
+      "bytes": 4677243,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2023": {
+      "rows": 12689,
+      "bytes": 1816795,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2024": {
+      "rows": 58200,
+      "bytes": 8650718,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2025": {
+      "rows": 13193,
+      "bytes": 1870002,
+      "malformedLines": 0,
+      "csvErrors": 0
+    },
+    "2026": {
+      "rows": 37726,
+      "bytes": 5568269,
+      "malformedLines": 0,
+      "csvErrors": 0
+    }
+  },
+  "FILED": {
+    "": 2625,
+    "X": 254843
+  },
+  "REPORT": {
+    "Convention": 41415,
+    "General": 26784,
+    "May 15th": 2523,
+    "Primary": 45551,
+    "September 30th": 61159,
+    "Vacancy": 609,
+    "Vacancy 2": 77,
+    "Year End": 79350
+  },
+  "TRAN_TYPE": {
+    "Contribution": 137062,
+    "Expenditure": 120406
+  },
+  "INKIND": {
+    "": 253879,
+    "X": 3589
+  },
+  "LOAN": {
+    "": 252951,
+    "X": 4517
+  },
+  "AMENDS": {
+    "(empty)": 257468
+  },
+  "folderOffices": {
+    "(no office)": 1,
+    "Attorney General": 42,
+    "Governor": 69,
+    "House": 1518,
+    "Lieutenant Governor": 34,
+    "Senate": 376,
+    "State Auditor": 15,
+    "State School Board": 308,
+    "State Treasurer": 21,
+    "Utah Senator": 40
+  },
+  "contributionRowsByFiler": {
+    "office": 136240,
+    "two_offices": 822
+  }
+}

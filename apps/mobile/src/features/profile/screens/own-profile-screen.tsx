@@ -14,6 +14,7 @@ import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import type { EmptyStateProps } from '@/ui/components/empty-state';
+import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
 import { MediaGrid } from '@/ui/components/media-grid';
 import { OfficeRow } from '@/ui/components/office-row';
@@ -27,11 +28,13 @@ import { useTheme } from '@/ui/theme';
 import { color, issue, size, space } from '@/ui/tokens';
 
 import { bookmarkCellPresenter } from '../components/bookmark-cell';
+import { candidacyTagFor } from '../components/candidacy-status';
 import { FollowListSheet } from '../components/follow-list-sheet';
 import { OwnProfileHeader, OwnProfileTabs } from '../components/own-profile-header';
 import { OwnProfileLoading } from '../components/own-profile-loading';
 import { PostGrid } from '../components/post-grid';
 import { presentRunningRow } from '../components/present-running-row';
+import { SupportersSection } from '../components/supporters-section';
 import type { OwnProfileViewModel, RunningEntry } from '../view-models/own-profile.types';
 import type { PostCell } from '../view-models/user-profile.types';
 import { useOwnProfileViewModel } from '../view-models/use-own-profile-view-model';
@@ -52,6 +55,9 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const TOP: ViewStyle = { paddingTop: space.x4 };
 // The tab words: a step under the header, and a step over the tab's first row.
 const TABS: ViewStyle = { paddingVertical: space.x4 };
+// The way to the viewer's public page stands close under the header, and the tabs close under it.
+const CLAIMED_LINK: ViewStyle = { paddingTop: space.x3, alignItems: 'flex-start' };
+const TABS_UNDER_LINK: ViewStyle = { paddingTop: space.x2, paddingBottom: space.x4 };
 const END_ROOM: ViewStyle = { height: space.x6 };
 // The grid stands half its gap outside its cells at each side: what stands above them is set in by
 // as much, so the header keeps its place when the tab changes.
@@ -116,17 +122,21 @@ function EmptyTab({
   title,
   body,
   action,
+  after = null,
 }: {
   top: ReactNode;
   pad: ViewStyle | null;
   title: string;
   body: string;
   action: EmptyAction;
+  /** What the tab still holds under its sentence. */
+  after?: ReactNode;
 }): JSX.Element {
   return (
     <ScrollView style={FILL} contentContainerStyle={[pad, EMPTY_END]}>
       {top}
       <EmptyState kind="empty" art="chair" title={title} body={body} action={action} />
+      {after}
     </ScrollView>
   );
 }
@@ -175,12 +185,16 @@ function PostsTab({ vm, top }: Pick<TabProps, 'vm' | 'top'>): JSX.Element {
   );
 }
 
-/** The Running tab: one row a run, at every width (PC6B-28). */
+/**
+ * The Running tab: one row a run, at every width (PC6B-28), then the people who offered to help
+ * the viewer's campaign, where there are any.
+ */
 function RunningTab({ vm, top, emptyAction, ctx }: TabProps): JSX.Element {
   const { t } = useProfileT();
   const layout = useBreakpoint();
   const { data } = vm;
   const { running } = data;
+  const supporters = data.supporters === null ? null : <SupportersSection rows={data.supporters} />;
   // The list runs the width of the column, so a row card's shadow is not cut at the list's edge;
   // each cell keeps the gutter itself.
   const bleed: ViewStyle = { marginHorizontal: -layout.gutter };
@@ -211,9 +225,15 @@ function RunningTab({ vm, top, emptyAction, ctx }: TabProps): JSX.Element {
             title={t('profile:running.emptyTitle')}
             body={t('profile:running.emptyBody')}
             action={emptyAction}
+            after={supporters}
           />
         }
-        end={<View style={END_ROOM} />}
+        end={
+          <View style={cell}>
+            {supporters}
+            <View style={END_ROOM} />
+          </View>
+        }
         onEndReached={running.onEndReached}
         onRetryMore={running.onRetryMore}
         onRefresh={data.onRefresh}
@@ -303,16 +323,29 @@ function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
   const { data } = vm;
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
 
+  const { claimed } = data;
   const top = (
     <View style={TOP}>
       <OwnProfileHeader
         me={data.me}
         profile={data.profile}
+        tag={
+          claimed === null || claimed.currentStatus === null
+            ? null
+            : candidacyTagFor(claimed.currentStatus, t)
+        }
         editHref={data.editHref}
         onOpenFollowers={data.onOpenFollowers}
         onOpenFollowing={data.onOpenFollowing}
       />
-      <View style={TABS}>
+      {claimed === null ? null : (
+        <View style={CLAIMED_LINK}>
+          <Link href={claimed.href} testID="profile.claimed-link">
+            <Text role="caption">{t('profile:own.publicPage')}</Text>
+          </Link>
+        </View>
+      )}
+      <View style={claimed === null ? TABS : TABS_UNDER_LINK}>
         <OwnProfileTabs tabs={data.tabs} active={data.tab} onChange={data.onTabChange} />
       </View>
     </View>

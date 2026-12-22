@@ -1,0 +1,13 @@
+{
+  "url": "https://campaignfinance.wi.gov/api/data-download/transactions?queryParams=%7B%22dateFrom%22%3A%222026-10-01%22%2C%22dateTo%22%3A%222026-10-31%22%2C%22committeeTypeId%22%3A%5B1%5D%2C%22transactionType%22%3A%5B1%5D%7D",
+  "fetchedAt": "2026-12-21T12:15:10.041Z",
+  "sha256": "fb024643d69b229bd9aa0f2a756a168ade87a6dab6e665156c4d9fef0ff46150",
+  "contentType": "text/csv",
+  "originalSha256": "9e468ff479940681df5213ce1bccb267b715dfe4d6fd52e264a39e3211834548",
+  "transformations": [
+    "cut to 16 rows of 2026-10: registrants 01072723 and 0105751 and one organisation under two spellings",
+    "redacted: individuals' names, entity ids and occupations replaced by fixture values",
+    "redacted: every address, city and ZIP code replaced by fixture values; transaction ids and comments emptied",
+    "registrants, classes, categories, reports, dates and amounts as filed; organisations keep their names"
+  ]
+}

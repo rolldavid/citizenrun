@@ -44,12 +44,19 @@ describe('the office fixtures', () => {
         'officeNoElection',
         'officePlaceholder',
         'officeMinimal',
+        'officeRecordComplete',
+        'officeRecordPartial',
         'officeRetired',
         'officeBoard',
         'officeApproximate',
         'officeMembersOnly',
         'officePartySelection',
         'officeCandidates',
+        'officeCandidatesCommittee',
+        'officeCandidateNoDate',
+        'officeCandidatesShowAll',
+        'officeCandidateReport',
+        'officeCandidatesSignedOut',
         'officeRunning',
         'officeDeclaredRunners',
         'officeDeclaredRunnersMany',
@@ -69,6 +76,8 @@ describe('the office fixtures', () => {
         'officeRecordPointerNoIssues',
         'officePosts',
         'officeReportSheet',
+        'officeShareDialog',
+        'officeShareMenu',
       ].sort(),
     );
   });
@@ -286,7 +295,11 @@ describe('the office fixtures', () => {
       if (vm.status !== 'ready') continue;
       const data = vm.data;
       expect(data.share, name).not.toBeNull();
-      expect(data.shareMenu.open, name).toBe(false);
+      expect(data.shareMenu.open, name).toBe(name === 'officeShareMenu');
+      expect(data.repostFlow?.target ?? null, name).toEqual(
+        name === 'officeShareDialog' ? { kind: 'office', officeId: data.office.id } : null,
+      );
+      expect(data.repostFlow === null, name).toBe(!data.signedIn);
       expect(data.block.target, name).toBeNull();
       expect(data.menu.onShare, name).not.toBeNull();
       expect(
@@ -300,7 +313,7 @@ describe('the office fixtures', () => {
         ],
         name,
       ).toEqual([null, null, null, null, null, null]);
-      if (name !== 'officeReportSheet') {
+      if (name !== 'officeReportSheet' && name !== 'officeCandidateReport') {
         expect(data.report.target, name).toBeNull();
       }
       if (name !== 'officePosts') {
@@ -325,5 +338,76 @@ describe('the office fixtures', () => {
       target: { type: 'declaration', id: runner?.declaration.id },
       status: 'idle',
     });
+  });
+
+  it('lists filed candidates from public filings', () => {
+    const four = dataOf(officeFixtures.officeCandidates);
+    expect(four.candidates.entries.map((each) => each.entry.person.name)).toEqual([
+      'Fixture Candidate Lee',
+      'Fixture Candidate Ortiz',
+      'Fixture Candidate Park',
+      'Fixture Candidate Reyes',
+    ]);
+    expect(four.candidates.entries.map((each) => each.candidacy.status)).toEqual([
+      'filed',
+      'qualified',
+      'committee_registered',
+      'withdrawn',
+    ]);
+    expect(four.candidates.entries.map((each) => each.entry.href)).toEqual([
+      '/c/fixture-candidate-lee',
+      '/c/fixture-candidate-ortiz',
+      '/c/fixture-candidate-park',
+      '/c/fixture-candidate-reyes',
+    ]);
+    expect(four.candidates.entries.map((each) => each.candidacy.filedOn)).toEqual([
+      '2027-03-02',
+      '2027-02-20',
+      null,
+      '2027-02-25',
+    ]);
+    expect(four.candidates.entries.map((each) => each.entry.person.claimed)).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(four.candidates.total).toBe(4);
+    expect(four.candidates.onShowAll).toBeNull();
+    expect(four.signedIn).toBe(true);
+    expect(four.candidates.entries.every((each) => each.entry.onToggleFollow !== null)).toBe(true);
+    expect(four.declaredRunners.entries.map((each) => each.entry.user.handle)).toEqual([
+      'test_ames',
+    ]);
+
+    const committee = dataOf(officeFixtures.officeCandidatesCommittee);
+    expect(committee.candidates.entries.map((each) => each.candidacy.status)).toEqual([
+      'committee_registered',
+    ]);
+    const noDate = dataOf(officeFixtures.officeCandidateNoDate);
+    expect(
+      noDate.candidates.entries.map((each) => [each.candidacy.status, each.candidacy.filedOn]),
+    ).toEqual([['filed', null]]);
+
+    const showAll = dataOf(officeFixtures.officeCandidatesShowAll);
+    expect(showAll.candidates.entries).toHaveLength(4);
+    expect(showAll.candidates.total).toBe(27);
+    expect(showAll.candidates.onShowAll).not.toBeNull();
+
+    const report = dataOf(officeFixtures.officeCandidateReport);
+    expect(report.report).toMatchObject({
+      target: { type: 'candidacy', id: four.candidates.entries[0]?.candidacy.id },
+      status: 'idle',
+    });
+
+    const visitor = dataOf(officeFixtures.officeCandidatesSignedOut);
+    expect(visitor.signedIn).toBe(false);
+    expect(visitor.fieldReport).toBeNull();
+    expect(
+      [...visitor.candidates.entries, ...visitor.officeholders].map(
+        (each) => each.entry.onToggleFollow,
+      ),
+    ).toEqual([...visitor.candidates.entries, ...visitor.officeholders].map(() => null));
+    expect(visitor.candidates.entries).toHaveLength(4);
   });
 });

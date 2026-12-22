@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 23:31:50.630573+00",
+      "2024-11-13 23:31:50.630597+00",
+      "{}",
+      "ocd-vote/672cdfb7-4208-42b2-ad00-3240aad18d27",
+      "",
+      "MOTION TO POSTPONE",
+      "{}",
+      "2023-03-01T16:35:00+00:00",
+      "fail",
+      "ocd-bill/301ca33c-65f2-424e-b87d-d97214c42847",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=8#HR 9"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "640bcb54-0151-48e7-bdea-80cea37d7773",
+        "yes",
+        "99",
+        "ocd-vote/672cdfb7-4208-42b2-ad00-3240aad18d27"
+      ],
+      [
+        "0044afef-534f-4ce9-b0ec-62113a420bac",
+        "no",
+        "102",
+        "ocd-vote/672cdfb7-4208-42b2-ad00-3240aad18d27"
+      ],
+      [
+        "877784da-de28-4e94-aad0-49459b29bf28",
+        "other",
+        "1",
+        "ocd-vote/672cdfb7-4208-42b2-ad00-3240aad18d27"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-01 17:00:56.875454+00",
+      "2024-11-13 23:31:30.485757+00",
+      "{}",
+      "ocd-bill/301ca33c-65f2-424e-b87d-d97214c42847",
+      "HR 9",
+      "A Resolution providing for the adoption of a temporary rule relating to the consideration of a resolution providing for the 2023-2024 General Operating Rules of the House of Representatives.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-03-01T05:00:00+00:00",
+      "2023-03-01T05:00:00+00:00",
+      "Adopted",
+      "2023-03-01T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c18d7d16-0433-4766-a200-2d34429dd045",
+        "Printer's No. PN0003",
+        "",
+        "ocd-bill/301ca33c-65f2-424e-b87d-d97214c42847",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

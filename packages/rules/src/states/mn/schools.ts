@@ -7,6 +7,7 @@
 // subd. 3), so each schedule gives the statute's date in every year and no office's years are
 // guessed from it (D-923). Write-in votes need no request (204B.09, subd. 3(c)): no write-in track.
 // A last day on a weekend or legal holiday moves to the next business day (645.15).
+import { LOCAL_FEE_PETITION } from './fee-petition.ts';
 import {
   TUESDAY,
   addDays,
@@ -26,6 +27,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -212,7 +214,7 @@ function affidavitTrack(
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: 200 }, FEE),
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, WITH_CLERK),
     // 204B.11, subd. 2(d) sets the petition in place of the fee at the lesser of 500 signatures or
     // five percent of a vote count the rules interface does not carry: not expressed.
     alternatives: [],
@@ -307,7 +309,7 @@ const SCHOOL_BOARD_PLAN: RunPlanTemplate = {
     step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
     step('prepare_declaration', 'always', 'closes_on', ['declaration'], DECLARATION),
     step('pay_filing_fee', 'fee', 'closes_on', [], FEE_NOTE),
-    step('file_paperwork', 'always', 'closes_on', [], null),
+    step('file_paperwork', 'always', 'closes_on', [], LOCAL_FEE_PETITION),
     step('confirm_on_ballot', 'always', null, [], null),
   ],
   // No section read requires a notarized affidavit or a paid notice of the candidate.

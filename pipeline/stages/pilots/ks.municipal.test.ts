@@ -237,6 +237,26 @@ describe('Kansas municipal family', () => {
     }
   });
 
+  it('the board designates the depository and only the trustee participates in the levy', () => {
+    for (const role of ['Clerk', 'Treasurer', 'Trustee']) {
+      const { slug } = officeTitled(WAKARUSA, 'Wakarusa township ' + role);
+      const powers = run.expand.officePowers.filter((p) => p.office_key === slug);
+      expect(powers.map((p) => p.power_id).sort()).toEqual(
+        role === 'Trustee'
+          ? ['property-tax-levy', 'public-fund-investment']
+          : ['public-fund-investment'],
+      );
+      expect(powers.find((p) => p.power_id === 'public-fund-investment')?.quote).toContain(
+        'designated by the township board',
+      );
+      if (role === 'Trustee') {
+        expect(powers.find((p) => p.power_id === 'property-tax-levy')?.quote).toContain(
+          'with the advice and concurrence of the board of county commissioners',
+        );
+      }
+    }
+  });
+
   it('township officers are elected every fourth year by office', () => {
     // K.S.A. 25-1601: the trustee and treasurer in 1992 and every fourth year (2028), the clerk in
     // 1994 and every fourth year (2026); the primaries of the first Tuesday in August (25-203).
@@ -376,19 +396,21 @@ describe('Kansas statute pass, municipal', () => {
     // 14-201 and 15-204: the mayor appoints the marshal-chief of police with the council's consent.
     [EUDORA, 'Eudora city Mayor', 'second-class-mayor', [['police-jail-budget', 1]]],
     [LECOMPTON, 'Lecompton city Mayor', 'third-class-mayor', [['police-jail-budget', 1]]],
-    // 80-301(f) and (b): the trustee levies the township's tax with the county board's concurrence
-    // and sees that its money is spent on roads.
+    // 80-404 and 12-1675(a): the township board names the depository and invests idle funds;
+    // 80-301(f): the trustee levies the township's tax with the county board's concurrence.
     [
       WAKARUSA,
       'Wakarusa township Trustee',
       'township-trustee',
       [
+        ['public-fund-investment', 2],
         ['property-tax-levy', 2],
-        ['local-transport-funding', 2],
       ],
     ],
     // 80-404: the treasurer deposits the township's money in the banks the township board names.
     [AUBRY, 'Aubry township Treasurer', 'township-treasurer', [['public-fund-investment', 2]]],
+    // The clerk sits on the township board that names the depository.
+    [WAKARUSA, 'Wakarusa township Clerk', 'township-clerk', [['public-fund-investment', 2]]],
   ];
 
   it('statute powers carry their quotes', () => {
@@ -448,11 +470,11 @@ describe('Kansas statute pass, municipal', () => {
       KSA('ch15', '015_002_0004'),
     ]);
     expect(cited(mergedEntry('township-trustee').powers, 'property-tax-levy')).toEqual([
-      'K.S.A. 80-301(f)',
+      'K.S.A. 80-301(f), trustee with county concurrence, county commissioners levy if no agreement',
       KSA('ch80', '080_003_0001'),
     ]);
     expect(cited(mergedEntry('township-treasurer').powers, 'public-fund-investment')).toEqual([
-      'K.S.A. 80-404',
+      'K.S.A. 80-404 and 12-1675(a), township board depository selection and investment of idle funds',
       KSA('ch80', '080_004_0004'),
     ]);
     expect(
@@ -517,11 +539,15 @@ describe('Kansas statute pass, municipal', () => {
         title,
       ).toBe(true);
     }
-    // The township clerk (`township-officer`, no national default) has no power of the list; the
-    // placeholder bodies take none.
+    // `township-officer` has no national default; the clerk's one row is the township board's
+    // depository duty, quoted. The placeholder bodies take none.
     expect(defaults.get('township-officer')).toBeUndefined();
-    expect(mergedEntry('township-clerk').powers).toEqual([]);
-    expect(powersOf(WAKARUSA, 'Wakarusa township Clerk')).toEqual([]);
+    expect(mergedEntry('township-clerk').powers.map((p) => p.power)).toEqual([
+      'public-fund-investment',
+    ]);
+    expect(powersOf(WAKARUSA, 'Wakarusa township Clerk').map((r) => r.power_id)).toEqual([
+      'public-fund-investment',
+    ]);
     expect(powersOf(EUDORA, 'Eudora city City Council')).toEqual([]);
     expect(powersOf(LAWRENCE, 'Lawrence city Governing Body')).toEqual([]);
   });

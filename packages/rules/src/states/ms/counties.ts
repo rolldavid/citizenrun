@@ -32,7 +32,8 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
-import { publishedQualifyingStart } from './qualifying.ts';
+import { countyGuide } from './candidate-guide.ts';
+import { publishedQualifying, withPublishedDay } from './qualifying.ts';
 
 export const MS_COUNTY_GENERAL = 'ms_county_general';
 export const MS_COUNTY_PARTISAN = 'ms_county_partisan';
@@ -652,7 +653,7 @@ function commissionContests(office: OfficeRef, year: number): readonly ContestOu
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule === MS_COUNTY_GENERAL) {
-    return countyContests(year);
+    return countyContests(year).map((c) => withPublishedDay(office, c));
   }
   if (office.schedule === MS_COUNTY_ELECTION_COMMISSION) {
     return commissionContests(office, year);
@@ -698,23 +699,22 @@ function countyTracks(
   }
   const rule = selectVersion(QUALIFYING, contest.date);
   const deadline = qualifyingDeadline(year, rule.month, holidays);
+  const published = publishedQualifying(office, contest, deadline);
   if (contest.kind === 'primary') {
     return [
       track(
         {
           track: 'party_primary',
-          opensOn:
-            publishedQualifyingStart(office, contest) ??
-            computed(`${String(year)}-01-01`, rule.party),
-          closesOn: computed(deadline, rule.party),
+          opensOn: published?.opensOn ?? computed(`${String(year)}-01-01`, rule.party),
+          closesOn: computed(deadline, published?.close ?? rule.party),
           petitionDue: null,
-          signatures: null,
+          signatures: computed({ kind: 'none' }, rule.party),
           whereToFile: computed(
             "the circuit clerk of the candidate's county of residence",
             rule.party,
           ),
         },
-        rule.party,
+        published?.close ?? rule.party,
         feeFor(office, 'party', deadline),
       ),
     ];
@@ -730,10 +730,8 @@ function countyTracks(
     track(
       {
         track: 'independent',
-        opensOn:
-          publishedQualifyingStart(office, contest) ??
-          computed(`${String(year)}-01-01`, rule.independent),
-        closesOn: computed(deadline, rule.independent),
+        opensOn: published?.opensOn ?? computed(`${String(year)}-01-01`, rule.independent),
+        closesOn: computed(deadline, published?.close ?? rule.independent),
         petitionDue: petition === null ? null : computed(deadline, petition.due),
         signatures: signers === null ? null : computed({ kind: 'fixed', count }, signers),
         whereToFile: computed(
@@ -741,7 +739,7 @@ function countyTracks(
           rule.independent,
         ),
       },
-      rule.independent,
+      published?.close ?? rule.independent,
       feeFor(office, 'independent', deadline),
     ),
   ];
@@ -779,7 +777,10 @@ function filingTracks(
   holidays: StateHolidays,
 ): readonly TrackOut[] {
   if (office.trackSet === MS_COUNTY_PARTISAN) {
-    return countyTracks(office, contest, holidays);
+    const rows = countyTracks(office, contest, holidays);
+    return rows.map((t) =>
+      publishedQualifying(office, contest, t.closesOn.value) ? countyGuide(office, t) : t,
+    );
   }
   if (office.trackSet === MS_COUNTY_ELECTION_COMMISSION) {
     return commissionTracks(contest);

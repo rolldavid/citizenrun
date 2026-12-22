@@ -200,7 +200,52 @@ describe('Vermont municipal family', () => {
           t.signatures,
           t.where_to_file,
         ]),
-      ).toEqual([['nonpartisan', '2027-01-25', '17:00', 30, 'the municipal clerk']]);
+      ).toEqual([['nonpartisan', '2027-01-25', '17:00', null, 'the municipal clerk']]);
+      const [petition] = tracksOf(run, next?.source_key ?? '');
+      expect(petition?.petition_due).toBe('2027-01-25');
+      expect(petition?.field_meta.petition_due?.rule_citation).toContain(
+        'one percent of the legal voters of the municipality, whichever is less',
+      );
+    }
+  });
+
+  it('limits vote declarations to floor elections and keeps the other town duties distinct', () => {
+    for (const key of [JAMAICA, WESTFORD, BRATTLEBORO, COLCHESTER]) {
+      const floor = key === JAMAICA || key === WESTFORD;
+      const rows = officesOf(run, key).map((office) => {
+        const powers = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+        return [
+          office.title.split(',')[0],
+          powers.map((p) => [p.power_id, p.relevance, p.source_url?.split('/').at(-1)]).sort(),
+        ];
+      });
+      expect(Object.fromEntries(rows)).toEqual({
+        Auditor: [],
+        'First constable': [],
+        Lister: [['property-assessment', 3, '04041']],
+        'Selectboard member': [
+          ['local-transport-funding', 2, '00304'],
+          ['public-employee-bargaining', 1, '00933'],
+        ],
+        'Town clerk': [['election-administration', 2, '02534']],
+        'Town moderator': floor ? [['election-administration', 1, '02658']] : [],
+        'Town treasurer': [['public-fund-investment', 2, '01571']],
+      });
+    }
+    const entries = fragment.template.government_types.find((t) => t.key === 'town')?.offices ?? [];
+    expect(entries.filter((o) => o.powers.length > 0)).toHaveLength(53);
+    for (const { key, powers } of entries) {
+      if (key.startsWith('town-selectboard-')) {
+        expect(powers[1]?.quote).toContain('except as to their own pay');
+      } else if (key.startsWith('town-treasurer-')) {
+        expect(powers[0]?.quote).toContain('with the approval of the legislative body');
+      } else if (key.startsWith('town-moderator-australian-')) {
+        expect(powers).toEqual([]);
+      } else if (key.startsWith('town-moderator-floor-')) {
+        expect(powers[0]?.quote).toContain(
+          'except in elections using the Australian ballot system',
+        );
+      }
     }
   });
 
@@ -415,19 +460,12 @@ describe('Vermont statute pass, municipal', () => {
     return merged.expand.officePowers.filter((p) => p.office_key === office.slug);
   }
 
-  // The selectboard: zoning bylaws adopted by the legislative body (24 V.S.A. § 4442(c), the
-  // selectboard by § 4303(9)); building codes, consistent with the state's standards (§ 3101);
-  // the tax rate that raises the sums the town votes (17 V.S.A. § 2664); a police department
-  // (§ 1931(a)); the health officer's spending (18 V.S.A. § 615); town highways (19 V.S.A. § 304);
-  // bargaining for the town as employer (21 V.S.A. § 1725(b)).
+  // The selectboard: the transportation plan and capital budget it prepares for the voters (19
+  // V.S.A. § 304(a)(19)) and the pay of town employees when the town has not set it (24 V.S.A.
+  // § 933).
   const SELECTBOARD: PowerRow[] = [
-    ['zoning-land-use', 3],
-    ['building-energy-codes', 2],
-    ['property-tax-levy', 2],
-    ['police-jail-budget', 2],
-    ['public-health-programs', 2],
     ['local-transport-funding', 2],
-    ['public-employee-bargaining', 2],
+    ['public-employee-bargaining', 1],
   ];
   // Burlington's council: zoning with the Mayor's approval (§ 4442(c); charter § 45); the tax it
   // assesses after the budget (charter § 98(a)); the police and streets taxes within the voters'
@@ -466,20 +504,12 @@ describe('Vermont statute pass, municipal', () => {
       'town-treasurer-australian-2',
       [['public-fund-investment', 2]],
     ],
-    [
-      WESTFORD,
-      'Lister, Westford town',
-      'town-listers-floor-5',
-      [
-        ['property-assessment', 3],
-        ['assessment-appeals', 2],
-      ],
-    ],
+    [WESTFORD, 'Lister, Westford town', 'town-listers-floor-5', [['property-assessment', 3]]],
     [
       JAMAICA,
       'Town moderator, Jamaica town',
       'town-moderator-floor-2',
-      [['election-administration', 2]],
+      [['election-administration', 1]],
     ],
     [
       BURLINGTON,
@@ -581,28 +611,24 @@ describe('Vermont statute pass, municipal', () => {
       const found = mergedEntry(key).powers.find((p) => p.power === id);
       return [found?.citation, found?.source_url];
     };
-    expect(cited('town-selectboard-floor-1', 'zoning-land-use')).toEqual([
-      '24 V.S.A. § 4442(c)',
-      VSA('24/117/04442'),
-    ]);
-    expect(cited('town-selectboard-floor-1', 'property-tax-levy')).toEqual([
-      '17 V.S.A. § 2664',
-      VSA('17/055/02664'),
-    ]);
     expect(cited('town-selectboard-floor-1', 'local-transport-funding')).toEqual([
-      '19 V.S.A. § 304(a)(1)',
+      '19 V.S.A. § 304(a)(19), selectboard duties',
       VSA('19/003/00304'),
     ]);
+    expect(cited('town-selectboard-floor-1', 'public-employee-bargaining')).toEqual([
+      '24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay',
+      VSA('24/033/00933'),
+    ]);
     expect(cited('town-clerk-australian-1', 'election-administration')).toEqual([
-      '17 V.S.A. § 2144b(a)(1)',
-      VSA('17/043/02144b'),
+      '17 V.S.A. § 2534(b)',
+      VSA('17/051/02534'),
     ]);
     expect(cited('town-listers-australian-1', 'property-assessment')).toEqual([
-      '32 V.S.A. § 4041',
+      '32 V.S.A. § 4041, property appraisal by listers',
       VSA('32/129/04041'),
     ]);
     expect(cited('town-treasurer-floor-1', 'public-fund-investment')).toEqual([
-      '24 V.S.A. § 1571(b)',
+      '24 V.S.A. § 1571(b), subject to legislative body approval',
       VSA('24/051/01571'),
     ]);
     expect(cited('south-burlington-council', 'tax-abatements')).toEqual([
@@ -621,7 +647,7 @@ describe('Vermont statute pass, municipal', () => {
       powersOf(WESTFORD, 'Lister, Westford town').find((r) => r.power_id === 'property-assessment')
         ?.quote,
     ).toBe(
-      'the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.',
+      'On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.',
     );
   });
 

@@ -308,6 +308,8 @@ describe('the command line', () => {
         'money-bundle',
         'money-lobbying',
         'money-window',
+        'money-state-due',
+        'money-spending-purposes',
         'money-exports pull',
         'money-state',
         'money-categories',
@@ -329,6 +331,7 @@ describe('the command line', () => {
         'templates-reground',
         'local-cycles',
         'second-pass',
+        'field-reports',
         'legistar-discover',
         'owner-saves load',
         'owner-saves list',
@@ -602,7 +605,7 @@ describe('the command line', () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
-    expect(help).toContain('  money [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]');
+    expect(help).toContain('  money [--state <ST,ST|all>] [--due] [--dry-run] [--plan-out <path>]');
     expect(help).toContain('  results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]');
   });
 
@@ -616,6 +619,44 @@ describe('the command line', () => {
     expect(await main(['money', '--state', 'WA,TX', '--plan-out', out], deps)).toBe(0);
     expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['TX', 'WA'] });
     expect(stub.runs()).toBe(0);
+  });
+
+  it('money --due takes the deadline-window stage and refuses a value', async () => {
+    const daily = stubStage(['NC', 'TX', 'WA']);
+    const due = stubStage(['WA']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, money: daily.module },
+      moneyDue: due.module,
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan-due.json');
+    expect(await main(['money', '--state', 'all', '--due', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['WA'] });
+    expect(await main(['money', '--state', 'TX,WA', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['TX', 'WA'] });
+    expect(daily.runs() + due.runs()).toBe(0);
+    // An unknown flag is the usage and exit 2.
+    expect(await main(['money', '--due', '--weekly', '--plan-out', out], deps)).toBe(2);
+    expect(defaultCliDeps().moneyDue).toBeUndefined();
+  });
+
+  it('money-raw --own-spending and money-build --own-spending-only take no value', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('environment reached');
+      },
+    });
+    // Each switch alone passes the usage check and goes on to read the environment.
+    await expect(main(['money-raw', '--own-spending'], deps)).rejects.toThrow(
+      'environment reached',
+    );
+    await expect(main(['money-build', '--own-spending-only'], deps)).rejects.toThrow(
+      'environment reached',
+    );
+    // Given twice, or beside another option, it is the usage and exit 2.
+    expect(await main(['money-raw', '--own-spending', '--own-spending'], deps)).toBe(2);
+    expect(await main(['money-raw', '--own-spending', '--committee', 'C00000001'], deps)).toBe(2);
+    expect(await main(['money-build', '--own-spending-only', '--spending-only'], deps)).toBe(2);
   });
 
   it('lean is registered', async () => {
@@ -1571,6 +1612,56 @@ describe('coverage and second-pass', () => {
   });
 });
 
+describe('field-reports', () => {
+  it('a flag or --state is a usage error that exits 2 before the environment', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['field-reports', '--state', 'ZZ'], deps)).toBe(2);
+    expect(await main(['field-reports', '--from', 'exports'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('prints the count of every status, one line each, and exits 0', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    expect(await main(['field-reports'], deps)).toBe(0);
+    expect(printed).toEqual([
+      'no_link 0',
+      'office_unknown 0',
+      'field_not_extractable 0',
+      'host_not_allowed 0',
+      'fetch_waiting 0',
+      'fetch_failed 0',
+      'queued 0',
+      'no_value 0',
+      'supported 0',
+      'resolved 0',
+      'not_supported 0',
+    ]);
+  });
+
+  it('an invalid state file exits 1 with its key and is never overwritten', async () => {
+    const bucket = newMemoryBucket();
+    const key = 'pipeline-state/field-reports/processed.json';
+    await bucket.putBytes(key, new TextEncoder().encode('{"version":2}'), 'application/json');
+    bucketCalls.memory = true;
+    bucketCalls.preset = bucket;
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps } = fixtureDeps();
+    expect(await main(['field-reports'], deps)).toBe(1);
+    expect(errors).toEqual([`field-reports: FieldReportStateError ${key}`]);
+    expect(printed).toEqual([]);
+    const kept = await bucket.getBytes(key);
+    expect(new TextDecoder().decode(kept ?? new Uint8Array())).toBe('{"version":2}');
+  });
+});
+
 describe('legistar-discover', () => {
   // The data files are checked by their own tests; skipping the check keeps each call quick.
   const quick = { validateDataFiles: () => Promise.resolve() };
@@ -2195,10 +2286,27 @@ describe('local-bodies', () => {
       ['local-bodies', '--state', 'WA', '--legistar-budget', '0'],
       ['local-bodies', '--state', 'WA', '--legistar-budget', '701'],
       ['local-bodies', '--state', 'WA', '--budget', '10'],
+      ['local-bodies', '--state', 'WA', '--charters-only', 'yes'],
+      ['local-bodies', '--state', 'WA', '--charters-only', '--plan-out', 'x.json'],
+      ['local-bodies', '--state', 'WA', '--charters-only', '--legistar-budget', '1'],
     ]) {
       expect(await main(argv, deps)).toBe(2);
     }
     expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('keeps the charter-only run separate from all six roster outputs', async () => {
+    bucketCalls.memory = true;
+    const recording = recordingFetcher();
+    const { deps } = fixtureDeps({
+      ...quick,
+      makeFetcher: () => Promise.resolve(recording.fetcher),
+    });
+    expect(
+      await main(['local-bodies', '--state', 'WA', '--charters-only', '--dry-run'], deps),
+    ).toBe(0);
+    expect(recording.requests).toEqual([]);
+    expect(bucketCalls.calls.filter((call) => call.startsWith('put'))).toEqual([]);
   });
 
   it('a dry run of one state prints the counts and keeps no state', async () => {
@@ -2558,7 +2666,13 @@ describe('the records ingest commands', () => {
       expect(await main(args, deps)).toBe(2);
     expect(await main(['records-openstates', '--scope', 'IA', '--dry-run'], deps)).toBe(0);
     expect(stubs.made[1]).toEqual({ states: ['IA'], restore: null, repairScope: 'IA' });
-    expect(stubs.ran).toEqual(['s13-records-openstates:CA', 's13-records-openstates:IA']);
+    expect(await main(['records-openstates', '--scope', 'CO', '--dry-run'], deps)).toBe(0);
+    expect(stubs.made[2]).toEqual({ states: ['CO'], restore: null, repairScope: 'CO' });
+    expect(stubs.ran).toEqual([
+      's13-records-openstates:CA',
+      's13-records-openstates:IA',
+      's13-records-openstates:CO',
+    ]);
   });
 
   it('records-congress runs scope US and refuses --state', async () => {

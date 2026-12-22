@@ -119,6 +119,11 @@ statewide:
     wikidata_position: null
     roster_url: null
 legislature:
+  # The General Court gives the regular term rate. RSA 653:1, III and IV give the
+  # two-year terms and the Commission on Aging explicitly states the annual equivalent
+  # for both chambers on p. 16. This records the office's ordinary rate only.
+  # https://www.nhcoa.nh.gov/documents/newsletters/2021-1201-COA-NEWSLETTER.pdf#page=16
+  # https://gc.nh.gov/house/aboutthehouse/houseFacts.aspx
   - office_type: 'state-senate'
     title: 'State Senator, District {label}'
     seats_per_district: null
@@ -138,7 +143,13 @@ legislature:
       source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
       quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
       citation: 'RSA 655:14'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10000
+      period: 'year'
+      source_url: 'https://gc.nh.gov/orientation/documents/Legislator%20Mileage%20Reimbursement%20Policy.pdf'
+      quote: 'The presiding officers of both houses of the legislature, shall severally receive out of the state treasury as compensation in full for their services for the term elected the sum of $250, and all other members thereof, seasonably attending and not departing without license, the sum of $200'
+      citation: 'N.H. Const. pt. II, art. 15, ordinary member with qualifying attendance. $200 per two-year term ($100 annual equivalent, not a payment schedule). Excludes presiding officers, special sessions and mileage. NH Commission on Aging, December 2021, p. 16.'
     schedule: 'nh_state'
     track_set: 'nh_partisan'
     powers:
@@ -332,7 +343,13 @@ legislature:
       source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
       quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
       citation: 'RSA 655:14'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10000
+      period: 'year'
+      source_url: 'https://gc.nh.gov/orientation/documents/Legislator%20Mileage%20Reimbursement%20Policy.pdf'
+      quote: 'The presiding officers of both houses of the legislature, shall severally receive out of the state treasury as compensation in full for their services for the term elected the sum of $250, and all other members thereof, seasonably attending and not departing without license, the sum of $200'
+      citation: 'N.H. Const. pt. II, art. 15, ordinary member with qualifying attendance. $200 per two-year term ($100 annual equivalent, not a payment schedule). Excludes presiding officers, special sessions and mileage. NH Commission on Aging, December 2021, p. 16.'
     schedule: 'nh_state'
     track_set: 'nh_partisan'
     powers:

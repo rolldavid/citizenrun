@@ -1,29 +1,61 @@
 import { useMapStyle } from '../data/use-map-style';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import {
+  navigateTo,
   openExploreOnOffice,
   publicPageUrl,
   rememberFeedOrigin,
   replaceWith,
+  takeClaimDialogRequest,
   useFeedOriginReporter,
 } from '@/lib/navigation';
+import { rememberRecipient } from '@/lib/share-handoff';
 import { useShareMenu } from '@/lib/share-menu';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 
+import { helpPressEvent } from '../data/help-offer';
 import { usePersonPostPages } from '../data/person-posts';
+import { useClaimPerson } from '../data/use-claim-person';
+import { useHelpOffer } from '../data/use-help-offer';
 import { usePerson } from '../data/use-person';
+import { useTogglePersonFollow } from '../data/use-person-follow';
+import { useSavePersonLinks } from '../data/use-person-links';
+import { usePersonPhoto } from '../data/use-person-photo';
 import { useSeatOffice } from '../data/use-seat-office';
+import { useUserProfileQuery } from '../data/user-queries';
 
-import { buildPerson, personMenu } from './person.build';
-import type { PersonReadyData, PersonViewModel } from './person.types';
+import {
+  buildPerson,
+  claimInputCheck,
+  claimPendingFor,
+  claimStateFor,
+  claimedProfileFor,
+  helpTargetFor,
+  messageHrefFor,
+  personFollowEvent,
+  personMenu,
+  signInHrefFor,
+} from './person.build';
+import type {
+  PersonClaim,
+  PersonHelp,
+  PersonOwner,
+  PersonReadyData,
+  PersonViewModel,
+} from './person.types';
 import { postCells } from './user-profile.build';
+
+type ClaimCheck = NonNullable<ReturnType<typeof claimInputCheck>>;
 
 /** SCR-c-slug. */
 export function usePersonViewModel(slug: string): PersonViewModel {
+  // The feed item this page was opened from, if any: the share menu, Follow and "I'll help" report to it.
+  const feed = useFeedOriginReporter(`/c/${slug}`);
+  const feedOrigin = feed.origin;
   const person = usePerson(slug);
   const detail = person.data;
   const currentSeat = detail?.seats.find((seat) => seat.current) ?? null;
@@ -38,14 +70,52 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
   const shareMenu = useShareMenu();
   const report = useReportFlow();
-  // The feed item this page was opened from, if any; the share menu reports the share to it.
-  const { origin: feedOrigin } = useFeedOriginReporter(`/c/${slug}`);
   // A person is not a user until a claim, so nothing here opens it; the overlays still take it.
   const block = useBlockFlow();
+
+  // The owner's bio, link and message setting: E-USR-01 for the owner's handle. It never changes
+  // the page's status, and reads as nothing while it loads or has failed.
+  const ownerHandle = detail?.claimedBy?.handle ?? null;
+  const ownerQuery = useUserProfileQuery(ownerHandle);
+  const ownerProfile =
+    ownerHandle === null || ownerQuery.status !== 'success' ? null : (ownerQuery.data ?? null);
+
+  const isOwner = detail?.viewer.isOwner ?? false;
+  const toggleFollow = useTogglePersonFollow(
+    detail === undefined
+      ? null
+      : { id: detail.id, slug: detail.slug, following: detail.viewer.following },
+  );
+  const claimRequest = useClaimPerson(detail?.id ?? null);
+  const helpTarget = detail === undefined ? null : helpTargetFor(detail);
+  const offer = useHelpOffer({
+    candidateUserId: helpTarget?.candidateUserId ?? null,
+    offered: helpTarget?.offered ?? false,
+    signedIn,
+    returnPath: `/c/${detail?.slug ?? slug}`,
+  });
+  const ownedPerson = detail !== undefined && isOwner ? { id: detail.id, slug: detail.slug } : null;
+  const photo = usePersonPhoto(ownedPerson);
+  const linksSave = useSavePersonLinks(ownedPerson);
+
+  // The claim dialog: open or closed here, its stage from the answer (D-798).
+  const [claimOpen, setClaimOpen] = useReducer((_open: boolean, next: boolean) => next, false);
+  const [claimCheck, setClaimCheck] = useState<ClaimCheck | null>(null);
+  // A request from another screen (an Activity row) opens the dialog on the first ready render.
+  const detailId = detail?.id ?? null;
+  const claimNone = detail !== undefined && claimStateFor(detail)?.status === 'none';
+  const takenFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (detailId === null || takenFor.current === detailId) return;
+    takenFor.current = detailId;
+    if (takeClaimDialogRequest(detailId) && claimNone) setClaimOpen(true);
+  }, [detailId, claimNone]);
 
   const openShare = shareMenu.open;
   const shareSlug = detail?.slug ?? slug;
   const shareName = detail?.name ?? null;
+  // "Send in a message" hands this person to the recipient picker; a signed-in viewer only.
+  const sendInMessage = signedIn && detail !== undefined ? detail : null;
   const share = useCallback(() => {
     openShare(
       {
@@ -53,9 +123,16 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         url: publicPageUrl(`/c/${shareSlug}`),
         title: shareName ?? shareSlug,
       },
-      { feedOrigin },
+      {
+        feedOrigin,
+        extras: {
+          onRepost: null,
+          onShareToFollowers: null,
+          sendInMessage: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
+        },
+      },
     );
-  }, [feedOrigin, openShare, shareSlug, shareName]);
+  }, [feedOrigin, openShare, sendInMessage, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
@@ -70,6 +147,18 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     }
   }, [answeredSlug, feedOrigin, slug]);
 
+  // "Message" to the owner: a new pair's thread reads the owner from memory.
+  const messageHref = detail === undefined ? null : messageHrefFor(detail, ownerProfile);
+  const claimedBy = detail?.claimedBy ?? null;
+  const latestOwner = useRef(claimedBy);
+  useEffect(() => {
+    latestOwner.current = claimedBy;
+  });
+  useEffect(() => {
+    const owner = latestOwner.current;
+    if (messageHref !== null && owner !== null) rememberRecipient(owner);
+  }, [messageHref]);
+
   const postsLoaded = posts.source.status === 'success';
   const onRefresh = (): void => {
     void person.refetch();
@@ -79,7 +168,91 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     if (detail !== undefined) {
       void posts.source.refetch();
     }
+    if (ownerHandle !== null) {
+      void ownerQuery.refetch();
+    }
   };
+
+  const signInHere = (): void => {
+    navigateTo(signInHrefFor(`/c/${detail?.slug ?? slug}`));
+  };
+  const claimState = detail === undefined ? null : claimStateFor(detail);
+  const claimSending = claimRequest.sending;
+  const resetClaim = claimRequest.reset;
+  const claim: PersonClaim | null =
+    detail === undefined || claimState === null
+      ? null
+      : {
+          status: claimState.status,
+          dialog: !claimOpen ? 'closed' : claimRequest.sent !== null ? 'sent' : 'form',
+          website: detail.website ?? '',
+          pending: claimRequest.sent ?? claimPendingFor(detail),
+          sending: claimSending,
+          errorCode: claimCheck?.code ?? claimRequest.errorCode,
+          fieldError: claimCheck?.field ?? claimRequest.errorField,
+          onOpen: signedIn
+            ? () => {
+                setClaimOpen(true);
+              }
+            : signInHere,
+          onClaim: signedIn
+            ? (input) => {
+                // The checks the server makes, before anything is sent (L-links, D-798).
+                const check = claimInputCheck(input);
+                setClaimCheck(check);
+                if (check === null) claimRequest.claim(input);
+              }
+            : signInHere,
+          onClose: () => {
+            if (claimSending) return;
+            setClaimOpen(false);
+            setClaimCheck(null);
+            resetClaim();
+          },
+        };
+
+  const help: PersonHelp | null =
+    helpTarget === null
+      ? null
+      : {
+          offered: offer.offered,
+          sending: offer.sending,
+          errorCode: offer.errorCode,
+          onToggle: () => {
+            // Reported at the press that makes the offer, before it is sent; it stands when the
+            // server refuses it.
+            const event = helpPressEvent({
+              offered: offer.offered,
+              sending: offer.sending,
+              signedIn,
+            });
+            if (event !== null) feed.report(event);
+            offer.toggle();
+          },
+        };
+
+  const owner: PersonOwner | null =
+    detail === undefined || !isOwner
+      ? null
+      : {
+          photoPending: detail.viewer.photoPending,
+          photoUpload: photo.upload,
+          linksSaving: linksSave.saving,
+          linksError: linksSave.errorCode,
+          editHref: '/settings/profile',
+          onChoosePhoto: photo.choose,
+          onSaveLinks: linksSave.save,
+        };
+
+  const onToggleFollow =
+    detail !== undefined && signedIn && !isOwner
+      ? () => {
+          // Reported at the press that follows, from the person as it stood at the press.
+          const event = personFollowEvent(detail);
+          if (event !== null) feed.report(event);
+          toggleFollow();
+        }
+      : null;
 
   const view = viewStateOf<PersonReadyData | null>(
     [querySource(person)],
@@ -103,7 +276,13 @@ export function usePersonViewModel(slug: string): PersonViewModel {
                 void links.openExternal(url);
               },
               onRefresh,
+              help,
             }),
+            onToggleFollow,
+            claimedProfile: claimedProfileFor(ownerProfile),
+            claim,
+            help,
+            owner,
             // The posts block never holds the page back: it is drawn once its first page answers.
             posts: postsLoaded
               ? {
@@ -118,6 +297,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             menu: personMenu({ personId: detail.id, signedIn, share, report }),
             report,
             block,
+            messageHref,
           },
     online,
   );

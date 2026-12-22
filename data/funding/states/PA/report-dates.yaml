@@ -1,0 +1,28 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-20 from the Department of State's page "2026 Campaign Finance Reporting Dates".
+# Each quote is the table's row for the report: type of report, cycle, the date the period is
+# completed and the filing deadline. The two sixth Tuesday reports (Cycles 1 and 4) are left out:
+# the page says only candidates for statewide office, their committees and committees contributing
+# to them file those. The 24-hour reports (Cycles 10 and 11) are daily ranges, not one due date.
+state: PA
+source_url: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance/reporting-dates
+checked_on: 2026-12-20
+dates:
+  - date: 2026-02-02
+    report: 2025 Annual Report
+    quote: '2025 Annual Report | Cycle 7 | December 31, 2025 | February 2, 2026'
+  - date: 2026-05-08
+    report: 2nd Friday Pre-Primary
+    quote: '2nd Friday Pre-Primary | Cycle 2 | May 4, 2026 | May 8, 2026'
+  - date: 2026-06-18
+    report: 30 Day Post-Primary
+    quote: '30 Day Post-Primary | Cycle 3 | June 8, 2026 | June 18, 2026'
+  - date: 2026-10-23
+    report: 2nd Friday Pre-Election
+    quote: '2nd Friday Pre-Election | Cycle 5 | October 19, 2026 | October 23, 2026'
+  - date: 2026-12-03
+    report: 30 Day Post-Election
+    quote: '30 Day Post-Election | Cycle 6 | November 23, 2026 | December 3, 2026'
+  - date: 2027-02-01
+    report: 2026 Annual Report
+    quote: '2026 Annual Report | Cycle 7 | December 31, 2026 | February 1, 2027'

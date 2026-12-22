@@ -660,14 +660,14 @@ describe('Connecticut statute pass, merged', () => {
     expect(rule === undefined ? null : termStartDate(rule, 2029)).toBe('2029-07-01');
   });
 
-  it('municipal: the registrars appoint the moderators, the clerk prints the absentee ballots', () => {
-    // §§ 9-35(a) and 9-229(a) on every town's registrars.
+  it('municipal: the registrars appoint the moderators, the clerk provides the provisional ballots', () => {
+    // §§ 9-172b(a) and 9-229(a) on every town's registrars.
     expect(powersOf('municipal', ANDOVER, 'Registrar of voters, Andover town')).toEqual([
       [
         'election-administration',
-        2,
-        'The registrars, on the Tuesday of the fifth week before each regular election, shall be in session for the purpose of completing a correct list of all electors who will be entitled to vote at such election.',
-        CHAP('143'),
+        3,
+        'In each municipality or political subdivision in which a special election or referendum is to be held, the registrars of voters shall prepare an updated list of the names and addresses of those persons who acquired voting privileges after the completion of the revised registry list and prior to the day of such special election or referendum.',
+        CHAP('146'),
       ],
       [
         'poll-worker-appointments',
@@ -676,9 +676,9 @@ describe('Connecticut statute pass, merged', () => {
         CHAP('146'),
       ],
     ]);
-    // § 9-135b(a); the collector's duty matches no id, and the type has no default.
+    // § 9-232j; the collector's duty matches no id, and the type has no default.
     expect(cited('municipal', ANDOVER, 'Town clerk, Andover town')).toEqual([
-      ['election-administration', 2, CHAP('145')],
+      ['election-administration', 1, CHAP('146')],
     ]);
     expect(powersOf('municipal', ANDOVER, 'Collector of taxes, Andover town')).toEqual([]);
     // The Court of Common Council: six rows replace the twelve council defaults.

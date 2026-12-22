@@ -1,0 +1,29 @@
+[
+  {
+    "committee_id": "22959",
+    "filer_type": "CA",
+    "reporting_option": "mini",
+    "office": "CITY COUNCIL MEMBER",
+    "jurisdiction": "CITY OF NORMANDY PARK",
+    "jurisdiction_type": "Local",
+    "election_year": "2023"
+  },
+  {
+    "committee_id": "23757",
+    "filer_type": "CA",
+    "reporting_option": "mini",
+    "office": "SCHOOL DIRECTOR",
+    "jurisdiction": "WALLA WALLA SD 140",
+    "jurisdiction_type": "Local",
+    "election_year": "2023"
+  },
+  {
+    "committee_id": "26744",
+    "filer_type": "CA",
+    "reporting_option": "mini",
+    "office": "CITY COUNCIL MEMBER",
+    "jurisdiction": "CITY OF KENT",
+    "jurisdiction_type": "Local",
+    "election_year": "2023"
+  }
+]

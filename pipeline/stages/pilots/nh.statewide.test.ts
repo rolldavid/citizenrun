@@ -331,6 +331,61 @@ describe('NH statewide family', () => {
     expect(refs.every((r) => r.schedule === 'nh_state')).toBe(true);
   });
 
+  it('records the ordinary member annual equivalent and retains the actual term and exceptions', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'NH',
+      stateFips: '33',
+      stateName: 'New Hampshire',
+      districts,
+      rules,
+    });
+    const mark = {
+      grounded: true,
+      checked_at: '2026-12-02T00:00:00.000Z',
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, proved, expected] of [
+      ['2026-12-01', true, false],
+      ['2026-12-02', true, true],
+      ['2026-12-20', false, false],
+      ['2028-11-06', true, true],
+      ['2028-11-07', true, false],
+    ] as const) {
+      const grounded = proved ? { 'legislature.0.pay': mark, 'legislature.1.pay': mark } : {};
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const members = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(members).toHaveLength(188);
+      for (const office of members) {
+        expect(office.pay_annual_cents).toBe(expected ? 10_000 : null);
+        const proof = office.field_meta['pay_annual_cents'];
+        if (expected) {
+          expect(proof?.quote).toContain('sum of $250, and all other members');
+          expect(proof?.quote).toContain('sum of $200');
+          expect(proof?.rule_citation).toContain('$100 annual equivalent');
+          expect(proof?.rule_citation).toContain('Excludes presiding officers');
+          expect(proof?.rule_citation).toContain('Commission on Aging');
+        } else {
+          expect(proof).toBeUndefined();
+        }
+      }
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
+  });
+
   it('no computed date in a rules fixture', async () => {
     // The first 2028 window date of data/wave-dates.yaml is computed from RSA 669:19.
     for (const name of [

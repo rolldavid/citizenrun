@@ -425,25 +425,18 @@ describe('Kentucky statute pass, school', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // KRS 160.280(1): no salary, a per diem of $150 for each meeting day attended. Its yearly
-    // ceiling of $6,000 belongs in the statute pay file, not the template, so it is not asserted.
+    // KRS 160.280(1): no salary; the optional $150 a day and its $6,000 a year limit are ceilings
+    // the statute pay file holds (pipeline/pay/statutes-ky-school.test.ts), so the template states
+    // no pay and the expanded office has no pay figure.
     for (const title of BOARDS) {
       const office = mergedOffice(title);
       expect(
         [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
         title,
-      ).toEqual(['per_meeting', 15000, 'meeting', null]);
+      ).toEqual([null, null, null, null]);
     }
     for (const entry of mergedEntries()) {
-      expect(entry.pay, entry.key).toEqual({
-        kind: 'per_meeting',
-        amount_cents: 15000,
-        period: 'meeting',
-        source_url: `${KRS}49406`,
-        quote:
-          'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses',
-        citation: 'KRS 160.280(1)',
-      });
+      expect(entry.pay, entry.key).toBeNull();
     }
   });
 

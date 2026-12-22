@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-07 00:52:40.784891+00",
+      "2026-10-07 00:52:40.784917+00",
+      "{}",
+      "ocd-vote/d7132be8-45fd-48ab-b799-f3e05379791a",
+      "B26-0016-Amendment (RWhite)-Failed",
+      "Amendment (RWhite)",
+      "{}",
+      "2026-10-06T04:00:00+00:00",
+      "fail",
+      "ocd-bill/e2327c36-6530-42d7-a85f-f39a9b706300",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8f7fed68-da83-4a95-bc25-73713eb1e1e4",
+        "yes",
+        "2",
+        "ocd-vote/d7132be8-45fd-48ab-b799-f3e05379791a"
+      ],
+      [
+        "7843779d-695e-4b0c-b2d9-40dc61284f5f",
+        "no",
+        "11",
+        "ocd-vote/d7132be8-45fd-48ab-b799-f3e05379791a"
+      ],
+      [
+        "e5f5a30f-351d-43ac-93c8-d0ba5cc1e746",
+        "absent",
+        "0",
+        "ocd-vote/d7132be8-45fd-48ab-b799-f3e05379791a"
+      ],
+      [
+        "0ca96f3a-e27e-48be-8218-0fbd323eb332",
+        "abstain",
+        "0",
+        "ocd-vote/d7132be8-45fd-48ab-b799-f3e05379791a"
+      ],
+      [
+        "8851d02c-5179-4997-b4ba-fc5282bc930e",
+        "other",
+        "0",
+        "ocd-vote/d7132be8-45fd-48ab-b799-f3e05379791a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-07 18:02:49.092672+00",
+      "2026-11-25 06:48:33.818488+00",
+      "{}",
+      "ocd-bill/e2327c36-6530-42d7-a85f-f39a9b706300",
+      "B 26-0016",
+      "Strategic Parking Enforcement Enhancement Act of 2025",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-01-03T05:00:00+00:00",
+      "2026-11-06T05:00:00+00:00",
+      "Act A26-0459 Published in DC Register Vol 73 and Page 014055",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8146751b-7b7e-4fe7-9291-f1120c6cbff1",
+        "Introduction",
+        "",
+        "ocd-bill/e2327c36-6530-42d7-a85f-f39a9b706300",
+        "{}",
+        ""
+      ],
+      [
+        "b4f9a650-995d-4329-9888-5f9840c5785a",
+        "Engrossment",
+        "",
+        "ocd-bill/e2327c36-6530-42d7-a85f-f39a9b706300",
+        "{}",
+        ""
+      ],
+      [
+        "ab9088b5-b4f6-4331-9ab9-4743732ad04d",
+        "Enrollment",
+        "",
+        "ocd-bill/e2327c36-6530-42d7-a85f-f39a9b706300",
+        "{}",
+        ""
+      ],
+      [
+        "9b8f7479-0918-4fa3-b40a-628668220c87",
+        "Signed Act",
+        "",
+        "ocd-bill/e2327c36-6530-42d7-a85f-f39a9b706300",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

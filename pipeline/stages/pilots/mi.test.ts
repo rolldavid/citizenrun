@@ -562,8 +562,8 @@ describe('Michigan statute pass, merged', () => {
     'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf';
   const ELECTION_COMMISSIONERS =
     'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.';
-  const ZONING =
-    'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.';
+  const DEPOSITORY =
+    'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.';
   type PowerRow = [string, number, string | null, string | null];
 
   /** The office's power rows as the expansion writes them, by power id. */
@@ -653,34 +653,26 @@ describe('Michigan statute pass, merged', () => {
     expect(powersOf('counties', KEWEENAW, 'Keweenaw County Board of Commissioners')).toEqual([]);
   });
 
-  it('municipal: a township board zones and levies, its officers sit on the election commission', () => {
-    // MCL 125.3401(5) 3; 141.436(6), 207.559(2), 247.670, 41.181(1), 41.77(2), 168.662(1) and
-    // the township election commission's seat, 168.674(1), each 2.
+  it('municipal: a township board names the depository and funds the police, its clerk checks absent voters', () => {
+    // The board's collective powers, each 2, on every member: MCL 41.77(2) and 41.801(2).
     const supervisor = powersOf('municipal', RAY, 'Ray township Supervisor');
     expect(supervisor.map((r) => [r[0], r[1], r[3]])).toEqual([
-      ['election-administration', 2, `${MCL}168-662`],
-      ['local-transport-funding', 2, `${MCL}247-670`],
-      ['police-jail-budget', 2, `${MCL}41-181`],
-      ['poll-worker-appointments', 2, `${MCL}168-674`],
-      ['property-tax-levy', 2, `${MCL}141-436`],
+      ['police-jail-budget', 2, `${MCL}41-801`],
       ['public-fund-investment', 2, `${MCL}41-77`],
-      ['tax-abatements', 2, `${MCL}207-559`],
-      ['zoning-land-use', 3, `${MCL}125-3401`],
     ]);
-    expect(supervisor[7]?.[2]).toBe(ZONING);
+    expect(supervisor[1]?.[2]).toBe(DEPOSITORY);
+    // MCL 168.761(1) at 3 beside the board's two.
     expect(cited('municipal', RAY, 'Ray township Clerk')).toEqual([
-      ['election-administration', 2, `${MCL}168-497`],
-      ['poll-worker-appointments', 2, `${MCL}168-674`],
+      ['election-administration', 3, `${MCL}168-761`],
+      ['police-jail-budget', 2, `${MCL}41-801`],
+      ['public-fund-investment', 2, `${MCL}41-77`],
     ]);
-    // A charter township's levy is MCL 42.27(1); a general law township's 141.436(6).
+    // The board's list replaces the national defaults: no levy row on a general law or a charter
+    // township's trustee.
     const levy = (key: string, title: string) =>
       cited('municipal', key, title).find((r) => r[0] === 'property-tax-levy');
-    expect(levy(CLINTON, 'Clinton charter township Trustee')).toEqual([
-      'property-tax-levy',
-      2,
-      `${MCL}42-27`,
-    ]);
-    expect(levy(RAY, 'Ray township Trustee')).toEqual(['property-tax-levy', 2, `${MCL}141-436`]);
+    expect(levy(CLINTON, 'Clinton charter township Trustee')).toBeUndefined();
+    expect(levy(RAY, 'Ray township Trustee')).toBeUndefined();
     // A general law village's council decides its street tax (MCL 69.2, 3); its clerk keeps the
     // city-officer default, unquoted; a city no source describes is on the placeholder.
     expect(

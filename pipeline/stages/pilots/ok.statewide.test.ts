@@ -15,6 +15,7 @@ import { okRules } from '@citizenrun/rules/states/ok';
 import { okHolidays } from '@citizenrun/rules/states/ok/holidays';
 import { okStatewidePart } from '@citizenrun/rules/states/ok/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
@@ -23,7 +24,7 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
-import { knownInput } from '../s02-known.fixtures.ts';
+import { GROUNDED, knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -193,6 +194,62 @@ const EXECUTIVES = [
 const COMMISSION = 'Corporation Commissioner';
 
 describe('OK statewide family', () => {
+  it('gates ordinary member pay on proof and the fifteenth day after the 2026 election', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'OK',
+      stateFips: '40',
+      stateName: 'Oklahoma',
+      districts,
+      rules,
+      openStates: [],
+      legislators: [],
+    });
+    const source = 'https://www.okhouse.gov/posts/news-20251210_1';
+    for (const [today, senateProof, active] of [
+      ['2026-11-17', true, false],
+      ['2026-11-18', true, true],
+      ['2026-12-20', false, true],
+      ['2028-11-21', true, true],
+      ['2028-11-22', true, false],
+    ] as const) {
+      const grounded = {
+        'legislature.1.pay': GROUNDED,
+        ...(senateProof ? { 'legislature.0.pay': GROUNDED } : {}),
+      };
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const members = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(members).toHaveLength(4);
+      for (const office of members) {
+        const paid = active && (office.office_type_id === 'state-house' || senateProof);
+        expect([
+          office.pay_kind,
+          office.pay_period,
+          office.pay_amount_cents,
+          office.pay_annual_cents,
+        ]).toEqual(paid ? ['salary', 'year', 5_490_000, 5_490_000] : [null, null, null, null]);
+        const meta = office.field_meta['pay_annual_cents'];
+        expect(meta?.source_url).toBe(paid ? source : undefined);
+        if (paid)
+          expect(meta?.quote).toContain('base legislative pay by $7,400 – from $47,500 to $54,900');
+      }
+      expect(cachedPayInForce({ source_url: source, quote: null }, today, 5_490_000)).toBe(active);
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
+  });
+
   it('the fragment checks alone', async () => {
     const text = await readFile(FRAGMENT, 'utf8');
     const reference = await loadReferenceIds(repoRoot());

@@ -6,7 +6,7 @@ import { bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { Plan } from './engine.ts';
 
-export const ORDER_KEY = 'reports/collection/v1/order.json';
+export const ORDER_KEY = 'reports/collection/v2/order.json';
 const lanes = ['local', 'crawl'] as const;
 type Lane = (typeof lanes)[number];
 const Row = z.strictObject({
@@ -15,6 +15,7 @@ const Row = z.strictObject({
   deadlines: z.array(IsoDateSchema).max(366),
   loss: z.number().nonnegative(),
   gap: z.number().nonnegative(),
+  outstanding: IsoDateSchema.nullable().optional(),
 });
 export type Work = z.infer<typeof Row>;
 export const OrderSchema = z.strictObject({
@@ -23,6 +24,7 @@ export const OrderSchema = z.strictObject({
   rows: z.array(Row).max(180),
 });
 
+// For a preview with only a plan. The published order uses the whole ledger.
 // The work samples for one type and field overlap. Divide the field's deficit
 // over distinct recommended lanes, never multiply it by the number of samples.
 export function workload(plan: Plan): Work[] {
@@ -60,6 +62,7 @@ export async function orderFor(
   { bucket, today }: Context,
   lane: Lane,
   states: readonly string[],
+  changedRosters?: ReadonlySet<string>,
 ): Promise<readonly string[]> {
   if (states.length < 2) return states;
   try {
@@ -72,11 +75,23 @@ export async function orderFor(
     const byState = new Map(list.map((w) => [w.state, w]));
     if (byState.size !== list.length) return states;
     const day = (a: Work) => a.deadlines.filter((d) => d >= today).sort()[0] ?? '9999-12-31';
+    const oldest = (w: Work) =>
+      w.outstanding && w.outstanding <= today ? w.outstanding : '9999-12-31';
     const zero: Work = { state: '', lane, deadlines: [], loss: 0, gap: 0 };
     return [...states].sort((a, b) => {
       const x = byState.get(a) ?? zero,
         y = byState.get(b) ?? zero;
-      return day(x).localeCompare(day(y)) || y.loss - x.loss || y.gap - x.gap;
+      return (
+        day(x).localeCompare(day(y)) ||
+        y.loss - x.loss ||
+        oldest(x).localeCompare(oldest(y)) ||
+        // An actual change to offices outranks an estimated gap, after deadlines,
+        // observed losses and overdue field work. Never skip the other states.
+        (lane === 'local' && changedRosters
+          ? Number(changedRosters.has(b)) - Number(changedRosters.has(a))
+          : 0) ||
+        y.gap - x.gap
+      );
     });
   } catch {
     // The hints are optional. Do not fail the default run if an index cannot be read.

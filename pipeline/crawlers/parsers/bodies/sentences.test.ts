@@ -203,6 +203,18 @@ describe('pay sentences', () => {
     expect(pay(sentence)).toEqual(groups);
   });
 
+  it('separates a service limit from the pay, and keeps an independently stated rate', () => {
+    expect(pay('Council members serve no more than two terms and receive $900 per year.')).toEqual([
+      { target: 'members', pay_amount: 90000, pay_period: 'year', pay_annual: 90000 },
+    ]);
+    expect(
+      pay('Directors receive $50 per meeting; the Mayor may receive up to $65 per meeting.'),
+    ).toEqual([{ target: 'members', pay_amount: 5000, pay_period: 'meeting' }]);
+    expect(
+      pay('The salary for each council member is $500 per month, as authorized by ordinance.'),
+    ).toEqual([{ target: 'members', pay_amount: 50000, pay_period: 'month' }]);
+  });
+
   it('reads a sentence that names no one only on the body’s compensation page', () => {
     const sentence = 'Compensation is $750 per month.';
     expect(pay(sentence)).toEqual([]);
@@ -212,6 +224,25 @@ describe('pay sentences', () => {
   });
 
   it.each([
+    'Board member compensation is set by law at a maximum of $500 per month.',
+    'The maximum a member may earn in one month is $500.',
+    'Council members shall be paid not more than $100 per meeting.',
+    'Commissioners may receive compensation of $500 per month.',
+    'Members are eligible for an annual stipend of $500.',
+    'The city may pay board members up to $60 a meeting.',
+    'Council members are paid no more than $500 per month.',
+    'Trustees are paid $125 per meeting maximum.',
+    'Members are not paid the annual salary of $6,000.',
+    'The Council considered a motion to increase the Mayor’s pay to $6,000 per year.',
+    'Under the proposed ordinance Council Members receive $6,000 per year.',
+    'The City Council would receive $200 monthly.',
+    'The Law Director is a full-time position with an annual salary of $60,000.',
+    'The GM’s salary is set by the board of directors, and the annual salary is $90,000.',
+    'The Deputy Supervisor receives a salary of $5,000 per year.',
+    'Directors receive compensation of $120 per day for attendance at a meeting.',
+    'Meeting minutes show the Supervisor’s pay as $18 per hour.',
+    'The Council approved a stipend of $50 at the meeting.',
+    'A motion was made to offer the Supervisor an annual salary of $42,000.',
     'Members of the Board of Education serve without compensation.',
     "The City Manager's annual salary is $165,000.",
     'The filing fee for City Council candidates is $25.',
@@ -297,14 +328,84 @@ describe('the fixture pages', () => {
         'Effective January 1, 2099, council member pay will increase to $650 per month.',
       ],
       ['benefits', 'members', []],
+      ['body_size', 'members', 5],
+      ['term_years', 'members', 4],
     ]);
     const table = read('table', 'members');
     expect(table.findings.map((f) => [f.field, f.value])).toEqual([
       ['meeting_times', ['daytime']],
       ['hours_per_week', 10],
+      ['body_size', 5],
+      ['term_years', 4],
     ]);
     // `$150 per meeting, for up to ten meetings per month` names two periods.
     expect(table.counts['pay_ambiguous']).toBe(1);
+  });
+});
+
+describe('body size and term length sentences', () => {
+  it.each([
+    [
+      'The City Council consists of seven members elected at large to four-year terms.',
+      [{ value: 7, target: 'members' }],
+      [{ value: 4, target: 'members' }],
+    ],
+    [
+      'The Town Council is composed of five (5) councilmembers serving staggered 4-year terms.',
+      [{ value: 5, target: 'members' }],
+      [{ value: 4, target: 'members' }],
+    ],
+    [
+      'The Board of Supervisors has five supervisors elected by district for terms of four years.',
+      [{ value: 5, target: 'members' }],
+      [{ value: 4, target: 'members' }],
+    ],
+    [
+      'The District is governed by a five-member Board of Directors, each elected from a division for a four-year term.',
+      [{ value: 5, target: 'members' }],
+      [{ value: 4, target: 'members' }],
+    ],
+    [
+      'The Board of Mayor and Aldermen consists of a Mayor and six (6) Aldermen.',
+      [{ value: 6, target: 'members' }],
+      [],
+    ],
+    [
+      'The Mayor serves a two-year term and Council members serve four-year terms.',
+      [],
+      [
+        { value: 2, target: 'mayor' },
+        { value: 4, target: 'members' },
+      ],
+    ],
+  ])('%s', (sentence, expectedSize, expectedTerm) => {
+    const read = page(sentence);
+    expect(only(read.findings, 'body_size')).toEqual(expectedSize);
+    expect(only(read.findings, 'term_years')).toEqual(expectedTerm);
+  });
+
+  it.each([
+    'The Planning Commission consists of seven members serving four-year terms.',
+    'The City Council consists of five members appointed by the Governor.',
+    'The City Council consists of seven members, including the Mayor.',
+    'Five council members shall constitute a quorum.',
+    'Council members elected in 2027 shall serve two-year terms.',
+    'Candidates for Council must have resided in the city for two years.',
+    'An appointee fills the unexpired term of two years.',
+  ])('reads no body_size or term_years from: %s', (sentence) => {
+    const read = page(sentence);
+    expect(only(read.findings, 'body_size')).toEqual([]);
+    expect(only(read.findings, 'term_years')).toEqual([]);
+  });
+
+  it('drops conflicting body_size or term_years statements on the same page', () => {
+    const read = page(
+      'The City Council consists of five members. The City Council consists of seven members. Council members serve two-year terms. Council members serve four-year terms.',
+    );
+    expect(only(read.findings, 'body_size')).toEqual([]);
+    expect(only(read.findings, 'term_years')).toEqual([]);
+    expect(read.counts['body_size_ambiguous']).toBe(1);
+    expect(read.counts['term_years_ambiguous']).toBe(1);
   });
 });
 
@@ -318,5 +419,216 @@ describe('sentences', () => {
       'The Board meets at 9:00 a.m. on the first Tue. of each month.',
       'Agendas are posted online.',
     ]);
+    expect(
+      sentencesOf(
+        'Regular meetings are held at 7:00 p.m. Mondays at City Hall. The Planning Commission meets on Thursday.',
+      ),
+    ).toEqual([
+      'Regular meetings are held at 7:00 p.m. Mondays at City Hall.',
+      'The Planning Commission meets on Thursday.',
+    ]);
+  });
+
+  it('reads adjacent-line meeting times, Township/School Committee meetings, and expanded pay clauses safely', () => {
+    // Split line between schedule and time.
+    const splitHtml =
+      '<main><p>Regular meetings are held on the first and third Monday of each month<br>at 6:30 p.m. in the Council Chambers.</p></main>';
+    const splitRead = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: splitHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(splitRead.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(splitRead)).toBe(true);
+
+    // Adjacent time sentence after schedule sentence.
+    const followRead = page(
+      'The Board of Supervisors meets on the second Tuesday of each month. Meetings begin at 7:00 p.m.',
+      'meetings',
+    );
+    expect(only(followRead.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // Does NOT attach unrelated office hours or irregular/other-body sentences.
+    expect(
+      only(
+        page(
+          'Meetings are held monthly. Office hours are Monday through Friday, 8:00 a.m. to 5:00 p.m.',
+        ).findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+    expect(
+      only(
+        page(
+          'Regular meetings are held the 1st Tuesday of each month. A special meeting will be held at 5:00 p.m.',
+        ).findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+    expect(
+      only(
+        page(
+          'Regular meetings are held the 1st Tuesday of each month. The Planning Commission meets at 6:00 p.m.',
+        ).findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+
+    // Does not double-count meeting_no_time on a single regular meeting sentence.
+    expect(page('Regular meetings are held monthly.').counts['meeting_no_time']).toBe(1);
+
+    // Township Committee & School Committee meetings and pay are read; advisory committees stay blocked.
+    expect(
+      only(
+        page('The Township Committee meets on the 1st & 3rd Tuesday of each month at 7:00 p.m.')
+          .findings,
+        'meeting_times',
+      ),
+    ).toEqual([{ value: ['evenings'], target: 'members' }]);
+    expect(
+      only(
+        page('The Finance Committee meets on the 1st Tuesday of each month at 7:00 p.m.').findings,
+        'meeting_times',
+      ),
+    ).toEqual([]);
+
+    // Expanded pay clauses: Councilmembers, Aldermen, Legislators, Township Committee members, comma-separated subjects.
+    const multiPay = page(
+      'The Mayor receives $12,000 per year and Councilmembers receive $4,800 per year.',
+    );
+    expect(
+      multiPay.findings
+        .filter((f) => f.field === 'pay_amount')
+        .map((f) => ({ target: f.target, value: f.value })),
+    ).toEqual([
+      { target: 'mayor', value: 1200000 },
+      { target: 'members', value: 480000 },
+    ]);
+
+    const commaPay = page('The Mayor receives $10,000 per year, Aldermen receive $3,600 per year.');
+    expect(
+      commaPay.findings
+        .filter((f) => f.field === 'pay_amount')
+        .map((f) => ({ target: f.target, value: f.value })),
+    ).toEqual([
+      { target: 'mayor', value: 1000000 },
+      { target: 'members', value: 360000 },
+    ]);
+
+    const njCommitteePay = page('Township Committee members receive $5,000 per year.');
+    expect(only(njCommitteePay.findings, 'pay_amount')).toEqual([
+      { target: 'members', value: 500000 },
+    ]);
+    expect(
+      only(page('Advisory committee members receive $500 per year.').findings, 'pay_amount'),
+    ).toEqual([]);
+  });
+
+  it('recovers padded 12-hour, o-clock, abbreviated-address, and multi-line meeting schedules while keeping strict rejections', () => {
+    for (const [sentence, expected] of [
+      [
+        'The Borough Council meets on the 1st and 3rd Mondays at 07:00 PM in the Borough Bldg.',
+        ['evenings'],
+      ],
+      [
+        "Regular meetings are held on the second Tuesday of each month at 7 o'clock p.m.",
+        ['evenings'],
+      ],
+      ['The Board of Supervisors meets every second Tuesday at 7:00 o’clock PM.', ['evenings']],
+      [
+        'The Township Board meets on the 2nd Monday of each month at 100 N. Main St., Rm. 201, at 6:30 p. m.',
+        ['evenings'],
+      ],
+      ['The Village Board meets on the 1st & 3rd Mon. of each month at 09:00 a.m.', ['daytime']],
+      ['Regular meetings are held at 7:00 p.m. Every second Wednesday of the month.', ['evenings']],
+      [
+        'The Board of Trustees meets on the first Tuesday of each month. Start time is 7:00 p.m.',
+        ['evenings'],
+      ],
+      [
+        'The City Council meets on the 2nd and 4th Monday of each month. The meeting starts at 6:00 p.m.',
+        ['evenings'],
+      ],
+      [
+        'The Board meets on the third Thursday of each month. Public session begins at 6:30 PM.',
+        ['evenings'],
+      ],
+      [
+        'The Borough Council meets on the first Wednesday of each month. Call to order at 7:00 p.m.',
+        ['evenings'],
+      ],
+    ] as const) {
+      const read = page(sentence, 'meetings');
+      expect(only(read.findings, 'meeting_times'), sentence).toEqual([
+        { value: expected, target: 'members' },
+      ]);
+      expect(read.counts['meeting_no_time']).toBeUndefined();
+    }
+
+    // Location line between schedule and Time line (non-contact) is bridged and grounded.
+    const threeLineHtml =
+      '<main><p>Regular meetings are held on the first Tuesday of each month.</p><p>Location: Borough Hall</p><p>Time: 7:00 p.m.</p></main>';
+    const threeLine = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: threeLineHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(threeLine.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(threeLine.counts['meeting_no_time']).toBeUndefined();
+
+    // Contact-bearing street address line is NOT bridged into a meeting quote.
+    const addressBridgeHtml =
+      '<main><p>Regular meetings are held on the first Tuesday of each month.</p><p>Location: 100 Main Street</p><p>Time: 7:00 p.m.</p></main>';
+    const addressBridge = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: addressBridgeHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(addressBridge.findings, 'meeting_times')).toEqual([]);
+
+    // Preceding Meeting Time line is combined cleanly with the following schedule sentence.
+    const precedingTimeHtml =
+      '<main><p>Meeting Time: 7:00 p.m.</p><p>Regular meetings are held on the second Tuesday of each month.</p></main>';
+    const precedingTime = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: precedingTimeHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(precedingTime.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+
+    // A heading and agenda boilerplate before a real schedule sentence do not inflate meeting_no_time.
+    const headingPageHtml =
+      '<main><h1>Regular Monthly Meetings</h1><p>Minutes of monthly meetings are posted online.</p><p>The Board meets on the 2nd Tuesday of each month at 7:00 p.m.</p></main>';
+    const headingRead = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: headingPageHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(headingRead.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(headingRead.counts['meeting_no_time']).toBeUndefined();
+
+    // Public hearings, executive sessions, and closed sessions stay excluded.
+    for (const excluded of [
+      'A public hearing is held on the first Monday of each month at 6:00 p.m.',
+      'Executive sessions are held on the second Tuesday of each month at 5:30 p.m.',
+      'Closed sessions convene every Monday at 4:00 p.m.',
+    ]) {
+      expect(only(page(excluded).findings, 'meeting_times'), excluded).toEqual([]);
+    }
   });
 });

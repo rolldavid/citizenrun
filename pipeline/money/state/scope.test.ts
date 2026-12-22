@@ -13,6 +13,7 @@ import type { PersonTotals } from './rows.ts';
 import {
   ProfileInvalidError,
   STATE_MONEY_FIRST_YEAR,
+  assertStatewideProfile,
   buildStatePersonCycles,
   datedCyclesSince,
   stateFinanceLinks,
@@ -153,6 +154,7 @@ function totals(extra: Partial<PersonTotals> = {}): PersonTotals {
     organisationCents: 100_000,
     partyCaucusCents: 50_000,
     individualCents: 40_000,
+    unclassifiedCents: 0,
     firstDate: '2025-02-01',
     lastDate: '2025-11-30',
     rows: 6,
@@ -165,6 +167,7 @@ const NO_ROWS: PersonTotals = {
   organisationCents: null,
   partyCaucusCents: null,
   individualCents: null,
+  unclassifiedCents: null,
   firstDate: null,
   lastDate: null,
   rows: 0,
@@ -211,6 +214,144 @@ function only(rows: readonly BMoneyPersonCycle[], key: string): BMoneyPersonCycl
   if (found === undefined) throw new Error(`no person cycle ${key}`);
   return found;
 }
+
+describe('statewide windows', () => {
+  const terms = { house: 2, senate: 4 };
+  const SEATS: Readonly<Record<string, Chamber | null>> = {
+    'openstates:ocd-person/zz-house': 'house',
+    'openstates:ocd-person/zz-senate': 'senate',
+    'openstates:ocd-person/zz-governor': null,
+    'roster:zz-attorney-general:fixture': null,
+  };
+  const links = [
+    link('openstates:ocd-person/zz-governor', 'F-GOV', 2026),
+    link('roster:zz-attorney-general:fixture', 'F-AG', 2026),
+    link('openstates:ocd-person/zz-senate', 'F-SEN', 2026),
+    link('openstates:ocd-person/zz-house', 'F-HOU', 2026),
+  ];
+  const chamberOf = (key: string): Chamber | null => SEATS[key] ?? null;
+
+  it('a four-year statewide window under election_cycle_by_chamber', () => {
+    expect(windowDates('election_cycle_by_chamber', 2026, null, terms, 4)).toEqual({
+      from: '2023-01-01',
+      to: '2026-12-31',
+    });
+    const windows = windowsFor({
+      rule: 'election_cycle_by_chamber',
+      links,
+      chamberOf,
+      termYears: terms,
+      statewideTermYears: 4,
+    });
+    expect(windows).toEqual([
+      {
+        rule: 'election_cycle_by_chamber',
+        cycle: 2026,
+        from: '2025-01-01',
+        to: '2026-12-31',
+        chamber: 'house',
+        seatGroup: 'house',
+        filerIds: ['F-HOU'],
+      },
+      {
+        rule: 'election_cycle_by_chamber',
+        cycle: 2026,
+        from: '2023-01-01',
+        to: '2026-12-31',
+        chamber: 'senate',
+        seatGroup: 'senate',
+        filerIds: ['F-SEN'],
+      },
+      {
+        rule: 'election_cycle_by_chamber',
+        cycle: 2026,
+        from: '2023-01-01',
+        to: '2026-12-31',
+        chamber: null,
+        seatGroup: 'statewide',
+        filerIds: ['F-AG', 'F-GOV'],
+      },
+    ]);
+    // Under the other rules the seat group changes nothing: one window per cycle.
+    expect(
+      windowsFor({ rule: 'two_year_dated', links, chamberOf, termYears: null }).map((w) => [
+        w.cycle,
+        w.from,
+        w.chamber,
+        w.seatGroup,
+        w.filerIds,
+      ]),
+    ).toEqual([[2026, '2025-01-01', null, undefined, ['F-AG', 'F-GOV', 'F-HOU', 'F-SEN']]]);
+    // A statewide person cycle spans the statewide term.
+    const governor = statePerson('openstates:ocd-person/zz-governor', {
+      officeKey: 'zz-governor',
+      chamber: null,
+      officeTypeId: 'governor',
+      district: null,
+    });
+    const built = buildStatePersonCycles({
+      state: 'ZZ',
+      rule: 'election_cycle_by_chamber',
+      persons: [governor],
+      links: [link(governor.personKey, 'F-GOV', 2026)],
+      termYears: terms,
+      statewideTermYears: 4,
+      totalsOf: () => totals(),
+      partyClassFiled: true,
+      now: NOW,
+    });
+    expect(
+      built.personCycles.map((row) => [
+        row.office_key,
+        row.window_from,
+        row.window_to,
+        row.coverage,
+      ]),
+    ).toEqual([['zz-governor', '2023-01-01', '2026-12-31', 'covered']]);
+  });
+
+  it('statewide filers without statewideTermYears fail profile_invalid', () => {
+    const statewideOfficeOf = (text: string | null): string | null =>
+      text === 'Governor' ? 'governor' : null;
+    const governor: StateFiler = {
+      filerId: 'F-GOV',
+      officeText: 'Governor',
+      district: null,
+      candidateName: 'Gwen Fixtureholt',
+      electionYear: 2026,
+    };
+    const house: StateFiler = { ...governor, filerId: 'F-HOU', officeText: 'State Representative' };
+    expect(() => {
+      assertStatewideProfile('election_cycle_by_chamber', { statewideOfficeOf }, [house, governor]);
+    }).toThrow(ProfileInvalidError);
+    expect(() => {
+      assertStatewideProfile(
+        'election_cycle_by_chamber',
+        { statewideOfficeOf, statewideTermYears: null },
+        [governor],
+      );
+    }).toThrow(/profile_invalid/u);
+    // A term, another rule, no statewide filer or no statewideOfficeOf: nothing to check.
+    for (const [rule, profile, filers] of [
+      ['election_cycle_by_chamber', { statewideOfficeOf, statewideTermYears: 4 }, [governor]],
+      ['two_year_dated', { statewideOfficeOf }, [governor]],
+      ['latest_campaign', { statewideOfficeOf }, [governor]],
+      ['election_cycle_by_chamber', { statewideOfficeOf }, [house]],
+      ['election_cycle_by_chamber', {}, [governor]],
+    ] as const) {
+      expect(() => {
+        assertStatewideProfile(rule, profile, filers);
+      }).not.toThrow();
+    }
+    // A statewide link with no statewide term fails the windows too.
+    expect(() =>
+      windowsFor({ rule: 'election_cycle_by_chamber', links, chamberOf, termYears: terms }),
+    ).toThrow(ProfileInvalidError);
+    expect(() => windowDates('election_cycle_by_chamber', 2026, null, terms, null)).toThrow(
+      ProfileInvalidError,
+    );
+  });
+});
 
 describe('state person cycles, finance links and the scope row', () => {
   it('the scope row copies official_hosts, state_site_url and totals_as_filed, keeps topic_lines_live false and has rule_m null', () => {
@@ -459,6 +600,48 @@ describe('state person cycles, finance links and the scope row', () => {
     expect(only(pending.personCycles, `${A}|ZZ|2026`).type_breakdown).toEqual([
       { fec_kind: 'party', cents: 50_000 },
     ]);
+  });
+
+  it('every person cycle carries the totals check: agrees or conflict from the second source, no_second_source without one, and parses with BMoneyPersonCycleSchema', () => {
+    const url = 'https://fixture.example/report/R9';
+    const built = buildStatePersonCycles({
+      state: 'ZZ',
+      rule: 'latest_campaign',
+      persons: [
+        statePerson(A, { role: 'both', raceKey: RACE, electionYear: 2026 }),
+        statePerson(B, { role: 'candidate', raceKey: RACE, electionYear: 2026 }),
+        statePerson(C),
+      ],
+      links: [link(A, 'F1', 2026), link(C, 'F3', 2026)],
+      termYears: null,
+      totalsOf: () => totals(),
+      partyClassFiled: true,
+      secondSourceOf: (personKey) =>
+        personKey === A ? { cents: 202_000, url } : personKey === C ? null : { cents: 1, url },
+      now: NOW,
+    });
+    const a = only(built.personCycles, `${A}|ZZ|2026`);
+    expect([
+      a.coverage,
+      a.total_receipts_cents,
+      a.second_source_cents,
+      a.second_source_url,
+    ]).toEqual(['race_pending', 200_000, 202_000, url]);
+    expect(a.totals_agreement).toBe('conflict');
+    expect(a.committee_money_cents).toBe(150_000);
+    const b = only(built.personCycles, `${B}|ZZ|2026`);
+    expect([b.totals_agreement, b.second_source_cents, b.second_source_url]).toEqual([
+      'no_second_source',
+      null,
+      null,
+    ]);
+    const c = only(built.personCycles, `${C}|ZZ|2026`);
+    expect(c.totals_agreement).toBe('no_second_source');
+    const agreeing = cycles({ persons: [statePerson(A)], links: [link(A, 'F1', 2026)] });
+    expect(agreeing.personCycles[0]?.totals_agreement).toBe('no_second_source');
+    for (const row of built.personCycles) {
+      expect(BMoneyPersonCycleSchema.safeParse(row).success, row.source_key).toBe(true);
+    }
   });
 
   it('a finance link per used link, with the state filer and the link method', () => {

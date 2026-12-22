@@ -90,7 +90,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['dos.fl.gov', 'flsenate.gov', 'miamidade.gov'],
+  officialHosts: ['www.leg.state.fl.us', 'dos.fl.gov', 'flsenate.gov', 'miamidade.gov'],
   partisanOfficeTypes: [...new Set(PARTISAN_FIXTURE_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };
@@ -257,6 +257,9 @@ describe('Florida counties family rules', () => {
     expect(commissioner.whereToFile?.value).toBe('The supervisor of elections of the county');
     const published = caseOf('fl-2026-state-attorney-20-primary').expect[0];
     const attorney = trackOf(STATE_ATTORNEY_20, PRIMARY_2026, 'party_primary');
+    expect(attorney.petitionDue?.citation.sourceUrl).toBe(
+      'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.095.html',
+    );
     expect([attorney.opensOn?.value, attorney.closesOn.value, attorney.petitionDue?.value]).toEqual(
       [published?.opensOn, published?.closesOn, published?.petitionDue],
     );
@@ -407,6 +410,24 @@ describe('Florida counties family rules', () => {
         ).toEqual([]);
       }
     }
+  });
+
+  it('keeps the office-specific recipient and the separate write-in deadline evidence', () => {
+    const general = { date: '2028-11-07', kind: 'general', party: null } as const;
+    for (const [candidate, recipient, subsection] of [
+      [LIBERTY_SHERIFF, 'The supervisor of elections of the county', '(2)'],
+      [STATE_ATTORNEY_11, 'The Department of State', '(1)'],
+    ] as const) {
+      const t = trackOf(candidate, general, 'write_in');
+      expect(t.whereToFile?.value).toBe(recipient);
+      expect(t.whereToFile?.citation.citation).toContain('99.061' + subsection);
+      expect(t.whereToFile?.citation.quote).toContain(recipient.slice(4));
+      expect(t.closesOn.citation.citation).toBe('s. 99.061(4)(a), F.S.');
+      expect(t.fee?.value).toEqual({ kind: 'none' });
+    }
+    expect(
+      trackOf(COLLIER_COMMISSIONER_DISTRICT_2, GENERAL_2026, 'write_in').whereToFile?.value,
+    ).toBe('The qualifying officer');
   });
 
   it('the 2028 cycle, worked by hand', () => {

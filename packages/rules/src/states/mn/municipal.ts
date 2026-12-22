@@ -5,6 +5,7 @@
 // home rule charter city whose charter sets its own election years takes no contest here (D-330).
 // Write-in requests for city and town offices exist only where the governing body adopts a
 // resolution (204B.09, subd. 3), so no write-in track is given.
+import { LOCAL_FEE_PETITION } from './fee-petition.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   TUESDAY,
@@ -24,6 +25,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -82,7 +84,7 @@ const CITY_PRIMARY = cite(
 const TOWN_GENERAL = cite(
   'Minn. Stat. 205.075, subd. 1',
   `${STATUTES}205.075`,
-  'The general election in a town must be held on the second Tuesday in March',
+  'The general election in a town must be held on the second Tuesday in March, except as provided in subdivision 2 or when moved for bad weather as provided in section 365.51, subdivision 1.',
   IN_FORCE_2019,
 );
 
@@ -175,12 +177,6 @@ const PRIMARY_PERIOD = cite(
   'In a city nominating candidates at a primary, an affidavit of candidacy for a city office voted on in November must be filed no more than 84 days nor less than 70 days before the city primary.',
   IN_FORCE_2019,
 );
-const MARCH_PERIOD = cite(
-  'Minn. Stat. 205.13, subd. 1a',
-  `${STATUTES}205.13`,
-  'an affidavit of candidacy must be filed no more than 70 days and not less than 56 days before the municipal general election held in March in any year',
-  IN_FORCE_2019,
-);
 const CLOSING_HOURS = cite(
   'Minn. Stat. 205.13, subd. 1a',
   `${STATUTES}205.13`,
@@ -219,7 +215,12 @@ const NOVEMBER_WINDOWS: readonly Versioned<Window>[] = [
   },
 ];
 const PRIMARY_WINDOW: Window = { from: 84, to: 70, citation: PRIMARY_PERIOD };
-const MARCH_WINDOW: Window = { from: 70, to: 56, citation: MARCH_PERIOD };
+// The deadline source sheet prints the quote. Preserve both calendars in
+// the same statutory sentence, including the November period in force then.
+// Only the March offsets apply to the modeled March contest.
+function marchWindow(date: IsoDate): Window {
+  return { from: 70, to: 56, citation: selectVersion(NOVEMBER_WINDOWS, date).citation };
+}
 
 /** Two days after the close (205.13, subd. 6). */
 const WITHDRAWAL_DAYS = 2;
@@ -257,7 +258,7 @@ function affidavitTrack(
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, WHERE_TO_FILE),
     alternatives: [],
     whereToFile: computed('the municipal clerk', WHERE_TO_FILE),
     withdrawalDeadline: computed(lastDay(addDays(closes, WITHDRAWAL_DAYS), holidays), WITHDRAWAL),
@@ -291,7 +292,7 @@ function filingTracks(
         ? [
             affidavitTrack(
               contest.date,
-              MARCH_WINDOW,
+              marchWindow(contest.date),
               computed({ kind: 'fixed', cents: TOWN_FEE_CENTS }, TOWN_FEE),
               holidays,
             ),
@@ -381,34 +382,75 @@ function certificationDate(input: {
 
 // ---------------------------------------------------------------------------------------------
 // Run plan (PIPE-runplan-format): the generic steps, for the affidavit filed with the municipal
-// clerk; no petition, ballot line or committee step of its own.
+// clerk. A petition in place of a fee is optional and does not make signatures
+// a general requirement. The auditor is not a default township filing office.
 
 const RUN_PLAN_OFFICE_TYPES = ['mayor', 'city-council', 'township-board', 'township-officer'];
 
-const RUN_PLAN: RunPlanTemplate = {
-  state: 'MN',
-  validFrom: IN_FORCE_2019,
-  steps: [
-    step('check_eligibility', 'always', null, []),
-    step('choose_ballot_line', 'partisan', null, []),
-    step('collect_signatures', 'signatures', 'petition_due', ['petition']),
-    step('prepare_declaration', 'always', 'closes_on', ['declaration']),
-    step('pay_filing_fee', 'fee', 'closes_on', []),
-    step('file_paperwork', 'always', 'closes_on', []),
-    step('confirm_on_ballot', 'always', null, []),
-  ],
-  notarizationCents: null,
-  requiredAdsCents: null,
-  campaignFundsChildcare: null,
+type Note = NonNullable<RunPlanTemplate['steps'][number]['note']>;
+
+// Some towns change calendars by local vote and may later return to March.
+// No town-specific election date is certified by this statewide provision.
+const TOWN_CALENDAR: Note = {
+  quote:
+    'A town may, by resolution or ordinance, designate the first Tuesday after the first Monday in November of either the even-numbered or the odd-numbered year as the date of the town general election.',
+  sourceUrl: TOWN_GENERAL.sourceUrl,
+  ruleCitation:
+    'Minn. Stat. 205.075, subds. 1–2a — March is the default. Check the town clerk’s filing notice before relying on these dates.',
 };
+
+const TOWN_AUTHORIZATION: Note = {
+  quote:
+    'Subject to the approval of the county auditor, the town clerk may authorize candidates for township offices to file affidavits of candidacy with the county auditor.',
+  sourceUrl: WHERE_TO_FILE.sourceUrl,
+  ruleCitation: WHERE_TO_FILE.citation,
+};
+
+const MUNICIPAL_FEE_OPTION: Note = {
+  quote:
+    'A candidate for municipal office may file a petition in place of the filing fees specified in subdivision 3. The petition shall meet the requirements of section 204B.11, subdivision 2.',
+  sourceUrl: TOWN_FEE.sourceUrl,
+  ruleCitation: 'Minn. Stat. 205.13, subd. 4',
+};
+
+function municipalPlan(town: boolean): RunPlanTemplate {
+  return {
+    state: 'MN',
+    validFrom: IN_FORCE_2019,
+    steps: [
+      step('check_eligibility', 'always', null, [], town ? TOWN_CALENDAR : null),
+      step('choose_ballot_line', 'partisan', null, []),
+      step('collect_signatures', 'signatures', 'petition_due', ['petition']),
+      step(
+        'prepare_declaration',
+        'always',
+        'closes_on',
+        ['declaration'],
+        town ? TOWN_AUTHORIZATION : null,
+      ),
+      step('pay_filing_fee', 'fee', 'closes_on', [], MUNICIPAL_FEE_OPTION),
+      // Even an unknown local fee hides pay_filing_fee. Keep the condition and
+      // formula visible without assigning an amount or a signature count.
+      step('file_paperwork', 'always', 'closes_on', [], LOCAL_FEE_PETITION),
+      step('confirm_on_ballot', 'always', null, []),
+    ],
+    notarizationCents: null,
+    requiredAdsCents: null,
+    campaignFundsChildcare: null,
+  };
+}
+
+const CITY_PLAN = municipalPlan(false);
+const TOWN_PLAN = municipalPlan(true);
 
 function step(
   id: RunPlanTemplate['steps'][number]['id'],
   when: RunPlanTemplate['steps'][number]['when'],
   anchor: RunPlanTemplate['steps'][number]['anchor'],
   formKinds: RunPlanTemplate['steps'][number]['formKinds'],
+  note: Note | null = null,
 ): RunPlanTemplate['steps'][number] {
-  return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note: null };
+  return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note };
 }
 
 function runPlan(
@@ -419,7 +461,10 @@ function runPlan(
   if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) || track !== 'nonpartisan') {
     return null;
   }
-  return on < RUN_PLAN.validFrom ? null : RUN_PLAN;
+  if (on < IN_FORCE_2019) return null;
+  return officeTypeId === 'township-board' || officeTypeId === 'township-officer'
+    ? TOWN_PLAN
+    : CITY_PLAN;
 }
 
 /** Minnesota's municipal family: city and town elections and their affidavits of candidacy. */

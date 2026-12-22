@@ -18,6 +18,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { subdivisionIntentPlan } from './write-in-plan.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 
 const CODE = 'https://legislature.idaho.gov/statutesrules/idstat/';
@@ -221,6 +222,7 @@ function declarationTrack(contest: ContestRef): TrackOut {
     opensOn: window.opensOn,
     closesTime: computed('17:00', window.closesOn.citation),
     fee: computed({ kind: 'fixed', cents: 4000 }, FEE_OR_PETITION),
+    signatures: computed({ kind: 'none' }, FEE_OR_PETITION),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -254,7 +256,9 @@ function writeInTrack(contest: ContestRef): TrackOut | null {
   return {
     ...emptyTrack('write_in', computed(nthFridayBefore(contest.date, 9), WRITE_IN_2025)),
     closesTime: computed('17:00', WRITE_IN_2025),
+    signatures: computed({ kind: 'none' }, WRITE_IN_2025),
     whereToFile: computed('the clerk of the political subdivision', WRITE_IN_2025),
+    withdrawalDeadline: computed(nthFridayBefore(contest.date, 9), WITHDRAWAL_2025),
   };
 }
 
@@ -336,7 +340,10 @@ function runPlan(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) || track !== 'nonpartisan') {
+  if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId)) return null;
+  // City write-ins follow 34-1407 by 50-410(1).
+  if (track === 'write_in') return subdivisionIntentPlan(on);
+  if (track !== 'nonpartisan') {
     return null;
   }
   return on < RUN_PLAN.validFrom ? null : RUN_PLAN;

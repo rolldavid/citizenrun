@@ -872,36 +872,21 @@ government_types:
         track_set: 'nd_muni_meeting'
         partisan: null
         powers:
-          - power: 'zoning-land-use'
+          - power: assessment-appeals
             relevance: 3
-            source_url: 'https://ndlegis.gov/cencode/t58c03.pdf'
-            quote: 'For the purpose of promoting the health, safety, morals, or the general welfare, or to secure the orderly development of approaches to municipalities, the board of township supervisors may establish one or more zoning districts and within the districts, subject to the provisions of chapter 54-21.3 and section 58-03-11.1, may regulate and restrict the erection, construction, reconstruction, alteration, repair, or use of buildings and structures; the height, number of stories, and size of buildings and structures; the percentage of lot that may be occupied; the size of courts, yards, and other open spaces; the density of population; and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
-            citation: 'N.D.C.C. § 58-03-11'
-          - power: 'property-tax-levy'
+            source_url: https://ndlegis.gov/cencode/t57c09.pdf
+            quote: 'All complaints and grievances of residents of the township must be heard and decided by the board'
+            citation: 'N.D.C.C. 57-09-01 and 57-09-04. Supervisors sit as the equalization board. Nonresident complaints and late assessments go to the county.'
+          - power: local-transport-funding
             relevance: 2
-            source_url: 'https://ndlegis.gov/cencode/t58c06.pdf'
-            quote: '9. To levy the annual taxes for the ensuing calendar year as voted at the annual township meeting.'
-            citation: 'N.D.C.C. § 58-06-01(9)'
-          - power: 'local-transport-funding'
+            source_url: https://ndlegis.gov/cencode/t24c06.pdf
+            quote: 'The board of supervisors of any township may contract for and purchase, upon credit or otherwise, any road machinery, implements, or equipment'
+            citation: 'N.D.C.C. 24-06-02. Township road equipment purchases.'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://ndlegis.gov/cencode/t24c06.pdf'
-            quote: 'The board of township supervisors shall order the expenditure of all road taxes paid into the township treasury in the improvement of the highways under such regulations as it may deem most expedient for the public interests'
-            citation: 'N.D.C.C. § 24-06-19'
-          - power: 'assessment-appeals'
-            relevance: 2
-            source_url: 'https://ndlegis.gov/cencode/t57c09.pdf'
-            quote: 'All complaints and grievances of residents of the township must be heard and decided by the board and it may make corrections as appear to be just. Complaints by nonresidents with reference to the assessment of any real property and complaints by others with reference to any assessment made after the meeting of the township board of equalization must be heard and determined by the county board of equalization.'
-            citation: 'N.D.C.C. § 57-09-04'
-          - power: 'election-administration'
-            relevance: 2
-            source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
-            quote: 'The electors of each township annually shall assemble and hold a township meeting in the month of March at the place in the township or in an adjacent township designated by the board of township supervisors.'
-            citation: 'N.D.C.C. § 58-04-01'
-          - power: 'public-fund-investment'
-            relevance: 2
-            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
-            quote: 'Any financial institution duly incorporated in this state under and pursuant to the laws governing the incorporation of financial institutions, and any financial institution situated and doing business within this state, and the Bank of North Dakota, may be designated a depository of public funds by the proper board as herein defined.'
-            citation: 'N.D.C.C. § 21-04-05'
+            source_url: https://ndlegis.gov/cencode/t21c04.pdf
+            quote: 'The board shall take into consideration, in selecting and designating the depository or depositories, the condition of each financial institution'
+            citation: 'N.D.C.C. 21-04-01(1) and 21-04-05. The board selects public depositories.'
         pay:
           local: true
         pay_range: null
@@ -950,7 +935,12 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://ndlegis.gov/cencode/t58c04.pdf
+            quote: 'the name of each person whose vote is received shall be kept by the clerk of the meeting.'
+            citation: 'N.D.C.C. 58-04-05 and 58-04-13. The clerk keeps the poll list at a ballot election. A substitute serves if the township clerk is absent.'
         pay:
           local: true
         pay_range: null
@@ -999,11 +989,11 @@ government_types:
         track_set: 'nd_muni_meeting'
         partisan: null
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 2
-            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
-            quote: 'The treasurer of a public corporation and every other person legally charged with the custody of public funds, which, according to the provisions of this chapter, must be deposited in the Bank of North Dakota or in a depository duly designated as provided in this chapter, promptly upon receipt of such funds, shall deposit the same in such depository.'
-            citation: 'N.D.C.C. § 21-04-04'
+            source_url: https://ndlegis.gov/cencode/t21c04.pdf
+            quote: 'promptly upon receipt of such funds, shall deposit the same in such depository.'
+            citation: 'N.D.C.C. 21-04-01(4), 21-04-03 and 21-04-04. The treasurer deposits funds with a designated depository.'
         pay:
           local: true
         pay_range: null
@@ -1058,11 +1048,11 @@ government_types:
         track_set: 'nd_muni_meeting'
         partisan: null
         powers:
-          - power: 'property-assessment'
-            relevance: 2
-            source_url: 'https://ndlegis.gov/cencode/t57c02.pdf'
-            quote: 'The assessor shall determine both the true and full value as defined by law and the assessed value of each tract or lot of real property listed for taxation'
-            citation: 'N.D.C.C. § 57-02-34'
+          - power: property-assessment
+            relevance: 3
+            source_url: https://ndlegis.gov/cencode/t57c09.pdf
+            quote: 'has been properly placed upon the assessment list and duly valued by the assessor.'
+            citation: 'N.D.C.C. 57-09-04 and 57-09-06. Assessor values are subject to equalization. Only applies where the office is elected.'
         pay: null
         pay_range: null
         benefits: null

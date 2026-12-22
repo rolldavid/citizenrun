@@ -31,6 +31,8 @@ export type VoteRowProps = {
   partyTallies: PartyTalliesProps | null;
   /** Lines about the roll call itself, in the order given. */
   markers: readonly string[];
+  /** The marker that says where the vote was read: its place in `markers`, and its own id. */
+  sourceMarker?: { index: number; testID: string } | null;
   /** What the measure would do; only where a body's votes are counted. */
   effect: string | null;
   /** Whether the vote is counted, with the reason when it is not. */
@@ -63,9 +65,17 @@ function FocusMover({ target }: { target: RefObject<ViewInstance | null> }): nul
 }
 
 /** One line of context under the line before it. */
-function Context({ text, quiet }: { text: string; quiet: boolean }): JSX.Element {
+function Context({
+  text,
+  quiet,
+  testID,
+}: {
+  text: string;
+  quiet: boolean;
+  testID?: string;
+}): JSX.Element {
   return (
-    <View style={UNDER}>
+    <View style={UNDER} testID={testID}>
       {quiet ? (
         <Text role="caption" tone="secondary">
           {text}
@@ -81,8 +91,9 @@ function Context({ text, quiet }: { text: string; quiet: boolean }): JSX.Element
  * C-VoteRow: one recorded vote on one roll call. What was voted on comes first: the measure, the
  * date and the body, the motion as the clerk wrote it, and what a procedural motion means. Then
  * the vote in words, at one weight for every option, the counts and the result, how each party
- * voted, and what the measure would do and whether the vote is counted where a body's votes are
- * counted. The receipt row, the row's only target, opens the detail. A vote has no color, no mark
+ * voted, where the vote was read when it comes from a body's own record or its minutes, and what
+ * the measure would do and whether the vote is counted where a body's votes are counted. The
+ * receipt row, the row's only target, opens the detail. A vote has no color, no mark
  * and no tag; the one tag a row may hold says a roll call's result is not known yet. A held vote
  * keeps what it was on and shows the notice in the vote's place; a held measure keeps the vote
  * and shows the notice in place of what its label said.
@@ -97,6 +108,7 @@ export function VoteRow({
   resultUnknown,
   partyTallies,
   markers,
+  sourceMarker = null,
   effect,
   counted,
   provisionQuote,
@@ -178,7 +190,14 @@ export function VoteRow({
             </View>
           )}
           {markers.map((marker, index) => (
-            <Context key={index} text={marker} quiet={true} />
+            <Context
+              key={index}
+              text={marker}
+              quiet={true}
+              {...(sourceMarker !== null && sourceMarker.index === index
+                ? { testID: sourceMarker.testID }
+                : {})}
+            />
           ))}
         </>
       ) : null}

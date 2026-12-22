@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 14:40:48.571091+00",
+      "2024-02-22 14:40:48.571117+00",
+      "{}",
+      "ocd-vote/0d1d2ba1-12b3-4a99-a903-2417a74b8af0",
+      "",
+      "senate passage",
+      "{passage}",
+      "2024-02-12",
+      "pass",
+      "ocd-bill/cb6fd695-23e3-44d4-b892-db278a512e00",
+      null,
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "0",
+      "https://www.nmlegis.gov/Sessions/24%20Regular/votes/SB0146FSSSVOTE.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b19361eb-0b35-4970-91fd-4e75bf627675",
+        "yes",
+        "21",
+        "ocd-vote/0d1d2ba1-12b3-4a99-a903-2417a74b8af0"
+      ],
+      [
+        "4873119e-f906-4c95-810c-7c74b66e6646",
+        "no",
+        "16",
+        "ocd-vote/0d1d2ba1-12b3-4a99-a903-2417a74b8af0"
+      ],
+      [
+        "bab85a05-a4da-4606-b279-a0dc73cf888c",
+        "excused",
+        "5",
+        "ocd-vote/0d1d2ba1-12b3-4a99-a903-2417a74b8af0"
+      ],
+      [
+        "e0c901ed-20f5-4bd1-9d9e-dada7bbcbc59",
+        "absent",
+        "0",
+        "ocd-vote/0d1d2ba1-12b3-4a99-a903-2417a74b8af0"
+      ],
+      [
+        "462e36b5-14b7-49d8-a4d0-0cade963af6e",
+        "other",
+        "0",
+        "ocd-vote/0d1d2ba1-12b3-4a99-a903-2417a74b8af0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-23 02:01:30.018277+00",
+      "2024-03-19 20:07:03.435469+00",
+      "{}",
+      "ocd-bill/cb6fd695-23e3-44d4-b892-db278a512e00",
+      "SB 146",
+      "HOSPITAL ACCEPTANCE OF HEALTH PLANS",
+      "{bill}",
+      "{\"HEALTH & HEALTH FACILITIES\",INSURANCE}",
+      "ocd-organization/a6719ff4-d604-4144-95e3-453a03672dfd",
+      "60f1296d-5629-45a8-b379-9030c23f38d5",
+      "2024-01-22",
+      "2024-03-19",
+      "action postponed indefinitely",
+      "2024-02-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f04133fe-c871-4649-b497-e226eaa75040",
+        "introduced version",
+        "",
+        "ocd-bill/cb6fd695-23e3-44d4-b892-db278a512e00",
+        "{}",
+        ""
+      ],
+      [
+        "7dc93e7a-eb26-440a-8d94-b618c0818b94",
+        "CT substitute",
+        "",
+        "ocd-bill/cb6fd695-23e3-44d4-b892-db278a512e00",
+        "{}",
+        ""
+      ],
+      [
+        "0236bf64-cbd6-478f-9c29-2741f8113cce",
+        "FS substitute",
+        "",
+        "ocd-bill/cb6fd695-23e3-44d4-b892-db278a512e00",
+        "{}",
+        ""
+      ],
+      [
+        "ecc3dd02-dede-4c41-89e5-f1a912b24e43",
+        "Amendments in Context",
+        "",
+        "ocd-bill/cb6fd695-23e3-44d4-b892-db278a512e00",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

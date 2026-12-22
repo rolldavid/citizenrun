@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:50:14.220571+00",
+      "2024-05-01 06:50:14.220592+00",
+      "{}",
+      "ocd-vote/ce564a88-832c-4875-9e6f-b4debfe3b50b",
+      "",
+      "ADOPTION-CONFERENCE REPORT",
+      "{passage}",
+      "2024-03-09",
+      "fail",
+      "ocd-bill/5d77bd9e-f44f-485a-8fa5-4595b55f0dea",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 5237 in 2024#2024-03-09#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00745.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a6762ec7-418f-48a0-bcd7-c046a1b1af63",
+        "yes",
+        "46",
+        "ocd-vote/ce564a88-832c-4875-9e6f-b4debfe3b50b"
+      ],
+      [
+        "f79b18e1-0cef-4f11-88b5-9d9317aee20a",
+        "no",
+        "52",
+        "ocd-vote/ce564a88-832c-4875-9e6f-b4debfe3b50b"
+      ],
+      [
+        "69a53747-e515-4b3e-bdef-542438b3a61e",
+        "excused",
+        "0",
+        "ocd-vote/ce564a88-832c-4875-9e6f-b4debfe3b50b"
+      ],
+      [
+        "288972d3-f051-402c-857f-1638e36023af",
+        "not voting",
+        "2",
+        "ocd-vote/ce564a88-832c-4875-9e6f-b4debfe3b50b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-26 17:09:01.053094+00",
+      "2024-03-10 06:31:36.720661+00",
+      "{}",
+      "ocd-bill/5d77bd9e-f44f-485a-8fa5-4595b55f0dea",
+      "HB 5237",
+      "Prohibiting driving slow in left lane except under certain circumstances",
+      "{bill}",
+      "{\"Roads and Transportation\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-26",
+      "2024-03-09",
+      "Communicated to Senate",
+      "2024-03-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a3c9f9f5-c0f7-48fb-9fe8-bbc06c56961e",
+        "Engrossed Version",
+        "",
+        "ocd-bill/5d77bd9e-f44f-485a-8fa5-4595b55f0dea",
+        "{}",
+        ""
+      ],
+      [
+        "77a67e4f-94fb-42d7-acdb-aae8910e298a",
+        "Introduced Version",
+        "",
+        "ocd-bill/5d77bd9e-f44f-485a-8fa5-4595b55f0dea",
+        "{}",
+        ""
+      ],
+      [
+        "3e69c1b6-6dfe-4e9e-b6f7-0f668798c50e",
+        "hb5237 sfat clements _1 3-3 adopted.htm",
+        "",
+        "ocd-bill/5d77bd9e-f44f-485a-8fa5-4595b55f0dea",
+        "{}",
+        ""
+      ],
+      [
+        "7ec2f44d-67d4-42d7-92a5-c759c51c063a",
+        "hb5237 sfa clements _1 2-29 adopted.htm",
+        "",
+        "ocd-bill/5d77bd9e-f44f-485a-8fa5-4595b55f0dea",
+        "{}",
+        ""
+      ],
+      [
+        "7fbed375-7feb-456a-8440-8a7dc4afdc6b",
+        "hb5237 hfa westfall 2-24 _1 adopted.htm",
+        "",
+        "ocd-bill/5d77bd9e-f44f-485a-8fa5-4595b55f0dea",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+// The two SOTS downloads still have 2024 filenames. Both are the September
+// 22, 2026 lists. Review replacements before trusting their dates or layout.
+import { createHash } from 'node:crypto';
+import { nameKey } from '@citizenrun/shared';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  countsOf,
+  directoryRow,
+  failureOf,
+  holderName,
+  readFailure,
+  rowCarriesContact,
+  type DirectoryRead,
+  type DirectoryRow,
+} from './types.ts';
+import { pdfItems, type PdfItem } from './va.ts';
+
+export const ctBooks = [
+  {
+    key: 'ct-sots-town-clerks',
+    url: 'https://portal.ct.gov/-/media/sots/electionservices/town-clerk/2024/tc-list-5-3-2024.pdf',
+    sha: '8cb69135bd33211bbdd221472cd9d137f54fdc1a469f69f803eea035b6afb049',
+    header: 'Town Clerks List',
+    stamp: 'Tuesday, September 22, 2026 at 12:17:22 PM',
+    title: 'Town Clerk',
+    pages: 16,
+    size: 1,
+  },
+  {
+    key: 'ct-sots-registrars',
+    url: 'https://portal.ct.gov/-/media/sots/electionservices/registrar-of-voters/2024/2024-general-election-rov-list.pdf',
+    sha: '5e3e1ae59340c1bcd24633c6964c2076b1307de415e44569cd4ab7d832cbe0b5',
+    header: 'Registrar of Voters List',
+    stamp: 'Tuesday, September 22, 2026 at 12:17:34 PM',
+    title: 'Registrar Of Voters',
+    pages: 30,
+    size: 2,
+  },
+] as const;
+export type CtBook = (typeof ctBooks)[number];
+export const ctDate = '2026-09-22';
+// Withdraw both dated lists before the new registrar term under CGS § 9-190a.
+// This is a source cutoff. It is not an individual term date.
+export const ctPeriod = (day: string) => day >= '2026-12-20' && day < '2027-01-06';
+export const isCtBook = (id: string) => ctBooks.some((b) => b.key === id);
+
+export function ctOfficer(book: CtBook, town: string, name: string, tag: string, day: string) {
+  const holder = holderName(name);
+  // An appointed clerk does not establish that the elected template applies.
+  // § 9-192 provides for an appointed replacement in the registrar office.
+  // Neither deputy registrars nor assistants have the listed registrar title.
+  if (
+    !ctPeriod(day) ||
+    !/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(town) ||
+    !(tag === 'Elec' || tag === 'Re-e' || (book.size === 2 && tag === 'Appo')) ||
+    !holder?.first ||
+    !holder.last ||
+    holder.full !== name ||
+    (name.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
+    /\b(?:deputy|vacant|vacancy|interim|acting|associate|assistant|unknown|election|registrar|clerk|elect|pending|former|resigned|deceased|office|tbd|open|unfilled|unavailable)\b/i.test(
+      name,
+    )
+  )
+    return null;
+  const row = directoryRow({
+    directory: book.key,
+    unit: { state: 'CT', kind: null, name: town, county: null },
+    officeTitle: book.title,
+    holder,
+    asOf: ctDate,
+    readOn: day,
+    sourceUrl: book.url,
+    // Omit the party code and every contact line. Keep the printed qualifier.
+    quote: [book.header, book.stamp, name, town, book.title + ' ' + tag].join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+
+// CGS § 9-190a speaks of municipalities which elect registrars. A pair
+// tagged Appo alone does not establish an elective office in this town.
+export function hasElection(group: readonly { quote: string }[]) {
+  return group.some((r) => / (?:Elec|Re-e)$/.test(r.quote));
+}
+
+export function ctPages(book: CtBook, pages: readonly (readonly PdfItem[])[], day: string) {
+  const cover = pages[0];
+  if (
+    !ctPeriod(day) ||
+    pages.length !== book.pages ||
+    !cover?.some((p) => p.str === 'State of Connecticut' && p.y === 713) ||
+    !cover.some((p) => p.str === book.header && p.y === 569) ||
+    !cover.some((p) => p.str === book.stamp && p.y === 54)
+  )
+    return null;
+  const towns = new Map<string, (DirectoryRow | null)[]>();
+  for (const page of pages.slice(1)) {
+    for (const [index, cell] of page.entries()) {
+      if (!/\b(?:Town Clerk|Registrar Of Voters)\b/i.test(cell.str)) continue;
+      const m =
+        /^([A-Za-z ]+) \([A-Z]{1,2}\) (Town Clerk|Registrar Of Voters) (Elec|Re-e|Appo|Unkn)$/.exec(
+          cell.str,
+        );
+      const name = page[index - 1];
+      if (
+        !m?.[1] ||
+        !m[3] ||
+        m[2] !== book.title ||
+        !name ||
+        ![32, 331].includes(cell.x) ||
+        cell.x !== name.x ||
+        ![10, 11].includes(name.y - cell.y)
+      )
+        return null;
+      const town = m[1];
+      const group = towns.get(town) ?? [];
+      group.push(ctOfficer(book, town, name.str, m[3], day));
+      towns.set(town, group);
+    }
+  }
+  if (towns.size !== 169) return null;
+  const out: DirectoryRow[] = [];
+  for (const group of towns.values()) {
+    if (group.length !== book.size) return null;
+    if (!group.every((r) => r !== null) || !hasElection(group)) continue;
+    const keys = new Set(
+      group.map((r) => nameKey(r.holder?.first ?? null, r.holder?.last ?? null)),
+    );
+    if (!keys.has(null) && keys.size === book.size) out.push(...group);
+  }
+  return out;
+}
+
+export async function readCtTown(ctx: RunContext, book: CtBook): Promise<DirectoryRead> {
+  const { key: directory, url } = book;
+  if (!ctBooks.includes(book) || !ctPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  const chunks: Uint8Array[] = [];
+  const response = await ctx.fetcher.stream(
+    {
+      url,
+      state: 'CT',
+      class: 'adapter',
+      transientStream: true,
+      followRedirect: () => false,
+      maxBytes: 750000,
+    },
+    async (stream) => {
+      for await (const chunk of stream) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (response.kind !== 'streamed') return readFailure(directory, failureOf(url, response));
+  if (response.aborted || response.finalUrl !== url || response.status !== 200)
+    return { kind: 'fetch_error', directory, url };
+  const bytes = Buffer.concat(chunks);
+  const invalid = { kind: 'format', directory, url } as const;
+  if (createHash('sha256').update(bytes).digest('hex') !== book.sha) return invalid;
+  const rows = ctPages(book, await pdfItems(bytes), ctx.today);
+  if (!rows?.length) return invalid;
+  return {
+    kind: 'ok',
+    directory,
+    rows,
+    counts: countsOf(rows, 1, 0, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
+  };
+}

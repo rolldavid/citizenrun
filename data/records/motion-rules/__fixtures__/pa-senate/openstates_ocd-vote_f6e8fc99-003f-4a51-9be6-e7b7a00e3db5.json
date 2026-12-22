@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 20:51:37.582435+00",
+      "2024-12-18 20:57:39.096777+00",
+      "{}",
+      "ocd-vote/f6e8fc99-003f-4a51-9be6-e7b7a00e3db5",
+      "",
+      "REFER TO THE COMMITTEE ON RULES",
+      "{}",
+      "2023-01-03T19:41:00+00:00",
+      "pass",
+      "ocd-bill/d2fbe0a7-eee8-48c4-9a68-0944a593804a",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=5#SR 5"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f95170ec-11b9-4b7d-a18a-e5e16b2803bf",
+        "yes",
+        "27",
+        "ocd-vote/f6e8fc99-003f-4a51-9be6-e7b7a00e3db5"
+      ],
+      [
+        "71884e77-0528-45cb-9c8d-0e2a83e2f7c1",
+        "no",
+        "21",
+        "ocd-vote/f6e8fc99-003f-4a51-9be6-e7b7a00e3db5"
+      ],
+      [
+        "f58e38d0-2e98-4610-afed-e090c4a9c288",
+        "other",
+        "0",
+        "ocd-vote/f6e8fc99-003f-4a51-9be6-e7b7a00e3db5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-03 22:09:43.045267+00",
+      "2024-11-13 20:51:09.841365+00",
+      "{}",
+      "ocd-bill/d2fbe0a7-eee8-48c4-9a68-0944a593804a",
+      "SR 5",
+      "A Resolution adopting Ethical Conduct Rules of the Senate.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-01-03T05:00:00+00:00",
+      "2023-01-03T05:00:00+00:00",
+      "Referred to Rules & Executive Nominations",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f944e7f7-a76c-40c9-999b-9fe14b3fa8b4",
+        "Printer's No. PN0005",
+        "",
+        "ocd-bill/d2fbe0a7-eee8-48c4-9a68-0944a593804a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

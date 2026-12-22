@@ -235,8 +235,30 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const nationFailures = (await readStateFilings(ctx, NATION)).failures;
       const levels = await deps.officeLevels();
 
+      // The Idaho primary elects the precinct officer outright. A missing
+      // source stage cannot prove the absence of a replacement or vacancy.
+      const idaho =
+        state === 'ID' &&
+        !['s04-expand', 's06-extract', 's07-results', 's09-local', 's09-people'].some((s) =>
+          absent.has(s),
+        )
+          ? {
+              elections,
+              blocked: new Set([
+                ...stated.map((row) => row.office_key),
+                ...extractFacts
+                  .filter(
+                    (f) =>
+                      f.table === 'offices' && f.field === 'vacant_seats_up_next' && f.value !== 0,
+                  )
+                  .map((f) => f.key),
+              ]),
+            }
+          : undefined;
+
       // Step 1: derived holders.
       const holders = deriveHolders({
+        ...(idaho ? { idaho } : {}),
         today: ctx.today,
         offices,
         results,

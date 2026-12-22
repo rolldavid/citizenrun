@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-10 17:57:48.329718+00",
+      "2025-04-10 17:57:48.329759+00",
+      "{}",
+      "ocd-vote/13aa0727-a1b4-4d04-9138-ba15604da198",
+      "",
+      "PASSAGE-SUPPLEMENTAL APPROPRIATION",
+      "{passage}",
+      "2025-04-10",
+      "pass",
+      "ocd-bill/2398041e-b159-4e1c-8fed-bcc85bfba64d",
+      null,
+      "be541274-8649-4437-a70d-e102712145c1",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 3356 in 2025#2025-04-10#https://www.wvlegislature.gov/legisdocs/2025/RS/votes/house/00474.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d6803faf-a672-49fd-99ff-e32a3e1b2f5c",
+        "yes",
+        "75",
+        "ocd-vote/13aa0727-a1b4-4d04-9138-ba15604da198"
+      ],
+      [
+        "4180a56a-525b-4a00-b806-cea29df41f26",
+        "no",
+        "21",
+        "ocd-vote/13aa0727-a1b4-4d04-9138-ba15604da198"
+      ],
+      [
+        "9b21e054-6949-4fe0-8e63-1e1111636078",
+        "excused",
+        "0",
+        "ocd-vote/13aa0727-a1b4-4d04-9138-ba15604da198"
+      ],
+      [
+        "cc278061-1179-41f9-8619-13a77c01c8b1",
+        "not voting",
+        "4",
+        "ocd-vote/13aa0727-a1b4-4d04-9138-ba15604da198"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-13 16:12:20.431068+00",
+      "2025-07-22 07:12:21.812174+00",
+      "{}",
+      "ocd-bill/2398041e-b159-4e1c-8fed-bcc85bfba64d",
+      "HB 3356",
+      "Supplemental Appropriation - Education - Hope Scholarship",
+      "{bill}",
+      "{Appropriations,\"Governor -- Bills Requested By\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "be541274-8649-4437-a70d-e102712145c1",
+      "2025-03-13",
+      "2025-07-21",
+      "Chapter 20, Acts, Regular Session, 2025",
+      "2025-04-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "19d0b9ab-2410-4d1c-b658-17bab8d071ab",
+        "Enrolled Version",
+        "",
+        "ocd-bill/2398041e-b159-4e1c-8fed-bcc85bfba64d",
+        "{}",
+        ""
+      ],
+      [
+        "33a7d556-aa4d-40e0-8812-d0238bd5f1de",
+        "Engrossed Version",
+        "",
+        "ocd-bill/2398041e-b159-4e1c-8fed-bcc85bfba64d",
+        "{}",
+        ""
+      ],
+      [
+        "979aeaa2-e182-4aad-a877-dc261f3fb0fc",
+        "Introduced Version",
+        "",
+        "ocd-bill/2398041e-b159-4e1c-8fed-bcc85bfba64d",
+        "{}",
+        ""
+      ],
+      [
+        "108cb309-f62c-45b0-b6b9-b91380fdda64",
+        "Motion for previous question adopted (Roll No. 473)",
+        "",
+        "ocd-bill/2398041e-b159-4e1c-8fed-bcc85bfba64d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -354,6 +354,15 @@ function nonpartisanTracks(election: IsoDate): readonly TrackOut[] {
       closesOn: computed(closesOn, CLEC_QUALIFYING),
       closesTime: computed('12:00', CLEC_QUALIFYING),
       fee: computed({ kind: 'percent_of_annual_pay', percent: 3 } as const, COUNTY_FEE),
+      alternatives: [
+        {
+          kind: 'petition_in_lieu_of_fee',
+          signatures: computed(
+            { kind: 'percent_of_registered', percent: 1 } as const,
+            INDEPENDENT_PAUPER_PETITION,
+          ),
+        },
+      ],
       whereToFile: computed('The election superintendent of the county', CLEC_QUALIFYING),
     },
     {

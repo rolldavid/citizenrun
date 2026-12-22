@@ -10,6 +10,7 @@ import { BodyKeySchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { loadRecordsBodies } from '../lib/data-files-records.ts';
 import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
+import { stateJurisdictionId } from './openstates-jurisdictions.ts';
 import {
   collectProblems,
   dataFileLabel,
@@ -88,8 +89,8 @@ const OpenStatesBlockSchema = z
     jurisdiction: z
       .string()
       .regex(
-        /^ocd-jurisdiction\/country:us\/state:[a-z]{2}\/government$/,
-        'not a state ocd-jurisdiction id',
+        /^ocd-jurisdiction\/country:us\/(?:state|district):[a-z]{2}\/government$/,
+        'not a state or district ocd-jurisdiction id',
       ),
     sessions: z.array(DailySessionSchema).min(1).max(40),
   })
@@ -133,7 +134,7 @@ export const DailyRecordsFileSchema = z
   })
   .superRefine((file, ctx) => {
     const st = file.state.toLowerCase();
-    if (file.openstates.jurisdiction !== `ocd-jurisdiction/country:us/state:${st}/government`) {
+    if (file.openstates.jurisdiction !== stateJurisdictionId(file.state)) {
       issue(ctx, ['openstates', 'jurisdiction'], "not the state's jurisdiction");
     }
     const seen = new Set<string>();

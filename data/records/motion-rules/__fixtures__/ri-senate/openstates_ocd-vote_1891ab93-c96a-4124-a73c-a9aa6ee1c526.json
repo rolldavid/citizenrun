@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-08 21:58:34.085226+00",
+      "2023-06-08 21:58:34.085247+00",
+      "{}",
+      "ocd-vote/1891ab93-c96a-4124-a73c-a9aa6ee1c526",
+      "",
+      "Approval of Amendment",
+      "{passage}",
+      "2023-06-08",
+      "pass",
+      "ocd-bill/e39eb28c-591d-4979-9192-72c161f6590e",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15476"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "64d6576b-e792-47c4-b3db-111e67200c44",
+        "yes",
+        "28",
+        "ocd-vote/1891ab93-c96a-4124-a73c-a9aa6ee1c526"
+      ],
+      [
+        "086622ec-fa33-4018-8c92-0bd29ea218c6",
+        "no",
+        "5",
+        "ocd-vote/1891ab93-c96a-4124-a73c-a9aa6ee1c526"
+      ],
+      [
+        "be0331f8-b464-4c09-b3be-d4f507a83421",
+        "other",
+        "5",
+        "ocd-vote/1891ab93-c96a-4124-a73c-a9aa6ee1c526"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-03 00:44:33.87316+00",
+      "2023-06-29 19:10:55.630756+00",
+      "{}",
+      "ocd-bill/e39eb28c-591d-4979-9192-72c161f6590e",
+      "SB 129",
+      "AN ACT RELATING TO MOTOR AND OTHER VEHICLES -- DRIVER PRIVILEGE CARDS AND PERMITS (Allows the division of motor vehicles to issue a state identification card to residents unable to establish lawful presence in the United States upon proof of residence in this state and a tax identification number.)",
+      "{bill}",
+      "{\"Alcoholic Beverages\",Courts,\"Human Services\",Licenses,Taxation}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-02-01",
+      "2023-06-22",
+      "06/22/2023 Signed by Governor",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7483462e-b752-402a-a835-4aa60896e080",
+        "129  SUB A as amended",
+        "",
+        "ocd-bill/e39eb28c-591d-4979-9192-72c161f6590e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

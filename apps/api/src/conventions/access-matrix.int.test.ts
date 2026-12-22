@@ -4,6 +4,7 @@ import { PUBLIC_ROUTES } from '../config/public-routes.ts';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
 import type { RateLimitRule } from '../config/rate-limits.ts';
 import { buildOpenApiDocument } from '../openapi.ts';
+import { WS_ROUTE_META } from '../realtime/ws-route.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../testing/request.ts';
@@ -24,6 +25,8 @@ type Operation = {
 };
 
 const IOS = 'ios/1.4.0';
+// The socket upgrade (E-WS-01), registered without createRoute.
+const WS_PATH = '/v1/ws';
 const WEB = 'web/1.4.0';
 const FOREIGN_ORIGIN = 'https://evil.example.test';
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -124,6 +127,33 @@ const RECORD_PUBLIC_ROUTES = [
   'GET /v1/people/:id/record/:issueId/votes',
   'GET /v1/records/coverage',
   'GET /v1/rubric',
+];
+
+// The level and policy of each candidate and help route (E-PPL-03 to E-PPL-07, E-RUN-06,
+// E-HELP-01 to E-HELP-03): operation id, x-route.auth and x-route.rateLimit. None is public and
+// none is exempt from the request-forgery check.
+const CANDIDATE_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
+  ['followPerson', 'onboarded', 'people_write'],
+  ['unfollowPerson', 'user', 'people_write'],
+  ['claimPerson', 'onboarded', 'claim'],
+  ['updatePersonLinks', 'user', 'links'],
+  ['setPersonPhoto', 'onboarded', 'people_write'],
+  ['answerFiledSurvey', 'user', 'survey'],
+  ['offerHelp', 'onboarded', 'help.write'],
+  ['withdrawHelp', 'user', 'help.write'],
+  ['listHelpOffers', 'user', 'social.list'],
+];
+// Each candidate and help route as `"<METHOD> <path>"`, its path parameters filled by the matrix.
+const CANDIDATE_ROUTE_KEYS = [
+  'DELETE /v1/people/:id/follow',
+  'DELETE /v1/users/:id/help',
+  'GET /v1/me/help-offers',
+  'PATCH /v1/people/:id/links',
+  'POST /v1/people/:id/claims',
+  'POST /v1/people/:id/follow',
+  'POST /v1/surveys/filed-using-app',
+  'POST /v1/users/:id/help',
+  'PUT /v1/people/:id/photo',
 ];
 
 // The per-address rule each logged-out civic read holds, as the contracts write it.
@@ -302,8 +332,11 @@ describe('the access matrix', () => {
   it('every other route refuses a logged-out request', async () => {
     const testApp = await createTestApp();
     const listed: ReadonlySet<string> = new Set(PUBLIC_ROUTES);
+    // GET /v1/ws is skipped by path: createTestApp has no hub, so the route answers 503 here, and
+    // realtime.int.test.ts holds its logged-out case. It is no operation of the document either.
     const guarded = documentOperations()
       .filter(isV1)
+      .filter((operation) => operation.path !== WS_PATH)
       .filter((operation) => !listed.has(routeKey(operation)));
     expect(guarded.length).toBeGreaterThan(0);
     const answered: string[] = [];
@@ -318,6 +351,10 @@ describe('the access matrix', () => {
     expect(answered).toContain('createRecordReport');
     expect(answered).toContain('putPersonReply');
     expect(answered).toContain('deletePersonReply');
+    // The candidate and help routes, each reached with its path parameters filled.
+    for (const [operationId] of CANDIDATE_ROUTES) {
+      expect(answered).toContain(operationId);
+    }
     for (const operationId of [
       'listNotifications',
       'markNotificationsRead',
@@ -330,10 +367,13 @@ describe('the access matrix', () => {
   });
 
   it('exempt routes are exactly three kinds', async () => {
-    // The provider routes verified by signature. The socket upgrade arrives later and checks Origin itself.
+    // The provider routes verified by signature, and the socket upgrade, which checks Origin itself
+    // and is no operation of the document (00 section 6.7, CTL-10).
     expect(idsWhere((operation) => operation.route['originCheck'] === 'exempt')).toEqual(
       ORIGIN_EXEMPT,
     );
+    expect(WS_ROUTE_META.originCheck).toBe('exempt');
+    expect(documentOperations().some((operation) => operation.path === WS_PATH)).toBe(false);
 
     // The pre-session sign-in calls pass the check by its third row: a phone with no Origin and no
     // cookie is allowed, a browser from another site is refused.
@@ -454,6 +494,29 @@ describe('the access matrix', () => {
     for (const entry of PUBLIC_ROUTES) {
       expect(entry.split(' ')[1]?.startsWith('/v1/admin'), entry).toBe(false);
       expect(byKey.get(entry)?.route['auth'], entry).not.toBe('admin');
+    }
+  });
+
+  it('candidate and help routes declare their levels and policies', () => {
+    const operations = documentOperations();
+    const byId = new Map(operations.map((operation) => [operation.operationId, operation]));
+    const declared = CANDIDATE_ROUTES.map(([operationId]) => {
+      const route = byId.get(operationId)?.route;
+      return [operationId, route?.['auth'], route?.['rateLimit']];
+    });
+    expect(declared).toEqual(CANDIDATE_ROUTES);
+    const keys = CANDIDATE_ROUTES.map(([operationId]) => {
+      const operation = byId.get(operationId);
+      return operation === undefined ? operationId : routeKey(operation);
+    }).sort();
+    expect(keys).toEqual(CANDIDATE_ROUTE_KEYS);
+    const listed: ReadonlySet<string> = new Set(PUBLIC_ROUTES);
+    for (const key of CANDIDATE_ROUTE_KEYS) {
+      expect(listed.has(key), key).toBe(false);
+    }
+    for (const [operationId] of CANDIDATE_ROUTES) {
+      expect(byId.get(operationId)?.route['originCheck'], operationId).not.toBe('exempt');
+      expect(byId.get(operationId)?.route['public'], operationId).not.toBe(true);
     }
   });
 

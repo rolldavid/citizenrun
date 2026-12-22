@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 01:23:13.341339+00",
+      "2026-11-29 01:17:07.856416+00",
+      "{}",
+      "ocd-vote/8336d48e-29df-4cb2-b607-cf18e0edbfaa",
+      "",
+      "Co-Sponsor",
+      "{passage}",
+      "2026-01-13T14:27:22-05:00",
+      "pass",
+      "ocd-bill/db0d9372-0cf1-4523-a160-b64493736351",
+      null,
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d3c08d00-4cfe-43de-bbd6-02fb2cfb437a",
+        "yes",
+        "95",
+        "ocd-vote/8336d48e-29df-4cb2-b607-cf18e0edbfaa"
+      ],
+      [
+        "e268bfdd-fc37-483e-821c-61a80931a329",
+        "no",
+        "0",
+        "ocd-vote/8336d48e-29df-4cb2-b607-cf18e0edbfaa"
+      ],
+      [
+        "b75aefa0-0e69-4d48-84ba-2504e997cf25",
+        "other",
+        "5",
+        "ocd-vote/8336d48e-29df-4cb2-b607-cf18e0edbfaa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-09 20:35:39.050489+00",
+      "2026-10-30 01:15:01.59602+00",
+      "{\"BDR\": \"1690\"}",
+      "ocd-bill/db0d9372-0cf1-4523-a160-b64493736351",
+      "HR 21",
+      "A RESOLUTION adjourning the House of Representatives in honor and loving memory of the victims of the United Parcel Service Airlines Flight 2976, and commending those who responded to the incident.",
+      "{resolution}",
+      "{\"Commendations And Recognitions\",Memorials}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "2026-01-09T05:00:00+00:00",
+      "2026-01-13T05:00:00+00:00",
+      "adopted by voice vote",
+      "2026-01-13T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d1ec8cde-25cb-4c68-9776-4cdd9c3d99be",
+        "Current/Final",
+        "",
+        "ocd-bill/db0d9372-0cf1-4523-a160-b64493736351",
+        "{}",
+        ""
+      ],
+      [
+        "18902418-5f4c-460a-b24c-fc17c9db9bd8",
+        "Introduced",
+        "",
+        "ocd-bill/db0d9372-0cf1-4523-a160-b64493736351",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

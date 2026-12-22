@@ -3,6 +3,7 @@
  */
 import type { MoneyCoverage } from './moneyCoverage.ts';
 import type { MoneyPeriod } from './moneyPeriod.ts';
+import type { MoneyScopeView } from './moneyScopeView.ts';
 import type { PersonMoneyCoverageLine } from './personMoneyCoverageLine.ts';
 import type { PersonMoneyNotShown } from './personMoneyNotShown.ts';
 import type { PersonMoneySeat } from './personMoneySeat.ts';
@@ -13,13 +14,15 @@ import type { StateLobbyingLine } from './stateLobbyingLine.ts';
 export interface PersonMoney {
   personId: string;
   name: string;
-  /** @pattern ^(federal|[A-Z]{2})$ */
+  /** @pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$ */
   scope: string;
   /**
    * @minItems 1
-   * @items.pattern ^(federal|[A-Z]{2})$
+   * @items.pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$
    */
   scopes: string[];
+  /** @minItems 1 */
+  scopeViews: MoneyScopeView[];
   coverage: MoneyCoverage;
   coverageLine: PersonMoneyCoverageLine;
   /** @nullable */

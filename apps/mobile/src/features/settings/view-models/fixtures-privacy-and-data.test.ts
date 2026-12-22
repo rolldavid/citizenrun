@@ -29,12 +29,36 @@ describe('the privacy and data fixtures', () => {
         'privacyError',
         'privacyOffline',
         'privacyStale',
+        'privacyAll',
+        'privacyDmFollowing',
+        'privacyDmSaving',
+        'privacyHelpOff',
+        'privacySavingHelp',
+        'privacyNoHelpSwitch',
       ].sort(),
     );
-    // The person, the tag policy's control and the personalization switch; no AI-screening choice.
+    // The person, the tag policy's control, the personalization switch, who can message and the
+    // help switch; no AI-screening choice.
     expect(Object.keys(privacyFixtures.privacyM1.data).sort()).toEqual(
-      ['me', 'saving', 'errorCode', 'onSetTagPolicy', 'onSetPersonalize'].sort(),
+      [
+        'me',
+        'saving',
+        'errorCode',
+        'onSetTagPolicy',
+        'onSetPersonalize',
+        'onSetDmPolicy',
+        'onSetAcceptsHelp',
+        'showAcceptsHelp',
+      ].sort(),
     );
+    expect(privacyFixtures.privacyAll.data).toMatchObject({
+      showAcceptsHelp: true,
+      me: { acceptsHelp: true },
+    });
+    expect(privacyFixtures.privacyHelpOff.data.me.acceptsHelp).toBe(false);
+    expect(privacyFixtures.privacySavingHelp.data.saving).toBe('acceptsHelp');
+    expect(privacyFixtures.privacyNoHelpSwitch.data.showAcceptsHelp).toBe(false);
+    expect(privacyFixtures.privacyM1.data.showAcceptsHelp).toBe(false);
     expect(privacyFixtures.privacyM1.data.me.consents).not.toHaveProperty('aiScreening');
     expect(privacyFixtures.privacyM1.data).toMatchObject({ saving: null, errorCode: null });
     expect(privacyFixtures.privacyTags.data.me.tagPolicy).toBe('following');
@@ -67,6 +91,33 @@ describe('the privacy and data fixtures', () => {
       saving: 'personalize',
       errorCode: null,
     });
+    expect(privacyFixtures.privacyAll.data).toMatchObject({
+      me: { dmPolicy: 'everyone', tagPolicy: 'everyone', personalize: true },
+      saving: null,
+      errorCode: null,
+    });
+    expect(privacyFixtures.privacyDmFollowing.data).toMatchObject({
+      me: { dmPolicy: 'following' },
+      saving: null,
+      errorCode: null,
+    });
+    expect(privacyFixtures.privacyDmSaving.data).toMatchObject({
+      me: { dmPolicy: 'everyone' },
+      saving: 'dmPolicy',
+      errorCode: null,
+    });
+    // Every other state keeps the default: anyone can start a conversation.
+    for (const fixture of [
+      privacyFixtures.privacyM1,
+      privacyFixtures.privacyTags,
+      privacyFixtures.privacyTagsSaving,
+      privacyFixtures.privacySaveFailed,
+      privacyFixtures.privacyPersonalizeOff,
+      privacyFixtures.privacyPersonalizeSaving,
+      privacyFixtures.privacyStale,
+    ]) {
+      expect(fixture.data.me.dmPolicy).toBe('everyone');
+    }
     expect(privacyFixtures.privacyM1.stale).toBe(false);
     expect(privacyFixtures.privacyStale.stale).toBe(true);
   });

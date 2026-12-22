@@ -174,6 +174,7 @@ describe('MS statewide part', () => {
       );
       // "no such assessments may be paid before January 1 of the year".
       expect(track?.opensOn?.value).toBe('2023-01-01');
+      expect(track?.signatures?.value).toEqual({ kind: 'none' });
       const [independent] = rules.filingTracks({
         office: governor,
         contest: contest('2023-11-07', 'general', null),
@@ -190,7 +191,10 @@ describe('MS statewide part', () => {
         contest: contest('2027-08-03', 'primary', 'democratic'),
       });
       expect([track?.opensOn?.value, track?.closesOn.value]).toEqual(['2027-01-04', '2027-02-01']);
-      expect(track?.closesOn.citation.citation).toContain('Laws 2025, HB 811');
+      expect(track?.closesOn.citation.quote).toContain(
+        'FEBRUARY 1st Qualifying Deadline, 5:00 p.m.',
+      );
+      expect(track?.whereToFile?.citation.citation).toContain('Laws 2025, HB 811');
       // 1 February 2031 is a Saturday: the next business day is Monday 3 February.
       const [later] = rules.filingTracks({
         office: senator,
@@ -224,8 +228,27 @@ describe('MS statewide part', () => {
         expect(track?.closesOn.citation.citation).toContain('23-15-299');
       }
       expect(independent?.petitionDue?.value).toBe('2027-02-01');
+      expect(independent?.petitionDue?.citation.sourceUrl).toContain('HB0811SG.pdf');
+      expect(independent?.whereToFile?.citation.sourceUrl).not.toContain('Elections%20Calendar');
+      expect(party?.closesTime?.citation).toEqual(party?.closesOn.citation);
+      const events = rules.contests({ office: ref, year: 2027 });
+      expect(
+        events
+          .filter((c) => c.dateCitation.sourceUrl.includes('Elections%20Calendar'))
+          .map((c) => c.kind),
+      ).toEqual(['primary', 'primary', 'general']);
       expect(independent?.whereToFile?.value).toBe('the Secretary of State');
       expect(party?.whereToFile?.value).toContain('state executive committee');
+      expect(party?.fee?.citation.sourceUrl ?? '').not.toContain('candidate-qualifying-forms');
+      if (ref === senator || ref === representative) {
+        expect(independent?.fee?.citation.quote).toContain('50 qualified electors of district');
+        expect(independent?.fee?.citation.quote).toContain('$250 qualifying fee');
+        expect(independent?.whereToFile?.citation.sourceUrl).toContain(
+          'candidate-qualifying-forms',
+        );
+      } else {
+        expect(independent?.fee?.citation.sourceUrl).not.toContain('candidate-qualifying-forms');
+      }
     }
     for (const ref of [congress, { ...governor, state: 'OH' }]) {
       const [track] = rules.filingTracks({

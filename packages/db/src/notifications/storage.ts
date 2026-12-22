@@ -110,6 +110,12 @@ export type AdminAlertTarget = z.infer<typeof AdminAlertTargetSchema>;
 export const PostTargetSchema = z.object({ type: z.literal('post'), id: Id }).strict();
 export type PostTarget = z.infer<typeof PostTargetSchema>;
 
+/** A repost's original and the repost. */
+export const RepostTargetSchema = z
+  .object({ type: z.literal('post'), id: Id, repost_id: Id })
+  .strict();
+export type RepostTarget = z.infer<typeof RepostTargetSchema>;
+
 /** A top-level comment and its post. */
 export const CommentTargetSchema = z
   .object({ type: z.literal('comment'), id: Id, post_id: Id })
@@ -125,6 +131,21 @@ export type ReplyTarget = z.infer<typeof ReplyTargetSchema>;
 /** The followed user, who is the recipient. */
 export const FollowTargetSchema = z.object({ type: z.literal('user'), id: Id }).strict();
 export type FollowTarget = z.infer<typeof FollowTargetSchema>;
+
+/** The offerer of an "I'll help" offer, to the candidate user. */
+export const HelpOfferTargetSchema = z.object({ type: z.literal('user'), id: Id }).strict();
+export type HelpOfferTarget = z.infer<typeof HelpOfferTargetSchema>;
+
+/** A decided claim, its person and the decision. */
+export const ClaimDecisionTargetSchema = z
+  .object({
+    type: z.literal('claim'),
+    id: Id,
+    person_id: Id,
+    decision: z.enum(['approved', 'rejected', 'revoked']),
+  })
+  .strict();
+export type ClaimDecisionTarget = z.infer<typeof ClaimDecisionTargetSchema>;
 
 /** A decided report and its outcome. */
 export const ReportOutcomeTargetSchema = z
@@ -190,8 +211,11 @@ export type StoredNotificationType =
   | 'like'
   | 'comment'
   | 'reply'
+  | 'repost'
   | 'follow'
   | 'tag'
+  | 'help_offer'
+  | 'claim_decision'
   | 'public_declaration'
   | 'deadline_reminder'
   | 'deadline_changed'
@@ -222,8 +246,11 @@ export const TARGET_SCHEMAS = {
   like: PostTargetSchema,
   comment: CommentTargetSchema,
   reply: ReplyTargetSchema,
+  repost: RepostTargetSchema,
   follow: FollowTargetSchema,
   tag: PostTargetSchema,
+  help_offer: HelpOfferTargetSchema,
+  claim_decision: ClaimDecisionTargetSchema,
   public_declaration: PublicDeclarationTargetSchema,
   deadline_reminder: DeadlineReminderTargetSchema,
   deadline_changed: DeadlineChangedTargetSchema,
@@ -313,6 +340,29 @@ export function replyRow(input: {
   };
 }
 
+/** The row a live repost gives the original's author; the reposter is the actor, one group per original. */
+export function repostRow(input: {
+  originalId: string;
+  repostId: string;
+  actorId: string;
+  utcDate: string;
+}): NotificationRowInput {
+  const target = RepostTargetSchema.parse({
+    type: 'post',
+    id: input.originalId,
+    repost_id: input.repostId,
+  });
+  const actorId = Id.parse(input.actorId);
+  return {
+    type: 'repost',
+    actorId,
+    target,
+    groupKey: `repost:${target.id}`,
+    dedupeKey: `repost:${target.id}:${actorId}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
 /** The row a follow gives the followed user; the follower is the actor. */
 export function followRow(input: {
   recipientId: string;
@@ -341,6 +391,42 @@ export function tagRow(input: { postId: string; authorId: string }): Notificatio
     // Every tag of a day is one group (PC3C-06).
     groupKey: 'tag',
     dedupeKey: `tag:${target.id}`,
+    pinned: false,
+  };
+}
+
+/** The row an "I'll help" offer gives the candidate user; the offerer is the actor. */
+export function helpOfferRow(input: { offererId: string; utcDate: string }): NotificationRowInput {
+  const target = HelpOfferTargetSchema.parse({ type: 'user', id: input.offererId });
+  return {
+    type: 'help_offer',
+    actorId: target.id,
+    target,
+    // Every offer of a day is one group (PC3C-06).
+    groupKey: 'help_offer',
+    dedupeKey: `help_offer:${target.id}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
+/** The row that tells a claimant how their claim was decided; no actor. */
+export function claimDecisionRow(input: {
+  claimId: string;
+  personId: string;
+  decision: 'approved' | 'rejected' | 'revoked';
+}): NotificationRowInput {
+  const target = ClaimDecisionTargetSchema.parse({
+    type: 'claim',
+    id: input.claimId,
+    person_id: input.personId,
+    decision: input.decision,
+  });
+  return {
+    type: 'claim_decision',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `claim_decision:${target.id}:${target.decision}`,
     pinned: false,
   };
 }

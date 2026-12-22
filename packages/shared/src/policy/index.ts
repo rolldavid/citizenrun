@@ -32,6 +32,7 @@ export {
   SAFE_URL_MAX,
   SOURCE_URL_MAX,
   containsLink,
+  emailMatchesSite,
   linkify,
   parseSafeUrl,
 } from './links.ts';

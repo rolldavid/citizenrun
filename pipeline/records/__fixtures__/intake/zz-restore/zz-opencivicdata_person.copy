@@ -14,5 +14,7 @@ COPY public.opencivicdata_person (created_at, id, email, name, given_name, famil
 2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000007	fixture@example.test	Fixture Member Seven	\N	\N	123 Fixture St		
 2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000008	fixture@example.test	Fixture Member Eight	\N	\N	123 Fixture St		
 2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000009	fixture@example.test	Fixture Member Nine	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000010	fixture@example.test	Fixture Member Ten	\N	\N	123 Fixture St		
+2026-11-01 00:00:00+00	ocd-person/00000000-0000-4000-a000-000000000011	fixture@example.test	Fixture Member Eleven	\N	\N	123 Fixture St		
 \.
 

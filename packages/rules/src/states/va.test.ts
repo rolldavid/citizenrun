@@ -184,6 +184,19 @@ describe('VA rules module', () => {
       expect(holiday?.name).toBe('Election Day');
       expect(holiday?.citation.citation).toBe('Va. Code § 2.2-3300');
       expect(holiday?.citation.quote).toContain('Election Day');
+      const section = 'https://law.lis.virginia.gov/vacode/title2.2/chapter33/section2.2-3300/';
+      expect(holiday?.citation.sourceUrl).toBe(section);
+      const election = vaRules
+        .contests({
+          office: office({ officeTypeId: 'state-house', jurisdictionKind: 'state' }),
+          year: 2027,
+        })
+        .find((c) => c.kind === 'general');
+      expect(election?.date).toBe('2027-11-02');
+      expect(election?.dateCitation).toMatchObject({
+        sourceUrl: section,
+        citation: 'Va. Code § 2.2-3300',
+      });
     });
   });
 
@@ -293,6 +306,13 @@ describe('VA rules module', () => {
         year: 2027,
       });
       expect(contests.map((c) => c.date)).toEqual(['2027-06-15', '2027-06-15', '2027-11-02']);
+      expect(contests[0]?.dateCitation).toMatchObject({
+        citation: 'Va. Code § 24.2-515',
+        sourceUrl: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-515/',
+        validFrom: '2027-01-01',
+      });
+      expect(contests[0]?.dateCitation.quote).toContain('presidential candidates');
+      expect(contests[1]?.dateCitation).toEqual(contests[0]?.dateCitation);
       const senate = vaRules.contests({
         office: office({ officeTypeId: 'us-senate', jurisdictionKind: 'state' }),
         year: 2026,
@@ -687,7 +707,15 @@ describe('VA by-district offices by template key (D-894)', () => {
           contest,
         }),
       );
-      expect(keyed).toEqual(plain);
+      expect(keyed).toMatchObject({
+        track: plain.track,
+        opensOn: plain.opensOn,
+        closesOn: plain.closesOn,
+        closesTime: plain.closesTime,
+      });
+      expect(keyed.petitionDue).toEqual(plain.closesOn);
+      expect(plain.petitionDue).toBeNull();
+      expect(plain.whereToFile).toBeNull();
     });
   });
 });
@@ -730,5 +758,157 @@ describe('result-derived cycles (D-942)', () => {
         );
       }
     });
+  });
+});
+
+describe('VA regular filings from 2027', () => {
+  const primary: ContestRef = { date: '2027-06-15', kind: 'primary', party: 'republican' };
+  const general: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+  const filings = (overrides: Partial<OfficeRef>, contest: ContestRef) =>
+    only(vaRules.filingTracks({ office: office(overrides), contest }));
+  const sheriff = { officeTypeId: 'sheriff', templateKey: 'county-sheriff' };
+  it('retains the ordinary cutoff and the text of the conditional extension for another candidate', () => {
+    const track = filings(sheriff, primary);
+    expect(track.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(B)');
+    expect(track.opensOn?.value).toBe('2027-03-15');
+    expect(track.closesOn.value).toBe('2027-04-01');
+    expect(track.closesOn.citation.validFrom).toBe('2027-01-01');
+    expect(track.closesOn.citation.quote).toContain('subsequently withdrawn before 5:00 p.m.');
+    expect(track.closesOn.citation.quote).toContain(
+      'any person other than the person who was the incumbent',
+    );
+    expect(track.closesOn.citation.quote).toContain('seventieth day');
+    expect(track.fee).toBeNull();
+    expect(track.petitionDue).toEqual(track.closesOn);
+    expect(track.petitionOpens?.value).toBe('2027-01-01');
+    expect(track.signatures?.value).toEqual({ kind: 'fixed', count: 125 });
+    expect(track.signatures?.citation.citation).toBe('Va. Code § 24.2-521(B)(4)');
+  });
+  it.each([
+    ['state-house', 125],
+    ['state-senate', 250],
+  ] as const)('keeps the signature start distinct from filing for %s', (officeTypeId, count) => {
+    const track = filings({ jurisdictionKind: 'state', officeTypeId }, general);
+    expect(track.whereToFile?.citation.citation).toBe('Va. Code § 24.2-505(B)');
+    expect(track.opensOn).toBeNull();
+    expect(track.petitionOpens?.value).toBe('2027-01-01');
+    expect(track.petitionDue).toEqual(track.closesOn);
+    expect(track.petitionDue?.value).toBe('2027-06-15');
+    expect(track.signatures?.value).toEqual({ kind: 'fixed', count });
+    expect(track.signatures?.citation.sourceUrl).toContain('section24.2-506/');
+  });
+  it.each([
+    ['state-house', 1_764_000],
+    ['state-senate', 1_800_000],
+  ] as const)(
+    'applies the 2027 primary fee only to the confirmed filing-year minimum for %s',
+    (officeTypeId, payAnnualCents) => {
+      const ref = {
+        jurisdictionKind: 'state',
+        officeTypeId,
+        templateKey: officeTypeId,
+        payAnnualCents,
+      } as const;
+      for (const party of ['democratic', 'republican']) {
+        const t = filings(ref, { ...primary, party });
+        expect(t.fee).toMatchObject({
+          value: { kind: 'percent_of_annual_pay', percent: 2 },
+          citation: {
+            sourceUrl: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-523/',
+            validFrom: '2027-01-01',
+            validTo: '2027-12-31',
+          },
+        });
+        expect(t.fee?.citation.quote).toContain("one year's minimum salary");
+        expect(t.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(B)');
+      }
+      for (const amount of [null, 0, 3_632_100, 5_000_000, payAnnualCents + 1])
+        expect(filings({ ...ref, payAnnualCents: amount }, primary).fee).toBeNull();
+      expect(filings({ ...ref, partisan: null }, primary).fee).toBeNull();
+      expect(filings({ ...ref, templateKey: 'other' }, primary).fee).toBeNull();
+      expect(filings(ref, general).fee).toBeNull();
+      expect(filings(ref, { ...primary, date: '2027-06-16' }).fee).toBeNull();
+      expect(filings(ref, { ...primary, date: '2031-06-17' }).fee).toBeNull();
+    },
+  );
+  it('distinguishes the congressional district primary from the statewide primary', () => {
+    const us = { jurisdictionKind: 'state', officeTypeId: 'us-house' } as const;
+    const next = { ...primary, date: '2028-06-20' };
+    expect(filings(us, next).whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(B)');
+    expect(filings(us, { ...general, date: '2028-11-07' }).whereToFile?.citation.citation).toBe(
+      'Va. Code § 24.2-505(A)',
+    );
+    expect(filings(us, next).signatures?.value).toEqual({ kind: 'fixed', count: 1000 });
+    const senator = filings({ ...us, officeTypeId: 'us-senate' }, next);
+    expect(senator.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(C)');
+    expect(senator.signatures).toBeNull();
+    const lg = {
+      jurisdictionKind: 'state',
+      officeTypeId: 'statewide-executive-other',
+      templateKey: 'lieutenant-governor',
+    } as const;
+    const lgPrimary = filings(lg, { ...primary, date: '2029-06-19' });
+    expect(lgPrimary.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(C)');
+    expect(lgPrimary.petitionOpens?.value).toBe('2029-01-01');
+    expect(lgPrimary.petitionDue).toEqual(lgPrimary.closesOn);
+    const lgGeneral = filings(lg, { ...general, date: '2029-11-06' });
+    expect(lgGeneral.whereToFile?.citation.citation).toBe('Va. Code § 24.2-505(A)');
+    expect(lgGeneral.petitionOpens?.value).toBe('2029-01-01');
+    expect(lgGeneral.petitionDue).toEqual(lgGeneral.closesOn);
+  });
+  it('requires a constitutional role for a miscellaneous county row', () => {
+    const city = { jurisdictionKind: 'city', officeTypeId: 'county-row-other' } as const;
+    const clerk = filings({ ...city, templateKey: 'city-clerk-of-circuit-court' }, general);
+    expect(clerk.whereToFile?.citation.citation).toBe('Va. Code § 24.2-505(C)');
+    expect(clerk.signatures?.value).toEqual({ kind: 'fixed', count: 125 });
+    expect(filings({ ...city, templateKey: 'city-clerk' }, general).signatures).toBeNull();
+    expect(
+      filings({ ...city, templateKey: 'county-clerk-of-circuit-court' }, general).whereToFile,
+    ).toBeNull();
+  });
+  it('withholds district-dependent minimums and unverified town requirements', () => {
+    const school = {
+      jurisdictionKind: 'school_district',
+      officeTypeId: 'school-board',
+      schedule: 'va_november_general',
+      trackSet: 'va_nonpartisan',
+      partisan: null,
+    } as const;
+    const next = { ...general, date: '2028-11-07' };
+    expect(
+      filings({ ...school, templateKey: 'virginia-beach-school-board-at-large' }, next).signatures
+        ?.value,
+    ).toEqual({ kind: 'fixed', count: 125 });
+    const district = filings(
+      { ...school, templateKey: 'virginia-beach-school-board-district-1' },
+      next,
+    );
+    expect(district.signatures).toBeNull();
+    expect(district.petitionDue).toEqual(district.closesOn);
+    expect(filings({ ...school, templateKey: 'town-school-board' }, next).petitionDue).toBeNull();
+    const soil = filings(
+      {
+        ...school,
+        jurisdictionKind: 'special_district',
+        officeTypeId: 'soil-water-conservation-board',
+        templateKey: 'loudoun-swcd-director',
+      },
+      general,
+    );
+    expect(soil.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+  });
+  it('does not expand coverage for off-calendar, unsupported party or prior contests', () => {
+    for (const c of [
+      { ...primary, date: '2027-06-08' },
+      { ...primary, party: 'other' },
+      { ...primary, date: '2026-08-04' },
+      { ...general, party: 'democratic' },
+    ]) {
+      expect(filings(sheriff, c)).toMatchObject({
+        signatures: null,
+        petitionDue: null,
+        whereToFile: null,
+      });
+    }
   });
 });

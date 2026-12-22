@@ -98,6 +98,46 @@ const ADDED_RECORD_VALUES: Record<string, string[]> = {
   'record.approved_unanimous': ['yes', 'no'],
   'record.prior_office': ['office', 'fromYear', 'toYear', 'x', 'count', 'phrase'],
 };
+// The ids of the record and money depth: attendance, committee seats, executive acts, the vote's
+// source, a campaign's payees, state lobbying lines and where the money comes from.
+const DEPTH_RECORD_VALUES: Record<string, string[]> = {
+  'record.attendance': ['present', 'count', 'from', 'to'],
+  'record.attendance_excused': ['count'],
+  'record.committee_chair': ['committee'],
+  'record.committee_vice_chair': ['committee'],
+  'record.committee_ranking': ['committee'],
+  'record.committee_member': ['committee'],
+  'record.committee_ex_officio': ['committee'],
+  'record.committee_role': ['role', 'committee'],
+  'record.exec_summary': ['signed', 'vetoed', 'year'],
+  'record.exec_signed': ['identifier', 'title'],
+  'record.exec_vetoed': ['identifier', 'title'],
+  'record.exec_line_item': ['identifier', 'title'],
+  'record.exec_pocket': ['identifier', 'title'],
+  'record.exec_unsigned': ['identifier', 'title'],
+  'record.exec_order': ['number', 'title'],
+  'record.exec_287g_jail_enforcement': ['agency', 'signed'],
+  'record.exec_287g_task_force': ['agency', 'signed'],
+  'record.exec_287g_warrant_service_officer': ['agency', 'signed'],
+  'record.exec_action': ['action', 'date'],
+  'record.from_minutes': ['date'],
+  'record.from_legistar': ['body'],
+};
+const DEPTH_FUNDING_VALUES: Record<string, string[]> = {
+  'money.spend_heading': [],
+  'money.spend_row': ['payee', 'amountCents', 'purpose', 'date'],
+  'money.spend_people': ['amountCents'],
+  'money.link_spend_report': [],
+  'money.lobby_expense': ['organization', 'amountCents', 'person', 'period'],
+  'money.lobby_expense_no_amount': ['organization', 'person', 'period'],
+  'money.lobby_employment': ['organization', 'person', 'period'],
+  'money.sources_classified': ['classifiedBp'],
+  'money.sources_individuals': ['amountCents'],
+  'money.sources_group': ['group', 'shareBp'],
+  'money.sources_smaller': ['shareBp'],
+  'money.sources_unclassified': ['shareBp'],
+  'money.sources_method': [],
+};
 const ADDED_FUNDING_VALUES: Record<string, string[]> = {
   'money.bundled': [
     'recipientCommittee',
@@ -126,6 +166,14 @@ const ADDED_FUNDING_VALUES: Record<string, string[]> = {
   'money.link_form3l': ['recipientCommittee', 'periodFrom', 'periodTo'],
   'money.link_state_report': ['agency'],
   'money.platform_total': ['platform', 'amountCents', 'cycle'],
+  'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
+  'money.own_spending_heading': ['name', 'cycle', 'totalCents'],
+  'money.own_spending_line': ['purpose', 'cents', 'count'],
+  'money.own_spending_line_mapped': ['purpose', 'cents', 'count'],
+  'money.own_spending_not_itemised': ['cents'],
+  'money.own_spending_conflict': ['totalCents', 'secondSourceCents'],
+  'money.link_own_spending': [],
+  'money.spend_purpose_total': ['purpose', 'amountCents'],
 };
 
 // The wire values of every template, written out by hand.
@@ -274,23 +322,26 @@ const EXPECTED_VALUES: Record<string, string[]> = {
   'money.limits_topic': [],
   ...ADDED_RECORD_VALUES,
   ...ADDED_FUNDING_VALUES,
+  ...DEPTH_RECORD_VALUES,
+  ...DEPTH_FUNDING_VALUES,
 };
 
 const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'phrase', 'issues'];
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(83);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(83);
-    expect(FUNDING_TEMPLATE_IDS.slice(73)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(104);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(104);
+    expect(FUNDING_TEMPLATE_IDS.slice(73, 91)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
+    expect(FUNDING_TEMPLATE_IDS.slice(91)).toEqual(Object.keys(DEPTH_FUNDING_VALUES));
     for (const id of FUNDING_TEMPLATE_IDS) {
       expect(id.startsWith('money.'), id).toBe(true);
     }
   });
 
   it('every record id is listed once', () => {
-    expect(RECORD_TEMPLATE_IDS).toHaveLength(45);
-    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(45);
+    expect(RECORD_TEMPLATE_IDS).toHaveLength(66);
+    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(66);
     for (const id of RECORD_TEMPLATE_IDS) {
       expect(id.startsWith('record.'), id).toBe(true);
     }
@@ -303,7 +354,8 @@ describe('the template ids', () => {
       'record.correction_in_force',
     ]);
     expect(RECORD_TEMPLATE_IDS.slice(21, 41)).toEqual(APPENDED_RECORD_IDS);
-    expect(RECORD_TEMPLATE_IDS.slice(41)).toEqual(Object.keys(ADDED_RECORD_VALUES));
+    expect(RECORD_TEMPLATE_IDS.slice(41, 45)).toEqual(Object.keys(ADDED_RECORD_VALUES));
+    expect(RECORD_TEMPLATE_IDS.slice(45)).toEqual(Object.keys(DEPTH_RECORD_VALUES));
   });
 
   it('every id marked 15 is listed', () => {
@@ -316,7 +368,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(128);
+    expect(ids).toHaveLength(170);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);
@@ -345,9 +397,9 @@ describe('the template ids', () => {
     }
   });
 
-  it('the earlier office, local, Form 3L, state and platform ids carry their values', () => {
+  it('the earlier office, local, Form 3L, state, platform, totals check and own spending ids carry their values', () => {
     const added = { ...ADDED_RECORD_VALUES, ...ADDED_FUNDING_VALUES };
-    expect(Object.keys(added)).toHaveLength(14);
+    expect(Object.keys(added)).toHaveLength(22);
     const values: Readonly<Record<string, readonly string[]>> = TEMPLATE_VALUES;
     for (const [id, keys] of Object.entries(added)) {
       expect(values[id], id).toEqual(keys);
@@ -356,6 +408,20 @@ describe('the template ids', () => {
     expect(TEMPLATE_VALUES['record.approved_unanimous'].some((key) => key.endsWith('Cents'))).toBe(
       false,
     );
+  });
+
+  it('the depth ids carry no amount on a record line and no vote on a money line', () => {
+    for (const id of Object.keys(DEPTH_RECORD_VALUES)) {
+      expect(id.startsWith('record.'), id).toBe(true);
+    }
+    // D-414 rule 6: a payee and a lobbying line name an organisation; a person is a value only as
+    // the official the line is about, and a spending line's people are one amount.
+    expect(TEMPLATE_VALUES['money.spend_people']).toEqual(['amountCents']);
+    expect(TEMPLATE_VALUES['money.sources_individuals']).toEqual(['amountCents']);
+    for (const id of Object.keys(DEPTH_FUNDING_VALUES)) {
+      expect(TEMPLATE_VALUES[id as keyof typeof TEMPLATE_VALUES]).not.toContain('lobbyist');
+      expect(TEMPLATE_VALUES[id as keyof typeof TEMPLATE_VALUES]).not.toContain('donor');
+    }
   });
 
   it('nested phrases travel as codes', () => {

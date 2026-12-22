@@ -24,6 +24,7 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  FeeRule,
   IsoDate,
   LocalTime,
   OfficeRef,
@@ -45,8 +46,8 @@ export const SC_SCHOOL_STATEMENT = 'sc_school_statement';
  */
 export const SC_SCHOOL_PARTISAN = 'sc_school_partisan';
 
-const T07C011 = 'https://www.scstatehouse.gov/code/t07c011.php';
-const T07C013 = 'https://www.scstatehouse.gov/code/t07c013.php';
+const T07C011 = 'https://www.scstatehouse.gov/code/t07c011';
+const T07C013 = 'https://www.scstatehouse.gov/code/t07c013';
 const RESULTS_DEM_2022 = 'https://electionhistory.scvotes.gov/contest/3153';
 const RESULTS_REP_2022 = 'https://electionhistory.scvotes.gov/contest/3154';
 
@@ -200,6 +201,12 @@ const STATEMENT = cite(
   "Any candidate for a nonpartisan office, multi-county district, countywide, or less than countywide, including municipal offices, to be voted on at the time of the general election, who qualifies by statement of candidacy shall file the statement of candidacy with the authority responsible by law for conducting the election not later than twelve o'clock noon on August fifteenth or, if August fifteenth falls on Saturday or Sunday, not later than twelve o'clock noon on the following Monday.",
   ACT_236_FROM,
 );
+const WITHDRAWAL = cite(
+  'S.C. Code § 7-13-390',
+  T07C013,
+  'After the proper officer, board of voter registration and elections or other authority has been notified of the nomination, as hereinbefore specified, of any candidate for office, he shall not withdraw such nomination unless upon the written request of the candidate so nominated made at least thirty days before the day of election.',
+  ACT_236_FROM,
+);
 
 function statementTracks(contest: ContestRef): readonly TrackOut[] {
   const year = yearOf(contest.date);
@@ -222,7 +229,7 @@ function statementTracks(contest: ContestRef): readonly TrackOut[] {
         'the authority responsible by law for conducting the election',
         STATEMENT,
       ),
-      withdrawalDeadline: null,
+      withdrawalDeadline: computed(addDays(contest.date, -30), WITHDRAWAL),
     },
   ];
 }
@@ -236,6 +243,7 @@ type PartyWindow = {
   /** Whether an opening day on a weekend moves to the next business day. */
   readonly opensRolls: boolean;
   readonly window: Citation;
+  readonly fee: Citation;
   readonly statewide: Citation;
   readonly county: Citation;
 };
@@ -252,6 +260,13 @@ const PARTY_WINDOWS: readonly Versioned<PartyWindow>[] = [
         'S.C. Code § 7-11-15(A) (before 2026 Act No. 137)',
         T07C011,
         'all candidates seeking nomination by political party primary or political party convention must file a statement of intention of candidacy and party pledge and submit any filing fees between noon on March sixteenth and noon on March thirtieth as provided in this section. If March thirtieth is on a Saturday or Sunday, the time for filing extends to the next regular business day.',
+        ACT_142_FROM,
+        BEFORE_ACT_137,
+      ),
+      fee: cite(
+        'S.C. Code § 7-13-40',
+        T07C013,
+        'The filing fee for each office is one percent of the total salary for the term of that office or one hundred dollars, whichever amount is greater.',
         ACT_142_FROM,
         BEFORE_ACT_137,
       ),
@@ -282,6 +297,12 @@ const PARTY_WINDOWS: readonly Versioned<PartyWindow>[] = [
         'S.C. Code § 7-11-15(A)',
         T07C011,
         'all candidates seeking nomination by political party primary or political party convention must file a statement of intention of candidacy and party pledge and submit any filing fees between noon on March sixteenth and noon on March twenty-fifth as provided in this section. If March sixteenth is on a Saturday or Sunday, then the time for filing begins at noon on the next business day. If March twenty-fifth is on a Saturday or Sunday, then the time for filing extends to noon on the next business day.',
+        ACT_137_FROM,
+      ),
+      fee: cite(
+        'S.C. Code § 7-11-15(B)',
+        T07C011,
+        'All candidates seeking nomination by political party primary or political party convention for a general election or special election must pay a filing fee equal to one percent of the total salary for the term of the applicable office, or one hundred dollars, whichever is greater.',
         ACT_137_FROM,
       ),
       statewide: cite(
@@ -323,6 +344,20 @@ function isStatewide(office: OfficeRef): boolean {
   return office.jurisdictionKind === 'state';
 }
 
+function primaryFee(office: OfficeRef, citation: Citation): Computed<FeeRule> | null {
+  if (
+    office.termYears === null ||
+    !Number.isSafeInteger(office.termYears) ||
+    office.termYears <= 0
+  ) {
+    return null;
+  }
+  return computed(
+    { kind: 'percent_of_annual_pay', percent: office.termYears, minimumCents: 10_000 },
+    citation,
+  );
+}
+
 function partyPrimaryTrack(
   office: OfficeRef,
   contest: ContestRef,
@@ -346,8 +381,7 @@ function partyPrimaryTrack(
     closesTime: computed(NOON, window.window),
     petitionOpens: null,
     petitionDue: null,
-    // The fee section was not read for the office's salary: not known yet.
-    fee: null,
+    fee: primaryFee(office, window.fee),
     signatures: null,
     alternatives: [],
     whereToFile: isStatewide(office)
@@ -376,7 +410,7 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     whereToFile: isStatewide(office)
       ? computed('the State Election Commission', PETITION_STATEWIDE)
       : computed('the county board of voter registration and elections', PETITION_STATEWIDE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(contest.date, -30), WITHDRAWAL),
   };
 }
 

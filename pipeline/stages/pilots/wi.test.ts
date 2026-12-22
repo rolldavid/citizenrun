@@ -691,33 +691,28 @@ describe('Wisconsin statute pass, merged', () => {
     expect(powersOf('counties', SHAWANO_COUNTY, 'Shawano County Register of Deeds')).toEqual([]);
   });
 
-  it('municipal: the town board directs the highway funds and the treasurer deposits', () => {
-    // 60.61 (1m) (a) and (2), 60.10 (2) (a), 82.03 (4) (3), 7.30 (4) (b) 2. c., 34.05 (1).
+  it('municipal: the town board designates the depository and the treasurer deposits', () => {
+    // 60.34 (2) (a), 2: the board's one row.
     expect(
       powersOf('municipal', BARABOO_TOWN, 'Baraboo town Board Supervisor').map((r) => [
         r[0],
         r[1],
         r[3],
       ]),
-    ).toEqual([
-      ['building-energy-codes', 2, `${STATUTES}60/viii/61`],
-      ['local-transport-funding', 3, `${STATUTES}82/i/03`],
-      ['poll-worker-appointments', 2, `${STATUTES}7/i/30`],
-      ['property-tax-levy', 2, `${STATUTES}60/iii/10`],
-      ['public-fund-investment', 2, `${STATUTES}34/05`],
-      ['zoning-land-use', 2, `${STATUTES}60/viii/61`],
-    ]);
+    ).toEqual([['public-fund-investment', 2, `${STATUTES}60/v/34`]]);
     expect(
       powersOf('municipal', BARABOO_TOWN, 'Baraboo town Board Supervisor').find(
-        (r) => r[0] === 'local-transport-funding',
+        (r) => r[0] === 'public-fund-investment',
       )?.[2],
-    ).toBe('The town board shall direct when and where all highway funds shall be expended.');
+    ).toBe(
+      'the funds of the town in the name of the town in the public depository designated by the town board.',
+    );
     // 60.34 (2) (a), 2.
     expect(powersOf('municipal', BARABOO_TOWN, 'Baraboo town Treasurer')).toEqual([
       [
         'public-fund-investment',
         2,
-        'Deposit as soon as practicable the funds of the town in the name of the town in the public depository designated by the town board.',
+        'the funds of the town in the name of the town in the public depository designated by the town board.',
         `${STATUTES}60/v/34`,
       ],
     ]);

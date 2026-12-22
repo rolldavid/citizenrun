@@ -6,7 +6,7 @@
 // filed with the state secretary on or before the third Tuesday in November of the year before the
 // primary (c. 53, s. 48). Neither the statute nor the Secretary's calendars give a first day to
 // circulate or file, and no write-in declaration exists, so the one track is the party's.
-import { TUESDAY, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
+import { TUESDAY, addDays, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -46,6 +46,9 @@ const C53_S28 = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chap
 const C53_S46 = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section46';
 const C53_S48 = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48';
 const C53_S70D = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section70D';
+const C55B_S5 = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55B/Section5';
+const GUIDE_2026 =
+  'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-2026.pdf';
 // The Secretary of the Commonwealth's page for ward and town committee candidates of the 2024
 // presidential primary (the owner's saved copy of its web.archive.org capture of 3 September 2024;
 // D-987, D-990).
@@ -149,6 +152,19 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   ];
 }
 
+const NO_FEE = cite(
+  "The Secretary of the Commonwealth's 2026 guide",
+  GUIDE_2026,
+  'There are no filing fees to qualify for the ballot in Massachusetts.',
+);
+// M.G.L. c. 53, § 13 sets withdrawal within the objection window of c. 55B, § 5: seventy-two hours
+// after 5 p.m. on the final day for filing nomination papers (always Friday, Nov 18 to 24).
+const WITHDRAWAL = cite(
+  'M.G.L. c. 55B, § 5',
+  C55B_S5,
+  "Objections to certificates of nomination and nomination papers for candidates at a presidential primary, state primary, or state election shall be filed with the state secretary within seventy-two hours succeeding five o'clock post meridian of the last day fixed for filing nomination papers.",
+);
+
 /** The nomination paper: certified by the registrars, then filed with the state secretary. */
 function nominationTrack(primaryYear: number): TrackOut {
   // The final day is a Tuesday from 15 to 21 November and the registrars' day a Friday from 4 to
@@ -161,13 +177,11 @@ function nominationTrack(primaryYear: number): TrackOut {
     closesTime: computed(FIVE_PM, DEADLINE_HOUR),
     petitionOpens: null,
     petitionDue: computed(daysBefore(closes, REGISTRARS_DAYS_BEFORE_FILING), REGISTRARS_DEADLINE),
-    // No section read sets a fee for a party office.
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: computed<SignatureRule>({ kind: 'fixed', count: SIGNATURES }, SIGNATURES_NEEDED),
     alternatives: [],
     whereToFile: computed('the Secretary of the Commonwealth, Elections Division', FILING_DEADLINE),
-    // No section read sets a withdrawal day for these papers.
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(closes, 3), WITHDRAWAL),
   };
 }
 

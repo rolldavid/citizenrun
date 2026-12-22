@@ -88,7 +88,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0024.htm'
         quote: 'Three citizens of the State who are not employees, two of whom shall have at least three years of experience providing financial services, including investments, to public, corporate, or private institutional clients, to be appointed by the governor, with the advice and consent of the senate, to serve for a term of six years each, one of the terms to expire January 1 of each odd-numbered year.'
         citation: 'HRS § 88-24(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22662000
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=18'
+      quote: 'Governor 1 217,908 226,620 244,752 254,544 264,720 275,304'
+      citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 1, annual salary from July 1, 2026, through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -173,7 +179,13 @@ statewide:
       quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
       citation: 'HRS § 12-41(a)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22532400
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=18'
+      quote: 'Lieutenant Governor 1 216,660 225,324 238,848 248,400 258,336 268,668'
+      citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 1, annual salary from July 1, 2026, through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -665,7 +677,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0110.htm'
         quote: 'The board of trustees shall be trustees of the several funds of the system and may invest and reinvest such funds as authorized by this part and by law from time to time provided.'
         citation: 'HRS § 88-110'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0026.htm'
+      quote: 'The trustees shall serve without compensation but they shall be reimbursed from the expense fund for all necessary expenses and for any loss of salary or wages they may suffer through serving the board of trustees.'
+      citation: 'HRS § 88-26'
     pay_range: null
     benefits: null
     eligibility:
@@ -704,7 +722,20 @@ legislature:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
       citation: 'HRS § 12-41(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7416000
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=101'
+      quote: 'MEMBERS HSE/SEN $74,160'
+      citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, PDF page 101, January 2024 annual member salary unchanged through 2026 per page 23'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 9789600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=23'
+      quote: 'Representative/Senator 74 97,896 101,808 105,876 114,348'
+      citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 3, annual member salary for calendar year 2027'
     schedule: 'hi_senate'
     track_set: 'hi_partisan'
     powers:
@@ -775,10 +806,33 @@ legislature:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
       citation: 'HRS § 12-41(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7416000
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=101'
+      quote: 'MEMBERS HSE/SEN $74,160'
+      citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, PDF page 101, January 2024 annual member salary unchanged through 2026 per page 23'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 9789600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf#page=23'
+      quote: 'Representative/Senator 74 97,896 101,808 105,876 114,348'
+      citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 3, annual member salary for calendar year 2027'
     schedule: 'hi_primary_general'
     track_set: 'hi_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
     eligibility:
       - kind: 'residency'
         value: 'a resident of Hawaii for at least three years'

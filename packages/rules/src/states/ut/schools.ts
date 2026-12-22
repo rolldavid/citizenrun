@@ -31,6 +31,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withUtahFilingOfficer } from './filing-officer.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 
 /** The local boards of education: each regular primary and general (Utah Code 20A-14-202(1)(h)). */
@@ -374,6 +375,12 @@ const LOCAL_BOARD_CLERK = cite(
   'An individual may become a candidate for a local school board by: (a) filing a declaration of candidacy with the county clerk during the applicable declaration of candidacy filing period described in Section 20A-9-201.5; and',
   '2025-12-11',
 );
+const LOCAL_BOARD_FILING_OFFICER = cite(
+  'Utah Code 20A-9-101(6)(c)',
+  'Title20A/Chapter9/C20A-9-S101_2026050620260506.pdf',
+  'the county clerk, for county offices and local school district offices',
+  '2026-05-06',
+);
 const LOCAL_BOARD_FEE_CENTS = 5000;
 
 function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
@@ -492,7 +499,11 @@ function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackO
 }
 
 /** The write-in declaration: the last business day at least 65 days before the general. */
-function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function writeInTrack(
+  contest: ContestRef,
+  holidays: StateHolidays,
+  whereToFile: TrackOut['whereToFile'] = null,
+): TrackOut | null {
   if (!fromDay(WRITE_IN, contest)) {
     return null;
   }
@@ -501,6 +512,8 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | 
   return {
     ...emptyTrack('write_in', computed(closes, WRITE_IN)),
     closesTime: computed(FILE_BY_FIVE, WRITE_IN),
+    signatures: computed({ kind: 'none' }, WRITE_IN),
+    whereToFile,
   };
 }
 
@@ -520,6 +533,7 @@ function nonpartisanTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
     opensOn: computed(opens, period.citation),
     closesTime: computed(FILE_BY_FIVE, period.citation),
     fee: computed({ kind: 'fixed', cents: LOCAL_BOARD_FEE_CENTS }, LOCAL_BOARD_FEE),
+    signatures: computed({ kind: 'none' }, LOCAL_BOARD_CLERK),
     whereToFile: computed('the county clerk', LOCAL_BOARD_CLERK),
   };
 }
@@ -549,7 +563,17 @@ function filingTracks(
       if (contest.kind === 'primary') {
         return present([nonpartisanTrack(contest, holidays)]);
       }
-      return contest.kind === 'general' ? present([writeInTrack(contest, holidays)]) : [];
+      return contest.kind === 'general'
+        ? present([
+            writeInTrack(
+              contest,
+              holidays,
+              fromDay(LOCAL_BOARD_FILING_OFFICER, contest)
+                ? computed('the county clerk', LOCAL_BOARD_FILING_OFFICER)
+                : null,
+            ),
+          ])
+        : [];
     default:
       throw new RangeError(`ut schools: unknown track set ${input.office.trackSet}`);
   }
@@ -681,7 +705,8 @@ export const utSchoolsPart: StateRulesPart = {
   trackSets: [UT_SCHOOL_NONPARTISAN, UT_SCHOOL_STATE_BOARD],
   runPlanOfficeTypes: OFFICE_TYPES,
   contests,
-  filingTracks,
+  filingTracks: (input, holidays) =>
+    withUtahFilingOfficer(input.office, filingTracks(input, holidays)),
   // A local board is canvassed by its county and a State Board of Education district by its county
   // or, when it spans counties, by the state board of canvassers (Utah Code 20A-4-301, 20A-4-306):
   // which one is not in the office reference, so no day is given.

@@ -216,6 +216,9 @@ describe('Wisconsin counties family rules', () => {
     expect(tracks.map((t) => t.track)).toEqual(['nonpartisan']);
     const [track] = tracks;
     expect(track?.petitionOpens?.value).toBe('2025-12-01');
+    expect(track?.petitionOpens?.citation.sourceUrl).toBe(
+      'https://docs.legis.wisconsin.gov/statutes/statutes/8/10',
+    );
     expect(track?.closesOn.value).toBe('2026-01-06');
     expect(track?.petitionDue?.value).toBe('2026-01-06');
     expect(track?.opensOn).toBeNull();

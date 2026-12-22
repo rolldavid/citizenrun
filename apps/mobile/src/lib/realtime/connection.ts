@@ -1,0 +1,316 @@
+import {
+  CLIENT_CONNECT_TIMEOUT_MS,
+  CLIENT_PING_MS,
+  CLIENT_PONG_TIMEOUT_MS,
+  CLIENT_UNFOCUSED_CLOSE_MS,
+  RECONNECT_BASE_MS,
+  RECONNECT_DEPLOY_SPREAD_MS,
+  RECONNECT_MAX_MS,
+  TOO_MANY_FRAMES_RETRY_MS,
+  WS_CLOSE,
+  WS_PING_ID_MAX,
+  WsServerFrameSchema,
+} from '@citizenrun/shared';
+import type { WsServerFrame } from '@citizenrun/shared';
+
+import type { Timers } from './timers';
+
+// L-realtime-client: one live connection, its state machine, ping and pong, and when polling runs.
+
+export type ConnectionState = 'idle' | 'connecting' | 'open' | 'waiting' | 'parked';
+
+export type RealtimeConnection = {
+  start(): void;
+  stop(): void;
+  focusChanged(focused: boolean): void;
+  onlineChanged(online: boolean): void;
+  state(): ConnectionState;
+};
+
+export type RealtimeConnectionDeps = {
+  openSocket: (clientHeader: string) => WebSocket;
+  clientHeader: () => string;
+  dispatch: (f: WsServerFrame) => void;
+  onOpen: () => void;
+  onSessionEnded: () => void;
+  random: () => number;
+  timers: Timers;
+  poller: { start(): void; stop(): void };
+};
+
+type TimeoutHandle = ReturnType<typeof setTimeout>;
+type IntervalHandle = ReturnType<typeof setInterval>;
+
+/** A frame from the server, parsed; null for anything that is not one (dropped with no log). */
+function parseFrame(data: unknown): WsServerFrame | null {
+  if (typeof data !== 'string') return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(data);
+  } catch {
+    return null;
+  }
+  const parsed = WsServerFrameSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+export function createRealtimeConnection(deps: RealtimeConnectionDeps): RealtimeConnection {
+  const { timers, poller } = deps;
+
+  let started = false;
+  let focused = true;
+  let online = true;
+  let attempt = 0;
+  let socket: WebSocket | null = null;
+  let current: ConnectionState = 'idle';
+  let nextPingId = 0;
+  let outstandingPingId: number | null = null;
+  let connectTimer: TimeoutHandle | null = null;
+  let reconnectTimer: TimeoutHandle | null = null;
+  let pingTimer: IntervalHandle | null = null;
+  let pongTimer: TimeoutHandle | null = null;
+  let unfocusedTimer: TimeoutHandle | null = null;
+
+  const clearConnectTimer = (): void => {
+    if (connectTimer !== null) timers.clearTimeout(connectTimer);
+    connectTimer = null;
+  };
+  const clearReconnectTimer = (): void => {
+    if (reconnectTimer !== null) timers.clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  };
+  const clearPingTimer = (): void => {
+    if (pingTimer !== null) timers.clearInterval(pingTimer);
+    pingTimer = null;
+  };
+  const clearPongTimer = (): void => {
+    if (pongTimer !== null) timers.clearTimeout(pongTimer);
+    pongTimer = null;
+    outstandingPingId = null;
+  };
+  const clearUnfocusedTimer = (): void => {
+    if (unfocusedTimer !== null) timers.clearTimeout(unfocusedTimer);
+    unfocusedTimer = null;
+  };
+
+  // Step 7: polling runs whenever the state is not open, the app is focused and a session exists.
+  const syncPolling = (): void => {
+    if (started && focused && current !== 'open' && current !== 'idle') {
+      poller.start();
+    } else {
+      poller.stop();
+    }
+  };
+
+  // Every close the client starts comes here, so no late event of a dropped socket reaches the state machine.
+  const drop = (code: number): void => {
+    clearConnectTimer();
+    clearPingTimer();
+    clearPongTimer();
+    const dropped = socket;
+    socket = null;
+    if (dropped === null) return;
+    dropped.onopen = null;
+    dropped.onmessage = null;
+    dropped.onclose = null;
+    dropped.onerror = null;
+    try {
+      dropped.close(code);
+    } catch {
+      // A socket that throws on close is already gone.
+    }
+  };
+
+  const tryReconnect = (): void => {
+    reconnectTimer = null;
+    if (!started) return;
+    // Focus or the network coming back connects (steps 8 and 9).
+    if (!focused || !online) return;
+    connect();
+  };
+
+  const scheduleAfter = (ms: number): void => {
+    clearReconnectTimer();
+    current = 'waiting';
+    syncPolling();
+    reconnectTimer = timers.setTimeout(tryReconnect, ms);
+  };
+
+  // Step 6: any other code, or a failure before open.
+  const scheduleBackoff = (): void => {
+    const delay =
+      Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** attempt) * (0.5 + 0.5 * deps.random());
+    attempt += 1;
+    scheduleAfter(delay);
+  };
+
+  const failed = (code: number): void => {
+    drop(code);
+    scheduleBackoff();
+  };
+
+  // Step 5.
+  const ping = (): void => {
+    const open = socket;
+    if (open === null) return;
+    const id = nextPingId;
+    nextPingId = id >= WS_PING_ID_MAX ? 0 : id + 1;
+    if (pongTimer !== null) timers.clearTimeout(pongTimer);
+    outstandingPingId = id;
+    try {
+      open.send(JSON.stringify({ type: 'ping', id }));
+    } catch {
+      failed(WS_CLOSE.pongTimeout);
+      return;
+    }
+    pongTimer = timers.setTimeout(() => {
+      pongTimer = null;
+      failed(WS_CLOSE.pongTimeout);
+    }, CLIENT_PONG_TIMEOUT_MS);
+  };
+
+  const handleOpen = (): void => {
+    clearConnectTimer();
+    current = 'open';
+    attempt = 0;
+    syncPolling();
+    clearPingTimer();
+    pingTimer = timers.setInterval(ping, CLIENT_PING_MS);
+    deps.onOpen();
+  };
+
+  const handleMessage = (event: MessageEvent): void => {
+    const frame = parseFrame(event.data);
+    if (frame === null) return;
+    if (frame.type === 'pong') {
+      if (frame.id === outstandingPingId) clearPongTimer();
+      return;
+    }
+    deps.dispatch(frame);
+  };
+
+  const handleError = (): void => {
+    // A failure before open counts once, whether or not a close event follows. While open, the
+    // close event or the pong timeout follows.
+    if (current === 'connecting') failed(WS_CLOSE.normal);
+  };
+
+  const handleClose = (event: CloseEvent): void => {
+    clearConnectTimer();
+    clearPingTimer();
+    clearPongTimer();
+    socket = null;
+    switch (event.code) {
+      case WS_CLOSE.sessionEnded:
+        // No reconnect until start() is called again: a session exists again.
+        current = 'idle';
+        syncPolling();
+        deps.onSessionEnded();
+        return;
+      case WS_CLOSE.replaced:
+        // No reconnect until focus is next gained.
+        current = 'parked';
+        syncPolling();
+        return;
+      case WS_CLOSE.tooManyFrames:
+        scheduleAfter(TOO_MANY_FRAMES_RETRY_MS);
+        return;
+      case WS_CLOSE.goingAway:
+        // A deploy drops every socket at once; spread the reconnects.
+        attempt = 0;
+        scheduleAfter(deps.random() * RECONNECT_DEPLOY_SPREAD_MS);
+        return;
+      default:
+        scheduleBackoff();
+        return;
+    }
+  };
+
+  // Step 2.
+  function connect(): void {
+    clearReconnectTimer();
+    current = 'connecting';
+    syncPolling();
+    let opened: WebSocket;
+    try {
+      opened = deps.openSocket(deps.clientHeader());
+    } catch {
+      scheduleBackoff();
+      return;
+    }
+    socket = opened;
+    opened.onopen = handleOpen;
+    opened.onmessage = handleMessage;
+    opened.onclose = handleClose;
+    opened.onerror = handleError;
+    connectTimer = timers.setTimeout(() => {
+      connectTimer = null;
+      failed(WS_CLOSE.normal);
+    }, CLIENT_CONNECT_TIMEOUT_MS);
+  }
+
+  return {
+    // Step 1.
+    start: () => {
+      started = true;
+      if (current !== 'idle') return;
+      attempt = 0;
+      if (focused && online) {
+        connect();
+      } else {
+        current = 'waiting';
+        syncPolling();
+      }
+    },
+    // Step 10: sign-out.
+    stop: () => {
+      started = false;
+      drop(WS_CLOSE.normal);
+      clearReconnectTimer();
+      clearUnfocusedTimer();
+      current = 'idle';
+      attempt = 0;
+      syncPolling();
+    },
+    // Step 8: the same rule on every platform.
+    focusChanged: (value) => {
+      focused = value;
+      if (!value) {
+        if (started && current !== 'idle' && unfocusedTimer === null) {
+          unfocusedTimer = timers.setTimeout(() => {
+            unfocusedTimer = null;
+            drop(WS_CLOSE.normal);
+            clearReconnectTimer();
+            current = 'parked';
+            syncPolling();
+          }, CLIENT_UNFOCUSED_CLOSE_MS);
+        }
+      } else {
+        clearUnfocusedTimer();
+        if (started && (current === 'waiting' || current === 'parked')) {
+          attempt = 0;
+          if (online) {
+            connect();
+          } else {
+            clearReconnectTimer();
+            current = 'waiting';
+          }
+        }
+      }
+      syncPolling();
+    },
+    // Step 9.
+    onlineChanged: (value) => {
+      online = value;
+      if (!value) {
+        clearReconnectTimer();
+        return;
+      }
+      if (started && focused && current === 'waiting') {
+        attempt = 0;
+        connect();
+      }
+    },
+    state: () => current,
+  };
+}

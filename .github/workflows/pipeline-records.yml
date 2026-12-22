@@ -38,6 +38,10 @@ on:
         type: choice
         options: ['', golive, monthly, recall, fairness]
         default: ''
+      bundle_after_build:
+        description: For records-build, publish a staging bundle only after all requested scopes succeed
+        type: boolean
+        default: false
       check:
         description: Check the body's committed audits file (records-audit)
         type: boolean
@@ -219,15 +223,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # A targeted single-state repair checks the reader revision. Scheduled and multi-state runs
-      # keep the usual month and Last-Modified check.
+      # Reopen an unchanged dump only for an explicit list of reviewed
+      # readers. Each state owns its receipt. One publisher follows all shards.
       - env:
           STATE: ${{ matrix.state }}
           SCOPE: ${{ inputs.scope }}
         run: |
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          if [[ "$SCOPE" == "$STATE" && "$STATE" =~ ^(CA|IA|MD|OK)$ ]]; then
+          reader='(CA|CO|FL|GA|IA|MA|MD|MS|NH|NM|OK|VA|VT)'
+          reviewed="^${reader}(,${reader})*$"
+          if [[ "$SCOPE" =~ $reviewed && ",$SCOPE," == *",$STATE,"* ]]; then
             pnpm run pipeline records-openstates --scope "$STATE"
           else
             pnpm run pipeline records-openstates --state "$STATE"
@@ -829,7 +835,7 @@ jobs:
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && inputs.command != 'records-local' && inputs.command != 'records-minutes' && inputs.command != 'records-socrata-catalog' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.command == 'records-audit' || inputs.command == 'own-words' || inputs.command == 'records-build' || inputs.command == 'records-bundle' || inputs.command == 'records-congress') && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -853,6 +859,7 @@ jobs:
       # The dispatch inputs reach the shell only through these variables, checked below.
       - env:
           COMMAND: ${{ inputs.command }}
+          BUNDLE_AFTER_BUILD: ${{ inputs.bundle_after_build }}
           BODY: ${{ inputs.body }}
           DRAW: ${{ inputs.draw }}
           CHECK: ${{ inputs.check }}
@@ -912,7 +919,12 @@ jobs:
               pnpm run pipeline "${args[@]}"
             done
           else
-            pnpm run pipeline "${args[@]}"
+            pnpm run pipeline "${args[@]}" || exit "$?"
+            # Keep both steps under the same records writer. A failed or
+            # cancelled build must leave the previous pointer untouched.
+            if [ "$COMMAND" = 'records-build' ] && [ "$BUNDLE_AFTER_BUILD" = 'true' ]; then
+              pnpm run pipeline records-bundle
+            fi
           fi
 
   notice-list:

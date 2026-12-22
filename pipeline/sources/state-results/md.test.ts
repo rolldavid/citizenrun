@@ -571,6 +571,57 @@ describe('the Maryland results contest map', () => {
     }
   });
 
+  it('resolves archived US Senate classes when two seats share the state', () => {
+    const base = mdContext();
+    const twoClassCtx = {
+      ...base,
+      offices: [
+        ...base.offices.filter((o) => o.officeTypeId !== 'us-senate'),
+        {
+          slug: 'md-us-senator-class-1',
+          title: 'U.S. Senator, Class 1',
+          jurisdictionKey: 'state:MD',
+          districtKey: 'tiger:state:24',
+          officeTypeId: 'us-senate',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'md-us-senator-class-3',
+          title: 'U.S. Senator, Class 3',
+          jurisdictionKey: 'state:MD',
+          districtKey: 'tiger:state:24',
+          officeTypeId: 'us-senate',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+    expect(
+      resolveOffice(
+        fixtureFilingRow({
+          office_text: 'U.S. Senator',
+          district_text: null,
+          jurisdiction_text: null,
+          election_date: '2024-11-05',
+        }),
+        twoClassCtx,
+      ),
+    ).toBe('md-us-senator-class-1');
+    expect(
+      resolveOffice(
+        fixtureFilingRow({
+          office_text: 'United States Senator',
+          district_text: null,
+          jurisdiction_text: null,
+          election_date: '2022-11-08',
+        }),
+        twoClassCtx,
+      ),
+    ).toBe('md-us-senator-class-3');
+  });
+
   it('a contest no rule places gets null', () => {
     const row = fixtureFilingRow({
       office_text: 'Judge Spec Appeal at Lg',

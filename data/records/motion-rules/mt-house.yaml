@@ -1,0 +1,76 @@
+# DATA-records-motion-rules
+# The source writes the 2023 session's roll calls with the bill status they produced ("(H) 2nd
+# Reading Passed", "(H) 3rd Reading Passed") and the 2025 session's with the motion only ("Do Pass",
+# "Do Concur", "Do Adopt"), which does not say whether the vote was on second or third reading
+# (House Rules H40-140 and H40-200). A floor vote whose reading the text does not give is procedure.
+body: mt-house
+version: '2026.1'
+rules:
+  - id: mt-house-committee-executive-action
+    match:
+      {
+        question_pattern: '^\(H\) (Committee Executive Action--(Bill|Resolution) (Not )?(Passed|Concurred|Adopted)( as Amended)?|Tabled in Committee|Taken from Table in Committee)$',
+      }
+    kind: committee
+  - id: mt-house-conference-committee-report-received
+    match: { question_pattern: '^\(H\) (Free )?Conference Committee Report Received$' }
+    kind: committee
+  - id: mt-house-committee-motion
+    match:
+      {
+        question_pattern: '^((do_pass|be_concurred_in|resolution_adopted)(_as_amended)?|to_table|to_take_from_the_table)$',
+      }
+    kind: committee
+  - id: mt-house-motion-to-amend
+    match: { question_pattern: '^\(H\) (2nd|3rd) Reading Motion to Amend (Carried|Failed)$' }
+    kind: amendment
+  - id: mt-house-governors-proposed-amendments
+    match:
+      {
+        question_pattern: '^\(H\) (2nd|3rd) Reading Governor''s Proposed Amendments (Not )?(Adopted|Adopt Motion Failed)$',
+      }
+    kind: amendment
+  - id: mt-house-amendment-number
+    match: { question_pattern: '^(AMD- ?)?[HS][BJR][0-9]{3,5}\.[0-9]{3}\.[0-9]{3}.*$' }
+    kind: amendment
+  - id: mt-house-second-reading
+    match:
+      {
+        question_pattern: '^\(H\) 2nd Reading ((Not )?(Passed|Concurred)( as Amended)?|Senate Amendments (Not )?Concurred|(Free )?Conference Committee Report (Adopted|Rejected))$',
+      }
+    kind: procedure
+  - id: mt-house-floor-motion
+    match:
+      {
+        question_pattern: '^\(H\) (Motion (Carried|Failed)|On Motion Rules Suspended|Rules Suspended to Accept .+|Reconsidered Previous Action; .+|Taken from (Committee|3rd Reading); Placed on 2nd Reading|Rereferred to Committee)$',
+      }
+    kind: procedure
+  - id: mt-house-cloture-reconsider-rerefer-take
+    match: { question_pattern: '^(Cloture|ReconsAction|Rerefer|Take)\b.*$' }
+    kind: procedure
+  - id: mt-house-reading-not-given
+    match: { question_pattern: '^(Do (Not )?(Pass|Concur)( As Amended)?|Unknown)$' }
+    kind: procedure
+  - id: mt-house-report-adoption-reading-not-given
+    match: { question: 'Do Adopt', measure_types: [bill, joint_resolution] }
+    kind: procedure
+  - id: mt-house-third-reading
+    match:
+      {
+        question_pattern: '^\(H\) 3rd Reading ((Not )?Passed( as Amended by Senate)?|Concurred|Failed)$',
+      }
+    kind: passage
+  - id: mt-house-third-reading-conference-report
+    match:
+      {
+        question_pattern: '^\(H\) 3rd Reading (Free )?Conference Committee Report (Adopted|Rejected)$',
+      }
+    kind: passage
+  - id: mt-house-resolution-adoption
+    match:
+      { question_pattern: '^(\(H\) Resolution Adopted|Do Adopt)$', measure_types: [resolution] }
+    kind: passage
+  - id: mt-house-veto-override-poll
+    match: { question_pattern: '^\(H\) Veto (Overridden by|Override Failed in) Legislature$' }
+    kind: passage
+default: unknown

@@ -1590,6 +1590,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     'presentation',
     [
       'PersonRecord#itemUrl',
+      'PersonExecutive#href',
       'RecordTopic#votesHref',
       'RenderedLine#**',
       'CorrectionItem#subject.href',
@@ -1740,6 +1741,14 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     missing: 'empty_list_known',
     dimensions: ['record'],
   }),
+  entry('record.executive-count', 'derived', ['PersonExecutive#total'], {
+    ...RECORDS,
+    grain: 'person',
+    upstream: ['records:executive-actions'],
+    freshness: 'votes_state',
+    dimensions: ['record'],
+    note: 'The count of every act shown; null block for a person with none.',
+  }),
   entry(
     'record.quotes',
     'collected',
@@ -1844,6 +1853,59 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     },
   ),
   entry(
+    'funding.totals-check',
+    'derived',
+    [
+      'TotalsCheck#agreement',
+      'TotalsCheck#rowsCents',
+      'TotalsCheck#secondSourceCents',
+      'TotalsCheck#secondSourceUrl',
+    ],
+    {
+      ...MONEY,
+      upstream: ['money:periods'],
+      freshness: 'money',
+      dimensions: ['funding'],
+      note: 'The agency’s own summary figure is compared with the itemised receipts; null on a federal period.',
+    },
+  ),
+  entry(
+    'funding.own-spending',
+    'derived',
+    [
+      'OwnSpending#agreement',
+      'OwnSpending#secondSourceCents',
+      'OwnSpending#through',
+      'OwnSpending#totalCents',
+      'OwnSpendingLine#basis',
+      'OwnSpendingLine#cents',
+      'OwnSpendingLine#count',
+      'OwnSpendingLine#purpose',
+    ],
+    {
+      ...MONEY,
+      upstream: ['money:periods'],
+      freshness: 'money',
+      dimensions: ['funding'],
+      note: 'A campaign’s own spending by purpose from its itemised filings, compared with its summary total; never added to receipts.',
+    },
+  ),
+  entry('funding.spending', 'collected', ['MoneySpending#purposes[].purpose'], {
+    ...MONEY,
+    upstream: ['money:rows'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Organisations a campaign paid, by purpose as filed; people paid appear only as one total.',
+  }),
+  entry('funding.scope-views', 'derived', ['MoneyScopeView#**'], {
+    ...MONEY,
+    grain: 'person',
+    upstream: ['money:coverage', 'money:entities'],
+    freshness: 'money',
+    dimensions: ['funding'],
+    note: 'Each scope names its level, its stored name and its filing system; null where none is stored.',
+  }),
+  entry(
     'funding.person-facts',
     'collected',
     ['PersonMoney#name', 'PersonMoney#asFiled', 'PersonMoney#stateSiteUrl'],
@@ -1858,7 +1920,13 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'funding.keys',
     'internal',
-    ['PersonMoney#personId', 'MoneyRow#key', 'CommitteeDetail#key', 'StateLobbyingLine#key'],
+    [
+      'PersonMoney#personId',
+      'MoneyRow#key',
+      'CommitteeDetail#key',
+      'StateLobbyingLine#key',
+      'SpendingPayeeRow#key',
+    ],
     {
       ...MONEY,
     },
@@ -1981,6 +2049,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       'MoneySources#**',
       'MoneySourceBreakdown#**',
       'MoneySourceLine#**',
+      'MoneySourceLines#**',
     ],
     {
       ...MONEY,

@@ -1,5 +1,6 @@
 import { replaceEqualDeep, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Query, QueryClient, QueryFilters } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import type { OptimisticAction } from '@/lib/optimistic-failures';
@@ -18,6 +19,8 @@ export type OptimisticToggleOptions<V> = {
   action: (vars: V) => OptimisticAction;
   places: (vars: V) => readonly CachePlace[];
   invalidate: (vars: V) => readonly QueryFilters[];
+  /** False when the caller shows the refusal itself: a failure restores every place with no toast and no haptic. */
+  errorToast?: boolean;
 };
 
 type Change = {
@@ -122,6 +125,8 @@ function settle(
 /** The one helper for optimistic toggles: patch at once, put back on failure, re-read when settled. */
 export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
   toggle: (vars: V) => void;
+  /** The same toggle, answering the response, or rejecting with the request's error after the places are restored. */
+  toggleAsync: (vars: V) => Promise<unknown>;
   pending: boolean;
 } {
   const client = useQueryClient();
@@ -189,20 +194,26 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
         settle(client, snapshot ?? [], { ok: true, response });
       } else {
         settle(client, snapshot ?? [], { ok: false });
-        reportOptimisticFailure({
-          action: options.action(vars),
-          code: failureCode(readApiFailure(error)),
-        });
+        if (options.errorToast !== false) {
+          reportOptimisticFailure({
+            action: options.action(vars),
+            code: failureCode(readApiFailure(error)),
+          });
+        }
       }
       for (const filters of options.invalidate(vars)) {
         void client.invalidateQueries(filters);
       }
     },
   });
-  return {
-    toggle: (vars) => {
-      mutation.mutate(vars);
+  // The mutation's own functions keep their identity, so these do too.
+  const { mutate, mutateAsync } = mutation;
+  const toggle = useCallback(
+    (vars: V) => {
+      mutate(vars);
     },
-    pending: mutation.isPending,
-  };
+    [mutate],
+  );
+  const toggleAsync = useCallback((vars: V) => mutateAsync(vars), [mutateAsync]);
+  return { toggle, toggleAsync, pending: mutation.isPending };
 }

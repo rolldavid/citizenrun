@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-13 20:07:04.481182+00",
+      "2023-06-13 20:07:04.481201+00",
+      "{}",
+      "ocd-vote/d456932d-007c-4603-8efd-769e90c8534c",
+      "",
+      "Read. Carried by Fahey. Adopted.",
+      "{passage}",
+      "2023-06-13T19:13:33+00:00",
+      "pass",
+      "ocd-bill/474d3011-f4e3-4db6-9889-58c958f4da74",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0ee6e0b6-62c3-4828-b8bb-7fbad9643703",
+        "yes",
+        "36",
+        "ocd-vote/d456932d-007c-4603-8efd-769e90c8534c"
+      ],
+      [
+        "1c6770d2-8efc-4a36-ad19-336abd2ba01b",
+        "no",
+        "22",
+        "ocd-vote/d456932d-007c-4603-8efd-769e90c8534c"
+      ],
+      [
+        "f760aaf0-f03e-4a47-9867-11b8f8b6a46b",
+        "absent",
+        "2",
+        "ocd-vote/d456932d-007c-4603-8efd-769e90c8534c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-15 04:04:15.696189+00",
+      "2023-08-07 23:06:34.18622+00",
+      "{}",
+      "ocd-bill/474d3011-f4e3-4db6-9889-58c958f4da74",
+      "HJM 3",
+      "Informing Congress that specified applications for amendment convention under Article V of United States Constitution are withdrawn and null and void.",
+      "{\"joint memorial\"}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-05-15T17:24:08+00:00",
+      "2023-06-29T20:34:13+00:00",
+      "Filed with Secretary of State.",
+      "2023-06-29T20:11:41+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1b69a367-60a9-4a43-97f5-22db4a212534",
+        "Enrolled",
+        "",
+        "ocd-bill/474d3011-f4e3-4db6-9889-58c958f4da74",
+        "{}",
+        ""
+      ],
+      [
+        "94c11238-dcfc-495d-aeda-8ccbdc508490",
+        "Introduced",
+        "",
+        "ocd-bill/474d3011-f4e3-4db6-9889-58c958f4da74",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

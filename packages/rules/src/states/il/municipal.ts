@@ -229,6 +229,12 @@ const CITY_SIGNATURES = cite(
   '(b) All nominations for mayor, city clerk, and city treasurer in the city shall be by petition. Each petition for nomination of a candidate must be signed by at least 12,500 legal voters of the city.',
   '2021-06-17',
 );
+const ARTICLE_10_CIRCULATION = cite(
+  '10 ILCS 5/10-4',
+  ilcsUrl(ELECTION_CODE, '10-4'),
+  'Except as otherwise provided in this Code, no petition sheet shall be circulated more than 90 days preceding the last day provided in Section 10-6 for the filing of such petition.',
+  '2022-01-07',
+);
 const WRITE_IN = cite(
   '10 ILCS 5/17-16.1',
   ilcsUrl(ELECTION_CODE, '17-16.1'),
@@ -241,6 +247,30 @@ const WRITE_IN_WHERE = cite(
   'with the proper election authority or authorities',
   '2021-06-17',
 );
+// Chicago calls the February contest its Municipal General Election. This calendar
+// confirms where to file. It gives 5 p.m. for the late objection exception only.
+// The exception depends on an individual ruling and cannot change the shared deadline.
+const CHICAGO_WRITE_IN = cite(
+  '10 ILCS 5/18-9.1 (Chicago). December 24, 2026 is the ordinary deadline. February 16, 2027 applies only if a Section 10-10 objection to your nominating papers or petitions is sustained after December 24.',
+  ilcsUrl(ELECTION_CODE, '18-9.1'),
+  "Except as otherwise provided in this Code, write-in votes shall be counted only for persons who have filed notarized declarations of intent to be write-in candidates with the proper election authority or authorities not later than 61 days prior to the election. However, whenever an objection to a candidate's nominating papers or petitions is sustained under Section 10-10 after the 61st day before the election, then write-in votes shall be counted for that candidate if he or she has filed a notarized declaration of intent to be a write-in candidate for that office with the proper election authority or authorities not later than 7 days prior to the election.",
+  '2026-06-09',
+  '2027-02-23',
+);
+const CHICAGO_WRITE_IN_WHERE = cite(
+  'Chicago Board of Election Commissioners, 2027 Election Information Pamphlet & Calendar, June 9, 2026 (December 24 and February 16 entries)',
+  'https://cboeprod.blob.core.usgovcloudapi.net/prod/2026-06/2027%20Election%20Calendar-ADOPTED.pdf',
+  'File in the office of the Board of Election Commissioners.',
+  '2026-06-09',
+  '2027-02-23',
+);
+const CHICAGO_TYPES = new Map([
+  ['chicago-alderpersons', 'city-council'],
+  ['chicago-clerk', 'city-officer'],
+  ['chicago-treasurer', 'city-officer'],
+  ['chicago-mayor', 'mayor'],
+]);
+
 /**
  * 10 ILCS 5/1-6(a): a first or last day that falls on a State holiday, a Saturday or a Sunday
  * extends to the next business day.
@@ -305,30 +335,51 @@ function nonpartisanPrimaryTracks(
   }
   const window = selectVersion(NONPARTISAN_WINDOWS, contest.date);
   const papers = signatures(office);
+  const closesOn = computed(
+    businessDay(daysBefore(contest.date, window.to), holidays),
+    window.citation,
+  );
   const nonpartisan: TrackOut = {
-    ...emptyTrack(
-      'nonpartisan',
-      computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation),
-    ),
+    ...emptyTrack('nonpartisan', closesOn),
     opensOn: computed(
       businessDay(daysBefore(contest.date, window.from), holidays),
       window.citation,
     ),
-    petitionDue:
-      papers === null
-        ? null
-        : computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation),
+    petitionOpens:
+      papers !== null && yearOf(contest.date) >= 2023
+        ? computed(daysBefore(closesOn.value, 90), ARTICLE_10_CIRCULATION)
+        : null,
+    petitionDue: papers === null ? null : closesOn,
     signatures: papers,
     whereToFile: isChicago(office)
       ? computed('the Board of Election Commissioners of the City of Chicago', PAPERS_WITH_BOARD)
       : computed('the local election official', PAPERS_WITH_LOCAL_OFFICIAL),
   };
+  // The exact templates identify the nonpartisan offices even where the
+  // optional partisan flag is absent. A contradictory flag blocks the override.
+  const chicagoCalendar =
+    contest.date === '2027-02-23' &&
+    contest.party === null &&
+    office.state === 'IL' &&
+    office.jurisdictionKind === 'city' &&
+    office.schedule === IL_MUNI_CHICAGO &&
+    office.countyGeoid === '17031' &&
+    office.partisan !== true &&
+    CHICAGO_TYPES.get(office.templateKey) === office.officeTypeId;
   const writeIn: TrackOut = {
     ...emptyTrack(
       'write_in',
-      computed(businessDay(daysBefore(contest.date, 61), holidays), WRITE_IN),
+      computed(
+        businessDay(daysBefore(contest.date, 61), holidays),
+        chicagoCalendar ? CHICAGO_WRITE_IN : WRITE_IN,
+      ),
     ),
-    whereToFile: computed('the proper election authority', WRITE_IN_WHERE),
+    whereToFile: chicagoCalendar
+      ? computed(
+          'the Board of Election Commissioners of the City of Chicago',
+          CHICAGO_WRITE_IN_WHERE,
+        )
+      : computed('the proper election authority', WRITE_IN_WHERE),
   };
   return [nonpartisan, writeIn];
 }

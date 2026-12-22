@@ -1,0 +1,210 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-10-03 14:34:36.664054+00",
+      "2026-11-30 21:49:12.876604+00",
+      "{}",
+      "ocd-vote/0be7553a-e1b2-4613-873b-be25daa5e4bc",
+      "",
+      "PASSED; GIVEN IMMEDIATE EFFECT ROLL CALL # 272 YEAS 24 NAYS 12 EXCUSED 1 NOT VOTING 0",
+      "{passage}",
+      "2025-10-03",
+      "pass",
+      "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+      null,
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c8f3b4ed-b9e9-43e2-a975-8c3f5e3a0c2a",
+        "yes",
+        "24",
+        "ocd-vote/0be7553a-e1b2-4613-873b-be25daa5e4bc"
+      ],
+      [
+        "db167864-723e-431f-9581-5ef4e4a7a01b",
+        "no",
+        "12",
+        "ocd-vote/0be7553a-e1b2-4613-873b-be25daa5e4bc"
+      ],
+      [
+        "c3526d8e-8619-4577-90be-21987f732d2a",
+        "other",
+        "1",
+        "ocd-vote/0be7553a-e1b2-4613-873b-be25daa5e4bc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-06 18:47:28.571916+00",
+      "2026-11-02 22:08:30.760581+00",
+      "{}",
+      "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+      "HB 4183",
+      "Transportation: motor fuel tax; motor fuel tax; increase and expand applicability. Amends sec. 8 of 2000 PA 403 (MCL 207.1008).   TIE BAR WITH: HB 4180'25,  HB 4181'25,  HB 4182'25,  SB 0578'25",
+      "{bill}",
+      "{\"Transportation: motor fuel tax\"}",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "ad48c9be-a8ff-4b17-b483-3284a7068d4e",
+      "2025-03-06",
+      "2025-10-08",
+      "assigned PA 20'25 with immediate effect",
+      "2025-10-03",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 20 of 2025\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}, {\"url\": null, \"expires\": null, \"citation\": \"MCL 207.1008\", \"effective\": null, \"publication\": \"Michigan Compiled Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8436df1e-948a-4507-b5f8-5c43f44456cd",
+        "Substitute (H-2)",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "73d9dff3-f4d2-4d4b-987c-32901aa8159a",
+        "Substitute (H-2) - 2",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "5271410a-28b7-45c1-88eb-33d67be61de0",
+        "Substitute (S-4)",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "01c25258-def4-45d2-90ba-127d0fd4052b",
+        "Substitute (S-4) - 2",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "b6fbdca1-a8c3-422d-b230-130cbe3f7399",
+        "Substitute (S-4) - 3",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "867cf740-237a-489a-a9f1-70a00a36299b",
+        "Substitute (S-4) - 4",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "17530f1b-f583-47a1-8fb7-45055f183782",
+        "Substitute (S-4) - 5",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "fb22d2a9-caca-4e94-b51a-8820a8d6ab79",
+        "House Introduced Bill",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "9fda440a-978c-49f3-9779-8085261f4da8",
+        "As Passed by the House",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "84323bac-38bb-4eda-9d4d-d3a718dbf4b6",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "fac64552-8531-4ac6-a56b-d047738667e6",
+        "House Concurred Bill",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ],
+      [
+        "215e23ff-33b6-49b3-84a6-905bbd8b54d5",
+        "Public Act",
+        "",
+        "ocd-bill/59115a3a-813c-41c1-bf52-4322142dc513",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

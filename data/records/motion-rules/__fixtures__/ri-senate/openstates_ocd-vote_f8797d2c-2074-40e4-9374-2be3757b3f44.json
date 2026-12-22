@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-02 00:21:13.554231+00",
+      "2023-06-07 04:22:30.97967+00",
+      "{}",
+      "ocd-vote/f8797d2c-2074-40e4-9374-2be3757b3f44",
+      "",
+      "Passage as Amended",
+      "{passage}",
+      "2023-06-01",
+      "pass",
+      "ocd-bill/7cc03ce8-037f-4a7e-a26e-3460806637c2",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15411"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c1ab7d24-c596-429f-bbf3-854b58f4a444",
+        "yes",
+        "35",
+        "ocd-vote/f8797d2c-2074-40e4-9374-2be3757b3f44"
+      ],
+      [
+        "c0d32395-13c6-45af-ab35-3ed2f1b1490d",
+        "no",
+        "0",
+        "ocd-vote/f8797d2c-2074-40e4-9374-2be3757b3f44"
+      ],
+      [
+        "5cab246f-e22a-45d3-920a-e841f77f4099",
+        "other",
+        "3",
+        "ocd-vote/f8797d2c-2074-40e4-9374-2be3757b3f44"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-08 18:45:08.097233+00",
+      "2023-07-01 05:10:53.579052+00",
+      "{}",
+      "ocd-bill/7cc03ce8-037f-4a7e-a26e-3460806637c2",
+      "SB 583",
+      "AN ACT RELATING TO INSURANCE -- MEDICARE SUPPLEMENT INSURANCE POLICIES (Provides all Medicare recipients over sixty-five (65) years of age applying for Medicare supplement plan guaranteed issue rights regardless of medical or health or receipt of health care by the applicant.)",
+      "{bill}",
+      "{\"Health Insurance\",Insurance,Medical,Medicare,Seniors}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-03-07",
+      "2023-06-26",
+      "06/26/2023 Signed by Governor",
+      "2023-06-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "65ee38ee-20d5-4b86-afaf-62e7f1ce0c97",
+        "583  SUB A as amended",
+        "",
+        "ocd-bill/7cc03ce8-037f-4a7e-a26e-3460806637c2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

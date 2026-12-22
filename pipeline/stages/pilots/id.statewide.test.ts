@@ -22,7 +22,7 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
-import { knownInput } from '../s02-known.fixtures.ts';
+import { GROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -267,7 +267,11 @@ describe('ID statewide family', () => {
         nth_weekday: null,
         year_offset: 0,
       });
-      expect(chamber?.pay).toBeNull();
+      expect(chamber?.pay).toMatchObject({
+        kind: 'salary',
+        amount_cents: 2_500_000,
+        period: 'year',
+      });
     }
   });
 
@@ -352,6 +356,46 @@ describe('ID statewide family', () => {
       ['independent', '2028-02-21', '2028-02-25', '17:00', '2028-02-25'],
       ['write_in', null, '2028-03-03', '17:00', null],
     ]);
+  });
+
+  it('applies only the member salary to both House positions and each senator for the first year', async () => {
+    const districts = refs
+      .filter((r) => r.district_key.startsWith('tiger:sld'))
+      .map((r) => district('ID', r.district_key, r.slug));
+    const input = await knownInput({
+      state: 'ID',
+      stateFips: '16',
+      stateName: 'Idaho',
+      districts,
+      rules,
+    });
+    const grounded = {
+      ...run.template.grounded,
+      'legislature.0.pay': GROUNDED,
+      'legislature.1.pay': GROUNDED,
+    };
+    for (const [today, active] of [
+      ['2026-11-30', false],
+      ['2026-12-01', true],
+      ['2027-11-30', true],
+      ['2027-12-01', false],
+    ] as const) {
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(70);
+      expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(35);
+      for (const member of known.offices) {
+        expect(member.pay_annual_cents, today).toBe(active ? 2_500_000 : null);
+        expect(member.field_meta['pay_annual_cents']?.source_url, today).toBe(
+          active ? 'https://legislature.idaho.gov/resources/citizenlegislature/' : undefined,
+        );
+      }
+      expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+    }
   });
 
   it('House positions are two offices per district', async () => {
@@ -514,10 +558,15 @@ describe('Idaho statute pass, statewide', () => {
       ['pension-investment', 2],
     ]);
     expect(summary('Idaho State Controller').map(([id]) => id)).toEqual(['state-land-leasing']);
-    // The chambers keep their national defaults (article III grants no power beyond lawmaking that
-    // an id names): stage 2 writes them with no quote.
+    // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
     }
     const text = await readFile(LEGISLATIVE_DISTRICTS, 'utf8');
     const districts = text
@@ -546,8 +595,18 @@ describe('Idaho statute pass, statewide', () => {
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
         .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     ).toEqual([
-      ['state-health-law', 2, null, null],
-      ['state-legislation', 2, null, null],
+      [
+        'state-health-law',
+        2,
+        'The legislative power of the state shall be vested in a senate and house of representatives.',
+        'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/',
+      ],
+      [
+        'state-legislation',
+        2,
+        'The legislative power of the state shall be vested in a senate and house of representatives.',
+        'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/',
+      ],
     ]);
   });
 

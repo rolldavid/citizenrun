@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:40.788256+00",
+      "2023-11-15 20:02:40.788274+00",
+      "{}",
+      "ocd-vote/7fea59d9-152c-4df4-8060-518a9ddb979b",
+      "",
+      "Refused to amend the motion to refer to the committee on Administrative Rules to refer to the committee on Mental Health, Substance Abuse, Children and Families, Ayes 11, Noes 20",
+      "{}",
+      "2023-03-22T05:00:00+00:00",
+      "fail",
+      "ocd-bill/fccfa9f2-5289-4234-871d-68e2e8e78578",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "hist163912-SB4"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "842c0318-ddfd-431d-b0bd-66fbfcb0aac3",
+        "yes",
+        "11",
+        "ocd-vote/7fea59d9-152c-4df4-8060-518a9ddb979b"
+      ],
+      [
+        "7aebe961-8f03-45dd-a9e8-7f9762242fc7",
+        "no",
+        "20",
+        "ocd-vote/7fea59d9-152c-4df4-8060-518a9ddb979b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-28 00:03:25.800526+00",
+      "2024-04-24 07:32:20.199078+00",
+      "{\"status\": \"Status: S - Administrative Rules\"}",
+      "ocd-bill/fccfa9f2-5289-4234-871d-68e2e8e78578",
+      "SB 4",
+      "Relating to: rules defining unprofessional conduct by marriage and family therapists, professional counselors, and social workers and suspension of a portion of a rule of the Marriage and Family Therapy, Professional Counseling, and Social Work Examining Board.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-01-27T06:00:00+00:00",
+      "2024-04-15T05:00:00+00:00",
+      "Failed to pass pursuant to Senate Joint Resolution 1",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "98c87a06-858f-4405-8200-1b7954a6d96c",
+        "Bill Text",
+        "",
+        "ocd-bill/fccfa9f2-5289-4234-871d-68e2e8e78578",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

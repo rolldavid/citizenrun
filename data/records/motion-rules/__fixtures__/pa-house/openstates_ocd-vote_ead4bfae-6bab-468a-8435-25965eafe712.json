@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 22:02:58.216655+00",
+      "2024-11-13 22:02:58.216682+00",
+      "{}",
+      "ocd-vote/ead4bfae-6bab-468a-8435-25965eafe712",
+      "",
+      "MOTION TO TABLE",
+      "{}",
+      "2023-05-24T19:00:00+00:00",
+      "pass",
+      "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=156#HB 1100"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "13d8da50-a378-4071-b0a5-814dce08cafa",
+        "yes",
+        "101",
+        "ocd-vote/ead4bfae-6bab-468a-8435-25965eafe712"
+      ],
+      [
+        "672dd134-55f1-4398-b757-e15bdcf1de7f",
+        "no",
+        "100",
+        "ocd-vote/ead4bfae-6bab-468a-8435-25965eafe712"
+      ],
+      [
+        "b44a909a-3b14-4f6e-a304-4bab575af17c",
+        "other",
+        "0",
+        "ocd-vote/ead4bfae-6bab-468a-8435-25965eafe712"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-04 07:31:16.076895+00",
+      "2025-01-02 13:22:09.688324+00",
+      "{}",
+      "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+      "HB 1100",
+      "An Act amending the act of June 27, 2006 (1st Sp.Sess., P.L.1873, No.1), known as the Taxpayer Relief Act, in tax relief in cities of the first class, further providing for supplemental senior citizen tax reduction; and, in senior citizens property tax and rent rebate assistance, further providing for property tax and rent rebate and for filing of claim.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-05-03T04:00:00+00:00",
+      "2023-08-04T04:00:00+00:00",
+      "Act No. 7 of 2023",
+      "2023-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "30a42a26-4617-4517-b37c-4f5745892d42",
+        "Printer's No. PN1740",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "c4997988-32ef-4bd8-9b70-e2af713b1d2c",
+        "Printer's No. PN1362",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "9c2a8a2f-032d-4315-8a58-7a126ff1627b",
+        "Senate Amendment A01478",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "16a35976-4963-4819-9721-6c7c803684ae",
+        "Printer's No. PN1148",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "c21faef4-4b00-44ac-a578-14f43a9d85d2",
+        "House Amendment A00527",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "56a14fc0-677a-451a-a852-7ad5e7b5ba2b",
+        "House Amendment A00608",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "862e7d27-2428-4865-b2dd-8c84859917d7",
+        "House Amendment A00634",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "c1c745ac-1e35-455e-bd8d-2b794d1f6efe",
+        "House Amendment A00656",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ],
+      [
+        "ee79a20c-afb6-4351-a9d4-3006901c4cd1",
+        "House Amendment A00668",
+        "",
+        "ocd-bill/548c5676-ad9b-4b2f-9f6c-c4458a721614",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

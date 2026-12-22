@@ -9,7 +9,7 @@ import {
   readStageMeta,
   readStageRows,
 } from '../../lib/runner.ts';
-import type { RunContext, StageId } from '../../lib/runner.ts';
+import type { RunContext, StageId, StageMeta } from '../../lib/runner.ts';
 
 /** A listed stage file that is missing, differs from its `_meta.json` or holds a bad line. */
 export class StageFileInvalid extends Error {
@@ -37,14 +37,15 @@ export async function loadStageRows<T>(
   state: string,
   name: string,
   schema: z.ZodType<T>,
+  snapshot?: StageMeta,
 ): Promise<readonly T[] | null> {
-  const meta = await readStageMeta(ctx.bucket, stage, state);
+  const meta = snapshot ?? (await readStageMeta(ctx.bucket, stage, state));
   if (meta === null || !meta.files.some((file) => file.name === name)) {
     return null;
   }
   const rows: T[] = [];
   try {
-    for await (const row of readStageRows(ctx.bucket, stage, state, name, schema)) {
+    for await (const row of readStageRows(ctx.bucket, stage, state, name, schema, meta)) {
       rows.push(row);
     }
   } catch (error) {

@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-04 08:46:46.337717+00",
+      "2026-11-04 08:46:46.337743+00",
+      "{}",
+      "ocd-vote/e4ec0185-af43-4b16-bb70-7c77ce13ad78",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2026-06-30T04:00:00+00:00",
+      "pass",
+      "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+      null,
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "A1715_upper_3RDG_FINAL_PASSAGE_2026-06-30"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8d26834a-2c1b-4e07-8e71-abf2cece1b5e",
+        "yes",
+        "25",
+        "ocd-vote/e4ec0185-af43-4b16-bb70-7c77ce13ad78"
+      ],
+      [
+        "a24279a7-97e9-4df8-a64d-0fae1c06e086",
+        "no",
+        "14",
+        "ocd-vote/e4ec0185-af43-4b16-bb70-7c77ce13ad78"
+      ],
+      [
+        "4a66a80d-db79-4934-9eba-0994e7007d11",
+        "other",
+        "1",
+        "ocd-vote/e4ec0185-af43-4b16-bb70-7c77ce13ad78"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-06 14:33:48.614338+00",
+      "2026-10-31 11:18:24.227947+00",
+      "{}",
+      "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+      "A 1715",
+      "Establishes \"John R. Lewis Voter Empowerment Act of New Jersey.\" **",
+      "{bill}",
+      "{}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "2026-01-13T05:00:00+00:00",
+      "2026-07-02T04:00:00+00:00",
+      "Approved P.L.2026, c.31.",
+      "2026-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d719b9d4-0f99-440d-a886-b9a35eb70f7d",
+        "Introduced",
+        "",
+        "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+        "{}",
+        ""
+      ],
+      [
+        "ef6e18a4-352b-491d-82f7-c7bb634a6d2b",
+        "Statement",
+        "",
+        "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+        "{}",
+        ""
+      ],
+      [
+        "220445c2-010f-478f-9d15-35c32968c6dc",
+        "Fiscal Estimate",
+        "",
+        "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+        "{}",
+        ""
+      ],
+      [
+        "8202ddb5-33d9-4b82-8509-b5137b528ed7",
+        "Assembly Committee Substitute",
+        "",
+        "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+        "{}",
+        ""
+      ],
+      [
+        "1382aea9-3846-45d5-9bbe-61f8a991e974",
+        "Reprint Of Substitute",
+        "",
+        "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+        "{}",
+        ""
+      ],
+      [
+        "b1d21e02-40fe-4ba9-8ed6-9b654118aa04",
+        "Advance Law",
+        "",
+        "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+        "{}",
+        ""
+      ],
+      [
+        "3c2f5230-3a2e-4695-afba-79ec3545f0f5",
+        "Pamphlet Law",
+        "",
+        "ocd-bill/45af56d8-8ded-449c-a493-891c10d8928d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

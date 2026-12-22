@@ -466,7 +466,10 @@ describe('New Jersey statute pass, statewide', () => {
       ['bail-and-sentencing', 1, CONSTITUTION, JUDGES],
     ]);
     expect(house?.office_type).toBe('state-house');
-    expect(house?.powers).toEqual([]);
+    expect(house?.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote])).toEqual([
+      ['state-legislation', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-health-law', 2, CONSTITUTION, LEGISLATIVE_POWER],
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

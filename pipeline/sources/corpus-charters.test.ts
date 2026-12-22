@@ -8,11 +8,13 @@ import type {
 } from '../lib/fetch/recipes/corpus-law.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import {
+  CHARTER_EMPTY_RECHECK_DAYS,
   CHARTER_MAX_CALLS,
   CHARTER_QUERIES,
   CHARTER_RECHECK_DAYS,
   CharterRecordSchema,
   charterCandidates,
+  charterHitPriority,
   charterJurisdictions,
   charterOfficePatch,
   decideFields,
@@ -20,6 +22,7 @@ import {
   groundCharterValue,
   hydrateCharters,
   isCharterHit,
+  isCharterNode,
   matchCharterUnit,
   parseSearchHits,
   placeKey,
@@ -268,6 +271,33 @@ describe('the charter list', () => {
       'DE-DOVER',
     ]);
   });
+
+  it('rechecks hydrated records stuck with level=null after CHARTER_EMPTY_RECHECK_DAYS', () => {
+    const at = (days: number) => new Date(NOW.getTime() - days * 86_400_000).toISOString();
+    const previous = [
+      hydratedRecord({
+        jurisdiction: 'DE-DOVER',
+        level: null,
+        office_type: null,
+        read_at: at(CHARTER_EMPTY_RECHECK_DAYS + 1),
+      }),
+      hydratedRecord({
+        jurisdiction: 'DE-MILFORD',
+        level: null,
+        office_type: null,
+        read_at: at(CHARTER_EMPTY_RECHECK_DAYS - 5),
+      }),
+      hydratedRecord({
+        jurisdiction: 'DE-NEWARK',
+        read_at: at(CHARTER_EMPTY_RECHECK_DAYS + 10),
+      }),
+      hydratedRecord({
+        jurisdiction: 'DE-WILMINGTON',
+        read_at: at(10),
+      }),
+    ];
+    expect(dueCharters(new Set(['DE']), previous, NOW).map((j) => j.code)).toEqual(['DE-DOVER']);
+  });
 });
 
 describe('search answers', () => {
@@ -372,6 +402,63 @@ describe('what a charter section states', () => {
       ['body_size', 5],
       ['arrangement', 'at_large'],
     ]);
+  });
+
+  it('reads modern present-tense composition, hyphenated modifiers, compound counts, and broader term phrasings', () => {
+    const cases: readonly [string, number | null, number | null][] = [
+      [
+        'The City Council consists of five (5) at-large members who serve four-year staggered terms.',
+        5,
+        4,
+      ],
+      ['City Council is composed of seven councilmembers elected for terms of four years.', 7, 4],
+      [
+        'The governing body of the City has nine (9) members serving a term of two (2) years.',
+        9,
+        2,
+      ],
+      ['There shall be a City Council of six (6) councilmembers.', 6, null],
+      [
+        'The legislative power of the City shall be vested in a Council of eleven (11) members.',
+        11,
+        null,
+      ],
+      ['The City shall be governed by a five-member City Council.', 5, null],
+      ['The Board of Trustees consists of six trustees who hold office for four (4) years.', 6, 4],
+      ['The Board of Mayor and Aldermen shall consist of a Mayor and six (6) Aldermen.', 6, null],
+      ['The City Council shall consist of twenty-five (25) members.', 25, null],
+      ['The regular term of the mayor and council members is four years.', null, 4],
+      [
+        'The Mayor shall serve a two-year term and Council members shall serve four-year terms.',
+        null,
+        4,
+      ],
+      ['Terms of council members shall be four (4) years.', null, 4],
+    ];
+    for (const [sentence, expectedSize, expectedTerm] of cases) {
+      const found = charterCandidates(sentence, 'municipal');
+      const size = found.find((c) => c.field === 'body_size')?.value ?? null;
+      const term = found.find((c) => c.field === 'term_years')?.value ?? null;
+      expect([size, term], sentence).toEqual([expectedSize, expectedTerm]);
+    }
+
+    // Strict safety rejections: mayor-included ambiguity, quorum, mismatched parens, residency, vacancy.
+    const rejected = [
+      'The City Council shall consist of seven (7) members, including the Mayor.',
+      'The City Council shall consist of five members, one of whom shall be the Mayor.',
+      'The City Council shall consist of twenty-five (5) members.',
+      'Five members of the City Council shall constitute a quorum for the transaction of business.',
+      'Each council member shall have been a resident of the city for at least two years preceding the election.',
+      'A person appointed to fill a vacancy on the City Council shall serve the unexpired term of two years.',
+      'The Charter Review Commission shall consist of nine members.',
+    ];
+    for (const sentence of rejected) {
+      const found = charterCandidates(sentence, 'municipal');
+      expect(
+        found.filter((c) => c.field === 'body_size' || c.field === 'term_years'),
+        sentence,
+      ).toEqual([]);
+    }
   });
 });
 
@@ -618,6 +705,62 @@ describe('the paced pass', () => {
     expect(dover?.level).toBeNull();
     expect(Object.values(dover?.fields ?? {}).every((v) => v === null)).toBe(true);
   });
+
+  it('fetches truncated composition-heading hits and keeps charter nodes embedded in a municipal code', async () => {
+    const { log } = captureLogger();
+    const truncatedSearch = [
+      '2 of 2 results (hybrid):',
+      '',
+      '1. Fixture City Charter § 2.01 — Composition; Number and Term of Council.',
+      '   Fixture City · Fixture City Charter',
+      '   Sec. 2.01. Composition; Number and Term of Council. (a) General provisions...',
+      '   node_id: truncated-comp-node',
+      '',
+      '2. Fixture City Charter § 2.10 — Quorum and Vote Necessary to Take Action.',
+      '   Fixture City · Fixture City Charter',
+      '   Sec. 2.10. Two-thirds of the Council shall constitute a quorum.',
+      '   node_id: quorum-node',
+      '',
+    ].join('\n');
+    const embeddedNode = fixtureNode({
+      nodeId: 'truncated-comp-node',
+      citation: 'Fixture City Charter § 2.01',
+      codeBody: {
+        id: 'code-body',
+        name: 'Code of Ordinances of Fixture City',
+        abbreviation: 'Fixture City Code',
+      },
+      breadcrumb: ['Part I - CHARTER', 'Article II - The Council'],
+      jurisdiction: { id: 'fix', name: 'Fixture City', level: 'city' },
+    });
+    expect(isCharterNode(embeddedNode)).toBe(true);
+    const [compHit, quorumHit] = parseSearchHits(truncatedSearch);
+    expect(compHit).toBeDefined();
+    expect(quorumHit).toBeDefined();
+    if (compHit !== undefined) expect(charterHitPriority(compHit)).toBe(1);
+    if (quorumHit !== undefined) expect(charterHitPriority(quorumHit)).toBe(0);
+
+    const { client, calls } = fakeClient({
+      search: (jurisdiction) => ok(jurisdiction === 'DE-DOVER' ? truncatedSearch : NO_CHARTER_HITS),
+      node: () => ({ kind: 'ok', value: embeddedNode, readAt: NOW.toISOString() }),
+    });
+    const result = await hydrateCharters({
+      client,
+      states: new Set(['DE']),
+      previous: [],
+      now: NOW,
+      relevance: RELEVANCE,
+      log,
+    });
+    // Reads the truncated composition node and skips the quorum-only node.
+    expect(calls.filter((c) => c.tool === 'node')).toEqual([
+      { tool: 'node', arg: 'truncated-comp-node' },
+    ]);
+    const dover = result.records.find((r) => r.jurisdiction === 'DE-DOVER');
+    expect(dover?.level).toBe('municipal');
+    expect(dover?.fields.body_size?.value).toBe(7);
+    expect(dover?.fields.term_years?.value).toBe(4);
+  });
 });
 
 describe('the unit of a charter', () => {
@@ -636,9 +779,16 @@ describe('the unit of a charter', () => {
     expect(placeKey('City and County of Denver')).toBe('denver');
     expect(placeKey('Montgomery County')).toBe('montgomery');
     expect(placeKey('Saint Paul')).toBe(placeKey('St. Paul city'));
+    expect(placeKey('Lexington-Fayette urban county government')).toBe('lexingtonfayette');
+    expect(placeKey('Austin, TX')).toBe('austin');
   });
 
   it('matches exactly one unit of the right kind and never guesses', () => {
+    const withTownship = [
+      ...units,
+      { key: 'u-roch-city', name: 'Rochester city', kind: 'city' as const },
+      { key: 'u-roch-town', name: 'Rochester town', kind: 'township' as const },
+    ];
     expect(matchCharterUnit(named('Los Angeles', 'municipal'), units)).toEqual({
       kind: 'matched',
       unitKey: 'u-la',
@@ -651,6 +801,21 @@ describe('the unit of a charter', () => {
       kind: 'matched',
       unitKey: 'u-stl',
     });
+    // Disambiguates city vs township when code_body names the city charter of that place.
+    expect(
+      matchCharterUnit(
+        hydratedRecord({
+          jurisdiction_name: 'Rochester',
+          code_body: 'Charter of the City of Rochester',
+          level: 'municipal',
+        }),
+        withTownship,
+      ),
+    ).toEqual({
+      kind: 'matched',
+      unitKey: 'u-roch-city',
+    });
+    // Still ambiguous when two units share kind='city' and jurisdiction_name is bare.
     expect(matchCharterUnit(named('Fairview', 'municipal'), units)).toEqual({
       kind: 'unmatched',
       reason: 'ambiguous',

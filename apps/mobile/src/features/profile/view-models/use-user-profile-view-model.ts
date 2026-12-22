@@ -3,14 +3,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow, useUnblockUser } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { publicPageUrl, useFeedOriginReporter } from '@/lib/navigation';
+import { publicPageUrl, replaceWith, useFeedOriginReporter } from '@/lib/navigation';
 import { useShareMenu } from '@/lib/share-menu';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 
+import { helpPressEvent } from '../data/help-offer';
+import { useHelpOffer } from '../data/use-help-offer';
+import { useMessageHref } from '../data/use-message-href';
 import { useUserFollowToggle } from '../data/user-follow';
 import { useUserPostPages, useUserProfileQuery } from '../data/user-queries';
 
-import { buildUserProfile, userFollowEvent } from './user-profile.build';
+import { buildUserProfile, redirectFor, userFollowEvent } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';
 import { useFollowList } from './use-follow-list';
 
@@ -64,15 +67,60 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
 
   const shown = kept ?? profile.data;
   const lists = useFollowList({ handle, isSelf: shown?.isSelf ?? false, signedIn });
+  // Called on every render; once the viewer blocks this user no lookup is enabled. A logged-out
+  // viewer gets canMessage false from the API, so null.
+  const messageHref = useMessageHref(kept !== null ? null : (profile.data ?? null));
 
   const openShare = shareMenu.open;
   const shareHandle = shown?.handle ?? handle;
+  // "Send in a message" hands this account to the recipient picker; a signed-in viewer only.
+  const sendInMessage = signedIn && shown !== undefined ? shown : null;
   const share = useCallback(() => {
     openShare(
       { kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` },
-      { feedOrigin },
+      {
+        feedOrigin,
+        extras: {
+          onRepost: null,
+          onShareToFollowers: null,
+          sendInMessage: sendInMessage === null ? null : { type: 'user', user: sendInMessage },
+        },
+      },
     );
-  }, [feedOrigin, openShare, shareHandle]);
+  }, [feedOrigin, openShare, sendInMessage, shareHandle]);
+
+  // A claimed user's page is the person's: the route is replaced before anything is drawn.
+  const redirect = profile.data === undefined || kept !== null ? null : redirectFor(profile.data);
+  useEffect(() => {
+    if (redirect !== null) replaceWith(redirect);
+  }, [redirect]);
+
+  // "I'll help", for a user with a public declaration who accepts offers (L-help-eligibility).
+  const helpOf = kept === null ? (profile.data?.help ?? null) : null;
+  const offer = useHelpOffer({
+    candidateUserId: helpOf === null ? null : (profile.data?.id ?? null),
+    offered: helpOf?.offered ?? false,
+    signedIn,
+    returnPath: `/u/${profile.data?.handle ?? handle}`,
+  });
+  const help: ReadyData['help'] =
+    helpOf === null
+      ? null
+      : {
+          offered: offer.offered,
+          sending: offer.sending,
+          errorCode: offer.errorCode,
+          onToggle: () => {
+            // Reported at the press that makes the offer, before it is sent.
+            const event = helpPressEvent({
+              offered: offer.offered,
+              sending: offer.sending,
+              signedIn,
+            });
+            if (event !== null) reportFeed(event);
+            offer.toggle();
+          },
+        };
 
   const profileRefetch = profile.refetch;
   const postsRefetch = posts.source.refetch;
@@ -84,6 +132,8 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
   const build = (from: UserProfile, blockedByViewer: boolean): ReadyData =>
     buildUserProfile({
       profile: from,
+      messageHref: blockedByViewer ? null : messageHref,
+      help: blockedByViewer ? null : help,
       posts: posts.posts,
       postsPaging: {
         status: posts.status,
@@ -124,6 +174,7 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
       },
     };
   }
+  if (redirect !== null) return { status: 'loading' };
   const data = profile.data;
   const view = viewStateOf<ReadyData | null>(
     [profile, posts.source],

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { NO_FETCHER, runStage } from '../../lib/runner.ts';
 import type { StageModule, StageResult } from '../../lib/runner.ts';
+import { CO_PREVIOUS_COUNTIES } from '../../pay/appropriations.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayFile } from '../../pay/data-files.ts';
 import type { StatuteMark, StatutePayRow } from '../../pay/schema.ts';
@@ -212,39 +213,50 @@ describe('Colorado statute pay maximums', () => {
     ).toBeNull();
   });
 
-  it('a county officer keeps the county salary and takes no maximum', async () => {
-    const inputs = await freshInputs('CO');
-    const treasurer = join(
-      office({
-        office_type_id: 'county-treasurer',
-        jurisdiction_kind: 'county',
-        unit_name: 'Adams County',
-        title: 'Adams County Treasurer',
-      }),
-      inputs,
-    );
+  it('requires the current grounded county salary and takes no maximum', async () => {
+    const file = await statuteFile('CO');
+    const current = stored(file, 'co-county-officers-i-a', 'CO');
+    const draft = office({
+      office_type_id: 'county-treasurer',
+      template_key: 'county-treasurer',
+      jurisdiction_kind: 'county',
+      unit_name: 'Adams County',
+      title: 'Adams County Treasurer',
+    });
+    const treasurer = join(draft, { register: [], statute: [current] });
     expect(treasurer.columns.pay_amount_cents).toBe(15866900);
     expect(treasurer.columns.pay_max_cents).toBeNull();
+
+    // The rate did not change in Adams County. The superseded table still
+    // cannot supply the mark for the revised schedule or stand on its own.
+    if (!current.pay) throw new Error('Missing county salary');
+    const previous = {
+      ...current,
+      pay: { ...current.pay, source_url: CO_PREVIOUS_COUNTIES },
+    };
+    for (const statute of [[previous], currentStatuteRows([previous], file, 'CO').rows]) {
+      expect(join(draft, { register: [], statute }).columns.pay_amount_cents).toBeNull();
+    }
   });
 });
 
-describe('currentStatuteRows', () => {
-  /** A stored row of an entry as the pay stage wrote it, every cited part grounded. */
-  function stored(file: StatutePayFile, key: string, state: string): StatutePayRow {
-    const entry = file.entries.find((row) => row.key === key);
-    if (entry === undefined) {
-      throw new Error(`no entry ${key}`);
-    }
-    return {
-      ...entry,
-      state,
-      grounded: {
-        ...(entry.pay === null ? {} : { pay: GROUNDED }),
-        ...(entry.pay_max === null ? {} : { pay_max: GROUNDED }),
-      },
-    };
+/** A stored row of an entry as the pay stage wrote it, every cited part grounded. */
+function stored(file: StatutePayFile, key: string, state: string): StatutePayRow {
+  const entry = file.entries.find((row) => row.key === key);
+  if (entry === undefined) {
+    throw new Error(`no entry ${key}`);
   }
+  return {
+    ...entry,
+    state,
+    grounded: {
+      ...(entry.pay === null ? {} : { pay: GROUNDED }),
+      ...(entry.pay_max === null ? {} : { pay_max: GROUNDED }),
+    },
+  };
+}
 
+describe('currentStatuteRows', () => {
   it('the pay stage output written before the maximums gains them, ungrounded until it runs', async () => {
     const file = await statuteFile('CO');
     // The pay stage last ran when the file held the county entries only.
@@ -267,6 +279,7 @@ describe('currentStatuteRows', () => {
     const treasurer = join(
       office({
         office_type_id: 'county-treasurer',
+        template_key: 'county-treasurer',
         jurisdiction_kind: 'county',
         unit_name: 'Adams County',
       }),
@@ -284,8 +297,15 @@ describe('currentStatuteRows', () => {
     });
     const moved = { ...row, pay_max: row.pay_max === null ? null : { ...row.pay_max, quote: 'x' } };
     const current = currentStatuteRows([moved], file, 'NE');
-    expect(current.rows[0]?.grounded).toEqual({});
-    expect(current.unmarkedParts).toBe(2);
+    // Neither the two maxima nor the three new judicial rates inherit a changed mark.
+    expect(current.rows.map((r) => [r.key, r.grounded])).toEqual([
+      ['ne-fire-protection-district-maximum', {}],
+      ['ne-natural-resources-district-maximum', {}],
+      ['ne-district-juvenile', {}],
+      ['ne-county', {}],
+      ['ne-appeals', {}],
+    ]);
+    expect(current.unmarkedParts).toBe(5);
   });
 
   it('an entry the file no longer holds is dropped, and with no file the stored rows stand', async () => {
@@ -329,6 +349,15 @@ describe('readPayInputs', () => {
       'mt-county-water-sewer-district-maximum-500',
       'mt-county-water-sewer-district-maximum-5000',
       'mt-county-water-sewer-district-maximum-over-5000',
+      'mt-district-judge-base',
+      'mt-chief-justice-base',
+      'mt-justice-base',
+      'mt-clerk-base',
+      'mt-lieutenant-base',
+      'mt-attorney-base',
+      'mt-secretary-base',
+      'mt-instruction-base',
+      'mt-auditor-base',
     ]);
     // An injected file stands in for the repository's.
     const none = await readPayInputs(ctx, 'MT', () => Promise.resolve(null));

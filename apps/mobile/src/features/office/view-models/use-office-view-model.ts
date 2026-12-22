@@ -1,7 +1,8 @@
 import { useMapStyle } from '../data/use-map-style';
 import type { PublicDeclarationView } from '@citizenrun/shared';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
+import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { getI18n } from '@/lib/i18n';
 import {
@@ -22,9 +23,10 @@ import { useOfficePostPages } from '../data/office-posts';
 import { useFieldReport } from '../data/use-field-report';
 import { useIssues } from '../data/use-issues';
 import { useOffice } from '../data/use-office';
-import { useOfficeCandidates } from '../data/use-office-candidates';
+import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
 import { useOfficeDeclarations } from '../data/use-office-declarations';
 import { useOfficeToggles } from '../data/use-office-toggles';
+import { usePersonFollowToggle } from '../data/use-person-follow-toggle';
 import { useRunOffice } from '../data/use-run-office';
 
 import { buildOffice, officeActionEvent } from './office.build';
@@ -62,7 +64,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   const toggles = useOfficeToggles();
   const { run, pendingOfficeId } = useRunOffice();
   const officeId = office.data?.id ?? null;
-  const candidates = useOfficeCandidates(officeId, showAll);
+  const candidates = useOfficeCandidatePages(officeId ?? '', showAll);
+  const toggleFollowPerson = usePersonFollowToggle();
   const declaredRunners = useOfficeDeclarations({
     officeId: officeId ?? '',
     first: office.data?.declaredRunners ?? NO_RUNNERS,
@@ -78,6 +81,11 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   const feed = useFeedOriginReporter(`/office/${slug}`);
   const reportFlow = useReportFlow();
   const blockFlow = useBlockFlow();
+  const { report: reportFeed } = feed;
+  const onShared = useCallback(() => {
+    reportFeed('repost');
+  }, [reportFeed]);
+  const repostFlow = useRepostFlow({ onDone: onShared });
 
   // Block 16: a cell needs a finished first media item. The block is not drawn while the first page
   // loads, when it fails or when it holds nothing, and the page never waits for it.
@@ -147,6 +155,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
       reportAction('bookmark');
       toggles.setBookmarked(detail.id, !detail.viewer.bookmarked);
     },
+    // A row offers the follow only to a signed-in viewer (buildCandidates).
+    onToggleFollowPerson: toggleFollowPerson,
     onShowAll: () => {
       setChoice({ slug, issueId, showAll: true });
     },
@@ -183,7 +193,18 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
             title: detail.title,
             locale: getI18n().language,
           },
-          { feedOrigin: feed.origin },
+          {
+            feedOrigin: feed.origin,
+            extras: {
+              onRepost: null,
+              onShareToFollowers: signedIn
+                ? () => {
+                    repostFlow.onOpen({ kind: 'office', officeId: detail.id });
+                  }
+                : null,
+              sendInMessage: signedIn ? { type: 'office', office: detail } : null,
+            },
+          },
         );
       };
       return {
@@ -193,7 +214,6 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
           issues: issues.data,
           signedIn,
           allCandidates: candidates.items,
-          candidatesComplete: candidates.items !== null && !candidates.hasNextPage,
           fieldReport: report,
           declaredRunners,
           callbacks,
@@ -204,6 +224,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         menu: pageMenu(share),
         report: reportFlow,
         block: blockFlow,
+        repostFlow: signedIn ? repostFlow : null,
       };
     },
     online,

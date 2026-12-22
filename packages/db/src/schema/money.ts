@@ -22,7 +22,8 @@ import { people } from './people.ts';
 import { issues, officeTypes } from './reference.ts';
 
 // The funding tables (T-entity_groups to T-issue_money_lists, T-state_lobbying_rows, T-donor_categories,
-// T-money_category_breakdowns and T-money_win_benchmarks). Not re-exported by schema/index.ts:
+// T-money_category_breakdowns, T-money_win_benchmarks, T-money_spending_lines and
+// T-money_spending_payees). Not re-exported by schema/index.ts:
 // they are reached only through the records entry (CTL-109). Every table is loaded from a `money`
 // bundle; ids are civicId(table, source_key), except the composite-key `donor_entity_names` and
 // `money_filings`, keyed by the file number.
@@ -95,7 +96,10 @@ export const donorEntities = pgTable(
       'donor_entities_entity_type_check',
       sql`entity_type in ('fec_committee', 'organisation', 'state_donor')`,
     ),
-    check('donor_entities_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'donor_entities_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'donor_entities_key_form_check',
       sql`(entity_type = 'fec_committee' and scope = 'federal' and fec_committee_id is not null
@@ -323,7 +327,10 @@ export const moneyScopes = pgTable(
   (table) => [
     unique('money_scopes_source_key_key').on(table.sourceKey),
     unique('money_scopes_scope_key').on(table.scope),
-    check('money_scopes_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_scopes_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check('money_scopes_key_check', sql`source_key = scope`),
     check(
       'money_scopes_window_rule_check',
@@ -510,7 +517,10 @@ export const financeFilerLinks = pgTable(
       foreignColumns: [people.id],
     }),
     unique('finance_filer_links_source_key_key').on(table.sourceKey),
-    check('finance_filer_links_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'finance_filer_links_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'finance_filer_links_cycle_check',
       sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)`,
@@ -650,7 +660,10 @@ export const moneyReceipts = pgTable(
         table.position,
       )
       .nullsNotDistinct(),
-    check('money_receipts_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_receipts_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'money_receipts_cycle_check',
       sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)`,
@@ -830,6 +843,10 @@ export const moneyPersonCycles = pgTable(
     form3lLobbyistCount: integer('form3l_lobbyist_count'),
     form3lLobbyistCents: bigint('form3l_lobbyist_cents', { mode: 'number' }),
     platformTotals: jsonb('platform_totals').notNull().default([]),
+    // D-944: the agency's own summary figure and whether the itemised receipts agree with it.
+    secondSourceCents: bigint('second_source_cents', { mode: 'number' }),
+    secondSourceUrl: text('second_source_url'),
+    totalsAgreement: text('totals_agreement'),
     coverage: text('coverage').notNull(),
     through: date('through', { mode: 'string' }),
     checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
@@ -853,7 +870,10 @@ export const moneyPersonCycles = pgTable(
     }),
     unique('money_person_cycles_source_key_key').on(table.sourceKey),
     unique('money_person_cycles_person_key').on(table.personId, table.scope, table.cycle),
-    check('money_person_cycles_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_person_cycles_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
     check(
       'money_person_cycles_cycle_check',
       sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)
@@ -890,6 +910,15 @@ export const moneyPersonCycles = pgTable(
       'money_person_cycles_own_check',
       sql`(candidate_contributions_cents is null or candidate_contributions_cents >= 0)
     and (candidate_loans_cents is null or candidate_loans_cents >= 0)`,
+    ),
+    check(
+      'money_person_cycles_agreement_check',
+      sql`(totals_agreement is null and second_source_cents is null and second_source_url is null)
+    or (scope <> 'federal' and totals_agreement = 'no_second_source'
+        and second_source_cents is null and second_source_url is null)
+    or (scope <> 'federal' and totals_agreement is not null and totals_agreement in ('agrees', 'conflict')
+        and second_source_cents is not null and second_source_url is not null
+        and second_source_url like 'https://%')`,
     ),
     index('money_person_cycles_election')
       .on(table.electionId, table.cycle)
@@ -1316,3 +1345,123 @@ export const moneyWinBenchmarks = pgTable(
 
 export type MoneyWinBenchmarkRow = typeof moneyWinBenchmarks.$inferSelect;
 export type NewMoneyWinBenchmarkRow = typeof moneyWinBenchmarks.$inferInsert;
+
+/**
+ * What a person's own campaign spent, per filer, period and purpose, as itemised, with the filer's
+ * own summary figure beside it (T-money_spending_lines, D-942 O-O). No payee, purpose or memo text:
+ * `purpose` is a code. Replaced by each money bundle.
+ */
+export const moneySpendingLines = pgTable(
+  'money_spending_lines',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    scope: text('scope').notNull(),
+    cycle: integer('cycle').notNull(),
+    filerKind: text('filer_kind').notNull(),
+    fecCommitteeId: text('fec_committee_id'),
+    stateFilerId: text('state_filer_id'),
+    purpose: text('purpose').notNull(),
+    basis: text('basis').notNull(),
+    amountCents: bigint('amount_cents', { mode: 'number' }).notNull(),
+    count: integer('count').notNull(),
+    filerItemisedCents: bigint('filer_itemised_cents', { mode: 'number' }).notNull(),
+    secondSourceCents: bigint('second_source_cents', { mode: 'number' }),
+    secondSourceUrl: text('second_source_url'),
+    totalsAgreement: text('totals_agreement').notNull(),
+    builtFrom: text('built_from').notNull(),
+    through: date('through', { mode: 'string' }),
+    sourceUrl: text('source_url').notNull(),
+    sourceFiles: integer('source_files').array(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    individualPayeesCents: bigint('individual_payees_cents', { mode: 'number' }),
+    individualPayeesFew: boolean('individual_payees_few').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('money_spending_lines_source_key_key').on(table.sourceKey),
+    check(
+      'money_spending_lines_scope_check',
+      sql`scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$'`,
+    ),
+    check(
+      'money_spending_lines_cycle_check',
+      sql`cycle between 1976 and 2100 and (scope <> 'federal' or cycle % 2 = 0)`,
+    ),
+    check(
+      'money_spending_lines_filer_check',
+      sql`(filer_kind = 'fec_committee' and scope = 'federal' and fec_committee_id ~ '^C[0-9]{8}$' and state_filer_id is null)
+    or (filer_kind = 'state_filer' and scope <> 'federal' and fec_committee_id is null and state_filer_id is not null)`,
+    ),
+    check(
+      'money_spending_lines_purpose_check',
+      sql`purpose in ('administrative', 'travel', 'fundraising', 'advertising',
+    'polling', 'materials', 'events', 'transfers', 'loan_repayments', 'refunds', 'contributions', 'donations', 'not_categorised')`,
+    ),
+    check(
+      'money_spending_lines_basis_check',
+      sql`basis in ('filed_code', 'purpose_map', 'none')
+    and ((purpose = 'not_categorised') = (basis = 'none'))`,
+    ),
+    check('money_spending_lines_count_check', sql`count >= 0`),
+    check(
+      'money_spending_lines_agreement_check',
+      sql`(totals_agreement = 'no_second_source' and second_source_cents is null and second_source_url is null)
+    or (totals_agreement in ('agrees', 'conflict') and second_source_cents is not null and second_source_url like 'https://%')`,
+    ),
+    check(
+      'money_spending_lines_built_from_check',
+      sql`(scope = 'federal' and built_from in ('bulk_oppexp', 'raw_filing') and source_files is not null)
+    or (scope <> 'federal' and built_from = 'state_file' and source_files is null)`,
+    ),
+    check('money_spending_lines_source_url_check', sql`source_url like 'https://%'`),
+    check(
+      'money_spending_lines_individuals_check',
+      sql`(individual_payees_cents is null or individual_payees_cents >= 0) and not (individual_payees_few and individual_payees_cents is not null)`,
+    ),
+    index('money_spending_lines_fec')
+      .on(table.fecCommitteeId, table.cycle)
+      .where(sql`fec_committee_id is not null`),
+    index('money_spending_lines_state')
+      .on(table.scope, table.stateFilerId, table.cycle)
+      .where(sql`state_filer_id is not null`),
+  ],
+);
+
+export type MoneySpendingLineRow = typeof moneySpendingLines.$inferSelect;
+export type NewMoneySpendingLineRow = typeof moneySpendingLines.$inferInsert;
+
+/**
+ * An organisation a person's own campaign paid, per spending line, named as filed
+ * (T-money_spending_payees, D-949). An individual payee is never named or stored. Replaced by each
+ * money bundle.
+ */
+export const moneySpendingPayees = pgTable(
+  'money_spending_payees',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    lineSourceKey: text('line_source_key').notNull(),
+    scope: text('scope').notNull(),
+    cycle: integer('cycle').notNull(),
+    purpose: text('purpose').notNull(),
+    payeeName: text('payee_name').notNull(),
+    payeeEntity: text('payee_entity').notNull(),
+    amountCents: bigint('amount_cents', { mode: 'number' }).notNull(),
+    count: integer('count').notNull(),
+    latestDate: date('latest_date', { mode: 'string' }).notNull(),
+    sourceUrl: text('source_url').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('money_spending_payees_source_key_key').on(table.sourceKey),
+    check('money_spending_payees_count_check', sql`count >= 1 and amount_cents >= 0`),
+    check('money_spending_payees_name_check', sql`char_length(payee_name) between 1 and 200`),
+    check('money_spending_payees_source_url_check', sql`source_url like 'https://%'`),
+    index('money_spending_payees_line').on(table.lineSourceKey),
+  ],
+);
+
+export type MoneySpendingPayeeRow = typeof moneySpendingPayees.$inferSelect;
+export type NewMoneySpendingPayeeRow = typeof moneySpendingPayees.$inferInsert;

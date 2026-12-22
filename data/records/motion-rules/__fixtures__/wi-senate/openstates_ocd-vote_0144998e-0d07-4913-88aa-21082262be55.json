@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:25.047234+00",
+      "2025-01-06 07:47:14.95436+00",
+      "{}",
+      "ocd-vote/0144998e-0d07-4913-88aa-21082262be55",
+      "",
+      "CONCURRENCE",
+      "{passage}",
+      "2023-06-07T05:00:00+00:00",
+      "pass",
+      "ocd-bill/cf35dc05-d863-4afb-9ecd-baa31c35d67a",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0035-AB141"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "70f557b6-fa3b-4549-aac2-32a103c27482",
+        "yes",
+        "22",
+        "ocd-vote/0144998e-0d07-4913-88aa-21082262be55"
+      ],
+      [
+        "4c7e3b90-4969-4662-b8cc-7d1f345425b5",
+        "no",
+        "11",
+        "ocd-vote/0144998e-0d07-4913-88aa-21082262be55"
+      ],
+      [
+        "04953cf9-c480-4647-93bb-b8f5a751b2f6",
+        "not voting",
+        "0",
+        "ocd-vote/0144998e-0d07-4913-88aa-21082262be55"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-05 10:06:28.998126+00",
+      "2024-05-16 07:27:48.443012+00",
+      "{\"status\": \"Status: A - Veto Sustained\"}",
+      "ocd-bill/cf35dc05-d863-4afb-9ecd-baa31c35d67a",
+      "AB 141",
+      "Relating to: restriction on the sale or use of a device based on its energy source.",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-04-04T05:00:00+00:00",
+      "2024-05-15T05:00:00+00:00",
+      "Failed to pass notwithstanding the objections of the Governor pursuant to Joint Rule 82",
+      "2023-06-07T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2e472d94-709a-4943-81ee-197f0b2a51f5",
+        "Text as Enrolled",
+        "",
+        "ocd-bill/cf35dc05-d863-4afb-9ecd-baa31c35d67a",
+        "{}",
+        ""
+      ],
+      [
+        "0c3fffe6-8dff-49f4-85cc-2fef68725e1b",
+        "Bill Text",
+        "",
+        "ocd-bill/cf35dc05-d863-4afb-9ecd-baa31c35d67a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -607,7 +607,7 @@ function declarationTrack(
     petitionDue: null,
     // The governing body fixes the fee by ordinance or resolution (NRS 293C.175(3)): not known yet.
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, three ? WHERE_CATEGORY_THREE : WHERE),
     alternatives: [],
     whereToFile: cityClerk
       ? computed('the city clerk', three ? WHERE_CATEGORY_THREE : WHERE)

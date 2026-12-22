@@ -14,8 +14,12 @@ import type { MoneyPeriodRaised } from './moneyPeriodRaised.ts';
 import type { MoneyPeriodRegistrantTotal } from './moneyPeriodRegistrantTotal.ts';
 import type { MoneyPeriodRole } from './moneyPeriodRole.ts';
 import type { MoneyPeriodTypeBreakdown } from './moneyPeriodTypeBreakdown.ts';
+import type { MoneySourceLines } from './moneySourceLines.ts';
 import type { MoneySources } from './moneySources.ts';
+import type { MoneySpending } from './moneySpending.ts';
+import type { OwnSpending } from './ownSpending.ts';
 import type { RenderedLine } from './renderedLine.ts';
+import type { TotalsCheck } from './totalsCheck.ts';
 
 export interface MoneyPeriod {
   /**
@@ -38,7 +42,11 @@ export interface MoneyPeriod {
   individualsTotal: MoneyPeriodIndividualsTotal;
   platformTotals: RenderedLine[];
   sources: MoneySources | null;
+  sourceLines: MoneySourceLines | null;
   groups: MoneyGroup[];
+  ownSpending: OwnSpending | null;
+  spending: MoneySpending | null;
+  totalsCheck: TotalsCheck | null;
   ieNone: MoneyPeriodIeNone;
   noneItemUrls: MoneyPeriodNoneItemUrls;
   noneReportTargets: MoneyPeriodNoneReportTargets;

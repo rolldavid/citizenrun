@@ -245,18 +245,34 @@ describe('Tennessee municipal family', () => {
       '2026-03-17',
       'Tenn. Code Ann. 2-5-204(b)(1)',
     ]);
-    expect([petition?.whereToFile, petition?.opensOn, petition?.petitionOpens]).toEqual([
+    expect([
+      petition?.whereToFile?.value,
+      petition?.whereToFile?.citation.citation,
+      petition?.opensOn,
+      petition?.petitionOpens?.value,
+      petition?.petitionOpens?.citation.citation,
+    ]).toEqual([
+      'the county election commission',
+      'Tenn. Code Ann. 2-5-104(c)',
       null,
-      null,
-      null,
+      '2026-01-09',
+      'Tenn. Code Ann. 2-5-102(b)(5)',
     ]);
     expect([
-      writeIn?.fee,
-      writeIn?.signatures,
-      writeIn?.whereToFile,
-      writeIn?.withdrawalDeadline,
+      writeIn?.fee?.value,
+      writeIn?.signatures?.value,
+      writeIn?.whereToFile?.value,
+      writeIn?.withdrawalDeadline?.value,
+      writeIn?.withdrawalDeadline?.citation.citation,
       writeIn?.opensOn,
-    ]).toEqual([null, null, null, null, null]);
+    ]).toEqual([
+      { kind: 'none' },
+      { kind: 'none' },
+      'the county election commission',
+      '2026-08-01',
+      'Tenn. Code Ann. 2-7-133(i)(1)',
+      null,
+    ]);
   });
 
   it('a contest other than the August election gives no papers', () => {

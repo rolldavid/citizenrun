@@ -1,6 +1,16 @@
 import { nameKey } from '@citizenrun/shared';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { iowaDirectories, iowaTerm } from '../../sources/state-local-rosters/ia.ts';
+import {
+  countyBalance,
+  countyRule,
+  countyQuote,
+} from '../../sources/state-local-rosters/ia-county.ts';
+import {
+  extensionDay,
+  extensionQuote,
+  extensionSource,
+} from '../../sources/state-local-rosters/ia-extension.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
@@ -30,9 +40,46 @@ function unique<T>(rows: readonly T[], key: (row: T) => string) {
   return map;
 }
 
+function iaUnitKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.-]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/\bst\b/gu, 'saint')
+    .replace(/\bmt\b/gu, 'mount');
+}
+
+function iaSchoolName(name: string) {
+  if (/ School District$/iu.test(name))
+    return name.replace(/\bComm\.?\s+School District$/iu, 'Community School District');
+  if (/\b(?:C\.?S\.?D\.?|Comm\.?\s+Schools?|Community Schools?)$/iu.test(name))
+    return name.replace(
+      /\b(?:C\.?S\.?D\.?|Comm\.?\s+Schools?|Community Schools?)$/iu,
+      'Community School District',
+    );
+  return name + ' Community School District';
+}
+
+export function iowaCountyConflicts(
+  current: readonly { office_key: string; until: string | null }[],
+  vacancies: readonly { office_key: string }[],
+  observations: readonly { officeKey: string }[],
+  duplicates: ReadonlySet<string>,
+) {
+  return new Set([
+    ...duplicates,
+    ...current.filter((c) => c.until === null).map((c) => c.office_key),
+    ...vacancies.map((c) => c.office_key),
+    ...observations.map((c) => c.officeKey),
+  ]);
+}
+
 // The county register sometimes omits the school district suffix. Require the full stem and
 // exactly one district in the state, then independently check the office's primary county.
 export function iowaSeats(input: {
+  readonly iowaBlocked?: ReadonlySet<string>;
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
   readonly refs?: readonly OfficeRefRow[];
@@ -46,38 +93,88 @@ export function iowaSeats(input: {
   if (!input.refs || !input.records) return placements;
   const units = unique(
     input.units.filter((u) => u.state === 'IA'),
-    (u) => u.kind + '|' + u.name,
+    (u) => u.kind + '|' + iaUnitKey(u.name),
   );
   const refs = unique(input.refs, (r) => r.jurisdiction_key + '|' + r.office_type_id);
+  const soilByCounty = unique(
+    input.refs.filter((r) => r.office_type_id === 'soil-water-conservation-board'),
+    (r) => r.county_geoid ?? '',
+  );
   const groups = new Map<string, { unit: string; size: number; rows: DirectoryHolder[] }>();
   for (const row of input.rows) {
-    const source = bySource.get(row.directory);
-    const target = officeOf(row.office_title);
+    const source = bySource.get(row.directory) ?? extensionSource(row.directory, row.source_url);
     if (
       !source ||
       source.url !== row.source_url ||
-      !target ||
-      target.kind !== source.kind ||
-      row.unit_kind !== (source.kind === 'city' ? 'city' : 'school_district') ||
       !row.name ||
+      !row.office_title ||
       !row.term_end ||
-      row.seat !== null ||
       row.term_start !== null ||
-      !iowaTerm(row.term_end, input.today) ||
-      !iowaTerm(row.term_end, row.read_on) ||
       row.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000) ||
-      row.quote !==
-        [row.unit_name, row.office_title, row.name, 'Term Ends: ' + row.term_end].join(' … ')
+      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
     )
       continue;
-    const expected =
-      source.kind === 'city'
-        ? row.unit_name + ' city'
-        : row.unit_name.endsWith(' School District')
-          ? row.unit_name
-          : row.unit_name + ' Community School District';
-    const unit = units.get(row.unit_kind + '|' + expected);
+    const county =
+      source.kind === 'county' || source.kind === 'university'
+        ? countyRule(source, row.office_title, row.term_end, input.today)
+        : null;
+    const soil = county?.type === 'soil-water-conservation-board';
+    const target = county ?? officeOf(row.office_title);
+    if (!target) continue;
+    let expected: string;
+    if (source.kind === 'county' || source.kind === 'university') {
+      expected = source.county + ' County';
+      if (soil) {
+        const matches = input.units.filter(
+          (u) =>
+            u.kind === 'special_district' &&
+            u.state === 'IA' &&
+            [
+              expected + ' Soil and Water Conservation District',
+              expected + ' Soil Conservation District',
+            ].includes(u.name),
+        );
+        if (matches.length !== 1 || !matches[0]) continue;
+        expected = matches[0].name;
+      }
+      if (
+        !county ||
+        row.unit_kind !== (soil ? 'special_district' : 'county') ||
+        row.unit_name !== (soil ? row.office_title : expected) ||
+        row.seat !== null ||
+        row.body_name !== null ||
+        row.role !== null ||
+        !countyRule(source, row.office_title, row.term_end, row.read_on) ||
+        (source.kind === 'university'
+          ? !extensionDay(input.today) ||
+            !extensionDay(row.read_on) ||
+            row.term_years !== null ||
+            row.quote !== extensionQuote(source, row.name, row.term_end)
+          : row.term_years !== 4 ||
+            row.quote !== countyQuote(source, row.office_title, row.name, row.term_end))
+      )
+        continue;
+    } else {
+      if (
+        !('kind' in target) ||
+        target.kind !== source.kind ||
+        row.unit_kind !== (source.kind === 'city' ? 'city' : 'school_district') ||
+        (row.seat !== null && (row.seat !== 'At Large' || target.seats !== 5)) ||
+        !iowaTerm(row.term_end, input.today) ||
+        !iowaTerm(row.term_end, row.read_on) ||
+        row.quote !==
+          [
+            row.unit_name,
+            row.office_title,
+            row.name,
+            ...(row.seat ? [row.seat] : []),
+            'Term Ends: ' + row.term_end,
+          ].join(' … ')
+      )
+        continue;
+      expected = source.kind === 'city' ? row.unit_name + ' city' : iaSchoolName(row.unit_name);
+    }
+    const unit = units.get(row.unit_kind + '|' + iaUnitKey(expected));
     if (!unit || unit.census_active === false) continue;
     const ref = refs.get(unit.source_key + '|' + target.type);
     if (
@@ -86,6 +183,21 @@ export function iowaSeats(input: {
       ref.jurisdiction_kind !== unit.kind ||
       ref.county_geoid !== source.fips ||
       ref.seats !== target.seats ||
+      (county &&
+        (!input.iowaBlocked ||
+          input.iowaBlocked.has(ref.slug) ||
+          unit.census_active !== true ||
+          ref.template_key !== county.template ||
+          (soil
+            ? soilByCounty.get(source.fips) !== ref ||
+              ref.district_key !== 'county_approx:' + unit.source_key ||
+              ref.body_size !== 5 ||
+              ref.template_seats !== 5 ||
+              ref.term_years !== 4 ||
+              ref.partisan !== false ||
+              ref.track_set !== 'ia_district_swcd' ||
+              ref.schedule !== 'ia_district_general'
+            : ref.district_key !== 'tiger:county:' + source.fips))) ||
       ref.district_key.startsWith('ward:')
     )
       continue;
@@ -103,7 +215,20 @@ export function iowaSeats(input: {
   }
   for (const [slug, group] of groups) {
     const names = new Set(group.rows.map((r) => nameKey(r.first, r.last)));
-    if (group.rows.length !== group.size || names.has(null) || names.size !== group.size) continue;
+    if (
+      new Set(group.rows.map((r) => r.seat)).size !== 1 ||
+      group.rows.length !== group.size ||
+      names.has(null) ||
+      names.size !== group.size ||
+      ((group.size === 9 || group.rows[0]?.unit_kind === 'special_district') &&
+        (!countyBalance(
+          group.rows.map((r) => r.term_end),
+          group.size,
+        ) ||
+          new Set(group.rows.map((r) => r.read_on)).size !== 1 ||
+          new Set(group.rows.map((r) => r.office_title)).size !== 1))
+    )
+      continue;
     for (const row of group.rows) placements.set(row, { unit: group.unit, slug });
   }
   return placements;

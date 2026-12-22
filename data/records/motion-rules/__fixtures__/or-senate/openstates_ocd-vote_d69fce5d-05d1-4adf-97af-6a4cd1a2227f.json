@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-10 22:03:59.298952+00",
+      "2025-08-28 12:08:50.360176+00",
+      "{}",
+      "ocd-vote/d69fce5d-05d1-4adf-97af-6a4cd1a2227f",
+      "",
+      "Third reading.  Carried by Gelser Blouin.  Passed.",
+      "{passage,reading-3}",
+      "2025-04-10T20:51:45+00:00",
+      "pass",
+      "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a3173da1-29c5-4aa5-85c1-b89f42c75c14",
+        "yes",
+        "27",
+        "ocd-vote/d69fce5d-05d1-4adf-97af-6a4cd1a2227f"
+      ],
+      [
+        "da30e49d-6d01-4278-ad2b-f3b21a0e45bf",
+        "no",
+        "0",
+        "ocd-vote/d69fce5d-05d1-4adf-97af-6a4cd1a2227f"
+      ],
+      [
+        "e36ad701-6acc-4137-9e8e-dc178ba48843",
+        "absent",
+        "3",
+        "ocd-vote/d69fce5d-05d1-4adf-97af-6a4cd1a2227f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 01:37:09.220712+00",
+      "2025-09-25 13:13:24.291259+00",
+      "{}",
+      "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+      "SB 736",
+      "Relating to investigations of child abuse involving the child's parent; and declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-13T17:07:30+00:00",
+      "2025-06-28T06:16:00+00:00",
+      "Veto sustained in accordance with Art. V, sec. 15b, Oregon Constitution.",
+      "2025-06-16T22:59:53+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c7834493-0078-4568-a27f-5be0db7683ed",
+        "A-Engrossed",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ],
+      [
+        "373551e8-8b86-41a6-978e-79e5fa2b0ea6",
+        "B-Engrossed",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ],
+      [
+        "46896367-6265-42b3-ba2a-d2ec8a342fe7",
+        "Enrolled",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ],
+      [
+        "7d9b8097-69e7-49a9-8b95-364640411547",
+        "House Amendments to A-Engrossed",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ],
+      [
+        "3cce7069-1680-453c-9c82-02783540fd43",
+        "Introduced",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ],
+      [
+        "af35880a-d74f-411f-8d3e-5eb63a68f9b7",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ],
+      [
+        "bf6974b7-6c90-4b31-8a6f-93bef10fc4e1",
+        "SHS Amendment -3",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ],
+      [
+        "62c29e6c-9bbb-43a0-bbd9-2fde32245bfc",
+        "HECHS Amendment -A6",
+        "",
+        "ocd-bill/8168d01e-bf89-44ce-90f7-8e0bc4a979e5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

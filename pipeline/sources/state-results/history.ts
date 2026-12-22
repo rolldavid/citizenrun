@@ -243,6 +243,7 @@ function historyRows(input: {
   readonly certified: (electionKey: string | null, stored: StoredExport) => boolean;
   readonly counts: Counts;
 }): BResult[] {
+  if (input.source.inventoryOnly) return [];
   const { source, date, parse, counts } = input;
   const state = source.state;
   const offices = new Map(parse.offices.map((office) => [office.slug, office]));

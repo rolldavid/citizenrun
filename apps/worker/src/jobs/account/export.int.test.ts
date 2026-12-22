@@ -1,13 +1,24 @@
 import { HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { dataExports, markAccountDeleting, posts, pushTickets, users } from '@citizenrun/db';
+import {
+  claims,
+  dataExports,
+  markAccountDeleting,
+  posts,
+  pushTickets,
+  users,
+} from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
   getTestDb,
   getTestObject,
   insertBannedIdentity,
+  insertClaim,
+  insertConversation,
+  insertConversationMember,
   insertDataExport,
   insertLegalHold,
+  insertMessage,
   insertPost,
   insertPostMedia,
   insertRecordReport,
@@ -29,7 +40,8 @@ import { accountExport } from './export.ts';
 
 // TEST-account-export: the job over the deletion test's scenario, read back from the bucket.
 
-const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
 
 function testKeys(): KeyRing {
   const env = testWorkerEnv();
@@ -52,6 +64,25 @@ async function exportRow(id: string): Promise<typeof dataExports.$inferSelect | 
 async function objectText(key: string): Promise<string | null> {
   const bytes = await getTestObject('media', key);
   return bytes === null ? null : new TextDecoder().decode(bytes);
+}
+
+async function handleOf(userId: string): Promise<string | null> {
+  const [row] = await getTestDb()
+    .select({ handle: users.handle })
+    .from(users)
+    .where(eq(users.id, userId));
+  return row?.handle ?? null;
+}
+
+// Runs one export of the user's data and returns the parsed file.
+async function exportedFile(
+  userId: string,
+  clock: FakeClock,
+): Promise<{ file: ReturnType<typeof ExportFileSchema.parse>; text: string }> {
+  const exportId = await queuedExport(userId);
+  expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+  const text = (await objectText(exportKey(userId, exportId))) ?? '';
+  return { file: ExportFileSchema.parse(JSON.parse(text)), text };
 }
 
 function lines(event: string): Record<string, unknown>[] {
@@ -81,8 +112,11 @@ describe('J-account.export', () => {
       'affinities',
       'blocks',
       'bookmarks',
+      'claimedPerson',
+      'claims',
       'comments',
       'consents',
+      'conversations',
       'copyrightStrikes',
       'declarations',
       'districts',
@@ -91,6 +125,7 @@ describe('J-account.export', () => {
       'follows',
       'formatVersion',
       'generatedAt',
+      'helpOffersMade',
       'issues',
       'likes',
       'posts',
@@ -163,7 +198,15 @@ describe('J-account.export', () => {
     expect(text).not.toContain('refresh');
     expect(text).not.toContain(kind.other.id);
     expect(text).not.toContain(other?.email ?? kind.other.id);
-    expect(text).not.toContain(`"${other?.handle ?? kind.other.id}"`);
+    // The other user's handle is in the file only as the other member of the conversation they
+    // share with the user (`otherHandle`, 03a ExportFile).
+    const file = ExportFileSchema.parse(JSON.parse(text));
+    const handle = other?.handle ?? kind.other.id;
+    expect(JSON.stringify({ ...file, conversations: [] })).not.toContain(`"${handle}"`);
+    const shared = file.conversations.filter((conversation) => conversation.otherHandle === handle);
+    expect(shared.map((conversation) => conversation.id)).toEqual([
+      kind.social.activeConversationId,
+    ]);
     // Notifications, push tokens and push tickets are not exported.
     const tickets = await getTestDb()
       .select({ ticketId: pushTickets.ticketId })
@@ -401,9 +444,166 @@ describe('J-account.export', () => {
       'blocks',
       'reportsFiled',
       'copyrightStrikes',
+      'conversations',
     ]) {
       expect(Object.keys(result.data ?? {})).toContain(key);
     }
+    expect(result.data?.conversations.length).toBeGreaterThan(0);
+  });
+
+  it('messages through the module', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const at = (minutesAgo: number): Date => new Date(now.getTime() - minutesAgo * MINUTE_MS);
+    const user = await insertUser(getTestDb(), {}, { now });
+    const other = await insertUser(getTestDb(), {}, { now });
+    const third = await insertUser(getTestDb(), {}, { now });
+    const db = getTestDb();
+    const first = await insertConversation(db, {
+      users: [user.id, other.id],
+      createdAt: at(30),
+    });
+    // Before the user cleared the conversation: absent.
+    await insertMessage(db, { conversationId: first.id, senderId: other.id, createdAt: at(20) });
+    await insertConversationMember(db, {
+      conversationId: first.id,
+      userId: user.id,
+      clearedAt: at(19),
+    });
+    // Removed: absent.
+    await insertMessage(db, {
+      conversationId: first.id,
+      senderId: user.id,
+      createdAt: at(18),
+      deletedAt: at(17),
+    });
+    const theirs = await insertMessage(db, {
+      conversationId: first.id,
+      senderId: other.id,
+      createdAt: at(16),
+    });
+    // The other member's unfinished photo: absent.
+    await insertMessage(db, {
+      conversationId: first.id,
+      senderId: other.id,
+      photo: true,
+      status: 'processing',
+      createdAt: at(15),
+    });
+    const ownBlocked = await insertMessage(db, {
+      conversationId: first.id,
+      senderId: user.id,
+      photo: true,
+      status: 'blocked',
+      createdAt: at(14),
+    });
+    const delivered = await insertMessage(db, {
+      conversationId: first.id,
+      senderId: other.id,
+      photo: true,
+      createdAt: at(13),
+    });
+    const post = await insertPost(db, { authorId: other.id, status: 'live' });
+    const sharedPost = await insertMessage(db, {
+      conversationId: first.id,
+      senderId: user.id,
+      shared: { type: 'post', id: post.id },
+      createdAt: at(12),
+    });
+    const second = await insertConversation(db, {
+      users: [user.id, third.id],
+      status: 'request',
+      requestedBy: user.id,
+      createdAt: at(11),
+    });
+    const toThird = await insertMessage(db, {
+      conversationId: second.id,
+      senderId: user.id,
+      createdAt: at(10),
+    });
+    // A conversation the user is not in: absent.
+    const elsewhere = await insertConversation(db, { users: [other.id, third.id] });
+    await insertMessage(db, { conversationId: elsewhere.id, senderId: other.id });
+
+    const { file } = await exportedFile(user.id, clock);
+
+    const message = (
+      fixture: { id: string; body: string | null; createdAt: Date },
+      fromMe: boolean,
+      extra: { hasPhoto?: boolean; sharedType?: string; sharedId?: string } = {},
+    ) => ({
+      id: fixture.id,
+      fromMe,
+      body: fixture.body,
+      hasPhoto: extra.hasPhoto ?? false,
+      sharedType: extra.sharedType ?? null,
+      sharedId: extra.sharedId ?? null,
+      createdAt: fixture.createdAt.toISOString(),
+    });
+    const expected = [
+      {
+        id: first.id,
+        otherHandle: await handleOf(other.id),
+        messages: [
+          message(theirs, false),
+          message(ownBlocked, true, { hasPhoto: true }),
+          message(delivered, false, { hasPhoto: true }),
+          message(sharedPost, true, { sharedType: 'post', sharedId: post.id }),
+        ],
+      },
+      {
+        id: second.id,
+        otherHandle: await handleOf(third.id),
+        messages: [message(toThird, true)],
+      },
+    ].sort((left, right) => left.id.localeCompare(right.id));
+    expect(file.conversations).toEqual(expected);
+    expect(expected[0]?.otherHandle).not.toBeNull();
+  });
+
+  it('no message photo link or key in the file', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+
+    const { file } = await exportedFile(kind.user.id, clock);
+
+    const photos = file.conversations
+      .flatMap((conversation) => conversation.messages)
+      .filter((message) => message.hasPhoto);
+    // The user's delivered photo is there, as a flag.
+    expect(photos.map((message) => message.id)).toContain(kind.social.userPhotoMessageId);
+    const section = JSON.stringify(file.conversations);
+    expect(section).not.toContain('X-Amz-Signature');
+    expect(section).not.toContain('messages/');
+    for (const key of kind.social.userPhotoKeys) {
+      expect(section).not.toContain(key);
+    }
+    // The posts section of the same file does carry signed links: the check would see one.
+    expect(JSON.stringify(file.posts)).toContain('X-Amz-Signature');
+  });
+
+  it('grows with the deletion test', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+
+    const { file } = await exportedFile(kind.user.id, clock);
+
+    // The scenario's two conversations of the user, and not the other user's conversation that
+    // only shares the user's profile.
+    expect(file.conversations.map((conversation) => conversation.id).sort()).toEqual(
+      [kind.social.activeConversationId, kind.social.requestConversationId].sort(),
+    );
+    const active = file.conversations.find(
+      (conversation) => conversation.id === kind.social.activeConversationId,
+    );
+    expect(active?.otherHandle).toBe(await handleOf(kind.other.id));
+    const ids = active?.messages.map((message) => message.id) ?? [];
+    expect(ids).toEqual([...ids].sort());
+    expect(ids).toContain(kind.social.otherMessageId);
+    expect(ids).toContain(kind.social.userPhotoMessageId);
+    // The other user's blocked photo is theirs alone.
+    expect(ids).not.toContain(kind.social.otherBlockedMessageId);
+    expect(ids).not.toContain(kind.social.sharedCardMessageId);
   });
 
   it("the export holds the user's record reports", async () => {
@@ -695,5 +895,83 @@ describe('J-account.export', () => {
     expect(await getTestDb().select().from(dataExports)).toEqual(before);
     expect((await exportRow(exportId))?.status).toBe('queued');
     expect(lines('account.exported')).toHaveLength(0);
+  });
+
+  it('holds the claims, the claimed person and the help offers made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const [approved] = await getTestDb()
+      .select()
+      .from(claims)
+      .where(eq(claims.id, kind.candidate.approvedClaimId));
+    const [pending] = await getTestDb()
+      .select()
+      .from(claims)
+      .where(eq(claims.id, kind.candidate.pendingClaimId));
+
+    const { file } = await exportedFile(kind.user.id, clock);
+
+    // A claim's website, sender address and code are the user's own (D-798).
+    const exported = (row: typeof approved) => ({
+      personId: row?.personId,
+      evidence: row?.evidence,
+      website: row?.website,
+      senderEmail: row?.senderEmail,
+      code: row?.code,
+      status: row?.status,
+      createdAt: row?.createdAt.toISOString(),
+      decidedAt: row?.decidedAt === null ? null : row?.decidedAt.toISOString(),
+    });
+    expect(file.claims).toEqual(
+      [approved, pending]
+        .sort((a, b) => ((a?.id ?? '') < (b?.id ?? '') ? -1 : 1))
+        .map((row) => exported(row)),
+    );
+    expect(file.claims.find((claim) => claim.status === 'approved')).toMatchObject({
+      website: kind.candidate.ownerWebsite,
+      code: approved?.code,
+      senderEmail: approved?.senderEmail,
+    });
+    // Only the help offers the user made, by the candidate's handle.
+    expect(file.helpOffersMade).toEqual([
+      {
+        candidateHandle: kind.candidate.helpedHandle,
+        createdAt: expect.any(String) as string,
+        withdrawnAt: null,
+      },
+    ]);
+  });
+
+  it('claimedPerson lists only the links the user set', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+
+    const { file, text } = await exportedFile(kind.user.id, clock);
+
+    expect(file.claimedPerson).toEqual({
+      slug: kind.candidate.personSlug,
+      website: kind.candidate.ownerWebsite,
+      donateUrl: kind.candidate.ownerDonateUrl,
+      // An admin set the Volunteer link.
+      volunteerUrl: null,
+    });
+    expect(text).not.toContain(kind.candidate.adminVolunteerUrl);
+    // The other user owns no person.
+    expect((await exportedFile(kind.other.id, clock)).file.claimedPerson).toBeNull();
+  });
+
+  it("another user's claim evidence never appears", async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const theirs = await insertClaim(getTestDb(), {
+      userId: kind.other.id,
+      evidence: `Their evidence ${newId()}`,
+      senderEmail: `their.${newId()}@campaign.example.test`,
+    });
+
+    const { text } = await exportedFile(kind.user.id, clock);
+
+    expect(text).not.toContain(theirs.evidence ?? '');
+    expect(text).not.toContain(theirs.senderEmail);
   });
 });

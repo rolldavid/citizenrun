@@ -15,6 +15,7 @@ import { flRules } from '@citizenrun/rules/states/fl';
 import { flHolidays } from '@citizenrun/rules/states/fl/holidays';
 import { flStatewidePart } from '@citizenrun/rules/states/fl/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
@@ -330,6 +331,71 @@ describe('FL statewide family', () => {
     // The Lieutenant Governor takes the Governor's ballot position and files nothing (s. 99.063).
     const lieutenant = electionsOf(run, stateOffice('Lieutenant Governor of Florida'));
     expect(lieutenant.flatMap((e) => tracksOf(run, e.source_key))).toEqual([]);
+  });
+
+  it('uses verified ordinary member pay only for the state fiscal year, never for qualifying fees', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'FL',
+      stateFips: '12',
+      stateName: 'Florida',
+      districts,
+      rules,
+    });
+    const source = 'https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf';
+    const proof = {
+      grounded: true,
+      checked_at: NOW.toISOString(),
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, verified, expected] of [
+      ['2026-06-30', true, false],
+      ['2026-07-01', true, true],
+      ['2026-12-20', false, false],
+      ['2027-06-30', true, true],
+      ['2027-07-01', true, false],
+    ] as const) {
+      const grounded = verified ? { 'legislature.0.pay': proof, 'legislature.1.pay': proof } : {};
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const chambers = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(chambers).toHaveLength(43);
+      for (const office of chambers) {
+        expect(
+          [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+          today,
+        ).toEqual(expected ? ['salary', 2_969_700, 'year', 2_969_700] : [null, null, null, null]);
+        expect(office.field_meta['pay_amount_cents']?.source_url).toBe(
+          expected ? source : undefined,
+        );
+        expect(office.field_meta['pay_annual_cents']?.rule_citation).toBe(
+          expected
+            ? 'Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.'
+            : undefined,
+        );
+      }
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+      for (const type of ['state-senate', 'state-house']) {
+        expect(cachedPayInForce({ source_url: source, quote: null }, today, 2_969_700, type)).toBe(
+          today >= '2026-07-01' && today <= '2027-06-30',
+        );
+      }
+    }
+    expect(
+      cachedPayInForce({ source_url: source, quote: null }, '2027-07-01', 8_500_000, 'sheriff'),
+    ).toBe(true);
   });
 
   it('Senate districts follow their groups', async () => {

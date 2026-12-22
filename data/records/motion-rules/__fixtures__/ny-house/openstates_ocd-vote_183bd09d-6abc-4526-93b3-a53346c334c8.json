@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-14 13:02:00.864094+00",
+      "2026-11-01 03:17:01.742035+00",
+      "{}",
+      "ocd-vote/183bd09d-6abc-4526-93b3-a53346c334c8",
+      "",
+      "Assembly Vote",
+      "{passage}",
+      "2026-01-12T00:00:00-05:00",
+      "pass",
+      "ocd-bill/959f8d4e-8dfc-4a5d-8131-cbc2cfed97a6",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "0",
+      "https://nyassembly.gov/leg/?bn=E00826&term=2025&Floor%26nbspVotes=Y&default_fld=&leg_video=Assembly Vote01/12/2026"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "420698fb-3540-48a8-8721-96665bb261a0",
+        "yes",
+        "99",
+        "ocd-vote/183bd09d-6abc-4526-93b3-a53346c334c8"
+      ],
+      [
+        "83150b4d-22a1-4064-9831-3cc47da8127b",
+        "no",
+        "45",
+        "ocd-vote/183bd09d-6abc-4526-93b3-a53346c334c8"
+      ],
+      [
+        "98bd35a3-a33f-4be2-a98b-6096979e438c",
+        "absent",
+        "0",
+        "ocd-vote/183bd09d-6abc-4526-93b3-a53346c334c8"
+      ],
+      [
+        "bc16e0fa-5074-4b32-a5e0-35bb9053f16d",
+        "excused",
+        "4",
+        "ocd-vote/183bd09d-6abc-4526-93b3-a53346c334c8"
+      ],
+      [
+        "c88509b5-23f0-488d-826d-c82503b99399",
+        "not voting",
+        "0",
+        "ocd-vote/183bd09d-6abc-4526-93b3-a53346c334c8"
+      ],
+      [
+        "1486981b-6213-4eee-a3a3-9e955dc8a0e7",
+        "other",
+        "0",
+        "ocd-vote/183bd09d-6abc-4526-93b3-a53346c334c8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-10 19:52:57.808862+00",
+      "2026-03-18 11:08:06.115313+00",
+      "{}",
+      "ocd-bill/959f8d4e-8dfc-4a5d-8131-cbc2cfed97a6",
+      "E 826",
+      "Amends Rules I, III, V and VIII of the Assembly Rules, in relation to the powers and duties of the Speaker, the consideration of bills and resolutions and the disclosure of records",
+      "{resolution}",
+      "{}",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2026-01-10",
+      "2026-01-12",
+      "ADOPTED",
+      "2026-01-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6e537d40-6507-45f5-be06-234f3da63e87",
+        "E826",
+        "",
+        "ocd-bill/959f8d4e-8dfc-4a5d-8131-cbc2cfed97a6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

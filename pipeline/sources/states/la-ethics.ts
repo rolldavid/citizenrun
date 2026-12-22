@@ -1,11 +1,17 @@
 // Louisiana Board of Ethics campaign finance (PIPE-money-state-la): the `la-ethics` state funding
 // adapter. It streams the four-year `Contributions_<range>.csv` files without storing them, keeps
 // only candidates' reports, gives a filer an office and district only from the covered-office
-// people whose names agree with it and only when they all hold one seat (D-592), counts exact
-// repeated rows once (PC12B-33), and links each row to its filed report. An individual's name is
+// people whose names agree with it and only when they all hold one seat (D-592): a legislative seat,
+// or a statewide office with no district. It counts exact repeated rows once (PC12B-33), and links
+// each row to its filed report. An individual's name is
 // held only inside the repeat key's hash and, with the ZIP code, inside the contributor
 // classifier's keyed hash, both made while the row is read (12b invariant 6; D-946); no address,
-// city, description or employer column is ever read (INV-75, INV-86).
+// city, description or employer column is ever read (INV-75, INV-86). It reads the Board's
+// expenditure files of the same four-year ranges (PIPE-money-state step 4b) for the name-matched
+// filers only, counting exact repeats across reports once as for contributions: the description goes
+// to the run's purpose lookup only, and since the file types no payee every payee counts as an
+// individual, its name and ZIP code used only for the in-memory count (A1b). The file states no
+// report totals, so there is no second source (`totals_as_filed`).
 import { createHash } from 'node:crypto';
 import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
@@ -38,6 +44,7 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
   StateFiler,
   StateMoneyAdapter,
 } from '../../money/state/types.ts';
@@ -45,7 +52,11 @@ import type {
 export const LA_FILE_BASE =
   'https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ContributionReports/';
 export const LA_DATASET_ID = 'la-ethics-cf';
-export const SOURCE_IDS = ['la-ethics-cf'] as const;
+export const SOURCE_IDS = ['la-ethics-cf', 'la-ethics-expenditures'] as const;
+/** The Board's expenditure files: `Expenditures_<a>_to_<a+3>.csv`, the ranges of the contribution files. */
+export const LA_EXPENDITURE_BASE =
+  'https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ExpenditureReports/';
+export const LA_EXPENDITURE_DATASET_ID = 'la-ethics-expenditures';
 /** Contributions_2020_to_2023.csv, as measured. */
 export const LA_FILE_RANGE_ANCHOR = 2020;
 export const LA_FILE_RANGE_YEARS = 4;
@@ -54,6 +65,24 @@ export const LA_CANDIDATE_REPORT_CODES: readonly string[] = ['F102', 'F103'];
 /** Both chambers are elected together every four years. */
 export const LA_ELECTIONS = { anchor: 2023, every: 4 } as const;
 export const LA_OFFICE_TEXT = { house: 'state-house', senate: 'state-senate' } as const;
+/**
+ * The statewide office types elected with the governor every four years (the `la_gubernatorial`
+ * schedules of data/templates/la.yaml), whose four-year windows are their campaigns. A statewide
+ * filer's office text is its office type. The Public Service Commission and the Supreme Court are
+ * elected on the congressional schedule, so a four-year window ending in a gubernatorial year is not
+ * their campaign: a filer placed only by such an office is not listed.
+ */
+export const LA_STATEWIDE_OFFICE_TYPES: readonly string[] = [
+  'governor',
+  'statewide-executive-other',
+  'secretary-of-state',
+  'attorney-general',
+  'state-treasurer',
+  'insurance-commissioner',
+  'state-education-board',
+];
+/** The statewide term the profile gives its statewide windows. */
+export const LA_STATEWIDE_TERM_YEARS = 4;
 /** Every column the adapter reads; no other column of a row is ever read. */
 export const LA_COLUMNS = [
   'ReportCode',
@@ -72,6 +101,22 @@ export const LA_FILE_MAX_BYTES = 500_000_000;
  * file has no employer or occupation column, so the classifier gets no text for an individual.
  */
 export const LA_COUNT_COLUMNS = { zip: 'ContributorZip' } as const;
+/**
+ * Every column of an expenditure file the adapter reads; no other column (the recipient's address,
+ * city and state, the beneficiary) is ever read. `ExpenditureDescription` goes to the run's purpose
+ * lookup only; `RecipientName` to the repeat key's hash and the run's in-memory count only.
+ */
+export const LA_EXPENDITURE_COLUMNS = [
+  'ReportCode',
+  'FilerNumber',
+  'ReportNumber',
+  'RecipientName',
+  'ExpenditureDescription',
+  'ExpenditureDate',
+  'ExpenditureAmt',
+] as const;
+/** A recipient's ZIP code, read where the header and the register hold it, for the count only. */
+export const LA_EXPENDITURE_COUNT_COLUMNS = { zip: 'RecipientZip' } as const;
 
 const REPORT_PAGE = 'https://www.ethics.la.gov/CampaignFinanceSearch/ShowEForm.aspx?ReportID=';
 const FILER_NUMBER = /^[0-9]{1,12}$/u;
@@ -194,9 +239,14 @@ export function laFilerFileNames(today: string): string[] {
   return names;
 }
 
+/** `Expenditures_<a>_to_<a+3>.csv`, the expenditure file of the range holding `year`. */
+export function laExpenditureFileName(year: number): string {
+  return laFileName(year).replace(/^Contributions_/u, 'Expenditures_');
+}
+
 /** The first year of a range file's name. */
 function rangeStartOf(name: string): number {
-  return Number.parseInt(/^Contributions_(\d{4})_/u.exec(name)?.[1] ?? '0', 10);
+  return Number.parseInt(/^(?:Contributions|Expenditures)_(\d{4})_/u.exec(name)?.[1] ?? '0', 10);
 }
 
 /** The board's page of one filed report; null for a report number of any other form. */
@@ -273,6 +323,32 @@ export type LaSeat = { readonly chamber: Chamber; readonly district: number };
 
 const CHAMBER_ORDER: Readonly<Record<Chamber, number>> = { house: 0, senate: 1 };
 
+/** A filer's name as the join reads it: its variants and their whole tokens. */
+function filerNameOf(filer: { last: string; first: string }): {
+  variants: ReturnType<typeof filerNameVariants>;
+  tokens: ReadonlySet<string>;
+} {
+  const variants = filerNameVariants(`${filer.last}, ${filer.first}`, 'last_first');
+  return { variants, tokens: new Set(variants.flatMap((variant) => variant.tokens)) };
+}
+
+/**
+ * Every token of the person's family name is a whole token of the filer's name, and the given name
+ * agrees exactly or by a listed nickname.
+ */
+function nameAgrees(
+  person: StatePerson,
+  name: ReturnType<typeof filerNameOf>,
+  pairs: ReadonlySet<string>,
+): boolean {
+  const family = nameTokens(person.lastName ?? '');
+  return (
+    family.length > 0 &&
+    family.every((token) => name.tokens.has(token)) &&
+    givenNameRule(person.firstName, name.variants, pairs) !== 'none'
+  );
+}
+
 /**
  * The distinct seats of the covered-office people whose names agree with a filer: every token of
  * the person's family name is a whole token of the filer's name, and the given name agrees exactly
@@ -284,18 +360,13 @@ export function seatsAgreeingWith(
   roster: readonly StatePerson[],
   pairs: ReadonlySet<string>,
 ): LaSeat[] {
-  const variants = filerNameVariants(`${filer.last}, ${filer.first}`, 'last_first');
-  const tokens = new Set(variants.flatMap((variant) => variant.tokens));
+  const name = filerNameOf(filer);
   const seats = new Map<string, LaSeat>();
   for (const person of roster) {
-    if (person.district === null) {
+    if (person.district === null || person.chamber === null) {
       continue;
     }
-    const family = nameTokens(person.lastName ?? '');
-    if (family.length === 0 || !family.every((token) => tokens.has(token))) {
-      continue;
-    }
-    if (givenNameRule(person.firstName, variants, pairs) === 'none') {
+    if (!nameAgrees(person, name, pairs)) {
       continue;
     }
     seats.set(`${person.chamber}|${String(person.district)}`, {
@@ -306,6 +377,28 @@ export function seatsAgreeingWith(
   return [...seats.values()].sort(
     (a, b) => CHAMBER_ORDER[a.chamber] - CHAMBER_ORDER[b.chamber] || a.district - b.district,
   );
+}
+
+/**
+ * The distinct office types of the statewide people (no chamber) whose names agree with a filer, by
+ * the same name rule as seatsAgreeingWith; a statewide office has no district. In byte order.
+ */
+export function statewideOfficesAgreeingWith(
+  filer: { last: string; first: string },
+  roster: readonly StatePerson[],
+  pairs: ReadonlySet<string>,
+): string[] {
+  const name = filerNameOf(filer);
+  const offices = new Set<string>();
+  for (const person of roster) {
+    if (person.chamber !== null || person.officeTypeId === undefined) {
+      continue;
+    }
+    if (nameAgrees(person, name, pairs)) {
+      offices.add(person.officeTypeId);
+    }
+  }
+  return [...offices].sort(byteOrder);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -335,13 +428,22 @@ export const laEthicsProfile: StateAdapterProfile = {
     return officeText === null ? null : (CHAMBERS[officeText] ?? null);
   },
   termYears: { house: 4, senate: 4 },
+  statewideOfficeOf(officeText) {
+    return officeText !== null && LA_STATEWIDE_OFFICE_TYPES.includes(officeText)
+      ? officeText
+      : null;
+  },
+  statewideTermYears: LA_STATEWIDE_TERM_YEARS,
   duplicateRule: 'exact_repeat_other_report',
   reportUrl(reportId) {
     return laReportUrl(reportId);
   },
   nameFormat: 'last_first',
   stateNameTokens: ['LOUISIANA', 'LA'],
-  datasets: [LA_DATASET_ID],
+  datasets: [LA_DATASET_ID, LA_EXPENDITURE_DATASET_ID],
+  // The expenditure file carries no expenditure code and no payee entity code: every row's purpose
+  // comes from its description through the reviewed map, and every payee counts as an individual,
+  // so neither purposeClasses nor payeeEntityClasses is set.
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -414,6 +516,9 @@ type KeptRow = StateContributionRow & {
   readonly counted: boolean;
 };
 
+/** An expenditure row of a listed filer; `repeatKey` is null for a row with no readable date or amount. */
+type KeptExpenditure = StateExpenditureRow & { readonly repeatKey: string | null };
+
 type FilerState = {
   readonly last: string;
   readonly first: string;
@@ -463,7 +568,10 @@ function headerDate(value: string | null): string | null {
 export function makeLaEthicsAdapter(
   deps: LaAdapterDeps = {},
 ): StateMoneyAdapter & { report(): AdapterReport } {
-  const loadRoster = deps.loadRoster ?? loadStatePersons;
+  // The statewide people too: the adapter lists statewide campaigns (A1).
+  const loadRoster =
+    deps.loadRoster ??
+    ((ctx: RunContext, state: string) => loadStatePersons(ctx, state, { statewide: true }));
   const loadPairs = deps.loadPairs ?? loadNicknamePairs;
   const sources = deps.sources ?? loadSources;
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
@@ -471,11 +579,17 @@ export function makeLaEthicsAdapter(
   let counting = false;
 
   let roster: { persons: readonly StatePerson[]; pairs: ReadonlySet<string> } | null = null;
-  let recorded: readonly string[] | null | undefined;
+  const recorded = new Map<string, readonly string[] | null>();
   const filerStates = new Map<string, FilerState>();
   const kept: KeptRow[] = [];
   const filesTried = new Set<string>();
-  let newest: { name: string; start: number; lastModified: string | null } | null = null;
+  type Newest = { name: string; start: number; lastModified: string | null };
+  let newest: Newest | null = null;
+  // The expenditure files, each read once per run however many windows ask for it.
+  const expenditureFilesTried = new Set<string>();
+  const keptExpenditures: KeptExpenditure[] = [];
+  let newestExpenditures: Newest | null = null;
+  let countingPayees = false;
   let today: string | null = null;
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
@@ -499,16 +613,21 @@ export function makeLaEthicsAdapter(
     return roster;
   };
 
-  const recordedFields = async (ctx: RunContext): Promise<readonly string[] | null> => {
-    if (recorded !== undefined) {
-      return recorded;
+  const recordedFields = async (
+    ctx: RunContext,
+    datasetId: string,
+  ): Promise<readonly string[] | null> => {
+    const known = recorded.get(datasetId);
+    if (known !== undefined) {
+      return known;
     }
-    const entry = (await sources()).find((source) => source.id === LA_DATASET_ID);
-    recorded = entry?.fields ?? null;
-    if (recorded === null) {
-      ctx.log.info('la_ethics.fields_unrecorded', { dataset: LA_DATASET_ID });
+    const entry = (await sources()).find((source) => source.id === datasetId);
+    const fields = entry?.fields ?? null;
+    recorded.set(datasetId, fields);
+    if (fields === null) {
+      ctx.log.info('la_ethics.fields_unrecorded', { dataset: datasetId });
     }
-    return recorded;
+    return fields;
   };
 
   const checkHeader = (header: readonly string[], fields: readonly string[] | null): void => {
@@ -520,6 +639,20 @@ export function makeLaEthicsAdapter(
       }
     }
     counting = countColumnReadable(LA_COUNT_COLUMNS.zip, present, fields);
+  };
+
+  const checkExpenditureHeader = (
+    header: readonly string[],
+    fields: readonly string[] | null,
+  ): void => {
+    const present = new Set(header);
+    const listed = fields === null ? null : new Set(fields);
+    for (const column of LA_EXPENDITURE_COLUMNS) {
+      if (!present.has(column) || (listed !== null && !listed.has(column))) {
+        throw new LaFieldsChanged(LA_EXPENDITURE_DATASET_ID, column);
+      }
+    }
+    countingPayees = countColumnReadable(LA_EXPENDITURE_COUNT_COLUMNS.zip, present, fields);
   };
 
   const filerOf = (
@@ -534,13 +667,19 @@ export function makeLaEthicsAdapter(
     const last = trimmed(record, 'FilerLastName');
     const first = trimmed(record, 'FilerFirstName');
     const seats = seatsAgreeingWith({ last, first }, known.persons, known.pairs);
+    const offices = statewideOfficesAgreeingWith({ last, first }, known.persons, known.pairs);
     let listed: FilerState['listed'] = null;
     const [seat] = seats;
-    if (seats.length === 1 && seat !== undefined) {
-      listed = { officeText: LA_OFFICE_TEXT[seat.chamber], district: String(seat.district) };
-    } else if (seats.length > 1) {
+    const [office] = offices;
+    if (seats.length + offices.length > 1) {
       listed = { officeText: null, district: null };
       bump('filer_seat_ambiguous');
+    } else if (seat !== undefined) {
+      listed = { officeText: LA_OFFICE_TEXT[seat.chamber], district: String(seat.district) };
+    } else if (office !== undefined && LA_STATEWIDE_OFFICE_TYPES.includes(office)) {
+      listed = { officeText: office, district: null };
+    } else if (office !== undefined) {
+      bump('filer_statewide_off_cycle');
     } else {
       bump('filer_no_covered_office');
     }
@@ -629,38 +768,81 @@ export function makeLaEthicsAdapter(
     filer.years.add(yearOf(date));
   };
 
-  /** One stream of one range file; a refused or failed request throws, an absent current one is skipped. */
-  const readFile = async (ctx: RunContext, name: string): Promise<void> => {
-    if (filesTried.has(name)) {
+  /**
+   * One expenditure row of a candidate's report. A filer the contribution files did not place is
+   * not kept (rows of the name-matched filers only). The description, the recipient's name and ZIP
+   * code are held for the run's purpose lookup and in-memory count only; the name also enters the
+   * repeat key's hash. A row with no readable date or amount, or no report number, is kept with an
+   * empty date and no amount, so the run counts it and builds no figure from it.
+   */
+  const readExpenditureRecord = (record: CsvRecord): void => {
+    rowsRead += 1;
+    const code = trimmed(record, 'ReportCode');
+    if (!LA_CANDIDATE_REPORT_CODES.includes(code)) {
+      bump(`expenditure_report_code:${code}`);
       return;
     }
-    filesTried.add(name);
-    today = ctx.today;
-    const known = await ensureRoster(ctx);
-    const fields = await recordedFields(ctx);
+    const filerId = trimmed(record, 'FilerNumber');
+    if (!FILER_NUMBER.test(filerId)) {
+      bump('expenditure_row_invalid');
+      return;
+    }
+    if ((filerStates.get(filerId)?.listed ?? null) === null) {
+      bump('expenditure_filer_not_listed');
+      return;
+    }
+    const reportId = trimmed(record, 'ReportNumber');
+    const purposeText = trimmed(record, 'ExpenditureDescription');
+    const payeeName = trimmed(record, 'RecipientName');
+    const payeeZip = countingPayees ? trimmed(record, LA_EXPENDITURE_COUNT_COLUMNS.zip) : '';
+    const row = {
+      filerId,
+      reportId,
+      purposeCode: null,
+      purposeText: purposeText === '' ? null : purposeText,
+      payeeName: payeeName === '' ? null : payeeName,
+      payeeEntityCode: null,
+      payeeZip: payeeZip === '' ? null : payeeZip,
+    };
+    const date = parseSourceDate(record['ExpenditureDate'] ?? '');
+    const amountCents = centsOf(record['ExpenditureAmt'] ?? '');
+    if (date === null || amountCents === null || reportId === '') {
+      bump('expenditure_row_invalid');
+      keptExpenditures.push({ ...row, date: '', amountCents: 0, repeatKey: null });
+      return;
+    }
+    keptExpenditures.push({
+      ...row,
+      date,
+      amountCents,
+      repeatKey: laRepeatKey(filerId, payeeName, date, amountCents),
+    });
+  };
+
+  /**
+   * One stream of one range file through the fetcher. A refused or failed request throws; a range
+   * file that answers 404 in the first year of its range is absent (`'absent'`), any other 404 is
+   * LaFileMissing.
+   */
+  const streamRange = async (
+    ctx: RunContext,
+    range: { readonly base: string; readonly name: string; readonly datasetId: string },
+    onHeader: (header: readonly string[]) => void,
+    onRecord: (record: CsvRecord) => void,
+  ): Promise<{ lastModified: string | null } | 'absent'> => {
     requests += 1;
-    const before = rowsRead;
     const got: { lastModified: string | null } = { lastModified: null };
     const result: StreamResult = await ctx.fetcher.stream(
-      { url: LA_FILE_BASE + name, class: 'dataset', maxBytes: LA_FILE_MAX_BYTES },
+      { url: range.base + range.name, class: 'dataset', maxBytes: LA_FILE_MAX_BYTES },
       async (body, meta) => {
         if (meta.status < 200 || meta.status > 299) {
           body.destroy();
           return 'abort';
         }
         got.lastModified = meta.lastModified;
-        await readCsv(
-          body,
-          (header) => {
-            checkHeader(header, fields);
-          },
-          (record) => {
-            readRecord(record, known);
-          },
-          () => {
-            bump('csv_error');
-          },
-        );
+        await readCsv(body, onHeader, onRecord, () => {
+          bump('csv_error');
+        });
         return 'done';
       },
     );
@@ -670,31 +852,84 @@ export function makeLaEthicsAdapter(
         : null;
     if (result.kind === 'disallowed' || result.kind === 'challenge') {
       throw new LaSourceRefused(
-        LA_DATASET_ID,
+        range.datasetId,
         result.kind === 'disallowed' ? result.reason : 'challenge',
       );
     }
     if (status === 404) {
-      if (rangeStartOf(name) === yearOf(ctx.today)) {
-        bump('file_absent');
-        return;
+      if (rangeStartOf(range.name) === yearOf(ctx.today)) {
+        return 'absent';
       }
-      throw new LaFileMissing(name);
+      throw new LaFileMissing(range.name);
     }
     if (result.kind === 'error') {
-      throw new LaFetchFailed(name, result.reason);
+      throw new LaFetchFailed(range.name, result.reason);
     }
     if (result.kind !== 'streamed' || result.status < 200 || result.status > 299) {
       throw new LaFetchFailed(
-        name,
+        range.name,
         result.kind === 'streamed' ? `status ${String(result.status)}` : result.kind,
       );
     }
+    return got;
+  };
+
+  const newer = (current: Newest | null, name: string, lastModified: string | null): Newest => {
     const start = rangeStartOf(name);
-    if (newest === null || start > newest.start) {
-      newest = { name, start, lastModified: got.lastModified };
+    return current === null || start > current.start ? { name, start, lastModified } : current;
+  };
+
+  /** One contribution range file, read once per run. */
+  const readFile = async (ctx: RunContext, name: string): Promise<void> => {
+    if (filesTried.has(name)) {
+      return;
     }
+    filesTried.add(name);
+    today = ctx.today;
+    const known = await ensureRoster(ctx);
+    const fields = await recordedFields(ctx, LA_DATASET_ID);
+    const before = rowsRead;
+    const got = await streamRange(
+      ctx,
+      { base: LA_FILE_BASE, name, datasetId: LA_DATASET_ID },
+      (header) => {
+        checkHeader(header, fields);
+      },
+      (record) => {
+        readRecord(record, known);
+      },
+    );
+    if (got === 'absent') {
+      bump('file_absent');
+      return;
+    }
+    newest = newer(newest, name, got.lastModified);
     ctx.log.info('la_ethics.pass', { file: name, rows: rowsRead - before });
+  };
+
+  /** One expenditure range file, read once per run, after the contribution files placed the filers. */
+  const readExpenditureFile = async (ctx: RunContext, name: string): Promise<void> => {
+    if (expenditureFilesTried.has(name)) {
+      return;
+    }
+    expenditureFilesTried.add(name);
+    today = ctx.today;
+    const fields = await recordedFields(ctx, LA_EXPENDITURE_DATASET_ID);
+    const before = rowsRead;
+    const got = await streamRange(
+      ctx,
+      { base: LA_EXPENDITURE_BASE, name, datasetId: LA_EXPENDITURE_DATASET_ID },
+      (header) => {
+        checkExpenditureHeader(header, fields);
+      },
+      readExpenditureRecord,
+    );
+    if (got === 'absent') {
+      bump('expenditure_file_absent');
+      return;
+    }
+    newestExpenditures = newer(newestExpenditures, name, got.lastModified);
+    ctx.log.info('la_ethics.expenditure_pass', { file: name, rows: rowsRead - before });
   };
 
   const adapter: StateMoneyAdapter & { report(): AdapterReport } = {
@@ -784,6 +1019,61 @@ export function makeLaEthicsAdapter(
       yield* sums.rows();
     },
 
+    async *expenditures(ctx, window) {
+      if (window.rule !== 'election_cycle_by_chamber') {
+        throw new LaWindowRuleUnsupported(window.rule);
+      }
+      // The contribution files place the filers; after filers() they are read and cost no request.
+      for (const name of laFilerFileNames(ctx.today)) {
+        await readFile(ctx, name);
+      }
+      // A range file is asked for only up to this year's range.
+      const names = new Set<string>();
+      const last = Math.min(yearOf(window.to), yearOf(ctx.today));
+      for (let year = yearOf(window.from); year <= last; year += 1) {
+        names.add(laExpenditureFileName(year));
+      }
+      for (const name of [...names].sort(byteOrder)) {
+        await readExpenditureFile(ctx, name);
+      }
+      const wanted = new Set(window.filerIds);
+      const unreadable: KeptExpenditure[] = [];
+      const dated: KeptExpenditure[] = [];
+      for (const row of keptExpenditures) {
+        if (!wanted.has(row.filerId)) {
+          continue;
+        }
+        if (row.repeatKey === null) {
+          unreadable.push(row);
+        } else if (row.date >= window.from && row.date <= window.to) {
+          dated.push(row);
+        }
+      }
+      const { kept: rows, dropped: repeats } = dropRepeatsAcrossReports(
+        dated,
+        (row) => row.repeatKey ?? '',
+        (row) => row.reportId,
+      );
+      duplicatesRemoved += repeats;
+      if (repeats > 0) {
+        bump('expenditure_exact_repeat_other_report', repeats);
+      }
+      ctx.log.info('la_ethics.expenditure_repeats', { rows: repeats });
+      for (const row of [...unreadable, ...rows]) {
+        yield {
+          filerId: row.filerId,
+          reportId: row.reportId,
+          date: row.date,
+          amountCents: row.amountCents,
+          purposeCode: row.purposeCode,
+          purposeText: row.purposeText,
+          payeeName: row.payeeName,
+          payeeEntityCode: row.payeeEntityCode,
+          payeeZip: row.payeeZip,
+        };
+      }
+    },
+
     report() {
       const datasets: Record<
         string,
@@ -794,6 +1084,13 @@ export function makeLaEthicsAdapter(
           edition: headerDate(newest.lastModified) ?? today,
           downloaded_on: today,
           source_url: LA_FILE_BASE + newest.name,
+        };
+      }
+      if (today !== null && newestExpenditures !== null) {
+        datasets[LA_EXPENDITURE_DATASET_ID] = {
+          edition: headerDate(newestExpenditures.lastModified) ?? today,
+          downloaded_on: today,
+          source_url: LA_EXPENDITURE_BASE + newestExpenditures.name,
         };
       }
       return {

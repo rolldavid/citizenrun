@@ -254,6 +254,44 @@ describe('West Virginia counties family rules', () => {
     expect(track.closesOn.citation.citation).toBe('W. Va. Code § 3-5-7(c)');
     expect(track.closesTime?.citation.quote).toContain('before midnight');
     expect(track.whereToFile?.value).toBe('the clerk of the county commission');
+    const surveyor = trackOf(
+      { ...COMMISSION, templateKey: 'surveyor', officeTypeId: 'county-row-other' },
+      { date: '2026-05-12', kind: 'primary', party: 'republican' },
+      'party_primary',
+    );
+    expect(surveyor.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
+      ['petition_in_lieu_of_fee', { kind: 'fixed', count: 40 }],
+    ]);
+    const independent = trackOf(
+      COMMISSION,
+      { date: '2026-11-03', kind: 'general', party: null },
+      'independent',
+    );
+    expect(independent.petitionDue?.value).toBe(independent.closesOn.value);
+  });
+
+  it('uses the county clerk for write-in receipt without a primary postmark or clock', () => {
+    const general = { date: '2028-11-07', kind: 'general', party: null } as const;
+    const t = trackOf(SHERIFF, general, 'write_in');
+    expect(t.whereToFile?.value).toBe('the clerk of the county commission');
+    expect(t.whereToFile?.citation.citation).toContain('3-5-7(b)(2)');
+    expect(t.whereToFile?.citation.citation).toContain('3-6-4a(b)');
+    expect(t.closesOn.value).toBe('2028-09-19');
+    expect(t.closesOn.citation.citation).toContain('3-6-4a(c)(1)');
+    expect(t.opensOn).toBeNull();
+    expect(t.closesTime).toBeNull();
+    expect(trackOf(SHERIFF, { ...general, date: '2024-11-05' }, 'write_in').whereToFile).toBeNull();
+    for (const type of WV_COUNTY_RUN_PLAN_TYPES) {
+      const current = rules.runPlan(type, 'write_in', '2026-12-20');
+      if (!current) throw Error('Missing county write-in');
+      assertRunPlanTemplate(current, 'WV');
+      const note = (id: string) => current.steps.find((s) => s.id === id)?.note;
+      expect(note('check_eligibility')?.quote).toContain('political party nomination');
+      expect(note('prepare_declaration')?.quote).toContain('sworn statement');
+      expect(note('file_paperwork')?.quote).toContain('received');
+      expect(note('file_paperwork')?.ruleCitation).toContain('late vacancy');
+      expect(note('confirm_on_ballot')?.quote).toContain('certified');
+    }
   });
 
   it('the filing fee is a share of salary', () => {

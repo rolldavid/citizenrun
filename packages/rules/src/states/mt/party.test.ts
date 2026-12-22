@@ -165,12 +165,87 @@ describe('Montana party part', () => {
       ]);
       expect(plan.steps[0]?.note?.quote).toBe(RESIDENT_VOTER.quote);
     }
-    // The part answers no other track, so the generic template applies; nor before the years it serves.
+    // Before review only the ordinary nomination template is available.
     for (const track of [...TRACKS.filter((t) => t !== 'party_primary'), null]) {
       expect(rules.runPlan(PARTY_OFFICE_TYPE, track, '2026-02-17')).toBeNull();
     }
     expect(rules.runPlan('party-committee', 'party_primary', '2026-02-17')).toBeNull();
     expect(rules.runPlan(PARTY_OFFICE_TYPE, 'party_primary', '2021-12-31')).toBeNull();
+  });
+
+  it('keeps precinct write-in declarations distinct from nomination papers and party appointments', () => {
+    const plan = rules.runPlan(PARTY_OFFICE_TYPE, 'write_in', '2026-12-20');
+    if (!plan) throw Error('Missing Montana precinct write-in plan');
+    assertRunPlanTemplate(plan, 'MT');
+    const steps = new Map(plan.steps.map((item) => [item.id, item]));
+    expect(steps.get('choose_ballot_line')?.note?.quote).toContain(
+      'If a political party chooses to elect',
+    );
+    expect(steps.get('prepare_declaration')).toMatchObject({
+      when: 'always',
+      anchor: 'closes_on',
+      formKinds: ['declaration'],
+      note: { ruleCitation: 'MCA 13-38-201(4)(c)', quote: WRITE_IN_COUNTS.quote },
+    });
+    expect(steps.get('file_paperwork')?.note).toMatchObject({
+      ruleCitation: expect.stringContaining('MCA 13-10-211(5)'),
+      quote: expect.stringContaining('by electronic mail'),
+    });
+    expect(steps.get('file_paperwork')?.note?.quote).not.toContain('secretary of state');
+    expect(steps.get('collect_signatures')?.when).toBe('signatures');
+    expect(steps.has('register_committee')).toBe(false);
+    for (const office of [male, female]) {
+      const tracks = rules.filingTracks({
+        office,
+        contest: { date: '2028-06-06', kind: 'primary', party: 'democratic' },
+      });
+      expect(tracks.find((t) => t.track === 'write_in')).toMatchObject({
+        opensOn: null,
+        closesOn: { value: '2028-03-08' },
+        fee: { value: { kind: 'none' } },
+        whereToFile: {
+          value: 'the county election administrator',
+          citation: { citation: 'MCA 13-10-201(2)(b) via 13-10-211(1)' },
+        },
+      });
+      expect(tracks.find((t) => t.track === 'party_primary')?.whereToFile?.citation).toBe(
+        WHERE_TO_FILE,
+      );
+    }
+    expect(rules.runPlan(PARTY_OFFICE_TYPE, 'write_in', '2026-12-19')).toBeNull();
+    expect(rules.runPlan('party-committee', 'write_in', '2028-01-01')).toBeNull();
+    expect(rules.runPlan(PARTY_OFFICE_TYPE, 'independent', '2028-01-01')).toBeNull();
+  });
+
+  it('directs ordinary candidates to confirm the primary, request a current form and have it acknowledged', () => {
+    const ordinary = rules.runPlan(PARTY_OFFICE_TYPE, 'party_primary', '2028-01-01');
+    if (!ordinary) throw Error('Missing Montana primary plan');
+    assertRunPlanTemplate(ordinary, 'MT');
+    const steps = new Map(ordinary.steps.map((item) => [item.id, item]));
+    expect(steps.get('choose_ballot_line')?.note?.quote).toContain(
+      'administer the election itself',
+    );
+    expect(steps.get('prepare_declaration')).toMatchObject({
+      formKinds: ['declaration'],
+      anchor: 'closes_on',
+      note: {
+        sourceUrl: WHERE_TO_FILE.sourceUrl,
+        ruleCitation: expect.stringContaining('13-10-201(6)(c)'),
+        quote: expect.stringContaining('individuals requesting them'),
+      },
+    });
+    expect(steps.get('file_paperwork')?.note).toMatchObject({
+      sourceUrl: WHERE_TO_FILE.sourceUrl,
+      ruleCitation: expect.stringContaining('13-10-201(3)'),
+      quote: expect.stringContaining('acknowledged by an officer'),
+    });
+    expect(steps.get('file_paperwork')?.note?.quote).not.toContain('secretary of state');
+    expect(
+      rules.runPlan(PARTY_OFFICE_TYPE, 'party_primary', '2026-12-19')?.steps[3]?.note,
+    ).toBeNull();
+    expect(rules.runPlan(PARTY_OFFICE_TYPE, 'write_in', '2028-01-01')?.steps[3]?.note?.quote).toBe(
+      WRITE_IN_COUNTS.quote,
+    );
   });
 
   it('precinct committees file for the primary', async () => {
@@ -223,6 +298,8 @@ describe('Montana party part', () => {
               citation: WHERE_TO_FILE,
             });
             expect(declaration?.fee).toEqual({ value: { kind: 'none' }, citation: NO_FEE });
+            expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
+            expect(declaration?.withdrawalDeadline?.value).toBe(dates[2]);
           }
         }
       }

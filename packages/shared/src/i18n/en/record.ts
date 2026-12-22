@@ -85,6 +85,34 @@ export const record = {
       'As a {{office}} ({{fromYear}} to {{toYear}}): voted for {{x}} of {{count}} contested measure that would {{phrase}}.',
     prior_office_other:
       'As a {{office}} ({{fromYear}} to {{toYear}}): voted for {{x}} of {{count}} contested measures that would {{phrase}}.',
+    attendance_one:
+      'Voted on {{present, number}} of {{count, number}} roll call held from {{from, date}} to {{to, date}}.',
+    attendance_other:
+      'Voted on {{present, number}} of {{count, number}} roll calls held from {{from, date}} to {{to, date}}.',
+    attendance_excused_one: '{{count, number}} absence was excused.',
+    attendance_excused_other: '{{count, number}} absences were excused.',
+    committee_chair: 'Chair, {{committee}}.',
+    committee_vice_chair: 'Vice chair, {{committee}}.',
+    committee_ranking: 'Ranking member, {{committee}}.',
+    committee_member: 'Member, {{committee}}.',
+    committee_ex_officio: 'Ex officio member, {{committee}}.',
+    committee_role: '{{role}}, {{committee}}.',
+    exec_summary: 'In {{year}}: {{signed, number}} signed into law, {{vetoed, number}} vetoed.',
+    exec_signed: 'Signed {{identifier}}, "{{title}}".',
+    exec_vetoed: 'Vetoed {{identifier}}, "{{title}}".',
+    exec_line_item: 'Vetoed parts of {{identifier}}, "{{title}}", by line-item veto.',
+    exec_pocket: 'Pocket-vetoed {{identifier}}, "{{title}}".',
+    exec_unsigned: '{{identifier}}, "{{title}}", became law without a signature.',
+    exec_order: 'Issued Executive Order {{number}}, "{{title}}".',
+    exec_287g_jail_enforcement:
+      'The {{agency}} has a 287(g) agreement with ICE (jail enforcement model), signed {{signed, date}}.',
+    exec_287g_task_force:
+      'The {{agency}} has a 287(g) agreement with ICE (task force model), signed {{signed, date}}.',
+    exec_287g_warrant_service_officer:
+      'The {{agency}} has a 287(g) agreement with ICE (warrant service officer model), signed {{signed, date}}.',
+    exec_action: '{{action}} ({{date, date}}).',
+    from_minutes: 'From the published minutes of {{date, date}}.',
+    from_legistar: 'From the {{body}} voting record.',
     label_changed:
       'Label changed on {{date, date}}: {{oldPhrase}} to {{newPhrase}}, reason: {{reasonPhrase}}.',
     correction_in_force:
@@ -162,6 +190,24 @@ export const record = {
     newerLines: 'Some lines need a newer version of the app.',
     notFound: { title: 'That page is not available.' },
     section: { title: 'Record', method: 'How this is counted' },
+    lens: { label: 'Show', mine: 'Your issues', all: 'All topics' },
+    committees: { title: 'Committees' },
+    executive: {
+      title: 'Executive actions',
+      all_one: 'See the action',
+      all_other: 'See all {{count, number}} actions',
+    },
+    documents: {
+      title: 'Disclosures and ethics records',
+      open: 'Open the document',
+      quoted: '"{{quote}}"',
+      meta: '{{issuer}} · {{date, date}}',
+      metaYear: '{{issuer}} · {{year}}',
+    },
+    actions: {
+      title: 'Executive actions of {{name}}',
+      empty: 'No executive actions are listed for this person yet.',
+    },
     screen: { title: 'Record' },
     entry: { title: 'Record', subtitle: 'Recorded votes, each with its source.' },
     footer: {
@@ -203,6 +249,7 @@ export const record = {
       receipt: 'Official record · {{host}}',
       receiptOpen: 'Sources for this vote',
       measurePage: 'The measure and its labels',
+      minutesQuote: 'In the minutes',
     },
     option: {
       yes: 'Voted yes',

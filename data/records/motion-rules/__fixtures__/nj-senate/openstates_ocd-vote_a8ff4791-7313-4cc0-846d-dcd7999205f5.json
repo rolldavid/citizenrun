@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-04 20:52:50.610978+00",
+      "2026-01-13 16:19:07.011483+00",
+      "{}",
+      "ocd-vote/a8ff4791-7313-4cc0-846d-dcd7999205f5",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2025-06-02T04:00:00+00:00",
+      "pass",
+      "ocd-bill/02b01aa3-4a67-428c-a580-00091fa44a16",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "SJR154_upper_3RDG_FINAL_PASSAGE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "951c9eeb-3ec5-418d-b678-87fa0b113bad",
+        "yes",
+        "25",
+        "ocd-vote/a8ff4791-7313-4cc0-846d-dcd7999205f5"
+      ],
+      [
+        "401ab10f-e98a-4cbb-9a83-59a886c5f4cb",
+        "no",
+        "12",
+        "ocd-vote/a8ff4791-7313-4cc0-846d-dcd7999205f5"
+      ],
+      [
+        "342ebb44-cd66-4bcf-931b-57cc954becc4",
+        "other",
+        "3",
+        "ocd-vote/a8ff4791-7313-4cc0-846d-dcd7999205f5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-13 21:09:30.198147+00",
+      "2025-12-09 18:44:13.586017+00",
+      "{}",
+      "ocd-bill/02b01aa3-4a67-428c-a580-00091fa44a16",
+      "SJR 154",
+      "Directs BPU to investigate PJM Interconnection, L.L.C.'s Reliability Pricing Model; directs State to promote affordable energy practices and to urge PJM Interconnection, L.L.C. to implement certain reforms.",
+      "{\"joint resolution\"}",
+      "{\"PUBLIC UTIL\"}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2025-02-20T05:00:00+00:00",
+      "2025-08-15T04:00:00+00:00",
+      "Approved P.L.2025, JR-11.",
+      "2025-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b01250d7-6312-4c9b-ba89-1552b87bcbc0",
+        "Introduced Version",
+        "",
+        "ocd-bill/02b01aa3-4a67-428c-a580-00091fa44a16",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

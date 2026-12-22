@@ -1,10 +1,13 @@
-// The state funding run (PIPE-money-state): stage `s07-money-state`, one state's scope per run.
+// The state funding run (PIPE-money-state): stage `s07-money-state`, one state or local scope per
+// run, written under the scope's own folder; a local scope `<ST>-<LOCAL>` reads its state's inputs.
 // It refuses a state without a registered adapter, a scopes.yaml entry or a reviewed donor table
 // before it reads the bucket or makes a request (PC12B-32), then joins, windows, reads the
-// adapter through one pass of the contributor classifier (D-946), builds the six state tables,
-// the person windows' category breakdowns and the scope's category split, the link queue and a
-// run report, and writes them through the runner. Logs carry counts, state codes, stage ids,
-// filer ids and person keys only.
+// adapter through one pass of the contributor classifier (D-946), reads the reports' own summaries
+// where the adapter has them (D-944), builds the six state tables with each person cycle's totals
+// check, the person windows' category breakdowns and the scope's category split, the link and
+// agreement queues and a run report, and writes them through the runner. Where the adapter reads
+// expenditures it also writes the linked filers' spending lines and organisation payees by purpose
+// (step 4b). Logs carry counts, state codes, stage ids, filer ids and person keys only.
 import { looksPersonal } from '@citizenrun/shared';
 import {
   BDonorEntityNameSchema,
@@ -16,6 +19,8 @@ import {
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
   BMoneyScopeSchema,
+  BMoneySpendingLineSchema,
+  BMoneySpendingPayeeSchema,
 } from '@citizenrun/shared/kinds';
 import type { BMoneyCategoryBreakdown } from '@citizenrun/shared/kinds';
 import { hostAllowed } from '@citizenrun/shared/record';
@@ -44,11 +49,12 @@ import {
 import type { CycleMethodCents } from '../categories/state.ts';
 import { writeStageRows } from '../inputs.ts';
 import type { BEntityTopicLink } from '../topics.ts';
-import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
-import { loadNicknamePairs, loadStateDonorTable, loadStatePersons } from './inputs.ts';
+import { STATE_ADAPTERS, adapterScope, stateAdapterFor } from './adapters.ts';
+import { loadNicknamePairs, loadScopePersons, loadStateDonorTable } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
-import { USED_LINK_COUNTS, proposeLinks, usedLinks } from './join.ts';
+import { USED_LINK_COUNTS, ambiguousJurisdictionFilers, proposeLinks, usedLinks } from './join.ts';
 import type { StateLinkQueueItem, UsedLink } from './join.ts';
+import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder } from './local.ts';
 import {
   DonorTableConflict,
   buildStateReceipts,
@@ -57,19 +63,30 @@ import {
   donorIndex,
   inStateWindow,
   latestDatedRow,
+  latestSummaries,
   personTotals,
+  secondSourceSum,
   stateDonorEntities,
   withReviewedCategories,
 } from './rows.ts';
 import type { ClassifiedRow } from './rows.ts';
-import type { PersonTotals } from './rows.ts';
+import type { PersonTotals, SecondSource } from './rows.ts';
 import {
   ProfileInvalidError,
+  assertStatewideProfile,
   buildStatePersonCycles,
+  seatGroupOf,
   stateFinanceLinks,
   stateScopeRow,
   windowsFor,
 } from './scope.ts';
+import {
+  StateSpendingAgreementQueueSchema,
+  StateSpendingReportSchema,
+  buildStateSpendingLines,
+  loadStatePurposeMap,
+} from './spending.ts';
+import type { PurposeMapLookup, WindowExpenditures } from './spending.ts';
 import { StateTopicMatchReportSchema, matchReport } from './topics-match.ts';
 import {
   StateTopicQueuesSchema,
@@ -78,6 +95,7 @@ import {
   topicPages,
 } from './topics.ts';
 import type { StateTopicFiles, StateTopicQueueFile } from './topics.ts';
+import type { StateSecondSource } from './scope.ts';
 import type {
   CategoryCents,
   LinksFileEntry,
@@ -86,6 +104,7 @@ import type {
   StateFiler,
   StateScopeEntry,
   StateSpendingRow,
+  StateSummaryRow,
   StateWindow,
 } from './types.ts';
 
@@ -99,6 +118,11 @@ export type MoneyStateDeps = {
   readonly categoryFiles?: () => Promise<CategoryFiles>;
   /** Rule P's topic files (PIPE-money-topics step 2b); the repository's by default. */
   readonly topicFiles?: (repoRoot: string) => StateTopicFiles;
+  /**
+   * The reviewed spending purpose map's lookup; loads `data/funding/spending-purposes.yaml` by
+   * default when present in `repoRoot`.
+   */
+  readonly purposeMap?: () => PurposeMapLookup;
 };
 
 export type MoneyStateResult = {
@@ -135,9 +159,15 @@ const FILES = {
   breakdowns: 'money_category_breakdowns',
   topicLinks: 'entity_topic_links',
   labelChanges: 'label_changes',
+  spendingLines: 'money_spending_lines',
+  spendingPayees: 'money_spending_payees',
 } as const;
 
 const QUEUE_FILE = 'queue-state-links.json';
+/** The state's totals-check conflicts (D-944). */
+export const AGREEMENT_QUEUE_FILE = 'queue-state-agreement.json';
+/** The state's spending-lines conflicts (D-944). */
+export const SPENDING_AGREEMENT_QUEUE_FILE = 'queue-state-spending-agreement.json';
 const REPORT_FILE = 'report-state.json';
 /** Every issue's topic queue for the state (PIPE-money-topics step 2b). */
 export const STATE_TOPIC_QUEUE_FILE = 'queue-state-topics.json';
@@ -145,11 +175,13 @@ export const STATE_TOPIC_QUEUE_FILE = 'queue-state-topics.json';
 export const STATE_TOPIC_MATCH_FILE = 'report-topic-match.json';
 
 function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps {
+  const repoRoot = deps?.repoRoot ?? defaultRepoRoot();
   return {
-    repoRoot: deps?.repoRoot ?? defaultRepoRoot(),
+    repoRoot,
     adapters: deps?.adapters ?? STATE_ADAPTERS,
     categoryFiles: deps?.categoryFiles ?? (() => loadCategoryFiles()),
     topicFiles: deps?.topicFiles ?? loadStateTopicFiles,
+    purposeMap: deps?.purposeMap ?? (() => loadStatePurposeMap(repoRoot)),
   };
 }
 
@@ -157,6 +189,7 @@ function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps 
 // The precondition
 
 type Ready = {
+  readonly repoRoot: string;
   readonly entry: StateAdapterEntry;
   readonly scopeEntry: StateScopeEntry;
   readonly table: StateDonorTable & { readonly reviewedOn: string };
@@ -186,6 +219,7 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
     return { reason: 'no_reviewed_table' };
   }
   return {
+    repoRoot: deps.repoRoot,
     entry,
     scopeEntry,
     table: { ...table, reviewedOn: table.reviewedOn },
@@ -194,16 +228,19 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
   };
 }
 
-/** The registered states with a scopes.yaml entry and a reviewed donor table, ascending. */
+/**
+ * The registered scopes with a scopes.yaml entry and a reviewed donor table: the state scopes
+ * ascending, then the local scopes ascending.
+ */
 export function reviewedStates(deps: MoneyStateDeps): string[] {
   return deps.adapters
-    .map((entry) => entry.state)
+    .map((entry) => adapterScope(entry))
     .filter(
       (state) =>
         stateScopeEntry(deps.repoRoot, state) !== null &&
         (loadStateDonorTable(deps.repoRoot, state)?.reviewedOn ?? null) !== null,
     )
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort(scopeOrder);
 }
 
 /** A state the stage was asked to run although its precondition refuses it. */
@@ -225,6 +262,7 @@ const QueueItemSchema = z.strictObject({
   kind: z.enum([
     'state_link_proposed',
     'state_given_name_disagrees',
+    'state_office_unconfirmed',
     'state_ambiguous',
     'state_no_filer',
     'state_reviewed_filer_absent',
@@ -241,6 +279,8 @@ const QueueItemSchema = z.strictObject({
         'chamber_full_name',
         'full_name',
         'name_office_district_unique',
+        'office_full_name',
+        'jurisdiction_office_full_name',
       ])
       .nullable(),
     givenNameRule: z.enum(['exact', 'nickname', 'none', 'not_required']).nullable(),
@@ -255,9 +295,26 @@ export type StateLinkQueueFile = z.infer<typeof StateLinkQueueFileSchema>;
 const Count = z.int().min(0);
 const Counts = z.record(z.string(), Count);
 
+const AgreementItemSchema = z.strictObject({
+  personKey: z.string().min(1).max(600),
+  cycle: z.int().min(1976).max(2100),
+  totalReceiptsCents: z.int(),
+  secondSourceCents: z.int(),
+  /** The summary reports summed into the second source, ascending. */
+  reportIds: z.array(z.string().min(1).max(200)).min(1).max(5_000),
+});
+
+/**
+ * `queue-state-agreement.json`: each person cycle whose itemised receipts and the agency's own
+ * summaries conflict, sorted by person key then cycle; both figures as filed and no name (D-944).
+ */
+export const StateAgreementQueueFileSchema = z.array(AgreementItemSchema).max(100_000);
+export type StateAgreementQueueFile = z.infer<typeof StateAgreementQueueFileSchema>;
+
 /** `report-state.json`: counts only; no name, spelling or individual amount. */
 export const StateRunReportSchema = z.strictObject({
-  state: z.string().regex(/^[A-Z]{2}$/),
+  // The run's scope: a state code, or a local scope `<ST>-<LOCAL>`.
+  state: z.string().regex(MONEY_STATE_SCOPE_PATTERN),
   adapter: z.string().min(1).max(40),
   run_id: z.string().min(1).max(64),
   table_sha256: z.string().regex(/^[0-9a-f]{64}$/),
@@ -282,6 +339,12 @@ export const StateRunReportSchema = z.strictObject({
   // Rows written per giver kind and withheld kind, and windows left out; never a contributor count.
   category_breakdowns: Counts,
   category_unknown_codes: Count,
+  // The totals check (D-944): person cycles by agreement, and the summary rows read, kept (one per
+  // report) and dropped because their filer is not one of the window's.
+  totals_agreement: Counts,
+  summary_rows: Counts,
+  // The spending lines (step 4b): rows read and kept, lines by basis, filers by agreement.
+  spending_lines: StateSpendingReportSchema,
 });
 export type StateRunReport = z.infer<typeof StateRunReportSchema>;
 
@@ -408,6 +471,7 @@ const NO_TOTALS: PersonTotals = {
   organisationCents: null,
   partyCaucusCents: null,
   individualCents: null,
+  unclassifiedCents: null,
   firstDate: null,
   lastDate: null,
   rows: 0,
@@ -434,6 +498,7 @@ async function buildState(
   opts: StageOptions,
   ready: Ready,
   categoryFiles: () => Promise<CategoryFiles>,
+  purposeMap: PurposeMapLookup,
 ): Promise<StageResult> {
   const { entry, scopeEntry, table } = ready;
   const { profile } = entry;
@@ -443,8 +508,14 @@ async function buildState(
     passed('donor_table', `sha256=${table.sha256}; reviewed_on=${table.reviewedOn}`),
   ];
 
-  // Step 2: inputs.
-  const { persons, missing } = await loadStatePersons(ctx, state);
+  // Step 2: inputs, from the outputs of the scope's state.
+  const statewide = scopeEntry.statewide === true;
+  const {
+    persons,
+    missing,
+    localMissing = [],
+    jurisdictions = [],
+  } = await loadScopePersons(ctx, state, scopeEntry, ready.repoRoot);
   if (missing.includes('s02-known')) {
     return stopped([...checks, failed('input:s02-known', 'no complete output')]);
   }
@@ -453,6 +524,22 @@ async function buildState(
       missing.includes(stage)
         ? failed(`input:${stage}`, 'no complete output; officeholders only')
         : passed(`input:${stage}`),
+    );
+  }
+  if (statewide) {
+    // The statewide holders; without them the statewide offices' filed candidates only.
+    checks.push(
+      missing.includes('s09-people')
+        ? failed('input:s09-people', 'no complete output; no statewide holders')
+        : passed('input:s09-people'),
+    );
+  }
+  if (scopeEntry.local !== undefined) {
+    // The local offices' outputs; without one, the offices and holders the others give.
+    checks.push(
+      localMissing.length > 0
+        ? failed('input:local', `no complete output: ${localMissing.join(',')}`)
+        : passed('input:local'),
     );
   }
   const nicknames = await loadNicknamePairs(ctx);
@@ -495,7 +582,16 @@ async function buildState(
     rule,
     pairs: nicknames.pairs,
     today: ctx.today,
+    jurisdictions,
   });
+  if (profile.localOfficeOf !== undefined) {
+    // Filers whose filed jurisdiction name two jurisdictions share: none is placed, and so none
+    // is linked through the jurisdiction tier.
+    ctx.log.info('money_state.jurisdictions', {
+      state,
+      ambiguousFilers: ambiguousJurisdictionFilers({ filers, profile, jurisdictions }),
+    });
+  }
   const used = usedLinks({
     state,
     rule,
@@ -510,11 +606,20 @@ async function buildState(
   const linkPersonAbsent = used.links.length - links.length;
   let windows: StateWindow[];
   try {
+    assertStatewideProfile(rule, profile, filers);
     windows = windowsFor({
       rule,
       links,
-      chamberOf: (personKey) => personByKey.get(personKey)?.chamber ?? 'house',
+      chamberOf: (personKey) => {
+        const person = personByKey.get(personKey);
+        return person === undefined ? 'house' : person.chamber;
+      },
+      seatGroupOf: (personKey) => {
+        const person = personByKey.get(personKey);
+        return person === undefined ? 'house' : seatGroupOf(person);
+      },
       termYears: profile.termYears,
+      statewideTermYears: profile.statewideTermYears ?? null,
     });
   } catch (error) {
     if (error instanceof ProfileInvalidError) {
@@ -524,6 +629,11 @@ async function buildState(
   }
   const contributions: StateContributionRow[] = [];
   const spendingRows: StateSpendingRow[] = [];
+  // The reports' own summaries (D-944): every row read of the window's filers, in the order read.
+  const summaryRows: StateSummaryRow[] = [];
+  const summaryCounts = { read: 0, kept: 0, outside_filers: 0 };
+  // The expenditures and their reports' totals per window (step 4b); null without `expenditures`.
+  let expenditureReads: WindowExpenditures[] | null = null;
   // The individuals' cents by method each window's read added, summed per cycle (category_split).
   const individualCents = new Map<number, CategoryCents>();
   try {
@@ -539,9 +649,50 @@ async function buildState(
         spendingRows.push(...(await collect(adapter.spending(ctx, window))));
       }
     }
+    if (adapter.summaries !== undefined) {
+      for (const window of windows) {
+        const filerIds = new Set(window.filerIds);
+        for await (const row of adapter.summaries(ctx, window)) {
+          summaryCounts.read += 1;
+          if (!filerIds.has(row.filerId)) {
+            summaryCounts.outside_filers += 1;
+            continue;
+          }
+          summaryRows.push(row);
+        }
+      }
+    }
   } catch (error) {
     return adapterFailed(error);
   }
+  // Step 4b's reads fail on their own: a failed expenditure read keeps the receipts, writes no
+  // spending line for the state and fails the non-blocking `expenditure_error` check.
+  if (adapter.expenditures !== undefined) {
+    const reads: WindowExpenditures[] = [];
+    try {
+      for (const window of windows) {
+        reads.push({
+          window,
+          rows: await collect(adapter.expenditures(ctx, window)),
+          totals:
+            adapter.expenditureTotals === undefined
+              ? []
+              : await collect(adapter.expenditureTotals(ctx, window)),
+        });
+      }
+      expenditureReads = reads;
+    } catch (error) {
+      ctx.log.warn('money_state.expenditures_failed', { state, errorClass: errorClass(error) });
+      checks.push(
+        failed(
+          'expenditure_error',
+          `${errorClass(error)}; no spending line written; datasets ${profile.datasets.join(',')}`,
+        ),
+      );
+    }
+  }
+  const summaries = latestSummaries(summaryRows);
+  summaryCounts.kept = summaries.size;
   const adapterReport = adapter.report();
   await classifier.finish();
 
@@ -585,10 +736,11 @@ async function buildState(
     const filerIds = links
       .filter((link) => link.personKey === personKey && link.cycle === cycle)
       .map((link) => link.filerId);
-    const chamber = byChamber ? (personByKey.get(personKey)?.chamber ?? null) : null;
+    const person = personByKey.get(personKey);
+    const group = byChamber && person !== undefined ? seatGroupOf(person) : undefined;
     const window = windows.find(
       (w) =>
-        w.cycle === cycle && w.chamber === chamber && filerIds.some((f) => w.filerIds.includes(f)),
+        w.cycle === cycle && w.seatGroup === group && filerIds.some((f) => w.filerIds.includes(f)),
     );
     return { filerIds, window };
   };
@@ -607,6 +759,29 @@ async function buildState(
     totalsMemo.set(memoKey, totals);
     return totals;
   };
+  // The totals check (D-944): the summaries of the person's linked filers in the window.
+  const secondMemo = new Map<string, SecondSource | null>();
+  const secondOf = (personKey: string, cycle: number): SecondSource | null => {
+    const memoKey = JSON.stringify([personKey, cycle]);
+    if (secondMemo.has(memoKey)) {
+      return secondMemo.get(memoKey) ?? null;
+    }
+    const { filerIds, window } = personWindow(personKey, cycle);
+    const second = window === undefined ? null : secondSourceSum(filerIds, window, summaries);
+    secondMemo.set(memoKey, second);
+    return second;
+  };
+  const secondSourceOf = (personKey: string, cycle: number): StateSecondSource | null => {
+    const second = secondOf(personKey, cycle);
+    return second === null
+      ? null
+      : {
+          cents: second.cents,
+          url:
+            profile.reportUrl(second.latest.reportId, second.latest.filerId) ??
+            scopeEntry.state_site_url,
+        };
+  };
   const partyClassFiled = Object.values(profile.classes).includes('party_caucus');
   const { personCycles, racesPending } = buildStatePersonCycles({
     state,
@@ -614,10 +789,25 @@ async function buildState(
     persons,
     links,
     termYears: profile.termYears,
+    statewideTermYears: profile.statewideTermYears ?? null,
     totalsOf,
     partyClassFiled,
+    secondSourceOf,
     now,
   });
+  const agreementQueue: StateAgreementQueueFile = personCycles
+    .filter((row) => row.totals_agreement === 'conflict')
+    .map((row) => ({
+      personKey: row.person_key,
+      cycle: row.cycle,
+      totalReceiptsCents: row.total_receipts_cents ?? 0,
+      secondSourceCents: row.second_source_cents ?? 0,
+      reportIds: [...(secondOf(row.person_key, row.cycle)?.reportIds ?? [])],
+    }))
+    .sort(
+      (a, b) =>
+        (a.personKey < b.personKey ? -1 : a.personKey > b.personKey ? 1 : 0) || a.cycle - b.cycle,
+    );
   const financeLinks = stateFinanceLinks(state, links, now);
   const { entities, names } = stateDonorEntities(table, state);
   // PIPE-money-topics steps 2b and 8b: rule P over the reviewed donors, and the match report.
@@ -684,7 +874,15 @@ async function buildState(
     below_zero: 0,
   };
   let unknownCodes = 0;
-  for (const personCycle of personCycles) {
+  // A local scope's breakdowns are not stored (the breakdown key and table take a state or
+  // federal scope only): its covered person windows are counted as withheld.
+  const breakdownScope = !isLocalScope(state);
+  if (!breakdownScope) {
+    breakdownCounts['withheld_local_scope'] = personCycles.filter(
+      (row) => row.coverage === 'covered',
+    ).length;
+  }
+  for (const personCycle of breakdownScope ? personCycles : []) {
     if (personCycle.coverage !== 'covered') continue;
     const { filerIds, window } = personWindow(personCycle.person_key, personCycle.cycle);
     if (window === undefined) continue;
@@ -730,6 +928,15 @@ async function buildState(
       },
     });
   }
+  // Step 4b: the linked filers' spending lines by purpose.
+  const spending = buildStateSpendingLines({
+    scope: state,
+    profile,
+    stateSiteUrl: scopeEntry.state_site_url,
+    reads: expenditureReads,
+    purposeMap,
+    now,
+  });
   const split = stateCategorySplit([...perCycle.values()]).filter((entry) =>
     (scopeRow?.cycles ?? []).includes(entry.cycle),
   );
@@ -737,9 +944,18 @@ async function buildState(
     scopeRow === null ? [] : [{ ...scopeRow, category_split: split.length > 0 ? split : null }];
 
   // Step 5: checks.
-  const offHost = [...built.receipts, ...breakdowns]
-    .filter((row) => !hostAllowed(row.source_url, scopeEntry.official_hosts))
-    .map((row) => row.source_key);
+  const offHost = [
+    ...[...built.receipts, ...breakdowns, ...spending.lines, ...spending.payees]
+      .filter((row) => !hostAllowed(row.source_url, scopeEntry.official_hosts))
+      .map((row) => row.source_key),
+    ...[...personCycles, ...spending.lines]
+      .filter(
+        (row) =>
+          row.second_source_url !== null &&
+          !hostAllowed(row.second_source_url, scopeEntry.official_hosts),
+      )
+      .map((row) => row.source_key),
+  ];
   checks.push(
     offHost.length === 0
       ? passed('source_url_host')
@@ -755,6 +971,8 @@ async function buildState(
     { file: FILES.breakdowns, rows: breakdowns, schema: BMoneyCategoryBreakdownSchema },
     { file: FILES.topicLinks, rows: topics.links, schema: BEntityTopicLinkSchema },
     { file: FILES.labelChanges, rows: topics.changes, schema: BLabelChangeSchema },
+    { file: FILES.spendingLines, rows: spending.lines, schema: BMoneySpendingLineSchema },
+    { file: FILES.spendingPayees, rows: spending.payees, schema: BMoneySpendingPayeeSchema },
   ] as const;
   const schemaFailures = rowSchemaFailures(rowFiles);
   checks.push(
@@ -790,6 +1008,7 @@ async function buildState(
     proposals: countBy(proposals, (p) => p.outcome, [
       'proposed',
       'given_name_disagrees',
+      'office_unconfirmed',
       'ambiguous',
       'unique_name_match',
     ]),
@@ -808,6 +1027,7 @@ async function buildState(
       'party_caucus',
       'individual',
       'self',
+      'unclassified',
     ]),
     rows_dropped: Object.fromEntries(
       [...adapterReport.rowsDropped]
@@ -824,6 +1044,13 @@ async function buildState(
     requests: adapterReport.requests,
     category_breakdowns: breakdownCounts,
     category_unknown_codes: unknownCodes,
+    totals_agreement: countBy(personCycles, (row) => row.totals_agreement ?? 'none', [
+      'agrees',
+      'conflict',
+      'no_second_source',
+    ]),
+    summary_rows: { ...summaryCounts },
+    spending_lines: spending.report,
   };
 
   // Step 6: write, rows sorted by source_key, keys in schema order (the schema's parse).
@@ -837,6 +1064,13 @@ async function buildState(
     await writeStageRows(opts.out, FILES.breakdowns, BMoneyCategoryBreakdownSchema, breakdowns),
     await writeStageRows(opts.out, FILES.topicLinks, BEntityTopicLinkSchema, topics.links),
     await writeStageRows(opts.out, FILES.labelChanges, BLabelChangeSchema, topics.changes),
+    await writeStageRows(opts.out, FILES.spendingLines, BMoneySpendingLineSchema, spending.lines),
+    await writeStageRows(
+      opts.out,
+      FILES.spendingPayees,
+      BMoneySpendingPayeeSchema,
+      spending.payees,
+    ),
   ];
   const { out } = opts;
   if (out.writeJson === undefined) {
@@ -844,10 +1078,36 @@ async function buildState(
   }
   files.push(
     await out.writeJson(QUEUE_FILE, queue, StateLinkQueueFileSchema),
+    await out.writeJson(AGREEMENT_QUEUE_FILE, agreementQueue, StateAgreementQueueFileSchema),
     await out.writeJson(REPORT_FILE, report, StateRunReportSchema),
     await out.writeJson(STATE_TOPIC_QUEUE_FILE, topics.queues, StateTopicQueuesSchema),
     await out.writeJson(STATE_TOPIC_MATCH_FILE, topicMatch, StateTopicMatchReportSchema),
+    await out.writeJson(
+      SPENDING_AGREEMENT_QUEUE_FILE,
+      spending.queue,
+      StateSpendingAgreementQueueSchema,
+    ),
   );
+  ctx.log.info('money_state.totals_check', {
+    state,
+    agrees: report.totals_agreement['agrees'] ?? 0,
+    conflict: report.totals_agreement['conflict'] ?? 0,
+    noSecondSource: report.totals_agreement['no_second_source'] ?? 0,
+    summaryRows: summaryCounts.kept,
+  });
+  ctx.log.info('money_state.spending', {
+    state,
+    read: spending.report.read,
+    rows: spending.report.rows.kept,
+    lines: spending.lines.length,
+    payees: spending.payees.length,
+    filedCode: spending.report.lines_by_basis.filed_code,
+    purposeMap: spending.report.lines_by_basis.purpose_map,
+    none: spending.report.lines_by_basis.none,
+    agrees: spending.report.filers_by_agreement.agrees,
+    conflict: spending.report.filers_by_agreement.conflict,
+    noSecondSource: spending.report.filers_by_agreement.no_second_source,
+  });
   ctx.log.info('money_state.topics', {
     state,
     hits: topics.report.hits,
@@ -884,6 +1144,7 @@ function makeStage(
         opts,
         ready,
         deps.categoryFiles ?? (() => loadCategoryFiles()),
+        (deps.purposeMap ?? (() => loadStatePurposeMap(deps.repoRoot)))(),
       );
       onResult(result);
       return result;

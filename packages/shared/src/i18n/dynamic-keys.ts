@@ -159,6 +159,7 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   ...family('funding', 'committeeKind', funding.committeeKind, NESTED_PHRASE),
   ...family('funding', 'electionIn', funding.electionIn, NESTED_PHRASE),
   ...family('funding', 'electionYear', funding.electionYear, NESTED_PHRASE),
+  ...family('funding', 'purpose', funding.purpose, NESTED_PHRASE),
   { key: 'funding:windowOne', reason: NESTED_PHRASE },
   { key: 'funding:windowRange', reason: NESTED_PHRASE },
   ...family('record', 'changeReason', record.changeReason, NESTED_PHRASE),

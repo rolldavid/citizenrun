@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:24.299392+00",
+      "2026-11-30 15:55:09.774124+00",
+      "{}",
+      "ocd-vote/1bbf1c41-8240-4306-878a-9c7dedb641e7",
+      "av0002",
+      "ADOPTION",
+      "{passage}",
+      "2025-01-06T06:00:00+00:00",
+      "pass",
+      "ocd-bill/bba63dbe-30e5-409c-9b45-8a9ac79e4c12",
+      null,
+      "055c38dd-ffa2-4b92-b019-d8b584d51933",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "av0002-AR2"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "494738ec-460c-47da-af91-4686c1a50437",
+        "yes",
+        "84",
+        "ocd-vote/1bbf1c41-8240-4306-878a-9c7dedb641e7"
+      ],
+      [
+        "650ecd48-e1e1-49df-9a64-ef15f9dc103d",
+        "no",
+        "14",
+        "ocd-vote/1bbf1c41-8240-4306-878a-9c7dedb641e7"
+      ],
+      [
+        "a47341cf-bde1-4d91-9e59-5453d07680c3",
+        "not voting",
+        "1",
+        "ocd-vote/1bbf1c41-8240-4306-878a-9c7dedb641e7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-06 22:09:15.679143+00",
+      "2026-10-31 02:45:40.313318+00",
+      "{\"status\": \"Status: A - Adopted\"}",
+      "ocd-bill/bba63dbe-30e5-409c-9b45-8a9ac79e4c12",
+      "AR 2",
+      "Relating to: establishing the assembly committee structure and names for the 2025-2026 legislative session.",
+      "{resolution}",
+      "{\"Legislature — Committees\",\"Legislature — Procedure\",\"Legislature — Rules — Assembly\"}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "055c38dd-ffa2-4b92-b019-d8b584d51933",
+      "2025-01-06T06:00:00+00:00",
+      "2025-01-06T06:00:00+00:00",
+      "Adopted, Ayes 84, Noes 14",
+      "2025-01-06T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8a649442-188b-4912-bf4f-a12752232289",
+        "Resolution Text",
+        "",
+        "ocd-bill/bba63dbe-30e5-409c-9b45-8a9ac79e4c12",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

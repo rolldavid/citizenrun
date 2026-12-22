@@ -1,5 +1,5 @@
-import type { ErrorCode, OfficeDetail } from '@citizenrun/shared';
-import { useEffect, useMemo, useRef } from 'react';
+import type { DeclarationView, ErrorCode, OfficeDetail } from '@citizenrun/shared';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useOfficeToggles, useRunOffice } from '@/features/office';
 import type { OfficeActions } from '@/lib/view-models/common.types';
@@ -15,6 +15,7 @@ import { links } from '@/platform/links';
 
 import { calendarEventsOf } from '../data/calendar-events';
 import type { RunCalendarEvent } from '../data/calendar-events';
+import { useAnswerFiledSurvey } from '../data/use-answer-filed-survey';
 import { useCalendarFlow } from '../data/use-calendar-flow';
 import { useDeclaration } from '../data/use-declaration';
 import { useDeclarationForms } from '../data/use-declaration-forms';
@@ -26,6 +27,7 @@ import type { DeclarationChange } from '../data/use-update-declaration';
 import { useWithdrawDeclaration } from '../data/use-withdraw-declaration';
 
 import {
+  claimSurveyDue,
   formEntriesOf,
   formsStateOf,
   officeHrefOf,
@@ -56,11 +58,59 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
 
   const officeId = officeData?.id ?? '';
   const officeHref = officeHrefOf(slug);
+
+  // The filing question, held in this mount only: nothing on the device remembers it.
+  const [surveyMode, setSurveyMode] = useState<'filed' | 'claim' | null>(null);
+  const surveyModeRef = useRef<'filed' | 'claim' | null>(null);
+  // The declarations already checked for the claim trigger in this mount.
+  const claimChecked = useRef(new Set<string>());
+  const openSurvey = useCallback((mode: 'filed' | 'claim') => {
+    surveyModeRef.current = mode;
+    setSurveyMode(mode);
+  }, []);
+  const { send: sendAnswer } = useAnswerFiledSurvey();
+
+  const onSaved = useCallback(
+    (change: DeclarationChange) => {
+      // Trigger 1: the runner ticked "I filed" on a plan that was not filed.
+      if (
+        change.kind === 'filed' &&
+        change.source === 'user' &&
+        change.filed &&
+        change.wasFiled === false
+      ) {
+        openSurvey('filed');
+      }
+    },
+    [openSurvey],
+  );
   const update = useUpdateDeclaration({
     declarationId: declarationId ?? '',
     officeId,
     officeSlug: slug,
+    onSaved,
   });
+  const { change: changeDeclaration } = update;
+
+  const onAnswer = useCallback(
+    (answer: 'yes' | 'no' | null) => {
+      const mode = surveyModeRef.current;
+      // A second press after the dialog closed sends nothing.
+      if (mode === null) {
+        return;
+      }
+      if (answer !== null) {
+        sendAnswer(answer);
+      }
+      surveyModeRef.current = null;
+      setSurveyMode(null);
+      if (mode === 'claim') {
+        // The plan is marked filed so the question does not return on the next visit.
+        changeDeclaration({ kind: 'filed', filed: true, source: 'claimSurvey' });
+      }
+    },
+    [sendAnswer, changeDeclaration],
+  );
   const withdrawal = useWithdrawDeclaration({
     declarationId: declarationId ?? '',
     officeId,
@@ -155,7 +205,7 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
       fill: fillFlow.fill,
       calendar: { ...calendarFlow, events, subscribeHref: SUBSCRIBE_HREF },
       push,
-      filedSurvey: null,
+      filedSurvey: { open: surveyMode !== null, onAnswer },
       onToggleStep: (stepId, done) => {
         write({ kind: 'step', stepId, done });
       },
@@ -176,7 +226,7 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
         write({ kind: 'petition', collected });
       },
       onSetFiled: (filed) => {
-        write({ kind: 'filed', filed });
+        write({ kind: 'filed', filed, source: 'user', wasFiled: found.declaration.filed });
       },
       onWithdraw: () => {
         if (online) withdrawal.withdraw();
@@ -201,6 +251,24 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
     },
     online,
   );
+
+  // Trigger 2: an approved claim linked the plan to a candidacy that is not marked filed. Asked once
+  // per declaration in this mount; closing the question marks the plan filed.
+  const shownDeclaration: DeclarationView | null =
+    view.status === 'ready' && view.data?.kind === 'plan' ? view.data.declaration : null;
+  const shownStale = view.status === 'ready' && view.stale;
+  useEffect(() => {
+    if (
+      shownDeclaration === null ||
+      !claimSurveyDue(shownDeclaration, shownStale) ||
+      claimChecked.current.has(shownDeclaration.id)
+    ) {
+      return;
+    }
+    claimChecked.current.add(shownDeclaration.id);
+    openSurvey('claim');
+  }, [shownDeclaration, shownStale, openSurvey]);
+
   switch (view.status) {
     case 'error':
       return {

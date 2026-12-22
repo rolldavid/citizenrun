@@ -36,6 +36,9 @@ beforeEach(async () => {
     status: 'current',
     activatedAt: testApp.deps.clock.now(),
   });
+  // A tile response can precede the asynchronous usage counter write. Drain it
+  // before the next case resets storage and asserts the starting count.
+  return () => tileServerFor(testApp.deps).settled();
 });
 
 function pathOf(level: string, tile: TileXY): string {
@@ -216,6 +219,7 @@ describe('GET /tiles/:version/districts/:level/:z/:x/:y.mvt', () => {
     await resetStorage();
     const replica = await createTestApp();
     const second = await districtFeatures('local', tile, replica);
+    await tileServerFor(replica.deps).settled();
     expect(replica.statementCount()).toBeGreaterThan(1);
     const ids = first.map((feature) => feature.id);
     expect(second.map((feature) => feature.id)).toEqual(ids);

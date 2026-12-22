@@ -4,17 +4,18 @@ import {
   BundlePointerSchema,
   FilingMatchReceiptSchema,
   FRESHNESS_FAMILIES,
+  LOAD_KINDS,
   filingMatchReceiptKey,
 } from '@citizenrun/shared';
 import { KindPointerSchema } from '@citizenrun/shared/kinds';
 import type { OpsSnapshot } from '@citizenrun/shared';
 import { CoverageStatsSchema } from '../bundle/coverage.ts';
 import type { CoverageStats } from '../bundle/coverage.ts';
+import { currentLoads } from '../bundle/load-status.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 
 type ReportInputs = Pick<OpsSnapshot, 'sources' | 'coverage' | 'generated_at'>;
-const KINDS = ['full', 'filings', 'records', 'money'] as const;
 const HOUR = 3_600_000;
 function publicationAge(now: string, at: string) {
   const hours = Math.floor((Date.parse(now) - Date.parse(at)) / HOUR);
@@ -129,7 +130,14 @@ export async function deliverySummary(
     'Publication ages show when a bundle was written. Only a matching worker receipt confirms a filing match pass.',
     '',
   ];
-  for (const kind of KINDS) {
+  const loads = await currentLoads(bucket, new Date(snapshot.generated_at));
+  if (!loads)
+    warnings.push(
+      'Database load report missing, invalid or out of date. App editions are unconfirmed.',
+    );
+  else lines.push('Database checked · ' + loads.checked_at, '');
+  for (const kind of LOAD_KINDS) {
+    const attempt = loads?.loads.find((row) => row.kind === kind);
     const pointer =
       kind === 'full' || kind === 'filings'
         ? await bucket.readIndexFile(bucketKeys.pointer(kind), BundlePointerSchema)
@@ -139,11 +147,38 @@ export async function deliverySummary(
           );
     if (!pointer || pointer.kind !== kind) {
       warnings.push(kind + ' publication missing or invalid');
+      if (attempt?.active) lines.push('- ' + kind + ' · active ' + attempt.active.version);
       continue;
     }
     const { version, published_at: published } = pointer;
     const age = publicationAge(snapshot.generated_at, published);
     lines.push('- ' + kind + ' · ' + version + ' · ' + age);
+    if (!attempt) {
+      lines.push('  - Database acceptance unconfirmed');
+      if (loads) warnings.push(kind + ' has no database load record');
+    } else {
+      const failed = attempt.failed_gate ? ' · ' + attempt.failed_gate : '';
+      lines.push(
+        '  - Last attempt · ' + attempt.latest + ' · ' + attempt.status + failed,
+        '  - Active in app · ' +
+          (attempt.active
+            ? attempt.active.version + ' · ' + attempt.active.loaded_at
+            : 'none confirmed'),
+      );
+      if (attempt.active?.version !== version) {
+        const reason =
+          attempt.latest === version ? attempt.status + failed : 'awaiting database confirmation';
+        warnings.push(
+          kind +
+            ' publication ' +
+            version +
+            ' · ' +
+            reason +
+            ' · active ' +
+            (attempt.active?.version ?? 'none confirmed'),
+        );
+      }
+    }
     if (kind === 'full' && Date.parse(snapshot.generated_at) - Date.parse(published) > 48 * HOUR)
       warnings.push('Full publication is over 48 hours old');
     if (kind === 'full' && snapshot.coverage?.version !== version)

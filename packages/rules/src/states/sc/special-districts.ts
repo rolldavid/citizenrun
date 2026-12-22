@@ -22,8 +22,8 @@ import type {
 } from '../../types.ts';
 
 const STATE = 'SC';
-const TITLE_48 = 'https://www.scstatehouse.gov/code/t48c009.php';
-const TITLE_7 = 'https://www.scstatehouse.gov/code/t07c013.php';
+const TITLE_48 = 'https://www.scstatehouse.gov/code/t48c009';
+const TITLE_7 = 'https://www.scstatehouse.gov/code/t07c013';
 
 /** The commissioners' nonpartisan election held with the general election (48-9-1220, 7-13-10). */
 export const SC_DISTRICT_SWCD = 'sc_district_swcd';
@@ -58,6 +58,11 @@ const WHERE_TO_FILE = cite(
   TITLE_48,
   'S.C. Code § 48-9-1220',
   'To be placed on the ballot for county offices, each candidate shall submit to the county election commission a nominating petition with the signatures of one hundred qualified registered electors or one percent of the qualified registered electors of the district, whichever is lesser.',
+);
+const WITHDRAWAL = cite(
+  TITLE_7,
+  'S.C. Code § 7-13-390',
+  'After the proper officer, board of voter registration and elections or other authority has been notified of the nomination, as hereinbefore specified, of any candidate for office, he shall not withdraw such nomination unless upon the written request of the candidate so nominated made at least thirty days before the day of election.',
 );
 
 function yearOf(d: IsoDate): number {
@@ -116,7 +121,7 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
       signatures: null,
       alternatives: [],
       whereToFile: computed('the county election commission', WHERE_TO_FILE),
-      withdrawalDeadline: null,
+      withdrawalDeadline: computed(addDays(contestRef.date, -30), WITHDRAWAL),
     },
   ];
 }

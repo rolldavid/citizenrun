@@ -1,0 +1,13 @@
+{
+  "url": "https://cfrs.sos.nd.gov/api/Public-Service/AccessReport/getDataDownloadfile/1019",
+  "fetchedAt": "2026-12-21T11:55:14.044Z",
+  "sha256": "b54f391a0351b99cca3171d6bfb7c6e1ba86fea544f20a61d27388a928da89b8",
+  "contentType": "text/csv",
+  "originalSha256": "7656e04233f60f39c86325faa1560459d3f98f382004ebe63d2087fa2ad33914",
+  "transformations": [
+    "cut to 18 rows of the 2026 contributions file: a candidate of each chamber, a statewide candidate, further category and type pairs, an organisation's spellings",
+    "redacted: individuals' and the candidates' own names and employers, and other candidates' names as contributors, replaced by fixture values",
+    "redacted: every address replaced by a fixture value",
+    "registrants, committees, candidates, types, categories, dates, amounts and filed dates as filed; lines end in LF"
+  ]
+}

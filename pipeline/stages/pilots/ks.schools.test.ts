@@ -207,6 +207,33 @@ describe('KS school and education boards', () => {
     expect([butler.body_size, butler.term_years, butler.partisan]).toEqual([6, 4, false]);
   });
 
+  it('keeps governance and adds each school board’s own levy, staff pay and investment powers', () => {
+    for (const title of [KCK_BOARD, KCKCC_BOARD, BUTLER_BOARD]) {
+      const slug = officeTitled(title).slug;
+      const powers = run.expand.officePowers.filter((p) => p.office_key === slug);
+      expect(powers.map((p) => p.power_id).sort()).toEqual([
+        'property-tax-levy',
+        'public-employee-bargaining',
+        'public-fund-investment',
+        'school-governance',
+      ]);
+      const district = title === KCK_BOARD;
+      expect(powers.find((p) => p.power_id === 'property-tax-levy')?.quote).toContain(
+        district
+          ? 'not to exceed the statutorily prescribed mill rate'
+          : 'community college maintenance and operation',
+      );
+      expect(powers.find((p) => p.power_id === 'public-employee-bargaining')?.quote).toContain(
+        district
+          ? 'compensation fixed by the board'
+          : 'fix their compensation and terms of employment',
+      );
+      expect(powers.find((p) => p.power_id === 'public-fund-investment')?.quote).toContain(
+        'the investment of which is not subject to or regulated by any other statute',
+      );
+    }
+  });
+
   it('a unit no entry applies to gets its placeholder', () => {
     // Fort Leavenworth's board is appointed (K.S.A. 72-1210(a)) and Washburn University's regents
     // are appointed (K.S.A. 13-13a04): no entry applies, so each gets PIPE-expand step 3's
@@ -221,6 +248,7 @@ describe('KS school and education boards', () => {
         key,
       ).toEqual([['school-board', title, 1, true]]);
       const [office] = offices;
+      expect(run.expand.officePowers.filter((p) => p.office_key === office?.slug)).toEqual([]);
       expect(office?.filing_fee_cents ?? null).toBeNull();
       expect(office?.where_to_file ?? null).toBeNull();
       expect(electionsOf(run, office?.slug ?? '')).toEqual([]);
@@ -319,29 +347,56 @@ function byPower(a: readonly [string, ...unknown[]], b: readonly [string, ...unk
   return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
 }
 
-/** K.S.A. 12-1675(a) lets a school district and a community college invest idle money. */
+/** K.S.A. 12-1675 lets a school district and a community college invest idle money. */
 const INVESTMENT: PowerRow = [
   'public-fund-investment',
   2,
   KSA('ch12', '012_016_0075'),
-  'K.S.A. 12-1675(a)',
+  'K.S.A. 12-1675(a) and (b), idle funds subject to statutory investment limits',
 ];
 
 /** A unified school district's board of education. */
 const BOARD_POWERS: readonly PowerRow[] = [
   ['school-governance', 3, KSA('ch72', '072_011_0034'), 'K.S.A. 72-1134(a)'],
-  ['property-tax-levy', 2, KSA('ch72', '072_051_0047'), 'K.S.A. 72-5147(a)'],
-  ['public-employee-bargaining', 2, KSA('ch72', '072_022_0028'), 'K.S.A. 72-2228(a)'],
-  ['school-tax-abatements', 2, KSA('ch12', '012_017_0071'), 'K.S.A. 12-1771(d)'],
+  [
+    'property-tax-levy',
+    2,
+    KSA('ch72', '072_053_0113'),
+    'K.S.A. 72-53,113, capital outlay levy subject to resolution, statutory limits and protest procedures',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    KSA('ch72', '072_011_0034'),
+    'K.S.A. 72-1134(a), administrator compensation',
+  ],
   INVESTMENT,
 ];
 
-/** A community college's board of trustees. */
+/** The Kansas City board and the general community college entry. */
 const COLLEGE_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, KSA('ch71', '071_002_0001'), 'K.S.A. 71-201(b)(4)'],
+  [
+    'property-tax-levy',
+    2,
+    KSA('ch71', '071_002_0004'),
+    'K.S.A. 71-204(a) and (b), maintenance and operation levy subject to statutory reductions',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    KSA('ch71', '071_002_0001'),
+    'K.S.A. 71-201(b)(5), compensation of administrative and teaching staff',
+  ],
+  INVESTMENT,
+];
+
+/** Cowley College's board of trustees. */
+const COWLEY_POWERS: readonly PowerRow[] = [
   ['school-governance', 3, KSA('ch71', '071_002_0001'), 'K.S.A. 71-201(b)(4)'],
   ['property-tax-levy', 3, KSA('ch71', '071_002_0004'), 'K.S.A. 71-204(a)'],
   ['public-employee-bargaining', 2, KSA('ch71', '071_002_0001'), 'K.S.A. 71-201(b)(5)'],
-  INVESTMENT,
+  ['public-fund-investment', 2, KSA('ch12', '012_016_0075'), 'K.S.A. 12-1675(a)'],
 ];
 
 const COLLEGE_KEYS = [
@@ -422,24 +477,29 @@ describe('Kansas statute pass, school', () => {
   it('statute powers carry their quotes', () => {
     expect(entryPowers('board-of-education')).toEqual(BOARD_POWERS);
     for (const key of COLLEGE_KEYS) {
-      expect(entryPowers(key), key).toEqual(COLLEGE_POWERS);
+      expect(entryPowers(key), key).toEqual(
+        key === 'community-college-board-of-trustees-cowley' ? COWLEY_POWERS : COLLEGE_POWERS,
+      );
     }
     for (const key of STATE_BOARD_KEYS) {
       expect(entryPowers(key), key).toEqual([
         ['state-education-policy', 2, CONSTITUTION_ART_6_2, 'Kan. Const. art. 6, § 2(a)'],
       ]);
     }
-    // The board of education, like the county, ends a city's tax increment district by finding it
-    // harms the district: the power is a veto the board shares with the county.
+    // The board's list replaces the school-board defaults, so the tax increment veto is not carried.
     expect(
-      mergedEntry('board-of-education').powers.find((p) => p.power === 'school-tax-abatements')
-        ?.quote,
-    ).toBe(
-      'No privately owned property subject to ad valorem taxes shall be acquired and redeveloped under the provisions of K.S.A. 12-1770 et seq., and amendments thereto, if the board of county commissioners or the board of education levying taxes on such property determines by resolution adopted within 30 days following the conclusion of the hearing for the establishment of the redevelopment district or bioscience development district required by subsection (b) that the proposed redevelopment district or bioscience development district will have an adverse effect on such county or school district.',
-    );
+      mergedEntry('board-of-education').powers.some((p) => p.power === 'school-tax-abatements'),
+    ).toBe(false);
     // The trustees fix the levy themselves.
     expect(
       mergedEntry('community-college-board-of-trustees').powers.find(
+        (p) => p.power === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'For the purpose of community college maintenance and operation, the board of trustees is authorized to levy a tax on the taxable tangible property of the community college district.',
+    );
+    expect(
+      mergedEntry('community-college-board-of-trustees-cowley').powers.find(
         (p) => p.power === 'property-tax-levy',
       )?.quote,
     ).toBe(
@@ -463,7 +523,8 @@ describe('Kansas statute pass, school', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Every school-board default is carried at its relevance, now quoted, beside the investment row.
+    // The board's own list replaces the school-board defaults: the levy, staff pay and governance
+    // at the defaults' relevance, the investment row beside them, and no tax increment veto.
     expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
       ['property-tax-levy', 2],
       ['public-employee-bargaining', 2],
@@ -475,7 +536,6 @@ describe('Kansas statute pass, school', () => {
       ['public-employee-bargaining', 2],
       ['public-fund-investment', 2],
       ['school-governance', 3],
-      ['school-tax-abatements', 2],
     ]);
     // The State Board's one default, at the default's relevance: the legislature finances the
     // schools (Kan. Const. art. 6, § 6(b)).

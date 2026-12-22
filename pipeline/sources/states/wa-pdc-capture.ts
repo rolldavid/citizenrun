@@ -1,12 +1,18 @@
 // The `wa-pdc` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/wa-pdc-capture.ts <mode> ...
-// Modes: `fixtures --out <dir>` (the adapter's saved samples), `check-links [--reports <n,n,n>]`
-// (the two report link forms' statuses) and `check-sum --spelling "<s>" --committees <id,id>
-// --year <yyyy>` (one organisation's filed dollars and rows). Test and capture code only: no
+// Modes: `fixtures --out <dir>` (the adapter's saved samples), `expenditure-fixtures --out <dir>
+// --committees <id,id> --year <yyyy>` (the expenditure and campaign summary samples),
+// `check-links [--reports <n,n,n>]` (the two report link forms' statuses) and `check-sum
+// --spelling "<s>" --committees <id,id> --year <yyyy>` (one organisation's filed dollars and
+// rows). Test and capture code only: no
 // command imports it. Every request goes through the pipeline's fetcher (`stream`), with the
 // project's user agent and every rule of the crawl policy. A full-row response is redacted in
 // memory and only the redacted copy is written; unredacted bytes never reach the disk. The tool
 // never uses the pipeline's home bucket.
+// `fixtures --only statewide` writes the statewide files alone. `local-fixtures --out <dir>` writes
+// the local campaigns' samples, `local-jurisdictions --year <yyyy> --out <dir>` one year's local
+// offices and jurisdictions for the hand check of the jurisdiction names, and `check-local-filers`
+// sends the adapter's local filer queries and prints each group's rows and time.
 import { createHash } from 'node:crypto';
 import { existsSync, realpathSync, rmSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -23,16 +29,32 @@ import type { RunContext } from '../../lib/runner.ts';
 import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import { writeFixture } from '../../testing/money-fixtures.ts';
 import {
+  EXPENDITURE_SELECT,
   FILER_SELECT,
   IE_SELECT,
   ORG_SELECT,
+  SUMMARY_SELECT,
   WA_PDC_CONTRIBUTIONS,
+  WA_PDC_EXPENDITURES,
   WA_PDC_IE,
   WA_PDC_METADATA,
+  WA_NOT_ITEMISED_LABEL,
+  WA_LOCAL_FILER_OFFICE_GROUPS,
+  WA_LOCAL_OFFICES,
+  WA_PDC_SUMMARY,
+  WA_POSITION_COLUMN,
   WA_RESPONSE_MAX_BYTES,
+  WA_STATEWIDE_OFFICES,
   buildSoqlUrl,
+  localFilerGroup,
+  localFilerSelect,
+  waFilerWhere,
+  waLocalFilerWhere,
+  waLocalOfficeOf,
   waPdcReportUrl,
+  waPositionSeat,
 } from './wa-pdc.ts';
+import type { WaDatasetId } from './wa-pdc.ts';
 
 /** The pipeline's home bucket, which this tool never uses. */
 const HOME_BUCKET = 'data';
@@ -119,7 +141,37 @@ export const WA_FIXTURE_NAMES = [
   'individual-sums.json',
   'ie.json',
   'ie-full.json',
+  'offices.json',
+  'ie-offices.json',
+  'statewide-filers.json',
 ] as const;
+
+/** The statewide campaign the fixture keeps: every candidate committee of one office and year. */
+const STATEWIDE_CAPTURE = { office: 'GOVERNOR', year: 2024 } as const;
+const OFFICES_MAX = 1000;
+
+/** The fixture files `expenditure-fixtures` writes, each with its sidecar. */
+export const WA_EXPENDITURE_FIXTURE_NAMES = [
+  'metadata-expenditures.json',
+  'metadata-summary.json',
+  'expenditure-codes.json',
+  'expenditures.json',
+  'expenditures-full.json',
+  'summary.json',
+] as const;
+
+/** The fixture files `local-fixtures` writes, each with its sidecar. */
+export const WA_LOCAL_FIXTURE_NAMES = [
+  'local-offices.json',
+  'local-filers.json',
+  'local-mini.json',
+  'local-mini-filers.json',
+] as const;
+
+type FixtureName =
+  | (typeof WA_FIXTURE_NAMES)[number]
+  | (typeof WA_EXPENDITURE_FIXTURE_NAMES)[number]
+  | (typeof WA_LOCAL_FIXTURE_NAMES)[number];
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
 export class CaptureUsageError extends Error {
@@ -418,7 +470,7 @@ type Written = { name: string };
 async function write(
   ctx: RunContext,
   out: string,
-  name: (typeof WA_FIXTURE_NAMES)[number],
+  name: FixtureName,
   bytes: Buffer,
   raw: Raw,
   transformations: string[] | null,
@@ -435,8 +487,12 @@ async function write(
 async function captureMetadata(
   ctx: RunContext,
   out: string,
-  datasetId: 'kv7h-kjye' | '67cp-h962',
-  name: 'metadata-contributions.json' | 'metadata-ie.json',
+  datasetId: WaDatasetId,
+  name:
+    | 'metadata-contributions.json'
+    | 'metadata-ie.json'
+    | 'metadata-expenditures.json'
+    | 'metadata-summary.json',
 ): Promise<Written> {
   const raw = await streamRaw(ctx, WA_PDC_METADATA(datasetId));
   const json = JSON.parse(raw.bytes.toString('utf8')) as { columns?: unknown };
@@ -605,9 +661,70 @@ async function extraCampaigns(ctx: RunContext, committees: readonly string[]): P
     .map(([id]) => id);
 }
 
+/**
+ * The statewide files, each unchanged: the `office` values of candidates' rows since the floor with
+ * their row counts, the spending dataset's office types and offices, and the filer query's groups
+ * of one statewide office and year.
+ */
+async function captureStatewide(ctx: RunContext, out: string): Promise<Written[]> {
+  const fromYear = String(STATE_MONEY_FIRST_YEAR);
+  const offices = await streamRaw(
+    ctx,
+    contributionsQuery({
+      $select: 'office,count(id) AS row_count',
+      $where: `type='Candidate' AND election_year >= ${fromYear}`,
+      $group: 'office',
+      $order: 'office',
+      $limit: String(OFFICES_MAX),
+    }),
+  );
+  const ieOffices = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_IE, {
+      $select: 'candidate_office_type,candidate_office,count(id) AS row_count',
+      $where: `election_year >= ${fromYear}`,
+      $group: 'candidate_office_type,candidate_office',
+      $order: 'candidate_office_type,candidate_office',
+      $limit: String(OFFICES_MAX),
+    }),
+  );
+  if (!Object.hasOwn(WA_STATEWIDE_OFFICES, STATEWIDE_CAPTURE.office)) {
+    throw new CaptureUsageError(
+      `${STATEWIDE_CAPTURE.office} is not a statewide office of the adapter`,
+    );
+  }
+  const statewide = await streamRaw(
+    ctx,
+    contributionsQuery({
+      $select: FILER_SELECT.join(','),
+      $where: `${waFilerWhere()} AND office='${STATEWIDE_CAPTURE.office}' AND election_year=${String(STATEWIDE_CAPTURE.year)}`,
+      $group: 'committee_id,filer_id,filer_name,office,legislative_district,election_year',
+      $order: 'committee_id,filer_name',
+      $limit: String(FILERS_MAX),
+    }),
+  );
+  if (rowsOf(statewide).length === 0) {
+    throw new CaptureUsageError('statewide-filers.json: the statewide campaign lists no filer');
+  }
+  return [
+    await write(ctx, out, 'offices.json', offices.bytes, offices, null),
+    await write(ctx, out, 'ie-offices.json', ieOffices.bytes, ieOffices, null),
+    await write(ctx, out, 'statewide-filers.json', statewide.bytes, statewide, null),
+  ];
+}
+
 async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void> {
   const out = resolve(need(args, 'out'));
+  const only = args.flags.get('only') ?? null;
+  if (only !== null && only !== 'statewide') {
+    throw new CaptureUsageError('--only names statewide or is left out');
+  }
   await mkdir(out, { recursive: true });
+  if (only !== null) {
+    const statewide = await captureStatewide(ctx, out);
+    print(`written ${String(statewide.length)}`);
+    return;
+  }
   const written: Written[] = [];
   const year = String(CAPTURE_YEAR);
 
@@ -822,6 +939,9 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
     ]),
   );
 
+  // The statewide files.
+  written.push(...(await captureStatewide(ctx, out)));
+
   // A made-up file the capture replaces is deleted, so no fixture is kept under both names.
   for (const { name } of written) {
     const madeUp = join(out, `zz-${name}`);
@@ -829,6 +949,182 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
       rmSync(madeUp);
     }
   }
+  print(`written ${String(written.length)}`);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The expenditure-fixtures mode
+
+const EXPENDITURES_MAX = 20;
+const EXPENDITURES_FULL_MAX = 8;
+
+/**
+ * Rows of every kind the adapter's cases need first (a negative correction, an in-kind row, an
+ * itemised row with no code, a non-itemised row, a code filed with a trailing space), then one row
+ * per further code, up to `max`, in the answer's order.
+ */
+function pickExpenditureRows(
+  rows: readonly Row[],
+  max: number,
+): { kept: Row[]; missing: string[] } {
+  const raw = (row: Row, key: string): string | null =>
+    typeof row[key] === 'string' ? row[key] : null;
+  const wanted: readonly (readonly [string, (row: Row) => boolean])[] = [
+    ['a negative correction', (row) => (textOf(row, 'amount') ?? '').startsWith('-')],
+    ['an in-kind row', (row) => textOf(row, 'code') === 'Inkind contribution'],
+    [
+      'an itemised row with no code',
+      (row) =>
+        textOf(row, 'itemized_or_non_itemized') === 'Itemized' && textOf(row, 'code') === null,
+    ],
+    ['a non-itemised row', (row) => textOf(row, 'itemized_or_non_itemized') === 'Non-itemized'],
+    [
+      'a small-expenses total flagged itemised',
+      (row) =>
+        textOf(row, 'itemized_or_non_itemized') === 'Itemized' &&
+        WA_NOT_ITEMISED_LABEL.test(textOf(row, 'recipient_name') ?? ''),
+    ],
+    ['a code with a trailing space', (row) => (raw(row, 'code') ?? '').endsWith(' ')],
+  ];
+  const chosen = new Set<Row>();
+  const missing: string[] = [];
+  for (const [label, test] of wanted) {
+    const row = rows.find((candidate) => !chosen.has(candidate) && test(candidate));
+    if (row === undefined) missing.push(label);
+    else if (chosen.size < max) chosen.add(row);
+  }
+  const codes = new Set([...chosen].map((row) => textOf(row, 'code')));
+  for (const row of rows) {
+    if (chosen.size >= max) break;
+    const code = textOf(row, 'code');
+    if (!codes.has(code)) {
+      codes.add(code);
+      chosen.add(row);
+    }
+  }
+  return { kept: rows.filter((row) => chosen.has(row)), missing };
+}
+
+/** The name tokens of a payee that may be a person's: never the non-itemised label or a code's word. */
+function payeeTokens(row: Row, codeWords: ReadonlySet<string>): string[] {
+  const name = textOf(row, 'recipient_name');
+  if (name === null || WA_NOT_ITEMISED_LABEL.test(name)) return [];
+  return nameTokens(name).filter(
+    (token) => !ORGANISATION_WORDS.has(token) && !codeWords.has(token),
+  );
+}
+
+/** Every recipient name became Fixture Person, whether a person's or a vendor's (none is typed). */
+function expenditureDecide(column: string, row: Row): Choice {
+  if (column === 'id') return 'keep';
+  if (column === 'recipient_name') {
+    return WA_NOT_ITEMISED_LABEL.test(textOf(row, column) ?? '') ? 'keep' : 'person';
+  }
+  if (column === 'payee' || column === 'creditor') return 'person';
+  if (column.startsWith('recipient_')) return 'fixture';
+  if (column === 'description' || column === 'row_checksum') return 'fixture';
+  return 'keep';
+}
+
+async function captureExpenditureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  const committees = need(args, 'committees')
+    .split(',')
+    .filter((id) => id !== '');
+  const year = need(args, 'year');
+  if (!/^[0-9]{4}$/u.test(year)) {
+    throw new CaptureUsageError('--year is four digits');
+  }
+  const ids = committeeList(committees);
+  await mkdir(out, { recursive: true });
+  const written: Written[] = [];
+
+  written.push(await captureMetadata(ctx, out, 'tijg-9zyp', 'metadata-expenditures.json'));
+  written.push(await captureMetadata(ctx, out, '3h9x-7bvm', 'metadata-summary.json'));
+
+  // The legislative campaigns' expenditure codes since the state money floor, unchanged.
+  const codes = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_EXPENDITURES, {
+      $select: 'code,itemized_or_non_itemized,count(id) AS row_count',
+      $where: `election_year >= ${String(STATE_MONEY_FIRST_YEAR)} AND type='Candidate' AND office in('STATE REPRESENTATIVE','STATE SENATOR')`,
+      $group: 'code,itemized_or_non_itemized',
+      $order: 'code,itemized_or_non_itemized',
+    }),
+  );
+  written.push(await write(ctx, out, 'expenditure-codes.json', codes.bytes, codes, null));
+  const codeWords = new Set(rowsOf(codes).flatMap((row) => upperTokens(textOf(row, 'code') ?? '')));
+
+  // The adapter's own query for the committees, cut and redacted.
+  const expenditures = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_EXPENDITURES, {
+      $select: EXPENDITURE_SELECT.join(','),
+      $where: `election_year=${year} AND committee_id in(${ids})`,
+      $order: 'id,origin',
+      $limit: String(FETCH_ROWS),
+      $offset: '0',
+    }),
+  );
+  const expenditureRows = rowsOf(expenditures);
+  const picked = redactWithRetry({
+    name: 'expenditures.json',
+    rows: expenditureRows,
+    pick: (rows) => {
+      const choice = pickExpenditureRows(rows, EXPENDITURES_MAX);
+      for (const lack of choice.missing) fail(`expenditures.json: no ${lack} among the rows`);
+      return choice.kept;
+    },
+    decide: expenditureDecide,
+    tokensOf: (row) => payeeTokens(row, codeWords),
+  });
+  written.push(
+    await write(ctx, out, 'expenditures.json', picked.bytes, expenditures, [
+      `cut to ${String(picked.kept)} of ${String(expenditureRows.length)} rows: committees ${committees.join(', ')}, election year ${year}, rows of every kind and code first`,
+      'ids replaced by FIXTURE-<n>',
+      ...redactedLines(picked.redaction),
+      'every recipient_name but the non-itemised label became Fixture Person; description became Fixture',
+    ]),
+  );
+
+  // Every column of a few rows of the first committee, cut and redacted.
+  const full = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_EXPENDITURES, {
+      $select: '*',
+      $where: `election_year=${year} AND committee_id='${committees[0] ?? ''}'`,
+      $order: 'id,origin',
+      $limit: '2000',
+    }),
+  );
+  const fullOut = redactWithRetry({
+    name: 'expenditures-full.json',
+    rows: rowsOf(full),
+    pick: (rows) => pickExpenditureRows(rows, EXPENDITURES_FULL_MAX).kept,
+    decide: expenditureDecide,
+    tokensOf: (row) => payeeTokens(row, codeWords),
+  });
+  written.push(
+    await write(ctx, out, 'expenditures-full.json', fullOut.bytes, full, [
+      `cut to ${String(fullOut.kept)} rows of committee ${committees[0] ?? ''}, election year ${year}: rows of every kind first`,
+      'ids replaced by FIXTURE-<n>',
+      ...redactedLines(fullOut.redaction),
+      'every recipient_name but the non-itemised label, the payee and the creditor became Fixture Person',
+    ]),
+  );
+
+  // The campaign summaries of the committees, unchanged: no contact column is requested.
+  const summary = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_SUMMARY, {
+      $select: SUMMARY_SELECT.join(','),
+      $where: `election_year=${year} AND filer_type='CA' AND committee_id in(${committees.join(',')})`,
+      $order: 'id',
+      $limit: String(FETCH_ROWS),
+      $offset: '0',
+    }),
+  );
+  written.push(await write(ctx, out, 'summary.json', summary.bytes, summary, null));
   print(`written ${String(written.length)}`);
 }
 
@@ -912,7 +1208,9 @@ export type CaptureArgs = { mode: string; flags: ReadonlyMap<string, string> };
 export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
-    throw new CaptureUsageError('usage: wa-pdc-capture.ts <fixtures|check-links|check-sum> ...');
+    throw new CaptureUsageError(
+      'usage: wa-pdc-capture.ts <fixtures|expenditure-fixtures|local-fixtures|local-jurisdictions|check-links|check-sum|check-local-filers> ...',
+    );
   }
   const flags = new Map<string, string>();
   for (let i = 0; i < rest.length; i += 2) {
@@ -934,8 +1232,246 @@ function need(args: CaptureArgs, name: string): string {
   return value;
 }
 
+// ---------------------------------------------------------------------------------------------
+// The local-fixtures mode
+
+/** The election year of the local samples: local offices are elected in odd years. */
+const LOCAL_CAPTURE_YEAR = 2023;
+/** The offices of the two local campaigns the fixture keeps, one campaign each. */
+const LOCAL_CAPTURE_OFFICES = ['CITY COUNCIL MEMBER', 'SCHOOL DIRECTOR'] as const;
+const LOCAL_MINI_MAX = 3;
+const LOCAL_MINI_CANDIDATES = 20;
+
+/** The local filer query of the adapter, with the position, for the listed offices and a condition. */
+function localFilerQuery(offices: readonly string[], extra: string, limit: number): string {
+  return contributionsQuery({
+    $select: localFilerSelect(WA_POSITION_COLUMN).join(','),
+    $where: `${waLocalFilerWhere(offices)} AND ${extra}`,
+    $group: localFilerGroup(WA_POSITION_COLUMN).join(','),
+    $order: 'committee_id,filer_name',
+    $limit: String(limit),
+  });
+}
+
+/**
+ * The first committee among `rows` whose every group names a covered local office of a filed
+ * jurisdiction and one seat, and whose candidate's name shares no word with any other value of its
+ * rows, so the redacted copy holds none of it.
+ */
+function pickLocalCommittee(rows: readonly Row[]): string | null {
+  const byCommittee = new Map<string, Row[]>();
+  for (const row of rows) {
+    const id = textOf(row, 'committee_id');
+    if (id !== null && COMMITTEE_ID.test(id)) {
+      byCommittee.set(id, [...(byCommittee.get(id) ?? []), row]);
+    }
+  }
+  for (const [id, groups] of byCommittee) {
+    const usable = groups.every((row) => {
+      const office = textOf(row, 'office');
+      const jurisdiction = textOf(row, 'jurisdiction');
+      const seat = waPositionSeat(textOf(row, WA_POSITION_COLUMN));
+      if (waLocalOfficeOf(office, jurisdiction) === null || seat === null) {
+        return false;
+      }
+      const tokens = new Set(nameTokens(textOf(row, 'filer_name')));
+      const others = [office, jurisdiction, textOf(row, WA_POSITION_COLUMN)].flatMap((value) =>
+        value === null ? [] : upperTokens(value),
+      );
+      return tokens.size > 0 && others.every((token) => !tokens.has(token));
+    });
+    if (usable) {
+      return id;
+    }
+  }
+  return null;
+}
+
+async function captureLocalFixtures(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  await mkdir(out, { recursive: true });
+  const written: Written[] = [];
+  const year = String(LOCAL_CAPTURE_YEAR);
+  const allLocal = Object.keys(WA_LOCAL_OFFICES);
+
+  // The office values of candidates' campaigns since the floor by jurisdiction type, unchanged.
+  const offices = await streamRaw(
+    ctx,
+    contributionsQuery({
+      $select: 'office,jurisdiction_type,count(id) AS row_count',
+      $where: `type='Candidate' AND election_year >= ${String(STATE_MONEY_FIRST_YEAR)}`,
+      $group: 'office,jurisdiction_type',
+      $order: 'office,jurisdiction_type',
+      $limit: String(OFFICES_MAX),
+    }),
+  );
+  written.push(await write(ctx, out, 'local-offices.json', offices.bytes, offices, null));
+
+  // One campaign of each capture office: its filer groups, the candidate's name redacted.
+  const committees: string[] = [];
+  for (const office of LOCAL_CAPTURE_OFFICES) {
+    const group = WA_LOCAL_FILER_OFFICE_GROUPS.find((offices) => offices.includes(office)) ?? [];
+    const candidates = await streamRaw(
+      ctx,
+      localFilerQuery(
+        group,
+        `office='${office}' AND election_year=${year} AND ${WA_POSITION_COLUMN} IS NOT NULL`,
+        FILERS_MAX,
+      ),
+    );
+    const picked = pickLocalCommittee(rowsOf(candidates));
+    if (picked === null) {
+      throw new CaptureUsageError(`local-filers.json: no ${office} campaign of ${year} fits`);
+    }
+    committees.push(picked);
+  }
+  const filers = await streamRaw(
+    ctx,
+    localFilerQuery(allLocal, `committee_id in(${committeeList(committees)})`, FILERS_MAX),
+  );
+  const filerRows = rowsOf(filers);
+  const nameTokensOf = new Set(filerRows.flatMap((row) => nameTokens(textOf(row, 'filer_name'))));
+  const redaction = redactRows(filerRows, (column) =>
+    column === 'filer_name' ? 'person' : column === 'filer_id' ? 'fixture' : 'keep',
+  );
+  const filerBytes = encode(redaction.rows);
+  if (remaining(filerBytes.toString('utf8'), nameTokensOf, new Set()).length > 0) {
+    throw new CaptureUsageError('local-filers.json: an original value remains; nothing written');
+  }
+  written.push(
+    await write(ctx, out, 'local-filers.json', filerBytes, filers, [
+      `the filer groups of committees ${committees.join(' and ')}: one ${LOCAL_CAPTURE_OFFICES.join(' and one ')} campaign of ${year}`,
+      ...redactedLines(redaction),
+      "a candidate's filer_name became Fixture Person",
+    ]),
+  );
+
+  // Mini-reporting campaigns of the capture offices that filed no contribution row.
+  const mini = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_SUMMARY, {
+      $select:
+        'committee_id,filer_type,reporting_option,office,jurisdiction,jurisdiction_type,election_year',
+      $where: `filer_type='CA' AND reporting_option='mini' AND election_year=${year} AND office in(${LOCAL_CAPTURE_OFFICES.map((o) => `'${o}'`).join(',')})`,
+      $order: 'committee_id',
+      $limit: String(LOCAL_MINI_CANDIDATES),
+    }),
+  );
+  const miniRows = rowsOf(mini).filter((row) =>
+    COMMITTEE_ID.test(textOf(row, 'committee_id') ?? ''),
+  );
+  const miniIds = miniRows.map((row) => textOf(row, 'committee_id') ?? '');
+  if (miniIds.length === 0) {
+    throw new CaptureUsageError('local-mini.json: no mini-reporting campaign');
+  }
+  const withRows = new Set(
+    rowsOf(
+      await streamRaw(
+        ctx,
+        contributionsQuery({
+          $select: 'committee_id,count(id) AS row_count',
+          $where: `committee_id in(${committeeList(miniIds)})`,
+          $group: 'committee_id',
+          $order: 'committee_id',
+          $limit: String(LOCAL_MINI_CANDIDATES),
+        }),
+      ),
+    ).map((row) => textOf(row, 'committee_id')),
+  );
+  const keptMini = miniRows
+    .filter((row) => !withRows.has(textOf(row, 'committee_id')))
+    .slice(0, LOCAL_MINI_MAX);
+  if (keptMini.length === 0) {
+    throw new CaptureUsageError('local-mini.json: every mini-reporting campaign filed rows');
+  }
+  const keptIds = keptMini.map((row) => textOf(row, 'committee_id') ?? '');
+  written.push(
+    await write(ctx, out, 'local-mini.json', encode(keptMini), mini, [
+      `cut to ${String(keptMini.length)} of ${String(miniRows.length)} rows: the first mini-reporting campaigns with no row in the contributions dataset`,
+    ]),
+  );
+  const miniFilers = await streamRaw(
+    ctx,
+    localFilerQuery(allLocal, `committee_id in(${committeeList(keptIds)})`, FILERS_MAX),
+  );
+  if (rowsOf(miniFilers).length !== 0) {
+    throw new CaptureUsageError('local-mini-filers.json: a mini-reporting campaign has filer rows');
+  }
+  written.push(await write(ctx, out, 'local-mini-filers.json', miniFilers.bytes, miniFilers, null));
+  print(`written ${String(written.length)}`);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The check-local-filers mode
+
+/** Sends the adapter's local filer queries (no position) and prints each group's rows and time. */
+async function checkLocalFilers(ctx: RunContext): Promise<void> {
+  for (const offices of WA_LOCAL_FILER_OFFICE_GROUPS) {
+    const started = Date.now();
+    let rows = 0;
+    for (let offset = 0; ; offset += FETCH_ROWS) {
+      const raw = await streamRaw(
+        ctx,
+        contributionsQuery({
+          $select: localFilerSelect(null).join(','),
+          $where: waLocalFilerWhere(offices),
+          $group: localFilerGroup(null).join(','),
+          $order: 'committee_id,filer_name',
+          $limit: String(FETCH_ROWS),
+          $offset: String(offset),
+        }),
+      );
+      const page = rowsOf(raw).length;
+      rows += page;
+      if (page < FETCH_ROWS) {
+        break;
+      }
+    }
+    print(
+      `${String(offices.length)} offices: ${String(rows)} rows in ${String(Date.now() - started)} ms`,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The local-jurisdictions mode
+
+/**
+ * The jurisdictions of candidates' campaigns of one election year, by office and jurisdiction type,
+ * with their row counts: public place names only, written to `--out` for the hand check of the
+ * local office and jurisdiction readers. No fixture is written by this mode.
+ */
+async function captureLocalJurisdictions(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  const year = need(args, 'year');
+  if (!/^[0-9]{4}$/u.test(year)) {
+    throw new CaptureUsageError('--year is a four-digit year');
+  }
+  await mkdir(out, { recursive: true });
+  const raw = await streamRaw(
+    ctx,
+    contributionsQuery({
+      $select: 'jurisdiction_type,office,jurisdiction,count(id) AS row_count',
+      $where: `type='Candidate' AND election_year=${year}`,
+      $group: 'jurisdiction_type,office,jurisdiction',
+      $order: 'jurisdiction_type,office,jurisdiction',
+      $limit: String(FETCH_ROWS),
+    }),
+  );
+  await writeFixture(join(out, `local-jurisdictions-${year}.json`), raw.bytes, {
+    url: raw.url,
+    fetchedAt: ctx.now.toISOString(),
+    contentType: raw.contentType,
+  });
+  print(`written 1 (${String(rowsOf(raw).length)} rows)`);
+}
+
 const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Promise<void>>> = {
   fixtures: captureFixtures,
+  'local-fixtures': captureLocalFixtures,
+  'local-jurisdictions': captureLocalJurisdictions,
+  'check-local-filers': checkLocalFilers,
+  'expenditure-fixtures': captureExpenditureFixtures,
   'check-links': checkLinks,
   'check-sum': checkSum,
 };

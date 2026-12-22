@@ -1,0 +1,147 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { loadSources } from '../../lib/data-files.ts';
+import { makeFetcher, removeStateDirs, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import {
+  waElectedCsv,
+  waElectedPost,
+  waElectedSource,
+  waElectedSources,
+  readWaElected,
+} from './wa-elected.ts';
+const day = '2026-12-21';
+const source = waElectedSource('wa-pierce-elected-pcos');
+if (!source) throw Error('missing county');
+const county = source;
+const url = county.url;
+const form =
+  '<form action="' +
+  url +
+  '"><input type="hidden" name="__VIEWSTATE" value="state"/><select id="ddlCounty" name="ddlCounty"><option value="27" selected>Pierce</option></select><select id="ddlElection" name="ddlElection"><option value="898" selected>PRIMARY 2026 (08/04/2026) (Primary)</option></select><input name="grid$ExportToCsvButton" title="Export to CSV" type="button"/></form>';
+const header =
+  'District Type,District,Race,Term Type,Term Length,Name,Mailing Address,Email,Phone,Filing Date,Party Preference,Status,Election Status';
+const winner =
+  'PRECINCT,02-101,Precinct Committee Officer - Democratic,Regular,2,Avery Example,private-address,private-mail,private-phone,private-filed,,Active,Elected';
+const csv = (...rows: string[]) => Buffer.from([header, ...rows].join('\n'));
+const read = (...rows: string[]) => waElectedCsv(county, csv(...rows), day)?.rows;
+afterEach(removeStateDirs);
+describe('Washington official county primary election status', () => {
+  it('registers one outcome per reviewed county and excludes prior roster sources', async () => {
+    const file = await loadSources();
+    expect(waElectedSources).toHaveLength(37);
+    expect(new Set(waElectedSources.map((s) => s.fips)).size).toBe(37);
+    for (const s of waElectedSources) {
+      expect(['Clallam', 'Clark']).not.toContain(s.county);
+      expect(file.find((r) => r.id === s.key)).toMatchObject({
+        url: s.url,
+        state: 'WA',
+        county_geoid: s.fips,
+        cadence: 'weekly',
+      });
+    }
+  });
+  it('collapses whitespace in seat and name while preserving punctuation and blocking a repeated seat', () => {
+    const first = winner
+      .replace('02-101', '  001  CP3  ')
+      .replace('Avery Example', '  Avery  Example ');
+    expect(read(first)?.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['001 CP3', 'Avery Example'],
+    ]);
+    expect(
+      read(first, winner.replace('02-101', '001 CP3').replace('Avery Example', 'Jules Example')),
+    ).toEqual([]);
+  });
+  it('requires the reviewed date and county on the same export form', () => {
+    expect(waElectedPost(county, form)).toBeTruthy();
+    for (const bad of [
+      form.replace('Pierce', 'Clark'),
+      form.replace('27" selected', '26" selected'),
+      form.replace('08/04/2026', '08/04/2024'),
+      form.replace('898" selected', '899" selected'),
+      form.replace('voter.votewa.gov', 'different.example.org'),
+      form.replace('grid$ExportToCsvButton', 'wrong'),
+      form + form,
+    ])
+      expect(waElectedPost(county, bad)).toBeNull();
+  });
+  it('reads the ordinary complete report without retaining contact or filing fields', async () => {
+    const posts: URLSearchParams[] = [];
+    const { bucket, fetcher } = await makeFetcher({
+      handler(req, target) {
+        if (target.pathname === '/robots.txt') return robotsAnswer(target);
+        if (req.method === 'GET')
+          return { status: 200, headers: { 'content-type': 'text/html' }, body: form };
+        posts.push(new URLSearchParams(Buffer.from(req.body ?? []).toString()));
+        return { status: 200, headers: { 'content-type': 'text/csv' }, body: csv(winner) };
+      },
+    });
+    try {
+      const result = await readWaElected(
+        fixtureContext({ bucket, fetcher, now: new Date(day) }),
+        county,
+      );
+      expect(result).toMatchObject({
+        kind: 'ok',
+        rows: [
+          {
+            seat: '02-101',
+            asOf: '2026-08-04',
+            readOn: day,
+            party: 'democratic',
+            sourceUrl: url,
+            holder: { full: 'Avery Example' },
+            termStart: null,
+            termEnd: null,
+          },
+        ],
+      });
+      expect(JSON.stringify(result)).not.toContain('private-');
+      expect(posts).toHaveLength(1);
+      expect(posts[0]?.get('__EVENTTARGET')).toBe('grid$ExportToCsvButton');
+    } finally {
+      await fetcher.close();
+    }
+  });
+  it('requires county-specific party labels and preserves the printed contest in the proof', () => {
+    for (const [name, title] of [
+      ['lewis', 'Democrat Precinct Committee Officer'],
+      ['stevens', 'Precinct Committee Officer-Democratic'],
+    ] as const) {
+      const s = waElectedSource('wa-' + name + '-elected-pcos');
+      if (!s) throw Error('missing county');
+      const bytes = csv(winner.replace('Precinct Committee Officer - Democratic', title));
+      expect(waElectedCsv(s, bytes, day)?.rows).toMatchObject([
+        { party: 'democratic', officeTitle: title, quote: expect.stringContaining(title) },
+      ]);
+      expect(waElectedCsv(county, bytes, day)?.rows).toEqual([]);
+      expect(waElectedCsv(s, csv(winner), day)?.rows).toEqual([]);
+    }
+  });
+  it('rejects incomplete, ambiguous and non-elected rows, including duplicate normalized names', () => {
+    expect(
+      read(winner, winner.replace('Avery', 'Morgan').replace('Elected', 'In Primary')),
+    ).toHaveLength(1);
+    for (const [before, after] of [
+      ['PRECINCT', 'COUNTY'],
+      ['Committee Officer', 'Committee Member'],
+      ['Regular', 'Unexpired'],
+      ['Regular,2', 'Regular,4'],
+      ['Avery Example', 'Vacant Seat'],
+      [',,Active', ',Republican,Active'],
+      ['Active', 'Withdrawn'],
+      ['Elected', 'Appointed'],
+      ['Elected', 'In Primary'],
+      ['Elected', ''],
+    ] as const)
+      expect(read(winner.replace(before, after))).toEqual([]);
+    expect(read(winner, winner.replace('Avery', 'Morgan'))).toEqual([]);
+    expect(read(winner, winner.replace('02-101', '02-102').replace('Avery', 'Avery J'))).toEqual(
+      [],
+    );
+    expect(
+      waElectedCsv(county, Buffer.from(header.replace('Election Status', 'Outcome')), day),
+    ).toBeNull();
+    for (const date of ['2026-11-30', '2027-03-01'])
+      expect(waElectedCsv(county, csv(winner), date)).toBeNull();
+  });
+});

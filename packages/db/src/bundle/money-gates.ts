@@ -1,7 +1,14 @@
-import { STATE_CODES, looksPersonal } from '@citizenrun/shared';
+import {
+  STATE_CODES,
+  TOTALS_CHECK_REVISION,
+  looksLikePersonName,
+  looksPersonal,
+} from '@citizenrun/shared';
 import {
   BDonorCategorySchema,
   BMoneyCategoryBreakdownSchema,
+  BMoneySpendingLineSchema,
+  BMoneySpendingPayeeSchema,
   BMoneyWinBenchmarkSchema,
   BStateLobbyingRowSchema,
   WIN_BENCHMARK_SAMPLE_FLOOR,
@@ -10,7 +17,13 @@ import {
 } from '@citizenrun/shared/kinds';
 import type { BMoneyCategoryBreakdown } from '@citizenrun/shared/kinds';
 import type { KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
-import { ROW_FLOOR_CENTS, agreementOf, medianCents } from '@citizenrun/shared/funding';
+import {
+  ROW_FLOOR_CENTS,
+  agreementOf,
+  medianCents,
+  moneyAgreement,
+  spendingAgreement,
+} from '@citizenrun/shared/funding';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -59,6 +72,7 @@ export const MONEY_GATE_ORDER: readonly string[] = [
   'money_gate_15',
   'money_gate_16',
   'money_gate_17',
+  'money_gate_18',
   'personal_data',
 ];
 
@@ -276,7 +290,72 @@ const PLATFORM_ENTRIES = (c: MoneyGateContext): SQL => sql`
     case when jsonb_typeof(p.data -> 'platform_totals') = 'array'
          then p.data -> 'platform_totals' else '[]'::jsonb end) as e`;
 
-/** money_gate_03: a reconciled filer's raw filings equal their line 23 (or within its recorded tolerance); a complete filer's itemised totals are within 0.1% of its summary. */
+/** A staged whole number of cents, or null; a value that is not one never equals a stored result. */
+function centsOf(value: string | null): number | null {
+  if (value === null) {
+    return null;
+  }
+  const n = Number(value);
+  return Number.isSafeInteger(n) ? n : Number.NaN;
+}
+
+/**
+ * The staged state person cycles whose `totals_agreement` is not what L-money-agreement gives for
+ * their `total_receipts_cents` and `second_source_cents` (D-944): each line with its source key.
+ * Before TOTALS_CHECK_REVISION a bundle carries no totals check, and none is required.
+ */
+async function totalsCheckFailures(
+  c: MoneyGateContext,
+): Promise<{ lines: number[]; keys: string[] }> {
+  const lines: number[] = [];
+  const keys: string[] = [];
+  if (c.manifest.schema_revision < TOTALS_CHECK_REVISION) {
+    return { lines, keys };
+  }
+  let after = 0;
+  for (;;) {
+    const page = await pageOf<{
+      key: string;
+      scope: string;
+      stored: string | null;
+      rows: string | null;
+      second: string | null;
+    }>(
+      c,
+      'money_person_cycles',
+      sql`s.source_key as key, s.data ->> 'scope' as scope, s.data ->> 'totals_agreement' as stored,
+          s.data ->> 'total_receipts_cents' as rows, s.data ->> 'second_source_cents' as second`,
+      after,
+    );
+    for (const row of page) {
+      if (row.scope === 'federal') {
+        continue;
+      }
+      const rowsCents = centsOf(row.rows);
+      const secondCents = centsOf(row.second);
+      const expected =
+        Number.isNaN(rowsCents) || Number.isNaN(secondCents)
+          ? null
+          : moneyAgreement(rowsCents, secondCents);
+      if (row.stored === null || row.stored !== expected) {
+        lines.push(row.line);
+        keys.push(row.key);
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      return { lines, keys };
+    }
+    after = last.line;
+  }
+}
+
+/**
+ * money_gate_03: a reconciled filer's raw filings equal their line 23 (or within its recorded
+ * tolerance); a complete filer's itemised totals are within 0.1% of its summary; a state person
+ * cycle's totals check is the one L-money-agreement gives (D-944), named by its source key and
+ * never by an amount.
+ */
 export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult> {
   const num = (column: string): SQL => sql`(f.data ->> ${column})::numeric`;
   const query = sql`
@@ -291,7 +370,7 @@ export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult>
                       (e.filing ->> 'rows')::numeric as rows) x
              where (${num('tolerance_bp')} is null and x.rows_cents <> x.line23_cents)
                 or (${num('tolerance_bp')} is not null
-                    and abs(x.rows_cents - x.line23_cents) * 10000 > ${num('tolerance_bp')} * x.line23_cents)
+                    and abs(x.rows_cents - x.line23_cents) * 10000 > ${num('tolerance_bp')} * abs(x.line23_cents))
                 or (x.rows = 0 and x.line23_cents <> 0)))
        or (f.data ->> 'line23_status' = 'complete'
            and (${num('line23_summary_cents')} is null or ${num('line23_itemised_cents')} is null
@@ -301,7 +380,11 @@ export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult>
            and (${num('ie_summary_cents')} is null or ${num('ie_itemised_cents')} is null
                 or abs(${num('ie_itemised_cents')} - ${num('ie_summary_cents')}) * 1000
                    > ${num('ie_summary_cents')}))`;
-  return sqlGate(c, 'money_gate_03', query);
+  const totals = await totalsCheckFailures(c);
+  const keyed = sql`
+    select 'money_person_cycles' as file, t.line, t.ref
+    from unnest(${sql.param(totals.lines)}::int[], ${sql.param(totals.keys)}::text[]) as t(line, ref)`;
+  return keyedGate(c, 'money_gate_03', query, keyed);
 }
 
 /** money_gate_04: the provenance of earmarked, direct and via_jfc rows. */
@@ -1036,6 +1119,190 @@ export async function moneyGate17(c: MoneyGateContext): Promise<MoneyGateResult>
   };
 }
 
+/** `<scope>|<cycle>|<filer id>`: a spending filer's period. */
+const spendFiler = (scope: string, cycle: number, filerId: string): string =>
+  `${scope}|${String(cycle)}|${filerId}`;
+
+/**
+ * The staged own-campaign links money_gate_18 resolves a spending line through: a federal `P` or
+ * `A` committee link of kind campaign, or a state filer link, each by its scope, period and filer,
+ * kept only when its person key resolves to a person.
+ */
+async function stagedOwnFilers(c: MoneyGateContext): Promise<Set<string>> {
+  const links = await c.db.execute<{
+    scope: string;
+    cycle: number;
+    filer: string | null;
+    person: string;
+  }>(
+    sql`select l.data ->> 'scope' as scope, (l.data ->> 'cycle')::int as cycle,
+               coalesce(l.data ->> 'fec_committee_id', l.data ->> 'state_filer_id') as filer,
+               l.data ->> 'person_key' as person
+        from ${rows(c, 'finance_filer_links')} l
+        where (l.data ->> 'filer_kind' = 'fec_committee' and l.data ->> 'scope' = 'federal'
+               and l.data ->> 'link_kind' = 'campaign'
+               and l.data ->> 'fec_designation' in ('P', 'A'))
+           or (l.data ->> 'filer_kind' = 'state_filer' and l.data ->> 'scope' <> 'federal')`,
+    'objects',
+  );
+  const out = new Set<string>();
+  for (const link of links) {
+    if (link.filer !== null && c.persons.has(link.person)) {
+      out.add(spendFiler(link.scope, link.cycle, link.filer));
+    }
+  }
+  return out;
+}
+
+/** The money hosts of a scope: the FEC's for `federal`, else the staged scope's (or its state's) official hosts. */
+async function stagedScopeHosts(
+  c: MoneyGateContext,
+): Promise<(scope: string) => readonly string[]> {
+  const scopes = await c.db.execute<{ scope: string; hosts: string[] | null }>(
+    sql`select s.data ->> 'scope' as scope, s.data -> 'official_hosts' as hosts
+        from ${rows(c, 'money_scopes')} s`,
+    'objects',
+  );
+  const hostsOf = new Map(scopes.map((scope) => [scope.scope, scope.hosts ?? []]));
+  return (scope) =>
+    scope === 'federal' ? FEC_HOSTS : (hostsOf.get(scope) ?? hostsOf.get(scope.slice(0, 2)) ?? []);
+}
+
+type SpendFailure = {
+  readonly file: MoneyKindFileName;
+  readonly line: number;
+  readonly ref: string;
+};
+
+/**
+ * money_gate_18 `own_spending` (D-942 O-O): every staged spending line resolves a staged finance
+ * link of its scope, period and filer (a `P` or `A` campaign committee link for a federal line, the
+ * state filer link for a state line) and through it a person; its `filer_itemised_cents` is the sum
+ * of its filer's staged lines in the period; its `totals_agreement` is what the spending rule of
+ * L-money-agreement gives for its figures; its `source_url` is on the scope's money hosts. Every
+ * staged payee names a staged line with a name that holds no personal data and has no person's
+ * `LAST, FIRST` shape (D-1060 item 2), and a line's payees sum to no more than its amount. Each
+ * failure names the line's source key and its clause, never an amount.
+ */
+export async function moneyGate18(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const own = await stagedOwnFilers(c);
+  const hostsOf = await stagedScopeHosts(c);
+  const failures: SpendFailure[] = [];
+  const fail = (file: MoneyKindFileName, line: number, ref: string): void => {
+    failures.push({ file, line, ref });
+  };
+  // Per filer period: the sum of its lines and each line's stated total.
+  const filers = new Map<
+    string,
+    { sum: number; stated: { line: number; key: string; cents: number }[] }
+  >();
+  const amounts = new Map<string, { line: number; cents: number }>();
+  let after = 0;
+  for (;;) {
+    const page = await pageOf<{ data: unknown }>(c, 'money_spending_lines', sql`s.data`, after);
+    for (const row of page) {
+      const parsed = BMoneySpendingLineSchema.safeParse(row.data);
+      if (!parsed.success) {
+        fail('money_spending_lines', row.line, 'row does not parse');
+        continue;
+      }
+      const l = parsed.data;
+      const filerId = l.fec_committee_id ?? l.state_filer_id ?? '';
+      const key = spendFiler(l.scope, l.cycle, filerId);
+      if (!own.has(key)) {
+        fail(
+          'money_spending_lines',
+          row.line,
+          `${l.source_key}: no own campaign link of its filer and period`,
+        );
+      }
+      if (l.totals_agreement !== spendingAgreement(l.filer_itemised_cents, l.second_source_cents)) {
+        fail(
+          'money_spending_lines',
+          row.line,
+          `${l.source_key}: totals_agreement is not the spending rule's`,
+        );
+      }
+      if (!hostAllowed(l.source_url, hostsOf(l.scope))) {
+        fail(
+          'money_spending_lines',
+          row.line,
+          `${l.source_key}: source_url is off the money hosts`,
+        );
+      }
+      const filer = filers.get(key) ?? { sum: 0, stated: [] };
+      filer.sum += l.amount_cents;
+      filer.stated.push({ line: row.line, key: l.source_key, cents: l.filer_itemised_cents });
+      filers.set(key, filer);
+      amounts.set(l.source_key, { line: row.line, cents: l.amount_cents });
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      break;
+    }
+    after = last.line;
+  }
+  for (const filer of filers.values()) {
+    for (const stated of filer.stated) {
+      if (stated.cents !== filer.sum) {
+        fail(
+          'money_spending_lines',
+          stated.line,
+          `${stated.key}: filer_itemised_cents is not the sum of its filer's lines`,
+        );
+      }
+    }
+  }
+  const payeeSums = new Map<string, number>();
+  after = 0;
+  for (;;) {
+    const page = await pageOf<{ data: unknown }>(c, 'money_spending_payees', sql`s.data`, after);
+    for (const row of page) {
+      const parsed = BMoneySpendingPayeeSchema.safeParse(row.data);
+      if (!parsed.success) {
+        fail('money_spending_payees', row.line, 'row does not parse');
+        continue;
+      }
+      const p = parsed.data;
+      if (looksPersonal(p.payee_name) || looksLikePersonName(p.payee_name)) {
+        fail('money_spending_payees', row.line, `${p.source_key}: a payee name that is personal`);
+      }
+      if (!amounts.has(p.line_source_key)) {
+        fail('money_spending_payees', row.line, `${p.line_source_key}: a payee of no staged line`);
+        continue;
+      }
+      payeeSums.set(p.line_source_key, (payeeSums.get(p.line_source_key) ?? 0) + p.amount_cents);
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      break;
+    }
+    after = last.line;
+  }
+  for (const [key, sum] of payeeSums) {
+    const line = amounts.get(key);
+    if (line !== undefined && sum > line.cents) {
+      fail('money_spending_lines', line.line, `${key}: its payees sum above its amount`);
+    }
+  }
+  if (failures.length === 0) {
+    return { name: 'money_gate_18', passed: true, detail: null, failures: [] };
+  }
+  const listed = [...failures].sort((a, b) =>
+    a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1,
+  );
+  const kept = listed.slice(0, MONEY_FAILURES_KEPT).map((f) => ({ file: f.file, line: f.line }));
+  let detail = failureDetail(failures.length, kept);
+  for (const f of listed) {
+    const next = `; ${f.ref}`;
+    if (detail.length + next.length > DETAIL_MAX) {
+      break;
+    }
+    detail += next;
+  }
+  return { name: 'money_gate_18', passed: false, detail, failures: kept };
+}
+
 const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateResult>>> = {
   money_gate_01: moneyGate01,
   money_gate_02: moneyGate02,
@@ -1052,6 +1319,7 @@ const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateR
   money_gate_15: moneyGate15,
   money_gate_16: moneyGate16,
   money_gate_17: moneyGate17,
+  money_gate_18: moneyGate18,
   personal_data: personalDataGate,
 };
 

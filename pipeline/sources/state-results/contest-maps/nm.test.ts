@@ -1,0 +1,483 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { SOURCE as nmSource } from '../nm.ts';
+import { resolveResultContest } from '../contest.ts';
+import type { InventoryResolveContext } from '../contest.ts';
+import { resolveOffice } from './nm.ts';
+
+const DIR = join(import.meta.dirname, '../../__fixtures__/state-results-2/nm');
+const URL_OF = 'https://nm.elstats.civera.com/api/download_search.csv';
+const EMPTY_INVENTORY: InventoryResolveContext = { rules: [], units: [], offices: [] };
+
+const OFFICES: readonly ContestOffice[] = [
+  {
+    slug: 'nm-us-house-2',
+    title: 'U.S. Representative, Congressional District 2',
+    jurisdictionKey: 'state:NM',
+    districtKey: 'tiger:cd:3502',
+    officeTypeId: 'us-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'nm-us-senator-class-1',
+    title: 'U.S. Senator, Class 1',
+    jurisdictionKey: 'state:NM',
+    districtKey: 'tiger:state:35',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'nm-governor',
+    title: 'Governor of New Mexico',
+    jurisdictionKey: 'state:NM',
+    districtKey: 'tiger:state:35',
+    officeTypeId: 'governor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'nm-bernalillo-commissioner-2',
+    title: 'Bernalillo County Board of County Commissioners, District 2',
+    jurisdictionKey: 'census:170355',
+    districtKey: 'parent_fallback:census:170355:district-2',
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'nm-chaves-commissioner-2',
+    title: 'Chaves County Board of County Commissioners, District 2',
+    jurisdictionKey: 'census:170358',
+    districtKey: 'parent_fallback:census:170358:district-2',
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'nm-bernalillo-clerk',
+    title: 'Bernalillo County Clerk',
+    jurisdictionKey: 'census:170355',
+    districtKey: 'tiger:county:35001',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+];
+
+const PARSE: ParseContext = {
+  state: 'NM',
+  today: '2026-12-21',
+  checkedAt: '2026-12-21T00:00:00Z',
+  jurisdictions: [
+    { key: 'census:170355', kind: 'county', name: 'Bernalillo County', parentKey: 'state:NM' },
+    { key: 'census:170358', kind: 'county', name: 'Chaves County', parentKey: 'state:NM' },
+  ],
+  districts: [],
+  offices: [...OFFICES],
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+describe('New Mexico results contest map', () => {
+  it('places measured 2024 primary congressional and county commission contests', async () => {
+    const primary = await nmSource.parse(
+      new Uint8Array(readFileSync(join(DIR, 'download_search-2024-06-04.csv'))),
+      '2024-06-04',
+    );
+    const find = (name: string, district: string | null, party: string | null) => {
+      const tally = primary.find(
+        (t) => t.contestName === name && t.districtText === district && t.partyText === party,
+      );
+      if (tally === undefined) throw new Error(`missing tally ${name} ${district ?? ''}`);
+      return tally;
+    };
+
+    expect(
+      resolveResultContest(
+        'NM',
+        find('United States Representative', '2', 'Democratic'),
+        '2024-06-04',
+        URL_OF,
+        PARSE,
+        nmSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-us-house-2',
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolveResultContest(
+        'NM',
+        find('United States Representative', '2', 'Republican'),
+        '2024-06-04',
+        URL_OF,
+        PARSE,
+        nmSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-us-house-2',
+      kind: 'primary',
+      party: 'republican',
+      electionKey: null,
+    });
+    expect(
+      resolveResultContest(
+        'NM',
+        find('County Commissioner', 'Bernalillo - 2', 'Democratic'),
+        '2024-06-04',
+        URL_OF,
+        PARSE,
+        nmSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-bernalillo-commissioner-2',
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolveResultContest(
+        'NM',
+        find('County Commissioner', 'Chaves - 2', 'Republican'),
+        '2024-06-04',
+        URL_OF,
+        PARSE,
+        nmSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'nm-chaves-commissioner-2',
+      kind: 'primary',
+      party: 'republican',
+      electionKey: null,
+    });
+  });
+
+  it('refuses pre-2022 districts, mismatched counties, and leaves legislative contests to southern-contest.ts', () => {
+    const row = {
+      name: 'Fixture',
+      first_name: null,
+      middle_name: null,
+      last_name: null,
+      suffix: null,
+      office_text: 'United States Representative',
+      district_text: '2',
+      jurisdiction_text: null,
+      party: 'democratic',
+      filed_on: null,
+      status: 'filed' as const,
+      election_date: '2024-06-04',
+      source_url: URL_OF,
+    };
+    expect(resolveOffice({ ...row, election_date: '2020-06-02' }, PARSE)).toBeNull();
+    expect(
+      resolveOffice(
+        {
+          ...row,
+          office_text: 'County Commissioner',
+          district_text: 'Bernalillo - 2',
+          jurisdiction_text: 'Chaves',
+        },
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        {
+          ...row,
+          office_text: 'County Commissioner',
+          district_text: 'Bernalillo - 2',
+          jurisdiction_text: 'Bernalillo',
+          election_date: '2020-06-02',
+        },
+        PARSE,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice({ ...row, office_text: 'State Representative', district_text: '8' }, PARSE),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        {
+          ...row,
+          office_text: 'County Clerk',
+          district_text: null,
+          jurisdiction_text: 'Bernalillo',
+        },
+        PARSE,
+      ),
+    ).toBe('nm-bernalillo-clerk');
+    expect(resolveOffice({ ...row, office_text: 'Governor', district_text: null }, PARSE)).toBe(
+      'nm-governor',
+    );
+    expect(
+      resolveOffice({ ...row, office_text: 'United States Senator', district_text: null }, PARSE),
+    ).toBe('nm-us-senator-class-1');
+  });
+
+  it('places odd-year Local Election Act contests from the measured 2023 download and delegates past southern-contest.ts', async () => {
+    const local2023 = await nmSource.parse(
+      new Uint8Array(readFileSync(join(DIR, 'download_search-2023-11-07.csv'))),
+      '2023-11-07',
+    );
+    const localParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:350001', kind: 'city', name: 'Sunland Park city', parentKey: 'state:NM' },
+        { key: 'census:350002', kind: 'city', name: 'Angel Fire village', parentKey: 'state:NM' },
+        { key: 'census:350003', kind: 'city', name: 'Chama village', parentKey: 'state:NM' },
+        {
+          key: 'census:350004',
+          kind: 'special_district',
+          name: 'Carrizozo Soil and Water Conservation District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350005',
+          kind: 'special_district',
+          name: 'Ciudad Soil and Water Conservation District',
+          parentKey: 'state:NM',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'nm-sunland-park-council-5',
+          title: 'Sunland Park city Council, District 5',
+          jurisdictionKey: 'census:350001',
+          districtKey: 'parent_fallback:census:350001:district-5',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-angel-fire-judge',
+          title: 'Angel Fire village Municipal Judge',
+          jurisdictionKey: 'census:350002',
+          districtKey: 'tiger:place:3503470',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-chama-council',
+          title: 'Chama village Governing Body',
+          jurisdictionKey: 'census:350003',
+          districtKey: 'tiger:place:3514110',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-carrizozo-swcd',
+          title: 'Carrizozo Soil and Water Conservation District Board of Supervisors',
+          jurisdictionKey: 'census:350004',
+          districtKey: 'census:350004',
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-ciudad-swcd',
+          title: 'Ciudad Soil and Water Conservation District Board of Supervisors',
+          jurisdictionKey: 'census:350005',
+          districtKey: 'census:350005',
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+    const resolve = (name: string) => {
+      const tally = local2023.find((t) => t.contestName === name);
+      if (tally === undefined) throw new Error(`missing tally ${name}`);
+      return resolveResultContest(
+        'NM',
+        tally,
+        '2023-11-07',
+        URL_OF,
+        localParse,
+        nmSource,
+        EMPTY_INVENTORY,
+      );
+    };
+    expect(resolve('City Councilor')).toEqual({
+      officeSlug: 'nm-sunland-park-council-5',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolve('Municipal Judge')).toEqual({
+      officeSlug: 'nm-angel-fire-judge',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolve('Village Councilor At Large')).toEqual({
+      officeSlug: 'nm-chama-council',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolve('Soil-Water Supervisor')).toEqual({
+      officeSlug: 'nm-carrizozo-swcd',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    // Landowner seats are not collapsed onto the regular supervisor office.
+    expect(resolve('Soil-Water Supervisor Landowner')).toBeNull();
+  });
+
+  it('places City/Town/Village mayors, compound school districts, community colleges, and special districts', () => {
+    const richParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:350010', kind: 'city', name: 'Albuquerque city', parentKey: 'state:NM' },
+        {
+          key: 'census:350011',
+          kind: 'school_district',
+          name: 'Albuquerque Public Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350012',
+          kind: 'school_district',
+          name: 'Belen Consolidated Schools',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350013',
+          kind: 'school_district',
+          name: 'Central New Mexico Community College',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350014',
+          kind: 'special_district',
+          name: 'Artesia Special Hospital District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350015',
+          kind: 'special_district',
+          name: 'Alto Lakes Water and Sanitation District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350016',
+          kind: 'special_district',
+          name: 'Albuquerque Metropolitan Arroyo Flood Control Authority',
+          parentKey: 'state:NM',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'nm-albuquerque-mayor',
+          title: 'Albuquerque city Mayor',
+          jurisdictionKey: 'census:350010',
+          districtKey: 'tiger:place:3502000',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-abq-school-3',
+          title: 'Albuquerque Public Schools Board of Education, District 3',
+          jurisdictionKey: 'census:350011',
+          districtKey: 'parent_fallback:census:350011:district-3',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-belen-school-4',
+          title: 'Belen Consolidated Schools Board of Education, District 4',
+          jurisdictionKey: 'census:350012',
+          districtKey: 'parent_fallback:census:350012:district-4',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-cnm-board-1',
+          title: 'Central New Mexico Community College Board, District 1',
+          jurisdictionKey: 'census:350013',
+          districtKey: 'parent_fallback:census:350013:district-1',
+          officeTypeId: 'community-college-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-artesia-hospital',
+          title: 'Artesia Special Hospital District Board of Trustees',
+          jurisdictionKey: 'census:350014',
+          districtKey: 'census:350014',
+          officeTypeId: 'hospital-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-alto-lakes-water',
+          title: 'Alto Lakes Water and Sanitation District Board of Directors',
+          jurisdictionKey: 'census:350015',
+          districtKey: 'census:350015',
+          officeTypeId: 'water-district-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-amafca-3',
+          title: 'Albuquerque Metropolitan Arroyo Flood Control Authority Director, District 3',
+          jurisdictionKey: 'census:350016',
+          districtKey: 'parent_fallback:census:350016:district-3',
+          officeTypeId: 'special-district-other',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const mk = (office_text: string, district_text: string) =>
+      resolveOffice(
+        {
+          name: 'Fixture',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text,
+          jurisdiction_text: null,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date: '2025-11-04',
+          source_url: URL_OF,
+        },
+        richParse,
+      );
+
+    expect(mk('City Mayor', 'Albuquerque')).toBe('nm-albuquerque-mayor');
+    expect(mk('School Board Member', 'Albuquerque Municipal - 3')).toBe('nm-abq-school-3');
+    expect(mk('School Board Member', 'Belen Consolidated - 87-4')).toBe('nm-belen-school-4');
+    expect(mk('College Board Member', 'Central New Mexico Community - 1')).toBe('nm-cnm-board-1');
+    expect(mk('Hospital District Board of Directors', 'Artesia - 4')).toBe('nm-artesia-hospital');
+    expect(mk('Water-Sanitation Director', 'Alto Lakes')).toBe('nm-alto-lakes-water');
+    expect(
+      mk('Flood Control Authority Board of Directors', 'Albuquerque Metropolitan Arroyo - 3'),
+    ).toBe('nm-amafca-3');
+  });
+});

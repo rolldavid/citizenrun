@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-30 06:53:36.218458+00",
+      "2023-03-30 06:53:36.218491+00",
+      "{}",
+      "ocd-vote/c6751a68-c2f8-4907-b5a6-964f9a590564",
+      "",
+      "Motion to move the previous question on SB 150",
+      "{passage}",
+      "2023-03-29T12:59:18-05:00",
+      "pass",
+      "ocd-bill/9ae45c3e-62c6-4e9a-8ba7-14d60172fc49",
+      null,
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 09:35:20.8025+00",
+      "2023-11-10 08:59:07.934338+00",
+      "{\"BDR\": \"65\"}",
+      "ocd-bill/9ae45c3e-62c6-4e9a-8ba7-14d60172fc49",
+      "SB 150",
+      "AN ACT relating to children.",
+      "{bill}",
+      "{\"Boards and Commissions\",\"Children and Minors\",\"Education, Elementary and Secondary\",\"Parental Rights\",\"State Agencies\",Teachers}",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "08a3de91-8b1b-40e5-b1c4-8c39ab34628f",
+      "2023-02-08T05:00:00+00:00",
+      "2023-03-29T04:00:00+00:00",
+      "delivered to Secretary of State  (Acts Ch. 132)",
+      "2023-03-29T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d7c71f3c-22ff-469f-bcde-809a9566ee47",
+        "Acts Chapter 132",
+        "",
+        "ocd-bill/9ae45c3e-62c6-4e9a-8ba7-14d60172fc49",
+        "{}",
+        ""
+      ],
+      [
+        "6fede664-b22c-4202-b2d6-0d6333cb807b",
+        "Current/Final",
+        "",
+        "ocd-bill/9ae45c3e-62c6-4e9a-8ba7-14d60172fc49",
+        "{}",
+        ""
+      ],
+      [
+        "f59fd109-2c06-44cb-b4c7-48b47e9e2fe6",
+        "Introduced",
+        "",
+        "ocd-bill/9ae45c3e-62c6-4e9a-8ba7-14d60172fc49",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

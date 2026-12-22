@@ -161,7 +161,7 @@ export async function readRegistryList(
     links = listLinks(html, result.finalUrl);
   } else if (PDF_TYPE.test(contentType)) {
     try {
-      pageText = (await extractPdfText(bytes)).text;
+      pageText = (await extractPdfText(bytes, result.finalUrl)).text;
     } catch (error) {
       if (error instanceof PdfUnreadable) {
         return { kind: 'refused', reason: 'pdf_unreadable' };

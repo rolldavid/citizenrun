@@ -203,8 +203,8 @@ describe('New Hampshire, the merged template', () => {
     expect(template.statewide.map((e) => e.key)).toEqual(['governor']);
     expect(template.legislature.map((c) => c.office_type)).toEqual(['state-senate', 'state-house']);
     expect(template.county_sets).toEqual([]);
-    // RSA 23:7: each county convention sets its elected officers' pay.
-    expect(template.county_pay).toBe('local');
+    // County conventions set pay under RSA 23:7. RSA 548:17 fixes the register of probate salary.
+    expect(template.county_pay).toBe('mixed');
     expect(template.party_committee.offices.map((o) => o.key)).toEqual(['county-committee-member']);
     expect(template.government_types.map((t) => [t.key, t.kind])).toEqual([
       ['county', 'county'],
@@ -729,28 +729,22 @@ describe('New Hampshire statute pass, merged', () => {
     expect(county?.offices.filter((o) => o.term_start !== null).map((o) => o.key)).toEqual([]);
   });
 
-  it("municipal: the select board shares the town's powers, Concord's term starts in January", () => {
-    // RSA 76:16, II; 658:9, I; 658:5; 75:8, I; 273-A:1, II; 41:9, VII; 673:2, II(a).
+  it("municipal: the select board sets the investment policy, Concord's term starts in January", () => {
+    // RSA 41:9, VII: the selectmen's investment policy.
     expect(cited('municipal', BOW, 'Selectman, Bow town')).toEqual([
-      ['assessment-appeals', 2, RSA('V/76/76-mrg.htm')],
-      ['election-administration', 2, RSA('LXIII/658/658-mrg.htm')],
-      ['poll-worker-appointments', 2, RSA('LXIII/658/658-mrg.htm')],
-      ['property-assessment', 2, RSA('V/75/75-mrg.htm')],
-      ['public-employee-bargaining', 2, RSA('XXIII/273-A/273-A-1.htm')],
-      ['public-fund-investment', 2, RSA('III/41/41-mrg.htm')],
-      ['zoning-land-use', 1, RSA('LXIV/673/673-mrg.htm')],
+      ['public-fund-investment', 2, RSA('III/41/41-9.htm')],
     ]);
-    // RSA 654:25 in the supervisors' own words; RSA 31:25 the trustees' own policy, at 3.
+    // RSA 654:25 in the supervisors' own words; RSA 31:25 the trustees' own policy, each at 3.
     expect(powersOf('municipal', BOW, 'Supervisor of the checklist, Bow town')).toEqual([
       [
         'election-administration',
-        2,
-        'The secretary of state shall issue and distribute guidelines for the content, composition, and style of checklists and for the maintenance of data related to checklists by which the supervisors of the checklist shall compile and correct the checklist.',
-        RSA('LXIII/654/654-mrg.htm'),
+        3,
+        'the supervisors of the checklist shall compile and correct the checklist.',
+        RSA('LXIII/654/654-25.htm'),
       ],
     ]);
     expect(cited('municipal', BOW, 'Trustee of trust funds, Bow town')).toEqual([
-      ['public-fund-investment', 3, RSA('III/31/31-mrg.htm')],
+      ['public-fund-investment', 3, RSA('III/31/31-25.htm')],
     ]);
     // Manchester's Mayor: zoning and building code (RSA 672:8, I(c)), police (47:13), bargaining.
     expect(cited('municipal', MANCHESTER, 'Mayor, Manchester city')).toEqual([

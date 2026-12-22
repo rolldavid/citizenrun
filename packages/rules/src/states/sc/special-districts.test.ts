@@ -136,9 +136,11 @@ describe('SC special-district rules', () => {
       fee: null,
       signatures: null,
       whereToFile: { value: 'the county election commission' },
-      withdrawalDeadline: null,
+      withdrawalDeadline: { value: '2026-10-04' },
     });
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('S.C. Code § 7-13-390');
     expect(track?.closesOn.citation.citation).toBe('S.C. Code § 48-9-1220');
+    expect(track?.closesOn.citation.sourceUrl).toBe('https://www.scstatehouse.gov/code/t48c009');
     expect(track?.closesOn.citation.quote).toContain('twelve noon on July fifteenth');
     expect(track?.whereToFile?.citation.quote).toContain(
       'one hundred qualified registered electors',

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-13 03:03:04.267771+00",
+      "2023-06-13 03:03:04.26779+00",
+      "{}",
+      "ocd-vote/bb02e264-13ef-4362-9128-c513e6540849",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-06-12",
+      "pass",
+      "ocd-bill/bfbf73ae-7160-485e-ae3a-2992309ecf6a",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20371"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "11989d2a-4733-49bc-aa1b-229b50772a62",
+        "yes",
+        "64",
+        "ocd-vote/bb02e264-13ef-4362-9128-c513e6540849"
+      ],
+      [
+        "f0c35e28-a030-4063-ac21-85ff82e549c0",
+        "no",
+        "6",
+        "ocd-vote/bb02e264-13ef-4362-9128-c513e6540849"
+      ],
+      [
+        "63e5475e-4c26-45c5-9ec2-c596a8c5db32",
+        "other",
+        "5",
+        "ocd-vote/bb02e264-13ef-4362-9128-c513e6540849"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-07 12:36:49.479885+00",
+      "2023-06-13 03:00:42.53447+00",
+      "{}",
+      "ocd-bill/bfbf73ae-7160-485e-ae3a-2992309ecf6a",
+      "HB 5014",
+      "AN ACT RELATING TO BUSINESSES AND PROFESSIONS -- CERTIFIED SURGICAL FIRST ASSISTANTS (Allows for the licensing of surgical assistants to assist doctors in performing surgeries.)",
+      "{bill}",
+      "{\"Business & Professions\",\"Health & Safety\",Licenses,Medical,Physicians}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-01-06",
+      "2023-06-12",
+      "06/12/2023 Referred to Senate Health and Human Services",
+      "2023-06-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "00983ac5-a71e-491a-9de5-14f162b03e18",
+        "5014  SUB A",
+        "",
+        "ocd-bill/bfbf73ae-7160-485e-ae3a-2992309ecf6a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

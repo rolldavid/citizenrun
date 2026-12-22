@@ -26,36 +26,36 @@
       "original_sha256": "11d2a4b3f8a77ca2c37be667f38e8389f90f40591f0eb229989ca9cabf1b6113"
     },
     "opencivicdata_organization": {
-      "rows_kept": 6,
-      "original_sha256": "8ab6033819d5319d564b1016225d1c1ecd2dc5ead232528cae3500da6163a646"
+      "rows_kept": 7,
+      "original_sha256": "3e2bdf2dc61b0eaa014c0ac89a43553e6400dc630835151fe2d07002518e099b"
     },
     "opencivicdata_voteevent": {
-      "rows_kept": 28,
-      "original_sha256": "156f70b56996d9cd3a762d188c2e0443f50bfd02d878d654ea5a0b6d374a04da"
+      "rows_kept": 31,
+      "original_sha256": "60ab16f590a2f0a4655221531d718c42c1f2215c4fbae11d8b5eb1ae84f2f492"
     },
     "opencivicdata_votecount": {
-      "rows_kept": 55,
-      "original_sha256": "ac146bc6b298045f3b59f527a1aaed38a6d9adeb7351832805d56ff989f31024"
+      "rows_kept": 61,
+      "original_sha256": "fed12c24db5f0bfd88ddd9746dce74e8c1e6e6edc63b1d655e48fca29694aeb0"
     },
     "opencivicdata_personvote": {
-      "rows_kept": 88,
-      "original_sha256": "45eacf16fa69c2cfbd5d34519fa316e78559cc23cb940885b272f21726c5a6f7"
+      "rows_kept": 94,
+      "original_sha256": "8506a998d0001d55e51b457eabfd5482b5a66e8a05cd4b929e577546db978ac3"
     },
     "opencivicdata_person": {
-      "rows_kept": 9,
-      "original_sha256": "e88201fe9a35f7ce66ac568ddd6d50135f02e8bf6c5f93c26524792051dd4d2a"
+      "rows_kept": 11,
+      "original_sha256": "625d2a50591d3cd8ee88cd4a16b510f288ebbffe0cd6fdb5ec59a2f3604481c5"
     },
     "opencivicdata_personidentifier": {
       "rows_kept": 1,
       "original_sha256": "95eccf37ab2520d360ad9635046e33949fc3ba52121a17b4a0e7b67b52894317"
     },
     "opencivicdata_membership": {
-      "rows_kept": 13,
-      "original_sha256": "55d40cf59916c18d1b688650843bee1d458341cf2eda62a5cec50d173976c5f1"
+      "rows_kept": 15,
+      "original_sha256": "ef791db7d885f2c0c987da33e4fe64702308a8de8928d0c703f7b9a79c940f7e"
     },
     "opencivicdata_votesource": {
-      "rows_kept": 28,
-      "original_sha256": "ef5ac8c67e7587f1b310c4d4ad69e453d248ffc9cab600c95cf278e7a32c8f59"
+      "rows_kept": 31,
+      "original_sha256": "6afd761559fa675c2915938f26a501b949915ec4770cef9ca4cefe45b6e6b83c"
     },
     "opencivicdata_bill": {
       "rows_kept": 8,

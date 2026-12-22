@@ -151,7 +151,15 @@ export function words(value: string): string {
 }
 
 const NAME_WORD =
-  /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|dos|la|le|van|von|st|ter|ten|y|bin|ibn|al|mac)|\(?["“][\p{L}'’.-]+["”]\)?|\([\p{L}'’.-]+\))$/u;
+  /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|el|la|las|le|los|van|von|st\.?|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|(?:al|el)-[\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['‘][\p{L}'’.-]+['’]\)?|\([\p{L}'’.-]+\))$/u;
+
+/** Comma in a directory name is allowed only for an unambiguous generational suffix. */
+export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>): boolean {
+  return (
+    name.includes(',') &&
+    (!/^[^,]+, (?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI)$/u.test(name) || holder.suffix === null)
+  );
+}
 
 /**
  * A person's name as written, split by the shared name parser (first-last order: a comma in a
@@ -253,7 +261,7 @@ export type DirectorySource = {
   /** The page or file each read starts from. */
   readonly url: string;
   readonly hosts: readonly string[];
-  readonly form: 'html' | 'pdf' | 'csv' | 'xlsx';
+  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json';
   readonly cadence: 'weekly' | 'on_publication';
   readonly terms: DirectoryTerms;
   readonly fields: readonly DirectoryField[];

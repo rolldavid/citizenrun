@@ -1,0 +1,1278 @@
+{
+  "header": [
+    "To Organization",
+    "From Organization Name",
+    "Contributor Last Name",
+    "Contributor First Name",
+    "Recipient Last Name",
+    "Recipient First Name",
+    "Office Sought",
+    "Location",
+    "Election Date",
+    "Election Type",
+    "Exemption Status",
+    "OtherText",
+    "Address 1",
+    "Address 2",
+    "City",
+    "State",
+    "Zip",
+    "Amount",
+    "Contribution Type",
+    "Contribution Mode",
+    "Occupation",
+    "Other Occupation",
+    "Employer",
+    "Spouse Prefix",
+    "Spouse Last Name",
+    "Spouse First Name",
+    "Spouse Middle Initial",
+    "Spouse Suffix",
+    "Spouse Occupation",
+    "Spouse Employer",
+    "Number Of Contributors",
+    "In kind Description",
+    "Receipt Date",
+    "Statement Type"
+  ],
+  "pageContributionTypes": [
+    "AFFILIATE",
+    "ANONYMOUS",
+    "AUTHORIZED_ENTITY",
+    "BALANCE_CARRYFORWARD",
+    "CANDIDATE",
+    "CANDIDATE_DEBT_ASSUMPTION",
+    "CASH",
+    "CAUCUS_CAMP_COMM",
+    "CAUCUS_CAMP_CASH",
+    "CAUCUS_CAMP_UNITEM",
+    "COLLECTIONS",
+    "CONTRIBUTINGORGANIZATION",
+    "DUES",
+    "ECF_TRANSFER",
+    "EXEC_COMM_CASH",
+    "EXEC_COMM_UNITEM",
+    "EXECUTIVECOMM",
+    "FEDERALPAC",
+    "GENERAL_FUNDS",
+    "GOVERNOR",
+    "INCOME_TAX_CHECKOFF",
+    "INDIVIDUAL",
+    "INTEREST",
+    "KYPAC",
+    "LT_GOVERNOR",
+    "NATIONAL_EXECUTIVE_COMMITTEE",
+    "OTHER",
+    "OTHER_CAMP_COMM",
+    "OTHER_CANDIDATES",
+    "OUT_OF_STATE_PACS",
+    "UNITEMIZED"
+  ],
+  "pageContributionModes": [
+    "",
+    "CLOSE_OUT_ACCOUNT",
+    "DIRECT",
+    "EVENT_FUNDRAISING",
+    "FUNDRAISER_PERSON",
+    "LOAN",
+    "MISCELLANEOUS",
+    "TRANSFER"
+  ],
+  "electionDates": [
+    "5/21/2030",
+    "11/7/2028",
+    "5/16/2028",
+    "11/2/2027",
+    "5/18/2027",
+    "11/3/2026",
+    "5/19/2026",
+    "12/16/2025",
+    "11/5/2024",
+    "5/21/2024",
+    "3/19/2024",
+    "11/7/2023",
+    "5/16/2023",
+    "2/21/2023",
+    "11/8/2022",
+    "5/17/2022",
+    "2/22/2022",
+    "11/2/2021",
+    "11/3/2020",
+    "6/23/2020",
+    "5/19/2020",
+    "2/25/2020",
+    "1/14/2020",
+    "11/5/2019",
+    "5/21/2019",
+    "3/5/2019",
+    "11/6/2018",
+    "5/22/2018",
+    "2/27/2018",
+    "2/20/2018",
+    "11/8/2016",
+    "5/17/2016",
+    "3/8/2016",
+    "11/3/2015",
+    "5/19/2015",
+    "3/3/2015",
+    "11/4/2014",
+    "5/20/2014",
+    "12/10/2013",
+    "6/25/2013",
+    "2/12/2013",
+    "12/18/2012",
+    "11/6/2012",
+    "5/22/2012",
+    "2/7/2012",
+    "12/20/2011",
+    "11/8/2011",
+    "5/17/2011",
+    "11/2/2010",
+    "5/18/2010",
+    "2/2/2010",
+    "12/8/2009",
+    "8/25/2009",
+    "2/10/2009",
+    "11/4/2008",
+    "5/20/2008",
+    "3/18/2008",
+    "2/5/2008",
+    "1/8/2008",
+    "11/6/2007",
+    "5/22/2007",
+    "11/7/2006",
+    "5/16/2006",
+    "2/14/2006",
+    "5/24/2005",
+    "11/2/2004",
+    "7/27/2004",
+    "5/18/2004",
+    "2/17/2004",
+    "11/4/2003",
+    "5/20/2003",
+    "1/28/2003",
+    "11/5/2002",
+    "5/28/2002",
+    "11/6/2001",
+    "9/18/2001",
+    "11/7/2000",
+    "5/23/2000",
+    "1/18/2000",
+    "11/2/1999",
+    "5/25/1999",
+    "3/16/1999",
+    "11/3/1998",
+    "5/26/1998",
+    "1/20/1998",
+    "11/4/1997",
+    "11/5/1996",
+    "6/25/1996",
+    "5/28/1996",
+    "2/20/1996",
+    "11/7/1995",
+    "5/23/1995",
+    "12/27/1994",
+    "11/8/1994",
+    "7/26/1994",
+    "5/24/1994",
+    "3/8/1994",
+    "1/11/1994",
+    "11/2/1993",
+    "6/15/1993",
+    "5/25/1993",
+    "2/16/1993",
+    "11/3/1992",
+    "9/15/1992",
+    "5/26/1992",
+    "2/15/1992",
+    "1/30/1992",
+    "1/7/1992",
+    "11/5/1991",
+    "5/28/1991",
+    "11/6/1990",
+    "5/29/1990",
+    "11/7/1989",
+    "5/23/1989",
+    "11/8/1988",
+    "5/24/1988",
+    "11/3/1987",
+    "5/26/1987",
+    "11/4/1986",
+    "5/27/1986",
+    "11/5/1985",
+    "5/28/1985",
+    "11/8/1983",
+    "5/24/1983"
+  ],
+  "exports": {
+    "2018-02-20|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 183,
+      "bytes": 50234
+    },
+    "2018-02-27|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 43,
+      "bytes": 11521
+    },
+    "2018-05-22|PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 301,
+      "bytes": 85988
+    },
+    "2018-05-22|PRIMARY|STATE REPRESENTATIVE": {
+      "rows": 10091,
+      "bytes": 2675505
+    },
+    "2018-05-22|PRIMARY|STATE SENATOR (EVEN)": {
+      "rows": 4565,
+      "bytes": 1239370
+    },
+    "2018-05-22|PRIMARY|SUPREME COURT JUDGE": {
+      "rows": 437,
+      "bytes": 121237
+    },
+    "2018-05-22|UNEXPIRED - PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 182,
+      "bytes": 53940
+    },
+    "2018-11-06|GENERAL|COURT OF APPEALS JUDGE": {
+      "rows": 279,
+      "bytes": 80422
+    },
+    "2018-11-06|GENERAL|STATE REPRESENTATIVE": {
+      "rows": 12382,
+      "bytes": 3321545
+    },
+    "2018-11-06|GENERAL|STATE SENATOR (EVEN)": {
+      "rows": 4331,
+      "bytes": 1176575
+    },
+    "2018-11-06|GENERAL|SUPREME COURT JUDGE": {
+      "rows": 244,
+      "bytes": 65307
+    },
+    "2018-11-06|UNEXPIRED - GENERAL|COURT OF APPEALS JUDGE": {
+      "rows": 91,
+      "bytes": 27180
+    },
+    "2019-03-05|SPECIAL|STATE SENATOR (ODD)": {
+      "rows": 295,
+      "bytes": 79340
+    },
+    "2019-05-21|PRIMARY|ATTORNEY GENERAL": {
+      "rows": 1174,
+      "bytes": 341145
+    },
+    "2019-05-21|PRIMARY|AUDITOR OF PUBLIC ACCOUNTS": {
+      "rows": 749,
+      "bytes": 218247
+    },
+    "2019-05-21|PRIMARY|COMMISSIONER OF AGRICULTURE": {
+      "rows": 1327,
+      "bytes": 400705
+    },
+    "2019-05-21|PRIMARY|SECRETARY OF STATE": {
+      "rows": 1260,
+      "bytes": 366492
+    },
+    "2019-05-21|PRIMARY|STATE TREASURER": {
+      "rows": 327,
+      "bytes": 92267
+    },
+    "2019-05-21|UNEXPIRED - PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 98,
+      "bytes": 29312
+    },
+    "2019-11-05|GENERAL|ATTORNEY GENERAL": {
+      "rows": 2523,
+      "bytes": 728823
+    },
+    "2019-11-05|GENERAL|AUDITOR OF PUBLIC ACCOUNTS": {
+      "rows": 377,
+      "bytes": 110953
+    },
+    "2019-11-05|GENERAL|COMMISSIONER OF AGRICULTURE": {
+      "rows": 535,
+      "bytes": 158868
+    },
+    "2019-11-05|GENERAL|SECRETARY OF STATE": {
+      "rows": 1016,
+      "bytes": 298262
+    },
+    "2019-11-05|GENERAL|STATE TREASURER": {
+      "rows": 386,
+      "bytes": 111970
+    },
+    "2019-11-05|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 408,
+      "bytes": 112647
+    },
+    "2019-11-05|UNEXPIRED - GENERAL|COURT OF APPEALS JUDGE": {
+      "rows": 102,
+      "bytes": 30659
+    },
+    "2019-11-05|UNEXPIRED - GENERAL|SUPREME COURT JUDGE": {
+      "rows": 236,
+      "bytes": 68539
+    },
+    "2020-01-14|SPECIAL|STATE SENATOR (EVEN)": {
+      "rows": 255,
+      "bytes": 69807
+    },
+    "2020-02-25|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 399,
+      "bytes": 107462
+    },
+    "2020-05-19|PRIMARY|STATE REPRESENTATIVE": {
+      "rows": 9868,
+      "bytes": 2580389
+    },
+    "2020-05-19|PRIMARY|STATE SENATOR (ODD)": {
+      "rows": 3164,
+      "bytes": 845860
+    },
+    "2020-05-19|PRIMARY|SUPREME COURT JUDGE": {
+      "rows": 472,
+      "bytes": 124176
+    },
+    "2020-05-19|UNEXPIRED - PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 134,
+      "bytes": 38306
+    },
+    "2020-06-23|SPECIAL|STATE SENATOR (EVEN)": {
+      "rows": 1124,
+      "bytes": 276427
+    },
+    "2020-11-03|GENERAL|STATE REPRESENTATIVE": {
+      "rows": 11228,
+      "bytes": 2948305
+    },
+    "2020-11-03|GENERAL|STATE SENATOR (ODD)": {
+      "rows": 2937,
+      "bytes": 783297
+    },
+    "2020-11-03|GENERAL|SUPREME COURT JUDGE": {
+      "rows": 537,
+      "bytes": 150684
+    },
+    "2020-11-03|UNEXPIRED - GENERAL|COURT OF APPEALS JUDGE": {
+      "rows": 136,
+      "bytes": 40711
+    },
+    "2021-11-02|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 682,
+      "bytes": 193832
+    },
+    "2021-11-02|SPECIAL|STATE SENATOR (EVEN)": {
+      "rows": 434,
+      "bytes": 116793
+    },
+    "2022-02-22|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 351,
+      "bytes": 85950
+    },
+    "2022-05-17|PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 18,
+      "bytes": 5819
+    },
+    "2022-05-17|PRIMARY|STATE REPRESENTATIVE": {
+      "rows": 14188,
+      "bytes": 3691251
+    },
+    "2022-05-17|PRIMARY|STATE SENATOR (EVEN)": {
+      "rows": 7604,
+      "bytes": 1932973
+    },
+    "2022-05-17|PRIMARY|SUPREME COURT JUDGE": {
+      "rows": 1,
+      "bytes": 841
+    },
+    "2022-11-08|GENERAL|COURT OF APPEALS JUDGE": {
+      "rows": 69,
+      "bytes": 20626
+    },
+    "2022-11-08|GENERAL|STATE REPRESENTATIVE": {
+      "rows": 9447,
+      "bytes": 2588376
+    },
+    "2022-11-08|GENERAL|STATE SENATOR (EVEN)": {
+      "rows": 2622,
+      "bytes": 702122
+    },
+    "2022-11-08|GENERAL|SUPREME COURT JUDGE": {
+      "rows": 6,
+      "bytes": 2192
+    },
+    "2023-02-21|SPECIAL|STATE SENATOR (ODD)": {
+      "rows": 879,
+      "bytes": 209279
+    },
+    "2023-05-16|PRIMARY|ATTORNEY GENERAL": {
+      "rows": 3218,
+      "bytes": 766226
+    },
+    "2023-05-16|PRIMARY|AUDITOR OF PUBLIC ACCOUNTS": {
+      "rows": 418,
+      "bytes": 115742
+    },
+    "2023-05-16|PRIMARY|COMMISSIONER OF AGRICULTURE": {
+      "rows": 1471,
+      "bytes": 421677
+    },
+    "2023-05-16|PRIMARY|GOVERNOR": {
+      "rows": 46962,
+      "bytes": 10867206
+    },
+    "2023-05-16|PRIMARY|SECRETARY OF STATE": {
+      "rows": 865,
+      "bytes": 238356
+    },
+    "2023-05-16|PRIMARY|STATE TREASURER": {
+      "rows": 1651,
+      "bytes": 417277
+    },
+    "2023-05-16|SPECIAL|STATE SENATOR (EVEN)": {
+      "rows": 334,
+      "bytes": 94524
+    },
+    "2023-11-07|GENERAL|ATTORNEY GENERAL": {
+      "rows": 3237,
+      "bytes": 783466
+    },
+    "2023-11-07|GENERAL|AUDITOR OF PUBLIC ACCOUNTS": {
+      "rows": 628,
+      "bytes": 176368
+    },
+    "2023-11-07|GENERAL|COMMISSIONER OF AGRICULTURE": {
+      "rows": 1482,
+      "bytes": 386728
+    },
+    "2023-11-07|GENERAL|GOVERNOR": {
+      "rows": 68811,
+      "bytes": 15338127
+    },
+    "2023-11-07|GENERAL|SECRETARY OF STATE": {
+      "rows": 1446,
+      "bytes": 402383
+    },
+    "2023-11-07|GENERAL|STATE TREASURER": {
+      "rows": 1009,
+      "bytes": 246716
+    },
+    "2023-11-07|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 653,
+      "bytes": 166040
+    },
+    "2024-03-19|SPECIAL|STATE REPRESENTATIVE": {
+      "rows": 41,
+      "bytes": 11942
+    },
+    "2024-05-21|PRIMARY|STATE REPRESENTATIVE": {
+      "rows": 13198,
+      "bytes": 3617130
+    },
+    "2024-05-21|PRIMARY|STATE SENATOR (ODD)": {
+      "rows": 4326,
+      "bytes": 1191893
+    },
+    "2024-05-21|UNEXPIRED - PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 10,
+      "bytes": 3212
+    },
+    "2024-11-05|GENERAL|STATE REPRESENTATIVE": {
+      "rows": 11264,
+      "bytes": 3111098
+    },
+    "2024-11-05|GENERAL|STATE SENATOR (ODD)": {
+      "rows": 2284,
+      "bytes": 617494
+    },
+    "2024-11-05|UNEXPIRED - GENERAL|COURT OF APPEALS JUDGE": {
+      "rows": 160,
+      "bytes": 48441
+    },
+    "2025-12-16|SPECIAL|STATE SENATOR (ODD)": {
+      "rows": 255,
+      "bytes": 62978
+    },
+    "2026-05-19|PRIMARY|STATE REPRESENTATIVE": {
+      "rows": 14515,
+      "bytes": 3911046
+    },
+    "2026-05-19|PRIMARY|STATE SENATOR (EVEN)": {
+      "rows": 4066,
+      "bytes": 1120403
+    },
+    "2026-05-19|UNEXPIRED - PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 87,
+      "bytes": 26233
+    },
+    "2026-11-03|GENERAL|STATE REPRESENTATIVE": {
+      "rows": 9083,
+      "bytes": 2525396
+    },
+    "2026-11-03|GENERAL|STATE SENATOR (EVEN)": {
+      "rows": 2948,
+      "bytes": 812784
+    },
+    "2026-11-03|UNEXPIRED - GENERAL|COURT OF APPEALS JUDGE": {
+      "rows": 0,
+      "bytes": 577
+    },
+    "2027-05-18|PRIMARY|ATTORNEY GENERAL": {
+      "rows": 959,
+      "bytes": 270802
+    },
+    "2027-05-18|PRIMARY|AUDITOR OF PUBLIC ACCOUNTS": {
+      "rows": 4,
+      "bytes": 1487
+    },
+    "2027-05-18|PRIMARY|COMMISSIONER OF AGRICULTURE": {
+      "rows": 69,
+      "bytes": 20705
+    },
+    "2027-05-18|PRIMARY|GOVERNOR": {
+      "rows": 3816,
+      "bytes": 919115
+    },
+    "2027-05-18|PRIMARY|SECRETARY OF STATE": {
+      "rows": 123,
+      "bytes": 33304
+    },
+    "2027-05-18|PRIMARY|STATE TREASURER": {
+      "rows": 2,
+      "bytes": 1106
+    },
+    "2027-05-18|UNEXPIRED - PRIMARY|COURT OF APPEALS JUDGE": {
+      "rows": 0,
+      "bytes": 577
+    },
+    "2028-05-16|PRIMARY|STATE REPRESENTATIVE": {
+      "rows": 0,
+      "bytes": 577
+    },
+    "2028-05-16|PRIMARY|STATE SENATOR (ODD)": {
+      "rows": 223,
+      "bytes": 60987
+    },
+    "2030-05-21|PRIMARY|STATE SENATOR (EVEN)": {
+      "rows": 0,
+      "bytes": 577
+    }
+  },
+  "offices": {
+    "ATTORNEY GENERAL": 5,
+    "AUDITOR OF PUBLIC ACCOUNTS": 5,
+    "COMMISSIONER OF AGRICULTURE": 5,
+    "COURT OF APPEALS JUDGE": 15,
+    "GOVERNOR": 3,
+    "SECRETARY OF STATE": 5,
+    "STATE REPRESENTATIVE": 19,
+    "STATE SENATOR (EVEN)": 11,
+    "STATE SENATOR (ODD)": 8,
+    "STATE TREASURER": 5,
+    "SUPREME COURT JUDGE": 7
+  },
+  "contributionTypes": {
+    "AFFILIATE": 3,
+    "ANONYMOUS": 1637,
+    "BALANCE_CARRYFORWARD": 2203,
+    "CANDIDATE": 4212,
+    "CANDIDATE_DEBT_ASSUMPTION": 669,
+    "CASH": 3721,
+    "CAUCUS_CAMP_COMM": 889,
+    "CONTRIBUTINGORGANIZATION": 1661,
+    "EXECUTIVECOMM": 1734,
+    "EXEC_COMM_CASH": 1,
+    "EXEC_COMM_UNITEM": 4,
+    "FEDERALPAC": 2020,
+    "INDIVIDUAL": 174478,
+    "INTEREST": 386,
+    "KYPAC": 17491,
+    "NATIONAL_EXECUTIVE_COMMITTEE": 4,
+    "OTHER": 2781,
+    "OTHER_CAMP_COMM": 131,
+    "OTHER_CANDIDATES": 2943,
+    "OUT_OF_STATE_PACS": 89,
+    "UNITEMIZED": 93058
+  },
+  "contributionModes": {
+    "": 24156,
+    "DIRECT": 232151,
+    "EVENT_FUNDRAISING": 49554,
+    "FUNDRAISER_PERSON": 40,
+    "LOAN": 1857,
+    "LOAN_REPAYMENT": 596,
+    "MISCELLANEOUS": 562,
+    "TRANSFER": 1199
+  },
+  "lists": {
+    "types": {
+      "2018-02-20": [
+        "SPECIAL"
+      ],
+      "2018-02-27": [
+        "SPECIAL"
+      ],
+      "2018-05-22": [
+        "PRIMARY",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2018-11-06": [
+        "GENERAL",
+        "UNEXPIRED - GENERAL"
+      ],
+      "2019-03-05": [
+        "SPECIAL"
+      ],
+      "2019-05-21": [
+        "PRIMARY",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2019-11-05": [
+        "GENERAL",
+        "SPECIAL",
+        "UNEXPIRED - GENERAL"
+      ],
+      "2020-01-14": [
+        "SPECIAL"
+      ],
+      "2020-02-25": [
+        "SPECIAL"
+      ],
+      "2020-05-19": [
+        "PRIMARY",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2020-06-23": [
+        "SPECIAL"
+      ],
+      "2020-11-03": [
+        "GENERAL",
+        "UNEXPIRED - GENERAL"
+      ],
+      "2021-11-02": [
+        "SPECIAL"
+      ],
+      "2022-02-22": [
+        "SPECIAL"
+      ],
+      "2022-05-17": [
+        "PRIMARY",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2022-11-08": [
+        "GENERAL",
+        "UNEXPIRED - GENERAL"
+      ],
+      "2023-02-21": [
+        "SPECIAL"
+      ],
+      "2023-05-16": [
+        "PRIMARY",
+        "SPECIAL",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2023-11-07": [
+        "GENERAL",
+        "SPECIAL",
+        "UNEXPIRED - GENERAL"
+      ],
+      "2024-03-19": [
+        "SPECIAL"
+      ],
+      "2024-05-21": [
+        "PRIMARY",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2024-11-05": [
+        "GENERAL",
+        "UNEXPIRED - GENERAL"
+      ],
+      "2025-12-16": [
+        "SPECIAL"
+      ],
+      "2026-05-19": [
+        "PRIMARY",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2026-11-03": [
+        "GENERAL",
+        "UNEXPIRED - GENERAL"
+      ],
+      "2027-05-18": [
+        "PRIMARY",
+        "UNEXPIRED - PRIMARY"
+      ],
+      "2027-11-02": [
+        "GENERAL"
+      ],
+      "2028-05-16": [
+        "PRIMARY"
+      ],
+      "2028-11-07": [
+        "GENERAL"
+      ],
+      "2030-05-21": [
+        "PRIMARY"
+      ]
+    },
+    "offices": {
+      "2018-02-20|SPECIAL": [
+        "STATE REPRESENTATIVE"
+      ],
+      "2018-02-27|SPECIAL": [
+        "STATE REPRESENTATIVE"
+      ],
+      "2018-05-22|PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "CITY CLERK",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "CORONER",
+        "COUNCIL-AT-LARGE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "JAILER",
+        "LEGISLATIVE COUNCIL - ODD",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)",
+        "SUPREME COURT JUDGE",
+        "SURVEYOR"
+      ],
+      "2018-05-22|UNEXPIRED - PRIMARY": [
+        "CIRCUIT JUDGE",
+        "CITY COUNCIL MEMBER (J)",
+        "COURT OF APPEALS JUDGE"
+      ],
+      "2018-11-06|GENERAL": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "CITY CLERK",
+        "CITY COMMISSIONER (A)",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "CORONER",
+        "COUNCIL-AT-LARGE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "IND SCHOOL BOARD MEMBER(1998)",
+        "JAILER",
+        "LEGISLATIVE COUNCIL - ODD",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A1)",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "SOIL CONSERVATION OFFICER (3)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)",
+        "SUPREME COURT JUDGE",
+        "SURVEYOR"
+      ],
+      "2018-11-06|UNEXPIRED - GENERAL": [
+        "CIRCUIT JUDGE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "COURT OF APPEALS JUDGE",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "IND SCHOOL BOARD MEMBER(1998)"
+      ],
+      "2019-03-05|SPECIAL": [
+        "STATE SENATOR (ODD)"
+      ],
+      "2019-05-21|PRIMARY": [
+        "ATTORNEY GENERAL",
+        "AUDITOR OF PUBLIC ACCOUNTS",
+        "CIRCUIT JUDGE",
+        "COMMISSIONER OF AGRICULTURE",
+        "DISTRICT COURT JUDGE",
+        "SECRETARY OF STATE",
+        "SLATE",
+        "STATE TREASURER"
+      ],
+      "2019-05-21|UNEXPIRED - PRIMARY": [
+        "CIRCUIT JUDGE",
+        "CONSTABLE",
+        "COUNTY JUDGE EXECUTIVE",
+        "COURT OF APPEALS JUDGE",
+        "MAGISTRATE/JUSTICE OF THE PEACE"
+      ],
+      "2019-11-05|GENERAL": [
+        "ATTORNEY GENERAL",
+        "AUDITOR OF PUBLIC ACCOUNTS",
+        "COMMISSIONER OF AGRICULTURE",
+        "CONSTABLE",
+        "SECRETARY OF STATE",
+        "SLATE",
+        "STATE TREASURER"
+      ],
+      "2019-11-05|SPECIAL": [
+        "STATE REPRESENTATIVE"
+      ],
+      "2019-11-05|UNEXPIRED - GENERAL": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "CITY COMMISSIONER (A)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "CONSTABLE",
+        "COUNTY CLERK",
+        "COUNTY JUDGE EXECUTIVE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "IND SCHOOL BOARD MEMBER(1998)",
+        "JAILER",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A1)",
+        "MAYOR (A2)",
+        "SHERIFF",
+        "SUPREME COURT JUDGE"
+      ],
+      "2020-01-14|SPECIAL": [
+        "STATE SENATOR (EVEN)"
+      ],
+      "2020-02-25|SPECIAL": [
+        "STATE REPRESENTATIVE"
+      ],
+      "2020-05-19|PRIMARY": [
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (J)",
+        "COUNTY COMMISSIONER",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "LEGISLATIVE COUNCIL - EVEN",
+        "MAYOR (J1)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (ODD)",
+        "SUPREME COURT JUDGE"
+      ],
+      "2020-05-19|UNEXPIRED - PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "CONSTABLE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "JAILER",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR"
+      ],
+      "2020-06-23|SPECIAL": [
+        "STATE SENATOR (EVEN)"
+      ],
+      "2020-11-03|GENERAL": [
+        "CIRCUIT JUDGE",
+        "CITY COMMISSIONER (A)",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "CONSTABLE",
+        "COUNTY COMMISSIONER",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "LEGISLATIVE COUNCIL - EVEN",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A1)",
+        "MAYOR (A2)",
+        "MAYOR (J1)",
+        "SOIL CONSERVATION OFFICER (4)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (ODD)",
+        "SUPREME COURT JUDGE"
+      ],
+      "2020-11-03|UNEXPIRED - GENERAL": [
+        "CIRCUIT JUDGE",
+        "CONSTABLE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "SURVEYOR"
+      ],
+      "2021-11-02|SPECIAL": [
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)"
+      ],
+      "2022-02-22|SPECIAL": [
+        "STATE REPRESENTATIVE"
+      ],
+      "2022-05-17|PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "CITY COMMISSIONER (A)",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "CORONER",
+        "COUNCIL-AT-LARGE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "JAILER",
+        "LEGISLATIVE COUNCIL - ODD",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "SOIL CONSERVATION OFFICER (3)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)",
+        "SUPREME COURT JUDGE",
+        "SURVEYOR"
+      ],
+      "2022-05-17|UNEXPIRED - PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "COMMONWEALTH ATTORNEY"
+      ],
+      "2022-11-08|GENERAL": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "CITY COMMISSIONER (A)",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "CORONER",
+        "COUNCIL-AT-LARGE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "IND SCHOOL BOARD MEMBER(1998)",
+        "JAILER",
+        "LEGISLATIVE COUNCIL - EVEN",
+        "LEGISLATIVE COUNCIL - ODD",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A1)",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "SOIL CONSERVATION OFFICER (3)",
+        "SOIL CONSERVATION OFFICER (4)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)",
+        "SUPREME COURT JUDGE",
+        "SURVEYOR"
+      ],
+      "2022-11-08|UNEXPIRED - GENERAL": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "COMMONWEALTH ATTORNEY",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "IND SCHOOL BOARD MEMBER(1998)"
+      ],
+      "2023-02-21|SPECIAL": [
+        "STATE SENATOR (ODD)"
+      ],
+      "2023-05-16|PRIMARY": [
+        "ATTORNEY GENERAL",
+        "AUDITOR OF PUBLIC ACCOUNTS",
+        "COMMISSIONER OF AGRICULTURE",
+        "GOVERNOR",
+        "SECRETARY OF STATE",
+        "STATE TREASURER"
+      ],
+      "2023-05-16|SPECIAL": [
+        "STATE SENATOR (EVEN)"
+      ],
+      "2023-05-16|UNEXPIRED - PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "COMMONWEALTH ATTORNEY",
+        "JAILER"
+      ],
+      "2023-11-07|GENERAL": [
+        "ATTORNEY GENERAL",
+        "AUDITOR OF PUBLIC ACCOUNTS",
+        "CITY COMMISSIONER (A)",
+        "CITY COUNCIL MEMBER (A)",
+        "COMMISSIONER OF AGRICULTURE",
+        "GOVERNOR",
+        "SECRETARY OF STATE",
+        "STATE TREASURER"
+      ],
+      "2023-11-07|SPECIAL": [
+        "STATE REPRESENTATIVE"
+      ],
+      "2023-11-07|UNEXPIRED - GENERAL": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "CITY COMMISSIONER (A)",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "CORONER",
+        "COUNTY CLERK",
+        "COUNTY JUDGE EXECUTIVE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "DISTRICT COURT JUDGE",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "IND SCHOOL BOARD MEMBER(1998)",
+        "JAILER",
+        "LEGISLATIVE COUNCIL - EVEN",
+        "LEGISLATIVE COUNCIL - ODD",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "SURVEYOR"
+      ],
+      "2024-03-19|SPECIAL": [
+        "STATE REPRESENTATIVE"
+      ],
+      "2024-05-21|PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (J)",
+        "COMMONWEALTH ATTORNEY",
+        "COUNTY COMMISSIONER",
+        "LEGISLATIVE COUNCIL - EVEN",
+        "MAYOR (J1)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (ODD)",
+        "SUPREME COURT JUSTICE"
+      ],
+      "2024-05-21|UNEXPIRED - PRIMARY": [
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "JAILER",
+        "PROPERTY VALUATION ADMINISTRATOR"
+      ],
+      "2024-11-05|GENERAL": [
+        "CIRCUIT COURT CLERK",
+        "CITY COMMISSIONER (A)",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "LEGISLATIVE COUNCIL - EVEN",
+        "MAYOR (A1)",
+        "MAYOR (A2)",
+        "MAYOR (J1)",
+        "SOIL CONSERVATION OFFICER (4)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (ODD)",
+        "SUPREME COURT JUSTICE"
+      ],
+      "2024-11-05|UNEXPIRED - GENERAL": [
+        "CIRCUIT JUDGE",
+        "CONSTABLE",
+        "CORONER",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COURT OF APPEALS JUDGE",
+        "DISTRICT COURT JUDGE",
+        "JAILER",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "SOIL CONSERVATION OFFICER (4)",
+        "SURVEYOR"
+      ],
+      "2025-12-16|SPECIAL": [
+        "STATE SENATOR (ODD)"
+      ],
+      "2026-05-19|PRIMARY": [
+        "CIRCUIT JUDGE",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "CONSTABLE",
+        "CORONER",
+        "COUNCIL-AT-LARGE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "DISTRICT COURT JUDGE",
+        "JAILER",
+        "LEGISLATIVE COUNCIL - ODD",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)",
+        "SUPREME COURT JUSTICE",
+        "SURVEYOR"
+      ],
+      "2026-05-19|UNEXPIRED - PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "COMMONWEALTH ATTORNEY",
+        "COURT OF APPEALS JUDGE"
+      ],
+      "2026-11-03|GENERAL": [
+        "CIRCUIT JUDGE",
+        "CITY COMMISSIONER (A)",
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (A)",
+        "CITY COUNCIL MEMBER (J)",
+        "CONSTABLE",
+        "CORONER",
+        "COUNCIL-AT-LARGE",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "COUNTY SCHOOL BOARD MEMBER(1998)",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "DISTRICT COURT JUDGE",
+        "IND SCHOOL BOARD MEMBER (2000)",
+        "IND SCHOOL BOARD MEMBER(1998)",
+        "JAILER",
+        "LEGISLATIVE COUNCIL - ODD",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "MAYOR (A2)",
+        "MAYOR (J2)",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "SOIL CONSERVATION OFFICER (3)",
+        "SOIL CONSERVATION OFFICER (4)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)",
+        "SUPREME COURT JUSTICE",
+        "SURVEYOR"
+      ],
+      "2026-11-03|UNEXPIRED - GENERAL": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "COMMONWEALTH ATTORNEY",
+        "COUNTY SCHOOL BOARD MEMBER(2000)",
+        "COURT OF APPEALS JUDGE"
+      ],
+      "2027-05-18|PRIMARY": [
+        "ATTORNEY GENERAL",
+        "AUDITOR OF PUBLIC ACCOUNTS",
+        "COMMISSIONER OF AGRICULTURE",
+        "GOVERNOR",
+        "SECRETARY OF STATE",
+        "STATE TREASURER"
+      ],
+      "2027-05-18|UNEXPIRED - PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "COMMONWEALTH ATTORNEY",
+        "CONSTABLE",
+        "COURT OF APPEALS JUDGE",
+        "JAILER",
+        "PROPERTY VALUATION ADMINISTRATOR"
+      ],
+      "2027-11-02|GENERAL": [
+        "SLATE"
+      ],
+      "2028-05-16|PRIMARY": [
+        "CITY COMMISSIONER (J)",
+        "CITY COUNCIL MEMBER (J)",
+        "LEGISLATIVE COUNCIL - EVEN",
+        "MAYOR (J1)",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (ODD)"
+      ],
+      "2028-11-07|GENERAL": [
+        "CITY COMMISSIONER (A)"
+      ],
+      "2030-05-21|PRIMARY": [
+        "CIRCUIT COURT CLERK",
+        "CIRCUIT JUDGE",
+        "COMMONWEALTH ATTORNEY",
+        "COUNTY ATTORNEY",
+        "COUNTY CLERK",
+        "COUNTY COMMISSIONER",
+        "COUNTY JUDGE EXECUTIVE",
+        "DISTRICT COURT JUDGE",
+        "JAILER",
+        "MAGISTRATE/JUSTICE OF THE PEACE",
+        "PROPERTY VALUATION ADMINISTRATOR",
+        "SHERIFF",
+        "STATE SENATOR (EVEN)"
+      ]
+    }
+  },
+  "fixtureLists": {
+    "dates": [
+      "11/3/2026",
+      "11/7/2023"
+    ],
+    "types": {
+      "2026-11-03": [
+        "GENERAL"
+      ],
+      "2023-11-07": [
+        "GENERAL"
+      ]
+    },
+    "offices": {
+      "2026-11-03|GENERAL": [
+        "SHERIFF",
+        "STATE REPRESENTATIVE",
+        "STATE SENATOR (EVEN)"
+      ],
+      "2023-11-07|GENERAL": [
+        "ATTORNEY GENERAL",
+        "SHERIFF"
+      ]
+    }
+  }
+}

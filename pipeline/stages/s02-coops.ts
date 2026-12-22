@@ -12,6 +12,11 @@ import {
   BOfficeSchema,
   BPersonSchema,
   SOURCE_URL_MAX,
+  SafeUrlSchema,
+  IsoInstantSchema,
+  SourceKeySchema,
+  SlugSchema,
+  looksPersonal,
   officeSlugBase,
   parseName,
   parseSafeUrl,
@@ -47,6 +52,8 @@ import {
   DatasetUnavailableError,
   datasetEntry,
 } from '../sources/dataset.ts';
+import { COOP_SITES_FILE, coopSiteLead } from '../sources/coop-sites.ts';
+import type { CoopSiteLead } from '../sources/coop-sites.ts';
 import {
   EIA_DATASET,
   EIA_EDITION,
@@ -119,6 +126,7 @@ export type CoopReturn = {
   readonly batch: string;
   readonly year: IndexYear;
   readonly retrievedAt: string;
+  readonly taxPeriod?: string;
   readonly board: CoopBoard | 'not_990';
 };
 
@@ -178,6 +186,24 @@ export type CoopsInput = {
   ) => string | null;
 };
 
+// Stage-only observations. Part VII covers service at any point in the
+// reporting period. Neither endpoint is a director's start or departure.
+export const ANNUAL_DIRECTORS_FILE = 'annual_directors';
+export const AnnualDirectorSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    office_key: SlugSchema,
+    person_key: SourceKeySchema,
+    period_begin: z.iso.date(),
+    period_end: z.iso.date(),
+    part_vii_row: z.int().positive(),
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+    ein_name_only: z.boolean(),
+  })
+  .refine((r) => r.period_begin <= r.period_end && r.period_end <= r.checked_at.slice(0, 10));
+type AnnualDirector = z.infer<typeof AnnualDirectorSchema>;
+
 export type CoopsOutput = {
   readonly jurisdictions: readonly BJurisdiction[];
   readonly districts: readonly BDistrict[];
@@ -187,6 +213,8 @@ export type CoopsOutput = {
   readonly officePowers: readonly BOfficePower[];
   readonly people: readonly BPerson[];
   readonly officeholders: readonly BOfficeholder[];
+  readonly siteLeads: readonly CoopSiteLead[];
+  readonly annualDirectors: readonly AnnualDirector[];
   readonly officeRefs: readonly OfficeRefRow[];
   readonly facts: readonly Fact[];
   readonly counts: Readonly<Record<string, number>>;
@@ -521,6 +549,8 @@ export async function buildCoops(input: CoopsInput): Promise<CoopsOutput> {
   const powers: BOfficePower[] = [];
   const people = new Map<string, BPerson>();
   const holders = new Map<string, BOfficeholder>();
+  const annual = new Map<string, AnnualDirector>();
+  const siteLeads: CoopSiteLead[] = [];
   const refs: OfficeRefRow[] = [];
 
   type Planned = {
@@ -755,6 +785,28 @@ export async function buildCoops(input: CoopsInput): Promise<CoopsOutput> {
       }),
     );
     if (p.board === null) continue;
+    const { ret, board, nameOnly } = p.board;
+    const reporting = board.period;
+    const dated =
+      reporting &&
+      reporting.ein === ret.ein &&
+      reporting.end.slice(0, 7).replace('-', '') === ret.taxPeriod &&
+      reporting.end <= input.today
+        ? reporting
+        : null;
+    if (dated) {
+      const site = coopSiteLead(
+        { jurisdictionKey: p.jk, name: p.name, state: input.state },
+        board,
+        returnSourceUrl(ret),
+        ret.retrievedAt,
+        input.today,
+      );
+      if (site) {
+        siteLeads.push(site);
+        counts.add('coop_site_leads');
+      }
+    }
     for (const director of p.board.board.directors) {
       const parts = parseName(director.name, 'auto');
       // The person source key keeps its first form, so ids and slugs stay stable (D-1016).
@@ -784,25 +836,42 @@ export async function buildCoops(input: CoopsInput): Promise<CoopsOutput> {
         );
       }
       const holderKey = `${slug}|${personKey}|`;
-      if (!holders.has(holderKey)) {
-        holders.set(
-          holderKey,
-          BOfficeholderSchema.parse({
-            source_key: holderKey,
-            office_key: slug,
-            person_key: personKey,
-            seat_label: null,
-            since: null,
-            until: null,
-            seat_up_next: null,
-            term_limited: null,
-            not_running: null,
-            cash_on_hand_cents: null,
-            cash_as_of: null,
-            cash_source_url: null,
-          }),
-        );
+      if (holders.has(holderKey)) {
+        // A duplicate canonical key cannot identify one Part VII row.
+        annual.delete(holderKey);
+        continue;
       }
+      if (dated && director.partVII && !looksPersonal(director.name)) {
+        const row = AnnualDirectorSchema.safeParse({
+          source_key: holderKey + dated.end,
+          office_key: slug,
+          person_key: personKey,
+          period_begin: dated.begin,
+          period_end: dated.end,
+          part_vii_row: director.partVII,
+          source_url: returnSourceUrl(ret),
+          checked_at: ret.retrievedAt,
+          ein_name_only: nameOnly,
+        });
+        if (row.success) annual.set(holderKey, row.data);
+      }
+      holders.set(
+        holderKey,
+        BOfficeholderSchema.parse({
+          source_key: holderKey,
+          office_key: slug,
+          person_key: personKey,
+          seat_label: null,
+          since: null,
+          until: null,
+          seat_up_next: null,
+          term_limited: null,
+          not_running: null,
+          cash_on_hand_cents: null,
+          cash_as_of: null,
+          cash_source_url: null,
+        }),
+      );
     }
   }
 
@@ -824,6 +893,8 @@ export async function buildCoops(input: CoopsInput): Promise<CoopsOutput> {
     });
   }
 
+  counts.add('annual_directors', annual.size);
+  counts.add('annual_unresolved', holders.size - annual.size);
   const bySource = <T extends { source_key: string }>(rows: T[]): T[] =>
     rows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   return {
@@ -835,6 +906,8 @@ export async function buildCoops(input: CoopsInput): Promise<CoopsOutput> {
     officePowers: bySource(powers),
     people: bySource([...people.values()]),
     officeholders: bySource([...holders.values()]),
+    siteLeads,
+    annualDirectors: bySource([...annual.values()]),
     officeRefs: refs.sort((a, b) => byteOrder(a.slug, b.slug)),
     facts: facts.sort((a, b) => byteOrder(`${a.key}|${a.field}`, `${b.key}|${b.field}`)),
     counts: counts.record(),
@@ -1248,6 +1321,7 @@ export function makeS02Coops(deps: S02CoopsDeps): StageModule {
             : {
                 ein,
                 objectId: entry.row.objectId,
+                taxPeriod: entry.row.taxPeriod,
                 batch: file.batch,
                 year: file.year,
                 retrievedAt: file.retrievedAt,
@@ -1326,6 +1400,8 @@ export function makeS02Coops(deps: S02CoopsDeps): StageModule {
         await opts.out.writeRows('office_powers', output.officePowers),
         await opts.out.writeRows('people', output.people),
         await opts.out.writeRows('officeholders', output.officeholders),
+        await opts.out.writeRows(COOP_SITES_FILE, output.siteLeads),
+        await opts.out.writeRows(ANNUAL_DIRECTORS_FILE, output.annualDirectors),
         await opts.out.writeRows(OFFICE_REFS_FILE, output.officeRefs),
         await opts.out.writeRows('facts', output.facts),
       ];

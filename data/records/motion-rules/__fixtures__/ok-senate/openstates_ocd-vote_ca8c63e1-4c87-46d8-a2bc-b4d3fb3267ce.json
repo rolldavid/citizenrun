@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-10 06:07:35.297613+00",
+      "2026-10-26 11:02:57.189671+00",
+      "{}",
+      "ocd-vote/ca8c63e1-4c87-46d8-a2bc-b4d3fb3267ce",
+      "",
+      "Third Reading",
+      "{passage}",
+      "2026-04-09",
+      "pass",
+      "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/HJR1024_VOTES.HTM#391"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4b2899b5-2f68-43db-b456-aa495167863c",
+        "yes",
+        "35",
+        "ocd-vote/ca8c63e1-4c87-46d8-a2bc-b4d3fb3267ce"
+      ],
+      [
+        "105f744c-cf59-4434-bca8-af73393423fc",
+        "no",
+        "8",
+        "ocd-vote/ca8c63e1-4c87-46d8-a2bc-b4d3fb3267ce"
+      ],
+      [
+        "9b66e6c5-b675-47a8-ae5c-05b0644d9623",
+        "excused",
+        "5",
+        "ocd-vote/ca8c63e1-4c87-46d8-a2bc-b4d3fb3267ce"
+      ],
+      [
+        "93c49739-ab8a-4230-a8dc-1fe9a415e09c",
+        "not voting",
+        "0",
+        "ocd-vote/ca8c63e1-4c87-46d8-a2bc-b4d3fb3267ce"
+      ],
+      [
+        "815f393d-7ecc-4e37-a33a-32bd684eabef",
+        "other",
+        "0",
+        "ocd-vote/ca8c63e1-4c87-46d8-a2bc-b4d3fb3267ce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:31:53.687816+00",
+      "2026-07-09 07:17:09.816701+00",
+      "{}",
+      "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+      "HJR 1024",
+      "Oklahoma Constitution; congressional districts; terms of office; restrictions; attorneys; succession; ballot title; filing.",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-02-03",
+      "2026-04-16",
+      "Filed with Secretary of State",
+      "2026-04-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "efba747d-ef5a-4e34-a857-3e92428a7365",
+        "Introduced",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "5ec86c3b-c84d-4a4f-ac40-c6053fab198a",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "9faa4de3-f60c-42c2-97ec-e8c1d9f1ae52",
+        "Floor (House)",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "d7e6fc3d-2b98-4192-89eb-1ebca31c81d9",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "09347c38-af4d-4cb9-8e14-700196b71188",
+        "Engrossed",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "609926fe-23a0-4763-97f6-bea8e0a0b0d1",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "e349ca38-5cf4-4c2b-9893-ec9e63415b08",
+        "HJR1024 (4-01-26) (GOLLIHARE) FA1.PDF",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "88e9ce81-0738-4e4f-b038-7bbbc186a361",
+        "Proposed Policy Committee Substitute 1",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ],
+      [
+        "eb52eb66-8d39-4f5d-81cc-746c9c9d1fa2",
+        "Proposed Committee Substitute (full committee) 1",
+        "",
+        "ocd-bill/593fdd9d-d1f7-4ab3-8dd8-43993dd5d7f8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

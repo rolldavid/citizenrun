@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-07 01:42:33.089435+00",
+      "2024-08-29 15:10:46.039391+00",
+      "{}",
+      "ocd-vote/b7d02859-8649-46bc-b2c3-b5b5321a28d2",
+      "",
+      "Passage of Bill",
+      "{passage}",
+      "2023-04-06",
+      "pass",
+      "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=22722"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ce1208f7-cc50-4380-a607-3ed97ed6990d",
+        "yes",
+        "55",
+        "ocd-vote/b7d02859-8649-46bc-b2c3-b5b5321a28d2"
+      ],
+      [
+        "42c87b68-a9b7-49a2-a94e-2e77e9e56185",
+        "no",
+        "46",
+        "ocd-vote/b7d02859-8649-46bc-b2c3-b5b5321a28d2"
+      ],
+      [
+        "27fdf649-b524-4f69-a441-2898286b1d45",
+        "other",
+        "23",
+        "ocd-vote/b7d02859-8649-46bc-b2c3-b5b5321a28d2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-16 00:36:56.916991+00",
+      "2024-05-28 18:26:44.490065+00",
+      "{}",
+      "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+      "H 3514",
+      "SC Equine Advancement Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2022-12-15",
+      "2023-04-11",
+      "Committee report: Favorable Family and Veterans' Services",
+      "2023-04-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "46bf533f-95d4-41b7-b445-042434e0cc87",
+        "12/15/2022",
+        "",
+        "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+        "{}",
+        ""
+      ],
+      [
+        "9a961eda-ee29-4cf4-abe7-d826a2707a79",
+        "03/29/2023",
+        "",
+        "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+        "{}",
+        ""
+      ],
+      [
+        "53d827c9-9b14-46cb-b90d-4be52477bbbc",
+        "04/03/2023",
+        "",
+        "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+        "{}",
+        ""
+      ],
+      [
+        "5c506404-3386-45b2-8656-2f33d8191b2f",
+        "04/05/2023",
+        "",
+        "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+        "{}",
+        ""
+      ],
+      [
+        "e22a5696-fdf0-42ca-a3af-9bd8be00c624",
+        "04/11/2023",
+        "",
+        "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+        "{}",
+        ""
+      ],
+      [
+        "90a99112-a9d2-46ea-8721-51313698fa9c",
+        "04/11/2023-A",
+        "",
+        "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+        "{}",
+        ""
+      ],
+      [
+        "c94b4b5f-afd3-4431-a9f8-8deaf8d4455b",
+        "Filed",
+        "",
+        "ocd-bill/be6ec93b-4273-4b4e-964b-8cd5556f9e56",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

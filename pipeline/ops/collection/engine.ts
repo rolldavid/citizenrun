@@ -17,6 +17,8 @@ import { routeFor, rotateMethods } from './schedule.ts';
 import { movement, movementSchema } from './movement.ts';
 import { learner } from './learning.ts';
 import { playbook } from './playbook.ts';
+import { capacityRoute, pendingCapacity } from './roster-capacity.ts';
+import type { CapacityCheck } from './roster-capacity.ts';
 
 export const fields = [
   'nonPlaceholder',
@@ -112,6 +114,7 @@ type Input = {
   previous: Plan | null;
   receipts: Plan['receipts'];
   pending: number;
+  capacity?: readonly CapacityCheck[];
   access: Plan['access'];
 };
 type Cohort = {
@@ -136,6 +139,7 @@ export function prepare(input: Input) {
   const { state, version, day, offices, previous, receipts, pending, access } = input;
   if (previous && (previous.state !== state || previous.version > version || previous.day > day))
     throw Error('Stale or mismatched collection input');
+  const conflicts = pendingCapacity(input.capacity ?? [], offices, day, bit('sourcedRoster'));
   const old = new Map(previous?.metrics.map((m) => [cohortId(m.type, m.field), m]));
   const populations = new Map<string, ReturnType<typeof createHash>>();
   const identities = new Map<string, string[]>();
@@ -143,6 +147,14 @@ export function prepare(input: Input) {
   const cohorts = new Map<string, Cohort>();
   const holderGaps = new Map<string, string>();
   const flatByKey = new Map<string, number>();
+  // With the same filing date, prefer the roster that can settle more seats.
+  // Leave other fields, lost links, mandatory reviews and unit rotation alone.
+  const preferRoster = (next: Observation, prior: string) => {
+    const current = offices.get(prior);
+    const a = deadline(next.due),
+      b = deadline(current?.due ?? null);
+    return a < b || (a === b && (next.missingEvidence ?? 0) > (current?.missingEvidence ?? 0));
+  };
   const sorted = [...offices.keys()].sort();
   for (const slug of sorted) {
     const o = offices.get(slug);
@@ -159,10 +171,7 @@ export function prepare(input: Input) {
       identities.set(key, members);
     }
     const chosen = holderGaps.get(unit);
-    if (
-      !(hits & bit('sourcedRoster')) &&
-      (!chosen || deadline(due) < deadline(offices.get(chosen)?.due ?? null))
-    )
+    if (!(hits & bit('sourcedRoster')) && (!chosen || preferRoster(o, chosen)))
       holderGaps.set(unit, slug);
     for (const field of fields) {
       if (!due && field.startsWith('near')) continue;
@@ -180,7 +189,12 @@ export function prepare(input: Input) {
       if (hits & bit(field)) {
         c.observed++;
         c.present.push(c.n - 1);
-      } else if (!c.first || deadline(due) < deadline(offices.get(c.first)?.due ?? null))
+      } else if (
+        !c.first ||
+        (field === 'sourcedRoster'
+          ? preferRoster(o, c.first)
+          : deadline(due) < deadline(offices.get(c.first)?.due ?? null))
+      )
         c.first = slug;
       cohorts.set(key, c);
     }
@@ -262,11 +276,14 @@ export function prepare(input: Input) {
       ...(o.seats === undefined ? {} : { seats: o.seats }),
     };
     const scopeKey = JSON.stringify([type, unit, district]);
-    const spec = playbook(scope);
+    const priority = capacityRoute(scope, conflicts.get(slug));
+    const spec = priority ?? playbook(scope);
     const hasHistory = spec.methods.some((m) => byType.has(type + '|' + field + '|' + m));
-    const methods = hasHistory
-      ? rank(scope, spec.methods)
-      : rotateMethods(spec.methods, flatByKey.get(cohortId(type, field)) ?? 0);
+    const methods = priority
+      ? spec.methods
+      : hasHistory
+        ? rank(scope, spec.methods)
+        : rotateMethods(spec.methods, flatByKey.get(cohortId(type, field)) ?? 0);
     const local = hasHistory
       ? (byScope.get(scopeKey) ?? []).filter(
           (t) =>
@@ -288,7 +305,13 @@ export function prepare(input: Input) {
       }
       return bad !== '' && bad >= ok;
     });
-    const review = rejects.length >= 2 ? 'search-review' : rejects.length ? 'identity' : 'free';
+    const review = priority
+      ? 'identity'
+      : rejects.length >= 2
+        ? 'search-review'
+        : rejects.length
+          ? 'identity'
+          : 'free';
     if (
       field === 'sourcedRoster' ||
       ((field === 'bodyPage' || field === 'contact') && hasHistory)
@@ -323,6 +346,17 @@ export function prepare(input: Input) {
   for (const c of [...cohorts.values()].sort((a, b) => b.priority - a.priority)) {
     if (c.first && c.priority > 0) add(c.first, c.field);
   }
+  // A capacity discrepancy can block a whole roster before any learning receipt
+  // exists. Include the exact office, even if a different office in its unit is due.
+  const priority = [...conflicts.values()].sort(
+    (a, b) =>
+      deadline(offices.get(a.office)?.due ?? null).localeCompare(
+        deadline(offices.get(b.office)?.due ?? null),
+      ) ||
+      b.listed - a.listed ||
+      a.office.localeCompare(b.office),
+  );
+  for (const row of priority) add(row.office, 'sourcedRoster');
   // Rotate ties on new editions, including units beyond the cap. Keep actual deadlines first.
   const tie = (slug: string) =>
     createHash('sha256')
@@ -338,7 +372,7 @@ export function prepare(input: Input) {
     add(slug, 'sourcedRoster');
   }
   const plan: Plan = { state, version, day, receipts, pending, metrics, access, actions };
-  return { plan, scores };
+  return { plan, scores, capacity: conflicts };
 }
 export async function statePlan(
   ctx: RunContext,
@@ -350,8 +384,14 @@ export async function statePlan(
 ) {
   const { bucket } = ctx;
   const previous = await bucket.getJson(planKey(state), PlanSchema);
-  const { rows: attempts, withoutWikidata } =
-    state === 'US' ? { rows: [], withoutWikidata: false } : await collectAttempts(bucket, state);
+  const {
+    rows: attempts,
+    withoutWikidata,
+    capacity,
+    localDiagnostics,
+  } = state === 'US'
+    ? { rows: [], withoutWikidata: false, capacity: [], localDiagnostics: {} }
+    : await collectAttempts(bucket, state);
   if (withoutWikidata) ctx.log.warn('collection.wikidata_unavailable', { state });
   const eligible = quarantinePlacements(previous?.receipts ?? [], attempts, proofs);
   if (eligible.disputed)
@@ -381,9 +421,10 @@ export async function statePlan(
     }
   }
   return {
-    ...prepare({ state, version, day, offices, previous, receipts, pending, access }),
+    ...prepare({ state, version, day, offices, previous, receipts, pending, access, capacity }),
     withoutWikidata,
     disputed: eligible.disputed,
+    localDiagnostics,
   };
 }
 
@@ -391,7 +432,7 @@ export function summary(plan: Plan) {
   return [
     plan.state,
     plan.actions.length,
-    plan.receipts.filter((r) => !r.rejected).length,
+    plan.receipts.filter((r) => !r.rejected && r.outcome !== 'zero_yield').length,
     plan.receipts.filter((r) => r.rejected).length,
     plan.pending,
     plan.metrics.filter((m) => (m.change?.losses ?? 0) > 0 || (m.delta !== null && m.delta < 0))

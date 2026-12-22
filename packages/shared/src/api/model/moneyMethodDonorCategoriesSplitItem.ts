@@ -4,7 +4,7 @@
 import type { MoneyMethodDonorCategoriesSplitItemGivers } from './moneyMethodDonorCategoriesSplitItemGivers.ts';
 
 export type MoneyMethodDonorCategoriesSplitItem = {
-  /** @pattern ^(federal|[A-Z]{2})$ */
+  /** @pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$ */
   scope: string;
   /**
    * @minimum 1976

@@ -555,36 +555,11 @@ government_types:
         track_set: wi_muni_caucus
         partisan: null
         powers:
-          - power: zoning-land-use
-            relevance: 2
-            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/viii/61
-            quote: 'Subject to subs. (3) and (3m), if a town is located in a county which has not enacted a county zoning ordinance under s. 59.69, the town board, by ordinance, may:'
-            citation: 'Wis. Stat. 60.61(2)'
-          - power: building-energy-codes
-            relevance: 2
-            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/viii/61
-            quote: 'A town board may enact and enforce building code ordinances under ss. 62.17, 101.65, 101.76 and 101.86.'
-            citation: 'Wis. Stat. 60.61(1m)(a)'
-          - power: property-tax-levy
-            relevance: 2
-            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/iii/10
-            quote: 'Authorize the town board to raise money, including levying taxes, to pay for expenses of the town.'
-            citation: 'Wis. Stat. 60.10(2)(a)'
-          - power: local-transport-funding
-            relevance: 3
-            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/82/i/03
-            quote: 'The town board shall direct when and where all highway funds shall be expended.'
-            citation: 'Wis. Stat. 82.03(4)'
-          - power: poll-worker-appointments
-            relevance: 2
-            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
-            quote: 'upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.'
-            citation: 'Wis. Stat. 7.30(4)(b)2.c.'
           - power: public-fund-investment
             relevance: 2
-            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/34/05
-            quote: 'The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her'
-            citation: 'Wis. Stat. 34.05(1)'
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
+            quote: 'the funds of the town in the name of the town in the public depository designated by the town board.'
+            citation: 'Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.'
         pay:
           local: true
         pay_range: null
@@ -625,10 +600,10 @@ government_types:
         partisan: null
         powers:
           - power: election-administration
-            relevance: 2
-            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/15
-            quote: 'Each municipal clerk has charge and supervision of elections and registration in the municipality.'
-            citation: 'Wis. Stat. 7.15(1)'
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/33
+            quote: 'Perform the duties required by chs. 5 to 12 relating to elections.'
+            citation: 'Wis. Stat. 60.33(4)(a). Election duties of the town clerk.'
         pay:
           local: true
         pay_range: null
@@ -671,8 +646,8 @@ government_types:
           - power: public-fund-investment
             relevance: 2
             source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
-            quote: 'Deposit as soon as practicable the funds of the town in the name of the town in the public depository designated by the town board.'
-            citation: 'Wis. Stat. 60.34(2)(a)'
+            quote: 'the funds of the town in the name of the town in the public depository designated by the town board.'
+            citation: 'Wis. Stat. 60.34(2)(a). The board designates the depository. The town treasurer deposits the funds.'
         pay:
           local: true
         pay_range: null

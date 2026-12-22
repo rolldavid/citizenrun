@@ -345,8 +345,8 @@ describe('Kansas statute pass, special-district', () => {
     '(g) to develop comprehensive plans for the conservation of soil and water resources and for the control and prevention of soil erosion, flood damages, impaired drainage, the effects of drought within the district and the maintenance and improvement of water quality';
   const STAFF =
     'The supervisors may employ a secretary, technical experts and such other officers, agents and employees, permanent and temporary, as they may require, and shall determine their qualifications, duties and compensation.';
-  const CITY_LEVY =
-    '(b) In any cemetery district in which a city is located, the board of directors of the district may, in lieu of levying the tax provided for in subsection (a), authorize the levying of a tax of not to exceed two mills on all the taxable tangible property within the district.';
+  const PERMANENT_FUND =
+    'The board of directors of such cemetery district shall have entire control of raising such permanent fund, the loaning of the same, and collecting and disbursing the income therefrom. The treasurer shall be custodian of such fund.';
 
   let merged: PilotRun;
   let mergedOthers: PilotRun;
@@ -417,15 +417,17 @@ describe('Kansas statute pass, special-district', () => {
       ['public-employee-bargaining', 3, STAFF, KSA('ch02', '002_019_0007')],
       ['soil-water-conservation', 3, PLANS, KSA('ch02', '002_019_0008')],
     ]);
-    // K.S.A. 17-1330(b): the board authorizes the levy only where a city is in the district; the
-    // electors at the annual meeting fix it elsewhere (17-1333), so the power is shared.
+    // K.S.A. 17-1339: the board controls the district's permanent fund.
     const cemetery = mergedEntry('cemetery-district-directors');
-    expect(cemetery.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
-      ['property-tax-levy', 2, 'K.S.A. 17-1330(b)'],
+    expect(cemetery.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])).toEqual([
+      ['public-fund-investment', 1, PERMANENT_FUND, KSA('ch17', '017_013_0039')],
     ]);
-    expect(powerRows(merged, CEMETERY_TITLE)).toEqual([
-      ['property-tax-levy', 2, CITY_LEVY, KSA('ch17', '017_013_0030')],
+    expect(cemetery.powers.map((p) => p.citation)).toEqual([
+      'K.S.A. 17-1339 (permanent fund, subject to K.S.A. 17-1338 and donor instructions)',
     ]);
+    // A cemetery district's rows are written only where the quote is grounded (the expand stage's
+    // district scope); this run carries no grounding marks, so none.
+    expect(powerRows(merged, CEMETERY_TITLE)).toEqual([]);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {

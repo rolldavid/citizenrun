@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 23:07:31.036168+00",
+      "2024-11-09 07:28:40.496595+00",
+      "{}",
+      "ocd-vote/7a026f14-cfc3-4d71-b3a2-ed8478ef012a",
+      "",
+      "Daniels motion Re-Referral",
+      "{passage}",
+      "2023-02-13",
+      "fail",
+      "ocd-bill/48daddba-4d23-4cc9-94e9-953bb554dc04",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF0013&session_number=0&year=2023&id=108"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2989f12a-eb3b-440e-8418-c5e0997ff4be",
+        "yes",
+        "59",
+        "ocd-vote/7a026f14-cfc3-4d71-b3a2-ed8478ef012a"
+      ],
+      [
+        "87cea491-ceb2-40a2-b53c-14cc3bf9e8ec",
+        "no",
+        "70",
+        "ocd-vote/7a026f14-cfc3-4d71-b3a2-ed8478ef012a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 20:03:48.876234+00",
+      "2024-02-17 06:13:57.393698+00",
+      "{}",
+      "ocd-bill/48daddba-4d23-4cc9-94e9-953bb554dc04",
+      "HF 13",
+      "Child care assistance rates and funding priorities modified, termination and disqualification of human services providers and grant recipients procedures modified, child care assistance program and grant funding provided, and money appropriated.",
+      "{bill}",
+      "{\"Children-Child Care and Facilities\",\"Human Services and Human Services Department\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-04",
+      "2023-02-16",
+      "Referred to Finance",
+      "2023-02-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1bbd67ae-b3b4-4d41-9b00-69f4cc8cfc7b",
+        "Introduction",
+        "2023-01-04",
+        "ocd-bill/48daddba-4d23-4cc9-94e9-953bb554dc04",
+        "{}",
+        ""
+      ],
+      [
+        "9d8a0ffb-9c2a-43d1-8b1f-c9ee58a48f9e",
+        "1st Engrossment",
+        "2023-01-23",
+        "ocd-bill/48daddba-4d23-4cc9-94e9-953bb554dc04",
+        "{}",
+        ""
+      ],
+      [
+        "7f403747-5f6d-4427-90e9-f32948c7f9b5",
+        "2nd Engrossment",
+        "2023-02-08",
+        "ocd-bill/48daddba-4d23-4cc9-94e9-953bb554dc04",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

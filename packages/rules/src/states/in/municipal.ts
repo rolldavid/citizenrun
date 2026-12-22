@@ -43,6 +43,9 @@ const MANUAL_2026 =
 const GUIDE_2027 = 'https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf';
 /** The Election Division's 2026 Candidate Guide (the township offices' election year). */
 const GUIDE_2026 = 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1';
+/** The Election Division's 2026 Election Calendar (even-year township filings). */
+const CALENDAR_2026 =
+  'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf';
 
 /** Cities: the municipal primary and election. */
 export const IN_MUNI_MUNICIPAL = 'in_muni_municipal';
@@ -258,6 +261,20 @@ const WHERE_TOWNSHIP = cite(
   GUIDE_2026,
   'A candidate for the nomination for a township office by the Democratic or Republican Party or their representative must file a statement of economic interest and declaration of candidacy with the county election board.',
 );
+const PETITION_FIRST_DAY_2026 = cite(
+  'IC 3-8-6-10',
+  CALENDAR_2026,
+  'First day a minor party candidate (other than a Libertarian Party candidate) or an independent candidate wishing to be placed on the 2026 general election ballot may file a petition of nomination with a county voter registration office for certification of signatures. (IC 3-8-6-10)',
+  '2026-01-01',
+  '2026-12-31',
+);
+const WRITE_IN_FIRST_DAY_2026 = cite(
+  'IC 3-8-2-2.5; IC 3-8-2-4',
+  CALENDAR_2026,
+  'First day for a person to file a declaration of intent to be a write-in candidate with the Indiana Election Division or a county election board or the Lake, Porter, and Tippecanoe County boards of elections and registration.',
+  '2026-01-01',
+  '2026-12-31',
+);
 const PETITION_TO_REGISTRATION = cite(
   'IC 3-8-6-10; IC 3-5-4-1.5',
   MANUAL_2026,
@@ -298,6 +315,42 @@ const CONVENTION_DECLARATION = cite(
   'IC 3-8-5-10.5; IC 3-5-4-1.5',
   MANUAL_2026,
   'In odd-numbered years, a “small” town is presumed to nominate Democratic, Libertarian, and Republican candidates at a town convention, if there is a contest for a nomination within that party, unless the town council adopts an ordinance to move to a primary election model in the municipal election year. In this scenario, the Democratic, Libertarian, and Republican Party candidates for “small town” offices will file the CAN-16 declaration of candidacy and the CAN-12 statement of economic interests with the county clerk not later than noon, August 1.',
+);
+
+// Explicit dates only. The Election Division's 2027 Candidate Guide confirms
+// the January 6 calendar entries for cities (PDF pp. 60–61), towns with a
+// primary (72, 74), and small towns without a primary (84, 86–87).
+// The earlier manual names a different write-in form for this election.
+const MUNICIPAL_DAY_2027 = '2027-11-02';
+const OPENS_2027 = '2027-01-06';
+const CALENDAR_2027 =
+  'https://www.in.gov/sos/elections/files/2027%20Calendar%20Brochure%20(Revised%2011.26).pdf';
+
+function opening2027(section: string, url: string, quote: string): Computed<IsoDate> {
+  return computed(OPENS_2027, cite(section, url, quote, '2027-01-01', '2027-12-31'));
+}
+
+const CONVENTION_OPEN = opening2027(
+  'IC 3-8-5-10.5 (January 6, small town CAN-16, 2027 Candidate Guide, p. 84 of PDF)',
+  GUIDE_2027,
+  'The first day to file a declaration of candidacy (CAN-16)',
+);
+const WRITE_IN_OPEN = opening2027(
+  'IC 3-8-2-2.5 and 3-8-2-4 (2027 Election Calendar, January 6)',
+  CALENDAR_2027,
+  'First day to file a declaration of intent to be a write-in candidate for the municipal election.',
+);
+const WRITE_IN_BOARD_2027 = cite(
+  'IC 3-8-2-2.5 (2027 Candidate Guide, pp. 61, 74, 87 of PDF)',
+  GUIDE_2027,
+  'file the CAN-3 and the applicable statement of economic interests with the county election board',
+  '2027-01-01',
+  '2027-12-31',
+);
+const PETITION_TO_REGISTRATION_OPEN = opening2027(
+  'IC 3-8-6-10 (2027 Election Desktop Calendar, January 6)',
+  'https://www.in.gov/sos/elections/files/2027%20Election%20Desktop%20Calendar.FINAL.pdf',
+  'First day an independent or minor party candidate may file a petition of nomination with a county voter registration office',
 );
 
 function yearOf(d: IsoDate): number {
@@ -364,7 +417,7 @@ function conventionTrack(year: number, holidays: StateHolidays): TrackOut {
   };
 }
 
-function petitionTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
+function petitionTrack(office: OfficeRef, general: IsoDate, holidays: StateHolidays): TrackOut {
   const year = yearOf(general);
   return {
     ...track(
@@ -372,6 +425,10 @@ function petitionTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
       computed(onDay(year, PETITION_FILED, holidays), PETITION_TO_BOARD),
       PETITION_TO_BOARD,
     ),
+    petitionOpens:
+      office.jurisdictionKind === 'township' && general === '2026-11-03'
+        ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), PETITION_FIRST_DAY_2026)
+        : null,
     petitionDue: computed(onDay(year, PETITION_DUE, holidays), PETITION_TO_REGISTRATION),
     whereToFile: computed('the county election board', PETITION_WHERE),
     withdrawalDeadline:
@@ -381,10 +438,14 @@ function petitionTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
   };
 }
 
-function writeInTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
+function writeInTrack(office: OfficeRef, general: IsoDate, holidays: StateHolidays): TrackOut {
   const year = yearOf(general);
   return {
     ...track('write_in', computed(onDay(year, WRITE_IN_DUE, holidays), WRITE_IN), WRITE_IN),
+    opensOn:
+      office.jurisdictionKind === 'township' && general === '2026-11-03'
+        ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), WRITE_IN_FIRST_DAY_2026)
+        : null,
     whereToFile: computed('the county election board', WRITE_IN_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), WRITE_IN_WITHDRAWN),
   };
@@ -416,10 +477,28 @@ function filingTracks(
     office.trackSet === IN_MUNI_TOWN_PARTISAN && isSmallTown(office) && year % 2 === 1
       ? [conventionTrack(year, holidays)]
       : [];
+  const independent = petitionTrack(office, contest.date, holidays);
+  const writeIn = writeInTrack(office, contest.date, holidays);
+  if (
+    contest.date !== MUNICIPAL_DAY_2027 ||
+    contest.party !== null ||
+    office.jurisdictionKind !== 'city' ||
+    !(
+      (office.schedule === IN_MUNI_TOWN && office.trackSet === IN_MUNI_TOWN_PARTISAN) ||
+      (office.schedule === IN_MUNI_MUNICIPAL && office.trackSet === IN_MUNI_PARTISAN)
+    )
+  )
+    return [...convention, independent, writeIn];
   return [
-    ...convention,
-    petitionTrack(contest.date, holidays),
-    writeInTrack(contest.date, holidays),
+    ...convention.map((item) => ({ ...item, opensOn: CONVENTION_OPEN })),
+    // Like the county track, this opens the submission for signature verification.
+    // The subsequent board filing has a separate deadline and no stated first day.
+    { ...independent, petitionOpens: PETITION_TO_REGISTRATION_OPEN },
+    {
+      ...writeIn,
+      opensOn: WRITE_IN_OPEN,
+      whereToFile: computed('the county election board', WRITE_IN_BOARD_2027),
+    },
   ];
 }
 

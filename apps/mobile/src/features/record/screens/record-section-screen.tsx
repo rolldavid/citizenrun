@@ -10,11 +10,20 @@ import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
-import { RECORD_SECTION_TEST_IDS, presentRecordSection } from '@/ui/present/present-record';
+import {
+  RECORD_SECTION_TEST_IDS,
+  presentDocuments,
+  presentExecutive,
+  presentRecordLens,
+  presentRecordSection,
+  presentRecordService,
+} from '@/ui/present/present-record';
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { size, space } from '@/ui/tokens';
 
 import { QuoteHistorySheet } from '../components/quote-history-sheet';
+import { BodyDepth, DocumentsBlock, ExecutiveBlock } from '../components/record-depth';
+import { RecordLens } from '../components/record-lens';
 import { ReplyEditorHost } from '../components/reply-editor-host';
 import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
 import type {
@@ -94,15 +103,38 @@ function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void 
 }
 
 /**
- * The section with its answer: every line as the server sent it, in its order. While the answer is
- * stale, every control that writes is shown and cannot be used. The history sheet, the reply
- * editor and the report sheet are each drawn once, and one of them is open at a time.
+ * The section with its answer: every line as the server sent it, in its order. Under each body
+ * stand its attendance and its committee seats; an office that takes executive actions has them as
+ * a group of their own, and so do the filed documents; the lens keeps only the viewer's topics.
+ * While the answer is stale, every control that writes is shown and cannot be used. The history
+ * sheet, the reply editor and the report sheet are each drawn once, and one of them is open at a
+ * time.
  */
 function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean }): JSX.Element {
   const { record: t, report: reportT, ctx } = useRecordWords();
   const { record, reply, quoteHistory } = data;
 
+  // A seat and an executive act are sent with no report target, so neither carries the control.
+  const service = presentRecordService(data.service, record.bodies, t, ctx, {
+    seatReport: () => null,
+  });
+  const executive =
+    record.executive === null
+      ? null
+      : presentExecutive(record.executive, t, ctx, { report: () => null });
+  const documents =
+    data.documents === null
+      ? null
+      : presentDocuments(data.documents, t, ctx, {
+          report: (document) =>
+            reportControl(data.report, document.reportTarget, document.title, reportT, stale),
+        });
+  const lens = presentRecordLens(data.lens, t);
+
   const { props } = presentRecordSection(record, data.personName, t, ctx, {
+    // Only "Your issues" hides a topic; every other state lists the record's own topics.
+    ...(data.lens.shown && data.lens.value === 'mine' ? { topics: data.topics } : {}),
+    alsoDropped: service.dropped + (executive?.dropped ?? 0) + (documents?.dropped ?? 0),
     methodHref: data.methodHref,
     coverageHref: data.coverageHref,
     topic: {
@@ -125,9 +157,39 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
   const editing = reply?.issueId ?? null;
   const historyOf = quoteHistory.issueId;
 
+  const bodies = [
+    ...props.bodies.map((body) => {
+      const depth = service.bodies.get(body.id);
+      return depth === undefined ? body : { ...body, depth: <BodyDepth {...depth} /> };
+    }),
+    // What was sent for a body the record does not list stands after the bodies, under its name.
+    ...service.rest.map((group) => ({
+      id: group.id,
+      name: group.name,
+      lines: [],
+      summary: null,
+      composition: null,
+      depth: <BodyDepth {...group.depth} />,
+    })),
+  ];
+
   return (
     <>
-      <RecordSection {...props} />
+      <RecordSection
+        {...props}
+        bodies={bodies}
+        lens={lens === null ? null : <RecordLens {...lens} />}
+        executive={
+          executive === null || executive.props === null ? null : (
+            <ExecutiveBlock {...executive.props} />
+          )
+        }
+        documents={
+          documents === null || documents.props === null ? null : (
+            <DocumentsBlock {...documents.props} />
+          )
+        }
+      />
       <QuoteHistorySheet
         history={quoteHistory}
         topicName={historyOf === null ? '' : topicName(historyOf)}

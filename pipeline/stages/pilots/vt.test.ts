@@ -248,6 +248,19 @@ describe('Vermont, the merged template', () => {
     // (Vt. Const. ch. II, §§ 50, 51; 4 V.S.A. § 272) on the county's district.
     const chittenden = 'tiger:county:50007';
     for (const name of ['counties', 'courts'] as const) {
+      const probate = officeByTitle(
+        family(name),
+        CHITTENDEN_COUNTY,
+        'Chittenden County Probate Judge',
+      );
+      expect(probate.pay_annual_cents).toBe(17_686_600);
+      expect(probate.field_meta['pay_annual_cents']?.rule_citation).toBe(
+        '32 V.S.A. § 1142(a) effective 2026-07-12',
+      );
+      expect(
+        officeByTitle(family(name), CHITTENDEN_COUNTY, 'Chittenden County Assistant Judge')
+          .pay_annual_cents,
+      ).toBeNull();
       expect(rows(family(name), CHITTENDEN_COUNTY), name).toEqual([
         ['Chittenden County Assistant Judge', 'trial-judge', 2, false, chittenden],
         ['Chittenden County High Bailiff', 'county-row-other', 1, false, chittenden],
@@ -660,31 +673,25 @@ describe('Vermont statute pass, merged', () => {
     ).toEqual([['pension-investment', 1, CHAPTER('03', '017')]]);
   });
 
-  it('municipal: the selectboard governs the town, the clerk keeps the checklist', () => {
-    // 24 V.S.A. §§ 3101(a), 1931(a), 4442(c); 19 V.S.A. § 304(a)(1); 17 V.S.A. § 2664;
-    // 21 V.S.A. § 1725(b); 18 V.S.A. § 615.
+  it('municipal: the selectboard plans the roads, the clerk keeps the absentee list', () => {
+    // 19 V.S.A. § 304(a)(19) at 2; 24 V.S.A. § 933 at 1.
     expect(cited('municipal', BRATTLEBORO_TOWN, 'Selectboard member, Brattleboro town')).toEqual([
-      ['building-energy-codes', 2, SECTION('24/083/03101')],
       ['local-transport-funding', 2, SECTION('19/003/00304')],
-      ['police-jail-budget', 2, SECTION('24/055/01931')],
-      ['property-tax-levy', 2, SECTION('17/055/02664')],
-      ['public-employee-bargaining', 2, SECTION('21/022/01725')],
-      ['public-health-programs', 2, SECTION('18/011/00615')],
-      ['zoning-land-use', 3, SECTION('24/117/04442')],
+      ['public-employee-bargaining', 1, SECTION('24/033/00933')],
     ]);
-    // 17 V.S.A. § 2144b(a)(1).
+    // 17 V.S.A. § 2534(b).
     expect(powersOf('municipal', JAMAICA_TOWN, 'Town clerk, Jamaica town')).toEqual([
       [
         'election-administration',
         2,
-        'A town clerk shall review all applications to the voter checklist and shall approve those applications that meet the requirements of this chapter.',
-        SECTION('17/043/02144b'),
+        'Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.',
+        SECTION('17/051/02534'),
       ],
     ]);
     // § 2658: the moderator declares the votes except where the Australian ballot is used, so a
     // floor town's moderator has the row and an Australian-ballot town's has none.
     expect(cited('municipal', JAMAICA_TOWN, 'Town moderator, Jamaica town')).toEqual([
-      ['election-administration', 2, SECTION('17/055/02658')],
+      ['election-administration', 1, SECTION('17/055/02658')],
     ]);
     expect(powersOf('municipal', BRATTLEBORO_TOWN, 'Town moderator, Brattleboro town')).toEqual([]);
     // Town officers' pay is the town's vote, or the selectboard's (24 V.S.A. §§ 932, 933).

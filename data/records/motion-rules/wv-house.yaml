@@ -1,0 +1,93 @@
+# DATA-records-motion-rules
+# The source writes each House roll call as the question printed on the Clerk's roll-call sheet:
+# "PASSAGE", "EFFECT FROM PASSAGE", "PASSAGE-SENATE AMENDED HB", "HFA <sponsor> <date> #<n>" (a House
+# floor amendment), "H <committee> AM #<n>" (a committee amendment). A motion that an act take
+# effect from its passage, or on a date other than ninety days after it, is a separate two-thirds
+# roll call on the same bill (House Rule 106; Constitution, Article VI, Section 30): it fixes the
+# effective date and does not pass the bill again. A House bill amended by the Senate is voted on
+# again as amended (House Rule 122). Laying a matter on the table disposes of it only for the time
+# being (House Rule 61); an indefinite postponement ends it for the session (House Rule 57), and so
+# does a yes on "Shall the bill be rejected?" (House Rules 98 and 103). Where the sheet's question runs
+# past one line the source keeps only its last line ("RESOURCES", "SECONDS", "BILL"), which does not
+# say what was decided: procedure, never passage.
+body: wv-house
+version: '2026.1'
+rules:
+  - id: wv-house-floor-amendment
+    match: { question_pattern: '^(?:TABLE (?:RECONSIDER )?|RECONSIDER )?(?:SUB\d? )?HFA\b.*$' }
+    kind: amendment
+  - id: wv-house-committee-amendment
+    match:
+      {
+        question_pattern: '^(?:TABLE (?:RECONSIDER )?|RECONSIDER )?(?:SUB\d? )?H [A-Z&]+(?: AM(?: ?#\d+)?| ?#\d+)$',
+      }
+    kind: amendment
+  - id: wv-house-amendment-by-sponsor-and-date
+    match: { question_pattern: '^[A-Z][A-Z.''&, -]* \d{1,2}-\d{1,2}(?: ?#\d+)?(?: REVISED)?$' }
+    kind: amendment
+  - id: wv-house-further-amendment-to-senate-amendment
+    match: { question_pattern: '^(?:TITLE AMENDMENT|AMENDMENTS)$' }
+    kind: amendment
+  - id: wv-house-reject-bill
+    match: { question_pattern: '^SHALL THE BILL BE REJECTED$' }
+    kind: killing
+  - id: wv-house-postpone-indefinitely
+    match: { question_pattern: '^POSTPONE INDEF(?:\.|INITELY)$' }
+    kind: killing
+  - id: wv-house-effective-date
+    match: { question_pattern: '^(?:TABLE )?EFFECT (?:FROM PASSAGE|[A-Z]+ \d{1,2}, \d{4})$' }
+    kind: procedure
+  - id: wv-house-table-or-take-from-table
+    match: { question_pattern: '^(?:TABLE(?: .+)?|TAKE FROM TABLE)$' }
+    kind: procedure
+  - id: wv-house-suspend-rules
+    match: { question_pattern: '^SUSPEND (?:CONSTITUTIONAL )?RULE$' }
+    kind: procedure
+  - id: wv-house-previous-question-and-debate-limits
+    match:
+      {
+        question_pattern: '^(?:PREVIOUS QUESTION|LIMIT TO 5 MIN|DEBATE LIMIT TO 5 MIN|5 MIN DEBATE EACH ON AMENDMENT)$',
+      }
+    kind: procedure
+  - id: wv-house-reference-discharge-and-commitment
+    match:
+      {
+        question_pattern: '^(?:DISPENSE 2ND REFERENCE(?: TO [A-Z ]+)?|DISCHARGE(?: FROM THE COMMITTEE ON)? [A-Z ]+|COMMIT TO [A-Z ]+|REFER TO [A-Z ]+)$',
+      }
+    kind: procedure
+  - id: wv-house-readings-calendar-and-postponement
+    match:
+      {
+        question_pattern: '^(?:READ 1ST TIME|ADVANCE TO 3RD|MOVE TO SPECIAL CALENDAR|POSTPONE ACTION \d+ DAYS?)$',
+      }
+    kind: procedure
+  - id: wv-house-refuse-to-concur-or-recede
+    match: { question_pattern: '^(?:REFUSE TO CONCUR IN SENATE AMENDMENTS?|RECEDE)$' }
+    kind: procedure
+  - id: wv-house-question-cut-short
+    match: { question_pattern: '^(?:RESOURCES|AND PUBLIC WORKS|SECONDS|BILL|CONSIDERATION)$' }
+    kind: procedure
+  - id: wv-house-passage
+    match:
+      {
+        question_pattern: '^(?:PASSAGE|PASSAGE-SUPPLEMENTAL APPROPRIATION|BUDGET BILL)$',
+        measure_types: [bill],
+      }
+    kind: passage
+  - id: wv-house-passage-of-house-bill-as-amended-by-senate
+    match: { question_pattern: '^PASSAGE-SENATE AMENDED HB$', measure_types: [bill] }
+    kind: passage
+  - id: wv-house-concur-in-senate-amendment
+    match: { question_pattern: '^CONCUR IN SENATE AMENDMENTS?$' }
+    kind: passage
+  - id: wv-house-conference-report
+    match: { question_pattern: '^ADOPTION-CONFERENCE REPORT$' }
+    kind: passage
+  - id: wv-house-adoption-of-resolution
+    match:
+      {
+        question_pattern: '^ADOPTION(?: JOINT RESOLUTION)?$',
+        measure_types: [resolution, joint_resolution, concurrent_resolution],
+      }
+    kind: passage
+default: unknown

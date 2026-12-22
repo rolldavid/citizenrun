@@ -510,7 +510,19 @@ describe('Tennessee counties fragment', () => {
     const assessor = officeByTitle(HAMILTON_COUNTY, 'Hamilton County Assessor of Property');
     const march = electionsOf(run, assessor.slug).find((e) => e.kind === 'primary');
     // The second Thursday in December 2027 (2-5-101(a)(3)).
-    expect(tracksOf(run, march?.source_key ?? '').map((t) => t.closes_on)).toEqual(['2027-12-09']);
+    expect(tracksOf(run, march?.source_key ?? '')).toMatchObject([
+      {
+        closes_on: '2027-12-09',
+        petition_due: '2027-12-09',
+        opens_on: null,
+        field_meta: {
+          petition_due: {
+            source_url:
+              'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf',
+          },
+        },
+      },
+    ]);
   });
 
   it('elections follow the schedules', () => {
@@ -660,8 +672,30 @@ describe('Tennessee statute pass, county', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // No section read grants the clerk, the trustee or the assessor a power an id names, so their
-    // entries give none and the national defaults stand, unquoted.
+    // The trustee carries Tenn. Code Ann. 5-8-301(c)(2) and the assessor carries the Comptroller
+    // Division of Property Assessments duty; the county clerk keeps its national defaults, unquoted.
+    expect(
+      entryIn(merged, PICKETT_COUNTY, 'Pickett County Trustee').powers.map((p) => [
+        p.power,
+        p.relevance,
+      ]),
+    ).toEqual([['public-fund-investment', 2]]);
+    const trusteeRows = powerRowsIn(merged, PICKETT_COUNTY, 'Pickett County Trustee');
+    expect(trusteeRows.map((row) => [row.power_id, row.relevance])).toEqual([
+      ['public-fund-investment', 2],
+    ]);
+    expect(trusteeRows.every((row) => row.quote !== null && row.source_url !== null)).toBe(true);
+    expect(
+      entryIn(merged, PICKETT_COUNTY, 'Pickett County Assessor of Property').powers.map((p) => [
+        p.power,
+        p.relevance,
+      ]),
+    ).toEqual([['property-assessment', 3]]);
+    const assessorRows = powerRowsIn(merged, PICKETT_COUNTY, 'Pickett County Assessor of Property');
+    expect(assessorRows.map((row) => [row.power_id, row.relevance])).toEqual([
+      ['property-assessment', 3],
+    ]);
+    expect(assessorRows.every((row) => row.quote !== null && row.source_url !== null)).toBe(true);
     const kept: [string, [string, number][]][] = [
       [
         'Pickett County Clerk',
@@ -670,8 +704,6 @@ describe('Tennessee statute pass, county', () => {
           ['election-rules-enforcement', 3],
         ],
       ],
-      ['Pickett County Trustee', [['public-fund-investment', 2]]],
-      ['Pickett County Assessor of Property', [['property-assessment', 3]]],
     ];
     for (const [title, rows] of kept) {
       expect(entryIn(merged, PICKETT_COUNTY, title).powers, title).toEqual([]);

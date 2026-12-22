@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-20 00:27:30.199168+00",
+      "2026-11-09 09:20:26.536677+00",
+      "{}",
+      "ocd-vote/c34279d9-45f3-4756-956a-707e877829b2",
+      "",
+      "FLOOR VOTE: Motion to Adopt Division 2 Division of Question Amend# 1 by Senator Gardenhire  3/19/2026  Passed",
+      "{passage}",
+      "2026-03-19",
+      "pass",
+      "ocd-bill/d40ee559-9c71-473b-9c72-a3ea2c64a4ef",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ab9dca8e-ecb6-4731-848a-2ed2db1a8af3",
+        "yes",
+        "27",
+        "ocd-vote/c34279d9-45f3-4756-956a-707e877829b2"
+      ],
+      [
+        "d053e1d3-4f88-497d-91c0-9cbd6d6b9602",
+        "no",
+        "5",
+        "ocd-vote/c34279d9-45f3-4756-956a-707e877829b2"
+      ],
+      [
+        "bd0b2a6b-f0f5-4dd9-b642-0462f58d7ef0",
+        "not voting",
+        "1",
+        "ocd-vote/c34279d9-45f3-4756-956a-707e877829b2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-06 18:46:57.227971+00",
+      "2026-10-31 08:30:13.539601+00",
+      "{}",
+      "ocd-bill/d40ee559-9c71-473b-9c72-a3ea2c64a4ef",
+      "SB 1225",
+      "Criminal Offenses - As enacted, makes various changes to law relative to human trafficking. - Amends TCA Title 37; Title 39 and Title 40.",
+      "{bill}",
+      "{\"Criminal Offenses\"}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-02-06",
+      "2026-05-18",
+      "Pub. Ch. 886",
+      "2026-04-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7011cf94-159f-4990-b8b2-3ca91b7c9e26",
+        "Current Version",
+        "",
+        "ocd-bill/d40ee559-9c71-473b-9c72-a3ea2c64a4ef",
+        "{}",
+        ""
+      ],
+      [
+        "f5cb4ad6-3f6a-4da9-894c-112e22f7868f",
+        "Amendment SA0621",
+        "",
+        "ocd-bill/d40ee559-9c71-473b-9c72-a3ea2c64a4ef",
+        "{}",
+        "amendment"
+      ],
+      [
+        "5b0f8ee7-70ae-48f5-8af4-5ea9dcc57237",
+        "Amendment HA0988",
+        "",
+        "ocd-bill/d40ee559-9c71-473b-9c72-a3ea2c64a4ef",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

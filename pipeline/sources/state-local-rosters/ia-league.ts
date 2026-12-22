@@ -1,0 +1,177 @@
+// City clerks submit updates after elections and can amend the public register
+// throughout the year. https://iowaleague.org/cities-in-iowa/updating-city-information/
+// No member portal, mailing lists, personal contacts, or raw page cache.
+import { readWeeklyGroups } from './weekly.ts';
+import { load } from 'cheerio';
+import {
+  mayorName,
+  municipalPage,
+  municipalProfiles,
+  type LeagueTarget,
+} from './municipal-profiles.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { directoryRow, rowCarriesContact, words, type DirectoryRead } from './types.ts';
+
+export const IA_LEAGUE = 'https://iowaleague.org/cities-in-iowa/';
+export const leagueDays = Array.from({ length: 7 }, (_, i) => 'ia-league-' + String(i));
+export const isIaLeague = (id: string) => leagueDays.includes(id);
+export const leagueGroup = (place: string) =>
+  /^19\d{5}$/.test(place) ? leagueDays[Number(place.slice(-5)) % 7] : undefined;
+// Hold at the start of the next regular election month (Iowa Code 376.1).
+// The directory does not state individual terms or election outcomes.
+export const leagueDay = (day: string) =>
+  day >= '2026-12-20' && day < '2027-11-01'
+    ? leagueDays[Math.floor(Date.parse(day) / 86400000) % 7]
+    : undefined;
+
+const profilePattern = /^https:\/\/iowaleague\.org\/cities\/[1-9]\d{0,5}\/$/;
+const cityKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
+  const $ = load(html);
+  const table = $('table');
+  const headers = table
+    .find('thead th')
+    .toArray()
+    .map((e) => words($(e).text()));
+  if (
+    table.length !== 1 ||
+    headers.length !== 6 ||
+    headers.slice(0, 3).join('|') !== 'City|Organization|County'
+  )
+    return [];
+  const chosen = new Map(targets.map((t) => [cityKey(t.city), t]));
+  if (chosen.size !== targets.length) return [];
+  const used = new Set<string>(),
+    seen = new Set<string>(),
+    ambiguous = new Set<string>();
+  const links: { target: LeagueTarget; url: string }[] = [];
+  for (const tr of table.children('tbody').children('tr')) {
+    const cells = $(tr).children('td'),
+      city = words(cells.eq(0).text()),
+      key = cityKey(city);
+    const link = cells.eq(0).find('a');
+    const path = link.attr('href') ?? '';
+    if (seen.has(key)) ambiguous.add(key);
+    seen.add(key);
+    if (!/^\/cities\/[1-9]\d{0,5}$/.test(path) || link.length !== 1) continue;
+    if (used.has(path)) return [];
+    used.add(path);
+    const target = chosen.get(key);
+    if (
+      !target ||
+      cells.length !== 6 ||
+      words(link.text()) !== city ||
+      cityKey(words(cells.eq(1).text())) !== key ||
+      words(cells.eq(2).text()) !== target.county
+    )
+      continue;
+    links.push({ target, url: 'https://iowaleague.org' + path + '/' });
+  }
+  return links.filter(({ target }) => !ambiguous.has(cityKey(target.city)));
+}
+
+export function leagueFact(t: LeagueTarget, url: string, name: string, day: string) {
+  const directory = leagueGroup(t.place);
+  const holder = mayorName(name);
+  if (!directory || !leagueDay(day) || !profilePattern.test(url) || !holder) return null;
+  const row = directoryRow({
+    directory,
+    unit: { kind: 'city', state: 'IA', name: t.city, county: t.county },
+    holder,
+    officeTitle: 'Mayor',
+    formOfGovernment: 'Mayor-council',
+    readOn: day,
+    sourceUrl: url,
+    quote: [
+      t.city,
+      'City Officials',
+      'Mayor',
+      name,
+      'Type of Government',
+      'Mayor-council',
+      'County',
+      t.county,
+    ].join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+
+export function leagueMayor(html: string, t: LeagueTarget, url: string, day: string) {
+  const $ = load(html);
+  const title = $('h1.city-title');
+  const field = (label: string) => {
+    const keys = $('div.group-col > strong').filter((_, e) => words($(e).text()) === label);
+    return keys.length === 1 ? words(keys.next('p').text()) : '';
+  };
+  // Iowa Code 372.4 and 372.13(11). A mayor-council city can use
+  // wards, so a plain list of council members cannot establish their seats.
+  if (
+    title.length !== 1 ||
+    cityKey(words(title.text())) !== cityKey(t.city) ||
+    field('County') !== t.county ||
+    field('Type of Government') !== 'Mayor-council'
+  )
+    return null;
+  const headings = $('div.group-tbl-col > h4').filter(
+    (_, e) => words($(e).text()) === 'City Officials',
+  );
+  if (headings.length !== 1 || headings.next('table').length !== 1) return null;
+  const officials = headings.next('table').children('tbody').children('tr');
+  const mayors = officials.filter((_, r) =>
+    /\bmayor\b/i.test(words($(r).children().first().text())),
+  );
+  const cells = mayors.children('td');
+  if (
+    mayors.length !== 1 ||
+    cells.length !== 2 ||
+    cells.children().length ||
+    words(cells.eq(0).text()) !== 'Mayor'
+  )
+    return null;
+  return leagueFact(t, url, words(cells.eq(1).text()), day);
+}
+
+// Parse the public index once per sweep. Only the selected place codes can
+// trigger a profile request, even when several groups are missing.
+function iaReader(ctx: RunContext, targets: readonly LeagueTarget[]) {
+  let links: ReturnType<typeof leagueProfiles> | undefined;
+  return async (directory: string, expired: () => boolean): Promise<DirectoryRead> => {
+    const due = targets.filter((t) => leagueGroup(t.place) === directory);
+    const format = { kind: 'format', directory, url: IA_LEAGUE } as const;
+    if (!due.length || due.length > 120 || new Set(due.map((t) => t.place)).size !== due.length)
+      return format;
+    const pages = links ? 0 : 1;
+    if (!links) {
+      const index = await municipalPage('IA', false, ctx, directory, IA_LEAGUE);
+      if (typeof index !== 'string') return index ?? format;
+      links = leagueProfiles(index, targets);
+    }
+    const profiles = links.filter((p) => leagueGroup(p.target.place) === directory);
+    if (profiles.length < due.length / 2) return format;
+    return municipalProfiles(
+      ctx,
+      'IA',
+      directory,
+      profiles,
+      leagueMayor,
+      pages,
+      IA_LEAGUE,
+      expired,
+    );
+  };
+}
+export function readIaGroups(
+  ctx: RunContext,
+  targets: readonly LeagueTarget[],
+  skip: ReadonlySet<string>,
+) {
+  return readWeeklyGroups(leagueDays, leagueDay(ctx.today), 45, iaReader(ctx, targets), skip);
+}

@@ -1,7 +1,8 @@
-import { clientErrors, rateLimits, sessions, users } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { clientErrors, markAccountDeleting, rateLimits, sessions, users } from '@citizenrun/db';
+import { captureOsEvents, insertUser } from '@citizenrun/db/testing';
 import type { UserRow } from '@citizenrun/db';
 import { newId } from '@citizenrun/shared';
+import { FakeClock } from '@citizenrun/shared/testing';
 import { randomToken, sha256Hex } from '@citizenrun/shared/crypto';
 import { eq, like } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -10,7 +11,8 @@ import { createSession } from '../services/auth/sessions.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
-import { insertSession } from '../testing/factories.ts';
+import { insertIdentity, insertSession } from '../testing/factories.ts';
+import { FakeIdentityProviders } from '../testing/fakes/identity.ts';
 import type { TestAuth, TestRequestOptions } from '../testing/request.ts';
 
 // TEST-sessions with TEST-auth-gates' cases (CTL-08, CTL-09, CTL-18), through POST
@@ -332,5 +334,125 @@ describe('sessions and gates', () => {
     // The suspension is the account's: an active user's write passes.
     await testApp.deps.db.update(users).set({ status: 'active' }).where(eq(users.id, user.id));
     expect((await post(testApp, { auth })).status).toBe(204);
+  });
+
+  it('sockets close with their session', async () => {
+    // Every path that deletes sessions sends session_ended in its transaction: with `s` for logout,
+    // the Replace step and the 21st-session eviction, without it for logout-all, Apple's notice and
+    // markAccountDeleting (03d rows E-15 and E-16). The sockets' half is in realtime.int.test.ts.
+    const clock = new FakeClock();
+    const identity = new FakeIdentityProviders(clock);
+    const testApp = await createTestApp({ clock, identity, env: identity.appleEnv() });
+    const { db } = testApp.deps;
+    const capture = await captureOsEvents(db);
+    const settle = async (): Promise<void> => {
+      await capture.flush();
+      capture.clear();
+    };
+    try {
+      // Logout: the request's own session.
+      const leaving = await insertUser(db);
+      const { row: kept } = await insertSession(db, { userId: leaving.id });
+      const { row: ending, token } = await insertSession(db, { userId: leaving.id });
+      await settle();
+      const logout = await testApp.request.post('/v1/auth/logout', {
+        auth: { kind: 'bearer', token },
+        ip: freshIp(),
+        body: {},
+      });
+      expect(logout.status).toBe(204);
+      await capture.flush();
+      expect(capture.events).toStrictEqual([{ u: leaving.id, t: 'session_ended', s: ending.id }]);
+      expect(await sessionRow(testApp, kept.id)).toBeDefined();
+
+      // Replace: a sign-in sent with another user's session ends that session.
+      const switching = await insertUser(db);
+      const target = await insertUser(db, { email: 'sockets.replace@example.test' });
+      const { row: replaced, token: carried } = await insertSession(db, { userId: switching.id });
+      await settle();
+      const started = await testApp.request.post('/v1/auth/email/start', {
+        ip: freshIp(),
+        body: { email: 'sockets.replace@example.test' },
+      });
+      expect(started.status).toBe(200);
+      const { pendingToken } = await started.json<{ pendingToken: string }>();
+      const code = testApp.fakes.mailer.codeFor('sockets.replace@example.test');
+      expect(code).not.toBeNull();
+      const verified = await testApp.request.post('/v1/auth/email/verify', {
+        ip: freshIp(),
+        auth: { kind: 'bearer', token: carried },
+        body: { pendingToken, code },
+      });
+      expect(verified.status).toBe(200);
+      await capture.flush();
+      expect(capture.events).toStrictEqual([
+        { u: switching.id, t: 'session_ended', s: replaced.id },
+      ]);
+      expect(capture.forUser(target.id)).toEqual([]);
+
+      // The 21st session evicts the oldest by last_seen_at.
+      const busy = await insertUser(db);
+      const now = testApp.deps.clock.now();
+      const held: string[] = [];
+      for (let hours = 1; hours <= 20; hours += 1) {
+        const { row } = await insertSession(db, {
+          userId: busy.id,
+          lastSeenAt: shift(now, -hours * HOUR_MS),
+        });
+        held.push(row.id);
+      }
+      await settle();
+      await db.transaction((tx) => createSession(tx, { userId: busy.id, platform: 'ios', now }));
+      await capture.flush();
+      expect(capture.events).toStrictEqual([{ u: busy.id, t: 'session_ended', s: held.at(-1) }]);
+
+      // Logout-all: every session of the user, no `s`.
+      const everywhere = await insertUser(db);
+      const { token: anyToken } = await insertSession(db, { userId: everywhere.id });
+      await insertSession(db, { userId: everywhere.id, platform: 'web' });
+      await settle();
+      const all = await testApp.request.post('/v1/auth/logout-all', {
+        auth: { kind: 'bearer', token: anyToken },
+        ip: freshIp(),
+        body: {},
+      });
+      expect(all.status).toBe(204);
+      await capture.flush();
+      expect(capture.events).toStrictEqual([{ u: everywhere.id, t: 'session_ended' }]);
+
+      // Apple's consent-revoked notice: every session of the user, no `s`.
+      const appleUser = await insertUser(db, { email: 'sockets.apple@example.test' });
+      const subject = '000999.fixture.sockets';
+      await insertIdentity(db, {
+        userId: appleUser.id,
+        provider: 'apple',
+        subject,
+        email: 'sockets.apple@example.test',
+        emailVerified: true,
+      });
+      await insertSession(db, { userId: appleUser.id });
+      await settle();
+      const notice = await testApp.request.post('/v1/auth/apple/notifications', {
+        ip: freshIp(),
+        client: null,
+        origin: null,
+        body: {
+          payload: await identity.appleNotification({ type: 'consent-revoked', sub: subject }),
+        },
+      });
+      expect(notice.status).toBe(200);
+      await capture.flush();
+      expect(capture.events).toStrictEqual([{ u: appleUser.id, t: 'session_ended' }]);
+
+      // markAccountDeleting: every session of the user, no `s`; the user has no conversation.
+      const deleting = await insertUser(db);
+      await insertSession(db, { userId: deleting.id });
+      await settle();
+      await db.transaction((tx) => markAccountDeleting(tx, deleting.id));
+      await capture.flush();
+      expect(capture.events).toStrictEqual([{ u: deleting.id, t: 'session_ended' }]);
+    } finally {
+      await capture.stop();
+    }
   });
 });

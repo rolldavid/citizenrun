@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-22 23:31:34.160572+00",
+      "2025-04-22 23:31:34.160594+00",
+      "{}",
+      "ocd-vote/f8c6879e-d270-4da4-adab-71beed9dba54",
+      "",
+      "Floor Vote",
+      "{passage}",
+      "2025-04-22",
+      "pass",
+      "ocd-bill/dbd6d044-b1e8-4b26-90d0-20279f3ecf8e",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5377a0c6-368e-4d66-9e14-656970a64a96",
+        "yes",
+        "53",
+        "ocd-vote/f8c6879e-d270-4da4-adab-71beed9dba54"
+      ],
+      [
+        "49e4570f-0ed1-44eb-848b-8f7e99406fcc",
+        "no",
+        "0",
+        "ocd-vote/f8c6879e-d270-4da4-adab-71beed9dba54"
+      ],
+      [
+        "161ca43f-bc86-4379-a150-5cd8dca8177c",
+        "excused",
+        "9",
+        "ocd-vote/f8c6879e-d270-4da4-adab-71beed9dba54"
+      ],
+      [
+        "5e98af1c-fd92-4696-874c-bcd96e114422",
+        "absent",
+        "0",
+        "ocd-vote/f8c6879e-d270-4da4-adab-71beed9dba54"
+      ],
+      [
+        "f18c1c68-762b-4bb9-a2f5-1ea7c532ffbf",
+        "other",
+        "0",
+        "ocd-vote/f8c6879e-d270-4da4-adab-71beed9dba54"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 19:17:52.628146+00",
+      "2026-03-18 08:41:02.7125+00",
+      "{}",
+      "ocd-bill/dbd6d044-b1e8-4b26-90d0-20279f3ecf8e",
+      "S 1733",
+      "Creates a program to assist municipalities with water quality improvement of water bodies within the municipality managed by lake associations",
+      "{bill}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-01-13",
+      "2026-02-24",
+      "REPORTED AND COMMITTED TO FINANCE",
+      "2025-04-22",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/ENV/\", \"expires\": null, \"citation\": \"ENV § 15-0519\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "303049e8-44fc-4517-b4fb-e88cdc33141c",
+        "S1733",
+        "",
+        "ocd-bill/dbd6d044-b1e8-4b26-90d0-20279f3ecf8e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

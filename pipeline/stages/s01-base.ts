@@ -155,6 +155,10 @@ import {
   runNationUnion,
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
+import { withNycPrecincts } from './base/nyc-precincts.ts';
+import { readTexasLayer } from './base/tx-precincts.ts';
+import { readWashingtonLayer } from './base/wa-precincts.ts';
+import { readOregonLayers } from './base/or-precincts.ts';
 import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
 import { compareStateWithVest } from './base/vtd-compare.ts';
 import type { StateVestComparison, VtdShape } from './base/vtd-compare.ts';
@@ -497,7 +501,9 @@ export type VtdCountyRow = z.infer<typeof VtdCountyRowSchema>;
 
 /** The voting districts of a rollout state, ready for the state's files. */
 export type VotingDistrictLayer = {
-  /** Exact `tiger:vtd:` districts with a geometry row each, by key. */
+  /** Authoritative identifiers without a published polygon stay separate. */
+  readonly unmapped?: readonly ApproxDistrict[];
+  /** Exact voting districts with geometry keyed by edition. */
   readonly districts: readonly BDistrict[];
   readonly geometry: readonly GeometryRow[];
   /** By county GEOID. */
@@ -546,7 +552,8 @@ function vtdCounties(vtds: readonly VtdFeature[], incomplete: ReadonlySet<string
  * PIPE-precincts in stage 1: for a state of data/precinct-rollout.yaml, its actual 2020 voting
  * districts as exact districts (population by the block assignment join), their geometry rows
  * (PIPE-geometry), then the VEST 2020 comparison over the districts that have one. Null for a state
- * outside the rollout, and for one the VTD20 folder lists no file for. A voting district left
+ * outside the rollout (except the Texas preview), or without a VTD20 file or official map.
+ * A voting district left
  * without a valid shape holds the state's: no districts, a passing check that names them.
  */
 export async function votingDistrictLayer(
@@ -561,7 +568,16 @@ export async function votingDistrictLayer(
   },
   opts: VotingDistrictOptions = {},
 ): Promise<VotingDistrictLayer | null> {
+  // Stage the reviewed Texas map with the production mask before enabling seats.
+  // S04 and the bundle keep the county form until the separate rollout decision.
+  if (state === 'TX') {
+    if (input.stateFips !== '48') throw Error('Inconsistent Texas map state');
+    return readTexasLayer(ctx, input.mask);
+  }
   if (!input.rollout.has(state)) return null;
+  // The county map has its own codes, no TIGER block join or VEST comparison.
+  if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);
+  if (state === 'WA' && input.stateFips === '53') return readWashingtonLayer(ctx, input.mask);
   const files = await ensureVtdEdition(ctx, state);
   if (files === null) {
     ctx.log.warn('vtd.no_file', { state });
@@ -672,7 +688,10 @@ export async function votingDistrictLayer(
     invalid: invalid.length,
     vest: compared.status,
   });
-  return { districts, geometry, counties, counters, check, used };
+  const layer = { districts, geometry, counties, counters, check, used };
+  return state === 'NY' && input.stateFips === '36'
+    ? withNycPrecincts(ctx, layer, input.mask)
+    : layer;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1179,10 +1198,14 @@ export async function runState(
   const fallbacks: BDistrictFallback[] = [];
   let approxCount = 0;
   let parentCount = 0;
-  for (const district of drawn.approx) {
+  for (const district of [...drawn.approx, ...(precincts?.unmapped ?? [])]) {
     const via = geometry.rows.get(district.via);
     const viaDisplay = geometry.display.get(district.via) ?? null;
-    if (via === undefined || viaDisplay === null) continue; // the via feature failed geometry_valid
+    if (via === undefined || viaDisplay === null) {
+      if (precincts?.unmapped?.includes(district))
+        throw Error('Missing county outline for a reporting district');
+      continue;
+    }
     districts.push(approxDistrictRow(district));
     fallbacks.push(fallbackRow(district));
     geometryRows.push(await approxGeometryRow(district, via, viaDisplay));

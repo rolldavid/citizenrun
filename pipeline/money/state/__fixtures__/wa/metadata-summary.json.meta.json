@@ -1,0 +1,10 @@
+{
+  "url": "https://data.wa.gov/api/views/3h9x-7bvm.json",
+  "fetchedAt": "2026-12-21T07:35:26.040Z",
+  "sha256": "78a8edf9c58ff50b7c2456ef2f929bfa8cb227356155bb5bf9e00eefd2f4ebfd",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "84e0097fa50e6bbcc261dc31e3a88c8bbe9bccd21e5cd81136ef120c75c7d129",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -41,13 +41,25 @@ export type FundingPeriodProps = {
     testID: string | null;
     reportTestID: string | null;
   }[];
-  /** The one line of a period that is not covered; then no group is drawn. */
+  /** The one line of a period that is not covered; then no group of the period is drawn. */
   coverageLine: string | null;
+  /** Where the period's money comes from, drawn as given under the totals; nothing without it. */
+  sources?: ReactElement | null;
+  /**
+   * Groups that belong to the scope and to no one period: drawn after the period's own, and still
+   * drawn when the period is not covered.
+   */
+  scopeGroups?: readonly FundingPeriodProps['groups'][number][];
   groups: readonly {
     id: string;
     /** `sentence`: a heading sent as a sentence; false: a short label. */
     heading: { text: string; sentence: boolean };
     rows: readonly MoneyRowProps[];
+    /**
+     * The places, from 0, of the rows that begin a part of the group, as a purpose's subtotal
+     * begins its payments: room stands over such a row in place of a rule.
+     */
+    parts?: readonly number[];
     siteLink: { label: string; host: string; url: string; testID: string } | null;
     /** The one "none" a group may carry, as it was sent. */
     noneLine: { text: string; report: ReportControl; underReview: boolean } | null;
@@ -89,6 +101,8 @@ const UNDER_REVIEW_ID = 'funding.under-review';
 const PERIOD: ViewStyle = { gap: space.x6 };
 const TOTALS: ViewStyle = { gap: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
+// The room over a row that begins a part of its group.
+const PART: ViewStyle = { marginTop: space.x4 };
 const LINE: ViewStyle = { paddingVertical: space.x3 };
 const CONTROLS: ViewStyle = {
   flexDirection: 'row',
@@ -181,14 +195,18 @@ function WaitingRows(): JSX.Element {
   );
 }
 
-/** One group: its heading, its rows as a list named by the heading, its line and its paging. */
-function GroupBlock({ group }: { group: Group }): JSX.Element {
+/**
+ * One group: its heading, its rows as a list named by the heading, its line and its paging. A
+ * group that belongs to a scope and to no period is drawn with it where no period is.
+ */
+export function FundingGroup({ group }: { group: Group }): JSX.Element {
   const { t } = useTranslation('common');
   // The sentence of "Show all", kept from the press that opened the group, for the status below.
   const [opened, setOpened] = useState<string | null>(null);
   const {
     heading,
     rows,
+    parts,
     siteLink,
     noneLine,
     uncheckedLine,
@@ -202,12 +220,16 @@ function GroupBlock({ group }: { group: Group }): JSX.Element {
       <MoneyGroupHeading text={heading.text} sentence={heading.sentence} level={3} />
       {rows.length === 0 ? null : (
         <View role="list" aria-label={heading.text}>
-          {rows.map((row, index) => (
-            <View key={row.testID} role="listitem">
-              {index === 0 ? null : <Rule variant="soft" />}
-              <MoneyRow {...row} />
-            </View>
-          ))}
+          {rows.map((row, index) => {
+            // A part of the group begins with room over it; every other row with a soft rule.
+            const begins = index > 0 && parts?.includes(index) === true;
+            return (
+              <View key={row.testID} role="listitem" style={begins ? PART : null}>
+                {index === 0 || begins ? null : <Rule variant="soft" />}
+                <MoneyRow {...row} />
+              </View>
+            );
+          })}
         </View>
       )}
       {topicRows === null || topicRows === undefined ? null : (
@@ -322,25 +344,31 @@ function GroupBlock({ group }: { group: Group }): JSX.Element {
  * C-FundingPeriod: one two-year period of a person's funding. Its totals as sentences, each in the
  * order given, then its groups: a heading, the rows split by soft rules, the one line a group may
  * carry, and "Show all" with its paging. A period that is not covered draws its one line and no
- * group. Nothing is summed, sorted or moved between groups, and a group has no total.
+ * group of its own. Where the money comes from stands under the totals, as it is given. The groups
+ * of the scope follow the period's own. Nothing is summed, sorted or moved between groups, and a
+ * group has no total.
  */
 export function FundingPeriod({
   totals,
   coverageLine,
+  sources,
+  scopeGroups,
   groups,
   testID,
 }: FundingPeriodProps): JSX.Element {
+  // A period that is not covered draws no group of its own; the scope's groups do not depend on it.
+  const shown = [...(coverageLine === null ? groups : []), ...(scopeGroups ?? [])];
   // Keep direct links and held filings visible. Only summarize a period with totals.
   const preview =
     totals.length > 0 &&
-    groups.length > 0 &&
-    groups.every(
+    shown.length > 0 &&
+    shown.every(
       (group) =>
         group.uncheckedLine === null &&
         !group.noneLine?.underReview &&
         group.rows.every((row) => !row.focused && !row.underReview),
     );
-  const details = groups.map((group) => <GroupBlock key={group.id} group={group} />);
+  const details = shown.map((group) => <FundingGroup key={group.id} group={group} />);
   return (
     <View style={PERIOD} testID={testID}>
       {totals.length === 0 ? null : (
@@ -361,7 +389,8 @@ export function FundingPeriod({
           {coverageLine}
         </Text>
       )}
-      {coverageLine !== null ? null : preview ? (
+      {coverageLine !== null || sources === undefined ? null : sources}
+      {preview ? (
         <ProfileDisclosure kind="funding">
           <View style={PERIOD}>{details}</View>
         </ProfileDisclosure>

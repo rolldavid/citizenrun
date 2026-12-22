@@ -409,7 +409,13 @@ legislature:
       source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
       quote: '(vi) Candidates for state senate;'
       citation: 'W.S. 22-6-117(a)(vi)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15000
+      period: 'day'
+      source_url: 'https://wyoleg.gov/statutes/compress/title28.pdf'
+      quote: 'Each member of the legislature shall receive one hundred fifty dollars ($150.00) per day as salary in addition to the mileage rate provided for in this subsection.'
+      citation: 'W.S. 28-5-101(d), regular session-day base salary. Interim work and travel have separate rules under subsection (e). Excludes expenses, mileage and additional pay for presiding officers under W.S. 28-5-103.'
     schedule: 'wy_senate'
     track_set: 'wy_partisan'
     powers:
@@ -489,7 +495,13 @@ legislature:
       source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
       quote: '(vii) Candidates for state house of representatives;'
       citation: 'W.S. 22-6-117(a)(vii)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15000
+      period: 'day'
+      source_url: 'https://wyoleg.gov/statutes/compress/title28.pdf'
+      quote: 'Each member of the legislature shall receive one hundred fifty dollars ($150.00) per day as salary in addition to the mileage rate provided for in this subsection.'
+      citation: 'W.S. 28-5-101(d), regular session-day base salary. Interim work and travel have separate rules under subsection (e). Excludes expenses, mileage and additional pay for presiding officers under W.S. 28-5-103.'
     schedule: 'wy_house'
     track_set: 'wy_partisan'
     powers:

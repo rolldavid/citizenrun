@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-22 07:46:57.822403+00",
+      "2026-11-19 08:02:22.098338+00",
+      "{}",
+      "ocd-vote/d3e3a8f0-76c2-46d2-a76c-368c056df08d",
+      "",
+      "Senate (As Introduced)",
+      "{passage}",
+      "2025-05-21T07:00:00+00:00",
+      "pass",
+      "ocd-bill/fa3d4e02-9197-41af-89cd-33a31d8a2d8d",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "168bfbbd-5872-4ee0-a9d5-07b4d92dd9c2",
+        "yes",
+        "20",
+        "ocd-vote/d3e3a8f0-76c2-46d2-a76c-368c056df08d"
+      ],
+      [
+        "251203a0-b314-4dac-a892-b089ebceedaa",
+        "no",
+        "1",
+        "ocd-vote/d3e3a8f0-76c2-46d2-a76c-368c056df08d"
+      ],
+      [
+        "3d6fb09d-d837-4fa6-bb58-76a10d21b68c",
+        "excused",
+        "0",
+        "ocd-vote/d3e3a8f0-76c2-46d2-a76c-368c056df08d"
+      ],
+      [
+        "b913f5b3-bf12-4f27-aced-28cca0d6ddf7",
+        "not voting",
+        "0",
+        "ocd-vote/d3e3a8f0-76c2-46d2-a76c-368c056df08d"
+      ],
+      [
+        "2b7ae8dc-b5f1-434b-9c8f-86fc63b3c744",
+        "absent",
+        "0",
+        "ocd-vote/d3e3a8f0-76c2-46d2-a76c-368c056df08d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-11-06 11:33:58.433249+00",
+      "2026-11-19 07:34:27.2359+00",
+      "{\"BDR\": \"BDR 22-407\"}",
+      "ocd-bill/fa3d4e02-9197-41af-89cd-33a31d8a2d8d",
+      "AB 10",
+      "Revises provisions relating to local improvement projects. (BDR 22-407)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2024-10-29T07:00:00+00:00",
+      "2025-05-28T07:00:00+00:00",
+      "Approved by the Governor.\rChapter 62.",
+      "2025-05-22T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5be1bf5d-5b3b-4f58-a6be-9e728ff0ceb9",
+        "As Introduced",
+        "",
+        "ocd-bill/fa3d4e02-9197-41af-89cd-33a31d8a2d8d",
+        "{}",
+        ""
+      ],
+      [
+        "37a99fc8-c8cf-4eab-97f1-e656a26612dd",
+        "As Enrolled",
+        "",
+        "ocd-bill/fa3d4e02-9197-41af-89cd-33a31d8a2d8d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

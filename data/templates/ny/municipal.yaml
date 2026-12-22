@@ -382,7 +382,28 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
           quote: Party nominations of candidates for village offices in any county shall be made at a party caucus
           citation: N.Y. Election Law § 15-108(2)(a)
-        powers: []
+        # Under N.Y. Village Law § 3-301(4), the mayor and trustees constitute the board of trustees.
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL7-700/'
+            quote: 'the board of trustees of a village is hereby empowered, by local law, to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'N.Y. Village Law §§ 3-301(4), 7-700'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT1420/'
+            quote: 'On or before the fifteenth day of May or such other date as may be applicable pursuant to section 5-510 or section 17-1729 of the village law, the board of trustees shall levy the tax for the ensuing fiscal year.'
+            citation: 'N.Y. Real Property Tax Law § 1420(1); N.Y. Village Law § 3-301(4)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL8-800/'
+            quote: 'The board of trustees of a village may, by resolution, establish a police department in such village and appoint a chief of police and such personnel as may be needed, and fix their compensation.'
+            citation: 'N.Y. Village Law §§ 3-301(4), 8-800'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'A county, city, town or village may, by local law, and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Property Tax Law § 485-b(7); N.Y. Village Law § 3-301(4)'
         pay: null
         pay_range: null
         benefits: null
@@ -432,6 +453,21 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL7-700/'
             quote: 'the board of trustees of a village is hereby empowered, by local law, to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
             citation: 'N.Y. Village Law § 7-700'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT1420/'
+            quote: 'On or before the fifteenth day of May or such other date as may be applicable pursuant to section 5-510 or section 17-1729 of the village law, the board of trustees shall levy the tax for the ensuing fiscal year.'
+            citation: 'N.Y. Real Property Tax Law § 1420(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL8-800/'
+            quote: 'The board of trustees of a village may, by resolution, establish a police department in such village and appoint a chief of police and such personnel as may be needed, and fix their compensation.'
+            citation: 'N.Y. Village Law § 8-800'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'A county, city, town or village may, by local law, and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -1239,7 +1275,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -1288,7 +1344,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -1337,7 +1413,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -1386,7 +1482,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -1435,7 +1551,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -1948,7 +2084,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -1997,7 +2153,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -2046,7 +2222,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -2095,7 +2291,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -2144,7 +2360,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -2193,7 +2429,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -2242,7 +2498,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '24. To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. Gen. City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '4. To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. Gen. City Law § 20(4)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '17. To determine and regulate the number, mode of selection, terms of employment, qualifications, powers and duties and compensation of all employees of the city and the relations of all officers and employees of the city to each other, to the city and to the inhabitants.'
+            citation: 'N.Y. Gen. City Law § 20(17)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislation.nysenate.gov/pdf/laws/GCT20/
+            quote: '13. To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. Gen. City Law § 20(13)'
         pay: null
         pay_range: null
         benefits: null
@@ -2330,7 +2606,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nysenate.gov/legislation/laws/TWN/60
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN60/
             quote: In every town the supervisor and the town council members shall constitute the town board
             citation: N.Y. Town Law § 60(1)
           district_count: null
@@ -2339,7 +2615,7 @@ government_types:
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null
@@ -2386,7 +2662,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN20/
             quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
             citation: N.Y. Town Law § 20(1)(a), (b)
           district_count: null
@@ -2395,7 +2671,7 @@ government_types:
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null
@@ -2415,7 +2691,13 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          # Special town elections. Inspectors decide eligibility. The clerk records issuance.
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN84-A/
+            quote: 'the town clerk shall make an appropriate entry on the list indicating that an absentee ballot has been applied for by, and issued to, the applicant.'
+            citation: 'N.Y. Town Law § 84-a(3), absentee ballot records for special town elections'
         pay: null
         pay_range: null
         benefits: null
@@ -2432,7 +2714,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN20/
             quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
             citation: N.Y. Town Law § 20(1)(a), (b)
           district_count: null
@@ -2441,7 +2723,7 @@ government_types:
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null

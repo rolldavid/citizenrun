@@ -1,12 +1,13 @@
 // The `va-elect` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/va-elect-capture.ts <mode> ...
 // Modes: `fixtures --out <dir> [--from <YYYY_MM>] [--skip <code,code>]` (the adapter's saved
-// samples: two monthly folders, cut and redacted), `check-sum --checks <path>` (one organisation
-// spelling's filed cents and rows per check) and `check-links [--reports <id,id,id>]` (the report
-// pages' statuses). Test and capture code only: no command imports it. Every request goes through
-// the pipeline's fetcher (`stream`), with the project's user agent and every rule of the crawl
-// policy. A monthly file is cut and redacted in memory and only the redacted copy is written;
-// unredacted bytes never reach the disk. The tool never uses the pipeline's home bucket.
+// samples: two monthly folders, cut and redacted, holding a statewide campaign too), `check-sum
+// --checks <path>` (one organisation spelling's filed cents and rows per check) and `check-links
+// [--reports <id,id,id>]` (the report pages' statuses). Test and capture code only: no command
+// imports it. Every request goes through the pipeline's fetcher (`stream`), with the project's user
+// agent and every rule of the crawl policy. A monthly file is cut and redacted in memory and only
+// the redacted copy is written; unredacted bytes never reach the disk. The tool never uses the
+// pipeline's home bucket.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -15,7 +16,7 @@ import { Transform } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse';
-import { createLogger } from '@citizenrun/shared';
+import { ORGANISATION_WORDS, createLogger } from '@citizenrun/shared';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { defaultCliDeps } from '../../cli.ts';
 import { loadEnv } from '../../env.ts';
@@ -35,6 +36,7 @@ import {
   vaDistrict,
   vaFileUrl,
   vaReportUrl,
+  vaStatewideOfficeOf,
 } from './va-elect.ts';
 import type { VaReport } from './va-elect.ts';
 
@@ -52,35 +54,6 @@ const ORG_SUM_MIN_CENTS = 100_000;
 /** The House window the tests read: the 2025 election, by report end date. */
 const TEST_WINDOW = { from: '2024-01-01', to: '2025-12-31' } as const;
 const MAX_BYTES = 200_000_000;
-
-/** The words that mark a name as an organisation's; a row whose name holds none is never kept by name. */
-export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
-  'INC',
-  'LLC',
-  'LLP',
-  'PAC',
-  'ASSN',
-  'ASSOCIATION',
-  'COMMITTEE',
-  'UNION',
-  'COUNCIL',
-  'CORP',
-  'CORPORATION',
-  'COMPANY',
-  'FUND',
-  'PARTY',
-  'CAUCUS',
-  'TRIBE',
-  'NATION',
-  'GROUP',
-  'FOUNDATION',
-  'CLUB',
-  'LEAGUE',
-  'SOCIETY',
-  'BANK',
-  'CREDIT',
-  'CAMPAIGN',
-]);
 
 /** The legal-form words dropped when two spellings of one organisation are compared. */
 const FORM_WORDS: ReadonlySet<string> = new Set([
@@ -461,7 +434,14 @@ function officeClass(report: VaReport): ReturnType<typeof classifyVaOffice> {
   return classifyVaOffice(report.officeSought);
 }
 
-/** Two months whose reports hold (a) two House committees of one district, (b) an amended period, (c) a district label that is not all digits, (d) a Senate committee. */
+/** A label that may name a statewide office, counted in codes.json with the type it resolves to. */
+const STATEWIDE_LABEL = /gov|attorney|atty|lieut|\blt\b/iu;
+
+/**
+ * Two months whose reports hold (a) two House committees of one district, (b) an amended period,
+ * (c) a district label that is not all digits, (d) a Senate committee, (e) a statewide campaign
+ * committee (the governor's first).
+ */
 function choose(scanned: readonly MonthReports[], skip: ReadonlySet<string>): Choice | null {
   for (let i = 0; i < scanned.length; i += 1) {
     for (let j = i + 1; j < scanned.length; j += 1) {
@@ -498,12 +478,23 @@ function choose(scanned: readonly MonthReports[], skip: ReadonlySet<string>): Ch
         .sort((a, b) => byteOrder(a[0], b[0]))[0];
       const label = legislative.find((r) => r.district !== null && !/^\d+$/u.test(r.district));
       const senate = legislative.find((r) => officeClass(r) === 'senate');
-      if (pair === undefined || label === undefined || senate === undefined) continue;
+      const statewide =
+        union.find((r) => vaStatewideOfficeOf(r.officeSought) === 'governor') ??
+        union.find((r) => officeClass(r) === 'statewide');
+      if (
+        pair === undefined ||
+        label === undefined ||
+        senate === undefined ||
+        statewide === undefined
+      ) {
+        continue;
+      }
       const committees = [
         ...[...pair[1]].sort(byteOrder).slice(0, 2),
         amendedOriginal.committeeCode,
         label.committeeCode,
         senate.committeeCode,
+        statewide.committeeCode,
       ];
       return {
         months: [first, second],
@@ -825,12 +816,18 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
   );
   const committeeTypes = new Map<string, number>();
   const officeClasses = new Map<string, number>();
+  const statewideSpellings = new Map<string, number>();
   for (const month of choice.months) {
     for (const row of month.file.rows) {
       const type = valueOf(month.file.header, row, 'CommitteeType');
       committeeTypes.set(type, (committeeTypes.get(type) ?? 0) + 1);
-      const office = classifyVaOffice(valueOf(month.file.header, row, 'OfficeSought'));
+      const sought = valueOf(month.file.header, row, 'OfficeSought');
+      const office = classifyVaOffice(sought);
       officeClasses.set(office, (officeClasses.get(office) ?? 0) + 1);
+      if (STATEWIDE_LABEL.test(sought)) {
+        const spelling = `${sought.trim()}|${vaStatewideOfficeOf(sought) ?? ''}`;
+        statewideSpellings.set(spelling, (statewideSpellings.get(spelling) ?? 0) + 1);
+      }
     }
   }
   const sorted = (counts: ReadonlyMap<string, number>): Record<string, number> =>
@@ -841,6 +838,7 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
       isIndividual: sorted(classes),
       committeeType: sorted(committeeTypes),
       officeClass: sorted(officeClasses),
+      statewideSpellings: sorted(statewideSpellings),
     }),
     { url: VA_CF_BASE, fetchedAt: ctx.now.toISOString(), contentType: 'application/json' },
   );

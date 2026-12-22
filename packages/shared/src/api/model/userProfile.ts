@@ -5,6 +5,7 @@ import type { Media } from './media.ts';
 import type { ProfileRunningEntry } from './profileRunningEntry.ts';
 import type { UserProfileClaimedPerson } from './userProfileClaimedPerson.ts';
 import type { UserProfileCounts } from './userProfileCounts.ts';
+import type { UserProfileHelp } from './userProfileHelp.ts';
 import type { UserProfileViewer } from './userProfileViewer.ts';
 
 export interface UserProfile {
@@ -26,4 +27,7 @@ export interface UserProfile {
   /** @maxItems 10 */
   running: ProfileRunningEntry[];
   isSelf: boolean;
+  canMessage: boolean;
+  /** @nullable */
+  help: UserProfileHelp;
 }

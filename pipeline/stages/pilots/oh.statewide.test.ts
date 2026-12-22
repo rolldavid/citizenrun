@@ -218,12 +218,13 @@ describe('OH statewide family', () => {
     expect(statewide.slice(single.statewide.length).map((entry) => entry.key)).toEqual(
       PENSION_SEATS.map(([key]) => key),
     );
-    // The chambers are the single file's but for pay, eligibility and job restrictions, which the
-    // single file left null or empty and the family completed, and the statute pass's term start.
+    // The chambers are the single file's but for pay, eligibility, job restrictions, powers and
+    // term start, which the single file left null or empty and the family/statute passes completed.
     expect(
       legislature.map((chamber) => ({
         ...chamber,
         pay: null,
+        powers: [],
         eligibility: [],
         job_restrictions: [],
         term_start: null,
@@ -518,7 +519,18 @@ describe('Ohio statute pass, statewide', () => {
     // lawmaking in article II that an id names).
     expect(entry('lieutenant-governor').powers).toEqual([]);
     expect(powerRows('Lieutenant Governor of Ohio')).toEqual([]);
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.citation])),
+    ).toEqual([
+      [
+        ['state-legislation', 'Ohio Const. art. II, sec. 1'],
+        ['state-health-law', 'Ohio Const. art. II, sec. 1'],
+      ],
+      [
+        ['state-legislation', 'Ohio Const. art. II, sec. 1'],
+        ['state-health-law', 'Ohio Const. art. II, sec. 1'],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

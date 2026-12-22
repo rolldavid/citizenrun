@@ -1,0 +1,28 @@
+# DATA-records-daily (Wyoming). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-21. Own source: the
+# Legislature's bill information service, which lists the session's bills; each bill's roll calls,
+# with the action, the counts and each member's vote, are a record of its bill reference service,
+# read 2026-12-21.
+state: WY
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:wy/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-01-14
+      end: 2025-03-15
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-02-09
+      end: 2026-03-06
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-12
+      end: 2027-03-08
+own_source:
+  host: api.wyoleg.gov
+  listing_url: 'https://api.wyoleg.gov/v1/odata/BillInformations?$filter=Year%20eq%202026'
+  format: json
+  parser: null
+  reason: "no parser yet: the session's bill list gives each bill's last action and date; each bill's roll calls, with the action, the counts and each member's vote by family name, are a JSON record of its bill reference service, reached per bill"
+chambers: [wy-house, wy-senate]

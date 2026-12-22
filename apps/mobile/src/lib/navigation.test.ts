@@ -21,6 +21,7 @@ import {
   rememberNext,
   rememberTabItem,
   replaceWith,
+  requestClaimDialog,
   requestSearchFocus,
   resetNavigationState,
   resolveGuard,
@@ -31,6 +32,7 @@ import {
   exploreMapHref,
   mapOfficeSlug,
   tabRootFor,
+  takeClaimDialogRequest,
   takeSearchFocusRequest,
   visitorMayStay,
 } from './navigation';
@@ -431,5 +433,20 @@ describe('the search-focus request', () => {
     expect(takeSearchFocusRequest()).toBe(false);
     expect(routerCalls).toEqual([]);
     expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+});
+
+describe('the claim dialog request', () => {
+  it('a claim dialog request is taken once', () => {
+    requestClaimDialog('p1');
+    expect(takeClaimDialogRequest('p1')).toBe(true);
+    expect(takeClaimDialogRequest('p1')).toBe(false);
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
+  it("another person's request is not taken", () => {
+    requestClaimDialog('p1');
+    expect(takeClaimDialogRequest('p2')).toBe(false);
+    expect(takeClaimDialogRequest('p1')).toBe(true);
   });
 });

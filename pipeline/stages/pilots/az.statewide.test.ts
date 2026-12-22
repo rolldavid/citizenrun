@@ -283,16 +283,17 @@ describe('AZ statewide family', () => {
 
   it('the filing deadlines are the 2026 calendar dates', () => {
     // The 2026 calendar: nomination papers and petitions 23 February to 23 March (by 5:00 p.m. with
-    // the Secretary of State, 16-311(E)); write-in papers to 22 May for the primary and 4 September
+    // the Secretary of State, 16-311(E)); write-ins open online on Saturdays, 21 February for
+    // the primary and 6 June for the general. They close 22 May for the primary and 4 September
     // for the general (16-312(B), 5:00 p.m.); the nomination other than by primary in the
     // primary's window (16-341(C), no hour stated).
     expect(deadlines('Governor of Arizona', 'primary', 'republican')).toEqual([
       ['party_primary', '2026-02-23', '2026-03-23', '17:00'],
-      ['write_in', null, '2026-05-22', '17:00'],
+      ['write_in', '2026-02-21', '2026-05-22', '17:00'],
     ]);
     expect(deadlines('Governor of Arizona', 'general', null)).toEqual([
       ['independent', '2026-02-23', '2026-03-23', null],
-      ['write_in', null, '2026-09-04', '17:00'],
+      ['write_in', '2026-06-06', '2026-09-04', '17:00'],
     ]);
     // The running mate files nothing of its own.
     expect(deadlines('Lieutenant Governor of Arizona', 'general', null)).toEqual([]);
@@ -418,9 +419,19 @@ describe('Arizona statute pass, statewide', () => {
         key,
       ).toEqual([]);
     }
-    // The chambers keep their national defaults: the Constitution gives them no power an id names
-    // beyond lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their constitutional lawmaking powers with quotes.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

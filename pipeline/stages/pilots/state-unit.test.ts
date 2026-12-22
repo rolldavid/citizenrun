@@ -1590,7 +1590,7 @@ const PILOT_EXPECT: Readonly<
     statewideOfficeTypes: ['governor'],
     specialDistrictFunctions: [FIRE, FIRE_AND_WATER, WATER, SOIL],
     partySelection: 'party_meeting',
-    countyPay: 'local',
+    countyPay: 'mixed',
     countyPayRuleEntries: false,
     chambers: [
       { officeType: 'state-senate', highest: 24 },

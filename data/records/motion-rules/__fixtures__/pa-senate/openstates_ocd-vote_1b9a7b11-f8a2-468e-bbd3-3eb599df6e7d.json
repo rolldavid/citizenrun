@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 23:46:38.026279+00",
+      "2024-12-18 20:48:04.971585+00",
+      "{}",
+      "ocd-vote/1b9a7b11-f8a2-468e-bbd3-3eb599df6e7d",
+      "",
+      "House Resolution 279",
+      "{}",
+      "2024-02-05T20:38:00+00:00",
+      "pass",
+      "ocd-bill/8fb47c46-b8a8-4e6f-934a-b53eafbde062",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=379#HR 279"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0d672eb4-0232-4a89-9503-f63f6c918785",
+        "yes",
+        "47",
+        "ocd-vote/1b9a7b11-f8a2-468e-bbd3-3eb599df6e7d"
+      ],
+      [
+        "c98393b5-25ef-42f2-8591-4fa14ea6138d",
+        "no",
+        "1",
+        "ocd-vote/1b9a7b11-f8a2-468e-bbd3-3eb599df6e7d"
+      ],
+      [
+        "d859943b-f558-4e80-9a7c-86ec5cac8e0a",
+        "other",
+        "0",
+        "ocd-vote/1b9a7b11-f8a2-468e-bbd3-3eb599df6e7d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-09 12:41:31.514597+00",
+      "2024-12-03 10:18:58.779137+00",
+      "{}",
+      "ocd-bill/8fb47c46-b8a8-4e6f-934a-b53eafbde062",
+      "HR 279",
+      "A Concurrent Resolution extending in whole the disaster emergency declared on June 12, 2023, and extended in whole by the General Assembly until November 1, 2023, by Senate Resolution No. 136, and further extended in whole by the General Assembly for an additional 120 calendar days from November 1, 2023, by House Resolution No. 197, in response to the collapse of the northbound bridge and severe compromise of the southbound bridge on Interstate 95 in the City of Philadelphia, Philadelphia County.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-12-08T05:00:00+00:00",
+      "2024-02-07T05:00:00+00:00",
+      "Signed in Senate",
+      "2024-02-05T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ed9f870a-61c4-4118-b1d2-2559565a455a",
+        "Printer's No. PN2440",
+        "",
+        "ocd-bill/8fb47c46-b8a8-4e6f-934a-b53eafbde062",
+        "{}",
+        ""
+      ],
+      [
+        "c9b794f2-97fa-44ea-94da-d1ae00eb4f46",
+        "Printer's No. PN2393",
+        "",
+        "ocd-bill/8fb47c46-b8a8-4e6f-934a-b53eafbde062",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

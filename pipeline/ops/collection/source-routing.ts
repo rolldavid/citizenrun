@@ -63,6 +63,7 @@ const documents = new Set([
   'nearThreshold',
 ]);
 const datasets = new Set([
+  'contest-inventory',
   'seat-register',
   'district-map',
   'precinct-map',

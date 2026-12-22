@@ -1,0 +1,729 @@
+import type {
+  ConversationView,
+  Media,
+  MessageView,
+  PersonSummary,
+  SharedItem,
+  UserSummary,
+} from '@citizenrun/shared';
+
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { noop } from '@/lib/view-models/__fixtures__/common';
+import {
+  fixtureBlockFlow,
+  fixturePost,
+  fixtureReportFlow,
+  fixtureUser,
+} from '@/lib/view-models/__fixtures__/social';
+
+import type { LocalSendState } from '../data/use-send-message';
+
+import { userEntryFor } from './inbox.build';
+import { composerState, seenMessageIdFor, threadMessages } from './thread.build';
+import type { ThreadBinders } from './thread.build';
+import type { ThreadMessage, ThreadReady, ThreadViewModel } from './thread.types';
+
+// Invented threads for SCR-messages-id: the viewer test_jo ("Jo Fixture") with dana.okafor,
+// carol.wynn, test_longname, test_rivera and test_ames, and an invented office in the state ZZ. No real person or official
+// appears. Message ids are version 7 UUIDs that hold their times, on 2026-11-16 in UTC.
+
+const ZONE = 'America/New_York';
+
+function fixtureId(n: number): string {
+  return `01890000-0000-7000-8000-${String(2600 + n).padStart(12, '0')}`;
+}
+
+/** A version 7 id whose first 48 bits are the instant, as the app's newId() makes them. */
+function messageIdAt(instant: string, serial: number): string {
+  const hex = Date.parse(instant).toString(16).padStart(12, '0');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-7000-8000-${String(4800 + serial).padStart(12, '0')}`;
+}
+
+function person(n: number, handle: string, name: string | null): UserSummary {
+  return fixtureUser({ id: fixtureId(n), handle, name, avatar: null });
+}
+
+const DANA = person(1, 'dana.okafor', 'Dana Okafor');
+const CAROL = person(2, 'carol.wynn', 'Carol Wynn');
+const JO = person(3, 'test_jo', 'Jo Fixture');
+const SAM = person(5, 'test_longname', 'Sam Fixture');
+const LONG_NAME = 'Maximiliana Featherstonehaugh-Montgomery Abernathy Wellingsy'; // 60 characters
+const LONG_HANDLE = 'test_maximiliana_featherstone1'; // 30 characters
+const LONG_PERSON = person(21, LONG_HANDLE, LONG_NAME);
+const RIVERA = person(9, 'test_rivera', 'Rivera Fixture');
+const AMES = person(10, 'test_ames', 'Ames Fixture');
+
+const BASE_OFFICE = fixtureOfficeSummary();
+const WARD_3 = fixtureOfficeSummary({
+  id: fixtureId(400),
+  slug: 'zz-city-of-alder-city-council-ward-3',
+  title: 'City Council, Ward 3',
+  officeTypeId: 'city-council',
+  level: 'local',
+  jurisdiction: { ...BASE_OFFICE.jurisdiction, name: 'City of Alder', kind: 'city' },
+  district: { ...BASE_OFFICE.district, name: 'Ward 3', level: 'local' },
+  partisan: false,
+  openSeat: 'not_running',
+  payAnnualCents: 1_840_000,
+  payAmountCents: 1_840_000,
+  filingDeadline: { date: '2026-11-20', time: null, timezone: ZONE },
+  fieldMeta: {},
+  lastResult: null,
+});
+
+const CRUZ: PersonSummary = {
+  id: fixtureId(410),
+  slug: 'cruz-fixture',
+  name: 'Cruz Fixture',
+  party: null,
+  partyLabel: {
+    kind: 'unknown',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: null,
+    asOf: null,
+    stale: false,
+    conflict: false,
+  },
+  photo: null,
+  photoCredit: null,
+  claimed: false,
+  rosterOnly: false,
+  retiredAt: null,
+  viewer: { following: false },
+};
+
+const PLACEHOLDER_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="5" viewBox="0 0 4 5">' +
+  '<rect width="4" height="5" fill="#9aa5b1"/></svg>';
+/** A 4 by 5 flat placeholder; no person, no real photo, no file. */
+const PLACEHOLDER_URI = `data:image/svg+xml;utf8,${encodeURIComponent(PLACEHOLDER_SVG)}`;
+
+function photoMedia(key: string, width: number, height: number): Media {
+  return {
+    kind: 'image',
+    key,
+    url: PLACEHOLDER_URI,
+    width,
+    height,
+    blurhash: null,
+    thumb: null,
+    poster: null,
+    durationMs: null,
+  };
+}
+
+const NOOP_BIND: ThreadBinders = {
+  retry: noop,
+  discard: noop,
+  reveal: noop,
+  remove: noop,
+  report: noop,
+};
+
+const ACTIVE_ID = fixtureId(300);
+
+function conversation(
+  id: string,
+  other: UserSummary,
+  fields: Partial<ConversationView> = {},
+): ConversationView {
+  return {
+    id,
+    other,
+    state: 'active',
+    muted: false,
+    unread: false,
+    lastReadId: null,
+    otherLastReadId: null,
+    canSend: true,
+    requestMessagesLeft: null,
+    linksClickable: true,
+    unverifiedCandidate: false,
+    lastMessage: null,
+    createdAt: '2026-11-16T13:55:00.000Z',
+    ...fields,
+  };
+}
+
+type MessageFields = Partial<Omit<MessageView, 'id' | 'createdAt' | 'senderId' | 'isOwn'>>;
+
+function message(
+  conversationId: string,
+  at: string,
+  serial: number,
+  from: UserSummary,
+  fields: MessageFields,
+): MessageView {
+  const isOwn = from.id === JO.id;
+  return {
+    id: messageIdAt(at, serial),
+    conversationId,
+    senderId: from.id,
+    isOwn,
+    status: 'sent',
+    collapsed: false,
+    removed: false,
+    body: null,
+    photo: null,
+    shared: null,
+    createdAt: at,
+    ...fields,
+  };
+}
+
+function texted(
+  conversationId: string,
+  at: string,
+  serial: number,
+  from: UserSummary,
+  body: string,
+) {
+  return message(conversationId, at, serial, from, { body });
+}
+
+/** The thread's messages as a ready view-model hands them over: history, so nothing animates. */
+function entries(
+  confirmed: readonly MessageView[],
+  options: { local?: readonly LocalSendState[]; revealed?: ReadonlySet<string> } = {},
+): ThreadMessage[] {
+  return threadMessages({
+    confirmed,
+    local: options.local ?? [],
+    initialNewestId: confirmed[confirmed.length - 1]?.id ?? '',
+    revealed: options.revealed ?? new Set(),
+    viewerId: JO.id,
+    conversationId: confirmed[0]?.conversationId ?? ACTIVE_ID,
+    bind: NOOP_BIND,
+  });
+}
+
+const OPEN_COMPOSER: ThreadReady['composer'] = {
+  mode: 'open',
+  closedReason: null,
+  canAttachPhoto: true,
+  linksAllowed: true,
+  draft: '',
+  attachment: null,
+  sharing: null,
+  onDraftChange: noop,
+  onPickPhoto: noop,
+  onRemoveAttachment: noop,
+  onSend: noop,
+  onAccept: noop,
+  onDecline: noop,
+  answering: null,
+  pausedMessage: null,
+};
+
+const CLOSED_COMPOSER: ThreadReady['composer'] = {
+  ...OPEN_COMPOSER,
+  mode: 'closed',
+  canAttachPhoto: false,
+};
+
+function data(
+  thread: ConversationView | null,
+  other: UserSummary,
+  confirmed: readonly MessageView[],
+  fields: Partial<ThreadReady> = {},
+): ThreadReady {
+  return {
+    conversation: thread,
+    other: userEntryFor(other),
+    startMode: null,
+    messages: { items: entries(confirmed), status: 'end', onEndReached: noop, onRetryMore: noop },
+    seenMessageId: seenMessageIdFor(thread, confirmed),
+    composer: OPEN_COMPOSER,
+    muted: thread?.muted ?? false,
+    unverifiedCandidate: false,
+    zone: ZONE,
+    onToggleMute: noop,
+    onDeleteConversation: noop,
+    onVisibleChange: noop,
+    toast: null,
+    report: fixtureReportFlow(),
+    block: fixtureBlockFlow(),
+    onRefresh: noop,
+    ...fields,
+  };
+}
+
+function ready(ready: ThreadReady, stale = false): ThreadViewModel {
+  return { status: 'ready', data: ready, refreshing: false, stale };
+}
+
+// The reference thread: two stamps (the first message is more than 30 minutes before the second),
+// a shared office, and "Seen" under Jo's last message.
+const ACTIVE_MESSAGES: readonly MessageView[] = [
+  texted(
+    ACTIVE_ID,
+    '2026-11-16T14:02:00.000Z',
+    1,
+    DANA,
+    'Hi Jo. I saw you bookmarked Ward 3. Are you thinking of running?',
+  ),
+  texted(
+    ACTIVE_ID,
+    '2026-11-16T16:05:00.000Z',
+    2,
+    JO,
+    'Thinking about it. How many signatures did you need?',
+  ),
+  texted(
+    ACTIVE_ID,
+    '2026-11-16T16:08:00.000Z',
+    3,
+    DANA,
+    '85, and the clerk checks every line. Start here:',
+  ),
+  message(ACTIVE_ID, '2026-11-16T16:08:30.000Z', 4, DANA, {
+    shared: { type: 'office', office: WARD_3 },
+  }),
+  texted(
+    ACTIVE_ID,
+    '2026-11-16T16:10:00.000Z',
+    5,
+    DANA,
+    'Bring ID and the filing form. It took me ten minutes.',
+  ),
+  texted(ACTIVE_ID, '2026-11-16T16:12:00.000Z', 6, JO, 'Thanks. I will go to the clerk on Monday.'),
+];
+const LAST_ACTIVE_ID = messageIdAt('2026-11-16T16:12:00.000Z', 6);
+const ACTIVE = conversation(ACTIVE_ID, DANA, {
+  lastReadId: messageIdAt('2026-11-16T16:10:00.000Z', 5),
+  otherLastReadId: LAST_ACTIVE_ID,
+});
+const ACTIVE_DATA = data(ACTIVE, DANA, ACTIVE_MESSAGES);
+
+function withLocal(local: readonly LocalSendState[]): ThreadReady {
+  return {
+    ...ACTIVE_DATA,
+    messages: { ...ACTIVE_DATA.messages, items: entries(ACTIVE_MESSAGES, { local }) },
+  };
+}
+
+function localText(
+  at: string,
+  serial: number,
+  body: string,
+  state: Omit<LocalSendState, 'variables'>,
+): LocalSendState {
+  return {
+    variables: {
+      conversationId: ACTIVE_ID,
+      recipientId: DANA.id,
+      input: { id: messageIdAt(at, serial), body },
+      local: { photo: null, sharing: null },
+    },
+    ...state,
+  };
+}
+
+export const threadLoading: ThreadViewModel = { status: 'loading' };
+
+export const threadActive: ThreadViewModel = ready(ACTIVE_DATA);
+
+export const threadNew: ThreadViewModel = ready(
+  data(null, CAROL, [], {
+    startMode: 'request',
+    composer: { ...OPEN_COMPOSER, canAttachPhoto: false, linksAllowed: false },
+    seenMessageId: null,
+  }),
+);
+
+export const threadNewActive: ThreadViewModel = ready(
+  data(null, CAROL, [], { startMode: 'active', seenMessageId: null }),
+);
+
+const INCOMING_ID = fixtureId(301);
+const INCOMING_MESSAGES: readonly MessageView[] = [
+  texted(
+    INCOMING_ID,
+    '2026-11-16T15:20:00.000Z',
+    11,
+    SAM,
+    'Hello, are you the one running for the school board here?',
+  ),
+  texted(
+    INCOMING_ID,
+    '2026-11-16T15:21:00.000Z',
+    12,
+    SAM,
+    'The meeting notes are at https://example.test/a if you want them.',
+  ),
+  message(INCOMING_ID, '2026-11-16T15:22:00.000Z', 13, SAM, {
+    body: 'A fixture message the filter held back.',
+    collapsed: true,
+  }),
+];
+const INCOMING = conversation(INCOMING_ID, SAM, {
+  state: 'request_incoming',
+  unread: true,
+  canSend: false,
+  linksClickable: false,
+});
+
+export const threadRequestIncoming: ThreadViewModel = ready(
+  data(INCOMING, SAM, INCOMING_MESSAGES, {
+    composer: { ...OPEN_COMPOSER, mode: 'request', canAttachPhoto: false, linksAllowed: false },
+  }),
+);
+
+const OUTGOING_ID = fixtureId(302);
+const OUTGOING_MESSAGES: readonly MessageView[] = [
+  texted(
+    OUTGOING_ID,
+    '2026-11-16T11:00:00.000Z',
+    21,
+    JO,
+    'Hi Carol, I saw your post about the library board.',
+  ),
+  texted(OUTGOING_ID, '2026-11-16T11:02:00.000Z', 22, JO, 'Did you run for it last year?'),
+];
+const OUTGOING = conversation(OUTGOING_ID, CAROL, {
+  state: 'request_outgoing',
+  requestMessagesLeft: 1,
+  linksClickable: false,
+});
+
+export const threadRequestOutgoing: ThreadViewModel = ready(
+  data(OUTGOING, CAROL, OUTGOING_MESSAGES, {
+    composer: { ...OPEN_COMPOSER, canAttachPhoto: false, linksAllowed: false },
+  }),
+);
+
+const AWAITING_MESSAGES: readonly MessageView[] = [
+  ...OUTGOING_MESSAGES,
+  texted(
+    OUTGOING_ID,
+    '2026-11-16T11:05:00.000Z',
+    23,
+    JO,
+    'Either way, I would like to hear how the filing went.',
+  ),
+];
+
+export const threadAwaitingReply: ThreadViewModel = ready(
+  data({ ...OUTGOING, canSend: false, requestMessagesLeft: 0 }, CAROL, AWAITING_MESSAGES, {
+    composer: { ...CLOSED_COMPOSER, closedReason: 'awaiting_reply', linksAllowed: false },
+  }),
+);
+
+export const threadBlocked: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...CLOSED_COMPOSER, closedReason: 'not_allowed' },
+});
+
+export const threadPaused: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...CLOSED_COMPOSER, closedReason: 'dms_paused', pausedMessage: null },
+});
+
+export const threadSuspended: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...CLOSED_COMPOSER, closedReason: 'suspended' },
+});
+
+export const threadPending: ThreadViewModel = ready(
+  withLocal([
+    localText('2026-11-16T16:14:00.000Z', 31, 'I will bring the form back on Tuesday.', {
+      status: 'pending',
+      errorCode: null,
+      submittedAt: Date.parse('2026-11-16T16:14:00.000Z'),
+    }),
+  ]),
+);
+
+// The network failure is the newer, so the composer stays open.
+export const threadFailed: ThreadViewModel = ready(
+  withLocal([
+    localText('2026-11-16T16:14:00.000Z', 32, 'One more question about the signatures.', {
+      status: 'error',
+      errorCode: 'awaiting_reply',
+      submittedAt: Date.parse('2026-11-16T16:14:00.000Z'),
+    }),
+    localText('2026-11-16T16:15:00.000Z', 33, 'Are you there?', {
+      status: 'error',
+      errorCode: null,
+      submittedAt: Date.parse('2026-11-16T16:15:00.000Z'),
+    }),
+  ]),
+);
+
+const PHOTO_ID = fixtureId(303);
+const PHOTO_THREAD = conversation(PHOTO_ID, DANA);
+const PHOTO_OPENING = texted(
+  PHOTO_ID,
+  '2026-11-16T17:00:00.000Z',
+  41,
+  DANA,
+  'Send me a picture of the form when you have it.',
+);
+
+export const threadPhotoProcessing: ThreadViewModel = ready(
+  data(PHOTO_THREAD, DANA, [
+    PHOTO_OPENING,
+    message(PHOTO_ID, '2026-11-16T17:04:00.000Z', 42, JO, { status: 'processing', photo: null }),
+  ]),
+);
+
+export const threadPhotoBlocked: ThreadViewModel = ready(
+  data(PHOTO_THREAD, DANA, [
+    PHOTO_OPENING,
+    message(PHOTO_ID, '2026-11-16T17:04:00.000Z', 43, JO, { status: 'blocked', photo: null }),
+  ]),
+);
+
+export const threadPhoto: ThreadViewModel = ready(
+  data(PHOTO_THREAD, DANA, [
+    message(PHOTO_ID, '2026-11-16T17:02:00.000Z', 44, DANA, {
+      body: 'The form, page 2.',
+      photo: {
+        thumb: photoMedia('fixture-message-portrait-thumb', 320, 400),
+        full: photoMedia('fixture-message-portrait', 1080, 1350),
+      },
+    }),
+    message(PHOTO_ID, '2026-11-16T17:06:00.000Z', 45, JO, {
+      photo: {
+        thumb: photoMedia('fixture-message-square-thumb', 320, 320),
+        full: photoMedia('fixture-message-square', 1080, 1080),
+      },
+    }),
+  ]),
+);
+
+export const threadRemoved: ThreadViewModel = ready(
+  data(PHOTO_THREAD, DANA, [
+    PHOTO_OPENING,
+    message(PHOTO_ID, '2026-11-16T17:03:00.000Z', 46, JO, { removed: true }),
+    message(PHOTO_ID, '2026-11-16T17:05:00.000Z', 47, DANA, { removed: true }),
+  ]),
+);
+
+const COLLAPSED_MESSAGES: readonly MessageView[] = [
+  message(INCOMING_ID, '2026-11-16T15:22:00.000Z', 13, SAM, {
+    body: 'A fixture message the filter held back.',
+    collapsed: true,
+  }),
+];
+const COLLAPSED_DATA = data(INCOMING, SAM, COLLAPSED_MESSAGES, {
+  composer: { ...OPEN_COMPOSER, mode: 'request', canAttachPhoto: false, linksAllowed: false },
+});
+
+export const threadCollapsed: ThreadViewModel = ready(COLLAPSED_DATA);
+
+export const threadRevealed: ThreadViewModel = ready({
+  ...COLLAPSED_DATA,
+  messages: {
+    ...COLLAPSED_DATA.messages,
+    items: entries(COLLAPSED_MESSAGES, {
+      revealed: new Set(COLLAPSED_MESSAGES.map((each) => each.id)),
+    }),
+  },
+});
+
+const SHARED_ID = fixtureId(304);
+const SHARED_ITEMS: readonly SharedItem[] = [
+  { type: 'post', post: fixturePost() },
+  { type: 'person', person: CRUZ },
+  { type: 'user', user: CAROL },
+  { type: 'office', office: WARD_3 },
+];
+
+export const threadSharedKinds: ThreadViewModel = ready(
+  data(
+    conversation(SHARED_ID, DANA),
+    DANA,
+    SHARED_ITEMS.map((shared, index) =>
+      message(
+        SHARED_ID,
+        `2026-11-16T18:0${String(index)}:00.000Z`,
+        51 + index,
+        index % 2 === 0 ? DANA : JO,
+        {
+          shared,
+        },
+      ),
+    ),
+  ),
+);
+
+export const threadSharedUnavailable: ThreadViewModel = ready(
+  data(conversation(SHARED_ID, DANA), DANA, [
+    message(SHARED_ID, '2026-11-16T18:10:00.000Z', 55, DANA, {
+      shared: { type: 'post', post: null },
+    }),
+  ]),
+);
+
+export const threadSharing: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...OPEN_COMPOSER, sharing: { type: 'office', office: WARD_3 } },
+});
+
+export const threadAttachment: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...OPEN_COMPOSER, attachment: { previewUri: PLACEHOLDER_URI, status: 'ready' } },
+});
+
+export const threadAttachmentUploading: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: {
+    ...OPEN_COMPOSER,
+    attachment: { previewUri: PLACEHOLDER_URI, status: 'uploading' },
+  },
+});
+
+export const threadAttachmentFailed: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  composer: { ...OPEN_COMPOSER, attachment: { previewUri: PLACEHOLDER_URI, status: 'failed' } },
+  toast: { seq: 1, kind: 'upload', copy: 'failed' },
+});
+
+const LINKS_ID = fixtureId(305);
+
+export const threadLinks: ThreadViewModel = ready(
+  data(conversation(LINKS_ID, DANA), DANA, [
+    texted(
+      LINKS_ID,
+      '2026-11-16T19:00:00.000Z',
+      61,
+      DANA,
+      'The filing form is at https://example.test/filing for this ward.',
+    ),
+    texted(
+      LINKS_ID,
+      '2026-11-16T19:02:00.000Z',
+      62,
+      JO,
+      'Got it: https://example.test/filing. Thank you.',
+    ),
+  ]),
+);
+
+export const threadMuted: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  conversation: { ...ACTIVE, muted: true },
+  muted: true,
+});
+
+export const threadOlderLoading: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  messages: { ...ACTIVE_DATA.messages, status: 'loadingMore' },
+});
+
+export const threadOlderFailed: ThreadViewModel = ready({
+  ...ACTIVE_DATA,
+  messages: { ...ACTIVE_DATA.messages, status: 'moreFailed' },
+});
+
+const LONG_ID = fixtureId(306);
+/** 2,000 code points: the longest message the API takes. */
+const LONG_BODY =
+  'Fixture words for a message as long as a message can be, wrapping line after line. '
+    .repeat(30)
+    .slice(0, 2_000);
+
+export const threadLongText: ThreadViewModel = ready(
+  data(conversation(LONG_ID, LONG_PERSON), LONG_PERSON, [
+    texted(LONG_ID, '2026-11-16T20:00:00.000Z', 71, LONG_PERSON, LONG_BODY),
+    texted(LONG_ID, '2026-11-16T20:05:00.000Z', 72, JO, LONG_BODY),
+  ]),
+);
+
+export const threadNotFound: ThreadViewModel = {
+  status: 'error',
+  code: 'not_found',
+  onRetry: noop,
+};
+
+export const threadError: ThreadViewModel = { status: 'error', code: 'internal', onRetry: noop };
+
+export const threadOffline: ThreadViewModel = { status: 'offline', onRetry: noop };
+
+export const threadStale: ThreadViewModel = ready(ACTIVE_DATA, true);
+
+// "I'll help" threads. The fixed first message, as the API stores it in the offerer's
+// language.
+const HELP_MESSAGE = "I'd like to help with your campaign";
+
+/** The composer the rules give a thread, with the viewer able to send and upload. */
+function composerFor(thread: ConversationView): ThreadReady['composer'] {
+  return {
+    ...OPEN_COMPOSER,
+    ...composerState({
+      suspended: false,
+      dmsOpen: { enabled: true, message: null },
+      uploadsOpen: true,
+      conversation: thread,
+      startMode: null,
+      refusal: null,
+    }),
+  };
+}
+
+function helpData(
+  thread: ConversationView,
+  other: UserSummary,
+  confirmed: readonly MessageView[],
+): ThreadReady {
+  return data(thread, other, confirmed, {
+    composer: composerFor(thread),
+    unverifiedCandidate: thread.unverifiedCandidate,
+  });
+}
+
+// The offerer's side: the candidate has no approved claim, and has not answered yet.
+const HELP_ID = fixtureId(307);
+const HELP_OPENING = texted(HELP_ID, '2026-11-16T17:30:00.000Z', 71, JO, HELP_MESSAGE);
+const HELP_WAITING = conversation(HELP_ID, RIVERA, {
+  canSend: false,
+  linksClickable: false,
+  unverifiedCandidate: true,
+  createdAt: '2026-11-16T17:30:00.000Z',
+});
+
+export const threadHelpWaiting: ThreadViewModel = ready(
+  helpData(HELP_WAITING, RIVERA, [HELP_OPENING]),
+);
+
+// The candidate answered with a link, still drawn as text: the candidate is not verified.
+const HELP_REPLY = texted(
+  HELP_ID,
+  '2026-11-16T18:05:00.000Z',
+  72,
+  RIVERA,
+  'Thank you. The sign-up sheet is at https://example.test/volunteer',
+);
+
+export const threadHelpReplied: ThreadViewModel = ready(
+  helpData(
+    {
+      ...HELP_WAITING,
+      canSend: true,
+      lastReadId: HELP_REPLY.id,
+      otherLastReadId: HELP_OPENING.id,
+    },
+    RIVERA,
+    [HELP_OPENING, HELP_REPLY],
+  ),
+);
+
+// The candidate's side: the offer arrives as an ordinary message from test_ames.
+const HELP_CANDIDATE_ID = fixtureId(308);
+const HELP_INCOMING = texted(HELP_CANDIDATE_ID, '2026-11-16T17:30:00.000Z', 73, AMES, HELP_MESSAGE);
+
+export const threadHelpCandidate: ThreadViewModel = ready(
+  helpData(
+    conversation(HELP_CANDIDATE_ID, AMES, {
+      unread: true,
+      linksClickable: true,
+      unverifiedCandidate: false,
+      createdAt: '2026-11-16T17:30:00.000Z',
+    }),
+    AMES,
+    [HELP_INCOMING],
+  ),
+);

@@ -1,0 +1,299 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { directoryHolderOf } from '../../stages/s09-local.ts';
+import { vtHoldings } from '../../stages/local/vt-towns.ts';
+import type { RosterRead, StoredDirectories } from '../../stages/local/state.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { vtBooks, vtBoards, vtOfficers, vtMember, readVtTown } from './vt-towns.ts';
+import type { PdfItem } from './va.ts';
+const [board, clerk, treasurer] = vtBooks;
+const day = '2026-12-20',
+  checkedAt = day + 'T09:00:00Z';
+const source = 'Vermont Secretary of State - Elections Division';
+const persons = ['Avery Sample', 'Parker Fixture', 'Casey Example'];
+function sheets() {
+  return [
+    ["Vermont Town Clerks' Contact Information"],
+    [source],
+    [clerk.update],
+    [],
+    ['County', 'Town Name', 'Title', 'First Name', 'Last Name', 'Email'],
+    ['Addison', 'Example', 'Town Clerk', 'River', 'Test', 'omit@example.org'],
+    ...Array.from({ length: 246 }, (_, i) => [
+      'Addison',
+      'City ' + String(i),
+      'City Clerk',
+      'Taylor',
+      'Sample',
+    ]),
+  ];
+}
+function pages(count = 3) {
+  const c = (x: number, y: number, str: string) => ({ x, y, str, width: 20 });
+  const data: PdfItem[][] = Array.from({ length: 12 }, (_, index) => {
+    const y = index === 0 ? 552 : 587;
+    return [
+      c(44, y, 'Town/City'),
+      c(107, y, 'Legislative Body'),
+      c(238, y, 'Position'),
+      c(322, y, 'First Name'),
+      c(372, y, 'Last Name'),
+    ];
+  });
+  data[0]?.unshift(
+    c(44, 585, 'Vermont Selectboard Members'),
+    c(44, 578, source),
+    c(44, 572, board.update),
+  );
+  for (let i = 0; i < 792; i++) {
+    const [first, last] = (persons[i % 3] ?? '').split(' ');
+    const y = 516 - (i % 66) * 7;
+    data[Math.floor(i / 66)]?.push(
+      c(44, y, i < count ? 'Example' : 'Other'),
+      c(107, y, 'Selectboard'),
+      c(238, y, i % 3 === 0 ? 'Chair' : 'Member'),
+      c(322, y, first ?? ''),
+      c(372, y, last ?? ''),
+      c(439, y, 'omit@example.org'),
+    );
+  }
+  return data;
+}
+function fixture() {
+  const unit = jurisdiction('census:990001', {
+    name: 'Example town',
+    kind: 'township',
+    state: 'VT',
+    census_active: true,
+  });
+  const offices = vtBooks.map((b) =>
+    office('vt-' + b.template, {
+      jurisdiction_key: unit.source_key,
+      title: b.title + ', Example town',
+      office_type_id: b === board ? 'township-board' : 'township-officer',
+      district_key: 'tiger:cousub:5000199900',
+      seats: b === board ? 3 : 1,
+      body_size: b === board ? 3 : null,
+    }),
+  );
+  const refs = offices.map((o, i) =>
+    officeRef(o.slug, {
+      jurisdiction_key: unit.source_key,
+      jurisdiction_kind: 'township',
+      office_type_id: o.office_type_id,
+      district_key: o.district_key,
+      county_geoid: '50001',
+      template_key: 'town-' + (vtBooks[i]?.template ?? '') + '-floor-1',
+      seats: o.seats,
+      template_seats: o.seats,
+      body_size: o.body_size,
+      schedule: 'vt_muni_town_meeting',
+      track_set: 'vt_muni_floor',
+    }),
+  );
+  const rows = [
+    ...persons.map((n) => vtMember(board, 'Example', null, n, day)),
+    vtMember(clerk, 'Example', 'Addison', 'River Test', day),
+    vtMember(treasurer, 'Example', 'Addison', 'Robin Test', day),
+  ]
+    .filter((r) => r !== null)
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  const read: RosterRead<StoredDirectories> = {
+    state: 'VT',
+    source: 'directories',
+    read_at: checkedAt,
+    read_on: day,
+    payload: { rows, outcomes: Object.fromEntries(vtBooks.map((b) => [b.key, 'ok'])) },
+  };
+  return {
+    read,
+    units: [unit],
+    refs,
+    records: new Map(offices.map((o) => [o.slug, o])),
+    blocked: new Set<string>(),
+    today: day,
+  };
+}
+describe('Vermont town registers', () => {
+  it('uses only the town officer named under the right sheet title and date', () => {
+    const input = sheets(),
+      found = vtOfficers(clerk, input, day);
+    expect(found).toHaveLength(1);
+    expect(found?.[0]?.quote).toBe(clerk.update + ' … Addison … Example … Town Clerk … River Test');
+    expect(JSON.stringify(found)).not.toContain('@');
+    expect(vtOfficers(treasurer, input, day)).toBeNull();
+    expect(vtOfficers(clerk, input.slice(0, -1), day)).toBeNull();
+    input[2] = ['Last Updated: January 1, 2026'];
+    expect(vtOfficers(clerk, input, day)).toBeNull();
+    expect(vtMember(clerk, 'Example', 'Addison', 'Interim Officer', day)).toBeNull();
+  });
+  it('checks the published body and columns and withholds boards that do not fit', () => {
+    const found = vtBoards(pages(), day);
+    expect(found?.map((r) => r.holder?.full)).toEqual(persons);
+    expect(JSON.stringify(found)).not.toContain('@');
+    for (const n of [2, 4, 5]) expect(vtBoards(pages(n), day)).toEqual([]);
+    expect(vtBoards(pages().slice(0, 11), day)).toBeNull();
+    const altered = pages();
+    altered[0]?.splice(10, 1, { x: 238, y: 516, width: 20, str: 'District 1' });
+    expect(vtBoards(altered, day)).toEqual([]);
+    const inclusive = pages();
+    inclusive[0]?.splice(10, 1, { x: 238, y: 516, width: 20, str: 'Chairwoman' });
+    inclusive[0]?.splice(16, 1, { x: 238, y: 509, width: 20, str: 'Vice Chairperson' });
+    inclusive[0]?.splice(22, 1, { x: 238, y: 502, width: 20, str: 'Selectwoman' });
+    inclusive[0]?.splice(12, 1, { x: 372, y: 516, width: 20, str: 'Sample, Jr.' });
+    expect(vtBoards(inclusive, day)?.map((r) => [r.holder?.full, r.holder?.suffix])).toEqual([
+      ['Avery Sample, Jr.', 'jr'],
+      ['Parker Fixture', null],
+      ['Casey Example', null],
+    ]);
+    expect(vtMember(clerk, 'Example', 'Addison', 'River Test, III', day)?.holder).toMatchObject({
+      full: 'River Test, III',
+      suffix: 'iii',
+    });
+    for (const bad of ['Test, River', 'River Test, Esq.'])
+      expect(vtMember(clerk, 'Example', 'Addison', bad, day)).toBeNull();
+  });
+  it('keeps the register date, requires exact town, county, membership and capacity, and gives occupied offices precedence', () => {
+    const f = fixture();
+    const found = vtHoldings(f);
+    expect(found).toHaveLength(5);
+    expect(found[0]).toMatchObject({
+      since: null,
+      termEnd: null,
+      officeKey: 'vt-selectboard',
+      proof: {
+        checked_at: checkedAt,
+        quote: board.update + ' … Example … Selectboard … Avery Sample',
+      },
+    });
+    expect(vtHoldings({ ...f, blocked: new Set(['vt-selectboard']) })).toHaveLength(2);
+    expect(vtHoldings({ ...f, refs: [...f.refs, ...f.refs] })).toEqual([]);
+    expect(
+      vtHoldings({ ...f, refs: f.refs.map((r) => ({ ...r, county_geoid: '50003' })) }),
+    ).toEqual([]);
+    for (const today of ['2026-12-19', '2026-12-28', '2027-02-27'])
+      expect(vtHoldings({ ...f, today })).toEqual([]);
+    const { read } = f;
+    const { rows } = read.payload;
+    for (const change of [
+      { seat: '1' },
+      { as_of: '2026-01-01' },
+      { term_end: '2027-03-01' },
+      { quote: 'changed' },
+      { read_on: '2026-12-17' },
+      { source_url: 'https://other.test/' },
+    ])
+      expect(
+        vtHoldings({
+          ...f,
+          read: {
+            ...read,
+            payload: { ...read.payload, rows: rows.map((r) => ({ ...r, ...change })) },
+          },
+        }),
+      ).toEqual([]);
+    const partial = rows.slice(1);
+    expect(
+      vtHoldings({ ...f, read: { ...read, payload: { ...read.payload, rows: partial } } }),
+    ).toHaveLength(2);
+    const refused = { ...read.payload.outcomes, [clerk.key]: 'refused' };
+    expect(
+      vtHoldings({ ...f, read: { ...read, payload: { ...read.payload, outcomes: refused } } }),
+    ).toHaveLength(3);
+    const saintUnit = jurisdiction('census:990002', {
+      name: 'Saint Albans town',
+      kind: 'township',
+      state: 'VT',
+      census_active: true,
+    });
+    const saintOffices = vtBooks.map((b) =>
+      office('vt-st-' + b.template, {
+        jurisdiction_key: saintUnit.source_key,
+        title: b.title + ', Saint Albans town',
+        office_type_id: b === board ? 'township-board' : 'township-officer',
+        district_key: 'tiger:cousub:5000199902',
+        seats: b === board ? 3 : 1,
+        body_size: b === board ? 3 : null,
+      }),
+    );
+    const saintRefs = saintOffices.map((o, i) =>
+      officeRef(o.slug, {
+        jurisdiction_key: saintUnit.source_key,
+        jurisdiction_kind: 'township',
+        office_type_id: o.office_type_id,
+        district_key: o.district_key,
+        county_geoid: '50001',
+        template_key: 'town-' + (vtBooks[i]?.template ?? '') + '-floor-1',
+        seats: o.seats,
+        template_seats: o.seats,
+        body_size: o.body_size,
+        schedule: 'vt_muni_town_meeting',
+        track_set: 'vt_muni_floor',
+      }),
+    );
+    const saintRows = [
+      ...persons.map((n) => vtMember(board, 'St. Albans', null, n, day)),
+      vtMember(clerk, 'St. Albans', 'Addison', 'River Test', day),
+      vtMember(treasurer, 'Saint Albans', 'Addison', 'Robin Test', day),
+    ]
+      .filter((r) => r !== null)
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    const saintInput = {
+      ...f,
+      units: [saintUnit],
+      refs: saintRefs,
+      records: new Map(saintOffices.map((o) => [o.slug, o])),
+      read: { ...read, payload: { ...read.payload, rows: saintRows } },
+    };
+    expect(vtHoldings(saintInput)).toHaveLength(5);
+    expect(
+      vtHoldings({
+        ...saintInput,
+        units: [saintUnit, { ...saintUnit, source_key: 'census:990003', name: 'St. Albans town' }],
+      }),
+    ).toEqual([]);
+  });
+  it('streams only the registered file and rejects a changed edition', async () => {
+    const sources = await loadSources(),
+      bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        expect(req.transientStream).toBe(true);
+        expect(req.followRedirect?.('https://wrong.example/')).toBe(false);
+        const bytes = Buffer.from('%PDF-changed-fixture');
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'application/pdf',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          bytes: bytes.length,
+          finalUrl: req.url,
+          status: 200,
+          aborted: false,
+        };
+      },
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+    for (const book of vtBooks) {
+      expect(sources.find((s) => s.id === book.key)).toMatchObject({
+        url: book.url,
+        state: 'VT',
+        cadence: 'weekly',
+      });
+      expect((await readVtTown(ctx, book)).kind).toBe('format');
+      expect((await readVtTown(ctx, { ...book })).kind).toBe('not_found');
+    }
+  });
+});

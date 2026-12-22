@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-28 07:47:04.048287+00",
+      "2023-03-28 07:47:04.048317+00",
+      "{}",
+      "ocd-vote/b2946fb3-f127-4c02-b2ad-b0ddfcfe3b7d",
+      "",
+      "Veto override",
+      "{}",
+      "2023-03-27",
+      "pass",
+      "ocd-bill/d09ccbeb-1f65-408d-8084-b345d57f1910",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/78276"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "56bdd4ba-2699-4e73-adc2-325112fa0f43",
+        "yes",
+        "20",
+        "ocd-vote/b2946fb3-f127-4c02-b2ad-b0ddfcfe3b7d"
+      ],
+      [
+        "f04f4c98-fd03-4424-996e-f2617d90833f",
+        "no",
+        "15",
+        "ocd-vote/b2946fb3-f127-4c02-b2ad-b0ddfcfe3b7d"
+      ],
+      [
+        "44e6c309-fab7-460d-9e39-a0ae94398fe3",
+        "excused",
+        "0",
+        "ocd-vote/b2946fb3-f127-4c02-b2ad-b0ddfcfe3b7d"
+      ],
+      [
+        "e7063480-2a80-4b2b-8ee1-3dd3958a424f",
+        "absent",
+        "0",
+        "ocd-vote/b2946fb3-f127-4c02-b2ad-b0ddfcfe3b7d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-26 00:20:27.170283+00",
+      "2023-04-19 16:43:48.91472+00",
+      "{}",
+      "ocd-bill/d09ccbeb-1f65-408d-8084-b345d57f1910",
+      "SB 129",
+      "include school employees in certain assault provisions and provide a penalty therefor.",
+      "{bill}",
+      "{Assault,Crimes,Education,Students,Teachers}",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-26",
+      "2023-03-27",
+      "Delivered veto sustained to the Secretary of State S.J. 496",
+      "2023-03-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6a65b9e6-b594-45bb-b522-8ce7533d681f",
+        "Introduced",
+        "2023-01-25",
+        "ocd-bill/d09ccbeb-1f65-408d-8084-b345d57f1910",
+        "{}",
+        ""
+      ],
+      [
+        "d1f539f5-9f85-4eca-a2ac-67d1896057b8",
+        "Enrolled",
+        "2023-03-01",
+        "ocd-bill/d09ccbeb-1f65-408d-8084-b345d57f1910",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

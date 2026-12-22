@@ -209,6 +209,21 @@ limit 50`,
   return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
 }
 
+/**
+ * L-search-name-sql, people: at most 20 by trigram similarity of the name, best first, then by id;
+ * retired, merged and roster-only people left out. The statement selects `id` and `score`; the
+ * similarity threshold stays at its default (0.3).
+ */
+export function searchPeopleSql(normalized: string): SQL {
+  // index: people_name_trgm
+  return sql`-- L-search-name-sql, people. $1 text = normalized query
+select p.id, similarity(p.name, ${normalized}) as score
+from people p
+where p.name % ${normalized} and p.retired_at is null and p.merged_into is null and not p.roster_only   -- people_name_trgm
+order by score desc, p.id
+limit 20`;
+}
+
 // The user of the user branch, under the alias the visibility fragment renders.
 const u = alias(users, 'u');
 // The user branch's cap (L-search-name-sql).

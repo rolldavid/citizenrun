@@ -32,7 +32,11 @@ import {
 import { ExtractMetaSchema, INTAKE_FROM, IntakeError } from './intake-schemas.ts';
 import type { ExtractMeta } from './intake-schemas.ts';
 import { startDay } from './openstates-build.ts';
-import { stateJurisdictionId } from './openstates-extract.ts';
+import {
+  chamberBodyKey,
+  jurisdictionState,
+  stateJurisdictionId,
+} from './openstates-jurisdictions.ts';
 
 export { INTAKE_FROM } from './intake-schemas.ts';
 
@@ -82,7 +86,6 @@ const EXTRA_COLUMNS: Partial<Record<DumpTableName, readonly string[]>> = {
 /** The person columns an extract keeps; every other field of a person line is written as `\N`. */
 const PERSON_KEPT: ReadonlySet<string> = new Set(['id', 'name', 'given_name', 'family_name']);
 
-const CHAMBER_CLASSES: ReadonlySet<string> = new Set(['lower', 'upper', 'legislature']);
 const EXTRACT_FILE = 'extract.json';
 const END = '\\.';
 const FLUSH_CHARS = 1 << 20;
@@ -213,7 +216,9 @@ function keepRow(
       const state = keep.jurisdictionState.get(text(row, 'jurisdiction_id'));
       if (state === undefined) return [];
       keep.orgState.set(text(row, 'id'), state);
-      if (CHAMBER_CLASSES.has(text(row, 'classification'))) keep.chamberOrgs.add(text(row, 'id'));
+      if (chamberBodyKey(state, text(row, 'classification'), { registered: 'any' }) !== null) {
+        keep.chamberOrgs.add(text(row, 'id'));
+      }
       return [state];
     }
     case 'opencivicdata_voteevent': {
@@ -323,19 +328,19 @@ async function readTables(
       // Buffered, so a missing jurisdiction fails the run before any file is written.
       const kept: string[] = [];
       const seen = new Set<string>();
-      const ids = new Map(states.map((state) => [stateJurisdictionId(state), state]));
+      const requested = new Set(states);
       let lineNumber = 0;
       const sha = await source.lines(table, (line) => {
         lineNumber += 1;
         const row = decodeCopyLine(line, columns, wanted, lineNumber);
-        const state = ids.get(text(row, 'id'));
-        if (state === undefined || seen.has(text(row, 'id'))) return;
+        const state = jurisdictionState(text(row, 'id'));
+        if (state === null || !requested.has(state) || seen.has(text(row, 'id'))) return;
         seen.add(text(row, 'id'));
         kept.push(line);
         keep.jurisdictionState.set(text(row, 'id'), state);
         tables.get(state)?.opencivicdata_jurisdiction.push(row);
       });
-      if ([...ids.keys()].some((id) => !seen.has(id))) {
+      if (states.some((state) => !seen.has(stateJurisdictionId(state)))) {
         throw new IntakeError('intake.no_jurisdiction');
       }
       if (opts.extractDir !== null && path !== null) {

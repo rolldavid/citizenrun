@@ -1,7 +1,7 @@
 import { officeSourceLines } from '@citizenrun/cards';
 import type { FilingWindowInput, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createRef, useCallback, useMemo, useState, useEffect, useRef } from 'react';
-import type { JSX } from 'react';
+import type { JSX, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance } from 'react-native';
@@ -18,9 +18,11 @@ import { SourcesSheet } from '@/ui/components/sources-sheet';
 import { showToast } from '@/ui/components/toast';
 import { presentSources } from '@/ui/present';
 import type { SourceEntry } from '@/ui/present';
+import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size } from '@/ui/tokens';
+import { FEED_TEST_IDS } from '../components/feed-test-ids';
 import { FeedItemView, rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
 import type { Row } from '../components/feed-items';
 import { HomeAside } from '../components/home-aside';
@@ -41,6 +43,25 @@ const HOME_NAMESPACES = [
   'system',
 ] as const;
 const TEST_IDS = { sourcesSheet: 'feed.sources-sheet' };
+/** Where Messages is before the feed has answered: the inbox. */
+const MESSAGES_HREF = '/messages';
+/** The Messages button is a link, so a press has nothing more to do. */
+function linked(): void {
+  // The link navigates.
+}
+/** Home's bar at compact: the lockup and the way to Messages with its unread count. */
+function homeBar(unreadMessages: number, messagesHref: string): AppBarProps {
+  return {
+    variant: 'home',
+    unreadMessages,
+    messagesHref,
+    partTestIDs: {
+      messages: FEED_TEST_IDS.messagesButton,
+      messagesBadge: FEED_TEST_IDS.messagesBadge,
+    },
+    onOpenMessages: linked,
+  };
+}
 function useHomeT(): { t: TFunction; locale: string } {
   const { t, i18n } = useTranslation(HOME_NAMESPACES);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
@@ -90,6 +111,29 @@ function CardSources({
       testID={TEST_IDS.sourcesSheet}
     />
   );
+}
+
+/**
+ * Where an item's menu stands: the right end of its header. The menu measures its anchor as it
+ * opens, so the anchor of an item whose menu is already open says when it is in the page.
+ */
+function MenuAnchor({
+  anchor,
+  itemKey,
+  top,
+  open,
+  onDrawn,
+}: {
+  anchor: RefObject<ViewInstance | null> | undefined;
+  itemKey: string;
+  top: number;
+  open: boolean;
+  onDrawn: (itemKey: string) => void;
+}): JSX.Element {
+  useEffect(() => {
+    if (open) onDrawn(itemKey);
+  }, [open, itemKey, onDrawn]);
+  return <View ref={anchor} collapsable={false} style={{ position: 'absolute', top, right: 0 }} />;
 }
 
 // Home's one clock: the canvases, the ledger, the Why sheet and Run all move at a sourced closing
@@ -162,6 +206,21 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     [anchors, data.shareItemId],
   );
   const selected = rows.find((row) => rowKey(row) === data.openMenuItemId);
+  // A menu can be open before its item is drawn. It is handed its anchor again once the item has
+  // one: a new object, which the menu measures as it does on opening.
+  const [drawnOpen, setDrawnOpen] = useState<string | null>(null);
+  const openItem = data.openMenuItemId;
+  const menuAnchor = useMemo<RefObject<ViewInstance | null>>(() => {
+    const row = anchors.get(openItem ?? '');
+    if (row === undefined) return fallback;
+    return drawnOpen === openItem
+      ? {
+          get current() {
+            return row.current;
+          },
+        }
+      : row;
+  }, [anchors, openItem, drawnOpen]);
   const overlay = !!(
     sources?.open ||
     data.openMenuItemId ||
@@ -169,6 +228,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     data.why ||
     data.report.target ||
     data.block.target ||
+    data.repostFlow.target ||
     data.shareMenu.open
   );
   const aside = data.aside ? (
@@ -178,11 +238,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
     <Screen
       width="feed"
       scroll={false}
-      appBar={
-        breakpoint === 'compact'
-          ? { variant: 'home', unreadMessages: 0, onOpenMessages: null }
-          : null
-      }
+      appBar={breakpoint === 'compact' ? homeBar(data.unreadMessages, data.messagesHref) : null}
       offline={vm.stale}
       onRetry={data.onLoadNewer}
       aside={aside}
@@ -218,14 +274,12 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
                     setSources({ office, open: true });
                   }}
                 />
-                <View
-                  ref={anchors.get(key)}
-                  collapsable={false}
-                  style={{
-                    position: 'absolute',
-                    top: size.cardHeaderMin + (repost ? size.repostBlock : 0),
-                    right: 0,
-                  }}
+                <MenuAnchor
+                  anchor={anchors.get(key)}
+                  itemKey={key}
+                  top={size.cardHeaderMin + (repost ? size.repostBlock : 0)}
+                  open={key === openItem}
+                  onDrawn={setDrawnOpen}
                 />
               </View>
             );
@@ -270,7 +324,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
         row={selected}
         offline={vm.stale}
         shareAnchor={shareAnchor}
-        anchor={anchors.get(data.openMenuItemId ?? '') ?? fallback}
+        anchor={menuAnchor}
         now={now}
         t={t}
       />
@@ -285,11 +339,7 @@ function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
     <Screen
       width="feed"
       scroll={false}
-      appBar={
-        breakpoint === 'compact'
-          ? { variant: 'home', unreadMessages: 0, onOpenMessages: null }
-          : null
-      }
+      appBar={breakpoint === 'compact' ? homeBar(0, MESSAGES_HREF) : null}
       testID="feed.screen"
     >
       {vm.status === 'loading' ? (

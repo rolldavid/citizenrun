@@ -411,6 +411,18 @@ describe('Colorado counties fragment', () => {
     ]);
   });
 
+  it('uses state filing for judicial district attorneys, distinct from Denver’s charter clerk', () => {
+    for (const [title, recipient] of [
+      ['District Attorney, 2nd Judicial District', 'Colorado Secretary of State'],
+      ['Denver Clerk and Recorder', 'Denver Elections Division'],
+    ] as const) {
+      const office = officeTitled(denver, DENVER, title);
+      const general = electionsOf(denver, office.slug).find((e) => e.kind === 'general');
+      const tracks = tracksOf(denver, general?.source_key ?? '');
+      expect(tracks.map((t) => t.where_to_file)).toEqual([recipient, recipient]);
+    }
+  });
+
   it('elections follow the schedules', () => {
     // The window holds 2026 and 2028. Row officers: 1982 and every four years (2026, 2030).
     expect(dates(counties, GILPIN, 'Gilpin County Sheriff')).toEqual(EVEN_2026);

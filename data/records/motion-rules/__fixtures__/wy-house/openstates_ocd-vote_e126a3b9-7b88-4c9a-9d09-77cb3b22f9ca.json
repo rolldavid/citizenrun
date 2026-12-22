@@ -1,0 +1,230 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-20 20:07:41.96653+00",
+      "2023-02-15 02:11:03.30747+00",
+      "{}",
+      "ocd-vote/e126a3b9-7b88-4c9a-9d09-77cb3b22f9ca",
+      "",
+      "HB0065H2002: Amendment failed 30-31-1-0-0",
+      "{}",
+      "2023-01-20T19:13:12+00:00",
+      "fail",
+      "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a1b62475-208c-425c-927c-d590ef516339",
+        "yes",
+        "30",
+        "ocd-vote/e126a3b9-7b88-4c9a-9d09-77cb3b22f9ca"
+      ],
+      [
+        "569cc5fb-589c-41f5-b3d2-515d07c2f30e",
+        "no",
+        "31",
+        "ocd-vote/e126a3b9-7b88-4c9a-9d09-77cb3b22f9ca"
+      ],
+      [
+        "285e0655-2ca7-49c6-ac71-1a3b81357013",
+        "absent",
+        "0",
+        "ocd-vote/e126a3b9-7b88-4c9a-9d09-77cb3b22f9ca"
+      ],
+      [
+        "049ee6e0-af57-473e-a25b-c8fa7695f6f4",
+        "excused",
+        "1",
+        "ocd-vote/e126a3b9-7b88-4c9a-9d09-77cb3b22f9ca"
+      ],
+      [
+        "17a7ae6c-afee-456e-87bd-ccfc044b1530",
+        "other",
+        "0",
+        "ocd-vote/e126a3b9-7b88-4c9a-9d09-77cb3b22f9ca"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-30 00:04:30.536062+00",
+      "2023-02-28 20:10:22.380914+00",
+      "{\"chapter\": \"CH0070\", \"wy_bill_id\": 10966, \"effective_date\": \"2023-02-23\", \"wy_enrolled_number\": \"HEA0036\"}",
+      "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+      "HB 65",
+      "988 suicide prevention.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-29T18:25:03+00:00",
+      "2023-02-23T18:04:05+00:00",
+      "Assigned Chapter Number 70",
+      "2023-02-15T19:34:58+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8ce8d19a-824b-4709-a7f2-b6d86a41ceeb",
+        "Introduced",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{}",
+        ""
+      ],
+      [
+        "c1002812-cc58-464f-8f5f-b3ddad829ad1",
+        "Enrolled",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{}",
+        ""
+      ],
+      [
+        "c369a90e-2b1a-4ccd-befd-87df0d28a96e",
+        "Amendment HB0065H2001 (2nd reading) - Representative Brown (Adopted)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0065H2001\"}",
+        ""
+      ],
+      [
+        "19139b72-4cd2-430b-922b-a8efa6c22f95",
+        "Amendment HB0065H2002 (2nd reading) - Representative Zwonitzer, Dn (Failed)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0065H2002\"}",
+        ""
+      ],
+      [
+        "9f1cffd6-1715-438c-b694-6a368f6d7d89",
+        "Amendment HB0065H2003 (2nd reading) - Representative Stith (Divided)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Representative Stith\", \"amendmentNumber\": \"HB0065H2003\"}",
+        ""
+      ],
+      [
+        "6b4d1c5a-539d-4865-be6b-0188c0792de9",
+        "Amendment HB0065H2003.01 (2nd reading) - Representative Stith (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Representative Stith\", \"amendmentNumber\": \"HB0065H2003.01\"}",
+        ""
+      ],
+      [
+        "3ffcde0a-0d21-4f31-9cf6-b6085123b874",
+        "Amendment HB0065H2003.02 (2nd reading) - Representative Stith (Corrected, Corrected, Failed)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Representative Stith\", \"amendmentNumber\": \"HB0065H2003.02\"}",
+        ""
+      ],
+      [
+        "0f0daa4c-9520-4942-b58d-a4072309d06e",
+        "Amendment HB0065H3001 (3rd reading) - Representative Zwonitzer, Dn (Failed)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0065H3001\"}",
+        ""
+      ],
+      [
+        "2d74d17f-a46d-479f-8af7-433f52410446",
+        "Amendment HB0065H3002 (3rd reading) - Representative Brown (Adopted)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0065H3002\"}",
+        ""
+      ],
+      [
+        "8d345f56-e406-4103-8c6f-5799ff5110cd",
+        "Amendment HB0065S2001 (2nd reading) - Senator Boner (Adopted)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Senator Boner\", \"amendmentNumber\": \"HB0065S2001\"}",
+        ""
+      ],
+      [
+        "0c3b135a-5430-4ab6-927c-aca2093cca19",
+        "Amendment HB0065S2002 (2nd reading) - Senator Kolb (Adopted)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Senator Kolb\", \"amendmentNumber\": \"HB0065S2002\"}",
+        ""
+      ],
+      [
+        "67009aff-c55d-4f2e-89ba-248d132d3edc",
+        "Amendment HB0065S3001 (3rd reading) - Senator Barlow (Adopted)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Senator Barlow\", \"amendmentNumber\": \"HB0065S3001\"}",
+        ""
+      ],
+      [
+        "d855a0c7-6053-4909-a69b-0495e1ce4313",
+        "Amendment HB0065S3002 (3rd reading) - Senator Case (Adopted)",
+        "",
+        "ocd-bill/d355a9e2-9e57-4f24-8843-a1395020aed9",
+        "{\"sponsor\": \"Senator Case\", \"amendmentNumber\": \"HB0065S3002\"}",
+        ""
+      ]
+    ]
+  }
+}

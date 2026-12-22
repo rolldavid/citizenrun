@@ -1,0 +1,145 @@
+import type { PersonSummary } from '@citizenrun/shared';
+import { getGetPersonQueryKey } from '@citizenrun/shared/api';
+import { act, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
+import type { OptimisticFailure } from '@/lib/optimistic-failures';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
+import type { ApiStub } from '@/test/api-stub';
+import { renderHookWithClient } from '@/test/render-hook';
+
+import { officeCandidates } from '../view-models/office.fixtures';
+
+import { usePersonFollowToggle } from './use-person-follow-toggle';
+
+function leeOf(vm: typeof officeCandidates): PersonSummary {
+  if (vm.status !== 'ready') throw new Error('expected a ready fixture');
+  const [first] = vm.data.office.candidates;
+  if (first === undefined) throw new Error('expected a candidate');
+  return first.person;
+}
+
+const LEE = leeOf(officeCandidates);
+const FOLLOW_PATH = `/v1/people/${LEE.id}/follow`;
+const PERSON_KEY = getGetPersonQueryKey(LEE.slug);
+
+/** The part of Lee's E-PPL-01 detail the follow changes. */
+type CachedPerson = {
+  id: string;
+  slug: string;
+  name: string;
+  viewer: { following: boolean };
+  followerCount: number;
+};
+
+let stub: ApiStub;
+const failures: OptimisticFailure[] = [];
+let unsubscribe: () => void = () => undefined;
+
+beforeEach(() => {
+  stub = installApiStub([]);
+  configureTestApiClient();
+  failures.length = 0;
+  unsubscribe = subscribeOptimisticFailures((failure) => failures.push(failure));
+});
+
+afterEach(() => {
+  unsubscribe();
+  vi.unstubAllGlobals();
+});
+
+/** Holds every request until the returned function is called. */
+function holdRequests(): () => void {
+  const stubbed = globalThis.fetch;
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    await gate;
+    return stubbed(input, init);
+  });
+  return release;
+}
+
+function seed(following: boolean): void {
+  const person: CachedPerson = {
+    id: LEE.id,
+    slug: LEE.slug,
+    name: LEE.name,
+    viewer: { following },
+    followerCount: following ? 13 : 12,
+  };
+  queryClient.get().setQueryData(PERSON_KEY, person);
+}
+
+function cached(): CachedPerson {
+  const data = queryClient.get().getQueryData<CachedPerson>(PERSON_KEY);
+  if (data === undefined) throw new Error('the person is not cached');
+  return data;
+}
+
+function followRequests() {
+  return stub.requests.filter((request) => request.path === FOLLOW_PATH);
+}
+
+describe('usePersonFollowToggle', () => {
+  it('follows a person who is not followed', async () => {
+    stub.use([{ method: 'POST', path: FOLLOW_PATH, reply: { kind: 'empty', status: 204 } }]);
+    seed(false);
+    const release = holdRequests();
+    const { result } = renderHookWithClient(() => usePersonFollowToggle());
+    act(() => {
+      result.current(LEE);
+    });
+    // Before the request answers.
+    expect(cached().viewer.following).toBe(true);
+    expect(cached().followerCount).toBe(13);
+    release();
+    await waitFor(() => {
+      expect(followRequests()).toHaveLength(1);
+    });
+    expect(followRequests().map((request) => request.method)).toEqual(['POST']);
+    expect(failures).toEqual([]);
+  });
+
+  it('unfollows a followed person', async () => {
+    stub.use([{ method: 'DELETE', path: FOLLOW_PATH, reply: { kind: 'empty', status: 204 } }]);
+    seed(true);
+    const { result } = renderHookWithClient(() => usePersonFollowToggle());
+    act(() => {
+      result.current({ ...LEE, viewer: { following: true } });
+    });
+    expect(cached().viewer.following).toBe(false);
+    await waitFor(() => {
+      expect(followRequests()).toHaveLength(1);
+    });
+    expect(followRequests().map((request) => request.method)).toEqual(['DELETE']);
+  });
+
+  it('restores on failure', async () => {
+    stub.use([{ method: 'POST', path: FOLLOW_PATH, reply: apiError(500, 'internal') }]);
+    seed(false);
+    const { result } = renderHookWithClient(() => usePersonFollowToggle());
+    act(() => {
+      result.current(LEE);
+    });
+    expect(cached().viewer.following).toBe(true);
+    await waitFor(() => {
+      expect(failures).toHaveLength(1);
+    });
+    expect(cached().viewer.following).toBe(false);
+    expect(cached().followerCount).toBe(12);
+    expect(failures[0]).toMatchObject({ action: 'follow' });
+    expect(followRequests()).toHaveLength(1);
+  });
+
+  it('is one function across renders', () => {
+    const { result, rerender } = renderHookWithClient(() => usePersonFollowToggle());
+    const first = result.current;
+    rerender();
+    expect(result.current).toBe(first);
+  });
+});

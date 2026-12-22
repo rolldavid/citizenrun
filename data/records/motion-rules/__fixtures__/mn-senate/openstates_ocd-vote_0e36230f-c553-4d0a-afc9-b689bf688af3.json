@@ -1,0 +1,236 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 04:36:50.375154+00",
+      "2026-11-29 04:45:43.605234+00",
+      "{}",
+      "ocd-vote/0e36230f-c553-4d0a-afc9-b689bf688af3",
+      "",
+      "Motion did not prevail to reconsider third reading",
+      "{passage}",
+      "2025-05-08",
+      "fail",
+      "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c4c8a622-f690-45de-84a4-9ed7e3c02b03",
+        "yes",
+        "19",
+        "ocd-vote/0e36230f-c553-4d0a-afc9-b689bf688af3"
+      ],
+      [
+        "93481ae3-65c1-4a19-9f42-99531921c410",
+        "no",
+        "45",
+        "ocd-vote/0e36230f-c553-4d0a-afc9-b689bf688af3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-30 00:34:35.465785+00",
+      "2026-09-25 05:49:34.010616+00",
+      "{}",
+      "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+      "SF 856",
+      "Office of the Inspector General creation and appropriation",
+      "{bill}",
+      "{Commissions,Government-State}",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2025-01-30",
+      "2026-05-15",
+      "Secretary of State Chapter 92 05/15/26",
+      "2026-05-11",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"Chapter 92\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2026 Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 3.971\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 10A.01 subdivision 35\", \"effective\": null, \"publication\": \"Minnesota Statutes 2025 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 15A.0815 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 609.456 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 13.82 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2025 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 43A.32\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 127A.21 subdivision 1a\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 127A.21 subdivision 5\", \"effective\": null, \"publication\": \"Minnesota Statutes 2025 Supplement\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 127A.21\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 127A.21\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 127A.21\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 127A.21\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 142A.03\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 142A.12 subdivision 5\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 144.05\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 245.095 subdivision 5\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 256.01\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2026/0/Session+Law/Chapter/92/\", \"expires\": null, \"citation\": \"section 626.84 subdivision 1\", \"effective\": null, \"publication\": \"Minnesota Statutes 2025 Supplement\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ee4a9739-5b2d-47c5-8bbb-6a5986b8ca2f",
+        "Introduction",
+        "2025-01-29",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "83a29f9f-6fa8-444a-bcff-64d2cfa38123",
+        "1st Engrossment",
+        "2025-02-13",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "9dccd965-ad71-4afe-91c5-296c99f34c42",
+        "2nd Engrossment",
+        "2025-02-24",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "3a26613e-5a52-4465-a63f-718b429a36cb",
+        "3rd Engrossment",
+        "2025-02-27",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "83dea4f2-1af2-4f31-ac6b-cecbe4816c66",
+        "4th Engrossment",
+        "2025-03-13",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "345a19be-a5bf-4616-b665-87d6e06e764f",
+        "5th Engrossment",
+        "2025-03-18",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "f223cfc3-b52d-4d89-a0de-42a523f00318",
+        "6th Engrossment",
+        "2025-03-24",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "59151eaf-ada9-4d44-ba5b-1c8e8cb0ff7a",
+        "7th Engrossment",
+        "2025-04-01",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "74fcdab7-41a6-4e30-bdf3-7e2f53f1b8b3",
+        "8th Engrossment",
+        "2025-04-07",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "38695dac-30b2-40f7-bd20-21d8ab7abec1",
+        "9th Engrossment",
+        "2025-05-07",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "6b64df7e-44c5-4b34-951e-cf34ec2e70ff",
+        "10th Engrossment",
+        "2025-05-09",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "46ccc8e9-5116-4587-8d3c-8061d6d85f38",
+        "11th Engrossment",
+        "2026-05-11",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "11e990aa-8df4-46ef-bc7e-4844258d8d30",
+        "1st Unofficial Engrossment",
+        "2026-03-25",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "db6d2310-8394-4efc-ace4-3def381f1105",
+        "2nd Unofficial Engrossment",
+        "2026-04-07",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "6ec10f3d-6c9c-489d-b036-7b5be691c294",
+        "3rd Unofficial Engrossment",
+        "2026-05-04",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ],
+      [
+        "f19f5625-7b7f-43bb-b642-c0f359b184c4",
+        "4th Unofficial Engrossment",
+        "2026-05-08",
+        "ocd-bill/283d83e0-5440-4aee-ab24-7f3a4b70fffe",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

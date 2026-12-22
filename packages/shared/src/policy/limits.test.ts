@@ -11,6 +11,9 @@ describe('LIMITS', () => {
     expect(Object.keys(LIMITS).sort()).toEqual([
       'aiScreensPerDay',
       'captionChars',
+      'claimEvidenceChars',
+      'claimsOpen',
+      'claimsPer30Days',
       'clientErrorBytes',
       'commentChars',
       'commentsPerDay',
@@ -20,6 +23,8 @@ describe('LIMITS', () => {
       'followListMaxForOthers',
       'followListPage',
       'followsPerDay',
+      'helpNoticePerPairDays',
+      'helpOffersPerDay',
       'likesPerDay',
       'notificationsPerActorTargetDay',
       'photosPerPost',
@@ -28,6 +33,7 @@ describe('LIMITS', () => {
       'reminderEmailsPerDay',
       'reportNoteChars',
       'reportsPerDay',
+      'repostNoteChars',
       'runTapsPerDayNew',
       'tagsPerPost',
       'videoSeconds',
@@ -50,6 +56,7 @@ describe('LIMITS', () => {
     expect(LIMITS.followListPage).toBe(50);
     expect(LIMITS.followListMaxForOthers).toBe(1000);
     expect(LIMITS.reportNoteChars).toBe(1000);
+    expect(LIMITS.repostNoteChars).toBe(280);
   });
 
   it('no number owned elsewhere', () => {
@@ -60,8 +67,6 @@ describe('LIMITS', () => {
       'aiScreenTimeoutSeconds',
       'bioChars',
       'nameChars',
-      'claimEvidenceChars',
-      'repostNoteChars',
     ]) {
       expect(LIMITS, key).not.toHaveProperty(key);
     }
@@ -108,5 +113,22 @@ describe('LIMITS', () => {
     ]) {
       expect(LIMITS).not.toHaveProperty(key);
     }
+  });
+
+  it('help offers are 20 a day', () => {
+    expect(LIMITS.helpOffersPerDay).toBe(20);
+  });
+
+  it('one help notice per pair per 30 days', () => {
+    expect(LIMITS.helpNoticePerPairDays).toBe(30);
+  });
+
+  it('one open claim and 3 claims per 30 days', () => {
+    expect(LIMITS.claimsOpen).toBe(1);
+    expect(LIMITS.claimsPer30Days).toBe(3);
+  });
+
+  it('claim evidence is at most 2,000 characters', () => {
+    expect(LIMITS.claimEvidenceChars).toBe(2000);
   });
 });

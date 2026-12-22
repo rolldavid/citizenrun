@@ -11,6 +11,7 @@ import type { InteractionPreviewState } from './pressable';
 import { ProfileDetails } from './profile-details';
 import { RecordSection } from './record-section';
 import type { RecordSectionProps } from './record-section';
+import { Text } from './text';
 import { GROUND, PREVIEW, STATES } from './record-section.fixtures';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -463,5 +464,102 @@ describe('RecordSection', () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onSelect).toHaveBeenCalledWith('topic-d');
     expect(within(root).queryByText('Fixture topic D')).toBeNull();
+  });
+
+  it('the parts a host draws stand in their places', () => {
+    const slot = (words: string, testID: string) => (
+      <Text role="body" testID={testID}>
+        {words}
+      </Text>
+    );
+    const [first, ...others] = STATES.directed.bodies;
+    const fixture: RecordSectionProps = {
+      ...STATES.directed,
+      bodies: [{ ...first, depth: slot('Fixture attendance', 'gallery.slot-depth') }, ...others],
+      lens: slot('Fixture lens', 'gallery.slot-lens'),
+      executive: slot('Fixture executive', 'gallery.slot-executive'),
+      documents: slot('Fixture documents', 'gallery.slot-documents'),
+    };
+    const root = draw(fixture);
+    const follows = (before: Element, after: Element): boolean =>
+      (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const [lens, depth, executive, documents] = ['lens', 'depth', 'executive', 'documents'].map(
+      (name) => within(root).getByTestId(`gallery.slot-${name}`),
+    ) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement];
+    const heading = within(root).getByRole('heading', { level: 2 });
+    const asOf = screen.getByTestId(fixture.partTestIDs.asOf);
+    const composition = screen.getByTestId(fixture.partTestIDs.composition);
+    const topic = screen.getByTestId(fixture.topics[0]?.testID ?? '');
+    // The lens under the heading; a body's own parts after its lines, in its group; then the
+    // executive actions, the documents and the topics.
+    expect(follows(heading, lens)).toBe(true);
+    expect(follows(lens, asOf)).toBe(true);
+    expect(follows(composition, depth)).toBe(true);
+    expect(follows(depth, executive)).toBe(true);
+    expect(follows(executive, documents)).toBe(true);
+    expect(follows(documents, topic)).toBe(true);
+    // The body's parts share the surface of the body's lines.
+    const card = asOf.closest<HTMLElement>('[style*="border-radius"]');
+    expect(card?.contains(depth)).toBe(true);
+    expect(card?.contains(executive)).toBe(false);
+
+    // Without them the section is as it was: no empty place is kept.
+    const plain = draw(STATES.directed);
+    expect(plain.querySelector('[data-testid^="gallery.slot-"]')).toBeNull();
+
+    // What was sent for a body with nothing else to say still has its group.
+    const alone = draw({
+      ...STATES.fixedState,
+      bodies: [
+        {
+          id: 'committees',
+          name: null,
+          lines: [],
+          summary: null,
+          composition: null,
+          depth: slot('Fixture seats', 'gallery.slot-depth'),
+        },
+      ],
+    });
+    expect(within(alone).getByTestId('gallery.slot-depth')).toBeTruthy();
+  });
+
+  it('a profile that folds the detail away folds the parts a host draws with it', () => {
+    cleanup();
+    const labels = { open: 'See votes by issue', close: 'Hide votes by issue' };
+    const [first, ...others] = STATES.directed.bodies;
+    renderWithProviders(
+      <ProfileDetails.Provider value={{ record: labels, funding: labels }}>
+        <RecordSection
+          {...STATES.directed}
+          bodies={[
+            {
+              ...first,
+              depth: (
+                <Text role="body" testID="gallery.slot-depth">
+                  Fixture attendance
+                </Text>
+              ),
+            },
+            ...others,
+          ]}
+          lens={
+            <Text role="body" testID="gallery.slot-lens">
+              Fixture lens
+            </Text>
+          }
+        />
+      </ProfileDetails.Provider>,
+    );
+    const control = screen.getByTestId('person.record-details');
+    const card = screen
+      .getByTestId(STATES.directed.partTestIDs.asOf)
+      .closest<HTMLElement>('[style*="border-radius"]');
+    // The lead's card stays brief: neither part stands in it.
+    for (const id of ['gallery.slot-depth', 'gallery.slot-lens']) {
+      const part = screen.queryByTestId(id);
+      expect(part === null || card?.contains(part) === false, id).toBe(true);
+    }
+    expect(control).toBeTruthy();
   });
 });

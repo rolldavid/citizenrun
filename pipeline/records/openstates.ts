@@ -63,7 +63,13 @@ import { loadPublishedPeopleKeys } from './inputs.ts';
 import { readDailyBills, reconcileMemberVotes, writeApiCursor } from './openstates-daily.ts';
 import type { MemberVoteConflict } from './openstates-daily.ts';
 import type { ReaderScope } from './dump-reader.ts';
-import { isReaderScope, needsReaderReplay, recordReaderRevision } from './dump-reader.ts';
+import {
+  ALIAS_CHECK,
+  aliasDigest,
+  isReaderScope,
+  needsReaderReplay,
+  recordReaderRevision,
+} from './dump-reader.ts';
 import { writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
   ARTEFACT_VOTER_NAMES,
@@ -92,18 +98,20 @@ import type {
   RawMembership,
   RawVote,
 } from './openstates-build.ts';
+import { coloradoVersionDates } from './openstates-colorado.ts';
+import { floridaVersionEvidence } from './openstates-florida.ts';
 import { latestExecutiveOutput } from './executive-io.ts';
-import {
-  DEFAULT_WINDOW_FROM,
-  extractStates,
-  readSelectedTexts,
-  stateJurisdictionId,
-} from './openstates-extract.ts';
+import { DEFAULT_WINDOW_FROM, extractStates, readSelectedTexts } from './openstates-extract.ts';
+import { chamberBodyKey, stateJurisdictionId } from './openstates-jurisdictions.ts';
 import {
   FullBundleInvalidError,
   FullBundleMissingError,
-  readPeopleFacts,
+  readPeopleRows,
+  buildPeopleFacts,
 } from './own-words-people.ts';
+import { senateProfiles } from './official-members.ts';
+import { officialRolls } from './official-rolls.ts';
+import { stateService } from './state-service.ts';
 import { selectByRules } from './select.ts';
 import { currentMembersOf, executiveMeasures, sponsoredOnly } from './select-sponsored.ts';
 import type { ExecutiveMeasureSelection, SponsorLink } from './select-sponsored.ts';
@@ -217,6 +225,7 @@ function loadBodies(): readonly RecordsBodyEntry[] {
 type Check = { name: string; passed: boolean; detail: string };
 
 type CommitState = {
+  readonly aliasDigest?: string;
   readonly bodies: readonly string[];
   readonly versionMaps: ReadonlyMap<string, readonly VersionMapRow[]>;
   readonly selections: ReadonlyMap<string, readonly SelectionRow[]>;
@@ -237,6 +246,7 @@ type BuiltState = {
   readonly rates: Record<string, number>;
   readonly sourceHosts: readonly string[];
   readonly commit: CommitState;
+  readonly versionChecks: readonly Check[];
 };
 
 type StateOutcome =
@@ -246,6 +256,7 @@ type StateOutcome =
   | {
       readonly kind: 'built';
       readonly built: BuiltState;
+      readonly aliasDigest: string | undefined;
       readonly transport: DumpTransport;
       readonly month: string;
     };
@@ -625,7 +636,39 @@ export function ingestStateVotes(input: {
   const linkedNames: StateVotes['names']['linked'][number][] = [];
   let aliasRows = 0;
   let aliasRowsOutside = 0;
+  // DL-S21-C8: Vermont House veto votes appear twice in Open States dumps ("overridden" and
+  // "overriden") for the same bill, date and roll-call sequence URL. Keep the canonical spelling.
+  const vtCanonicalVetoKeys = new Set<string>();
+  if (input.state === 'VT') {
+    const vtRollUrl = /\/loadBillRollCallDetails\/\d{4}\/\d+/i;
+    for (const raw of state.events) {
+      if (raw.bodyKey !== 'vt-house' || !/\boverridden\b/i.test(raw.motionText ?? '')) continue;
+      const seq =
+        vtRollUrl.exec(raw.identifier ?? '')?.[0] ??
+        raw.sources.map((u) => vtRollUrl.exec(u)?.[0]).find((u) => u !== undefined);
+      if (seq !== undefined) {
+        vtCanonicalVetoKeys.add(`${raw.billId ?? ''}|${raw.voteDate}|${seq.toLowerCase()}`);
+      }
+    }
+  }
+  const vtRollUrl = /\/loadBillRollCallDetails\/\d{4}\/\d+/i;
   for (const raw of state.events) {
+    if (
+      input.state === 'VT' &&
+      raw.bodyKey === 'vt-house' &&
+      /\boverriden\b/i.test(raw.motionText ?? '')
+    ) {
+      const seq =
+        vtRollUrl.exec(raw.identifier ?? '')?.[0] ??
+        raw.sources.map((u) => vtRollUrl.exec(u)?.[0]).find((u) => u !== undefined);
+      if (
+        seq !== undefined &&
+        vtCanonicalVetoKeys.has(`${raw.billId ?? ''}|${raw.voteDate}|${seq.toLowerCase()}`)
+      ) {
+        bump(counts, 'vt_veto_deduped');
+        continue;
+      }
+    }
     const names = rows.voterNames.get(raw.id);
     const { event, links } = linkVotes(raw, names, index, rows.memberships);
     const built = buildRollCall(
@@ -1022,7 +1065,7 @@ function billText(method: RecordsMethod, bill: RawBill, raw: string | null): Bil
   };
 }
 
-function phaseTwo(
+async function phaseTwo(
   method: RecordsMethod,
   one: PhaseOne,
   bodies: readonly RecordsBodyEntry[],
@@ -1033,8 +1076,9 @@ function phaseTwo(
     readonly checkedAt: string;
     readonly today: string;
     readonly cursor: CommitState['cursor'];
+    readonly florida?: RunContext;
   },
-): BuiltState {
+): Promise<BuiltState> {
   const { state, counts } = one;
   const cacheTexts = new Map<string, string>();
   const hosts = new Set<string>();
@@ -1043,10 +1087,18 @@ function phaseTwo(
 
   // Measures: every bill a written roll call names, and every bill rules 6 and 7 selected.
   const named = new Set<string>();
+  const colorado = state.state === 'CO' && ctx.cursor.lastModified !== 'daily';
+  const rollDates = new Map<string, string[]>();
   for (const rows of one.votes.rollCalls.values()) {
     for (const row of rows) {
       const parsed = row.measure_key === null ? null : parseMeasureKey(row.measure_key);
-      if (parsed?.source === 'openstates') named.add(parsed.billId);
+      if (parsed?.source !== 'openstates') continue;
+      named.add(parsed.billId);
+      if (colorado) {
+        const dates = rollDates.get(parsed.billId) ?? [];
+        dates.push(row.vote_date);
+        rollDates.set(parsed.billId, dates);
+      }
     }
   }
   for (const id of one.ruleBills) named.add(id);
@@ -1120,12 +1172,34 @@ function phaseTwo(
       return sha;
     });
     const first = label.units[0];
+    // Keep raw dump completeness counters and the original abstract hash.
+    const recovered =
+      colorado && !dated.versions.length && abstract !== null && unitShas.length === 1
+        ? coloradoVersionDates({
+            session,
+            identifier,
+            bodyKey,
+            sourceUrl,
+            sources: bill.sources,
+            versions: bill.versions,
+            votes: rollDates.get(billId) ?? [],
+            today: ctx.today,
+            basis: label.basis,
+            summarySha,
+            textSha: unitShas[0] ?? null,
+          })
+        : null;
+    if (recovered) {
+      bump(counts, 'co_bills_with_note_dates');
+      bump(counts, 'co_versions_with_note_dates', recovered.length);
+    }
+    const chronology = recovered ?? dated.versions;
     const version: VersionRow = {
       source_key: measureVersionKey(measureKey, code),
       measure_key: measureKey,
       version_code: code,
-      version_date: dated.versions.at(-1)?.date ?? null,
-      dated_versions: dated.versions,
+      version_date: chronology.at(-1)?.date ?? null,
+      dated_versions: chronology,
       source_url: null,
       raw_sha256: null,
       full_text_sha256: null,
@@ -1139,6 +1213,38 @@ function phaseTwo(
     };
     versions.push(version);
     versionsByMeasure.set(measureKey, version);
+  }
+
+  const versionChecks: Check[] = [];
+  if (
+    state.state === 'FL' &&
+    ctx.florida &&
+    ['fl-house', 'fl-senate'].every((key) => bodyHosts.get(key)?.includes('www.flsenate.gov'))
+  ) {
+    const verified = await floridaVersionEvidence(ctx.florida, {
+      measures,
+      versions: versionsByMeasure,
+      bills: state.bills,
+      rolls: [...one.votes.rollCalls.values()].flat(),
+      counts,
+    });
+    for (const version of versions) {
+      const evidence = verified.get(version.measure_key);
+      if (!evidence) continue;
+      version.dated_versions = evidence.dates;
+      version.version_date = evidence.dates.at(-1)?.date ?? null;
+      version.source_url = evidence.url;
+      hosts.add(hostOf(evidence.url));
+      versionChecks.push({
+        name: 'fl_version_page',
+        passed: true,
+        detail: JSON.stringify({
+          version: version.source_key,
+          url: evidence.url,
+          sha256: evidence.sha256,
+        }),
+      });
+    }
   }
 
   // Ties and decisions, per body.
@@ -1209,6 +1315,7 @@ function phaseTwo(
     counts,
     rates,
     sourceHosts: sortedHosts.slice(0, SOURCE_HOSTS_MAX),
+    versionChecks,
     commit: {
       bodies: bodies.map((body) => body.key),
       versionMaps,
@@ -1227,9 +1334,22 @@ function phaseTwo(
 async function readStateMembers(
   ctx: RunContext,
   bodies: readonly RecordsBodyEntry[],
-): Promise<ReadonlyMap<string, string> | null> {
+  states: readonly string[],
+) {
   try {
-    return currentMembersOf(await readPeopleFacts(ctx), bodies);
+    const rows = await readPeopleRows(ctx);
+    const people = buildPeopleFacts(rows);
+    const profiles =
+      rows.legislatureEdition && states.some((s) => s === 'MA' || s === 'VA')
+        ? await senateProfiles(
+            ctx,
+            rows.legislatureEdition,
+            people,
+            stateService(rows, ctx.today),
+            states,
+          ).catch(() => 'unavailable' as const)
+        : null;
+    return { current: currentMembersOf(people, bodies), profiles, version: rows.fullVersion };
   } catch (error) {
     if (!(error instanceof FullBundleMissingError) && !(error instanceof FullBundleInvalidError)) {
       throw error;
@@ -1290,7 +1410,7 @@ async function prepareRun(
           same &&
           repairScope === state &&
           requested.length === 1 &&
-          (await needsReaderReplay(ctx, repairScope, entry));
+          (await needsReaderReplay(ctx, repairScope, entry, aliases.get(state)));
         if (same && !replay) {
           outcomes.set(state, { kind: 'skipped' });
           ctx.log.info('records.openstates_not_modified', { state, month: located.month });
@@ -1316,7 +1436,8 @@ async function prepareRun(
 
   // Rules 6 and 7's inputs, read before the dump so its bills can be kept in one pass.
   const staleBodies = stale.flatMap((state) => bodiesByState.get(state) ?? []);
-  const currentMembers = await readStateMembers(ctx, staleBodies);
+  const published = await readStateMembers(ctx, staleBodies, transport === 'fetch' ? stale : []);
+  const currentMembers = published?.current ?? null;
   const executive = new Map<string, readonly ExecutiveMeasureSelection[]>();
   const executiveBills = new Set<string>();
   const windowFrom = new Map<string, string>();
@@ -1403,7 +1524,8 @@ async function prepareRun(
   const people = await loadPublishedPeopleKeys(ctx);
   for (const [state, one] of ones) {
     try {
-      const built = phaseTwo(method, one, bodiesByState.get(state) ?? [], {
+      let built = await phaseTwo(method, one, bodiesByState.get(state) ?? [], {
+        ...(state === 'FL' && transport === 'fetch' ? { florida: ctx } : {}),
         texts,
         extract: read.extract,
         peopleKeys: people?.keys ?? null,
@@ -1411,7 +1533,21 @@ async function prepareRun(
         today: ctx.today,
         cursor,
       });
-      outcomes.set(state, { kind: 'built', built, transport, month: cursor.month });
+      if ((state === 'VA' || state === 'MA') && published?.profiles) {
+        // An unavailable supplemental archive is a state-local failure,
+        // never a reason to abandon other states sharing a dump read.
+        if (published.profiles === 'unavailable') throw Error('Chamber profiles unavailable');
+        if (published.version !== people?.version)
+          throw Error('Chamber people edition changed during ingest');
+        built = await officialRolls(ctx, state, published.profiles.get(state) ?? [], built);
+      }
+      outcomes.set(state, {
+        kind: 'built',
+        built,
+        transport,
+        month: cursor.month,
+        aliasDigest: aliasDigest(state, aliases.get(state)),
+      });
     } catch (error) {
       outcomes.set(state, { kind: 'error', error });
     }
@@ -1556,7 +1692,8 @@ export function createRecordsOpenstatesStage(
       if (linkRate !== undefined && linkRate < LOW_LINK_RATE) {
         ctx.log.warn('records.link_rate_low', { state, linkRate });
       }
-      commits.set(state, built.commit);
+      const digest = outcome.aliasDigest;
+      commits.set(state, digest ? { ...built.commit, aliasDigest: digest } : built.commit);
       return {
         files: [
           ...RECORDS_INGEST_FILE_ORDER.map((name, i) => ({
@@ -1565,7 +1702,10 @@ export function createRecordsOpenstatesStage(
             sha256: files[i]?.sha256 ?? '',
           })),
         ],
-        checks: [],
+        checks: [
+          ...built.versionChecks,
+          ...(digest ? [{ name: ALIAS_CHECK, passed: true, detail: digest }] : []),
+        ],
         datasets: {
           [DATASET]: { edition: month, downloaded_on: ctx.today, source_url: dumpUrl(month) },
         },
@@ -1594,9 +1734,23 @@ export function createRecordsOpenstatesStage(
         last_modified: commit.cursor.lastModified,
         finished_at: ctx.now.toISOString(),
       };
-      const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
-      await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
-      if (isReaderScope(state) && !options.restore) await recordReaderRevision(ctx, state, entry);
+      const published = cursor.states[state];
+      if (
+        state === options.repairScope &&
+        !options.restore &&
+        published &&
+        published.dump_month === entry.dump_month &&
+        published.last_modified === entry.last_modified
+      ) {
+        // Reader-only changes have their own per-state completion receipt.
+        // Concurrent shards must not rewrite the shared publisher cursor.
+        await recordReaderRevision(ctx, options.repairScope, published, commit.aliasDigest);
+      } else {
+        const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
+        await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
+        if (isReaderScope(state) && !options.restore)
+          await recordReaderRevision(ctx, state, entry, commit.aliasDigest);
+      }
       commits.delete(state);
     },
   };
@@ -2025,7 +2179,6 @@ export async function extractOwnSiteContext(
   bodies: readonly RecordsBodyEntry[],
 ): Promise<Pick<OwnSiteContextFile, 'sessions' | 'chambers' | 'names' | 'tables'>> {
   const jurisdiction = stateJurisdictionId(state);
-  const st = state.toLowerCase();
   const bodyKeys = new Set(bodies.map((body) => body.key));
   const wanted = new Set(sessionIdentifiers);
   const kept = new Map<DumpTableName, DumpRow[]>(CONTEXT_TABLES.map((table) => [table, []]));
@@ -2077,14 +2230,7 @@ export async function extractOwnSiteContext(
           partyOrgs.add(id);
           return;
         }
-        const key =
-          row['classification'] === 'lower'
-            ? `${st}-house`
-            : row['classification'] === 'upper'
-              ? `${st}-senate`
-              : row['classification'] === 'legislature'
-                ? `${st}-legislature`
-                : null;
+        const key = chamberBodyKey(state, row['classification'] ?? '', { registered: bodyKeys });
         if (key !== null && bodyKeys.has(key) && id !== '') {
           chambers[key] = id;
           chamberOrgs.add(id);

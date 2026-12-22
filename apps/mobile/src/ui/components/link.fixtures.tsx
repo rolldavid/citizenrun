@@ -53,6 +53,14 @@ export const STATES = {
     testID: 'gallery.link-refused-protocol-relative',
     children: words,
   },
+  // On the brand color, as in a message a person sent: the words and the underline in onBrand.
+  onBrand: {
+    href: '/dev/gallery',
+    tone: 'inverse',
+    label: 'Filing rules',
+    testID: 'gallery.link-on-brand',
+    children: 'Filing rules',
+  },
 } as const satisfies Readonly<Record<string, LinkProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {
@@ -60,4 +68,6 @@ export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPr
   inlineFocused: { focused: true },
 };
 
-export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};
+export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {
+  onBrand: 'brand',
+};

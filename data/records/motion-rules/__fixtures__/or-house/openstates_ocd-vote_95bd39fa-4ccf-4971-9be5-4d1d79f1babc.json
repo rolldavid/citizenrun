@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-28 00:23:19.318289+00",
+      "2025-08-28 12:20:33.036333+00",
+      "{}",
+      "ocd-vote/95bd39fa-4ccf-4971-9be5-4d1d79f1babc",
+      "",
+      "Rules suspended. Made a Special Order of Business immediately.",
+      "{}",
+      "2025-06-27T21:38:03+00:00",
+      "pass",
+      "ocd-bill/4cc36651-8697-4ef4-afc3-aa81480b8372",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8cd702da-84ed-4a25-a0ea-9e209975c151",
+        "yes",
+        "33",
+        "ocd-vote/95bd39fa-4ccf-4971-9be5-4d1d79f1babc"
+      ],
+      [
+        "90f3a56c-c291-4da5-ba9c-818c9a631598",
+        "no",
+        "19",
+        "ocd-vote/95bd39fa-4ccf-4971-9be5-4d1d79f1babc"
+      ],
+      [
+        "4b66346c-6672-4212-92cf-731ff47959e1",
+        "absent",
+        "8",
+        "ocd-vote/95bd39fa-4ccf-4971-9be5-4d1d79f1babc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 01:35:52.886478+00",
+      "2025-09-25 13:31:29.542589+00",
+      "{}",
+      "ocd-bill/4cc36651-8697-4ef4-afc3-aa81480b8372",
+      "SB 842",
+      "Relating to health care facilities; and prescribing an effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-13T17:07:30+00:00",
+      "2025-08-13T17:23:16+00:00",
+      "Effective date, October 1, 2025.",
+      "2025-06-30T18:36:31+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e8176429-9ea1-46c3-b5c2-6cee3c9faf09",
+        "A-Engrossed",
+        "",
+        "ocd-bill/4cc36651-8697-4ef4-afc3-aa81480b8372",
+        "{}",
+        ""
+      ],
+      [
+        "80f2bd3b-8e14-4c83-a370-081234f89990",
+        "Enrolled",
+        "",
+        "ocd-bill/4cc36651-8697-4ef4-afc3-aa81480b8372",
+        "{}",
+        ""
+      ],
+      [
+        "97d056d1-0508-4be1-9944-3f67200c9f77",
+        "Introduced",
+        "",
+        "ocd-bill/4cc36651-8697-4ef4-afc3-aa81480b8372",
+        "{}",
+        ""
+      ],
+      [
+        "fdadd7e9-fc5f-4973-bf72-0f43c0c07caf",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/4cc36651-8697-4ef4-afc3-aa81480b8372",
+        "{}",
+        ""
+      ],
+      [
+        "f6329b36-8614-40bd-be94-641fa927ede3",
+        "JWM Amendment -3",
+        "",
+        "ocd-bill/4cc36651-8697-4ef4-afc3-aa81480b8372",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

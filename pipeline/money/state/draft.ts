@@ -17,14 +17,20 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { openLookupClassifier } from '../categories/state.ts';
 import type { OrganisationProposal } from '../categories/state.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
-import { loadNicknamePairs, loadStatePersons } from './inputs.ts';
+import { loadNicknamePairs, loadScopePersons } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
-import { proposeLinks, usedLinks } from './join.ts';
+import { ambiguousJurisdictionFilers, proposeLinks, usedLinks } from './join.ts';
 import type { LinkProposal, UsedLink } from './join.ts';
 import { classify } from './rows.ts';
 import type { ClassifiedRow } from './rows.ts';
 import type { MoneyStateDeps } from './run.ts';
-import { ProfileInvalidError, raceCycle, windowsFor } from './scope.ts';
+import {
+  ProfileInvalidError,
+  assertStatewideProfile,
+  raceCycle,
+  seatGroupOf,
+  windowsFor,
+} from './scope.ts';
 import type {
   StateAdapterProfile,
   StateContributionRow,
@@ -445,7 +451,12 @@ function draftWindows(input: {
   proposals: readonly LinkProposal[];
   persons: ReadonlyMap<string, StatePerson>;
   termYears: StateAdapterProfile['termYears'];
+  statewideTermYears: number | null;
 }): StateWindow[] {
+  const groupOf = (personKey: string) => {
+    const person = input.persons.get(personKey);
+    return person === undefined ? 'house' : seatGroupOf(person);
+  };
   const links: UsedLink[] = [];
   for (const proposal of input.proposals) {
     if (proposal.cycle === null) {
@@ -464,8 +475,13 @@ function draftWindows(input: {
   return windowsFor({
     rule: input.rule,
     links,
-    chamberOf: (personKey) => input.persons.get(personKey)?.chamber ?? 'house',
+    chamberOf: (personKey) => {
+      const person = input.persons.get(personKey);
+      return person === undefined ? 'house' : person.chamber;
+    },
+    seatGroupOf: groupOf,
     termYears: input.termYears,
+    statewideTermYears: input.statewideTermYears,
   })
     .map((window) => ({
       ...window,
@@ -502,7 +518,10 @@ function donorYaml(donor: DraftDonor) {
 
 const NAME_MATCH_REVIEW = 'not_required (name_match)';
 
-/** Per person in key order: the person and every proposal with its evidence. */
+/**
+ * Per person, the state's people first and then the local people grouped by jurisdiction, in
+ * key order within each: the person and every proposal with its evidence.
+ */
 function linksYaml(
   state: string,
   persons: readonly StatePerson[],
@@ -515,12 +534,21 @@ function linksYaml(
     byPerson.set(proposal.personKey, list);
   }
   return [...persons]
-    .sort((a, b) => byteOrder(a.personKey, b.personKey))
+    .sort(
+      (a, b) =>
+        byteOrder(a.jurisdictionKey ?? '', b.jurisdictionKey ?? '') ||
+        byteOrder(a.personKey, b.personKey),
+    )
     .map((person) => ({
       person: person.personKey,
       name: person.name,
       role: person.role,
       office: person.officeKey,
+      seat_group: seatGroupOf(person),
+      // A local person's jurisdiction and seat, so a jurisdiction's proposals review together.
+      ...(person.jurisdictionKey !== undefined && person.jurisdictionKey !== null
+        ? { jurisdiction: person.jurisdictionKey, seat: person.localDistrict ?? null }
+        : {}),
       chamber: person.chamber,
       district: person.district,
       election_year: person.electionYear,
@@ -599,7 +627,11 @@ export async function runMoneyStateDraft(
   const { profile } = entry;
   const rule = scopeEntry.window_rule;
 
-  const { persons, missing } = await loadStatePersons(ctx, state);
+  const {
+    persons,
+    missing,
+    jurisdictions = [],
+  } = await loadScopePersons(ctx, state, scopeEntry, repoRoot);
   if (missing.includes('s02-known')) {
     return fail('input:s02-known');
   }
@@ -623,11 +655,19 @@ export async function runMoneyStateDraft(
     rule,
     pairs: nicknames.pairs,
     today: ctx.today,
+    jurisdictions,
   });
   const personByKey = new Map(persons.map((person) => [person.personKey, person]));
   let windows: StateWindow[];
   try {
-    windows = draftWindows({ rule, proposals, persons: personByKey, termYears: profile.termYears });
+    assertStatewideProfile(rule, profile, filers);
+    windows = draftWindows({
+      rule,
+      proposals,
+      persons: personByKey,
+      termYears: profile.termYears,
+      statewideTermYears: profile.statewideTermYears ?? null,
+    });
   } catch (error) {
     if (error instanceof ProfileInvalidError) {
       return fail('profile_invalid');
@@ -685,6 +725,7 @@ export async function runMoneyStateDraft(
     proposals: countBy(proposals, (p) => p.outcome, [
       'proposed',
       'given_name_disagrees',
+      'office_unconfirmed',
       'ambiguous',
       'unique_name_match',
     ]),
@@ -692,6 +733,7 @@ export async function runMoneyStateDraft(
     queue: countBy(used.queue, (item) => item.kind, [
       'state_link_proposed',
       'state_given_name_disagrees',
+      'state_office_unconfirmed',
       'state_ambiguous',
       'state_no_filer',
       'state_reviewed_filer_absent',
@@ -791,6 +833,8 @@ export async function runMoneyStateDraft(
     remaining: table.remaining.length,
     partyCaucus: table.partyCaucus.length,
     sponsors: table.sponsors.length,
+    // Filers whose filed jurisdiction name two jurisdictions share, never placed by the local tier.
+    ambiguousJurisdictionFilers: ambiguousJurisdictionFilers({ filers, profile, jurisdictions }),
   });
   return 0;
 }

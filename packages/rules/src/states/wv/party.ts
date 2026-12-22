@@ -25,6 +25,7 @@ import type {
   IsoDate,
   LocalTime,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -92,6 +93,12 @@ const PRIMARY_DATE = cite(
   'W. Va. Code § 3-5-1',
   `${CODE}/3-5-1/`,
   'Primary elections shall be held at the voting place in each of the voting precincts in the state, for the purposes set forth in this article, on the second Tuesday in May 1986 and in each second year thereafter.',
+);
+const PETITION_IN_LIEU = cite(
+  'W. Va. Code § 3-5-8a',
+  `${CODE}/3-5-8a/`,
+  'The number of required signatures shall be four qualified voters for each whole dollar of the filing fee: Provided, That the filing fee shall be waived, in whole and not in part.',
+  FEES_FROM,
 );
 
 type FilingPeriod = {
@@ -274,7 +281,18 @@ function partyPrimaryTrack(committee: Committee, contest: ContestRef, year: numb
     petitionDue: null,
     fee,
     signatures: null,
-    alternatives: [],
+    alternatives:
+      fee === null
+        ? []
+        : [
+            {
+              kind: 'petition_in_lieu_of_fee',
+              signatures: computed<SignatureRule>(
+                { kind: 'fixed', count: (committee.feeCents / 100) * 4 },
+                PETITION_IN_LIEU,
+              ),
+            },
+          ],
     whereToFile: computed(committee.where, filing.whereToFile),
     withdrawalDeadline:
       contest.date >= WITHDRAWAL_FROM

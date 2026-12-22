@@ -1,3 +1,4 @@
+import { countyGuide } from './candidate-guide.ts';
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import {
@@ -173,8 +174,12 @@ describe('Mississippi counties family rules', () => {
         });
         expect(track.closesOn.value).toBe('2027-02-01');
         expect(track.closesOn.citation.quote).toContain(
-          'no such assessments may be paid before January 1',
+          'FEBRUARY 1st Qualifying Deadline, 5:00 p.m.',
         );
+        expect(track.closesTime?.citation).toEqual(track.closesOn.citation);
+        expect(track.whereToFile?.citation.quote).toContain('Circuit Clerk');
+        expect(track.whereToFile?.citation.citation).toContain('23-15-299');
+        expect(track.fee?.citation.quote).toContain('$100 qualifying fee');
         expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 10000 });
       }
       expect(independent.petitionDue?.value).toBe('2027-02-01');
@@ -186,6 +191,57 @@ describe('Mississippi counties family rules', () => {
     );
   });
 
+  it.each([
+    ['board-of-supervisors', 'county-commission', 'Supervisor', 15],
+    ['chancery-clerk', 'county-row-other', 'Chancery Clerk', 50],
+    ['circuit-clerk', 'county-row-other', 'Circuit Clerk', 50],
+    ['coroner', 'county-row-other', 'Coroner', 50],
+    ['sheriff', 'sheriff', 'Sheriff', 50],
+    ['surveyor', 'county-row-other', 'Surveyor', 50],
+    ['tax-assessor', 'county-assessor', 'Tax Assessor', 50],
+  ] as const)(
+    'requires the complete SOS row for %s',
+    (templateKey, officeTypeId, heading, count) => {
+      const testOffice = { ...SHERIFF, templateKey, officeTypeId };
+      const general: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+      const track = trackOf(testOffice, general, 'independent');
+      const quote = track.fee?.citation.quote;
+      expect(quote?.startsWith(heading + ' Link')).toBe(true);
+      expect(quote).toContain('not less than ' + String(count) + ' qualified electors');
+      expect(quote).toContain('$100 qualifying fee to the county via the Circuit Clerk.');
+      expect(track.signatures?.citation.quote).toBe(quote);
+      expect(track.whereToFile?.citation.quote).toBe(quote);
+      expect(track.fee?.citation.validTo).toBe('2027-12-31');
+      const party = trackOf(
+        testOffice,
+        { date: '2027-08-03', kind: 'primary', party: 'republican' },
+        'party_primary',
+      );
+      expect(party.fee?.citation.quote).not.toContain('Independent Candidates');
+      expect(party.fee?.citation.quote).toContain('appropriate county party executive committee');
+      expect(party.signatures?.value).toEqual({ kind: 'none' });
+    },
+  );
+
+  it('keeps unsupported rows, amounts and other cycles separate from the reviewed guide', () => {
+    const general: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    const missed = trackOf({ ...SHERIFF, templateKey: 'county-other' }, general, 'independent');
+    expect(missed.fee?.citation.sourceUrl).toContain('billstatus');
+    const ref = office(SHERIFF, 'sheriff');
+    for (const invalid of [
+      { ...missed, fee: null },
+      { ...missed, signatures: null },
+      { ...missed, whereToFile: null },
+      { ...missed, opensOn: null },
+    ])
+      expect(countyGuide(ref, invalid)).toBe(invalid);
+    expect(countyGuide({ ...ref, officeTypeId: 'county-row-other' }, missed)).toBe(missed);
+    expect(countyGuide({ ...ref, state: 'AL' }, missed)).toBe(missed);
+    expect(countyGuide(office(SUPERVISORS, 'supervisor'), missed)).toBe(missed);
+    expect(
+      trackOf(SHERIFF, { ...general, date: '2031-11-04' }, 'independent').fee?.citation.sourceUrl,
+    ).toContain('billstatus');
+  });
   it("constables pay the surveyors' fee and have no petition count", () => {
     // 23-15-297(1)(f) and (3)(e) name the constables; which district elects them (19-19-1) was not
     // read, so 23-15-359(1)(f) or (g) is not given.
@@ -285,7 +341,9 @@ describe('Mississippi counties family rules', () => {
       { date: '2027-11-02', kind: 'general', party: null },
     ]);
     expect(supervisors[2]?.dateCitation.citation).toBe('Miss. Code Ann. § 23-15-191');
-    expect(supervisors[4]?.dateCitation.citation).toBe('Miss. Const. art. 12, § 252');
+    expect(supervisors[4]?.dateCitation.citation).toContain('Miss. Const. art. 12, § 252');
+    expect(supervisors[4]?.dateCitation.quote).toContain('2nd General Election Day');
+    expect(supervisors[0]?.dateCitation.quote).toContain('3rd Primary Election Day');
     // The commissioners' runoff of 23-15-213(4).
     const commission = rules.contests({ office: office(COMMISSIONER_DISTRICT_2, 'c'), year: 2027 });
     expect(refs(commission)).toEqual([
@@ -346,7 +404,10 @@ describe('Mississippi counties family rules', () => {
     const general2027: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
     const supervisor = trackOf(SUPERVISORS, general2027, 'independent');
     expect(supervisor.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
-    expect(supervisor.signatures?.citation.citation).toBe('Miss. Code Ann. § 23-15-359(1)(g)');
+    expect(supervisor.signatures?.citation.citation).toContain('Miss. Code Ann. § 23-15-359(1)(g)');
+    expect(supervisor.signatures?.citation.quote).toContain(
+      '15 qualified electors of the district',
+    );
     expect(supervisor.petitionDue?.value).toBe('2027-02-01');
     expect(supervisor.petitionDue?.citation.citation).toBe('Miss. Code Ann. § 23-15-359(4)');
     expect(trackOf(SHERIFF, general2027, 'independent').signatures?.value).toEqual({
@@ -378,14 +439,20 @@ describe('Mississippi counties family rules', () => {
     const hundred = { kind: 'fixed', cents: 10_000 };
     const party = trackOf(SUPERVISORS, primary2027, 'party_primary').fee;
     expect(party?.value).toEqual(hundred);
-    expect(party?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(1)(e)');
+    expect(party?.citation.citation).toBe(
+      'Miss. Code Ann. § 23-15-297(1)(e) (Mississippi Secretary of State, Candidate Qualifying Forms)',
+    );
     const independent = trackOf(SHERIFF, general2027, 'independent').fee;
     expect(independent?.value).toEqual(hundred);
-    expect(independent?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(3)(d)');
+    expect(independent?.citation.citation).toBe(
+      'Miss. Code Ann. § 23-15-297(3)(d) (Mississippi Secretary of State, Candidate Qualifying Forms)',
+    );
     const coroner = { ...SHERIFF, templateKey: 'coroner', officeTypeId: 'county-row-other' };
     const coronerParty = trackOf(coroner, primary2027, 'party_primary').fee;
     expect(coronerParty?.value).toEqual(hundred);
-    expect(coronerParty?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(1)(f)');
+    expect(coronerParty?.citation.citation).toBe(
+      'Miss. Code Ann. § 23-15-297(1)(f) (Mississippi Secretary of State, Candidate Qualifying Forms)',
+    );
     expect(coronerParty?.citation.quote).not.toContain('justice court judge');
     // 2023, before H.B. 1035: the surveyors' paragraph still named the justice court judges.
     const primary2023: ContestRef = { date: '2023-08-08', kind: 'primary', party: 'democratic' };

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   DONOR_CATEGORIES_REVISION,
   LOADER_SCHEMA_REVISION,
+  SPENDING_LINES_REVISION,
   STATE_LOBBYING_REVISION,
   WIN_BENCHMARKS_REVISION,
 } from './common.ts';
@@ -33,6 +34,9 @@ import {
   BDonorCategorySchema,
   BMoneyCategoryBreakdownSchema,
   BMoneyWinBenchmarkSchema,
+  BMoneySpendingLineSchema,
+  BMoneySpendingPayeeSchema,
+  spendingLineKey,
   WIN_BENCHMARK_SAMPLE_FLOOR,
   winBenchmarkKey,
   winBenchmarkMedianCents,
@@ -744,6 +748,9 @@ describe('key sets equal the columns', () => {
         'form3l_lobbyist_count',
         'form3l_lobbyist_cents',
         'platform_totals',
+        'second_source_cents',
+        'second_source_url',
+        'totals_agreement',
         'coverage',
         'through',
         'checked_at',
@@ -948,6 +955,9 @@ describe('no private field exists', () => {
   // a reviewed list (D-942); it is never an individual contributor's employer.
   const ORGANISATION_FIELDS: Readonly<Record<string, readonly string[]>> = {
     BStateLobbyingRowSchema: ['employer_display_name', 'employer_names_as_filed'],
+    // A SPENDING_PURPOSES code, never the purpose text a filing wrote (D-942 O-O).
+    BMoneySpendingLineSchema: ['purpose'],
+    BMoneySpendingPayeeSchema: ['purpose'],
   };
 
   it.each(schemas)('%s', (name, schema) => {
@@ -1183,6 +1193,35 @@ describe('scope refinements', () => {
 });
 
 describe('filer and filing refinements', () => {
+  it('preserves signed Schedule B voids without changing public total constraints', () => {
+    const own = {
+      ...RAW_FILING_1,
+      line23_cents: -500,
+      rows_cents: -500,
+      own_cents: -500,
+      earmark_cents: 0,
+    };
+    const earmark = {
+      ...RAW_FILING_2,
+      line23_cents: -100,
+      rows_cents: -100,
+      own_cents: 300,
+      earmark_cents: -400,
+    };
+    const filer = { ...MONEY_FILER, raw_filings: [own, earmark] };
+    expect(BMoneyFilerSchema.parse(filer).raw_filings).toEqual([own, earmark]);
+    for (const invalid of [
+      { own_cents: -501 },
+      { rows: -1 },
+      { line23_cents: -0.1 },
+      { line23_cents: Number.MIN_SAFE_INTEGER - 1 },
+    ])
+      expect(moneySchemas.RawFilingSchema.safeParse({ ...own, ...invalid }).success).toBe(false);
+    expect(BMoneyFilerSchema.safeParse({ ...filer, line23_itemised_cents: -1 }).success).toBe(
+      false,
+    );
+  });
+
   failsWith([
     [
       'money_filers_status_source_check',
@@ -1763,6 +1802,8 @@ describe('the money kind file list', () => {
       'donor_categories',
       'money_category_breakdowns',
       'money_win_benchmarks',
+      'money_spending_lines',
+      'money_spending_payees',
       ...MONEY_FILES_R7.slice(MONEY_FILES_R7.indexOf('issue_money_lists') + 1),
     ]);
   });
@@ -1773,7 +1814,12 @@ describe('the money kind file list', () => {
       donor_categories: DONOR_CATEGORIES_REVISION,
       money_category_breakdowns: DONOR_CATEGORIES_REVISION,
       money_win_benchmarks: WIN_BENCHMARKS_REVISION,
+      money_spending_lines: SPENDING_LINES_REVISION,
+      money_spending_payees: SPENDING_LINES_REVISION,
     });
+    expect(SPENDING_LINES_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
+    expect(KindFileNameSchema.safeParse('money_spending_lines').success).toBe(true);
+    expect(KindFileNameSchema.safeParse('money_spending_payees').success).toBe(true);
     expect(WIN_BENCHMARKS_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
     expect(KindFileNameSchema.safeParse('money_win_benchmarks').success).toBe(true);
     expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
@@ -1901,5 +1947,483 @@ describe('the win benchmark row (D-943)', () => {
     expect(
       messages(BMoneyPersonCycleSchema, { ...STATE_PERSON_CYCLE, candidate_loans_cents: 1 }),
     ).toContain('a state scope has no candidate contributions or loans');
+  });
+});
+
+describe('the totals check of a person cycle (D-944)', () => {
+  const AGREES = {
+    ...STATE_PERSON_CYCLE,
+    second_source_cents: 1_000_500,
+    second_source_url: 'https://fixture.example/report/1',
+    totals_agreement: 'agrees',
+  };
+
+  it('a state person cycle with agrees, a figure and an https URL parses', () => {
+    expect(messages(BMoneyPersonCycleSchema, AGREES)).toEqual([]);
+    expect(messages(BMoneyPersonCycleSchema, { ...AGREES, totals_agreement: 'conflict' })).toEqual(
+      [],
+    );
+    expect(
+      messages(BMoneyPersonCycleSchema, {
+        ...STATE_PERSON_CYCLE,
+        totals_agreement: 'no_second_source',
+      }),
+    ).toEqual([]);
+  });
+
+  it('a row with none of the three fields parses with all three null', () => {
+    const parsed = BMoneyPersonCycleSchema.parse(STATE_PERSON_CYCLE);
+    expect(parsed.second_source_cents).toBeNull();
+    expect(parsed.second_source_url).toBeNull();
+    expect(parsed.totals_agreement).toBeNull();
+    expect(BMoneyPersonCycleSchema.parse(PERSON_CYCLE).totals_agreement).toBeNull();
+  });
+
+  failsWith([
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, totals_agreement: 'conflict' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...AGREES, second_source_url: null },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...AGREES, totals_agreement: 'no_second_source' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, second_source_cents: 1 },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, totals_agreement: 'no_second_source' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, second_source_cents: 1_000_000 },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, second_source_url: 'https://fixture.example/report/1' },
+    ],
+    [
+      'money_person_cycles_agreement_check',
+      BMoneyPersonCycleSchema,
+      {
+        ...PERSON_CYCLE,
+        second_source_cents: 1_000_500,
+        second_source_url: 'https://fixture.example/report/1',
+        totals_agreement: 'agrees',
+      },
+    ],
+  ]);
+
+  it('a figure that is not whole, a URL that is not https and an unknown value are refused', () => {
+    expect(BMoneyPersonCycleSchema.safeParse({ ...AGREES, second_source_cents: 1.5 }).success).toBe(
+      false,
+    );
+    expect(
+      BMoneyPersonCycleSchema.safeParse({
+        ...AGREES,
+        second_source_url: 'http://fixture.example/report/1',
+      }).success,
+    ).toBe(false);
+    expect(
+      BMoneyPersonCycleSchema.safeParse({ ...AGREES, totals_agreement: 'unknown' }).success,
+    ).toBe(false);
+  });
+});
+
+const SPEND_LINE = {
+  source_key: 'fec:2026:C99999811:spend:advertising',
+  scope: 'federal',
+  cycle: 2026,
+  filer_kind: 'fec_committee',
+  fec_committee_id: 'C99999811',
+  state_filer_id: null,
+  purpose: 'advertising',
+  basis: 'filed_code',
+  amount_cents: 1_500_000,
+  count: 2,
+  filer_itemised_cents: 1_550_000,
+  second_source_cents: 2_000_000,
+  second_source_url: 'https://www.fec.gov/data/committee/C99999811/?cycle=2026',
+  totals_agreement: 'agrees',
+  built_from: 'bulk_oppexp',
+  through: '2026-09-30',
+  source_url:
+    'https://www.fec.gov/data/disbursements/?committee_id=C99999811&two_year_transaction_period=2026',
+  source_files: [90000001],
+  checked_at: AT,
+  individual_payees_cents: 40_000,
+  individual_payees_few: false,
+};
+const STATE_SPEND_LINE = {
+  ...SPEND_LINE,
+  source_key: 'ZZ:2025:FIXTURE-0001:spend:not_categorised',
+  scope: 'ZZ',
+  cycle: 2025,
+  filer_kind: 'state_filer',
+  fec_committee_id: null,
+  state_filer_id: 'FIXTURE-0001',
+  purpose: 'not_categorised',
+  basis: 'none',
+  second_source_cents: null,
+  second_source_url: null,
+  totals_agreement: 'no_second_source',
+  built_from: 'state_file',
+  source_url: 'https://fixture.example/report/1',
+  source_files: null,
+  individual_payees_cents: null,
+  individual_payees_few: true,
+};
+const SPEND_PAYEE = {
+  source_key: 'fec:2026:C99999811:spend:advertising:payee:0123456789abcdef',
+  line_source_key: 'fec:2026:C99999811:spend:advertising',
+  scope: 'federal',
+  cycle: 2026,
+  purpose: 'advertising',
+  payee_name: 'FIXTURE MEDIA LLC',
+  payee_entity: 'ORG',
+  amount_cents: 1_000_000,
+  count: 1,
+  latest_date: '2026-09-15',
+  source_url: 'https://docquery.fec.gov/cgi-bin/forms/C99999811/90000001/',
+  checked_at: AT,
+};
+
+/** The string fields that take any text: no enum, pattern, format or constant narrows them. */
+function freeTextFields(schema: z.ZodType): string[] {
+  const json = z.toJSONSchema(schema, { unrepresentable: 'any' }) as {
+    properties?: Record<string, unknown>;
+  };
+  const free: string[] = [];
+  for (const [name, prop] of Object.entries(json.properties ?? {})) {
+    const options = ((prop as { anyOf?: unknown[] }).anyOf ?? [prop]) as {
+      type?: string;
+      enum?: unknown;
+      pattern?: unknown;
+      format?: unknown;
+      const?: unknown;
+    }[];
+    if (
+      options.some(
+        (o) =>
+          o.type === 'string' &&
+          o.enum === undefined &&
+          o.pattern === undefined &&
+          o.format === undefined &&
+          o.const === undefined,
+      )
+    ) {
+      free.push(name);
+    }
+  }
+  return free.sort();
+}
+
+describe('the spending lines and payees (D-942 O-O)', () => {
+  it('a federal line, a state line and an organisation payee parse', () => {
+    expect(messages(BMoneySpendingLineSchema, SPEND_LINE)).toEqual([]);
+    expect(messages(BMoneySpendingLineSchema, STATE_SPEND_LINE)).toEqual([]);
+    expect(messages(BMoneySpendingPayeeSchema, SPEND_PAYEE)).toEqual([]);
+    expect(
+      messages(BMoneySpendingLineSchema, {
+        ...STATE_SPEND_LINE,
+        scope: 'ZZ-KING',
+        source_key: 'ZZ-KING:2025:FIXTURE-0001:spend:not_categorised',
+      }),
+    ).toEqual([]);
+    expect(
+      spendingLineKey({ scope: 'ZZ', cycle: 2025, filerId: 'FIXTURE-0001', purpose: 'travel' }),
+    ).toBe('ZZ:2025:FIXTURE-0001:spend:travel');
+  });
+
+  it('the key sets equal the columns', () => {
+    expect(Object.keys(BMoneySpendingLineSchema.shape).sort()).toEqual(
+      [
+        'source_key',
+        'scope',
+        'cycle',
+        'filer_kind',
+        'fec_committee_id',
+        'state_filer_id',
+        'purpose',
+        'basis',
+        'amount_cents',
+        'count',
+        'filer_itemised_cents',
+        'second_source_cents',
+        'second_source_url',
+        'totals_agreement',
+        'built_from',
+        'through',
+        'source_url',
+        'source_files',
+        'checked_at',
+        'individual_payees_cents',
+        'individual_payees_few',
+      ].sort(),
+    );
+    expect(Object.keys(BMoneySpendingPayeeSchema.shape).sort()).toEqual(
+      [
+        'source_key',
+        'line_source_key',
+        'scope',
+        'cycle',
+        'purpose',
+        'payee_name',
+        'payee_entity',
+        'amount_cents',
+        'count',
+        'latest_date',
+        'source_url',
+        'checked_at',
+      ].sort(),
+    );
+  });
+
+  it('the line schema has no text field', () => {
+    // Only its own key takes free text; every other string is a code, an id, a date or a URL.
+    expect(freeTextFields(BMoneySpendingLineSchema)).toEqual(['source_key']);
+  });
+
+  it("payee_name is the payee schema's only text field", () => {
+    expect(freeTextFields(BMoneySpendingPayeeSchema)).toEqual([
+      'line_source_key',
+      'payee_name',
+      'source_key',
+    ]);
+  });
+
+  failsWith([
+    [
+      'money_spending_lines_filer_check',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, state_filer_id: 'FIXTURE-0001' },
+    ],
+    [
+      'money_spending_lines_basis_check',
+      BMoneySpendingLineSchema,
+      {
+        ...SPEND_LINE,
+        source_key: 'fec:2026:C99999811:spend:not_categorised',
+        purpose: 'not_categorised',
+      },
+    ],
+    [
+      'money_spending_lines_basis_check',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, basis: 'none' },
+    ],
+    [
+      'money_spending_lines_individuals_check',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, individual_payees_few: true },
+    ],
+    [
+      'money_spending_lines_agreement_check',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, totals_agreement: 'no_second_source' },
+    ],
+    [
+      'money_spending_lines_agreement_check',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, second_source_cents: null, second_source_url: null },
+    ],
+    [
+      'money_spending_lines_built_from_check',
+      BMoneySpendingLineSchema,
+      { ...STATE_SPEND_LINE, source_files: [90000001] },
+    ],
+    [
+      'money_spending_lines_built_from_check',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, built_from: 'state_file' },
+    ],
+    [
+      'money_spending_lines_cycle_check',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, cycle: 2025, source_key: 'fec:2025:C99999811:spend:advertising' },
+    ],
+    [
+      'source_key must be spendingLineKey of the row',
+      BMoneySpendingLineSchema,
+      { ...SPEND_LINE, purpose: 'travel' },
+    ],
+    [
+      'payee_name must hold no personal data',
+      BMoneySpendingPayeeSchema,
+      { ...SPEND_PAYEE, payee_name: 'FIXTURE MEDIA 100 MAIN STREET' },
+    ],
+    [
+      "payee_name must not have a person's LAST, FIRST shape",
+      BMoneySpendingPayeeSchema,
+      { ...SPEND_PAYEE, payee_name: 'SMITH, JOHN' },
+    ],
+    [
+      'payee_entity must be an FEC organisation code',
+      BMoneySpendingPayeeSchema,
+      { ...SPEND_PAYEE, payee_entity: 'IND' },
+    ],
+    [
+      'line_source_key must name a line of the same scope, cycle and purpose',
+      BMoneySpendingPayeeSchema,
+      { ...SPEND_PAYEE, purpose: 'travel' },
+    ],
+    [
+      'source_key must be the line key, :payee: and 16 hex',
+      BMoneySpendingPayeeSchema,
+      { ...SPEND_PAYEE, source_key: 'fec:2026:C99999811:spend:advertising:payee:FIXTURE' },
+    ],
+    [
+      'payee_name must have its whitespace collapsed',
+      BMoneySpendingPayeeSchema,
+      { ...SPEND_PAYEE, payee_name: 'FIXTURE  MEDIA LLC' },
+    ],
+  ]);
+
+  it("an organisation's name with a comma still parses as a payee (D-1060 item 2)", () => {
+    expect(
+      messages(BMoneySpendingPayeeSchema, { ...SPEND_PAYEE, payee_name: 'SMITH CONSULTING, LLC' }),
+    ).toEqual([]);
+  });
+
+  it('a federal line with a state filer id fails', () => {
+    expect(messages(BMoneySpendingLineSchema, { ...SPEND_LINE, state_filer_id: 'X1' })).toContain(
+      'money_spending_lines_filer_check',
+    );
+  });
+
+  it('not_categorised with basis filed_code fails', () => {
+    expect(
+      messages(BMoneySpendingLineSchema, {
+        ...SPEND_LINE,
+        source_key: 'fec:2026:C99999811:spend:not_categorised',
+        purpose: 'not_categorised',
+        basis: 'filed_code',
+      }),
+    ).toEqual(['money_spending_lines_basis_check']);
+  });
+
+  it('individual_payees_cents with individual_payees_few fails', () => {
+    expect(
+      messages(BMoneySpendingLineSchema, {
+        ...SPEND_LINE,
+        individual_payees_cents: 40_000,
+        individual_payees_few: true,
+      }),
+    ).toEqual(['money_spending_lines_individuals_check']);
+  });
+
+  it('a text field, a negative amount, a payee count of 0 and an http link are refused', () => {
+    expect(BMoneySpendingLineSchema.safeParse({ ...SPEND_LINE, purpose_text: 'X' }).success).toBe(
+      false,
+    );
+    expect(BMoneySpendingLineSchema.safeParse({ ...SPEND_LINE, amount_cents: -1 }).success).toBe(
+      false,
+    );
+    expect(BMoneySpendingPayeeSchema.safeParse({ ...SPEND_PAYEE, count: 0 }).success).toBe(false);
+    expect(
+      BMoneySpendingLineSchema.safeParse({ ...SPEND_LINE, source_url: 'http://www.fec.gov/x' })
+        .success,
+    ).toBe(false);
+    expect(BMoneySpendingLineSchema.safeParse({ ...SPEND_LINE, scope: 'zz' }).success).toBe(false);
+  });
+});
+
+describe('local scopes', () => {
+  const LOCAL = 'ZZ-TOWN';
+  const localDonor = {
+    ...DONOR_ENTITY,
+    entity_type: 'state_donor',
+    scope: LOCAL,
+    source_key: `state:${LOCAL}:fixture-donor`,
+    fec_committee_id: null,
+    fec_committee_type: null,
+    fec_designation: null,
+    fec_org_type: null,
+    is_lobbyist_registrant: null,
+    is_conduit: null,
+    is_platform: null,
+    is_major: null,
+    major_channel: null,
+    major_cycle: null,
+    major_amount_cents: null,
+  };
+  const localReceipt = {
+    ...DIRECT_RECEIPT,
+    source_key: `${LOCAL}:2025:FIX001:state:${LOCAL}:fixture-donor:state_direct`,
+    scope: LOCAL,
+    cycle: 2025,
+    channel: 'state_direct',
+    entity_key: `state:${LOCAL}:fixture-donor`,
+    committee_id: null,
+    recipient_committee_id: null,
+    state_filer_id: 'FIX001',
+    recipient_kind: 'campaign',
+    amount_net_cents: 150_000,
+    gross_cents: 150_000,
+    voids_cents: 0,
+    refunds_cents: 0,
+    refund_source: null,
+    voids_unloaded_cents: null,
+    count: 2,
+    built_from: 'state_file',
+    max_single_cents: null,
+    through: '2025-06-30',
+    source_files: null,
+    source_url: 'https://money.example.test/report/1',
+    filer_status: 'complete',
+  };
+  const rows: [string, z.ZodType, Record<string, unknown>][] = [
+    ['donor_entities', BDonorEntitySchema, localDonor],
+    ['money_scopes', BMoneyScopeSchema, { ...STATE_SCOPE, source_key: LOCAL, scope: LOCAL }],
+    [
+      'finance_filer_links',
+      BFinanceFilerLinkSchema,
+      { ...STATE_FINANCE_LINK, source_key: `bioguide:X000001|${LOCAL}:FIX001|2025`, scope: LOCAL },
+    ],
+    ['money_receipts', BMoneyReceiptSchema, localReceipt],
+    [
+      'money_person_cycles',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, source_key: `bioguide:X000001|${LOCAL}|2025`, scope: LOCAL },
+    ],
+  ];
+
+  it.each(rows)('a %s row of a local scope parses as a state row does', (_file, schema, row) => {
+    expect(messages(schema, row)).toEqual([]);
+  });
+
+  it.each(rows)('a %s row of scope NY- or ny-nyc fails', (_file, schema, row) => {
+    for (const scope of ['NY-', 'ny-nyc', 'NY-A', 'NY-ABCDEFGHI']) {
+      expect(messages(schema, { ...row, scope })).not.toEqual([]);
+    }
+  });
+
+  it('a local donor keyed by another scope fails the key form check', () => {
+    expect(
+      messages(BDonorEntitySchema, { ...localDonor, source_key: 'state:ZZ-TOWNX:fixture-donor' }),
+    ).toEqual(['donor_entities_key_form_check']);
+    expect(
+      messages(BDonorEntitySchema, { ...localDonor, source_key: 'state:ZZ:fixture-donor' }),
+    ).toEqual(['donor_entities_key_form_check']);
+  });
+
+  it('the state and federal forms are unchanged', () => {
+    expect(messages(BMoneyScopeSchema, STATE_SCOPE)).toEqual([]);
+    expect(messages(BMoneyScopeSchema, FEDERAL_SCOPE)).toEqual([]);
+    expect(messages(BFinanceFilerLinkSchema, STATE_FINANCE_LINK)).toEqual([]);
+    expect(messages(BMoneyPersonCycleSchema, STATE_PERSON_CYCLE)).toEqual([]);
   });
 });

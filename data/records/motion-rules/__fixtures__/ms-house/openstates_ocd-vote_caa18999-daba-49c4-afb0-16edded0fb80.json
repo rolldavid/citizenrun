@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-11 18:53:36.483624+00",
+      "2025-01-07 19:06:25.048864+00",
+      "{}",
+      "ocd-vote/caa18999-daba-49c4-afb0-16edded0fb80",
+      "",
+      "Concurrence in Amendment From Senate",
+      "{passage}",
+      "2024-04-10T05:00:00+00:00",
+      "pass",
+      "ocd-bill/27fa4ed2-848c-4878-8bc5-f751f2b079c6",
+      null,
+      "3c147f17-f663-44bf-8e3f-f8d060bc1641",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "0",
+      "http://billstatus.ls.state.ms.us/2024/pdf/votes/house/1000005.pdf#HB1102"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aca71844-f284-455f-8d23-3ce5282fd548",
+        "yes",
+        "78",
+        "ocd-vote/caa18999-daba-49c4-afb0-16edded0fb80"
+      ],
+      [
+        "5636133c-cc91-477e-9911-c9e90aa7a195",
+        "no",
+        "35",
+        "ocd-vote/caa18999-daba-49c4-afb0-16edded0fb80"
+      ],
+      [
+        "675deb54-ff6b-4751-939e-e3dd023bf37a",
+        "absent",
+        "0",
+        "ocd-vote/caa18999-daba-49c4-afb0-16edded0fb80"
+      ],
+      [
+        "e9838ef0-629b-4b46-9952-5eb4db209a5e",
+        "not voting",
+        "4",
+        "ocd-vote/caa18999-daba-49c4-afb0-16edded0fb80"
+      ],
+      [
+        "8d202cad-22b0-4922-9a4c-6b80e6854d39",
+        "other",
+        "5",
+        "ocd-vote/caa18999-daba-49c4-afb0-16edded0fb80"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-09 17:26:22.073683+00",
+      "2024-04-22 10:22:47.199251+00",
+      "{\"summary\": \"AN ACT TO AMEND SECTION 43-19-48, MISSISSIPPI CODE OF 1972, TO AUTHORIZE THE DEPARTMENT OF HUMAN SERVICES TO SEND NOTICE IN OTHER APPROVED TYPES OF COMMUNICATION AS ALLOWED BY THE FINANCIAL INSTITUTION RATHER THAN NOTICE REQUIRED BY CERTIFIED MAIL; TO REVISE THE DEFINITION OF THE TERM \\\"ACCOUNT\\\" TO CONFORM TO THE DEFINITION IN SECTION 85-13-1(F); AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/27fa4ed2-848c-4878-8bc5-f751f2b079c6",
+      "HB 1102",
+      "DHS; authorize to use communication approved by financial institution for encumbrances.",
+      "{bill}",
+      "{\"Banking and Financial Services\",\"Judiciary, Division A\"}",
+      "ocd-organization/47c2e037-ffe3-46c3-9399-8feb1f7d4988",
+      "3c147f17-f663-44bf-8e3f-f8d060bc1641",
+      "2024-02-09T06:00:00+00:00",
+      "2024-04-20T05:00:00+00:00",
+      "Approved by Governor",
+      "2024-04-03T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "307e3fd7-1701-4495-a15a-bcd377988212",
+        "Current version",
+        "",
+        "ocd-bill/27fa4ed2-848c-4878-8bc5-f751f2b079c6",
+        "{}",
+        ""
+      ],
+      [
+        "fae73335-01ed-4155-b778-0e0da96283e6",
+        "As Introduced",
+        "",
+        "ocd-bill/27fa4ed2-848c-4878-8bc5-f751f2b079c6",
+        "{}",
+        ""
+      ],
+      [
+        "28c1d2d1-7b4b-4af4-8b5f-53d7432b6c6d",
+        "As Passed the lower",
+        "",
+        "ocd-bill/27fa4ed2-848c-4878-8bc5-f751f2b079c6",
+        "{}",
+        ""
+      ],
+      [
+        "09e1a499-89d1-4298-8ad4-e0c57857bda3",
+        "Amendment Report for House Bill No. 1102",
+        "",
+        "ocd-bill/27fa4ed2-848c-4878-8bc5-f751f2b079c6",
+        "{}",
+        ""
+      ],
+      [
+        "e387df01-ff9e-4c92-8970-3945f3d8143b",
+        "Committee Amendment No 1 (Adopted) (Voice Vote)",
+        "",
+        "ocd-bill/27fa4ed2-848c-4878-8bc5-f751f2b079c6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

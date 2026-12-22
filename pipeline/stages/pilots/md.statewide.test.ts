@@ -15,6 +15,7 @@ import { mdRules } from '@citizenrun/rules/states/md';
 import { mdHolidays } from '@citizenrun/rules/states/md/holidays';
 import { mdStatewidePart } from '@citizenrun/rules/states/md/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
@@ -23,8 +24,9 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { statewideOffices } from '../expand/statewide.ts';
 import { buildKnownBodies } from '../s02-known.ts';
-import { knownInput } from '../s02-known.fixtures.ts';
+import { district, GROUNDED, knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -313,6 +315,109 @@ describe('MD statewide family', () => {
     ]);
   });
 
+  it('renews each regular member rate only on the first day of the new term', async () => {
+    const prior =
+      'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/GACC-2022-Report-Chapter-3-Summary-of-Resolution.pdf';
+    const next =
+      'https://dls.maryland.gov/pubs/prod/NoPblTabMtg/GenAsmComp/2026-Report-of-the-General-Assembly-Compensation-Commission.pdf';
+    const districts = (await loadPilotUnits(UNITS)).knownRefs
+      .filter((r) => r.district_key.startsWith('tiger:sld'))
+      .map((r) => district('MD', r.district_key, r.slug));
+    const input = await knownInput({
+      state: 'MD',
+      stateFips: '24',
+      stateName: 'Maryland',
+      districts,
+      rules,
+    });
+    for (const [today, mark, cents, source] of [
+      ['2026-12-31', 'pay', 5_663_600, prior],
+      ['2027-01-12', 'pay', 5_663_600, prior],
+      ['2027-01-13', 'next_pay', 5_762_700, next],
+      ['2027-12-31', 'next_pay', 5_762_700, next],
+      ['2028-01-01', 'next_pay', null, undefined],
+      ['2027-01-12', 'next_pay', null, undefined],
+      ['2027-01-13', 'pay', null, undefined],
+    ] as const) {
+      const grounded = {
+        ['legislature.0.' + mark]: GROUNDED,
+        ['legislature.1.' + mark]: GROUNDED,
+      };
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const members = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(members).toHaveLength(118);
+      expect(
+        members.every(
+          (o) =>
+            o.pay_annual_cents === cents && o.field_meta['pay_annual_cents']?.source_url === source,
+        ),
+        today,
+      ).toBe(true);
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
+    expect(cachedPayInForce({ source_url: prior, quote: null }, '2027-01-13', 5_663_600)).toBe(
+      false,
+    );
+  });
+
+  it('renews the Governor and Lieutenant Governor on January 20 even when amounts are unchanged', async () => {
+    const prior = 'https://mgaleg.maryland.gov/2022RS/chapters_noln/jr_4_hj0004F.pdf';
+    const next = 'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_1_sj0001f.pdf';
+    const { relevanceDefaults } = await knownInput({});
+    for (const [today, mark, source] of [
+      ['2027-01-19', 'pay', prior],
+      ['2027-01-20', 'next_pay', next],
+      ['2027-01-19', 'next_pay', undefined],
+      ['2027-01-20', 'pay', undefined],
+      ['2028-01-19', 'next_pay', next],
+      ['2028-01-20', 'next_pay', undefined],
+    ] as const) {
+      const grounded = { ['statewide.0.' + mark]: GROUNDED, ['statewide.1.' + mark]: GROUNDED };
+      const { drafts } = statewideOffices({
+        template: run.template.template,
+        stateFips: '24',
+        stateName: 'Maryland',
+        statePopulation: null,
+        ctx: {
+          state: 'MD',
+          out: { ...run.template, grounded },
+          rules,
+          today,
+          now: new Date(today),
+          relevanceDefaults,
+          newestRetrievedOn: null,
+          districtKeys: new Set(),
+          unionPopulations: new Map(),
+        },
+      });
+      const executives = drafts.filter(({ office }) =>
+        office.title.endsWith('Governor of Maryland'),
+      );
+      expect(
+        executives.map(({ office }) => office.pay_annual_cents),
+        today,
+      ).toEqual(source ? [19_500_000, 17_500_000] : [null, null]);
+      expect(executives.every(({ ref }) => ref.pay_annual_cents === null)).toBe(true);
+      expect(
+        executives.every(
+          ({ office }) => office.field_meta['pay_annual_cents']?.source_url === source,
+        ),
+      ).toBe(true);
+    }
+    expect(cachedPayInForce({ source_url: prior, quote: null }, '2027-01-20', 19_500_000)).toBe(
+      false,
+    );
+  });
+
   it('House districts take their delegate counts', async () => {
     const text = await readFile(LEGISLATIVE_DISTRICTS, 'utf8');
     const districts = text
@@ -478,9 +583,19 @@ describe('Maryland statute pass, statewide', () => {
     // The Comptroller's default public-fund-investment is not carried: art. VI gives the deposit
     // of State money to the Treasurer, whom the General Assembly chooses.
     expect(entry('comptroller').powers.map((p) => p.power)).toEqual(['pension-investment']);
-    // The chambers keep their national defaults: art. III grants no power an id names beyond
-    // lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their constitutional lawmaking powers with quotes.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

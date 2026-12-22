@@ -281,6 +281,23 @@ describe('IN statewide part', () => {
       // 2% of the 2022 vote for Secretary of State: 36,943 (the 2026 guide).
       expect(independent?.signatures?.value).toEqual({ kind: 'fixed', count: 36943 });
       expect(independent?.signatures?.citation.citation).toBe('IC 3-8-6-3');
+      expect(independent?.petitionOpens?.value).toBe('2026-01-07');
+      expect(independent?.petitionOpens?.citation.citation).toBe('IC 3-8-6-10');
+      expect(independent?.withdrawalDeadline?.value).toBe('2026-07-15');
+      expect(independent?.withdrawalDeadline?.citation.citation).toBe('IC 3-8-6-13.5');
+      const [, writeIn2026] = rules.filingTracks({
+        office: office(SECRETARY_OF_STATE),
+        contest: GENERAL_2026,
+      });
+      expect(writeIn2026?.withdrawalDeadline?.value).toBe('2026-07-15');
+      expect(writeIn2026?.withdrawalDeadline?.citation.citation).toBe('IC 3-8-2-2.7(a)');
+      const [repPrimary] = rules.filingTracks({
+        office: office(REPRESENTATIVE),
+        contest: PRIMARY_2026,
+      });
+      expect(repPrimary?.signatures?.value).toEqual({ kind: 'none' });
+      expect(repPrimary?.withdrawalDeadline?.value).toBe('2026-02-13');
+      expect(repPrimary?.withdrawalDeadline?.citation.citation).toBe('IC 3-8-2-20');
       const [governor2022] = rules.filingTracks({
         office: office(US_SENATOR),
         contest: { date: '2022-11-08', kind: 'general', party: null },

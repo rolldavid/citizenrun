@@ -382,6 +382,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   ...Object.fromEntries(
     [1, 2, 3, 4].map((n) => [`village-board-of-trustees-${String(n)}`, VILLAGE_TRUSTEES]),
   ),
+  'township-clerk': [['election-administration', 1]],
   // 65.290: the board of directors is the trustee and the two members of the township board.
   'township-trustee': [
     ['property-tax-levy', 3],
@@ -485,6 +486,7 @@ describe('Missouri statute pass, municipal', () => {
       ]),
       [PLATO, 'Plato village Board of Trustees', 'village-board-of-trustees-3'],
       [CASS, 'Cass township Trustee and Treasurer', 'township-trustee'],
+      [CASS, 'Cass township Clerk', 'township-clerk'],
       [CASS, 'Cass township Board Members', 'township-board'],
     ];
     for (const [jurisdiction, title, key] of cases) {
@@ -533,11 +535,15 @@ describe('Missouri statute pass, municipal', () => {
     }
   });
 
-  it('defaults are replaced only where the statute speaks', () => {
-    // The township clerk keeps the township's records (65.410, 65.420), a duty no power id names,
-    // so the entry has no powers; its type has no national default, so the office has no rows.
-    expect(entry('township-clerk').powers).toEqual([]);
-    expect(powerRows(CASS, 'Cass township Clerk')).toEqual([]);
+  it('limits the township clerk to reporting election outcomes under chapter 65', () => {
+    expect(powerRows(CASS, 'Cass township Clerk')).toEqual([
+      [
+        'election-administration',
+        1,
+        'The township clerks shall transmit to the county clerk, to be filed in his office, a list of the names of the township officers so elected, within five days after such election shall have been held.',
+        `${REVISOR}65.130`,
+      ],
+    ]);
   });
 
   it('elected superintendents, regents and township officers: the township officers', () => {

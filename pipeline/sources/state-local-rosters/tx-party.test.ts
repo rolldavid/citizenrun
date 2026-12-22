@@ -53,6 +53,7 @@ describe('Texas county chairs', () => {
     const read = parseTexasDemocraticChairs(
       table([
         ['LaSalle County', 'Alex Sample'],
+        ['De Witt County', 'Maria de los Santos'],
         ['Other County', 'Vacant Position'],
         ['Fayette County', 'Pat Fixture'],
         ['Third County', 'Lee Sample 123'],
@@ -63,10 +64,15 @@ describe('Texas county chairs', () => {
     if (read.kind !== 'ok') throw Error('unread fixture');
     expect(read.counts).toEqual({
       documents: 1,
-      holders: 1,
-      rows: 1,
+      holders: 2,
+      rows: 2,
       unread: 4,
       droppedContact: 0,
+    });
+    expect(read.rows[1]).toMatchObject({
+      unit: { kind: null, state: 'TX', name: 'DeWitt County Democratic Party' },
+      holder: { full: 'Maria de los Santos', last: 'Santos' },
+      quote: 'De Witt County Maria de los Santos',
     });
     expect(read.rows[0]).toMatchObject({
       unit: { kind: null, state: 'TX', name: 'La Salle County Democratic Party' },
@@ -86,6 +92,10 @@ describe('Texas county chairs', () => {
       table([
         ['La Salle County', 'Alex Sample'],
         ['LaSalle County', 'Lee Example'],
+      ]),
+      table([
+        ['DeWitt County', 'Alex Sample'],
+        ['De Witt County', 'Lee Example'],
       ]),
       html.replace('County Chair', 'Precinct Chair'),
       html.replace('Alex Sample', 'Alex Sample<br>Lee Sample'),

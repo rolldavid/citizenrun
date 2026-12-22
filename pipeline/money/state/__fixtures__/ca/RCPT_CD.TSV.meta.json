@@ -1,0 +1,13 @@
+{
+  "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+  "fetchedAt": "2026-12-20T22:22:54.336Z",
+  "sha256": "72ce7001aa2140f82483e1f5d5314ca9ca4c6d42abd21b83987e0b60c8c8b2af",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "446269f3d6d7f2edf40d1711adb21caf283a430037f93361ec9cca8b2f011298",
+  "transformations": [
+    "cut to 12 rows of filers 1443589, 1434494 (Form 460 filings ending 2023-01-01 to 2024-12-31)",
+    "redacted: replaced by fixture values: CTRIB_CITY, CTRIB_EMP, CTRIB_NAMF, CTRIB_NAML, CTRIB_OCC, CTRIB_ST, CTRIB_ZIP4, INTR_CITY, INTR_NAML, INTR_ST, INTR_ZIP4",
+    "redacted: emptied: CTRIB_DSCR, CTRIB_NAML, CUM_YTD",
+    "TRAN_ID replaced by FIXTURE-<n>; organisation names, codes, dates and amounts are as filed"
+  ]
+}

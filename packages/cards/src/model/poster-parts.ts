@@ -72,7 +72,7 @@ export function posterPayFact(office: OfficeSummary, t: TFunction, ctx: CardCont
   };
 }
 
-function payLabel(period: 'year' | 'month' | 'meeting' | 'none', t: TFunction): string {
+function payLabel(period: 'year' | 'month' | 'meeting' | 'day' | 'none', t: TFunction): string {
   switch (period) {
     case 'year':
       return t('cards:fact.payYear');
@@ -80,6 +80,8 @@ function payLabel(period: 'year' | 'month' | 'meeting' | 'none', t: TFunction): 
       return t('cards:fact.payMonth');
     case 'meeting':
       return t('cards:fact.payMeeting');
+    case 'day':
+      return t('cards:fact.payDay');
     case 'none':
       return t('cards:fact.pay');
     default:

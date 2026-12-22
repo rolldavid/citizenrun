@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-12-07 16:47:41.101499+00",
+      "2022-12-07 16:47:41.101514+00",
+      "{}",
+      "ocd-vote/9396ffe5-2082-403e-ae6b-da7bb4dd72c5",
+      "B24-0063-First Reading, CC -Approved",
+      "First Reading, CC",
+      "{reading-1}",
+      "2022-12-06T05:00:00+00:00",
+      "pass",
+      "ocd-bill/ec887a42-e147-4c40-9bec-9240110dbef3",
+      null,
+      "11c5aee9-976c-44bc-9f80-151161d20d6f",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2e9a6d69-b580-4586-ad55-9a0f38b7077a",
+        "yes",
+        "12",
+        "ocd-vote/9396ffe5-2082-403e-ae6b-da7bb4dd72c5"
+      ],
+      [
+        "b44d27cc-6790-47ea-9b1f-2f2e1134ddd6",
+        "no",
+        "0",
+        "ocd-vote/9396ffe5-2082-403e-ae6b-da7bb4dd72c5"
+      ],
+      [
+        "c5cdd804-610d-42c4-8069-e88847199503",
+        "absent",
+        "1",
+        "ocd-vote/9396ffe5-2082-403e-ae6b-da7bb4dd72c5"
+      ],
+      [
+        "4724598f-b4f0-4ab5-bcb1-fef15744481b",
+        "abstain",
+        "0",
+        "ocd-vote/9396ffe5-2082-403e-ae6b-da7bb4dd72c5"
+      ],
+      [
+        "2ee2e8fe-b958-4792-b1f3-293284a0f9c6",
+        "other",
+        "0",
+        "ocd-vote/9396ffe5-2082-403e-ae6b-da7bb4dd72c5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2021-02-10 22:04:43.993447+00",
+      "2022-12-23 05:46:08.718886+00",
+      "{}",
+      "ocd-bill/ec887a42-e147-4c40-9bec-9240110dbef3",
+      "B 24-0063",
+      "Second Chance Amendment Act of 2021",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "11c5aee9-976c-44bc-9f80-151161d20d6f",
+      "2021-02-02T05:00:00+00:00",
+      "2022-12-20T05:00:00+00:00",
+      "Final Reading",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fd702c02-e3e7-4ebd-81eb-7b379b62a03b",
+        "Introduction",
+        "",
+        "ocd-bill/ec887a42-e147-4c40-9bec-9240110dbef3",
+        "{}",
+        ""
+      ],
+      [
+        "83116876-efbf-406e-92e2-e15abec5f9c2",
+        "Engrossment",
+        "",
+        "ocd-bill/ec887a42-e147-4c40-9bec-9240110dbef3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

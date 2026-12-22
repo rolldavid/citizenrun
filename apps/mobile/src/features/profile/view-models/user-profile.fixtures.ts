@@ -49,6 +49,8 @@ const BELL: UserProfile = {
   counts: { posts: 18, followers: 1204, following: 87 },
   running: [],
   isSelf: false,
+  canMessage: false,
+  help: null,
 };
 
 // Nine photos and one clip, newest first; eight more posts are on the next page.
@@ -65,6 +67,8 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
   return {
     profile: BELL,
     onToggleFollow: noop,
+    messageHref: null,
+    help: null,
     running: [],
     posts: pagedOf(GRID, 'ready'),
     blockedByViewer: false,
@@ -161,7 +165,7 @@ export const userFollowersEmpty = ready(
   readyData({ followList: openList('followers', []) }),
 ) satisfies UserProfileViewModel;
 
-// Another viewer's view: accounts and a claimed person only (R-112).
+// Another viewer's view: accounts and a claimed person only.
 export const userFollowing = ready(
   readyData({
     followList: openList(
@@ -178,7 +182,7 @@ export const userFollowing = ready(
   }),
 ) satisfies UserProfileViewModel;
 
-// The owner's view: accounts, an unclaimed person and two offices (R-112).
+// The owner's view: accounts, an unclaimed person and two offices.
 export const userFollowingOwner = ready(
   readyData({
     ...OWN,
@@ -239,8 +243,24 @@ export const userBlockError = ready(
   readyData({ block: fixtureBlockFlow({ target: BLOCK_TARGET, status: 'error' }) }),
 ) satisfies UserProfileViewModel;
 
+// The viewer may message this account and has no conversation with it yet: the new-pair route.
+const CAN_MESSAGE: Partial<ReadyData> = {
+  profile: { ...BELL, canMessage: true },
+  messageHref: `/messages/to-${FIXTURE_BELL_ID}`,
+};
+
+export const userCanMessage = ready(readyData(CAN_MESSAGE)) satisfies UserProfileViewModel;
+
+// The phone's link items, then "Send in a message" (a signed-in viewer).
 export const userShareMenu = ready(
-  readyData({ shareMenu: fixtureShareMenu({ open: true, items: ['shareLink', 'copyLink'] }) }),
+  readyData({
+    ...CAN_MESSAGE,
+    shareMenu: fixtureShareMenu({
+      open: true,
+      items: ['shareLink', 'copyLink'],
+      extraItems: [{ id: 'sendInMessage', onSelect: noop }],
+    }),
+  }),
 ) satisfies UserProfileViewModel;
 
 export const userError = {
@@ -273,4 +293,27 @@ export const userLongText = ready(
       counts: { posts: 1_048_576, followers: 3_456_789, following: 2_222_222 },
     },
   }),
+) satisfies UserProfileViewModel;
+
+// "I'll help": Bell has one public declaration and accepts offers.
+const HELP_RUNNING = RUNNING.slice(0, 1);
+
+function helpData(help: NonNullable<ReadyData['help']>): ReadyData {
+  return readyData({
+    profile: { ...BELL, running: HELP_RUNNING, help: { available: true, offered: help.offered } },
+    running: HELP_RUNNING.map((entry) => ({ entry, officeHref: `/office/${entry.office.slug}` })),
+    help,
+  });
+}
+
+export const userHelp = ready(
+  helpData({ offered: false, sending: false, errorCode: null, onToggle: noop }),
+) satisfies UserProfileViewModel;
+
+export const userHelpOffered = ready(
+  helpData({ offered: true, sending: false, errorCode: null, onToggle: noop }),
+) satisfies UserProfileViewModel;
+
+export const userHelpError = ready(
+  helpData({ offered: false, sending: false, errorCode: 'help_not_available', onToggle: noop }),
 ) satisfies UserProfileViewModel;

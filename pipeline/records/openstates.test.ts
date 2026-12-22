@@ -8,7 +8,7 @@ import type { z } from 'zod';
 import { bucketKeys, recordsStateKey, selectionKey, versionMapKey } from '../lib/bucket.ts';
 import type * as DataFilesModule from '../lib/data-files.ts';
 import type { RecordsAliasesFile, RecordsBodyEntry } from '../lib/data-files.ts';
-import { makeFetcher, removeStateDirs } from '../lib/fetch/test-fakes.ts';
+import { makeFetcher, removeStateDirs, TestClock } from '../lib/fetch/test-fakes.ts';
 import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { dumpUrl } from '../sources/openstates-dump/range.ts';
@@ -692,7 +692,7 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
     expect((await report((await plain()).ctx, 'NC')).counts['source_url_upgraded']).toBeUndefined();
   });
 
-  it.each(['CA', 'IA', 'MD', 'OK'] as const)(
+  it.each(['CA', 'CO', 'FL', 'GA', 'IA', 'MA', 'MD', 'MS', 'NH', 'NM', 'OK', 'VA', 'VT'] as const)(
     'replays an unchanged %s dump once and only marks a committed stage',
     async (state) => {
       const lower = state.toLowerCase();
@@ -709,8 +709,24 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
           table.lines[i] = line.replaceAll('state:nc/', 'state:' + lower + '/');
         });
       }
+      const reviewed = ['NH', 'MA', 'GA'].includes(state);
+      const aliases = new Map<string, RecordsAliasesFile>();
+      const first = { source_name: 'Synthetic Alias', person: 'openstates:' + PERSON_X };
+      const second = { source_name: 'Other Fixture', person: 'openstates:' + PERSON_Z };
+      if (reviewed) {
+        const votes = excerptOf(excerpts, 'opencivicdata_personvote');
+        const match = (l: string) =>
+          field(votes, l, 'vote_event_id') === NC_SENATE_1 &&
+          field(votes, l, 'voter_id') === PERSON_X;
+        setField(votes, match, 'voter_name', first.source_name);
+        setField(votes, match, 'voter_id', '\\N');
+      }
       const dump = excerptDump(excerpts);
       const { bucket, fetcher } = await makeFetcher({
+        // Many range reads advance the fake clock by minutes during one real
+        // second. Start it before the lock folder's real mtime so a release
+        // in progress cannot be mistaken for a stale ownerless lock.
+        clock: new TestClock('2024-01-01T00:00:00Z'),
         handler: rangeHandler({ [dumpUrl('2026-11')]: dump }),
       });
       const { log } = captureLogger();
@@ -722,15 +738,21 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
         finished_at: '2026-12-01T00:00:00.000Z',
       };
       await bucket.putJson(cursor, { states: { [state]: old, NC: old } }, DumpCursorSchema);
-      const check = () => runDumpCheck(ctx, { bodies, scope: state });
+      const check = () => runDumpCheck(ctx, { bodies, aliases, scope: state });
       const read = async (runId: string, repair: boolean, dryRun = false) => {
         const stage = createRecordsOpenstatesStage(stubRecordsMethod(), {
           states: [state],
+          aliases,
           ...(repair ? { repairScope: state } : {}),
         });
         const result = await runStage(stage, { ...ctx, runId }, [state], { dryRun });
         return result.summaries[0]?.status;
       };
+      if (reviewed) {
+        expect((await check()).isNew).toBe(state === 'MA');
+        if (state !== 'MA') expect(await read('pending', true)).toBe('skipped');
+        aliases.set(state, [first, second]);
+      }
       expect((await check()).isNew).toBe(true);
       expect(await read('weekly', false)).toBe('skipped');
       const invalid = new Uint8Array(dump);
@@ -740,7 +762,11 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
         handler: rangeHandler({ [dumpUrl('2026-11')]: invalid }),
       });
       const failed = await runStage(
-        createRecordsOpenstatesStage(stubRecordsMethod(), { states: [state], repairScope: state }),
+        createRecordsOpenstatesStage(stubRecordsMethod(), {
+          states: [state],
+          aliases,
+          repairScope: state,
+        }),
         { ...ctx, runId: 'failed', fetcher: bad.fetcher },
         [state],
         { dryRun: false },
@@ -753,11 +779,33 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
       expect(await read('repair', true)).toBe('done');
       expect((await rollCallsOf(ctx, state)).length).toBeGreaterThan(0);
       expect((await bucket.getJson(cursor, DumpCursorSchema))?.states).toEqual({
-        [state]: { ...old, finished_at: NOW.toISOString() },
+        [state]: old,
         NC: old,
       });
       expect((await check()).isNew).toBe(false);
       expect(await read('repeat', true)).toBe('skipped');
+      if (reviewed) {
+        const linked = async () =>
+          (await memberVotesOf(ctx, state, NC_SENATE_1)).some((v) => v.person_key === first.person);
+        expect(await linked()).toBe(true);
+        aliases.set(state, [second, { ...first, source_name: '  Synthetic   Alias ' }]);
+        expect((await check()).isNew).toBe(false);
+        aliases.set(state, [second, { ...first, person: second.person }]);
+        expect((await check()).isNew).toBe(true);
+        aliases.set(state, [first]);
+        expect((await check()).isNew).toBe(true);
+        expect(await read('updated', true)).toBe('done');
+        expect((await check()).isNew).toBe(false);
+        aliases.clear();
+        expect((await check()).isNew).toBe(true);
+        await bucket.delete(['pipeline-state/records/dump-reader/' + lower + '.json']);
+        expect((await check()).isNew).toBe(true);
+        expect(await read('withdraw', true)).toBe('done');
+        expect(await linked()).toBe(false);
+        expect((await check()).isNew).toBe(false);
+        expect(await read('empty', true)).toBe('skipped');
+        aliases.set(state, [first]);
+      }
       await bucket.delete([bucketKeys.stageMeta(STAGE, state)]);
       expect((await check()).isNew).toBe(true);
     },
@@ -1542,5 +1590,343 @@ describe('the alias step over the 2026-11 excerpts', { timeout: 120_000 }, () =>
         expect(text.includes(`"${name}"`)).toBe(false);
       }
     }
+  });
+});
+
+// --- Single chambers and the District (D-730): one chamber rule for every state ---
+
+/** A `source: openstates` single chamber of a state, made from the first fixture body. */
+function singleChamber(key: string, state: string, sort: number): RecordsBodyEntry {
+  const [first] = FIXTURE_BODIES;
+  if (first === undefined) throw new Error('no fixture body');
+  return {
+    ...first,
+    key,
+    name: 'Fixture Legislature',
+    scope: state,
+    state,
+    office_type_ids: ['state-senate'],
+    official_hosts: [],
+    sort,
+  };
+}
+
+/** A whole stage run over the excerpts for `states`, with `bodies` as the body registry. */
+async function runWith(
+  states: readonly string[],
+  bodies: readonly RecordsBodyEntry[],
+  mutate?: (excerpts: Excerpts) => void,
+) {
+  holder.bodies = bodies;
+  const excerpts = clone(await readExcerpts());
+  mutate?.(excerpts);
+  const { log } = captureLogger();
+  const made = await makeFetcher({
+    handler: rangeHandler({ [dumpUrl('2026-11')]: excerptDump(excerpts) }),
+    log,
+  });
+  const ctx = fixtureContext({ bucket: made.bucket, fetcher: made.fetcher, now: NOW, log });
+  const stage = createRecordsOpenstatesStage(stubRecordsMethod(), { states, restore: null });
+  const result = await runStage(stage, ctx, [...states], { dryRun: false });
+  return { ctx, result, bucket: made.bucket as MemoryBucket };
+}
+
+/**
+ * The SHA-256 of every file a run writes, by key: a gzipped file's by its text (a gzip header
+ * names the platform that wrote it), `_meta.json` by its file list (it carries the wall clock),
+ * and the robots cache left out (the wall clock too).
+ */
+async function writtenDigests(bucket: MemoryBucket): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const key of bucket
+    .keys()
+    .filter((k) => !k.startsWith('cache/robots/'))
+    .sort()) {
+    const bytes = key.endsWith('_meta.json')
+      ? JSON.stringify((JSON.parse(await textOf(bucket, key)) as { files: unknown }).files)
+      : key.endsWith('.gz')
+        ? await textOf(bucket, key)
+        : ((await bucket.getBytes(key)) ?? new Uint8Array());
+    out[key] = createHash('sha256').update(bytes).digest('hex');
+  }
+  return out;
+}
+
+/** The digests of the plain run's files, taken from the code before single chambers were read. */
+const PLAIN_DIGESTS: Readonly<Record<string, string>> = {
+  'cache/text/be5f45be76a6160f8b33db776bb536f3a8442e509cc10ba8cccab14f648f50e2.txt.gz':
+    'be5f45be76a6160f8b33db776bb536f3a8442e509cc10ba8cccab14f648f50e2',
+  'pipeline-state/records/dump-cursor.json':
+    'fa4a9cd6b1338cecac9ed58c0ba8cff73cf234b3833f419dd6f537cc8266e3f4',
+  'pipeline-state/records/selection/nc-house.ndjson.gz':
+    'dc325f430ef2fdca027b93cc5a4dad7ab613e719079167c0f3ca17dc960dc70b',
+  'pipeline-state/records/selection/nc-senate.ndjson.gz':
+    '12ee8e11561bd123dc76772acb1981bbb5cebad85851c62148631d4f8380de03',
+  'pipeline-state/records/selection/tx-house.ndjson.gz':
+    '2e678ddf7bfceb3dd8f76339fd4a64aa66a13dec754328bb5ce7496b77093d7f',
+  'pipeline-state/records/selection/tx-senate.ndjson.gz':
+    '41f23da0ff6c240fb43b86869ba760ae70fe3094901a4cfe2846298e63595dc0',
+  'pipeline-state/records/version-map/nc-house.ndjson.gz':
+    'a720121f7213d6744f6f757c8a17c58be4c0540c9255c1c083259f1624181f02',
+  'pipeline-state/records/version-map/nc-senate.ndjson.gz':
+    '39304b5078f79ffe84e19c1665df3d30520a0a2b499aaf776c0359b2fbe41a4d',
+  'pipeline-state/records/version-map/tx-house.ndjson.gz':
+    '643b96cde6c99d8a9c6cc3803c4732a685c3d41b9310acb662c5fbc68f98082d',
+  'pipeline-state/records/version-map/tx-senate.ndjson.gz':
+    '5a87c4588db9f836691468aeb4d4758b10f25cd21e594df22b6f66095e825d83',
+  'stage-out/s13-records-openstates/NC/_meta.json':
+    '01bf6636563e1601488638d9e0d5b47eeee6f056d69aa0a53b5beeacacccd974',
+  'stage-out/s13-records-openstates/NC/measure_sponsors.ndjson.gz':
+    'e7e02395d7e946623f6a74e3d83c1e56dee720e9b7b95d0fdc101c1d618e2b84',
+  'stage-out/s13-records-openstates/NC/measure_versions.ndjson.gz':
+    '353c5e095750b96b81232e8ab40bdba255f61ad079bf387bcea84478cf763dc7',
+  'stage-out/s13-records-openstates/NC/measures.ndjson.gz':
+    '34d2d78ed964d77281802f8bb54c9a2dfa53d0e9196c6c715185f5422b8eb090',
+  'stage-out/s13-records-openstates/NC/member_votes.ndjson.gz':
+    '42d836e79ca25bf638cf8b0c053ff7f12ce186240e053c4766a821aa5fa089b5',
+  'stage-out/s13-records-openstates/NC/members.ndjson.gz':
+    '55ab6719e335f3e1e166af47e3cdbd624893068327978572445053b3775aa722',
+  'stage-out/s13-records-openstates/NC/report.json':
+    '2611eb671cef740af7f6bfec4da986e7ad260e00cc30e41c2d3dfe0ce03d3cb7',
+  'stage-out/s13-records-openstates/NC/roll_calls.ndjson.gz':
+    '3f230d12a26adeacb12f05c8e6532d3a3f4aba377523128fe00db6e2d2018994',
+  'stage-out/s13-records-openstates/NC/selection.ndjson.gz':
+    'e5272b58e834affdcf49178322d45dacc3862831d9be744066e095e3896e4094',
+  'stage-out/s13-records-openstates/TX/_meta.json':
+    'df406d222bccb37f16634660b5ce6667c53d9f8f037f36184ffd6358092a66cd',
+  'stage-out/s13-records-openstates/TX/measure_sponsors.ndjson.gz':
+    'd58c6e8b8b371dea56b7ac35995aa3b9b5bd28a1761ed1e8d2ace50d66c18055',
+  'stage-out/s13-records-openstates/TX/measure_versions.ndjson.gz':
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  'stage-out/s13-records-openstates/TX/measures.ndjson.gz':
+    '7c04fda5ddeafa9e717aa45ac3bb3ef50751549edfb14b06f9183334eaba4bc9',
+  'stage-out/s13-records-openstates/TX/member_votes.ndjson.gz':
+    'c5369a8d61de94af8a9a3a8a8e29f00bdf5e1fd0fb0d7eae52f60f0aa52abc8a',
+  'stage-out/s13-records-openstates/TX/members.ndjson.gz':
+    '32d7a229fdefd9bee7662ae25fac1945831a95acb2c3af0254d033f4eb833455',
+  'stage-out/s13-records-openstates/TX/report.json':
+    '9f7e097758c3599c1947523388586be9006df41cbb639f6a591b73f531a9097d',
+  'stage-out/s13-records-openstates/TX/roll_calls.ndjson.gz':
+    '7ddeccf10cc7fed5e536212283cc598b736737650e525ace7cfed7ed290985a6',
+  'stage-out/s13-records-openstates/TX/selection.ndjson.gz':
+    '609f84ae11904d72b6f9e18a355f651a92ec3671763e1161386e166666a8495c',
+};
+
+describe('single chambers and the District', { timeout: 120_000 }, () => {
+  it('a legislature organization of a state that registers <st>-legislature is ingested under that key', async () => {
+    const { ctx, result } = await runWith(
+      ['NC', 'TX'],
+      [...FIXTURE_BODIES, singleChamber('nc-legislature', 'NC', 130)],
+      (excerpts) => {
+        // A test change: one NC House event moved onto the General Assembly's organization.
+        const events = excerptOf(excerpts, 'opencivicdata_voteevent');
+        setField(events, has(events, 'id', NC_HOUSE_1), 'organization_id', NC_LEGISLATURE);
+      },
+    );
+    expect(result.exitCode).toBe(0);
+    const nc = await rollCallsOf(ctx, 'NC');
+    expect(nc.find((r) => r.source_key === `openstates:${NC_HOUSE_1}`)?.body_key).toBe(
+      'nc-legislature',
+    );
+    expect(nc.filter((r) => r.body_key === 'nc-legislature')).toHaveLength(1);
+    expect(nc.filter((r) => r.body_key === 'nc-house')).toHaveLength(1);
+    expect((await report(ctx, 'NC')).counts['vote_events_other_org']).toBeUndefined();
+  });
+
+  it('a legislature organization of a state that registers none is skipped and counted vote_events_other_org', async () => {
+    const { ctx } = await runWith(['NC', 'TX'], FIXTURE_BODIES, (excerpts) => {
+      const events = excerptOf(excerpts, 'opencivicdata_voteevent');
+      setField(events, has(events, 'id', NC_HOUSE_1), 'organization_id', NC_LEGISLATURE);
+    });
+    const nc = await rollCallsOf(ctx, 'NC');
+    expect(nc.map((r) => r.source_key)).not.toContain(`openstates:${NC_HOUSE_1}`);
+    expect(nc.some((r) => r.body_key === 'nc-legislature')).toBe(false);
+    expect((await report(ctx, 'NC')).counts['vote_events_other_org']).toBe(1);
+  });
+
+  it("the District's jurisdiction is read as DC when dc-legislature is registered", async () => {
+    const { ctx, result } = await runWith(
+      ['DC'],
+      [...FIXTURE_BODIES, singleChamber('dc-legislature', 'DC', 1410)],
+    );
+    expect(result.summaries.map((s) => [s.state, s.status])).toEqual([['DC', 'done']]);
+    const dc = await rollCallsOf(ctx, 'DC');
+    expect(dc.map((r) => [r.source_key, r.body_key])).toEqual([
+      [`openstates:${DC_EVENT}`, 'dc-legislature'],
+    ]);
+    expect(dc[0]?.measure_key).toBe(`openstates:${DC_BILL}`);
+    const counts = (await report(ctx, 'DC')).counts;
+    expect(counts['jurisdiction_missing']).toBeUndefined();
+    expect(counts['vote_events_other_org']).toBeUndefined();
+  });
+
+  it('with no single-chamber body registered every output file is byte-identical to the output before this change', async () => {
+    const digests = await writtenDigests((await plain()).bucket);
+    expect(Object.keys(digests).length).toBeGreaterThan(10);
+    expect(digests).toEqual(PLAIN_DIGESTS);
+  });
+});
+
+describe('DL-S21-C3, C4 and C8 ingest fixes', () => {
+  it('extractRollNumber prefers source sequence numbers and chronological timestamps over random UUID tails', async () => {
+    const { extractRollNumber } = await import('./openstates-build.ts');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/06e789f7-f7c1-43af-b3dc-5467ddddda0c',
+        dedupeKey: 'https://webserver.rilegislature.gov/HVotes/votereport.asp?id=22296',
+        identifier: '',
+        startDateRaw: '2025-06-20',
+        sources: [],
+      }),
+    ).toBe('22296');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/056d26c0-1aac-4ceb-aaaf-f6a9492cc92a',
+        dedupeKey: null,
+        identifier:
+          '5/29/2026--Veto sustained--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188',
+        startDateRaw: '2026-05-29',
+        sources: [],
+      }),
+    ).toBe('188');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/ffa925de-1111-4444-8888-111111111111',
+        dedupeKey:
+          'https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=794#HB 1663',
+        identifier: 'RC#794',
+        startDateRaw: '2025-12-17T20:26:00+00:00',
+        sources: [],
+      }),
+    ).toBe('794');
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2',
+        dedupeKey: '11146',
+        identifier: '',
+        startDateRaw: '2024-04-18T05:00:00+00:00',
+        sources: [],
+      }),
+    ).toBe('11146');
+    const earlier = extractRollNumber({
+      id: 'ocd-vote/ffffffff-0000-4000-8000-ffffffffffff',
+      dedupeKey: null,
+      identifier: '',
+      startDateRaw: '2025-06-12T18:10:00+00:00',
+      sources: [],
+    });
+    const later = extractRollNumber({
+      id: 'ocd-vote/00000000-0000-4000-8000-000000000000',
+      dedupeKey: null,
+      identifier: '',
+      startDateRaw: '2025-06-12T18:49:17+00:00',
+      sources: [],
+    });
+    expect(earlier < later).toBe(true);
+    expect(
+      extractRollNumber({
+        id: 'ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa',
+        dedupeKey: null,
+        identifier: '',
+        startDateRaw: '2025-06-02',
+        sources: [],
+      }),
+    ).toBe('baaaacbee2aa');
+  });
+
+  it('resolveRollCallPassed corrects OR, WY and NE dump results that disagree with chamber action text', async () => {
+    const { resolveRollCallPassed } = await import('./openstates-build.ts');
+    expect(
+      resolveRollCallPassed('or-senate', 'Third reading. Carried by Dembrow. Bill failed.', 'pass'),
+    ).toEqual({ passed: false, corrected: true });
+    expect(
+      resolveRollCallPassed(
+        'or-senate',
+        'Rules suspended. Senate failed to adopt Conference Committee Report and repass bill.',
+        'pass',
+      ),
+    ).toEqual({ passed: false, corrected: true });
+    expect(resolveRollCallPassed('wy-house', 'H Failed Introduction 41-20-1-0-0', 'pass')).toEqual({
+      passed: false,
+      corrected: true,
+    });
+    expect(resolveRollCallPassed('wy-senate', 'S Failed Introduction 18-13-0-0-0', 'pass')).toEqual(
+      { passed: false, corrected: true },
+    );
+    expect(
+      resolveRollCallPassed('ne-legislature', 'Enrollment and Review ER13 adopted', 'fail'),
+    ).toEqual({ passed: true, corrected: true });
+    expect(
+      resolveRollCallPassed(
+        'ne-legislature',
+        'Failed to advance to Enrollment and Review Initial',
+        'fail',
+      ),
+    ).toEqual({ passed: false, corrected: false });
+    // Chambers outside OR/WY/NE keep the dump result untouched.
+    expect(resolveRollCallPassed('tx-house', 'Bill failed.', 'pass')).toEqual({
+      passed: true,
+      corrected: false,
+    });
+  });
+
+  it('deduplicates Vermont House veto votes spelled overriden when canonical overridden exists', () => {
+    const baseEvent = {
+      orgId: 'ocd-organization/vt-house',
+      bodyKey: 'vt-house',
+      sessionId: 'sess-2026',
+      motionClassification: '{passage}',
+      voteDate: '2026-05-29',
+      result: 'pass',
+      billId: 'ocd-bill/11111111-1111-4111-8111-111111111111',
+      counts: new Map([
+        ['yes', 105],
+        ['no', 40],
+      ]),
+      votes: [],
+      sources: ['https://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188'],
+    };
+    const rows = {
+      extract: {
+        state: 'VT',
+        sessions: new Map([['sess-2026', '2025-2026']]),
+        chambers: new Map([['ocd-organization/vt-house', 'vt-house']]),
+        events: [
+          {
+            ...baseEvent,
+            id: 'ocd-vote/11111111-1111-4111-8111-111111111111',
+            identifier:
+              '5/29/2026--Veto overriden--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188',
+            motionText: 'Veto of the Governor overriden by a vote of Yeas = 105, Nays = 40',
+          },
+          {
+            ...baseEvent,
+            id: 'ocd-vote/22222222-2222-4222-8222-222222222222',
+            identifier:
+              '5/29/2026--Veto overridden--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/188',
+            motionText: 'Veto of the Governor overridden by a vote of Yeas = 105, Nays = 40',
+          },
+        ],
+        bills: new Map(),
+        counts: {},
+      },
+      partyOrgs: new Map<string, string>(),
+      memberships: new Map(),
+      parties: { canonical: new Set<string>(), aliases: {}, nonpartisan: [] },
+      voterNames: new Map(),
+    };
+    const out = ingestStateVotes({
+      state: 'VT',
+      bodies: [singleChamber('vt-house', 'VT', 1)],
+      rows,
+      aliases: null,
+      method: stubRecordsMethod(),
+      collectNames: false,
+      checkedAt: '2026-12-21T00:00:00Z',
+    });
+    expect(out.counts['vt_veto_deduped']).toBe(1);
+    expect(out.rollCalls.get('vt-house')).toHaveLength(1);
+    expect(out.rollCalls.get('vt-house')?.[0]?.motion_text).toContain('overridden');
+    expect(out.rollCalls.get('vt-house')?.[0]?.roll_number).toBe('188');
   });
 });

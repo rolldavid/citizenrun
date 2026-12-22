@@ -256,6 +256,9 @@ describe('ME statewide part', () => {
       expect(party.signatures?.citation.citation).toBe('21-A M.R.S. § 335(5)(G)');
       expect(party.closesOn.citation.citation).toBe('21-A M.R.S. § 335(8)');
       expect(party.whereToFile?.value).toBe('Secretary of State');
+      expect(party.withdrawalDeadline?.value).toBe('2026-03-31');
+      expect(party.withdrawalDeadline?.citation.citation).toBe('21-A M.R.S. § 371(4)');
+      expect(byKind(tracks, 'write_in').signatures?.value).toEqual({ kind: 'none' });
       // 2024: March 15 is a Friday; 2022: a Tuesday. Neither moves.
       for (const [contest, closes] of [
         ['2024-06-11', '2024-03-15'],
@@ -283,6 +286,9 @@ describe('ME statewide part', () => {
         closesTime: '17:00',
       });
       expect(independent.signatures?.value).toEqual({ kind: 'range', min: 50, max: 80 });
+      expect(independent.withdrawalDeadline?.value).toBe('2026-08-25');
+      expect(independent.withdrawalDeadline?.citation.citation).toBe('21-A M.R.S. § 374-A(3)(A)');
+      expect(byKind(tracks, 'write_in').signatures?.value).toEqual({ kind: 'none' });
       // 2024: June 1 is a Saturday (filed Monday June 3); May 25 a Saturday, and Monday May 27 is
       // Memorial Day, so the petitions reach the registrar on Tuesday May 28.
       const t2024 = byKind(
@@ -313,7 +319,7 @@ describe('ME statewide part', () => {
         closesTime: '17:00',
       });
       expect(general2026.closesOn.citation.citation).toBe('21-A M.R.S. § 722-A(1)');
-      expect(general2026.signatures).toBeNull();
+      expect(general2026.signatures?.value).toEqual({ kind: 'none' });
       const primary2026 = byKind(
         rules.filingTracks({ office: HOUSE, contest: primary('2026-06-09') }),
         'write_in',

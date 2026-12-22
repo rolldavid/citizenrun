@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-16 18:07:03.990386+00",
+      "2023-02-15 02:10:43.93566+00",
+      "{}",
+      "ocd-vote/c882bf4c-6845-49e2-b867-3dc0a0493c0b",
+      "",
+      "S07 - Corporations:Recommend Do Pass 4-1-0-0-0",
+      "{}",
+      "2023-01-12T18:35:00+00:00",
+      "pass",
+      "ocd-bill/2238ddcf-6f86-4f84-b6f4-b173fa9bb1f4",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0588fc37-842e-42d3-aea5-85a3a480967a",
+        "yes",
+        "4",
+        "ocd-vote/c882bf4c-6845-49e2-b867-3dc0a0493c0b"
+      ],
+      [
+        "bbdc4951-3e98-45ce-af9d-b41b6205a012",
+        "no",
+        "1",
+        "ocd-vote/c882bf4c-6845-49e2-b867-3dc0a0493c0b"
+      ],
+      [
+        "05d4e64c-196a-48fb-9c6d-8947f9c94211",
+        "absent",
+        "0",
+        "ocd-vote/c882bf4c-6845-49e2-b867-3dc0a0493c0b"
+      ],
+      [
+        "4bc50665-6616-48ad-8716-a38884425929",
+        "excused",
+        "0",
+        "ocd-vote/c882bf4c-6845-49e2-b867-3dc0a0493c0b"
+      ],
+      [
+        "48a73fc9-bbbb-4920-9b7f-459a8d2395bb",
+        "other",
+        "0",
+        "ocd-vote/c882bf4c-6845-49e2-b867-3dc0a0493c0b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-02 08:03:41.760231+00",
+      "2023-03-07 16:10:41.695403+00",
+      "{\"chapter\": \"CH0017\", \"wy_bill_id\": 10834, \"effective_date\": \"2023-07-01\", \"wy_enrolled_number\": \"SEA0001\"}",
+      "ocd-bill/2238ddcf-6f86-4f84-b6f4-b173fa9bb1f4",
+      "SF 2",
+      "Wyoming telecommunications act-sunset date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-11-30T18:21:42+00:00",
+      "2023-02-16T01:49:00+00:00",
+      "Assigned Chapter Number 17",
+      "2023-02-09T17:41:51+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "476bb741-f3d9-4152-b4eb-dea55685cf52",
+        "Introduced",
+        "",
+        "ocd-bill/2238ddcf-6f86-4f84-b6f4-b173fa9bb1f4",
+        "{}",
+        ""
+      ],
+      [
+        "9f077b37-a03d-4534-803b-e2a06949c387",
+        "Enrolled",
+        "",
+        "ocd-bill/2238ddcf-6f86-4f84-b6f4-b173fa9bb1f4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

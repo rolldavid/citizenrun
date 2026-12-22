@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-01 10:46:31.210049+00",
+      "2026-11-19 08:03:52.919897+00",
+      "{}",
+      "ocd-vote/8955c1f7-fd6f-46dd-bb9f-738efb199ef0",
+      "",
+      "Senate (2nd Reprint) (2)",
+      "{passage}",
+      "2025-05-31T07:00:00+00:00",
+      "pass",
+      "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+      null,
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "358cdb0a-0425-4c2b-b7b4-1a5e2b6d4355",
+        "yes",
+        "14",
+        "ocd-vote/8955c1f7-fd6f-46dd-bb9f-738efb199ef0"
+      ],
+      [
+        "0fea293b-1f29-4ba1-af16-b2b72a83bc7a",
+        "no",
+        "7",
+        "ocd-vote/8955c1f7-fd6f-46dd-bb9f-738efb199ef0"
+      ],
+      [
+        "3d72ed60-14ec-4a52-b9db-a1c1331ef74d",
+        "excused",
+        "0",
+        "ocd-vote/8955c1f7-fd6f-46dd-bb9f-738efb199ef0"
+      ],
+      [
+        "9e0c1693-0bc5-4d3e-82b1-61ebb47d87a7",
+        "not voting",
+        "0",
+        "ocd-vote/8955c1f7-fd6f-46dd-bb9f-738efb199ef0"
+      ],
+      [
+        "4ae481e9-52bd-4b9e-ae2d-95df41e5f1a1",
+        "absent",
+        "0",
+        "ocd-vote/8955c1f7-fd6f-46dd-bb9f-738efb199ef0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-28 00:06:12.831056+00",
+      "2026-11-19 07:49:50.895903+00",
+      "{\"BDR\": \"BDR 24-733\"}",
+      "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+      "AB 123",
+      "Revises provisions relating to elections communications. (BDR 24-733)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "223c702b-165c-4ca3-96c7-bdab571ee420",
+      "2025-01-27T08:00:00+00:00",
+      "2025-06-11T07:00:00+00:00",
+      "Chapter 517.",
+      "2025-06-01T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cc4e7b5b-5ef7-4df8-8fb7-66c79a2c6069",
+        "As Introduced",
+        "",
+        "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+        "{}",
+        ""
+      ],
+      [
+        "d3c6c86e-f8f8-4e53-ac00-f5de5fa1c420",
+        "Amendment 104",
+        "",
+        "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+        "{}",
+        "amendment"
+      ],
+      [
+        "bebf8026-401b-4c8d-89a7-31877873ea12",
+        "Reprint 1",
+        "",
+        "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+        "{}",
+        ""
+      ],
+      [
+        "f366cfd4-d12d-4c40-81ed-9fcd5ed86aea",
+        "Amendment 868",
+        "",
+        "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ad560de5-98f4-413d-bd1c-a455bfb67443",
+        "Reprint 2",
+        "",
+        "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+        "{}",
+        ""
+      ],
+      [
+        "cc1c6d56-3188-47e7-a045-b5e103d1d08c",
+        "As Enrolled",
+        "",
+        "ocd-bill/630f1c8d-900f-41b5-8d70-700815c7dd70",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

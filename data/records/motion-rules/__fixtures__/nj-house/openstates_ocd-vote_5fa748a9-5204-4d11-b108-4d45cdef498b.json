@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-27 01:37:19.187131+00",
+      "2026-01-13 16:09:29.836662+00",
+      "{}",
+      "ocd-vote/5fa748a9-5204-4d11-b108-4d45cdef498b",
+      "",
+      "MOTION TAB MOTION",
+      "{passage}",
+      "2024-04-15T04:00:00+00:00",
+      "pass",
+      "ocd-bill/8fc9fe95-ddc8-48ad-b23c-3a9c22a8833f",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "A4161_lower_MOTION_TAB_MOTION"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "265ad16d-63b5-4754-923d-8fc072fa219f",
+        "yes",
+        "43",
+        "ocd-vote/5fa748a9-5204-4d11-b108-4d45cdef498b"
+      ],
+      [
+        "69ee067d-039c-4848-9aad-6befdd0e8513",
+        "no",
+        "24",
+        "ocd-vote/5fa748a9-5204-4d11-b108-4d45cdef498b"
+      ],
+      [
+        "66a80d4d-ce8c-46e4-85da-9493241aeb44",
+        "other",
+        "13",
+        "ocd-vote/5fa748a9-5204-4d11-b108-4d45cdef498b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-04-05 18:33:10.899254+00",
+      "2024-10-08 09:31:33.727022+00",
+      "{}",
+      "ocd-bill/8fc9fe95-ddc8-48ad-b23c-3a9c22a8833f",
+      "A 4161",
+      "Establishes Stabilized School Budget Aid Grant Program to restore certain portions of State school aid reductions; permits certain school districts to exceed tax levy growth limitation in 2024-2025 school year; appropriates $44.7 million.*",
+      "{bill}",
+      "{\"EDUC FINANCE\",\"STATE AID\"}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-04-04T04:00:00+00:00",
+      "2024-05-14T04:00:00+00:00",
+      "Approved P.L.2024, c.13.",
+      "2024-05-13T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0563b8c2-29ce-4b9f-9680-c9d46f705a9a",
+        "Introduced Version",
+        "",
+        "ocd-bill/8fc9fe95-ddc8-48ad-b23c-3a9c22a8833f",
+        "{}",
+        ""
+      ],
+      [
+        "c70d59bc-8cbf-4f75-b926-fe6c0f7efb37",
+        "Reprint of Substitute SBA 5/9/24 1R ACS",
+        "",
+        "ocd-bill/8fc9fe95-ddc8-48ad-b23c-3a9c22a8833f",
+        "{}",
+        ""
+      ],
+      [
+        "b9c0c968-f2a5-4b56-9bf2-a58d45c186c0",
+        "Assembly Committee Substitute AAP 4/11/24 ACS",
+        "",
+        "ocd-bill/8fc9fe95-ddc8-48ad-b23c-3a9c22a8833f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

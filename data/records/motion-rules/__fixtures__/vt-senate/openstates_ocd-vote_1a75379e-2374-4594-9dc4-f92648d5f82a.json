@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-18 20:34:47.956246+00",
+      "2026-11-01 09:46:39.212962+00",
+      "{}",
+      "ocd-vote/1a75379e-2374-4594-9dc4-f92648d5f82a",
+      "3/18/2026--Senator(s) Heffernan motion to commit bill to Committee on Education disagreed to on roll call requested by Sen. Weeks, Failed -- Needed 14 of 28 to Pass -- Yeas = 9, Nays = 19--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/106",
+      "Senator(s) Heffernan motion to commit bill to Committee on Education disagreed to on roll call requested by Sen. Weeks, Failed -- Needed 14 of 28 to Pass -- Yeas = 9, Nays = 19",
+      "{passage}",
+      "2026-03-18",
+      "fail",
+      "ocd-bill/aa739b1b-157b-4d4d-9311-44b496964c97",
+      null,
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0d6adf4c-a05f-42bc-a77a-ff2e5dea799a",
+        "yes",
+        "9",
+        "ocd-vote/1a75379e-2374-4594-9dc4-f92648d5f82a"
+      ],
+      [
+        "be088e0e-2f1a-439a-9d60-98e112dea65d",
+        "no",
+        "19",
+        "ocd-vote/1a75379e-2374-4594-9dc4-f92648d5f82a"
+      ],
+      [
+        "3f3c0b76-e42b-4ae0-9386-e4606ac96f05",
+        "not voting",
+        "2",
+        "ocd-vote/1a75379e-2374-4594-9dc4-f92648d5f82a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-09 05:36:42.698149+00",
+      "2026-10-27 09:39:53.99283+00",
+      "{}",
+      "ocd-bill/aa739b1b-157b-4d4d-9311-44b496964c97",
+      "S 206",
+      "An act relating to licensure of early childhood educators by the Office of Professional Regulation",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "2026-01-06",
+      "2026-04-30",
+      "Rep. Birong of Vergennes moved that the Committee on Government Operations and Military Affairs be relieved of the bill and that the same be committed to the Committee on Human Services, which was agreed to",
+      "2026-03-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4b2e6246-250d-4438-9256-54deef0189a7",
+        "As IntroducedOpens in a new window",
+        "",
+        "ocd-bill/aa739b1b-157b-4d4d-9311-44b496964c97",
+        "{}",
+        ""
+      ],
+      [
+        "be6b1bd6-8406-4190-8675-207272e57dba",
+        "As Passed By the Senate (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/aa739b1b-157b-4d4d-9311-44b496964c97",
+        "{}",
+        ""
+      ],
+      [
+        "8d11e583-0dca-4d41-b1a7-2e4251c58f8c",
+        "As Passed By the Senate (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/aa739b1b-157b-4d4d-9311-44b496964c97",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

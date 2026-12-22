@@ -168,6 +168,7 @@ const BUDGETS: readonly BudgetRow[] = [
       'cards:fact.payYear',
       'cards:fact.payMonth',
       'cards:fact.payMeeting',
+      'cards:fact.payDay',
       'cards:fact.signatures',
       'cards:fact.filingFee',
       'cards:fact.turnout',
@@ -268,6 +269,7 @@ const FACES: readonly FaceRow[] = [
       'cards:fact.payYear',
       'cards:fact.payMonth',
       'cards:fact.payMeeting',
+      'cards:fact.payDay',
       'cards:fact.turnout',
       'cards:fact.candidates_one',
       'cards:fact.candidates_other',
@@ -288,6 +290,18 @@ const FACES: readonly FaceRow[] = [
     upper: false,
   },
   { keys: ['cards:holder.*'], faces: ['medium', 'regular'], upper: false },
+  {
+    keys: [
+      'cards:preview.committee',
+      'cards:preview.filedFor',
+      'cards:preview.won',
+      'cards:preview.holds',
+      'cards:preview.publicRecords',
+    ],
+    faces: ['regular'],
+    upper: false,
+  },
+  { keys: ['cards:preview.defaultTitle'], faces: ['title'], upper: false },
   {
     keys: [
       'cards:election.*',

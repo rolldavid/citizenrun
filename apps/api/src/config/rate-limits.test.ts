@@ -100,6 +100,9 @@ describe('rate-limit policies', () => {
       web_page: [{ subject: 'ip', action: 'web_page', limit: 240, window: '1m', store: 'memory' }],
       web_seo: [{ subject: 'ip', action: 'web_seo', limit: 120, window: '1m', store: 'memory' }],
       web_og: [{ subject: 'ip', action: 'web_og', limit: 120, window: '1m', store: 'memory' }],
+      web_media: [
+        { subject: 'ip', action: 'web_media', limit: 600, window: '1m', store: 'memory' },
+      ],
       web_og_render: [
         { subject: 'ip', action: 'web_og_render', limit: 20, window: '1m', store: 'memory' },
       ],
@@ -122,6 +125,10 @@ describe('rate-limit policies', () => {
       tiles: [{ subject: 'ip', action: 'tiles', limit: 2400, window: '1m', store: 'memory' }],
       map_static: [{ subject: 'ip', action: 'map', limit: 300, window: '1m', store: 'memory' }],
       run_write: [{ subject: 'user', action: 'run', limit: 30, window: '1m', store: 'db' }],
+      people_write: [{ subject: 'user', action: 'pwrite', limit: 30, window: '1m', store: 'db' }],
+      claim: [{ subject: 'user', action: 'claim', limit: 5, window: '1h', store: 'db' }],
+      links: [{ subject: 'user', action: 'links', limit: 20, window: '1h', store: 'db' }],
+      survey: [{ subject: 'user', action: 'survey', limit: 3, window: '1d', store: 'db' }],
       run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
       calendar_feed: [
         { subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' },
@@ -146,6 +153,7 @@ describe('rate-limit policies', () => {
       'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }],
       'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }],
       'block.write': [{ subject: 'user', action: 'block', limit: 30, window: '1m', store: 'db' }],
+      'help.write': [{ subject: 'user', action: 'help', limit: 20, window: '1m', store: 'db' }],
       'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }],
       'post.delete': [
         { subject: 'user', action: 'post_del', limit: 30, window: '1m', store: 'db' },
@@ -163,6 +171,15 @@ describe('rate-limit policies', () => {
       'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }],
       'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }],
       'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }],
+      'messages.read': [{ subject: 'user', action: 'msgr', limit: 120, window: '1m', store: 'db' }],
+      'messages.unread': [
+        { subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' },
+      ],
+      'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }],
+      'messages.write': [
+        { subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' },
+      ],
+      'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],

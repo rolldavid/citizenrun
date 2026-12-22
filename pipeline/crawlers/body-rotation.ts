@@ -75,6 +75,7 @@ export function registeredRotation(input: {
   eligible: ReadonlySet<GoverningBodyRow>;
   index: ReadonlyMap<string, PageIndexRow>;
   failures: ReadonlyMap<string, string>;
+  render?: ReadonlySet<string>;
   now: number;
 }) {
   const due: Page[] = [];
@@ -89,7 +90,8 @@ export function registeredRotation(input: {
     for (const { url, role } of body.pages) {
       if (input.owners.get(url)?.body !== body || input.listed.has(url)) continue;
       const row = input.index.get(url);
-      if (row?.checked_at && row.raw_sha256 && recent(row.checked_at, input.now)) {
+      const shell = input.render?.has(url) && !row?.reason.endsWith(':rendered');
+      if (!shell && row?.checked_at && row.raw_sha256 && recent(row.checked_at, input.now)) {
         fresh++;
         turns++;
         continue;
@@ -103,7 +105,7 @@ export function registeredRotation(input: {
       const position = roles.indexOf(role);
       const tier =
         (input.eligible.has(body) ? 0 : 6) +
-        (row === undefined ? 0 : row.checked_at ? 2 : 4) +
+        (row === undefined || shell ? 0 : row.checked_at ? 2 : 4) +
         (position < 2 ? 0 : 1);
       pending.push({
         url,

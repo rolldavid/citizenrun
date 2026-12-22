@@ -4,6 +4,7 @@ import type {
   ActivityPostRef,
   NotificationView,
   NotificationsPage,
+  PersonSummary,
   UserSummary,
 } from '@citizenrun/shared';
 
@@ -18,10 +19,11 @@ import {
 } from '@/lib/view-models/__fixtures__/social';
 
 import { buildActivity } from './activity.build';
+import type { ClaimAction } from './activity.build';
 import type { ActivityViewModel } from './activity.types';
 
 // Invented rows for the Activity screen: offices titled Fixture in the state ZZ, users test_ames,
-// test_bell, test_cruz and test_diaz. Every date is relative to the day the module loads in the fixtures' zone,
+// test_bell, test_cruz and test_diaz, and the people Fixture Candidate Lee and Fixture Candidate Ortiz. Every date is relative to the day the module loads in the fixtures' zone,
 // so a capture reads "Today" and "Yesterday" and a deadline is never in the past by accident.
 
 const ZONE = 'America/New_York';
@@ -262,6 +264,21 @@ const SOCIAL_ITEMS: NotificationView[] = [
   },
 ];
 
+// Reposts of the viewer's posts: a group of three today, one yesterday, and a like for contrast.
+const REPOST_ITEMS: NotificationView[] = [
+  {
+    ...social(80, fixtureInstant(0, '10:30'), false, [S_AMES, S_BELL, S_CRUZ]),
+    type: 'repost',
+    post: PHOTO_POST,
+  },
+  {
+    ...social(81, fixtureInstant(-1, '16:10'), true, [S_DIAZ]),
+    type: 'repost',
+    post: SQUARE_POST,
+  },
+  { ...social(82, fixtureInstant(-1, '12:40'), true, [S_BELL]), type: 'like', post: CLIP_POST },
+];
+
 const FOLLOW_BACK_ITEMS: NotificationView[] = [
   {
     ...social(50, fixtureInstant(0, '10:00'), false, [{ ...S_AMES, viewer: { following: true } }]),
@@ -294,6 +311,100 @@ const ACCOUNT_NOTICE_ITEMS: NotificationView[] = [
   notice(64, fixtureInstant(-1, '08:00'), 'profile_reset', 'user'),
 ];
 
+function candidate(n: number, slug: string, name: string, claimed: boolean): PersonSummary {
+  return {
+    id: fixtureId(n),
+    slug,
+    name,
+    party: null,
+    partyLabel: {
+      kind: 'unknown',
+      key: null,
+      name: null,
+      lines: [],
+      sourceUrl: null,
+      asOf: null,
+      stale: false,
+      conflict: false,
+    },
+    photo: null,
+    photoCredit: null,
+    claimed,
+    rosterOnly: false,
+    retiredAt: null,
+    viewer: { following: false },
+  };
+}
+
+const LEE = candidate(200, 'fixture-candidate-lee', 'Fixture Candidate Lee', true);
+const ORTIZ = candidate(201, 'fixture-candidate-ortiz', 'Fixture Candidate Ortiz', false);
+const LEE_CANDIDACY_ID = fixtureId(202);
+const ORTIZ_CANDIDACY_ID = fixtureId(203);
+
+function claimPrompt(n: number, createdAt: string, read: boolean): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    pinned: true,
+    type: 'claim_prompt',
+    office: TREASURER,
+    person: ORTIZ,
+    candidacyId: ORTIZ_CANDIDACY_ID,
+  };
+}
+
+function claimDecision(
+  n: number,
+  createdAt: string,
+  person: PersonSummary,
+  decision: 'approved' | 'rejected' | 'revoked',
+): NotificationView {
+  return {
+    ...common(n, createdAt, true),
+    type: 'claim_decision',
+    person,
+    claimId: fixtureId(100 + n),
+    decision,
+  };
+}
+
+function linksNotice(
+  n: number,
+  createdAt: string,
+  kind: 'links_approved' | 'links_rejected',
+): NotificationView {
+  return {
+    ...common(n, createdAt, true),
+    type: 'account_notice',
+    notice: kind,
+    subjectType: 'person',
+    subjectId: LEE.id,
+  };
+}
+
+// Filings, claims, help offers and the links notices over two days; the new filing and the
+// grouped help offer are unread, and the opened claim prompt is listed in its day.
+const CANDIDATE_ITEMS: NotificationView[] = [
+  {
+    ...common(210, fixtureInstant(0, '11:10'), false),
+    type: 'new_filing',
+    office: TREASURER,
+    person: LEE,
+    candidacyId: LEE_CANDIDACY_ID,
+  },
+  {
+    ...common(211, fixtureInstant(0, '10:30'), false, [AMES, BELL, CRUZ]),
+    count: 3,
+    type: 'help_offer',
+  },
+  claimDecision(212, fixtureInstant(0, '09:45'), LEE, 'approved'),
+  linksNotice(213, fixtureInstant(0, '09:00'), 'links_approved'),
+  { ...common(214, fixtureInstant(0, '08:15'), true, [BELL]), type: 'help_offer' },
+  claimDecision(215, fixtureInstant(-1, '17:00'), ORTIZ, 'rejected'),
+  claimPrompt(216, fixtureInstant(-1, '14:00'), true),
+  claimDecision(217, fixtureInstant(-1, '11:00'), ORTIZ, 'revoked'),
+  linksNotice(218, fixtureInstant(-1, '09:30'), 'links_rejected'),
+];
+
 const PINNED_ITEMS: NotificationView[] = [
   {
     ...common(10, fixtureInstant(0, '11:20'), false),
@@ -313,6 +424,8 @@ const PINNED_ITEMS: NotificationView[] = [
     declarationId: fixtureId(111),
     changedFields: ['fee_cents', 'signatures'],
   },
+  // The API lists the changed deadlines first, so the prompt stands after them whatever its time.
+  claimPrompt(219, fixtureInstant(0, '11:40'), false),
 ];
 
 const REMINDER_ITEMS: NotificationView[] = [
@@ -385,13 +498,16 @@ function ready(
     push?: Partial<PushState>;
     list?: ReadyData['list']['status'];
     stale?: boolean;
+    claim?: ClaimAction['status'];
   } = {},
 ): Ready {
+  const claim: ClaimAction = { kind: 'claim', status: overrides.claim ?? 'idle', onPress: noop };
   const { pinned, days } = buildActivity({
     pages: [pageValue],
     zone: ZONE,
     onOpen: noop,
     onToggleFollow: noop,
+    claimAction: () => claim,
   });
   return {
     status: 'ready',
@@ -427,6 +543,12 @@ export const activityStale = ready(page(MIXED_ITEMS), {
 
 export const activityPinned = ready(page(MIXED_ITEMS, PINNED_ITEMS)) satisfies ActivityViewModel;
 
+export const activityClaimSent = ready(page(MIXED_ITEMS, PINNED_ITEMS), {
+  claim: 'sent',
+}) satisfies ActivityViewModel;
+
+export const activityCandidates = ready(page(CANDIDATE_ITEMS)) satisfies ActivityViewModel;
+
 export const activityReminders = ready(page(REMINDER_ITEMS)) satisfies ActivityViewModel;
 
 export const activityEmpty = ready(page([])) satisfies ActivityViewModel;
@@ -450,6 +572,8 @@ export const activityMoreFailed = ready(page(MIXED_ITEMS), {
 export const activityLongText = ready(page(LONG_ITEMS)) satisfies ActivityViewModel;
 
 export const activitySocial = ready(page(SOCIAL_ITEMS)) satisfies ActivityViewModel;
+
+export const activityReposts = ready(page(REPOST_ITEMS)) satisfies ActivityViewModel;
 
 export const activityFollowBack = ready(page(FOLLOW_BACK_ITEMS)) satisfies ActivityViewModel;
 

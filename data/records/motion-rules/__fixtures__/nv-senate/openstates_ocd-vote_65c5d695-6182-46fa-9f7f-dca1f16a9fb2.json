@@ -1,0 +1,214 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-20 06:45:54.955194+00",
+      "2026-10-29 18:45:45.765181+00",
+      "{}",
+      "ocd-vote/65c5d695-6182-46fa-9f7f-dca1f16a9fb2",
+      "",
+      "Senate (4th Reprint)",
+      "{passage}",
+      "2025-11-19T08:00:00+00:00",
+      "pass",
+      "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+      null,
+      "022cbbbd-5e0d-46a2-9202-c5358e861c4b",
+      "ocd-organization/c4400c7b-157d-442a-b688-543ffb989967",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e0694ad3-f93d-4225-a682-b29e6c429655",
+        "yes",
+        "16",
+        "ocd-vote/65c5d695-6182-46fa-9f7f-dca1f16a9fb2"
+      ],
+      [
+        "dda13159-50dc-4562-9640-d9134ab7b2c4",
+        "no",
+        "2",
+        "ocd-vote/65c5d695-6182-46fa-9f7f-dca1f16a9fb2"
+      ],
+      [
+        "3b35e007-8124-4005-a7cc-5c34003fab2e",
+        "excused",
+        "3",
+        "ocd-vote/65c5d695-6182-46fa-9f7f-dca1f16a9fb2"
+      ],
+      [
+        "3398afdc-9cc7-43fb-8a17-752aede37ac2",
+        "not voting",
+        "0",
+        "ocd-vote/65c5d695-6182-46fa-9f7f-dca1f16a9fb2"
+      ],
+      [
+        "af9705d2-d885-469f-94a0-0eb34e872b8f",
+        "absent",
+        "0",
+        "ocd-vote/65c5d695-6182-46fa-9f7f-dca1f16a9fb2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-14 06:44:50.201882+00",
+      "2026-10-29 18:45:40.355592+00",
+      "{\"BDR\": \"15-31\"}",
+      "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+      "AB 4",
+      "Revises provisions relating to public safety. (BDR 15-31)",
+      "{bill}",
+      "{}",
+      "ocd-organization/258cdef7-dac8-4ec1-8f74-00a70ee10269",
+      "022cbbbd-5e0d-46a2-9202-c5358e861c4b",
+      "2025-11-12T08:00:00+00:00",
+      "2025-12-01T08:00:00+00:00",
+      "Chapter 9.",
+      "2025-11-19T08:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4fbb15c8-7a22-495f-89b8-30c5b60754cf",
+        "As Introduced",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "e8f44988-5418-404e-8965-59dbb7504a16",
+        "Amendment 5",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "7169fc41-eef9-412d-abd6-51ad975ea664",
+        "Amendment 13",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "772d62ad-a260-4cb0-a359-690cfbf12f0d",
+        "Reprint 1",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "3036902f-0426-457f-bd5a-09dfaf03d02d",
+        "Amendment 15",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "0f9cd654-d4aa-4635-a9fd-2ce2a121a377",
+        "Reprint 2",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "18ffd8e7-2d9c-4b4f-8c37-8d7c93dcaede",
+        "Amendment 31",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "14914388-f83c-4433-8b62-e0779b2fee44",
+        "Reprint 3",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "0b1c33e5-73a6-45b1-9df8-9c1ca255894e",
+        "Amendment 34",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "ae8cf3b3-d235-4d38-be11-3cdf7d91973a",
+        "Reprint 4",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ],
+      [
+        "7dfdb82e-c48d-4dbd-8c48-b5251c336cce",
+        "As Enrolled",
+        "",
+        "ocd-bill/dbffdf87-7b57-40dc-b99a-47987a96e845",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

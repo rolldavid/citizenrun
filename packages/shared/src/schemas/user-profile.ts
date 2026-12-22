@@ -29,6 +29,10 @@ export const UserProfileSchema = UserSummarySchema.extend({
   counts: z.object({ posts: Count, followers: Count, following: Count }),
   running: z.array(ProfileRunningEntrySchema).max(PROFILE_RUNNING_MAX),
   isSelf: z.boolean(),
+  // L-can-message: whether the Message button shows.
+  canMessage: z.boolean(),
+  // L-help-eligibility: null when the profile user cannot receive offers or is the viewer.
+  help: z.object({ available: z.boolean(), offered: z.boolean() }).nullable(),
 }).meta({ id: 'UserProfile' });
 
 export type UserProfile = z.infer<typeof UserProfileSchema>;

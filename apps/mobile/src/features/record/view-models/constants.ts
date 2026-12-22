@@ -13,3 +13,4 @@ export const RECORD_COVERAGE_HREF = '/how-we-count#coverage'; // SCR-how-we-coun
 export function topicListHref(issueId: string): Href {
   return '/how-we-count#topic-' + issueId; // SCR-how-we-count
 }
+export const EXECUTIVE_ACTIONS_PAGE_SIZE = 20; // E-REC-12

@@ -1,10 +1,13 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  claimDecisionRow,
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
+  emitEvent,
   followRow,
+  helpOfferRow,
   insertNotificationRows,
   likeRow,
   newFilingRow,
@@ -14,6 +17,7 @@ import {
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
+  repostRow,
   tagRow,
 } from '@citizenrun/db';
 import type { NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
@@ -26,7 +30,7 @@ import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
-import { readNewCandidacy } from './new-candidacy.ts';
+import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import type { Recipient as SocialRecipient } from './social-recipients.ts';
 import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.ts';
@@ -39,12 +43,15 @@ type AdminAlertEvent = Extract<NotifyEventPayload, { event: 'admin_alert' }>;
 type LikeEvent = Extract<NotifyEventPayload, { event: 'like' }>;
 type CommentLiveEvent = Extract<NotifyEventPayload, { event: 'comment_live' }>;
 type FollowEvent = Extract<NotifyEventPayload, { event: 'follow' }>;
+type RepostEvent = Extract<NotifyEventPayload, { event: 'repost' }>;
 type PostLiveEvent = Extract<NotifyEventPayload, { event: 'post_live' }>;
 type ReportDecidedEvent = Extract<NotifyEventPayload, { event: 'report_decided' }>;
 type NewCandidacyEvent = Extract<NotifyEventPayload, { event: 'new_candidacy' }>;
 type NewRegistrationEvent = Extract<NotifyEventPayload, { event: 'new_registration' }>;
 type NewVotesEvent = Extract<NotifyEventPayload, { event: 'new_votes' }>;
 type NewMoneyEvent = Extract<NotifyEventPayload, { event: 'new_money' }>;
+type HelpOfferEvent = Extract<NotifyEventPayload, { event: 'help_offer' }>;
+type ClaimDecidedEvent = Extract<NotifyEventPayload, { event: 'claim_decided' }>;
 
 /** Why an event writes no notification; logged as `notify.event.dropped`. */
 type DropReason =
@@ -68,7 +75,9 @@ type DropReason =
   | 'not_failed'
   | 'not_notifiable'
   | 'reported'
-  | 'switch_off';
+  | 'switch_off'
+  | 'withdrawn'
+  | 'unclaimed';
 
 type Counts = { recipients: number; inserted: number };
 
@@ -139,6 +148,17 @@ async function recipientBatch(
   );
 }
 
+// Step 5's live event: one `notification` per distinct recipient of the rows a batch inserted, in
+// that batch's transaction (E-13). A batch that inserted nothing sends nothing.
+async function sendNotificationEvents(
+  tx: Tx,
+  created: ReadonlyArray<{ userId: string }>,
+): Promise<void> {
+  for (const userId of new Set(created.map((row) => row.userId))) {
+    await emitEvent(tx, { u: userId, t: 'notification' });
+  }
+}
+
 // Steps 4 and 5 for one batch, in the caller's transaction: the rows, and a debounced push for
 // each inserted row whose recipient has the push on. Returns the rows inserted.
 async function writeDeclarationBatch(
@@ -161,6 +181,7 @@ async function writeDeclarationBatch(
     batch.map((recipient) => [recipient.user_id, recipient.notification_settings]),
   );
   const created = await insertNotificationRows(tx, rows);
+  await sendNotificationEvents(tx, created);
   for (const inserted of created) {
     if (resolveNotificationSetting(settings.get(inserted.userId), 'public_declaration', 'push')) {
       await enqueuePushFor(ctx.enqueue, tx, {
@@ -314,6 +335,7 @@ async function deadlineChanged(
   const settings = subject.notification_settings;
   const inserted = await ctx.db.transaction(async (tx) => {
     const created = await insertNotificationRows(tx, [row]);
+    await sendNotificationEvents(tx, created);
     for (const notification of created) {
       if (resolveNotificationSetting(settings, 'deadline_changed', 'push')) {
         await enqueuePushFor(ctx.enqueue, tx, {
@@ -362,6 +384,7 @@ async function writePlanned(
         tx,
         [...byId].map(([id, plan]) => ({ ...plan.row, id, userId: plan.recipient.userId })),
       );
+      await sendNotificationEvents(tx, created);
       for (const notification of created) {
         const plan = byId.get(notification.id);
         if (plan === undefined) {
@@ -495,38 +518,172 @@ async function commentLive(payload: CommentLiveEvent, ctx: JobContext, now: Date
   finish(ctx, event, { recipients: 1, inserted });
 }
 
-async function follow(payload: FollowEvent, ctx: JobContext, now: Date): Promise<void> {
-  const { event } = payload;
-  // A followed person's owner is not told yet.
-  if (payload.targetType !== 'user') {
-    ctx.log.warn('notify.event.unsupported', {
-      notifyEvent: event,
-      targetType: payload.targetType,
-    });
-    return;
+// The user a follow tells: the followed user, or the owner of a followed person; null when
+// the follow is gone or the person has no owner.
+async function followed(
+  ctx: JobContext,
+  payload: FollowEvent,
+): Promise<{ recipientId: string } | { dropped: DropReason }> {
+  if (payload.targetType === 'user') {
+    // index: follows_pkey
+    const found = await ctx.db.execute<{ one: number }>(
+      sql`select 1 as one from follows
+          where follower_id = ${payload.followerId}::uuid and target_type = 'user'
+            and target_id = ${payload.targetId}::uuid`,
+      'objects',
+    );
+    return found.length === 0 ? { dropped: 'gone' } : { recipientId: payload.targetId };
   }
-  // index: follows_pkey
-  const found = await ctx.db.execute<{ one: number }>(
-    sql`select 1 as one from follows
-        where follower_id = ${payload.followerId}::uuid and target_type = 'user'
-          and target_id = ${payload.targetId}::uuid`,
+  // index: follows_pkey; people_pkey
+  const [row] = await ctx.db.execute<{ claimed_by: string | null }>(
+    sql`select p.claimed_by from follows f join people p on p.id = f.target_id
+        where f.follower_id = ${payload.followerId}::uuid and f.target_type = 'person'
+          and f.target_id = ${payload.targetId}::uuid`,
     'objects',
   );
-  if (found.length === 0) {
-    drop(ctx, event, 'gone');
+  if (row === undefined) {
+    return { dropped: 'gone' };
+  }
+  return row.claimed_by === null ? { dropped: 'unclaimed' } : { recipientId: row.claimed_by };
+}
+
+// A follow of a user tells that user; a follow of a claimed person tells its owner. Both write the
+// owner's one `follow` row of the day for the follower, so a user who follows a person and its
+// owner on one day gives one row.
+async function follow(payload: FollowEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event } = payload;
+  const target = await followed(ctx, payload);
+  if ('dropped' in target) {
+    drop(ctx, event, target.dropped);
     return;
   }
   const recipient = await socialRecipient(ctx.db, {
     actorId: payload.followerId,
-    recipientId: payload.targetId,
+    recipientId: target.recipientId,
   });
   if (recipient === null) {
     drop(ctx, event, 'no_recipient');
     return;
   }
   const row = followRow({
-    recipientId: payload.targetId,
+    recipientId: target.recipientId,
     actorId: payload.followerId,
+    utcDate: utcDateOf(now),
+  });
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+// An "I'll help" offer tells the candidate user while the offer stands; E-HELP-01 applied the
+// 30-day rule before it sent the event. Grouped by day; no email.
+async function helpOffer(payload: HelpOfferEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event } = payload;
+  // index: help_offers_pkey
+  const [offer] = await ctx.db.execute<{ withdrawn: boolean }>(
+    sql`select withdrawn_at is not null as withdrawn from help_offers
+        where user_id = ${payload.userId}::uuid
+          and candidate_user_id = ${payload.candidateUserId}::uuid`,
+    'objects',
+  );
+  if (offer === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (offer.withdrawn) {
+    drop(ctx, event, 'withdrawn');
+    return;
+  }
+  const recipient = await socialRecipient(ctx.db, {
+    actorId: payload.userId,
+    recipientId: payload.candidateUserId,
+  });
+  if (recipient === null) {
+    drop(ctx, event, 'no_recipient');
+    return;
+  }
+  const row = helpOfferRow({ offererId: payload.userId, utcDate: utcDateOf(now) });
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+type ClaimSubject = { user_id: string; person_id: string; status: string };
+
+function isDecision(status: string): status is 'approved' | 'rejected' | 'revoked' {
+  return status === 'approved' || status === 'rejected' || status === 'revoked';
+}
+
+// A decided claim tells its claimant how it was decided: one row per claim and decision, pushed
+// singly, never emailed.
+async function claimDecided(payload: ClaimDecidedEvent, ctx: JobContext): Promise<void> {
+  const { event } = payload;
+  // index: claims_pkey
+  const [claim] = await ctx.db.execute<ClaimSubject>(
+    sql`select user_id, person_id, status from claims where id = ${payload.claimId}::uuid`,
+    'objects',
+  );
+  if (claim === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  const { status } = claim;
+  if (!isDecision(status)) {
+    drop(ctx, event, 'undecided');
+    return;
+  }
+  const claimant = await accountOf(ctx, claim.user_id);
+  if (claimant?.status !== 'active') {
+    drop(ctx, event, 'recipient_inactive');
+    return;
+  }
+  const row = claimDecisionRow({
+    claimId: payload.claimId,
+    personId: claim.person_id,
+    decision: status,
+  });
+  const recipient = { userId: claim.user_id, notificationSettings: claimant.notification_settings };
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+type RepostSubject = {
+  author_id: string;
+  repost_of: string | null;
+  status: string;
+  original_status: string | null;
+  original_author: string | null;
+};
+
+// A live repost tells the original's author, in one grouped entry per original and day.
+async function repost(payload: RepostEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event } = payload;
+  // index: posts_pkey (twice)
+  const [subject] = await ctx.db.execute<RepostSubject>(
+    sql`select r.author_id, r.repost_of, r.status,
+               o.status as original_status, o.author_id as original_author
+        from posts r left join posts o on o.id = r.repost_of
+        where r.id = ${payload.repostId}::uuid`,
+    'objects',
+  );
+  if (subject === undefined || subject.repost_of === null || subject.original_author === null) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (subject.status !== 'live' || subject.original_status !== 'live') {
+    drop(ctx, event, 'not_live');
+    return;
+  }
+  const recipient = await socialRecipient(ctx.db, {
+    actorId: subject.author_id,
+    recipientId: subject.original_author,
+  });
+  if (recipient === null) {
+    drop(ctx, event, 'no_recipient');
+    return;
+  }
+  const row = repostRow({
+    originalId: subject.repost_of,
+    repostId: payload.repostId,
+    actorId: subject.author_id,
     utcDate: utcDateOf(now),
   });
   const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
@@ -695,16 +852,61 @@ async function accountNoticeOfModeration(
   finish(ctx, event, { recipients: 1, inserted });
 }
 
+// The admin's decision on a claimed person's links (E-ADM-49) tells the person's owner, whoever
+// the event names: the person is the subject, and its `claimed_by` user the recipient (04 section
+// 4.2). Dated per person; pushed singly, never emailed.
+async function linksNotice(
+  payload: AccountNoticeEvent,
+  kind: 'links_approved' | 'links_rejected',
+  ctx: JobContext,
+  now: Date,
+): Promise<void> {
+  const { event } = payload;
+  if (payload.subjectType !== 'person') {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  // index: people_pkey
+  const [person] = await ctx.db.execute<{ id: string; claimed_by: string | null }>(
+    sql`select id, claimed_by from people where id = ${payload.subjectId}::uuid`,
+    'objects',
+  );
+  if (person === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (person.claimed_by === null) {
+    drop(ctx, event, 'unclaimed');
+    return;
+  }
+  const owner = await accountOf(ctx, person.claimed_by);
+  if (owner?.status !== 'active') {
+    drop(ctx, event, 'recipient_inactive');
+    return;
+  }
+  const row = accountNoticeRow({
+    recipientId: person.claimed_by,
+    kind,
+    subjectType: 'person',
+    subjectId: person.id,
+    utcDate: utcDateOf(now),
+  });
+  const recipient = {
+    userId: person.claimed_by,
+    notificationSettings: owner.notification_settings,
+  };
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
 async function accountNotice(
   payload: AccountNoticeEvent,
   ctx: JobContext,
   now: Date,
 ): Promise<void> {
   const { event, kind } = payload;
-  // The two links notices are not written yet.
   if (kind === 'links_approved' || kind === 'links_rejected') {
-    ctx.log.warn('notify.event.unsupported', { notifyEvent: event, kind });
-    return;
+    return linksNotice(payload, kind, ctx, now);
   }
   if (kind !== 'export_ready') {
     return accountNoticeOfModeration(payload, ctx, now);
@@ -863,7 +1065,7 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
   const { event } = payload;
   const read = await readNewCandidacy(
     ctx.db,
-    { candidacyId: payload.candidacyId, bundleId: payload.bundleId },
+    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
     ctx.flags,
   );
   if ('dropped' in read) {
@@ -897,35 +1099,6 @@ async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promis
     }
   }
   finish(ctx, event, totals);
-}
-
-type RegistrationSubject = {
-  id: string;
-  person_id: string;
-  status: string;
-  office_id: string;
-  reported: boolean;
-  bundle_status: string | null;
-};
-
-// Step 1 of a registration: the candidacy, its office and what the still-true rule reads.
-async function registrationSubject(
-  ctx: JobContext,
-  payload: NewRegistrationEvent,
-): Promise<RegistrationSubject | null> {
-  // index: candidacies_pkey; elections_pkey; reports_target; data_bundles_pkey
-  const [subject] = await ctx.db.execute<RegistrationSubject>(
-    sql`select c.id, c.person_id, c.status, e.office_id,
-               exists (select 1 from reports r
-                       where r.target_type = 'candidacy' and r.target_id = c.id
-                         and r.status = 'open') as reported,
-               (select b.status from data_bundles b where b.id = ${payload.bundleId}::uuid) as bundle_status
-        from candidacies c
-        join elections e on e.id = c.election_id
-        where c.id = ${payload.candidacyId}::uuid`,
-    'objects',
-  );
-  return subject ?? null;
 }
 
 // The office's followers and the users with an open declaration on it, active, once each; one batch
@@ -971,24 +1144,16 @@ async function heartbeat(ctx: JobContext): Promise<void> {
 // reverted bundle, is told nothing. Pushes debounced 60 seconds per user, no email.
 async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  const subject = await registrationSubject(ctx, payload);
-  if (subject === null) {
-    drop(ctx, event, 'gone');
+  const found = await readFilingSubject(
+    ctx.db,
+    { candidacyId: payload.candidacyId, bundleId: payload.bundleId, now: ctx.now() },
+    event,
+  );
+  if ('dropped' in found) {
+    drop(ctx, event, found.dropped);
     return;
   }
-  if (subject.status !== 'committee_registered') {
-    drop(ctx, event, 'not_notifiable');
-    return;
-  }
-  if (subject.reported) {
-    drop(ctx, event, 'reported');
-    return;
-  }
-  // A reverted bundle cancels its notices.
-  if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
-    drop(ctx, event, 'bundle_not_loaded');
-    return;
-  }
+  const { subject } = found;
   const row = newRegistrationRow({
     candidacyId: subject.id,
     officeId: subject.office_id,
@@ -1143,9 +1308,11 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'new_money':
         return newMoney(payload, ctx);
       case 'repost':
-        // Reposts are not written yet.
-        ctx.log.warn('notify.event.unsupported', { notifyEvent: payload.event });
-        return;
+        return repost(payload, ctx, now);
+      case 'help_offer':
+        return helpOffer(payload, ctx, now);
+      case 'claim_decided':
+        return claimDecided(payload, ctx);
       default:
         return assertNever(payload);
     }

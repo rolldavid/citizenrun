@@ -103,6 +103,13 @@ export const SELECTORS = {
     uploadDiscard: 'feed.upload-discard',
     // A post the viewer made in this session, under the app bar.
     ownPost: 'feed.own-post',
+    // The line over a repost or an office share, and a single reposter's note under the header.
+    repostHeader: 'feed.repost-header',
+    itemNote: derived<'note'>('feed.item', () => 'feed.item-note'),
+    // The share menu's Repost item.
+    itemRepost: 'feed.item-repost',
+    // Home's Messages button in the compact app bar.
+    messagesButton: 'feed.messages-button',
   },
   post: {
     // Create: the pick stage.
@@ -154,6 +161,14 @@ export const SELECTORS = {
     signIn: 'post.sign-in',
     deleteConfirm: 'post.delete-confirm',
     dialog: 'post.dialog',
+    // The post page's Repost control and its count, and the repost dialog with its parts.
+    repostButton: 'post.repost-button',
+    repostCount: 'post.repost-count',
+    repostDialog: 'post.repost-dialog',
+    repostNote: 'post.repost-note',
+    repostError: 'post.repost-error',
+    repostCancel: 'post.repost-cancel',
+    repostConfirm: 'post.repost-confirm',
   },
   office: {
     screen: 'office.screen',
@@ -196,6 +211,9 @@ export const SELECTORS = {
       'office.effort-assumption',
       (key: string) => `office.effort-assumption-${key}`,
     ),
+    // Each candidate who filed, and the `more` button of each such row, which offers Report.
+    candidateRow: 'office.candidate-row',
+    candidateMenu: 'office.candidate-menu',
     // The people who say they are running: the block, each row from 0 in order, and Show all.
     declaredRunners: 'office.declared-runners',
     declaredRunner: derived('office.declared-runner', (index: string) => {
@@ -248,6 +266,11 @@ export const SELECTORS = {
     publicConfirm: 'run.public-confirm',
     withdraw: 'run.withdraw',
     withdrawConfirm: 'run.withdraw-confirm',
+    // "Did you file using the app?": the dialog and its three buttons.
+    surveyDialog: 'run.survey-dialog',
+    surveyYes: 'run.survey-yes',
+    surveyNo: 'run.survey-no',
+    surveySkip: 'run.survey-skip',
   },
   explore: {
     screen: 'explore.screen',
@@ -327,6 +350,8 @@ export const SELECTORS = {
     mapUnsupported: 'explore.map-unsupported',
     mapRetry: 'explore.map-retry',
     retry: 'explore.retry',
+    // A person row of search, between the offices and the accounts.
+    searchPerson: 'explore.search-person',
     // An account row of search.
     searchAccount: 'explore.search-account',
   },
@@ -341,6 +366,41 @@ export const SELECTORS = {
     retry: 'activity.retry',
     // Follow on the row of a single new follower.
     followBack: 'activity.follow-back',
+    // "This is me" on a claim prompt, pinned or in its day.
+    claimAction: 'activity.claim-action',
+  },
+  messages: {
+    // The list of conversations of the inbox, and of Requests.
+    inbox: 'messages.inbox',
+    requestsList: 'messages.requests',
+    requestsTab: 'messages.requests-tab',
+    newMessage: 'messages.new',
+    // Each conversation row.
+    row: 'messages.row',
+    // The recipient picker's field, and each account in it.
+    pickerSearch: 'messages.picker-search',
+    pickerRow: 'messages.picker-row',
+    // The thread: its list of messages, each bubble, and "Seen" under the last one read.
+    thread: 'messages.thread',
+    bubble: 'messages.bubble',
+    seen: 'messages.seen',
+    // The composer's field, its send button and its photo button.
+    composer: 'messages.composer',
+    send: 'messages.send',
+    attach: 'messages.attach',
+    // The line that stands in the composer's place while a reply is awaited.
+    waitError: 'messages.wait-error',
+    // The line under the app bar of a help thread while the candidate has no approved claim.
+    unverified: 'messages.unverified',
+    // Accept and Decline, in the composer's place in a request.
+    requestAccept: 'messages.request-accept',
+    requestDecline: 'messages.request-decline',
+    // The button that opens the conversation's menu.
+    menu: 'messages.menu',
+    // The unread count on the Messages entry point: Home's app bar, or the rail.
+    unreadBadge: 'messages.unread-badge',
+    // The list pane beside the thread on a wide window.
+    listPane: 'messages.list-pane',
   },
   profile: {
     screen: 'profile.screen',
@@ -365,6 +425,14 @@ export const SELECTORS = {
     // The grid of posts, and each cell by its post's id.
     postGrid: 'profile.post-grid',
     postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
+    // "Message" on another user's profile.
+    messageButton: 'profile.message-button',
+    // The viewer's own profile once they own a person: the way to the public page.
+    claimedLink: 'profile.claimed-link',
+    // "People who offered to help", in the Running tab.
+    supporters: 'profile.supporters',
+    supporterRow: 'profile.supporter-row',
+    supporterMessage: 'profile.supporter-message',
   },
   person: {
     miniMap: 'person.mini-map',
@@ -378,6 +446,46 @@ export const SELECTORS = {
     // The fixed row that opens the person's Funding where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',
+    // The header's parts: the status tag, "Created from public filings" and the campaign's website.
+    badge: 'person.badge',
+    unclaimedNote: 'person.unclaimed-note',
+    website: 'person.website',
+    // The actions of a person's page. "I'll help" is the same button on an account's page.
+    follow: 'person.follow',
+    helpButton: 'person.help-button',
+    donate: 'person.donate',
+    donateDomain: 'person.donate-domain',
+    volunteer: 'person.volunteer',
+    volunteerDomain: 'person.volunteer-domain',
+    claim: 'person.claim',
+    // The owner's own controls.
+    editProfile: 'person.edit-profile',
+    editLinks: 'person.edit-links',
+    changePhoto: 'person.change-photo',
+    // The notices under the header.
+    claimNotice: 'person.claim-notice',
+    helpNotice: 'person.help-notice',
+    photoNotice: 'person.photo-notice',
+    photoRetry: 'person.photo-retry',
+    // "Is this you?": the form, then the instruction with its code.
+    claimDialog: 'person.claim-dialog',
+    claimWebsite: 'person.claim-website',
+    claimEmail: 'person.claim-email',
+    claimCancel: 'person.claim-cancel',
+    claimConfirm: 'person.claim-confirm',
+    claimCode: 'person.claim-code',
+    claimDone: 'person.claim-done',
+    // The owner's links sheet.
+    linksSheet: 'person.links-sheet',
+    linksWebsite: 'person.links-website',
+    linksDonate: 'person.links-donate',
+    linksVolunteer: 'person.links-volunteer',
+    linksSave: 'person.links-save',
+    // The filing timeline: a candidacy's menu, its one action's menu and the list's own page.
+    timeline: 'person.timeline',
+    candidacyMenu: 'person.candidacy-menu',
+    matchMenu: 'person.match-menu',
+    timelineSource: 'person.timeline-source',
   },
   settings: {
     rowProfile: 'settings.row-profile',
@@ -481,6 +589,10 @@ export const SELECTORS = {
     logoutAllDialog: 'settings.logout-all-dialog',
     logoutAllCancel: 'settings.logout-all-cancel',
     logoutAllConfirm: 'settings.logout-all-confirm',
+    // "Who can message me" on the privacy screen.
+    dmPolicy: 'settings.dm-policy',
+    // "Let people offer to help my campaign" on the privacy screen.
+    privacyHelp: 'settings.privacy-help',
   },
   shell: {
     // A screen's back button in the app bar.
@@ -545,6 +657,10 @@ export const SELECTORS = {
     noCommitteeMoneyReport: 'funding.no-committee-money-report',
     notShown: 'funding.not-shown',
     footer: 'funding.footer',
+    // The campaign's own spending as filed, the state lobbying reports and where the money comes from.
+    groupSpending: 'funding.group-spending',
+    groupLobbying: 'funding.group-lobbying',
+    sources: 'funding.sources',
     underReview: 'funding.under-review',
     // A row's detail sheet: its links by position, its committee page, its report and its share.
     detail: 'funding.detail',
@@ -658,7 +774,8 @@ export const SELECTORS = {
           | 'money-line-detail'
           | 'money-line-detail-list'
           | 'money-line-list'
-          | 'money-line-report'}`,
+          | 'money-line-report'
+          | 'actions'}`,
       ) => {
         const [n = '', part = ''] = at.split(':');
         return `record.topic-${n}-${part}`;
@@ -676,6 +793,18 @@ export const SELECTORS = {
         return `record.topic-${n}-family-${m}-${part}`;
       },
     ),
+    // The lens over the topics: "Your issues" or "All topics".
+    lens: 'record.lens',
+    // Under each body, by position from 0: its attendance lines and its committee seats.
+    bodyAttendance: derived('record.body', (n: string) => `record.body-${n}-attendance`),
+    bodyCommittees: derived('record.body', (n: string) => `record.body-${n}-committees`),
+    // The executive block, its latest actions by position from 0, and its "See all".
+    executive: 'record.executive',
+    executiveRow: derived('record.executive-row', (n: string) => `record.executive-row-${n}`),
+    executiveAll: 'record.executive-all',
+    // The disclosures and ethics records, each by position from 0.
+    documents: 'record.documents',
+    document: derived('record.document', (n: string) => `record.document-${n}`),
     // The owner's reply editor and the dialog that confirms a removal.
     replyEditor: 'record.reply-editor',
     replyEditorPart: derived(
@@ -709,12 +838,18 @@ export const SELECTORS = {
     issueMoneyLine: 'record.issue-money-line',
     vote: derived('record.vote', (n: string) => `record.vote-${n}`),
     voteReceipt: derived('record.vote', (n: string) => `record.vote-${n}-receipt`),
+    // Where a vote row was read: its marker, by position from 0.
+    voteSource: derived('record.vote-source', (n: string) => `record.vote-source-${n}`),
     voteDetail: 'record.vote-detail',
     voteDetailPart: derived(
       'record.vote-detail',
       (part: 'source' | 'measure' | 'report-vote' | 'report-label' | 'share') =>
         `record.vote-detail-${part}`,
     ),
+  },
+  // A person's executive actions on a page of their own.
+  actions: {
+    list: 'actions.list',
   },
   measure: {
     screen: 'measure.screen',

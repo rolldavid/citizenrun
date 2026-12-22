@@ -1,0 +1,210 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 20:01:23.428994+00",
+      "2024-12-11 12:03:06.530382+00",
+      "{}",
+      "ocd-vote/acf83801-6e12-4d18-b493-daffbefa1b5e",
+      "",
+      "Motion to substitute Minority Report for Committee Report failed.",
+      "{}",
+      "2024-02-22T19:44:37+00:00",
+      "fail",
+      "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+      null,
+      "69eb0212-9af0-4fbf-9c94-943b219b0639",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "00f41e2c-0bdc-4735-94c9-319529482a9c",
+        "yes",
+        "24",
+        "ocd-vote/acf83801-6e12-4d18-b493-daffbefa1b5e"
+      ],
+      [
+        "7a9edf20-45ca-436c-a942-4371d6f449fa",
+        "no",
+        "33",
+        "ocd-vote/acf83801-6e12-4d18-b493-daffbefa1b5e"
+      ],
+      [
+        "f341ae24-cc71-4af7-a04a-a67b09d6c8ea",
+        "absent",
+        "3",
+        "ocd-vote/acf83801-6e12-4d18-b493-daffbefa1b5e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-01 20:50:31.535683+00",
+      "2024-04-11 08:00:41.111087+00",
+      "{}",
+      "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+      "HB 4059",
+      "Relating to brassica production in the Willamette Valley Protected District; declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "69eb0212-9af0-4fbf-9c94-943b219b0639",
+      "2024-02-05T16:09:01+00:00",
+      "2024-04-10T21:29:11+00:00",
+      "Chapter 78, (2024 Laws): Effective date April 4, 2024.",
+      "2024-03-19T18:45:47+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cd4732db-34ab-436f-8c17-84eaeb2a146c",
+        "A-Engrossed",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "313350db-fe32-4755-b102-da654d59994f",
+        "B-Engrossed",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "9064393e-d6f2-4f32-847a-ccb6826653a9",
+        "Enrolled",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "4b705214-cdc0-4e74-b9fd-6dfa5d17477d",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "7fb4024c-3eb0-4ac5-9269-aef92cc9ebc0",
+        "House Minority Amendments to Introduced",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "4b8ff283-01f5-409c-ac9d-546b8e0391b7",
+        "Introduced",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "3dfd05a7-b544-4d50-98dc-1b97444535bd",
+        "Minority Report A-Engrossed",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "8f7fc616-042e-40f0-aedf-5fec4e55db81",
+        "Minority Report to B-Engrossed",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "af02356a-312f-4c74-ae35-80d73899da90",
+        "Senate Amendments to A-Engrossed",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "318ee613-7e7e-41bf-932a-a025ddcd6a4c",
+        "Senate Minority Amendments to A-Engrossed",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "96b9c513-b8dc-4b2c-a961-e52ff17a6fb8",
+        "HALNRW Amendment -9",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ],
+      [
+        "755ad746-7401-4ce8-938c-384ef5a0e8c2",
+        "SNR Amendment -A21",
+        "",
+        "ocd-bill/9ba4dad5-f543-4cfc-a07b-5da4eef903ce",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

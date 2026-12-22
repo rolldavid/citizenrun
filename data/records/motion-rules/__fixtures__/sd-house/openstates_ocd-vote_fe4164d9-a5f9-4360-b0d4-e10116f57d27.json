@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-12 23:07:32.237673+00",
+      "2025-09-10 06:09:28.562567+00",
+      "{}",
+      "ocd-vote/fe4164d9-a5f9-4360-b0d4-e10116f57d27",
+      "",
+      "Conference Committee report not adopted, no committee appointed",
+      "{}",
+      "2025-03-12",
+      "pass",
+      "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+      null,
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "0",
+      "https://sdlegislature.gov/api/Votes/82541"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ab3bd1de-9ebd-47da-aaa3-1b03f643b520",
+        "yes",
+        "39",
+        "ocd-vote/fe4164d9-a5f9-4360-b0d4-e10116f57d27"
+      ],
+      [
+        "77e38d39-4847-431d-a6f5-39eda2f84d24",
+        "no",
+        "31",
+        "ocd-vote/fe4164d9-a5f9-4360-b0d4-e10116f57d27"
+      ],
+      [
+        "b034f302-9a1c-42e2-9871-3f71985646eb",
+        "excused",
+        "0",
+        "ocd-vote/fe4164d9-a5f9-4360-b0d4-e10116f57d27"
+      ],
+      [
+        "0584b0d0-7604-4736-8956-880d3a17ce70",
+        "absent",
+        "0",
+        "ocd-vote/fe4164d9-a5f9-4360-b0d4-e10116f57d27"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-29 00:24:10.976571+00",
+      "2025-03-12 23:03:42.115981+00",
+      "{}",
+      "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+      "SB 113",
+      "provide protections for parental rights.",
+      "{bill}",
+      "{Education,Liability,\"Parental Control\",\"State Affairs and Government\",Students}",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "05d5aa42-c2b0-4c7c-8805-2c0fbc54a862",
+      "2025-01-29",
+      "2025-03-12",
+      "Conference Committee Report adopted , Passed, YEAS 5, NAYS 1",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d4771b1f-1052-4eb4-9c2b-59f2f0e2a966",
+        "Introduced",
+        "2025-01-28",
+        "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+        "{}",
+        ""
+      ],
+      [
+        "638ad461-5920-4bbd-ae78-bd4139479cb3",
+        "Senate State Affairs Engrossed",
+        "2025-02-07",
+        "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+        "{}",
+        ""
+      ],
+      [
+        "f21a5602-6688-4480-8c0a-e94ab3b55339",
+        "House Engrossed",
+        "2025-03-06",
+        "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+        "{}",
+        ""
+      ],
+      [
+        "2ba6b58c-2547-4fab-b5cb-0f9b36f59aea",
+        "113A",
+        "",
+        "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+        "{}",
+        ""
+      ],
+      [
+        "6d171ab0-87cc-409a-af3e-68667051f783",
+        "113C",
+        "",
+        "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+        "{}",
+        ""
+      ],
+      [
+        "60426851-eade-4a4f-ae58-a3b5215e3952",
+        "113F",
+        "",
+        "ocd-bill/6d0faa16-df80-48f4-acdc-a4b62dc70ae6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,7 +1,10 @@
 # The Secretary of State combines the consent and petition in one packet. The first page
 # places county candidates with state candidates, despite the federal packet filenames.
 # Campaign finance registration is online at campaignfinance.vermont.gov.
+# The primary and independent packets specify August 11 or November 3,
+# 2026. Keep the undated local forms and the revised write-in registration.
 - id: vt-primary-state-county
+  past_sha256: 3306849711f6e11baac17fdffb8263e6ad08e1607d2b5c2d02a6151f96134360
   kind: petition
   title: 2026 August Primary Major Party Petition, Consent & Financial Disclosure for Statewide, General Assembly & County Candidates
   office_types: &state_county
@@ -19,39 +22,48 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_august_primary_major_party_petition_consent_financial_disclosure_statewide_general_assembly.pdf
-  field_map: data/forms/vt/vt-primary-state-county.fieldmap.yaml
+  # Recheck against the next blank before reactivating data/forms/vt/vt-primary-state-county.fieldmap.yaml
+  field_map: null
 - id: vt-primary-federal
+  past_sha256: 9ba72cb9de1a54695e9e8c6927fd086d59a756d5082f45f9dc57e4fbf92b1245
   kind: petition
   title: 2026 August Primary Major Party Petition & Consent for Federal Candidates
   office_types: [us-house, us-senate]
   jurisdiction_key: null
   ballot_line: null
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_august_primary_major_party_petition_consent_federal_county.pdf
-  field_map: data/forms/vt/vt-primary-federal.fieldmap.yaml
+  # Recheck against the next blank before reactivating data/forms/vt/vt-primary-federal.fieldmap.yaml
+  field_map: null
 - id: vt-independent-state-county
+  past_sha256: 4a88c79890e1b34ec9d10a55040973ef8e46eebe8f5b11e4fd74652d2da8e9a4
   kind: petition
   title: 2026 General Election Independent Petition, Consent & Financial Disclosure for Statewide, General Assembly & County Candidates
   office_types: *state_county
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_financial_disclosure_statewide_general_assembly.pdf
-  field_map: data/forms/vt/vt-independent-state-county.fieldmap.yaml
+  # Recheck against the next blank before reactivating data/forms/vt/vt-independent-state-county.fieldmap.yaml
+  field_map: null
 - id: vt-independent-federal
+  past_sha256: 19a597b0df364402d5aedf885e6354c291bd84252254b02fbc293ef00d4ed8f5
   kind: petition
   title: 2026 General Election Independent Petition & Consent for Federal Candidates
   office_types: [us-house, us-senate]
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_federal_county.pdf
-  field_map: data/forms/vt/vt-independent-federal.fieldmap.yaml
+  # Recheck against the next blank before reactivating data/forms/vt/vt-independent-federal.fieldmap.yaml
+  field_map: null
 - id: vt-independent-justice-of-the-peace
+  past_sha256: 5a75da014b6bb2380a86ce3c02f760520add74fab085d6cf501772cf1c4582f6
   kind: petition
   title: 2026 General Election Independent Petition & Consent for Justice of the Peace
   office_types: [trial-judge]
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_justice_of_the_peace.pdf
-  field_map: data/forms/vt/vt-independent-justice-of-the-peace.fieldmap.yaml
+  # Recheck against the next blank before reactivating data/forms/vt/vt-independent-justice-of-the-peace.fieldmap.yaml
+  field_map: null
 - id: vt-write-in-registration
   kind: declaration
   title: Vermont Write-in Candidate Registration Form

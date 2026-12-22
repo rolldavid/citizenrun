@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-20 23:03:37.387342+00",
+      "2025-11-30 06:03:35.394016+00",
+      "{}",
+      "ocd-vote/ee29ca91-669c-4025-b494-ecc615bc15e3",
+      "",
+      "S Concur:Passed 20-11-0-0-0",
+      "{}",
+      "2025-02-20T21:40:50+00:00",
+      "pass",
+      "ocd-bill/273d80eb-6516-4160-8358-ab793cdd4b03",
+      null,
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b5ec6531-6e3a-4dc2-8667-21ee0d8963a3",
+        "yes",
+        "20",
+        "ocd-vote/ee29ca91-669c-4025-b494-ecc615bc15e3"
+      ],
+      [
+        "10348fe9-1e66-448d-8951-4c2d74870c7d",
+        "no",
+        "11",
+        "ocd-vote/ee29ca91-669c-4025-b494-ecc615bc15e3"
+      ],
+      [
+        "d0525c44-d43d-4e63-98e1-27f6fb4e950b",
+        "absent",
+        "0",
+        "ocd-vote/ee29ca91-669c-4025-b494-ecc615bc15e3"
+      ],
+      [
+        "c3fc1cff-c6be-4add-a34b-b864426e8f9c",
+        "excused",
+        "0",
+        "ocd-vote/ee29ca91-669c-4025-b494-ecc615bc15e3"
+      ],
+      [
+        "06987aae-4296-4f39-be13-568f2cae61d0",
+        "other",
+        "0",
+        "ocd-vote/ee29ca91-669c-4025-b494-ecc615bc15e3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-20 06:48:02.358169+00",
+      "2025-03-03 20:58:29.118932+00",
+      "{\"chapter\": \"CH0028\", \"wy_bill_id\": 12217, \"effective_date\": \"2026-01-01\", \"wy_enrolled_number\": \"SEA0019\"}",
+      "ocd-bill/273d80eb-6516-4160-8358-ab793cdd4b03",
+      "SF 48",
+      "Business property exemption.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "2024-12-20T01:28:03+00:00",
+      "2025-02-25T00:46:05+00:00",
+      "Assigned Chapter Number 28",
+      "2025-02-20T18:41:10+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0a072ecc-df5a-4fa5-a29a-7f8146543ce3",
+        "Introduced",
+        "",
+        "ocd-bill/273d80eb-6516-4160-8358-ab793cdd4b03",
+        "{}",
+        ""
+      ],
+      [
+        "b0c9cf03-6941-4035-9118-36341c997512",
+        "Enrolled",
+        "",
+        "ocd-bill/273d80eb-6516-4160-8358-ab793cdd4b03",
+        "{}",
+        ""
+      ],
+      [
+        "81dd9a17-9948-43f8-8ff1-66cb60ecbc9a",
+        "Amendment SF0048H3001 (3rd reading) - Representative Sherwood (Corrected, Corrected, Failed)",
+        "",
+        "ocd-bill/273d80eb-6516-4160-8358-ab793cdd4b03",
+        "{\"sponsor\": \"Representative Sherwood\", \"amendmentNumber\": \"SF0048H3001\"}",
+        ""
+      ],
+      [
+        "cb16289f-5115-4478-bf0c-4414433f9d00",
+        "Amendment SF0048H3002 (3rd reading) - Representative Sherwood (Failed)",
+        "",
+        "ocd-bill/273d80eb-6516-4160-8358-ab793cdd4b03",
+        "{\"sponsor\": \"Representative Sherwood\", \"amendmentNumber\": \"SF0048H3002\"}",
+        ""
+      ],
+      [
+        "64a5abfb-6e57-46bc-9824-d2d0357a8ec2",
+        "Amendment SF0048H3003 (3rd reading) - Representative Filer (Adopted)",
+        "",
+        "ocd-bill/273d80eb-6516-4160-8358-ab793cdd4b03",
+        "{\"sponsor\": \"Representative Filer\", \"amendmentNumber\": \"SF0048H3003\"}",
+        ""
+      ]
+    ]
+  }
+}

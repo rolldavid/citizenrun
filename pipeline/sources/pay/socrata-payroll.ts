@@ -214,6 +214,12 @@ export function parsePayrollAnswer(
       year,
       unit: { pid6: dataset.jurisdiction_key.slice('census:'.length) },
       position,
+      ...(dataset.year_column === 'year' &&
+      dataset.period === 'year' &&
+      dataset.rate_kind === 'rate' &&
+      given !== null
+        ? { annual_observed: true }
+        : {}),
       rate,
       paid_cents: paid,
       health_cents: null,

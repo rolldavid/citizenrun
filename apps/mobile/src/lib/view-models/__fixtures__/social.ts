@@ -99,6 +99,8 @@ export function fixtureUserProfile(overrides: Partial<UserProfile> = {}): UserPr
     counts: { posts: 6, followers: 48, following: 31 },
     running: [],
     isSelf: false,
+    canMessage: false,
+    help: null,
     ...overrides,
   };
 }
@@ -286,7 +288,15 @@ export function fixtureBlockFlow(overrides: Partial<BlockFlow> = {}): BlockFlow 
 
 /** The share menu, closed unless overridden. */
 export function fixtureShareMenu(overrides: Partial<ShareMenuViewModel> = {}): ShareMenuViewModel {
-  return { open: false, items: [], notice: null, onSelect: noop, onClose: noop, ...overrides };
+  return {
+    open: false,
+    items: [],
+    extraItems: [],
+    notice: null,
+    onSelect: noop,
+    onClose: noop,
+    ...overrides,
+  };
 }
 
 /** No message to show. */

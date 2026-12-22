@@ -26,6 +26,7 @@ import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
 import { BundleRowInvalid, gzipFixed, sha256Hex } from '../bundle/files.ts';
+import { currentLoads } from '../bundle/load-status.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { recordResolutions, runRecordsDisputeLoop } from '../disputes/records.ts';
 import type { RecordsDisputeOutcome } from '../disputes/records.ts';
@@ -124,6 +125,7 @@ import { loadHolderIndex } from './executive-holders.ts';
 import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
+import { activeReferenceFailure, retryReferences } from './bundle-references.ts';
 import { applyVisibility } from './bundle-visibility.ts';
 import {
   POSITION_SUMMARIES_FILE,
@@ -984,7 +986,11 @@ export async function runRecordsBundle(
     }).sort(([a], [b]) => byteOrder(a, b)),
   );
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
-  if (sameInputs(last, fingerprint)) {
+  const loads = await currentLoads(ctx.bucket, ctx.now);
+  if (
+    sameInputs(last, fingerprint) &&
+    !retryReferences(loads, loaded.people.fullVersion, last, ctx.now)
+  ) {
     ctx.log.info('records.bundle_skipped', { reason: 'nothing_new' });
     return outcome([{ name: 'bundle_skipped', passed: true, detail: 'nothing_new' }], null);
   }
@@ -1050,6 +1056,7 @@ export async function runRecordsBundle(
     });
   }
   const serviceFailures = new Map<string, number>();
+  const documentFailures = new Map<string, number>();
   const checks: GateResult[] = [
     ...checkRecordsGates(rows, { families: assembled.families, previous: loaded.previous }),
     ...perBodyChecks(
@@ -1060,6 +1067,9 @@ export async function runRecordsBundle(
       publishers: publishers.block,
       texts: documents.texts,
       knownPerson: (key) => loaded.people.known.has(key),
+      onFailure: (reason) => {
+        documentFailures.set(reason, (documentFailures.get(reason) ?? 0) + 1);
+      },
     }),
     serviceGate(service, {
       onFailure: (scope, reason) => {
@@ -1080,6 +1090,9 @@ export async function runRecordsBundle(
           executiveLabelsGate(executive.parts, rows.issue_families),
         ]),
   ];
+  if (documentFailures.size > 0) {
+    ctx.log.warn('records.documents_gate_failed', { counts: Object.fromEntries(documentFailures) });
+  }
   if (serviceFailures.size > 0) {
     ctx.log.warn('records.service_gate_failed', { counts: Object.fromEntries(serviceFailures) });
   }
@@ -1213,6 +1226,14 @@ export async function runRecordsBundle(
       return refused(ctx, 'bundle_invalid', error.name);
     }
     throw error;
+  }
+  const failure = await activeReferenceFailure(ctx.bucket, loads, loaded.people.fullVersion, [
+    ...encoded,
+    ...executiveFiles,
+  ]);
+  if (failure) {
+    ctx.log.warn('records.full_dependency', { detail: failure });
+    return refused(ctx, 'active_full_references', failure);
   }
   for (const file of executiveFiles) {
     await ctx.bucket.putBytes(

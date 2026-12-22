@@ -1,0 +1,7 @@
+-- The five money scope checks take a local scope <ST>-<LOCAL> as well as federal and a state code.
+-- Every existing row passes, and the previous code writes only federal and state scopes.
+ALTER TABLE "donor_entities" DROP CONSTRAINT "donor_entities_scope_check", ADD CONSTRAINT "donor_entities_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$');--> statement-breakpoint
+ALTER TABLE "finance_filer_links" DROP CONSTRAINT "finance_filer_links_scope_check", ADD CONSTRAINT "finance_filer_links_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$');--> statement-breakpoint
+ALTER TABLE "money_person_cycles" DROP CONSTRAINT "money_person_cycles_scope_check", ADD CONSTRAINT "money_person_cycles_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$');--> statement-breakpoint
+ALTER TABLE "money_receipts" DROP CONSTRAINT "money_receipts_scope_check", ADD CONSTRAINT "money_receipts_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$');--> statement-breakpoint
+ALTER TABLE "money_scopes" DROP CONSTRAINT "money_scopes_scope_check", ADD CONSTRAINT "money_scopes_scope_check" CHECK (scope = 'federal' or scope ~ '^[A-Z]{2}(-[A-Z0-9]{2,8})?$');

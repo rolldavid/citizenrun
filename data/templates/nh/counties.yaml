@@ -1,6 +1,6 @@
 schema_version: 1
 state: 'NH'
-county_pay: 'local'
+county_pay: 'mixed'
 calendar_pages: []
 government_types:
   - key: 'county'
@@ -2464,7 +2464,12 @@ government_types:
           citation: 'RSA 652:5'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 10000
+          period: 'year'
+          source_url: 'https://gc.nh.gov/rsa/html/LVI/548/548-mrg.htm'
+          quote: 'The annual salary of the registers of probate shall be $100 per year.'
+          citation: 'RSA 548:17'
         pay_range: null
         benefits: null
         eligibility:
@@ -2514,7 +2519,12 @@ government_types:
           citation: 'RSA 652:5'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 10000
+          period: 'year'
+          source_url: 'https://gc.nh.gov/rsa/html/LVI/548/548-mrg.htm'
+          quote: 'The annual salary of the registers of probate shall be $100 per year.'
+          citation: 'RSA 548:17'
         pay_range: null
         benefits: null
         eligibility:
@@ -2564,7 +2574,12 @@ government_types:
           citation: 'RSA 652:5'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 10000
+          period: 'year'
+          source_url: 'https://gc.nh.gov/rsa/html/LVI/548/548-mrg.htm'
+          quote: 'The annual salary of the registers of probate shall be $100 per year.'
+          citation: 'RSA 548:17'
         pay_range: null
         benefits: null
         eligibility:

@@ -7,8 +7,13 @@ import type {
   MoneyGroupName,
   MoneyPeriod,
   MoneyRow,
+  MoneyScopeView,
+  MoneySourceLines,
+  MoneySpending,
   PersonMoney,
   RecipientKind,
+  SpendingPayeeRow,
+  StateLobbyingLine,
 } from '@citizenrun/shared';
 import {
   SPENDING_CHANNELS,
@@ -265,7 +270,7 @@ function federalRow(input: RowInput, slug: string, aggregateKey?: string): Money
 }
 
 export function stateRow(o: {
-  scope: 'WA' | 'LA';
+  scope: string; // a state, or a local scope `<ST>-<LOCAL>`
   cycle: number;
   filerId: string;
   entity: string;
@@ -585,7 +590,11 @@ export function moneyPeriod(over: Partial<MoneyPeriod> = {}): MoneyPeriod {
     individualsTotal: null,
     platformTotals: [],
     sources: null,
+    sourceLines: null,
     groups: [],
+    ownSpending: null,
+    spending: null,
+    totalsCheck: null,
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
     noneReportTargets: { ie: null, committeeMoney: null },
@@ -593,13 +602,27 @@ export function moneyPeriod(over: Partial<MoneyPeriod> = {}): MoneyPeriod {
   };
 }
 
-/** The person's Funding as E-FND-01 sends it: the fixed footer, and nothing else unless given. */
+/** A scope as the scope control names it, with no stored name or filing system unless given. */
+export function scopeView(
+  scope: string,
+  over: Partial<Omit<MoneyScopeView, 'scope'>> = {},
+): MoneyScopeView {
+  const level = scope === 'federal' ? 'federal' : scope.includes('-') ? 'local' : 'state';
+  return { scope, level, name: null, system: null, ...over };
+}
+
+/**
+ * The person's Funding as E-FND-01 sends it: the fixed footer, and nothing else unless given. The
+ * scopes' views follow `scopes` in its order unless given.
+ */
 export function personMoney(over: Partial<PersonMoney> = {}): PersonMoney {
+  const scopes = over.scopes ?? ['federal'];
   return {
     personId: FIXTURE_PERSON.id,
     name: FIXTURE_PERSON.name,
     scope: 'federal',
-    scopes: ['federal'],
+    scopes,
+    scopeViews: scopes.map((scope) => scopeView(scope)),
     coverage: 'covered',
     coverageLine: null,
     seat: null,
@@ -705,5 +728,156 @@ export function committeeDetail(over: Partial<CommitteeDetail> = {}): CommitteeD
     changes: [],
     itemUrl: `/committees/${committee.fecId}`,
     ...over,
+  };
+}
+
+/** The scope of an invented county of WA: a local scope, `<ST>-<LOCAL>`. */
+export const FIXTURE_COUNTY_SCOPE = 'WA-FIXCO';
+
+const SPEND_HOST = 'disclosure.example.org';
+
+type SpendPurpose = MoneySpending['purposes'][number]['purpose'];
+
+/** One organisation the campaign paid, as filed, with the filing's link. */
+export function spendingPayee(o: {
+  key: string;
+  payee: string;
+  amountCents: number;
+  purpose: SpendPurpose;
+  date: string;
+}): SpendingPayeeRow {
+  return {
+    key: o.key,
+    line: line('money.spend_row', {
+      payee: o.payee,
+      amountCents: o.amountCents,
+      purpose: o.purpose,
+      date: o.date,
+    }),
+    links: [
+      {
+        label: line('money.link_spend_report', {}),
+        url: `https://${SPEND_HOST}/filings/${o.key}`,
+        host: SPEND_HOST,
+      },
+    ],
+  };
+}
+
+/**
+ * How the campaign spent, as the server sends it: each purpose with its subtotal line (the sum the
+ * server computes, written here as data) and its payees; people paid only as one total.
+ */
+export function moneySpending(o: {
+  purposes: readonly {
+    purpose: SpendPurpose;
+    totalCents: number;
+    rows: readonly SpendingPayeeRow[];
+  }[];
+  peopleCents: number | null;
+}): MoneySpending {
+  return {
+    heading: line('money.spend_heading', {}),
+    purposes: o.purposes.map((each) => ({
+      purpose: each.purpose,
+      total: line('money.spend_purpose_total', {
+        purpose: each.purpose,
+        amountCents: each.totalCents,
+      }),
+      rows: [...each.rows],
+    })),
+    people:
+      o.peopleCents === null ? null : line('money.spend_people', { amountCents: o.peopleCents }),
+  };
+}
+
+type SourceGroup = {
+  code: string;
+  name: string;
+  kind: 'industry' | 'interest_group';
+  cents: number;
+  shareBp: number;
+};
+
+/**
+ * Where the individuals' money comes from in a period (D-946): the stored breakdown and the lines
+ * the server sends for it, largest share first as sent. Every category name is a generic industry or
+ * interest, never a company; no individual is named.
+ */
+export function moneySources(o: {
+  baseCents: number;
+  classifiedBp: number;
+  groups: readonly SourceGroup[];
+  unclassified: { cents: number; shareBp: number };
+}): { sources: NonNullable<MoneyPeriod['sources']>; sourceLines: MoneySourceLines } {
+  return {
+    sources: {
+      individuals: {
+        givers: 'individuals',
+        baseCents: o.baseCents,
+        lines: o.groups.map(({ code, kind, name, cents, shareBp }) => ({
+          code,
+          kind,
+          name,
+          cents,
+          shareBp,
+        })),
+        smallerCents: null,
+        smallerIncludesNotClassified: false,
+        notClassifiedCents: o.unclassified.cents,
+        classifiedShareBp: o.classifiedBp,
+        agreement: 'no_second_source',
+        secondSourceCents: null,
+      },
+      individualsWithheld: null,
+      committees: null,
+      schemeVersion: '1',
+      sourceUrl: 'https://docquery.fec.gov/cgi-bin/forms/C00000099/1234567/',
+      checkedAt: '2026-10-30T12:00:00.000Z',
+    },
+    sourceLines: {
+      lines: [
+        line('money.sources_classified', { classifiedBp: o.classifiedBp }),
+        line('money.sources_individuals', { amountCents: o.baseCents }),
+      ],
+      groups: [
+        ...o.groups.map((group) => ({
+          code: group.code,
+          line: line('money.sources_group', { group: group.name, shareBp: group.shareBp }),
+        })),
+        {
+          code: 'not_classified',
+          line: line('money.sources_unclassified', { shareBp: o.unclassified.shareBp }),
+        },
+      ],
+      method: line('money.sources_method', {}),
+    },
+  };
+}
+
+/** One report an organisation filed about the official, in the state scope; no lobbyist is named. */
+export function lobbyingLine(o: {
+  key: string;
+  organization: string;
+  person: string;
+  year: number;
+  amountCents: number | null;
+}): StateLobbyingLine {
+  const parties = { organization: o.organization, person: o.person, period: o.year };
+  return {
+    key: o.key,
+    kind: 'official_benefit',
+    year: o.year,
+    employerName: o.organization,
+    roleText: null,
+    benefitKind: 'entertainment',
+    amountCents: o.amountCents,
+    amountText: null,
+    sourceUrl: `https://${SPEND_HOST}/lobbying/${o.key}`,
+    checkedAt: '2026-10-30T12:00:00.000Z',
+    line:
+      o.amountCents === null
+        ? line('money.lobby_expense_no_amount', parties)
+        : line('money.lobby_expense', { ...parties, amountCents: o.amountCents }),
   };
 }

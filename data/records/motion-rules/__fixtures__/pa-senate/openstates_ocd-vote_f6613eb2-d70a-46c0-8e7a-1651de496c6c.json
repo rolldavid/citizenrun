@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-10-22 10:04:02.565757+00",
+      "2026-10-24 05:45:30.576517+00",
+      "{}",
+      "ocd-vote/f6613eb2-d70a-46c0-8e7a-1651de496c6c",
+      "RC#243",
+      "MOTION TO TABLE",
+      "{}",
+      "2025-10-21T19:35:00+00:00",
+      "fail",
+      "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=243#SB 160"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "80dad4ff-a0e6-4fa5-a18d-1d2e0b66cca3",
+        "yes",
+        "23",
+        "ocd-vote/f6613eb2-d70a-46c0-8e7a-1651de496c6c"
+      ],
+      [
+        "8116b14f-670f-482e-a2da-36e5a21c6563",
+        "no",
+        "27",
+        "ocd-vote/f6613eb2-d70a-46c0-8e7a-1651de496c6c"
+      ],
+      [
+        "826dee33-1c28-4e26-808b-9c949a346972",
+        "other",
+        "0",
+        "ocd-vote/f6613eb2-d70a-46c0-8e7a-1651de496c6c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-03 22:02:35.605128+00",
+      "2026-11-30 15:34:31.702994+00",
+      "{}",
+      "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+      "SB 160",
+      "An Act to provide appropriations from the General Fund for the expenses of the Executive, Legislative and Judicial Departments of the Commonwealth, the public debt and the public schools for the fiscal year July 1, 2025, to June 30, 2026, and for the payment of bills incurred and remaining unpaid at the close of the fiscal year ending June 30, 2025; to provide appropriations from special funds and accounts to the Executive and Judicial Departments for the fiscal year July 1, 2025, to June 30, 2026, and for the payment of bills remaining unpaid at the close of the fiscal year ending June 30, 2025; to provide for the appropriation of Federal funds to the Executive and Judicial Departments for the fiscal year July 1, 2025, to June 30, 2026, and for the payment of bills remaining unpaid at the close of the fiscal year ending June 30, 2025; and to provide for the additional appropriation of Federal and State funds to the Executive and Legislative Departments for the fiscal year July 1, 2024, to June 30, 2025, and for the payment of bills incurred and remaining unpaid at the close of the fiscal year ending June 30, 2024.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-04-03T04:00:00+00:00",
+      "2025-11-12T05:00:00+00:00",
+      "Act No. 1A of 2025",
+      "2025-10-08T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "35d0a57b-3a95-4540-b3be-ec3fe1ab9a92",
+        "Printer's No. PN1309",
+        "",
+        "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+        "{}",
+        ""
+      ],
+      [
+        "f2fbc19a-6641-4b47-9f2c-78e5dd67c8f3",
+        "Printer's No. PN1258",
+        "",
+        "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+        "{}",
+        ""
+      ],
+      [
+        "d1030852-d1c9-4396-ae6c-a703384b977d",
+        "House Amendment A02136",
+        "",
+        "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+        "{}",
+        "amendment"
+      ],
+      [
+        "634bd170-e417-4df5-a0d6-7f2071bc517c",
+        "Printer's No. PN0529",
+        "",
+        "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+        "{}",
+        ""
+      ],
+      [
+        "7f25366c-456b-43cd-a095-8751dd86687f",
+        "House Amendment A01873",
+        "",
+        "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+        "{}",
+        "amendment"
+      ],
+      [
+        "81e26a6e-6ed2-4107-bdca-99d579590ae0",
+        "House Amendment A01937",
+        "",
+        "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+        "{}",
+        "amendment"
+      ],
+      [
+        "78a35c35-c1bc-41b4-afd9-c37b1893eb2e",
+        "Printer's No. PN1225",
+        "",
+        "ocd-bill/e1f014d1-9360-4c29-8f17-29433d9837d0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

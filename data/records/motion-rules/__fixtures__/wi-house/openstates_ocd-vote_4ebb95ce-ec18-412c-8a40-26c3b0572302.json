@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:01:49.618274+00",
+      "2023-11-15 20:01:49.618292+00",
+      "{}",
+      "ocd-vote/4ebb95ce-ec18-412c-8a40-26c3b0572302",
+      "",
+      "Report adoption recommended by Committee on Judiciary, Ayes 6, Noes 1",
+      "{}",
+      "2023-01-12T06:00:00+00:00",
+      "pass",
+      "ocd-bill/75c35337-13f4-4b8f-96ec-225d8795ea0e",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "hist161203-AJR1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "451d147f-2ed3-40d5-944d-f8277f23d240",
+        "yes",
+        "6",
+        "ocd-vote/4ebb95ce-ec18-412c-8a40-26c3b0572302"
+      ],
+      [
+        "44703449-6941-4b17-a33b-c59fa800677e",
+        "no",
+        "1",
+        "ocd-vote/4ebb95ce-ec18-412c-8a40-26c3b0572302"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-07 01:51:43.198947+00",
+      "2024-04-25 07:33:52.573892+00",
+      "{\"status\": \"Status: A - Tabled\"}",
+      "ocd-bill/75c35337-13f4-4b8f-96ec-225d8795ea0e",
+      "AJR 1",
+      "Relating to: conditions for release prior to conviction, including the imposition of bail (second consideration).",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-01-06T06:00:00+00:00",
+      "2024-04-15T05:00:00+00:00",
+      "Failed to adopt pursuant to Senate Joint Resolution 1",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "52b84aa7-0eec-42f8-bbc5-a6697ce8d9f7",
+        "Joint Resolution Text",
+        "",
+        "ocd-bill/75c35337-13f4-4b8f-96ec-225d8795ea0e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

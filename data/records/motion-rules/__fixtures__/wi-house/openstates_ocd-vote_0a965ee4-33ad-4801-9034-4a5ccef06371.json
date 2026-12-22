@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:01:24.928728+00",
+      "2025-01-06 07:50:09.201216+00",
+      "{}",
+      "ocd-vote/0a965ee4-33ad-4801-9034-4a5ccef06371",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-03-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/d0c84f6f-9343-4966-aebd-a997087f7981",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "av0009-AB28"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b8135978-ea41-4fa6-8144-07d264adea40",
+        "yes",
+        "96",
+        "ocd-vote/0a965ee4-33ad-4801-9034-4a5ccef06371"
+      ],
+      [
+        "496c69cb-3a4a-4009-90d0-fc9fea6af1ff",
+        "no",
+        "0",
+        "ocd-vote/0a965ee4-33ad-4801-9034-4a5ccef06371"
+      ],
+      [
+        "084f197e-ce8e-4ba2-984b-e1db09331530",
+        "not voting",
+        "3",
+        "ocd-vote/0a965ee4-33ad-4801-9034-4a5ccef06371"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-10 20:44:24.271279+00",
+      "2024-02-23 20:09:12.861433+00",
+      "{\"status\": \"Status: A - Enacted into Law\"}",
+      "ocd-bill/d0c84f6f-9343-4966-aebd-a997087f7981",
+      "AB 28",
+      "Relating to: classifying county jailers as protective occupation participants under the Wisconsin Retirement System and the treatment of county jailers under the Municipal Employment Relations Act. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-10T06:00:00+00:00",
+      "2023-04-06T05:00:00+00:00",
+      "Published 4-7-2023",
+      "2023-03-22T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e40e1162-a176-4571-abf8-d177d46983d1",
+        "Bill Text",
+        "",
+        "ocd-bill/d0c84f6f-9343-4966-aebd-a997087f7981",
+        "{}",
+        ""
+      ],
+      [
+        "86271e37-03fd-4709-95d1-1f8fff1f1619",
+        "Assembly Amendment 1",
+        "",
+        "ocd-bill/d0c84f6f-9343-4966-aebd-a997087f7981",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

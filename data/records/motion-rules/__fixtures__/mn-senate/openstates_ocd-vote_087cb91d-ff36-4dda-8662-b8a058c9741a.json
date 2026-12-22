@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 16:22:55.359975+00",
+      "2026-11-29 16:24:34.026217+00",
+      "{}",
+      "ocd-vote/087cb91d-ff36-4dda-8662-b8a058c9741a",
+      "",
+      "Third reading Passed",
+      "{passage}",
+      "2025-04-25",
+      "pass",
+      "ocd-bill/c5b4ff5e-bf13-4bd7-a70e-d56ca51dfbcd",
+      null,
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "51c01f5e-2f06-4e15-95b5-31d64d27fe79",
+        "yes",
+        "60",
+        "ocd-vote/087cb91d-ff36-4dda-8662-b8a058c9741a"
+      ],
+      [
+        "39e7e5c7-2eaa-4062-9516-da7b5321ad0a",
+        "no",
+        "2",
+        "ocd-vote/087cb91d-ff36-4dda-8662-b8a058c9741a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-13 21:13:56.228576+00",
+      "2026-09-21 17:42:13.359055+00",
+      "{}",
+      "ocd-bill/c5b4ff5e-bf13-4bd7-a70e-d56ca51dfbcd",
+      "HF 688",
+      "Service dog provisions modified in housing accommodations for persons with disabilities.",
+      "{bill}",
+      "{\"Animals and Pets\",\"Disabilities and Access\",\"Housing and Housing Finance Agency\",\"Human Services and Human Services Department\"}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "2851d15d-2d0c-4033-a4a0-cbdccb8455d0",
+      "2025-02-13",
+      "2025-08-01",
+      "Effective date 08/01/25",
+      "2025-04-25",
+      "[{\"url\": \"https://www.revisor.mn.gov/laws/2025/0/Session+Law/Chapter/16/\", \"expires\": null, \"citation\": \"Chapter 16\", \"effective\": null, \"publication\": \"Minnesota Session Laws - 2025 Regular Session\", \"citation_type\": \"chapter\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2025/0/Session+Law/Chapter/16/\", \"expires\": null, \"citation\": \"section 256C.025 subdivision 2\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}, {\"url\": \"https://www.revisor.mn.gov/laws/2025/0/Session+Law/Chapter/16/\", \"expires\": null, \"citation\": \"section 256C.025\", \"effective\": null, \"publication\": \"Minnesota Statutes 2024\", \"citation_type\": \"final\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "593a7671-0419-40f4-8bbc-11af588fdb33",
+        "Introduction",
+        "2025-02-12",
+        "ocd-bill/c5b4ff5e-bf13-4bd7-a70e-d56ca51dfbcd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

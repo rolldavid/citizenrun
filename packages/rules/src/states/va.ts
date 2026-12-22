@@ -49,7 +49,7 @@ const LOCAL_2026 = `${BULLETINS}/2026-candidate-bulletins/2026-11-03_Local_Gen_B
 const US_HOUSE_2026 = `${BULLETINS}/2026-candidate-bulletins/2026-11-03_US_House_Gen_Bulletin_(2-23-26).pdf`;
 const HANDBOOK_2026 = `${ELECT}/media/grebhandbook/2026-updates/1_General_Registrar_FINAL_Rev.09.26.pdf`;
 const HOLIDAYS_2020 = `${LIS}?201+ful+CHAP0417`;
-const HOLIDAYS_2021 = `${LIS}?202+ful+CHAP0004`;
+const HOLIDAYS_2021 = 'https://law.lis.virginia.gov/vacode/title2.2/chapter33/section2.2-3300/';
 const CANVASS_2022 = `${LIS}?221+ful+CHAP0444`;
 
 function cite(
@@ -132,7 +132,14 @@ const PRIMARY_DATES: readonly Versioned<PrimaryDate>[] = [
   {
     validFrom: '2027-01-01',
     validTo: null,
-    rule: { date: thirdTuesdayInJune, citation: PRIMARY_THIRD_TUESDAY },
+    rule: {
+      date: thirdTuesdayInJune,
+      citation: chapterFive(
+        515,
+        '',
+        'Primaries for the nomination of candidates for offices to be voted on at the general election date in November shall be held on the third Tuesday in June next preceding such election, except that beginning with the year 2012 and in presidential election years thereafter, primaries to choose among presidential candidates may be held as provided in Article 7 (§ 24.2-544 et seq.).',
+      ),
+    },
   },
 ];
 
@@ -436,7 +443,234 @@ const CYCLE_2025 = {
   independent: 'General Tuesday, November 4, 2025 Tuesday, June 17, 2025, 7:00 p.m.',
 };
 
-/** The published cycles, then the rule as last applied in a regular cycle for the years after. */
+// Use the 2027 text for regular cycles. The filing engine has no incumbent filing or
+// withdrawal history. Give the ordinary deadline and disclose the exception in its
+// proof, without assuming that a particular candidate has five more days.
+function chapterFive(section: number, part: string, quote: string): Citation {
+  return cite(
+    `Va. Code § 24.2-${String(section)}${part}`,
+    `https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-${String(section)}/`,
+    quote,
+    '2027-01-01',
+  );
+}
+const PRIMARY_WINDOW = chapterFive(
+  522,
+  '(A) (ordinary deadline. Check the conditional extension for other candidates if a listed incumbent does not file by the deadline or withdraws before it.)',
+  'Declarations of candidacy, petitions, and receipts indicating the payment of filing fees shall be filed not earlier than noon of the ninety-second day and not later than 5:00 p.m. of the seventy-fifth day before the primary; however, if the declaration of candidacy, petitions, and a receipt indicating the payment of any filing fees for an incumbent United States Senator, member of the United States House of Representatives, member of the Senate of Virginia or the House of Delegates, member of a local governing body, mayor, or constitutional officer are not filed by 5:00 p.m. on the seventy-fifth day before the primary election, or are filed but are subsequently withdrawn before 5:00 p.m. on the seventy-fifth day before the direct primary election, any person other than the person who was the incumbent on the seventy-fifth day shall have until 5:00 p.m. on the seventieth day before the election to file such documents for the respective elective office.',
+);
+const NOVEMBER_DEADLINE = chapterFive(
+  507,
+  '',
+  'For a general election in November, by 7:00 p.m. on the third Tuesday in June',
+);
+const PARTY_CHAIR = computed(
+  'Chair or chairs of the respective party committee',
+  chapterFive(
+    522,
+    '(B)',
+    'Except as provided in subsection C, candidates for nomination shall file their declarations, petitions, and receipts with the chairman or chairmen of the several committees of the respective parties.',
+  ),
+);
+const BOARD = 'Virginia State Board of Elections';
+const BOARD_PRIMARY = computed(
+  BOARD,
+  chapterFive(
+    522,
+    '(C)',
+    'Any candidate for nomination for United States Senator, Governor, Lieutenant Governor, or Attorney General shall file with the State Board',
+  ),
+);
+const BOARD_GENERAL = computed(
+  BOARD,
+  chapterFive(
+    505,
+    '(A)',
+    'any office to be elected by the qualified voters of the Commonwealth at large or of a congressional district shall file a declaration of candidacy with the State Board',
+  ),
+);
+const REGISTRAR = 'General registrar of the county or city where the candidate resides';
+const ASSEMBLY_GENERAL = computed(
+  REGISTRAR,
+  chapterFive(
+    505,
+    '(B)',
+    'a candidate for election to the General Assembly shall file a declaration of candidacy with the general registrar of the county or city where he resides.',
+  ),
+);
+const LOCAL_GENERAL = computed(
+  REGISTRAR,
+  chapterFive(
+    505,
+    '(C)',
+    'a candidate at any election for any other office shall file a declaration of candidacy with the general registrar of the county or city where he resides.',
+  ),
+);
+const PRIMARY_SIGNATURES = chapterFive(
+  521,
+  '(A)',
+  'signed by the number of qualified voters specified in this section on and after January 1 of the year in which the election is held',
+);
+const GENERAL_SIGNATURES = chapterFive(
+  506,
+  '(A)',
+  'signed by the number of qualified voters specified in this subsection on and after January 1 of the year in which the general election is held',
+);
+
+// § 24.2-101 defines constitutional offices. In particular, an assessor or
+// miscellaneous row qualifies only on the named Virginia template.
+const CONSTITUTIONAL_KEYS = new Map([
+  ['sheriff', 'sheriff'],
+  ['district-attorney', 'commonwealths-attorney'],
+  ['county-assessor', 'commissioner-of-revenue'],
+  ['county-treasurer', 'treasurer'],
+  ['county-row-other', 'clerk-of-circuit-court'],
+]);
+
+// 2026 Special Session I, HB 30 (Chapter 1), Item 1. The minimum in
+// the filing year excludes the Speaker's salary and the January 2028 raise.
+// https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/1/
+function assemblyPrimaryFee2027(office: OfficeRef): TrackOut['fee'] {
+  const minimum = office.officeTypeId === 'state-house' ? 1_764_000 : 1_800_000;
+  if (
+    office.schedule !== JUNE_PRIMARY ||
+    office.templateKey !== office.officeTypeId ||
+    office.partisan !== true ||
+    office.payAnnualCents !== minimum
+  )
+    return null;
+  return computed(
+    { kind: 'percent_of_annual_pay', percent: 2 },
+    {
+      ...chapterFive(
+        523,
+        ' (2027 General Assembly primary, minimum salary under 2026 HB 30, Chapter 1, Item 1)',
+        "Every candidate for nomination for any office at any primary shall, before he files his declaration of candidacy, pay a fee equal to two percent of one year's minimum salary attached to the office for which he is candidate in effect in the year in which he files.",
+      ),
+      validTo: '2027-12-31',
+    },
+  );
+}
+
+function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): TrackOut {
+  const year = yearOf(contest.date);
+  const primary = track.track === 'party_primary';
+  if (
+    office.state !== STATE ||
+    year < 2027 ||
+    (office.schedule !== NOVEMBER_GENERAL && office.schedule !== JUNE_PRIMARY) ||
+    !contests(office, year).some(
+      (c) => c.kind === contest.kind && c.date === contest.date && c.party === contest.party,
+    )
+  )
+    return track;
+
+  const { officeTypeId: type, jurisdictionKind: kind } = office;
+  const statewide =
+    kind === 'state' &&
+    (['us-senate', 'governor', 'attorney-general'].includes(type) ||
+      (type === 'statewide-executive-other' && office.templateKey === 'lieutenant-governor'));
+  const congress = kind === 'state' && type === 'us-house';
+  const assembly = kind === 'state' && (type === 'state-senate' || type === 'state-house');
+  const suffix = CONSTITUTIONAL_KEYS.get(type);
+  const constitutional =
+    (kind === 'county' || kind === 'city') &&
+    suffix !== undefined &&
+    office.templateKey === `${kind}-${suffix}`;
+  const governing =
+    ((kind === 'county' && type === 'county-commission') ||
+      (kind === 'city' && type === 'city-council') ||
+      (kind === 'school_district' && type === 'school-board')) &&
+    KEY_CYCLES.has(office.templateKey);
+  const mayor =
+    kind === 'city' &&
+    type === 'mayor' &&
+    ['richmond-mayor', 'virginia-beach-mayor', 'norfolk-mayor'].includes(office.templateKey);
+  const soil =
+    kind === 'special_district' &&
+    type === 'soil-water-conservation-board' &&
+    [
+      'northern-virginia-swcd-director',
+      'prince-william-swcd-director',
+      'loudoun-swcd-director',
+      'henricopolis-swcd-director',
+    ].includes(office.templateKey);
+  if (!(statewide || congress || assembly || constitutional || governing || mayor || soil))
+    return track;
+  if ((statewide || congress || assembly || constitutional) && track.track === 'nonpartisan')
+    return track;
+  if ((soil || type === 'school-board') && track.track !== 'nonpartisan') return track;
+
+  const whereToFile = primary
+    ? statewide
+      ? BOARD_PRIMARY
+      : PARTY_CHAIR
+    : statewide || congress
+      ? BOARD_GENERAL
+      : assembly
+        ? ASSEMBLY_GENERAL
+        : LOCAL_GENERAL;
+  function fixed(
+    count: number,
+    paragraph: number,
+    quote: string,
+  ): NonNullable<TrackOut['signatures']> {
+    return computed(
+      { kind: 'fixed', count },
+      primary
+        ? chapterFive(521, `(B)(${String(paragraph)})`, quote)
+        : chapterFive(506, `(A)(${String(paragraph)})`, quote),
+    );
+  }
+  // Statewide totals have a per-district minimum. Local district counts can
+  // depend on registered voters. Neither is representable as a single number.
+  let signatures: TrackOut['signatures'] = null;
+  if (congress)
+    signatures = fixed(
+      1000,
+      2,
+      'For a candidate for the United States House of Representatives, 1,000 signatures',
+    );
+  if (assembly && type === 'state-senate')
+    signatures = fixed(250, 3, 'For a candidate for the Senate of Virginia, 250 signatures');
+  if ((assembly && type === 'state-house') || constitutional)
+    signatures = fixed(
+      125,
+      4,
+      'For a candidate for the House of Delegates or for a constitutional office, 125 signatures',
+    );
+  if (soil)
+    signatures = fixed(
+      25,
+      9,
+      'For a candidate for director of a soil and water conservation district created pursuant to Article 3 (§ 10.1-506 et seq.) of Chapter 5 of Title 10.1, 25 signatures',
+    );
+  if (
+    governing &&
+    type === 'school-board' &&
+    office.templateKey === 'virginia-beach-school-board-at-large'
+  )
+    signatures = fixed(
+      125,
+      5,
+      'For a candidate for membership on the governing body or elected school board of any county or city, 125 signatures; or if from an election district not at large containing 1,000 or fewer registered voters, 50 signatures',
+    );
+
+  return {
+    ...track,
+    fee: primary && assembly && year === 2027 ? assemblyPrimaryFee2027(office) : track.fee,
+    whereToFile,
+    signatures,
+    // These clauses date signatures, never the independent filing opening.
+    petitionOpens: computed(
+      `${String(year)}-01-01`,
+      primary ? PRIMARY_SIGNATURES : GENERAL_SIGNATURES,
+    ),
+    petitionDue: track.closesOn,
+  };
+}
+
+/** Published bulletins through 2026 and the statutory regular windows from 2027. */
 const CYCLE_SOURCES: readonly Versioned<CycleSources>[] = [
   {
     validFrom: '2022-01-01',
@@ -491,14 +725,9 @@ const CYCLE_SOURCES: readonly Versioned<CycleSources>[] = [
     validFrom: '2027-01-01',
     validTo: null,
     rule: {
-      opens: cite('Va. Code § 24.2-522', LOCAL_2025, CYCLE_2025.opens, '2023-03-20'),
-      closes: cite('Va. Code § 24.2-522', LOCAL_2025, CYCLE_2025.closes, '2023-03-20'),
-      independentHour: cite(
-        'Va. Code § 24.2-507',
-        LOCAL_2025,
-        CYCLE_2025.independent,
-        '2023-03-20',
-      ),
+      opens: PRIMARY_WINDOW,
+      closes: PRIMARY_WINDOW,
+      independentHour: NOVEMBER_DEADLINE,
     },
   },
 ];
@@ -663,7 +892,14 @@ function generalFilerTrack(
   return {
     track,
     opensOn: null,
-    closesOn: computed(closes, closes === unrolled ? INDEPENDENT_DEADLINE : DEADLINE_ON_HOLIDAY),
+    closesOn: computed(
+      closes,
+      closes === unrolled
+        ? year >= 2027
+          ? NOVEMBER_DEADLINE
+          : INDEPENDENT_DEADLINE
+        : DEADLINE_ON_HOLIDAY,
+    ),
     closesTime: computed(INDEPENDENT_CLOSES_AT, sources.independentHour),
     ...emptyTrack(),
   };
@@ -1129,7 +1365,8 @@ export const vaRules: StateRules = {
   trackSets: [PARTISAN, NONPARTISAN, MAY],
   holidays: vaHolidays,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }) => filingTracks(office, contest),
+  filingTracks: ({ office, contest }) =>
+    filingTracks(office, contest).map((track) => filingProof(office, contest, track)),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   countyPay: ({ office, year }) => countyPay(office, year),
   runPlan: (officeTypeId, track, on) => selectRunPlan(VA_RUN_PLANS, officeTypeId, track, on),

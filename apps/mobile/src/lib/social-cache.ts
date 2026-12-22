@@ -105,6 +105,35 @@ export function patchPostLiked(data: unknown, postId: string, liked: boolean): u
   });
 }
 
+/** Sets the viewer's repost of the post with this id, and on every repost of it, wherever it sits in a cached value. */
+export function patchPostReposted(data: unknown, postId: string, reposted: boolean): unknown {
+  return walk(data, (record) => {
+    const original = record['repostOf'];
+    const isPost = record['id'] === postId;
+    const isRepostOf =
+      record['kind'] === 'repost' && isPlain(original) && original['id'] === postId;
+    if (!isPost && !isRepostOf) {
+      return record;
+    }
+    const viewer = record['viewer'];
+    const counts = record['counts'];
+    if (
+      !isPlain(viewer) ||
+      typeof viewer['reposted'] !== 'boolean' ||
+      !isPlain(counts) ||
+      typeof counts['reposts'] !== 'number' ||
+      viewer['reposted'] === reposted
+    ) {
+      return record;
+    }
+    return {
+      ...record,
+      viewer: { ...viewer, reposted },
+      counts: { ...counts, reposts: moved(counts['reposts'], reposted) },
+    };
+  });
+}
+
 /** Sets the viewer's follow of the user with this id wherever the user sits in a cached value; a profile's follower count moves with it. */
 export function patchUserFollowing(data: unknown, userId: string, following: boolean): unknown {
   return walk(data, (record) => {

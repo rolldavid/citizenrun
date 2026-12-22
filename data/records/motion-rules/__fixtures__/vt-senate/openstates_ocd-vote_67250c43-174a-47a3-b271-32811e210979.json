@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 15:42:00.945369+00",
+      "2024-12-15 21:47:09.20554+00",
+      "{}",
+      "ocd-vote/67250c43-174a-47a3-b271-32811e210979",
+      "4/13/2023--Recommendation of amendment, as amended, agreed to on roll call requested by Senator Mazza, Passed -- Needed 15 of 29 to Pass -- Yeas = 19, Nays = 10--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/48",
+      "Recommendation of amendment, as amended, agreed to on roll call requested by Senator Mazza, Passed -- Needed 15 of 29 to Pass -- Yeas = 19, Nays = 10",
+      "{passage}",
+      "2023-04-13",
+      "pass",
+      "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2ce3cdc2-d4e0-4faa-aa92-9bd574e51701",
+        "yes",
+        "19",
+        "ocd-vote/67250c43-174a-47a3-b271-32811e210979"
+      ],
+      [
+        "86ce59dc-a2c9-4661-9ea5-2cc2309e8bb3",
+        "no",
+        "10",
+        "ocd-vote/67250c43-174a-47a3-b271-32811e210979"
+      ],
+      [
+        "44bb06db-7f87-46d3-8b88-8a384d872f03",
+        "not voting",
+        "1",
+        "ocd-vote/67250c43-174a-47a3-b271-32811e210979"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-27 00:35:45.813919+00",
+      "2024-05-04 16:39:36.219691+00",
+      "{}",
+      "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+      "S 39",
+      "An act relating to compensation and benefits for members of the Vermont General Assembly",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-01-26",
+      "2023-06-20",
+      "Recommitted to Committee on Government Operations on motion of Senator Baruth",
+      "2023-05-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ca74e1c8-fa40-40d7-a161-25717ed526ca",
+        "As Introduced",
+        "",
+        "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+        "{}",
+        ""
+      ],
+      [
+        "c158ba3a-ee14-4d98-b48e-dd83657b8515",
+        "As Passed By the Senate (Official)",
+        "",
+        "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+        "{}",
+        ""
+      ],
+      [
+        "8bdf9127-5f9d-48b3-907d-dd03c07c2754",
+        "As Passed By the Senate (Unofficial)",
+        "",
+        "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+        "{}",
+        ""
+      ],
+      [
+        "37d4e0e1-43b0-44c3-9fd3-1e9d342873c9",
+        "House Proposal of Amendment (Official)",
+        "",
+        "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+        "{}",
+        ""
+      ],
+      [
+        "8e12ce03-19d5-446f-9f7f-89be3292cf79",
+        "House Proposal of Amendment (Unofficial)",
+        "",
+        "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+        "{}",
+        ""
+      ],
+      [
+        "9230deeb-d8d3-4f24-ab9e-06116510fc14",
+        "As Passed by Both House and Senate (Official)",
+        "",
+        "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+        "{}",
+        ""
+      ],
+      [
+        "aeaff0b0-d6e0-4f28-97de-b3a98dd061bd",
+        "As Passed by Both House and Senate (Unofficial)",
+        "",
+        "ocd-bill/f45f6930-d309-4abb-bb44-73ec75e7c622",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

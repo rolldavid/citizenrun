@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-07 02:13:29.278036+00",
+      "2025-05-07 02:13:29.278062+00",
+      "{}",
+      "ocd-vote/fc8a1c4d-83bf-4ff2-81bb-18d453c05509",
+      "",
+      "conference report adopted with immediate effect Roll Call # 8 Yeas 60 Nays 48 Excused 0 Not Voting 2",
+      "{passage}",
+      "2023-01-26",
+      "pass",
+      "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+      null,
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "ocd-organization/d387cf69-631c-4013-bb32-4a00c848fcc4",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "30b7ba96-d028-4e93-b029-5fcf729828f8",
+        "yes",
+        "60",
+        "ocd-vote/fc8a1c4d-83bf-4ff2-81bb-18d453c05509"
+      ],
+      [
+        "e4a9fd69-a443-4516-abf8-6974ea48b30b",
+        "no",
+        "48",
+        "ocd-vote/fc8a1c4d-83bf-4ff2-81bb-18d453c05509"
+      ],
+      [
+        "cc294407-47fa-4acf-a16f-a24e6c56391e",
+        "other",
+        "0",
+        "ocd-vote/fc8a1c4d-83bf-4ff2-81bb-18d453c05509"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 06:33:22.25326+00",
+      "2024-04-01 18:56:23.411145+00",
+      "{}",
+      "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+      "SB 7",
+      "Appropriations: supplemental; appropriations for multiple departments and branches for fiscal years 2021-2022 and 2022-2023; provide for. Creates appropriation act.",
+      "{bill}",
+      "{\"Appropriations: general government\",\"Appropriations: multidepartment\",\"Appropriations: other\",\"Appropriations: supplemental\"}",
+      "ocd-organization/7cf9891c-6c1f-45ec-b24c-7aa9be45e9cc",
+      "ac673ec2-da2b-48a6-864c-a0591419e356",
+      "2023-01-12",
+      "2023-02-08",
+      "re-returned to Senate",
+      "2023-01-24",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Public Act 1 of 2023\", \"effective\": null, \"publication\": \"Michigan Public Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e13fe25d-5e73-4a58-8374-57f2a9c1006c",
+        "Substitute (S-1)",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "6fb63681-20c4-4309-9da3-47bdd955557a",
+        "Substitute (S-1) - 2",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "4cecb840-7a8a-476a-9ef1-b9f8ba52191f",
+        "Substitute (H-1)",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "e0b394dd-4f5f-4c86-b14e-00f9a462270d",
+        "Senate Introduced Bill",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "2a1602d8-4f26-481e-aab4-634abe22dbf0",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "a795e44a-e8bb-4cd2-ab22-e62449ef711b",
+        "As Passed by the House",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "6aff4c36-f57e-45d7-99ca-b31cb89a4e80",
+        "Conference Report",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "fe6e06e4-e684-4c0a-9c9f-f7f9a93eb338",
+        "Senate Concurred Bill",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ],
+      [
+        "62735e93-af01-4bde-9d55-03373cf5d577",
+        "Public Act",
+        "",
+        "ocd-bill/7130603c-079c-454f-af73-2aed49e43365",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

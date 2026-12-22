@@ -5,6 +5,7 @@ import {
   SPDPID_PARTY_COLUMNS,
   SdHeaderError,
   SdHolderRowSchema,
+  districtFallbackKey,
   districtNameKey,
   dolaDistricts,
   holderName,
@@ -212,6 +213,109 @@ describe('district names', () => {
     expect(districtNameKey('Fixture WCID 2')).toBe(
       'fixture water control and improvement district 2',
     );
+    expect(districtNameKey('Ft. Sample Metro Dist 3')).toBe(
+      districtNameKey('Fort Sample Metropolitan District No. 03'),
+    );
+    expect(districtNameKey('Fixture Co. LID #4')).toBe(
+      districtNameKey('Fixture County Levee Improvement District 4'),
+    );
+    expect(districtNameKey('Sample Water&Sanitation Dist')).toBe(districtNameKey('Sample WSD'));
+  });
+
+  it('normalizes Colorado and special-district abbreviations, Roman numerals, apostrophes and slashes', () => {
+    expect(districtNameKey("St. Mary's Metro Dist No. I")).toBe(
+      districtNameKey('Saint Marys Metropolitan District 1'),
+    );
+    expect(districtNameKey('Fixture Meadows MD No. IV')).toBe(
+      districtNameKey('Fixture Meadows Metropolitan District 4'),
+    );
+    expect(districtNameKey('I-25 Corridor Metro Dist')).toBe('i 25 corridor metropolitan district');
+    expect(districtNameKey('Fixture Spgs Crk Water/Sanitation Dist')).toBe(
+      districtNameKey('Fixture Springs Creek Water & Sanitation District'),
+    );
+    expect(districtNameKey('Fixture Co GID #2')).toBe(
+      districtNameKey('Fixture County General Improvement District No. 2'),
+    );
+    expect(districtNameKey('East Fixture Co PSD')).toBe(
+      districtNameKey('East Fixture County Public Service District'),
+    );
+    expect(districtFallbackKey('Fixture Parks & Recreation Commission')).toBe(
+      districtFallbackKey('Fixture Park and Recreation District'),
+    );
+    expect(districtFallbackKey('North Fixture Fire Protection District (Sample)')).toBe(
+      districtFallbackKey('North Fixture Fire Rescue Authority'),
+    );
+    expect(districtFallbackKey('Sample Water & Sanitation District')).toBe(
+      districtFallbackKey('Sample Water Sanitation Dist'),
+    );
+    expect(districtFallbackKey('Sample Metro Dist No. 1-A')).toBe(
+      districtFallbackKey('Sample Metropolitan District 1A'),
+    );
+    expect(districtFallbackKey('Sample Water District')).not.toBe(
+      districtFallbackKey('Sample Water and Sanitation District'),
+    );
+  });
+
+  it('recovers special districts via second-pass fallback without creating collisions', () => {
+    const coUnits: readonly SdUnit[] = [
+      {
+        key: 'census:080001',
+        name: 'FIXTURE PARKS AND RECREATION DISTRICT',
+        countyGeoid: '08005',
+      },
+      {
+        key: 'census:080002',
+        name: 'NORTH FIXTURE FIRE DISTRICT',
+        countyGeoid: '08005',
+      },
+      {
+        key: 'census:080003',
+        name: 'TWIN CREEK WATER DISTRICT',
+        countyGeoid: '08005',
+      },
+      {
+        key: 'census:080004',
+        name: 'TWIN CREEK WATER AUTHORITY',
+        countyGeoid: '08005',
+      },
+      {
+        key: 'census:080005',
+        name: 'RIDGE METRO DISTRICT 1',
+        countyGeoid: '08059',
+      },
+    ];
+    const coDistrict = (id: string, name: string, counties: readonly string[]): SdDistrict => ({
+      ...district(id, name, counties),
+      source: 'co-dola',
+      state: 'CO',
+    });
+    const res = linkSdHolders({
+      districts: [
+        coDistrict('65001', 'Fixture Park & Recreation District', ['08005']),
+        coDistrict('65002', 'North Fixture Fire Protection District (Arapahoe)', ['08005']),
+        // Exact pass-1 match wins cleanly; fallback never steals it or collides across two units.
+        coDistrict('65003', 'Twin Creek Water District', ['08005']),
+        coDistrict('65004', 'Twin Creek Water Commission', ['08005']),
+        // County mismatch still blocks fallback.
+        coDistrict('65005', 'Ridge Metropolitan District No. I', ['08005']),
+        // Two districts claiming the same fallback unit remain ambiguous.
+        coDistrict('65006', 'Ridge Metro Dist No. I', ['08059']),
+      ],
+      holders: [],
+      units: coUnits,
+      offices: [],
+      today: '2026-12-14',
+    });
+    expect([...res.districtUnits].sort(([a], [b]) => a.localeCompare(b))).toEqual([
+      ['co-dola:65001', 'census:080001'],
+      ['co-dola:65002', 'census:080002'],
+      ['co-dola:65003', 'census:080003'],
+      ['co-dola:65006', 'census:080005'],
+    ]);
+    expect(res.unmatched.map((u) => [u.districtId, u.reason])).toEqual([
+      ['65004', 'ambiguous_unit'],
+      ['65005', 'no_unit'],
+    ]);
   });
 
   it('turns a Comptroller county code into the county GEOID (FIPS 2n − 1)', () => {
@@ -681,12 +785,19 @@ describe('linking directors to expanded offices', () => {
         district_name: 'Fixture Split District',
         full_name: 'Blake Sample',
       }),
+      holder({
+        district_id: '900003',
+        district_name: 'Fixture Split District',
+        full_name: 'Morgan Fixture',
+        seat: 'Position #02',
+      }),
       holder({ district_id: '900006', district_name: 'Fixture Empty District' }),
       holder({ district_id: '900002', district_name: 'Fixture River Authority' }),
     ]);
     expect(result.links.map((l) => [l.holder.district_id, l.officeSlug, l.seatLabel])).toEqual([
       ['900001', 'tx-fixture-mud-7-board', null],
       ['900003', 'tx-fixture-split-b', 'Position 2'],
+      ['900003', 'tx-fixture-split-b', 'Position #02'],
     ]);
     expect(
       result.unmatched.filter((u) => u.holderName !== null).map((u) => [u.districtId, u.reason]),

@@ -1,0 +1,38 @@
+# DATA-records-motion-rules
+# The source attaches the House's committee roll calls to the House itself and writes them with the
+# action's status alone, as it writes the floor's: "Do Pass" is a committee's report (Joint Rule
+# 7-1.8) and the House's final passage (the bill's second and last reading). The text never says
+# which, so a status that both a committee and the floor record is read as a committee's and
+# dropped: never passage. A status only a committee records (a deferral to the 41st legislative
+# day, a referral, "Do Not Pass", a report without recommendation) is a committee's.
+body: sd-house
+version: '2026.1'
+rules:
+  - id: sd-house-committee-disposition
+    match:
+      {
+        question_pattern: '^(?:Deferred to the 41st legislative day|Deferred Indefinitely|Referred (?:as Amended )?to|Do Not Pass(?: as amended)?|Report out of committee without recommendation(?: as amended)?|Fiscal Note Requested|Recalled|Removed from table|Certified uncontested, placed on consent)$',
+      }
+    kind: committee
+  - id: sd-house-committee-or-floor-not-given
+    match:
+      {
+        question_pattern: '^(?:Do Pass(?: Amended)?|Tabled|Motion to amend|Reconsidered|Deferred to another day|Adopt Resolution(?: as amended)?|Concurred in Resolution)$',
+      }
+    kind: committee
+  - id: sd-house-conference-report-rejected-no-new-committee
+    match: { question: 'Conference Committee report not adopted, no committee appointed' }
+    kind: killing
+  - id: sd-house-calendar-or-refuse-to-concur
+    match:
+      {
+        question_pattern: '^(?:Placed on calendar pursuant to JR 6F-6|Failed to concur, (?:appoint Conference Committee|no committee appointed)|Conference Committee report not adopted, appoint Conference Committee)$',
+      }
+    kind: procedure
+  - id: sd-house-concurrence-conference-report-veto
+    match:
+      {
+        question_pattern: '^(?:Concurred in amendments|Concurred in Resolution as Amended|Conference Committee Report adopted|Veto override)$',
+      }
+    kind: passage
+default: unknown

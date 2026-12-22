@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ShareMenuItemId } from '@/lib/view-models/common.types';
 import type { PreparedShare } from '@/platform/share/types';
 
-import { SHARE_IMAGE_WAIT_MS, shareMenuItemIds } from './share-menu';
-import type { ShareMenuFlags } from './share-menu';
+import { SHARE_IMAGE_WAIT_MS, shareMenuExtraIds, shareMenuItemIds } from './share-menu';
+import type { ShareMenuExtras, ShareMenuFlags } from './share-menu';
 
 // The menu's file reaches the navigation module, which reads expo-router and expo-constants.
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -87,5 +87,34 @@ describe('shareMenuItemIds', () => {
 
   it('waits one second for the image', () => {
     expect(SHARE_IMAGE_WAIT_MS).toBe(1_000);
+  });
+});
+
+describe('shareMenuExtraIds', () => {
+  const noop = (): void => undefined;
+  const item = { type: 'office', office: null } as const;
+  const none: ShareMenuExtras = { onRepost: null, onShareToFollowers: null, sendInMessage: null };
+
+  it('extra ids follow the order repost, office share, message', () => {
+    expect(
+      shareMenuExtraIds({ onRepost: noop, onShareToFollowers: noop, sendInMessage: item }),
+    ).toEqual(['repost', 'shareToFollowers', 'sendInMessage']);
+    expect(shareMenuExtraIds({ ...none, onRepost: noop })).toEqual(['repost']);
+    expect(shareMenuExtraIds({ ...none, onShareToFollowers: noop })).toEqual(['shareToFollowers']);
+    expect(shareMenuExtraIds({ ...none, sendInMessage: item })).toEqual(['sendInMessage']);
+  });
+
+  it('no extras give no extra ids', () => {
+    expect(shareMenuExtraIds(none)).toEqual([]);
+  });
+
+  it('a full office menu has at most seven items', () => {
+    const all = { nativeSheetSupported: true, copySupported: true, downloadSupported: true };
+    const items = [
+      ...shareMenuItemIds(IMAGE, all),
+      ...shareMenuExtraIds({ ...none, onShareToFollowers: noop, sendInMessage: item }),
+    ];
+    expect(items).toHaveLength(6);
+    expect(items.length).toBeLessThanOrEqual(7);
   });
 });

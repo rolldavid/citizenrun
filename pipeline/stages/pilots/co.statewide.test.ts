@@ -20,6 +20,9 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { statewideOffices } from '../expand/statewide.ts';
+import { GROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
+import { buildKnownBodies } from '../s02-known.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -123,6 +126,81 @@ describe('CO statewide family', () => {
     const text = await readFile(FRAGMENT, 'utf8');
     const reference = await loadReferenceIds(repoRoot());
     expect(checkFragment(text, 'statewide', reference, { state: 'CO' })).toEqual({ ok: true });
+  });
+
+  it('applies only the verified column for the year, withholding the split Senate rate in 2026', async () => {
+    const current =
+      'https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county';
+    const next =
+      'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf';
+    const { knownRefs } = await loadPilotUnits(UNITS);
+    const districts = knownRefs
+      .filter((r) => r.district_key.startsWith('tiger:sld'))
+      .map((r) => district('CO', r.district_key, r.slug));
+    const input = await knownInput({
+      state: 'CO',
+      stateFips: '08',
+      stateName: 'Colorado',
+      districts,
+      rules,
+    });
+    const currentRates = [13_463_200, 10_202_700, 10_202_700, 11_767_700, 10_202_700];
+    const nextRates = [14_923_000, 10_608_600, 12_862_100, 17_000_000, 13_038_500];
+    for (const [today, proof, source] of [
+      ['2026-12-31', 'pay', current],
+      ['2027-01-01', 'next_pay', next],
+      ['2027-12-31', 'next_pay', next],
+      ['2028-01-01', 'next_pay', undefined],
+      ['2026-12-31', 'next_pay', undefined],
+      ['2027-01-01', 'pay', undefined],
+    ] as const) {
+      const grounded = { ...run.template.grounded };
+      for (const index of EXECUTIVES.keys())
+        grounded['statewide.' + String(index) + '.' + proof] = GROUNDED;
+      grounded['legislature.1.' + proof] = GROUNDED;
+      if (proof === 'next_pay') grounded['legislature.0.pay'] = GROUNDED;
+      const template = { ...run.template, grounded };
+      const now = new Date(today);
+      const { drafts } = statewideOffices({
+        stateFips: '08',
+        stateName: 'Colorado',
+        statePopulation: null,
+        template: run.template.template,
+        ctx: {
+          out: template,
+          rules,
+          state: 'CO',
+          today,
+          now,
+          newestRetrievedOn: null,
+          relevanceDefaults: new Map(),
+          districtKeys: new Set(),
+          unionPopulations: new Map(),
+        },
+      });
+      for (const [index, [title]] of EXECUTIVES.entries()) {
+        const draft = drafts.find((d) => d.office.title === title);
+        const expected =
+          source === undefined ? null : (source === current ? currentRates : nextRates)[index];
+        expect(draft?.office.pay_annual_cents, title).toBe(expected);
+        expect(draft?.office.field_meta['pay_annual_cents']?.source_url, title).toBe(source);
+        expect(draft?.ref.pay_annual_cents).toBeNull();
+      }
+      const known = buildKnownBodies({ ...input, today, now, template });
+      expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(65);
+      expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(35);
+      for (const member of known.offices) {
+        const applies =
+          source === next || (source === current && member.office_type_id === 'state-house');
+        expect(member.pay_annual_cents, today).toBe(
+          applies ? (source === next ? 5_080_200 : 4_756_100) : null,
+        );
+        expect(member.field_meta['pay_annual_cents']?.source_url, today).toBe(
+          applies ? source : undefined,
+        );
+      }
+      expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+    }
   });
 
   it('the merged fragment validates with the part', async () => {
@@ -445,9 +523,19 @@ describe('Colorado statute pass, statewide', () => {
     expect(entry('lieutenant-governor').powers).toEqual([]);
     const lieutenant = slugOf('Lieutenant Governor of Colorado');
     expect(merged.expand.officePowers.filter((p) => p.office_key === lieutenant)).toEqual([]);
-    // The chambers keep their national defaults: the constitution gives them no power an id
-    // names beyond lawmaking (Q4 item 7).
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their constitutional lawmaking powers with quotes.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-08 04:18:52.261426+00",
+      "2026-10-26 11:19:24.84221+00",
+      "{}",
+      "ocd-vote/5dd26891-b61f-41d1-8519-cd846e965779",
+      "",
+      "Committee Vote",
+      "{passage}",
+      "2025-05-07",
+      "fail",
+      "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/House/SB920_VOTES.HTM#639"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b939d7ab-13f1-4995-97fe-cbb6c325c8c9",
+        "yes",
+        "21",
+        "ocd-vote/5dd26891-b61f-41d1-8519-cd846e965779"
+      ],
+      [
+        "ae5ddecd-8417-401b-9b3d-2211990e9a7a",
+        "no",
+        "22",
+        "ocd-vote/5dd26891-b61f-41d1-8519-cd846e965779"
+      ],
+      [
+        "0af798cd-9a85-4cdf-b2c9-d11ed62922f6",
+        "excused",
+        "4",
+        "ocd-vote/5dd26891-b61f-41d1-8519-cd846e965779"
+      ],
+      [
+        "1836633c-2791-4396-8648-88141d271846",
+        "not voting",
+        "0",
+        "ocd-vote/5dd26891-b61f-41d1-8519-cd846e965779"
+      ],
+      [
+        "895f8bde-3876-4362-9c66-3a9c5253b655",
+        "other",
+        "0",
+        "ocd-vote/5dd26891-b61f-41d1-8519-cd846e965779"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 03:34:22.977311+00",
+      "2026-03-18 07:09:14.468773+00",
+      "{}",
+      "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+      "SB 920",
+      "Aerospace infrastructure; requiring certain permit for construction within certain radius of a heliport or vertiport; granting Oklahoma Department of Aerospace and Aeronautics certain authority. Effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2025-02-03",
+      "2025-05-15",
+      "Becomes law without Governor's signature 05/15/2025",
+      "2025-05-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3e670614-5d6c-4445-a42c-75829d5d483f",
+        "Introduced",
+        "",
+        "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+        "{}",
+        ""
+      ],
+      [
+        "d331db2e-7938-4457-90b9-cc67f9efcb09",
+        "Floor (House)",
+        "",
+        "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+        "{}",
+        ""
+      ],
+      [
+        "3e86a62a-3a90-4925-899a-c4ff4120319f",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+        "{}",
+        ""
+      ],
+      [
+        "d37e2609-ff42-4f9b-a9b4-0fb83a93dd72",
+        "Engrossed",
+        "",
+        "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+        "{}",
+        ""
+      ],
+      [
+        "cae7a18d-3e6e-4119-8960-4ab4e3074e16",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+        "{}",
+        ""
+      ],
+      [
+        "d61f2568-35b9-488d-8256-6d6f116f8264",
+        "SB920 (3-24-25) (ROSINO) FA1.PDF",
+        "",
+        "ocd-bill/70823a80-d21e-4194-9de3-3e75f40252b2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

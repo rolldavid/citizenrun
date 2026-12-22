@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:51:54.285106+00",
+      "2024-05-01 06:51:54.285132+00",
+      "{}",
+      "ocd-vote/fbbc309b-e557-4044-adda-d02a82538a52",
+      "",
+      "ADOPTION",
+      "{passage}",
+      "2024-03-07",
+      "pass",
+      "ocd-bill/dce15802-9d65-42ef-9d2c-91ab0972504d",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HCR 57 in 2024#2024-03-07#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00527.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8813e8d6-1f07-48c1-9fff-a412b6919032",
+        "yes",
+        "79",
+        "ocd-vote/fbbc309b-e557-4044-adda-d02a82538a52"
+      ],
+      [
+        "25d1d0ee-b5c0-411b-aeec-079fb1a7beaa",
+        "no",
+        "18",
+        "ocd-vote/fbbc309b-e557-4044-adda-d02a82538a52"
+      ],
+      [
+        "44bca017-17f8-4f22-8c0e-add730dd48af",
+        "excused",
+        "0",
+        "ocd-vote/fbbc309b-e557-4044-adda-d02a82538a52"
+      ],
+      [
+        "d689e868-ebda-48df-ad76-c20905030faf",
+        "not voting",
+        "3",
+        "ocd-vote/fbbc309b-e557-4044-adda-d02a82538a52"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-30 21:20:43.14563+00",
+      "2024-03-07 21:11:18.783645+00",
+      "{}",
+      "ocd-bill/dce15802-9d65-42ef-9d2c-91ab0972504d",
+      "HCR 57",
+      "Resolution demanding Congress call a Convention of States to propose amendments to the Constitution of the United States to create fiscal responsibility by and within the federal government.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-30",
+      "2024-03-07",
+      "Communicated to Senate",
+      "2024-03-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "560144d9-e8ab-4f4e-a324-68de332e54fe",
+        "Introduced Version",
+        "",
+        "ocd-bill/dce15802-9d65-42ef-9d2c-91ab0972504d",
+        "{}",
+        ""
+      ],
+      [
+        "936915bf-2f5f-4622-babe-c7a6300cfe4f",
+        "Committee Substitute",
+        "",
+        "ocd-bill/dce15802-9d65-42ef-9d2c-91ab0972504d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

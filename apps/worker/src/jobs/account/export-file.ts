@@ -2,6 +2,7 @@ import {
   authIdentities,
   blocks,
   bookmarks,
+  claims,
   comments,
   copyrightStrikes,
   declarations,
@@ -113,6 +114,87 @@ async function accountOf(
     createdAt: user.createdAt.toISOString(),
     onboardedAt: isoOrNull(user.onboardedAt),
     age,
+  };
+}
+
+// The links of the user's person that the user set: a column whose `overrides` entry has the owner's
+// role, else null (02 section 10.2).
+type OwnedPersonDbRow = {
+  slug: string;
+  website: string | null;
+  donate_url: string | null;
+  volunteer_url: string | null;
+};
+
+// The claims the user made, the person the user owns with the links they set, and the help offers
+// they made by the candidate's handle (02 section 10.2, D-798).
+async function candidateSectionsOf(
+  db: Db,
+  userId: string,
+): Promise<Pick<ExportFile, 'claims' | 'claimedPerson' | 'helpOffersMade'>> {
+  // index: claims_user
+  const claimRows = await db
+    .select({
+      personId: claims.personId,
+      evidence: claims.evidence,
+      website: claims.website,
+      senderEmail: claims.senderEmail,
+      code: claims.code,
+      status: claims.status,
+      createdAt: claims.createdAt,
+      decidedAt: claims.decidedAt,
+    })
+    .from(claims)
+    .where(eq(claims.userId, userId))
+    .orderBy(asc(claims.id));
+  // index: people_one_owner
+  const [owned] = await db.execute<OwnedPersonDbRow>(
+    sql`select slug,
+               case when overrides -> 'website' ->> 'role' = 'owner' then website end as website,
+               case when overrides -> 'donate_url' ->> 'role' = 'owner' then donate_url end
+                 as donate_url,
+               case when overrides -> 'volunteer_url' ->> 'role' = 'owner' then volunteer_url end
+                 as volunteer_url
+        from people where claimed_by = ${userId}::uuid`,
+    'objects',
+  );
+  // index: help_offers_user
+  const offers = await db.execute<{
+    candidate_handle: string | null;
+    created_at: Date | string;
+    withdrawn_at: Date | string | null;
+  }>(
+    sql`select u.handle as candidate_handle, h.created_at, h.withdrawn_at
+        from help_offers h join users u on u.id = h.candidate_user_id
+        where h.user_id = ${userId}::uuid
+        order by h.created_at, h.candidate_user_id`,
+    'objects',
+  );
+  return {
+    claims: claimRows.map((claim) => ({
+      personId: claim.personId,
+      evidence: claim.evidence,
+      website: claim.website,
+      senderEmail: claim.senderEmail,
+      code: claim.code,
+      status: claim.status,
+      createdAt: claim.createdAt.toISOString(),
+      decidedAt: isoOrNull(claim.decidedAt),
+    })),
+    claimedPerson:
+      owned === undefined
+        ? null
+        : {
+            slug: owned.slug,
+            website: owned.website,
+            donateUrl: owned.donate_url,
+            volunteerUrl: owned.volunteer_url,
+          },
+    helpOffersMade: offers.map((offer) => ({
+      candidateHandle: offer.candidate_handle,
+      createdAt: new Date(offer.created_at).toISOString(),
+      withdrawnAt: offer.withdrawn_at === null ? null : new Date(offer.withdrawn_at).toISOString(),
+    })),
   };
 }
 
@@ -290,13 +372,19 @@ async function socialSectionsOf(
   };
 }
 
-/** The export's sections read from the feature's tables, which J-account.export reads and passes in. */
-export type FeatureSections = Pick<ExportFile, 'recordReportsFiled' | 'repliesWritten'>;
+/**
+ * The export's sections J-account.export reads and passes in: the feature's tables, and the
+ * conversations it reads through the message-body module.
+ */
+export type FeatureSections = Pick<
+  ExportFile,
+  'recordReportsFiled' | 'repliesWritten' | 'conversations'
+>;
 
 /**
  * Reads the user's exported rows and returns them parsed with ExportFileSchema. The user's record
- * reports and replies are read by J-account.export, the one file of this folder that reads the
- * feature's tables (CTL-109), and passed in.
+ * reports, replies and conversations are read by J-account.export, the one file of this folder that
+ * reads the feature's tables (CTL-109) and the messages, and passed in.
  */
 export async function buildExportFile(
   db: Db,
@@ -397,6 +485,7 @@ export async function buildExportFile(
     .orderBy(asc(fieldReports.id));
 
   const social = await socialSectionsOf(db, media, userId, now);
+  const candidate = await candidateSectionsOf(db, userId);
 
   // index: feed_hides_pkey. Nothing of the feed logs, snapshots, seen items or suggestions.
   const hidden = await db
@@ -473,6 +562,10 @@ export async function buildExportFile(
       key: affinity.key,
       weight: affinity.weight,
     })),
+    conversations: feature.conversations,
+    claims: candidate.claims,
+    claimedPerson: candidate.claimedPerson,
+    helpOffersMade: candidate.helpOffersMade,
     recordReportsFiled: feature.recordReportsFiled,
     repliesWritten: feature.repliesWritten,
   };

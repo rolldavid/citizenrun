@@ -362,12 +362,12 @@ describe('MI school and education part', () => {
           ).not.toThrow();
         }
       }
-      expect(rules.runPlan(type, 'write_in', '2026-01-01')).toBeNull();
+      expect(rules.runPlan(type, 'write_in', '2026-01-01')).not.toBeNull();
       expect(rules.runPlan(type, 'nonpartisan', '2021-12-31')).toBeNull();
     }
     // school board and community college board: nonpartisan; the two convention types:
-    // independent and the convention plan.
-    expect(checked).toBe(6);
+    // independent and the convention plan. Each type has a write-in declaration.
+    expect(checked).toBe(10);
     expect(rules.runPlan('county-clerk', 'nonpartisan', '2026-01-01')).toBeNull();
   });
 

@@ -102,6 +102,51 @@ describe('Kane County public committee roster', () => {
         primary.replace('</tr>', '</tr><tr><td>Other Example (DEM)</td><td>45</td></tr>'),
       ),
     ).toHaveLength(2);
+    expect(
+      read(
+        roster,
+        primary.replace(
+          '</tr>',
+          '</tr><tr><td>Other Example (DEM)</td><td>45</td><td>58%</td></tr>',
+        ),
+      ),
+    ).toHaveLength(2);
+    expect(
+      read(
+        roster,
+        primary.replace(
+          '</tr>',
+          '</tr><tr><td>Other Example (DEM)</td><td>32</td><td>50%</td></tr>',
+        ),
+      ),
+    ).toHaveLength(2);
+    expect(
+      read(
+        roster,
+        primary.replace(
+          '</tr>',
+          '</tr><tr><td>Other Example (DEM)</td><td>15</td><td>32%</td></tr>',
+        ),
+      ),
+    ).toHaveLength(3);
+    expect(
+      read(
+        roster.replace('Alex Robert Example', 'Alex "Al" Robert Example'),
+        primary.replace('Alex R. Example', 'Alex “Al” R. Example'),
+      ),
+    ).toHaveLength(3);
+    expect(
+      read(
+        roster.replace('Alex Robert Example', 'Alex "Al" Robert Example'),
+        primary.replace('Alex R. Example', 'Alex "Bob" R. Example'),
+      ),
+    ).toHaveLength(2);
+    expect(
+      read(
+        roster.replace('Alex Robert Example', 'Pat O’Brien'),
+        primary.replace('Alex R. Example', "Pat O'Brien"),
+      ),
+    ).toHaveLength(3);
   });
   it('holds changed labels, duplicate precincts and stale or incomplete evidence', () => {
     for (const [a, b, c, d] of [

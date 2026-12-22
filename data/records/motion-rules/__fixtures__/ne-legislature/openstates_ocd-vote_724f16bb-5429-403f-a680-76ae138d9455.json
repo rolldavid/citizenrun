@@ -1,0 +1,182 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-10 01:38:29.257823+00",
+      "2024-04-10 01:38:29.257856+00",
+      "{}",
+      "ocd-vote/724f16bb-5429-403f-a680-76ae138d9455",
+      "",
+      "Linehan MO1187 failed",
+      "{passage}",
+      "2024-04-09T05:00:00+00:00",
+      "fail",
+      "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "10855"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "656f1e03-5097-47a8-b4d4-0647ffae7221",
+        "yes",
+        "3",
+        "ocd-vote/724f16bb-5429-403f-a680-76ae138d9455"
+      ],
+      [
+        "68ffdea4-f53a-42ef-bbba-b4f690040140",
+        "no",
+        "33",
+        "ocd-vote/724f16bb-5429-403f-a680-76ae138d9455"
+      ],
+      [
+        "7ac93ce2-47bd-455e-808c-6e796a26c09d",
+        "excused",
+        "2",
+        "ocd-vote/724f16bb-5429-403f-a680-76ae138d9455"
+      ],
+      [
+        "e63029a7-3852-4d9d-b6ba-f3a6da59eb6c",
+        "absent",
+        "0",
+        "ocd-vote/724f16bb-5429-403f-a680-76ae138d9455"
+      ],
+      [
+        "3263bcde-2475-4ec8-925e-8b559ea02271",
+        "abstain",
+        "11",
+        "ocd-vote/724f16bb-5429-403f-a680-76ae138d9455"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-18 01:09:15.222768+00",
+      "2024-05-31 17:29:32.139274+00",
+      "{\"NE_REF_COM\": \"Appropriations Committee\", \"NE_REF_DATE\": \"February 06, 2024\", \"NE_PRIORITIZER\": \"Senator Linehan\"}",
+      "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+      "LB 1402",
+      "Require the State Treasurer to establish education scholarships and eliminate the Opportunity Scholarships Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2024-01-17",
+      "2024-04-25",
+      "Approved by Governor on April 24, 2024",
+      "2024-04-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "29755f73-dc6b-4231-978d-75d73339fac7",
+        "Introduced",
+        "",
+        "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+        "{}",
+        ""
+      ],
+      [
+        "8741a95b-a5d4-4b68-abe9-16bbf7d72634",
+        "Final Reading",
+        "",
+        "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+        "{}",
+        ""
+      ],
+      [
+        "45b5a1d8-7a1b-40d5-a778-637e599fc0b6",
+        "Slip Law",
+        "",
+        "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+        "{}",
+        ""
+      ],
+      [
+        "14277268-124f-4638-9606-d3721105530a",
+        "Linehan MO1414",
+        "",
+        "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+        "{}",
+        ""
+      ],
+      [
+        "dab806d6-89f3-47b7-bb78-731668b20a60",
+        "Enrollment and Review ER135",
+        "",
+        "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+        "{}",
+        ""
+      ],
+      [
+        "28fa5c8e-d93f-4f9e-8b44-1424a3e264ab",
+        "Appropriations AM2679",
+        "",
+        "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+        "{}",
+        ""
+      ],
+      [
+        "ae05d15e-7736-4f6d-8c5a-8783bbb86093",
+        "Linehan AM3431",
+        "",
+        "ocd-bill/038d1c49-4338-453f-a12f-7d3e213ceef5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:27.326705+00",
+      "2025-01-06 07:47:56.984687+00",
+      "{}",
+      "ocd-vote/d07ea950-add6-4a9a-a5ca-5ebc35b4d5f1",
+      "",
+      "PASS NOTWITHSTANDING OBJECTIONS OF GOVERNOR",
+      "{}",
+      "2023-09-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/b5a39a0b-0376-4738-bd9f-4eead3003033",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0082-SB49"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1aecc518-f40b-4f7d-9f54-2bf5dd57c8f5",
+        "yes",
+        "22",
+        "ocd-vote/d07ea950-add6-4a9a-a5ca-5ebc35b4d5f1"
+      ],
+      [
+        "faeb23ed-e4bd-447e-b4d0-84399b8cfca1",
+        "no",
+        "11",
+        "ocd-vote/d07ea950-add6-4a9a-a5ca-5ebc35b4d5f1"
+      ],
+      [
+        "53fc759c-8f95-42ca-a359-0cb1420d8abd",
+        "not voting",
+        "0",
+        "ocd-vote/d07ea950-add6-4a9a-a5ca-5ebc35b4d5f1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-14 21:41:54.757081+00",
+      "2024-05-16 07:22:38.968957+00",
+      "{\"status\": \"Status: A - Veto Sustained\"}",
+      "ocd-bill/b5a39a0b-0376-4738-bd9f-4eead3003033",
+      "SB 49",
+      "Relating to: restricting local regulation of utility service based on the type or source of energy. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-14T06:00:00+00:00",
+      "2024-05-15T05:00:00+00:00",
+      "Failed to pass notwithstanding the objections of the Governor pursuant to Joint Rule 82",
+      "2023-06-21T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b9170b4b-5405-4e61-b88d-1c3bf396d2f0",
+        "Text as Enrolled",
+        "",
+        "ocd-bill/b5a39a0b-0376-4738-bd9f-4eead3003033",
+        "{}",
+        ""
+      ],
+      [
+        "79114ba4-cced-4f72-a72d-703afb6e0247",
+        "Bill Text",
+        "",
+        "ocd-bill/b5a39a0b-0376-4738-bd9f-4eead3003033",
+        "{}",
+        ""
+      ],
+      [
+        "305d26f9-3426-48e0-a1d5-b7d0d906a17a",
+        "Senate Substitute Amendment 1",
+        "",
+        "ocd-bill/b5a39a0b-0376-4738-bd9f-4eead3003033",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -211,6 +211,12 @@ describe('SC school and education rules', () => {
     expect(weekdayOf('2028-03-27')).toBe(MONDAY);
     expect(track?.closesOn.citation.validFrom).toBe('2027-01-01');
     expect(track?.whereToFile?.value).toBe('the State Election Commission');
+    expect(track?.fee?.value).toEqual({
+      kind: 'percent_of_annual_pay',
+      percent: 4,
+      minimumCents: 10_000,
+    });
+    expect(track?.fee?.citation.citation).toBe('S.C. Code § 7-11-15(B)');
   });
 
   it('a petition candidate files for the general', () => {
@@ -224,6 +230,8 @@ describe('SC school and education rules', () => {
     expect(track?.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 5 });
     expect(track?.signatures?.citation.quote).toContain('ten thousand');
     expect(track?.closesOn.citation.citation).toBe('S.C. Code § 7-13-351');
+    expect(track?.withdrawalDeadline?.value).toBe('2026-10-04');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('S.C. Code § 7-13-390');
   });
 
   it('trustees file a statement of candidacy by noon', () => {
@@ -239,6 +247,8 @@ describe('SC school and education rules', () => {
     expect(track?.opensOn).toBeNull();
     expect(track?.signatures).toBeNull();
     expect(track?.fee).toBeNull();
+    expect(track?.withdrawalDeadline?.value).toBe('2032-10-03');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('S.C. Code § 7-13-390');
   });
 
   it('no closing hour without a source', () => {

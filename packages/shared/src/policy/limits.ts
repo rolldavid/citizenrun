@@ -22,9 +22,15 @@ export const LIMITS = {
   videoSeconds: 60, // L-limits
   tagsPerPost: 5, // L-limits
   captionChars: 2_200, // L-limits
+  repostNoteChars: 280, // L-limits
   commentChars: 1_000, // L-limits
   followListPage: 50, // L-limits
   followListMaxForOthers: 1_000, // L-limits
   feedSnapshotBuildSeconds: FEED_CONSTANTS.snapshotMinIntervalSeconds, // L-limits
   feedEventsPerBatch: 100, // L-limits
+  helpOffersPerDay: 20, // L-limits
+  helpNoticePerPairDays: 30, // L-limits
+  claimsOpen: 1, // L-limits
+  claimsPer30Days: 3, // L-limits
+  claimEvidenceChars: 2_000, // L-limits
 } as const;

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:03:07.503421+00",
+      "2026-11-30 15:50:51.248074+00",
+      "{}",
+      "ocd-vote/209a3c4a-5e22-4457-aff9-4484414e4e32",
+      "sv0003",
+      "PASSAGE",
+      "{passage}",
+      "2025-01-08T06:00:00+00:00",
+      "pass",
+      "ocd-bill/b0797ce7-ba4a-4278-958b-49e7c6eaa5d0",
+      null,
+      "055c38dd-ffa2-4b92-b019-d8b584d51933",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0003-SJR2"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f3f49c6f-c3c4-4746-8cb6-be274a8f8483",
+        "yes",
+        "17",
+        "ocd-vote/209a3c4a-5e22-4457-aff9-4484414e4e32"
+      ],
+      [
+        "70244da2-4026-4890-99de-4604c86e0cb3",
+        "no",
+        "15",
+        "ocd-vote/209a3c4a-5e22-4457-aff9-4484414e4e32"
+      ],
+      [
+        "e0bc7c56-ad79-428d-9651-079e2bf3c8e5",
+        "not voting",
+        "1",
+        "ocd-vote/209a3c4a-5e22-4457-aff9-4484414e4e32"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-06 22:09:15.128691+00",
+      "2026-11-26 03:53:46.220226+00",
+      "{\"status\": \"Status: S - Enrolled\"}",
+      "ocd-bill/b0797ce7-ba4a-4278-958b-49e7c6eaa5d0",
+      "SJR 2",
+      "Relating to: requiring photographic identification to vote in any election (second consideration).",
+      "{\"joint resolution\"}",
+      "{\"Constitutional amendments — Second consideration\",\"Elections — Ballots\",\"Identification cards\",Voting}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "055c38dd-ffa2-4b92-b019-d8b584d51933",
+      "2025-01-06T06:00:00+00:00",
+      "2025-05-20T05:00:00+00:00",
+      "Published 5-20-2025.  Enrolled Joint Resolution 1",
+      "2025-01-14T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "20d5e32a-4743-49b5-b730-72d47e97bcb3",
+        "Enrolled Joint Resolution",
+        "",
+        "ocd-bill/b0797ce7-ba4a-4278-958b-49e7c6eaa5d0",
+        "{}",
+        ""
+      ],
+      [
+        "dba9be77-ee65-4f19-8c95-b27489a5392b",
+        "Joint Resolution Text",
+        "",
+        "ocd-bill/b0797ce7-ba4a-4278-958b-49e7c6eaa5d0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

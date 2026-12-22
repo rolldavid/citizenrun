@@ -142,7 +142,7 @@ describe('Illinois municipal family', () => {
       'village-clerk': ['eligibility', 'pay'],
       mayor: ['applies_to', 'term_years', 'eligibility', 'pay'],
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
-      'city-treasurer': ['applies_to', 'eligibility', 'pay'],
+      'city-treasurer': ['applies_to', 'eligibility', 'pay', 'seats'],
       'city-council': [],
       // The statute pass: the clerk is a township officer (O-K); the township board sets each
       // township officer's pay (60 ILCS 1/65-20(a)).
@@ -175,6 +175,20 @@ describe('Illinois municipal family', () => {
         const before = originalOffices.find((o) => o.key === entry.key);
         expect(before, entry.key).toBeDefined();
         if (before === undefined) continue;
+        if (entry.key === 'city-treasurer') {
+          // The only seat edit restores the remainder of the statute's sentence.
+          const count = before.seats.count;
+          if (!count) throw new Error('missing original city treasurer count');
+          expect(entry.seats).toEqual({
+            ...before.seats,
+            count: {
+              ...count,
+              quote:
+                count.quote +
+                ' (except in the case of a city of 10,000 or fewer inhabitants that, by ordinance, allows for the appointment of a city treasurer by the mayor, subject to the advice and consent of the city council).',
+            },
+          });
+        }
         expect(strip(entry, fields), entry.key).toEqual(strip(before, fields));
         compared += 1;
       }
@@ -327,14 +341,23 @@ const HIGHWAY_COMMISSIONER: readonly PowerRow[] = [
 const ALDERPERSON_KEYS = ['3000', '15000', '20000', '50000', '70000', '90000', '500000'].flatMap(
   (n) => [`city-alderpersons-to-${n}-a`, `city-alderpersons-to-${n}-b`],
 );
+const MUNICIPAL_CLERK: readonly PowerRow[] = [['election-administration', 1]];
+const MUNICIPAL_TREASURER: readonly PowerRow[] = [['public-fund-investment', 3]];
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'chicago-mayor': EXECUTIVE,
+  'chicago-clerk': MUNICIPAL_CLERK,
+  'chicago-treasurer': MUNICIPAL_TREASURER,
   'chicago-alderpersons': COUNCIL,
   'village-president': EXECUTIVE,
   'village-trustees': COUNCIL,
+  'village-clerk': MUNICIPAL_CLERK,
   mayor: EXECUTIVE,
+  'city-clerk': MUNICIPAL_CLERK,
+  'city-treasurer': MUNICIPAL_TREASURER,
   ...Object.fromEntries(ALDERPERSON_KEYS.map((key) => [key, COUNCIL])),
   'town-president': EXECUTIVE,
+  'town-clerk': MUNICIPAL_CLERK,
+  'township-clerk': [['election-administration', 1]],
   'township-supervisor': TOWNSHIP_BOARD,
   'township-trustees': TOWNSHIP_BOARD,
   'highway-commissioner': HIGHWAY_COMMISSIONER,
@@ -421,12 +444,19 @@ describe('Illinois statute pass, municipal', () => {
     // The expanded offices carry the entry's quoted rows in place of the national defaults.
     const cases: [string, string, string][] = [
       [CHICAGO, 'Chicago city Mayor', 'chicago-mayor'],
+      [CHICAGO, 'Chicago city Clerk', 'chicago-clerk'],
+      [CHICAGO, 'Chicago city Treasurer', 'chicago-treasurer'],
       [CHICAGO, 'Chicago city Alderperson, Ward 1', 'chicago-alderpersons'],
       [DEKALB_CITY, 'DeKalb city Mayor', 'mayor'],
+      [DEKALB_CITY, 'DeKalb city Clerk', 'city-clerk'],
+      [DEKALB_CITY, 'DeKalb city Treasurer', 'city-treasurer'],
       [SOMONAUK_VILLAGE, 'Somonauk village President', 'village-president'],
       [SOMONAUK_VILLAGE, 'Somonauk village Board of Trustees', 'village-trustees'],
+      [SOMONAUK_VILLAGE, 'Somonauk village Clerk', 'village-clerk'],
       [CORTLAND_TOWN, 'Cortland town President', 'town-president'],
+      [CORTLAND_TOWN, 'Cortland town Clerk', 'town-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Supervisor', 'township-supervisor'],
+      [DEKALB_TOWNSHIP, 'DeKalb township Clerk', 'township-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Board of Trustees', 'township-trustees'],
       [DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner', 'highway-commissioner'],
     ];
@@ -455,12 +485,18 @@ describe('Illinois statute pass, municipal', () => {
         o.title,
       ).toEqual(byPower(COUNCIL.map(([power, relevance]) => [power, relevance, false] as const)));
     }
-    // An entry the pass gives no powers keeps its type's defaults with no quote (the city clerk);
-    // the township clerk's type has none; a placeholder office has no rows.
-    expect(powerRows(DEKALB_CITY, 'DeKalb city Clerk')).toEqual([
-      ['public-fund-investment', 2, null, null],
-    ]);
-    expect(powerRows(DEKALB_TOWNSHIP, 'DeKalb township Clerk')).toEqual([]);
+    // Municipal clerks certify consolidated-election candidates under 10 ILCS 5/10-15, municipal
+    // treasurers invest public funds under 65 ILCS 5/3.1-35-50(c), and a placeholder office has no
+    // rows.
+    expect(entry('city-clerk').powers[0]?.quote).toContain(
+      'each local election official with whom certificates of nomination or nominating petitions have been filed shall certify',
+    );
+    expect(entry('city-treasurer').powers[0]?.quote).toContain(
+      'The municipal treasurer may enter into agreements of any definite or indefinite term regarding the deposit, redeposit, investment, reinvestment, or withdrawal of municipal funds.',
+    );
+    expect(entry('township-clerk').powers[0]?.quote).toContain(
+      'each local election official shall certify the public questions',
+    );
     expect(powerRows(CORTLAND_TOWN, 'Cortland town Board of Trustees')).toEqual([]);
   });
 
@@ -500,6 +536,17 @@ describe('Illinois statute pass, municipal', () => {
       ...ALDERPERSON_KEYS,
     ]) {
       expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('uses the 1981 cycle for the three elected township offices of 10 ILCS 5/2A-33', () => {
+    for (const role of ['Supervisor', 'Board of Trustees', 'Clerk']) {
+      const row = office(DEKALB_TOWNSHIP, 'DeKalb township ' + role);
+      const contests = electionsOf(merged, row.slug);
+      expect(contests.map((e) => [e.election_date, e.kind])).toEqual([['2029-04-03', 'general']]);
+      expect(contests[0]?.field_meta['election_date']?.source_url).toBe(
+        ILCS + '001000050K2A-33.htm',
+      );
     }
   });
 

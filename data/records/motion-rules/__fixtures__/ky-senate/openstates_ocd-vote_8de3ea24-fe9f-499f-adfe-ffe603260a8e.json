@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 01:21:49.970517+00",
+      "2026-11-29 01:20:05.646529+00",
+      "{}",
+      "ocd-vote/8de3ea24-fe9f-499f-adfe-ffe603260a8e",
+      "",
+      "CONSENT PASSAGE OF HB 134 w/ SCS 1",
+      "{passage}",
+      "2026-03-20T10:36:03-04:00",
+      "pass",
+      "ocd-bill/e710994b-6c1f-415b-8c5b-ff995344ce0a",
+      null,
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "ocd-organization/523aa254-9d04-4641-9770-6488b5f4fb0e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "26f79541-7d7b-4197-9d1b-65e5d5822692",
+        "yes",
+        "37",
+        "ocd-vote/8de3ea24-fe9f-499f-adfe-ffe603260a8e"
+      ],
+      [
+        "3b1fbc88-2dab-445a-843c-e1c7f10439d4",
+        "no",
+        "0",
+        "ocd-vote/8de3ea24-fe9f-499f-adfe-ffe603260a8e"
+      ],
+      [
+        "8b835bc8-e709-4bce-ab32-7f6a95ae19bf",
+        "other",
+        "1",
+        "ocd-vote/8de3ea24-fe9f-499f-adfe-ffe603260a8e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-08 02:34:39.106139+00",
+      "2026-10-30 01:15:21.800986+00",
+      "{\"BDR\": \"1432\"}",
+      "ocd-bill/e710994b-6c1f-415b-8c5b-ff995344ce0a",
+      "HB 134",
+      "AN ACT relating to sexual assault nurse examiners.",
+      "{bill}",
+      "{\"Administrative Regulations And Proceedings\",\"Boards And Commissions\",\"Crime Victims\",\"Health And Medical Services\",\"Health Care Professionals\",\"Hospitals And Health Facilities\",Nurses,Physicians,\"Public Health\",\"Reports Mandated\",\"State Agencies\"}",
+      "ocd-organization/4e2398aa-4ffd-4e2c-8089-7a0cb64f1bc9",
+      "86baf0de-468f-4b6b-a012-a0f43b0d5d17",
+      "2026-01-07T05:00:00+00:00",
+      "2026-04-10T04:00:00+00:00",
+      "signed by Governor (Acts Ch. 66)",
+      "2026-03-31T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e5f1eacd-47c1-4d7b-b010-56baf0fe3038",
+        "Acts Chapter 66",
+        "",
+        "ocd-bill/e710994b-6c1f-415b-8c5b-ff995344ce0a",
+        "{}",
+        ""
+      ],
+      [
+        "a7c506fd-a6f3-4aa2-b4a9-b6e6d823ce1a",
+        "Current/Final",
+        "",
+        "ocd-bill/e710994b-6c1f-415b-8c5b-ff995344ce0a",
+        "{}",
+        ""
+      ],
+      [
+        "c904a80e-1351-4e7a-97fd-46a80e89f7f5",
+        "Introduced",
+        "",
+        "ocd-bill/e710994b-6c1f-415b-8c5b-ff995344ce0a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

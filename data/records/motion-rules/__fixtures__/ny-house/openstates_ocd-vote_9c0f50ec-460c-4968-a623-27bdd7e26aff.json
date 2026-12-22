@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-02 01:31:53.450724+00",
+      "2024-11-09 13:22:16.271594+00",
+      "{}",
+      "ocd-vote/9c0f50ec-460c-4968-a623-27bdd7e26aff",
+      "",
+      "MOTION:SIMON; To reconsider",
+      "{passage}",
+      "2024-05-30T00:00:00-04:00",
+      "pass",
+      "ocd-bill/9b725e19-c3b9-4ebd-a2b9-746b05f637bf",
+      null,
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "0",
+      "https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=A01633&term=2023&Floor%26nbspVotes=YMOTION:SIMON; To reconsider05/30/2024"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "10b962d9-e0dd-49b4-a47b-fae6082cfcdf",
+        "yes",
+        "144",
+        "ocd-vote/9c0f50ec-460c-4968-a623-27bdd7e26aff"
+      ],
+      [
+        "0bfad813-d7e1-4b06-bbba-886a354e7a63",
+        "no",
+        "0",
+        "ocd-vote/9c0f50ec-460c-4968-a623-27bdd7e26aff"
+      ],
+      [
+        "e5485d20-7727-4a1a-9650-60e2ae40966e",
+        "absent",
+        "0",
+        "ocd-vote/9c0f50ec-460c-4968-a623-27bdd7e26aff"
+      ],
+      [
+        "ab310c57-a139-4c0f-92ce-c23c5b2744cf",
+        "excused",
+        "15",
+        "ocd-vote/9c0f50ec-460c-4968-a623-27bdd7e26aff"
+      ],
+      [
+        "a788b029-6846-415d-86cd-6aaa82e6f36f",
+        "not voting",
+        "0",
+        "ocd-vote/9c0f50ec-460c-4968-a623-27bdd7e26aff"
+      ],
+      [
+        "c1f3eed3-e624-4258-aff2-0f4b54fc8a12",
+        "other",
+        "0",
+        "ocd-vote/9c0f50ec-460c-4968-a623-27bdd7e26aff"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 16:21:47.982161+00",
+      "2024-06-19 02:20:29.027542+00",
+      "{}",
+      "ocd-bill/9b725e19-c3b9-4ebd-a2b9-746b05f637bf",
+      "A 1633",
+      "Requires public notice and public engagement when a general hospital seeks to close entirely or a unit that provides maternity, mental health or substance use care",
+      "{bill}",
+      "{}",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "2023-01-17",
+      "2024-06-06",
+      "SUBSTITUTED BY S8843A",
+      "2024-04-02",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/PBH/\", \"expires\": null, \"citation\": \"PBH § 2801-G\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}, {\"url\": \"https://www.nysenate.gov/legislation/laws/PBH/\", \"expires\": null, \"citation\": \"PBH § 2801-G\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0667b673-5115-4010-bff2-6b25122a1577",
+        "A1633",
+        "",
+        "ocd-bill/9b725e19-c3b9-4ebd-a2b9-746b05f637bf",
+        "{}",
+        ""
+      ],
+      [
+        "c93244f2-7598-47b0-a6c2-28d9dd2f76a9",
+        "A1633A",
+        "",
+        "ocd-bill/9b725e19-c3b9-4ebd-a2b9-746b05f637bf",
+        "{}",
+        ""
+      ],
+      [
+        "aa40ffd2-aacd-481c-8bf6-89499fff6c52",
+        "A1633B",
+        "",
+        "ocd-bill/9b725e19-c3b9-4ebd-a2b9-746b05f637bf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

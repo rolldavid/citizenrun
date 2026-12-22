@@ -47,7 +47,12 @@ runStateRulesSuite({
   rules,
   fixtures: TN_STATEWIDE_FIXTURES,
   declaredRules,
-  officialHosts: ['marionvotes.com', 'greenecountytngov.com', 'electionsshelbytn.gov'],
+  officialHosts: [
+    'capitol.tn.gov',
+    'marionvotes.com',
+    'greenecountytngov.com',
+    'electionsshelbytn.gov',
+  ],
   partisanOfficeTypes: ['governor', 'state-senate', 'state-house', 'us-house', 'us-senate'],
   partyPrimaryExempt: false,
 });
@@ -118,6 +123,11 @@ describe('TN statewide part', () => {
         'independent',
         '2028-03-14',
       ]);
+      for (const row of [primary, independent]) {
+        expect(row?.petitionDue?.value).toBe('2028-03-14');
+        expect(row?.petitionDue?.citation.citation).toBe('Tenn. Code Ann. § 2-5-101(a)(2)');
+        expect(row?.opensOn).toBeNull();
+      }
       expect(dates(HOUSE, 2027)).toEqual([]);
       expect(() => rules.contests({ office: HOUSE, year: 2021 })).toThrow(RangeError);
     });
@@ -155,6 +165,7 @@ describe('TN statewide part', () => {
         office: usHouse,
         contest: { date: '2026-08-06', kind: 'primary', party: 'democratic' },
       });
+      expect(primary?.petitionDue).toBeNull();
       expect([primary?.closesOn.value, primary?.closesTime?.value]).toEqual([
         '2026-05-15',
         '12:00',
@@ -165,6 +176,46 @@ describe('TN statewide part', () => {
           contest: { date: '2026-11-03', kind: 'general', party: null },
         }),
       ).toEqual([]);
+    });
+  });
+
+  it('assigns statutory filing destinations by office level', () => {
+    const contest: ContestRef = { date: '2026-08-06', kind: 'primary', party: 'democratic' };
+    const general: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+    const ofType = (officeTypeId: string, c: ContestRef) =>
+      rules.filingTracks({
+        office: office({
+          templateKey: officeTypeId,
+          officeTypeId,
+          schedule: TN_STATE_FEDERAL,
+          trackSet: TN_PARTISAN,
+        }),
+        contest: c,
+      })[0]?.whereToFile;
+    expect(ofType('governor', contest)).toMatchObject({
+      value:
+        'the State Election Commission (original) and the Coordinator of Elections (certified duplicate)',
+      citation: { citation: 'Tenn. Code Ann. § 2-5-103(a)' },
+    });
+    expect(ofType('us-senate', general)).toMatchObject({
+      value:
+        'the State Election Commission (original) and the Coordinator of Elections (certified duplicate)',
+      citation: { citation: 'Tenn. Code Ann. § 2-5-103(a)' },
+    });
+    expect(ofType('us-house', contest)).toMatchObject({
+      value:
+        'the State Election Commission (or the county election commission for a single-county district)',
+      citation: { citation: 'Tenn. Code Ann. § 2-5-104(b)' },
+    });
+    expect(ofType('state-house', contest)).toMatchObject({
+      value:
+        'the county election commission of the county of residence, with certified duplicates in each county of the district',
+      citation: { citation: 'Tenn. Code Ann. § 2-5-104(a)' },
+    });
+    expect(ofType('state-senate', general)).toMatchObject({
+      value:
+        'the county election commission of the county of residence, with certified duplicates in each county of the district',
+      citation: { citation: 'Tenn. Code Ann. § 2-5-104(a)' },
     });
   });
 

@@ -1,4 +1,4 @@
-import { configureApiClient } from '@citizenrun/shared';
+import { configureApiClient, WS_PATH } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
@@ -12,6 +12,7 @@ import { storage } from '@/platform/storage';
 
 import { phoneClientInfo, resolvePhoneApiOrigin } from './origin';
 import type { ClientInfo, Session, SessionCallbacks, SessionPresence } from './types';
+import { toWsOrigin } from './ws-origin';
 
 // PM-session-tokens, D-170
 const TOKEN_KEY = 'session.token';
@@ -186,6 +187,24 @@ async function endLocal(): Promise<void> {
   }
 }
 
+/** React Native's WebSocket constructor: its third argument carries the upgrade request's headers. */
+type NativeWebSocketConstructor = new (
+  url: string,
+  protocols: string[],
+  options: { headers: Record<string, string> },
+) => WebSocket;
+
+// PM-session-realtime: the bearer header rides on the upgrade request (D-170, D-233); the token never goes into the URL.
+function openRealtimeSocket(clientHeader: string): WebSocket {
+  const url = toWsOrigin(apiOrigin()) + WS_PATH;
+  const headers: Record<string, string> = { 'X-OS-Client': clientHeader };
+  if (token !== null) {
+    headers['Authorization'] = 'Bearer ' + token;
+  }
+  const NativeWebSocket = WebSocket as unknown as NativeWebSocketConstructor; // React Native's WebSocket constructor takes a headers option
+  return new NativeWebSocket(url, [], { headers });
+}
+
 export const session: Session = {
   credential: 'bearer',
   get client() {
@@ -217,6 +236,7 @@ export const session: Session = {
   adopt,
   // the reason is for the callers and the fake; it is not stored
   endLocal: () => endLocal(),
+  openRealtimeSocket,
 };
 
 export type * from './types';

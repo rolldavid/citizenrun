@@ -1,0 +1,50 @@
+{
+  "header": [
+    "Contributor Name",
+    "Recipient Name",
+    "Recipient Type",
+    "Contribution Type",
+    "Date",
+    "Filing Status",
+    "Amount",
+    "City State Zip"
+  ],
+  "cycles": {
+    "2018": {
+      "rows": 10226,
+      "bytes": 1386142
+    },
+    "2020": {
+      "rows": 5950,
+      "bytes": 796175
+    },
+    "2022": {
+      "rows": 9284,
+      "bytes": 1243639
+    },
+    "2024": {
+      "rows": 6517,
+      "bytes": 853858
+    },
+    "2026": {
+      "rows": 11435,
+      "bytes": 1519033
+    }
+  },
+  "Recipient Type": {
+    "CANDIDATE": 11436,
+    "CANDIDATE COMMITTEE": 31976
+  },
+  "Contribution Type": {
+    "ANONYMOUS": 610,
+    "IN-KIND": 1591,
+    "LOAN": 534,
+    "MONETARY": 40456,
+    "UN-ITEMIZED": 221
+  },
+  "Filing Status": {
+    "AMEND - ADD": 2577,
+    "AMEND - DELETE": 340,
+    "FILED": 40495
+  }
+}

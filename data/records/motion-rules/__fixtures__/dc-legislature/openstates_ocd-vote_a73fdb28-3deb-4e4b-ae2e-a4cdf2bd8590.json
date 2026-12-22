@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-05 19:00:59.446506+00",
+      "2024-04-05 19:00:59.446538+00",
+      "{}",
+      "ocd-vote/a73fdb28-3deb-4e4b-ae2e-a4cdf2bd8590",
+      "B25-0780-Final Reading -Approved",
+      "Final Reading",
+      "{reading-3}",
+      "2024-04-02T04:00:00+00:00",
+      "pass",
+      "ocd-bill/333017af-7198-4548-a2c1-bcd29d574d58",
+      null,
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d3cc30bb-c704-4d41-9a6b-266c7e9332b3",
+        "yes",
+        "12",
+        "ocd-vote/a73fdb28-3deb-4e4b-ae2e-a4cdf2bd8590"
+      ],
+      [
+        "e3a6a306-b48e-4443-98fd-fd3ab77bd000",
+        "no",
+        "1",
+        "ocd-vote/a73fdb28-3deb-4e4b-ae2e-a4cdf2bd8590"
+      ],
+      [
+        "f1a81d8b-be86-47e3-ad26-597aa4402bb2",
+        "absent",
+        "0",
+        "ocd-vote/a73fdb28-3deb-4e4b-ae2e-a4cdf2bd8590"
+      ],
+      [
+        "63831938-185f-4923-9ac3-1274c3121918",
+        "abstain",
+        "0",
+        "ocd-vote/a73fdb28-3deb-4e4b-ae2e-a4cdf2bd8590"
+      ],
+      [
+        "b59a7ca2-5957-4f75-9759-49e6f98c7e6b",
+        "other",
+        "0",
+        "ocd-vote/a73fdb28-3deb-4e4b-ae2e-a4cdf2bd8590"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-04-01 18:30:17.378489+00",
+      "2024-05-20 14:36:19.967828+00",
+      "{}",
+      "ocd-bill/333017af-7198-4548-a2c1-bcd29d574d58",
+      "B 25-0780",
+      "Local Rent Supplement Program Eligibility Emergency Amendment Act of 2024",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "2024-04-01T04:00:00+00:00",
+      "2024-05-17T04:00:00+00:00",
+      "Act A25-0471 Published in DC Register Vol 71 and Page 006119, Expires on Aug 05, 2024",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b857141f-4b04-4e46-a1cc-ec1dbba01646",
+        "Introduction",
+        "",
+        "ocd-bill/333017af-7198-4548-a2c1-bcd29d574d58",
+        "{}",
+        ""
+      ],
+      [
+        "fa309a20-b91e-4d0e-af99-f3f1f2d2ff1f",
+        "Enrollment",
+        "",
+        "ocd-bill/333017af-7198-4548-a2c1-bcd29d574d58",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

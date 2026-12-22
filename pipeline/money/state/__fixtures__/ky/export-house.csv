@@ -1,0 +1,14 @@
+To Organization,From Organization Name,Contributor Last Name,Contributor First Name,Recipient Last Name,Recipient First Name,Office Sought,Location,Election Date,Election Type,Exemption Status,OtherText,Address 1,Address 2,City,State,Zip,Amount,Contribution Type,Contribution Mode,Occupation,Other Occupation,Employer,Spouse Prefix,Spouse Last Name,Spouse First Name,Spouse Middle Initial,Spouse Suffix,Spouse Occupation,Spouse Employer,Number Of Contributors,In kind Description,Receipt Date,Statement Type
+,,Person,Fixture,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,500.00,OTHER_CANDIDATES,DIRECT,Fixture,,Fixture Organisation,,,,,,,,0,,11/20/2026,30 DAY POST
+,Republican Party of Kentucky,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,19307.88,EXECUTIVECOMM,DIRECT,,,,,,,,,,,0,Fixture in-kind,11/3/2026,30 DAY POST
+,,Person,Fixture,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,260.25,INDIVIDUAL,DIRECT,Fixture,,Fixture Organisation,,,,,,,,0,,10/26/2026,30 DAY POST
+,,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,,,,156.15,UNITEMIZED,DIRECT,,,,,,,,,,,1,,10/8/2026,15 DAY PRE
+,Kentucky Hospital Association PAC,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,1000.00,KYPAC,DIRECT,,,,,,,,,,,0,,9/29/2026,30 DAY PRE
+,,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,,,,100.00,ANONYMOUS,DIRECT,,,,,,,,,,,1,,9/21/2026,30 DAY PRE
+,,Person,Fixture,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,200.00,INDIVIDUAL,EVENT_FUNDRAISING,Fixture,,Fixture Organisation,,,,,,,,0,,8/21/2026,60 DAY PRE
+,,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,,,,100.00,UNITEMIZED,EVENT_FUNDRAISING,,,,,,,,,,,1,,8/18/2026,60 DAY PRE
+,Kentucky Chamber PAC,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,1500.00,KYPAC,EVENT_FUNDRAISING,,,,,,,,,,,0,,8/18/2026,60 DAY PRE
+,,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,,,,100.00,CASH,EVENT_FUNDRAISING,,,,,,,,,,,1,,8/6/2026,60 DAY PRE
+,,,,Konstantopoulos,Daniel,STATE REPRESENTATIVE,73RD DISTRICT,11/3/2026,GENERAL,False,,,,,,,1000.00,ANONYMOUS,EVENT_FUNDRAISING,,,,,,,,,,,10,,8/6/2026,60 DAY PRE
+,Reinventing a new direction - Rand PAC,,,Proctor,Marianne,STATE REPRESENTATIVE,60TH DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,2000.00,KYPAC,DIRECT,,,,,,,,,,,0,,12/1/2026,30 DAY POST
+,REINVENTING A NEW DIRECTION - RANDPAC,,,Doan,Steven,STATE REPRESENTATIVE,69TH DISTRICT,11/3/2026,GENERAL,False,,,,Testville,ZZ,00000,2000.00,KYPAC,DIRECT,,,,,,,,,,,0,,7/31/2026,60 DAY PRE

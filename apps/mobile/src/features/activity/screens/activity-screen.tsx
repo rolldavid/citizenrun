@@ -18,6 +18,7 @@ import { space } from '@/ui/tokens';
 
 import { ActivityLoading } from '../components/activity-loading';
 import { ActivityPushNotice } from '../components/activity-push-notice';
+import { ClaimActionButton } from '../components/claim-action-button';
 import { dayLabel } from '../components/day-label';
 import { errorSentence, presentActivityRow } from '../components/present-activity-row';
 import type { ActivityRowCtx } from '../components/present-activity-row';
@@ -68,7 +69,8 @@ function supportEmailOf(): string | null {
 
 /**
  * One notification, drawn in the form of the list it arrived in; nothing for a kind this build does
- * not draw. A single new follower's row ends in a small Follow, a target of its own beside the row.
+ * not draw. A single new follower's row ends in a small Follow, and a claim prompt carries "This is
+ * me": each a target of its own, beside the row or under a pinned notice.
  */
 function Row({
   row,
@@ -84,18 +86,14 @@ function Row({
   if (props === null) {
     return null;
   }
-  const { followBack, ...rest } = props;
-  return (
-    <NotificationRow
-      {...rest}
-      action={
-        followBack === null ? null : (
-          <FollowButton size="sm" {...followBack} testID="activity.follow-back" />
-        )
-      }
-      testID="activity.row"
-    />
-  );
+  const { followBack, claim, ...rest } = props;
+  const action =
+    followBack !== null ? (
+      <FollowButton size="sm" {...followBack} testID="activity.follow-back" />
+    ) : claim !== null ? (
+      <ClaimActionButton {...claim} />
+    ) : null;
+  return <NotificationRow {...rest} action={action} testID="activity.row" />;
 }
 
 /** The ready screen: the pinned notices, then each day's rows under its head, in one list. */

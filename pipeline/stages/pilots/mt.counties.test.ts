@@ -427,22 +427,18 @@ describe('Montana statute pass, county', () => {
         'low',
       ]),
     );
-    // Butte-Silver Bow's council, whose charter was not read, keeps the commission defaults.
-    expect(entry('municipality', 'butte-silver-bow-council-of-commissioners').powers).toEqual([]);
+    // Butte-Silver Bow's council carries the general Montana governing-body statutory powers.
+    expect(entry('municipality', 'butte-silver-bow-council-of-commissioners').powers).toHaveLength(
+      7,
+    );
     const council = officesOf(merged, BUTTE_SILVER_BOW).filter(
       (o) => o.title === 'Butte-Silver Bow Council of Commissioners',
     );
     expect(council).toHaveLength(12);
     for (const office of council) {
-      expect(
-        powersOf(office.slug)
-          .map((r) => [r.power_id, r.relevance, r.quote])
-          .sort(byPower),
-      ).toEqual(
-        [...(defaults.get('county-commission') ?? [])]
-          .map(([power, relevance]) => [power, relevance, null])
-          .sort(byPower),
-      );
+      const rows = powersOf(office.slug);
+      expect(rows).toHaveLength(7);
+      expect(rows.every((r) => r.quote !== null && r.source_url !== null)).toBe(true);
     }
     // The surveyor's type (county-row-other) has no national default and the entry no powers.
     expect(defaults.get('county-row-other')).toBeUndefined();

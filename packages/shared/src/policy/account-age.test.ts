@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { eachZone } from '../testing/index.ts';
 import {
   FIRST_DAY_HOURS,
@@ -73,5 +73,25 @@ describe('L-account-age', () => {
       expect(canDeclarePublicly(before(23 * HOUR_MS + 59 * MINUTE_MS), now)).toBe(false);
       expect(canDeclarePublicly(before(24 * HOUR_MS), now)).toBe(true);
     });
+  });
+
+  it('a claim is refused in the first 24 hours', () => {
+    const created = new Date('2027-03-01T12:00:00Z');
+    const answers: boolean[][] = [];
+    try {
+      for (const zone of ['America/Los_Angeles', 'UTC']) {
+        vi.stubEnv('TZ', zone);
+        answers.push([
+          isFirstDay(created, new Date('2027-03-02T11:59:59Z')),
+          isFirstDay(created, new Date('2027-03-02T12:00:00Z')),
+        ]);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(answers).toEqual([
+      [true, false],
+      [true, false],
+    ]);
   });
 });

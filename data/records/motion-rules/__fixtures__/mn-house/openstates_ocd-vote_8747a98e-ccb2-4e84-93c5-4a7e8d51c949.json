@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-08-03 21:06:21.738365+00",
+      "2024-11-09 07:33:42.059516+00",
+      "{}",
+      "ocd-vote/8747a98e-ccb2-4e84-93c5-4a7e8d51c949",
+      "",
+      "Demuth motion - Suspension of Rules",
+      "{passage}",
+      "2023-02-27",
+      "fail",
+      "ocd-bill/1ef2e6ff-2cc0-4d0b-be88-c4f191dec5a9",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "0",
+      "https://www.house.leg.state.mn.us/votes/votes.asp?ls_year=93&billnum=HF0153&session_number=0&year=2023&id=141"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f223c737-fb1e-45b5-9376-2514446d7f35",
+        "yes",
+        "64",
+        "ocd-vote/8747a98e-ccb2-4e84-93c5-4a7e8d51c949"
+      ],
+      [
+        "708dd8da-1b54-457d-ab2a-69fae3465b12",
+        "no",
+        "68",
+        "ocd-vote/8747a98e-ccb2-4e84-93c5-4a7e8d51c949"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 18:10:19.327179+00",
+      "2024-02-01 08:31:57.530726+00",
+      "{}",
+      "ocd-bill/1ef2e6ff-2cc0-4d0b-be88-c4f191dec5a9",
+      "HF 153",
+      "Individual income tax provisions modified, and unlimited Social Security subtraction allowed.",
+      "{bill}",
+      "{Taxation-Income}",
+      "ocd-organization/e91db6f8-2232-49cd-91af-fdb5adb4ac3b",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-09",
+      "2023-03-16",
+      "Author added Gillman",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c184cc82-b415-43f6-88cb-221db3e1e768",
+        "Introduction",
+        "2023-01-06",
+        "ocd-bill/1ef2e6ff-2cc0-4d0b-be88-c4f191dec5a9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

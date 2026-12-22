@@ -220,3 +220,86 @@ describe('readRestoreTables', () => {
     });
   });
 });
+
+describe('readRestoreTables over a single chamber', () => {
+  const ZY_LEGISLATURE = 'ocd-organization/00000000-0000-4000-b000-000000000007';
+  const vote = (n: number) => `ocd-vote/00000000-0000-4000-8000-000000000${String(n)}`;
+
+  it("the keep rule keeps a single chamber's vote events and memberships", async () => {
+    const read = await readRestoreTables(restore, '2026-11', ['ZY'], plain);
+    const zy = read.tables.get('ZY');
+    expect(zy).toBeDefined();
+    if (zy === undefined) return;
+    expect(
+      zy.opencivicdata_organization.map((row) => [row['name'], row['classification']]),
+    ).toEqual([
+      ['Fixture Two House', 'lower'],
+      ['Democratic', 'party'],
+      ['Republican', 'party'],
+      ['Fixture Two Legislature', 'legislature'],
+    ]);
+    expect(zy.opencivicdata_voteevent.map((row) => row['id'])).toEqual([
+      vote(301),
+      vote(401),
+      vote(402),
+      vote(403),
+    ]);
+    const onChamber = new Set(
+      zy.opencivicdata_voteevent
+        .filter((row) => row['organization_id'] === ZY_LEGISLATURE)
+        .map((row) => row['id']),
+    );
+    expect(onChamber.size).toBe(3);
+    expect(
+      zy.opencivicdata_votecount.filter((row) => onChamber.has(row['vote_event_id'])),
+    ).toHaveLength(6);
+    expect(
+      zy.opencivicdata_personvote.filter((row) => onChamber.has(row['vote_event_id'])),
+    ).toHaveLength(6);
+    expect(
+      zy.opencivicdata_votesource.filter((row) => onChamber.has(row['vote_event_id'])),
+    ).toHaveLength(3);
+    expect(
+      zy.opencivicdata_membership
+        .filter((row) => row['organization_id'] === ZY_LEGISLATURE)
+        .map((row) => row['person_id']),
+    ).toEqual([
+      'ocd-person/00000000-0000-4000-a000-000000000010',
+      'ocd-person/00000000-0000-4000-a000-000000000011',
+    ]);
+    expect(zy.opencivicdata_person.map((row) => row['name'])).toEqual([
+      'Fixture Member Eight',
+      'Fixture Member Ten',
+      'Fixture Member Eleven',
+    ]);
+    // The first state keeps none of it.
+    const zz = (await readRestoreTables(restore, '2026-11', ['ZZ'], plain)).tables.get('ZZ');
+    expect(zz?.opencivicdata_voteevent.some((row) => onChamber.has(row['id']))).toBe(false);
+    expect(zz?.opencivicdata_organization.some((row) => row['id'] === ZY_LEGISLATURE)).toBe(false);
+  });
+
+  it('a source without the requested jurisdiction fails with intake.no_jurisdiction', async () => {
+    const out = join(work, 'extract');
+    // The fixture source holds no jurisdiction of the District's form.
+    for (const states of [['DC'], ['ZY', 'DC']]) {
+      await expect(
+        readRestoreTables(restore, '2026-11', states, { ...plain, extractTo: out }),
+      ).rejects.toMatchObject({ code: 'intake.no_jurisdiction' });
+    }
+    expect(existsSync(join(out, '2026-11'))).toBe(false);
+    // A jurisdiction row of a requested state, but not of a form step 3 reads, is no jurisdiction.
+    const other = restoreCopy(join(work, 'other'));
+    const path = join(other, 'opencivicdata_jurisdiction.copy');
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8').replace(
+        'ocd-jurisdiction/country:us/state:zy/government',
+        'ocd-jurisdiction/country:us/district:zy/government',
+      ),
+    );
+    await expect(readRestoreTables(other, '2026-11', ['ZY'], plain)).rejects.toMatchObject({
+      code: 'intake.no_jurisdiction',
+    });
+    expect((await readRestoreTables(other, '2026-11', ['ZZ'], plain)).tables.has('ZZ')).toBe(true);
+  });
+});

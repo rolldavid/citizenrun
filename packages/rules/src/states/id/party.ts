@@ -19,6 +19,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { countyIntentPlan } from './write-in-plan.ts';
 
 const STATUTES = 'https://legislature.idaho.gov/statutesrules/idstat/';
 /** Ch. 113, L. 2025 (H 278), as the Legislature publishes its status. */
@@ -229,7 +230,7 @@ function declarationTrack(primary: IsoDate, after: AfterH278): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WHERE_TO_FILE),
     alternatives: [],
     whereToFile: computed('the county clerk', WHERE_TO_FILE),
     withdrawalDeadline: after === null ? null : ninthFriday(primary, after.withdrawal),
@@ -246,10 +247,10 @@ function writeInTrack(primary: IsoDate, after: NonNullable<AfterH278>): TrackOut
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, after.writeIn),
     alternatives: [],
     whereToFile: computed('the county clerk', after.writeIn),
-    withdrawalDeadline: null,
+    withdrawalDeadline: ninthFriday(primary, after.withdrawal),
   };
 }
 
@@ -329,7 +330,9 @@ function runPlan(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (officeTypeId !== PARTY_OFFICE_TYPE || track !== 'party_primary') {
+  if (officeTypeId !== PARTY_OFFICE_TYPE) return null;
+  if (track === 'write_in') return countyIntentPlan(on, QUALIFICATIONS);
+  if (track !== 'party_primary') {
     return null;
   }
   if (on < PARTY_OFFICE_PLAN.validFrom) {

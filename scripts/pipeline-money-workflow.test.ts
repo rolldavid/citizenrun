@@ -13,13 +13,16 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { repoRoot } from './lib/repo-root.ts';
 
-// PIPE-wf-money: the weekly build, the state stage, the daily state lobbying run (D-945) and the
-// daily donor category run (D-946).
+// PIPE-wf-money: the weekly build, the state stage, the daily state lobbying run (D-945), the
+// daily donor category run (D-946), and the daily and filing-deadline state money runs (D-945).
 const MONEY = '.github/workflows/pipeline-money.yml';
 const FILINGS = '.github/workflows/pipeline-filings.yml';
 const WEEKLY = '37 10 * * 1';
 const LOBBYING_DAILY = '47 10 * * *';
 const CATEGORIES_DAILY = '07 13 * * *';
+const STATE_DAILY = '17 12 * * *';
+const STATE_DUE = '47 */6 * * *';
+const OWN_SPENDING_DAILY = '27 13 * * *';
 const BUILD_CHANGED = "steps.build.outputs.changed == 'true'";
 const CHANGED = "steps.lobbying.outputs.changed == 'true'";
 const BUILD_SUCCEEDED = "${{ !cancelled() && steps.build.outcome == 'success' }}";
@@ -143,7 +146,7 @@ function uploadStep(): YamlMap {
 }
 
 describe('pipeline-money workflow', () => {
-  it('the dispatch command offers money-state and a state input, and its run script reads the state only through env and checks it against ^[A-Z]{2}$', () => {
+  it('the dispatch command offers money-state and a state input, and its run script reads the state only through env and checks it against ^[A-Z]{2}(-[A-Z0-9]{2,8})?$', () => {
     const command = asMap(dispatchInputs().command, 'command input');
     expect(command.options).toContain('money-state');
     expect(asMap(dispatchInputs().state, 'state input')).toEqual({
@@ -156,11 +159,13 @@ describe('pipeline-money workflow', () => {
     expect(asMap(dispatch.env, 'dispatch env').STATE).toBe('${{ inputs.state }}');
     const script = steps(dispatch).map(runOf).join('\n');
     const branch = /^\s*'money-state'\)\n([\s\S]*?);;/m.exec(script)?.[1] ?? '';
-    expect(branch).toContain(`echo "$STATE" | grep -Eq '^[A-Z]{2}$' || {`);
+    expect(branch).toContain(`echo "$STATE" | grep -Eq '^[A-Z]{2}(-[A-Z0-9]{2,8})?$' || {`);
     expect(branch).toContain('exit 2');
     expect(branch).toContain('pnpm run pipeline money-state --state "$STATE"');
     // The check comes before the command, and the state reaches the shell only as "$STATE".
-    expect(branch.indexOf("'^[A-Z]{2}$'")).toBeLessThan(branch.indexOf('money-state --state'));
+    expect(branch.indexOf("'^[A-Z]{2}(-[A-Z0-9]{2,8})?$'")).toBeLessThan(
+      branch.indexOf('money-state --state'),
+    );
     expect(branch).not.toContain('${{');
     const allowList = [...script.matchAll(/^\s*'([^']+)'\)/gm)].map((match) => match[1]);
     expect(allowList).toContain('money-state');
@@ -262,7 +267,7 @@ describe('pipeline-money workflow', () => {
     );
   });
 
-  it('the five crons, the job names and every Environment condition are those set before the state stage, with the lobbying and categories jobs', () => {
+  it('the eight crons, the job names and every Environment condition are those set before the state stage, with the lobbying, categories, two state money and own-spending jobs', () => {
     const schedule = Array.isArray(on().schedule) ? (on().schedule as unknown[]) : [];
     expect(schedule.map((entry) => asMap(entry, 'schedule entry').cron)).toEqual([
       '37 10 * * 1',
@@ -270,6 +275,9 @@ describe('pipeline-money workflow', () => {
       '37 11 * * *',
       '41 12 2 1,4,7,10 *',
       CATEGORIES_DAILY,
+      STATE_DAILY,
+      STATE_DUE,
+      OWN_SPENDING_DAILY,
     ]);
     expect(Object.keys(jobs())).toEqual([
       'reports-pull',
@@ -277,6 +285,9 @@ describe('pipeline-money workflow', () => {
       'daily',
       'lobbying',
       'categories',
+      'state-daily',
+      'state-due',
+      'own-spending',
       'dispatch',
       'hand-off',
       'notice-list',
@@ -297,6 +308,9 @@ describe('pipeline-money workflow', () => {
       daily: 'staging',
       lobbying: 'staging',
       categories: 'staging',
+      'state-daily': 'staging',
+      'state-due': 'staging',
+      'own-spending': 'staging',
       dispatch: 'staging',
       'hand-off': 'staging',
       'notice-list': '${{ inputs.environment }}',
@@ -315,7 +329,7 @@ describe('pipeline-money workflow', () => {
       `\${{ github.event_name == 'workflow_dispatch' && inputs.command == 'money-notice-list' && ((inputs.environment == 'staging' && ${STAGING_READY}) || (inputs.environment == 'production' && ${PRODUCTION_READY})) }}`,
     );
     expect(condition(job('promote'))).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '' || needs.categories.outputs.version != '') }}`,
+      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '' || needs.categories.outputs.version != '' || needs.state-daily.outputs.version != '' || needs.state-due.outputs.version != '' || needs.own-spending.outputs.version != '') }}`,
     );
   });
 
@@ -714,7 +728,15 @@ describe('pipeline-money.yml and state lobbying', () => {
     );
     // Promote runs only for a published version, which only changed=true can give.
     const promote = job('promote');
-    expect(promote.needs).toEqual(['weekly', 'lobbying', 'daily', 'categories']);
+    expect(promote.needs).toEqual([
+      'weekly',
+      'lobbying',
+      'daily',
+      'categories',
+      'state-daily',
+      'state-due',
+      'own-spending',
+    ]);
     expect(condition(promote)).toContain("needs.lobbying.outputs.version != ''");
   });
 
@@ -735,6 +757,33 @@ describe('pipeline-money.yml and state lobbying', () => {
     expect(
       script.indexOf(`'money-lobbying') p money-lobbying --state "$states" ;;`),
     ).toBeGreaterThan(check);
+  });
+
+  it('a dispatch runs money-state for a state code or a local scope, and money-lobbying for state codes only', () => {
+    const run = runOf(steps(job('dispatch')).find((step) => step.id === 'run') ?? {});
+    const dispatch = (command: string, state: string) =>
+      runStep(run, { COMMAND: command, FROM: '', COMMITTEE: '', DRY_RUN: 'false', STATE: state });
+    for (const scope of ['CA', 'ZZ-TOWN', 'CA-NF1234']) {
+      const ran = dispatch('money-state', scope);
+      expect(ran.status, scope).toBe(0);
+      expect(ran.calls, scope).toEqual(['run', 'pipeline', 'money-state', '--state', scope]);
+    }
+    for (const scope of ['', 'zz-town', 'ZZ-', 'ZZ-TOOLONGNAME', 'CA,NY', 'ZZ-TOWN;x']) {
+      const refused = dispatch('money-state', scope);
+      expect(refused.status, scope).toBe(2);
+      expect(refused.calls, scope).toEqual([]);
+    }
+    // The state input of money-lobbying still takes state codes only.
+    expect(dispatch('money-lobbying', 'CA,NY').calls).toEqual([
+      'run',
+      'pipeline',
+      'money-lobbying',
+      '--state',
+      'CA,NY',
+    ]);
+    const lobbying = dispatch('money-lobbying', 'ZZ-TOWN');
+    expect(lobbying.status).toBe(2);
+    expect(lobbying.calls).toEqual([]);
   });
 });
 
@@ -882,5 +931,243 @@ describe('pipeline-money.yml and the donor categories', () => {
     expect(script).toContain(`'money-categories --bulk') p money-categories --bulk ;;`);
     const allowList = [...script.matchAll(/^\s*'([^']+)'\)/gm)].map((match) => match[1]);
     expect(allowList).toContain('money-categories --bulk');
+  });
+});
+
+describe('pipeline-money.yml and the state money refresh (D-945)', () => {
+  /** The job's steps by id. */
+  function stepById(id: string, stepId: string): YamlMap {
+    const found = steps(job(id)).find((step) => step.id === stepId);
+    if (found === undefined) {
+      throw new Error(`${id} has no step ${stepId}`);
+    }
+    return found;
+  }
+
+  it('the daily state job runs money-state --state all at 17 12 * * *', () => {
+    const schedule = Array.isArray(on().schedule) ? (on().schedule as unknown[]) : [];
+    expect(schedule.map((entry) => asMap(entry, 'schedule entry').cron)).toContain(STATE_DAILY);
+    const daily = job('state-daily');
+    expect(condition(daily)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && github.event.schedule == '${STATE_DAILY}' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(daily.environment).toBe('staging');
+    expect(daily.needs).toBe('reports-pull');
+    expect(daily['timeout-minutes']).toBeLessThanOrEqual(360);
+    // No other job answers the cron but the ones that need this job.
+    for (const [id, value] of Object.entries(jobs())) {
+      if (id === 'state-daily' || id === 'reports-pull' || id === 'promote') continue;
+      expect(condition(value), id).not.toContain(STATE_DAILY);
+    }
+    const list = steps(daily);
+    const state = stepOf(list, 'money-state');
+    expect(runOf(list[state] ?? {})).toBe('pnpm run pipeline money-state --state all');
+    // A failed state keeps its last output and still lets the bundle carry the others.
+    const bundle = stepOf(list, 'money-bundle');
+    expect(bundle).toBeGreaterThan(state);
+    expect(condition(list[bundle] ?? {})).toBe('${{ !cancelled() }}');
+    expect(runOf(list[bundle] ?? {})).toBe(
+      'pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"',
+    );
+    expect(asMap(daily.outputs, 'outputs').version).toBe('${{ steps.published.outputs.version }}');
+    const upload = list.find((step) => usesAction(step, 'actions/upload-artifact'));
+    expect(condition(upload ?? {})).toBe(
+      `\${{ !cancelled() && ${PRODUCTION_READY} && steps.published.outputs.version != '' }}`,
+    );
+    expect(job('promote').needs).toContain('state-daily');
+    expect(condition(job('promote'))).toContain("needs.state-daily.outputs.version != ''");
+  });
+
+  it('the deadline job runs money-state-due first every six hours', () => {
+    const schedule = Array.isArray(on().schedule) ? (on().schedule as unknown[]) : [];
+    expect(schedule.map((entry) => asMap(entry, 'schedule entry').cron)).toContain(STATE_DUE);
+    const due = job('state-due');
+    expect(condition(due)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && github.event.schedule == '${STATE_DUE}' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(due.environment).toBe('staging');
+    expect(due.needs).toBe('reports-pull');
+    for (const [id, value] of Object.entries(jobs())) {
+      if (id === 'state-due' || id === 'reports-pull' || id === 'promote') continue;
+      expect(condition(value), id).not.toContain(STATE_DUE);
+    }
+    const list = steps(due);
+    const first = list.findIndex((step) => /pnpm (-s )?run pipeline /.test(runOf(step)));
+    expect(first).toBe(stepOf(list, 'money-state-due'));
+    expect(list[first]?.id).toBe('due');
+    expect(runOf(list[first] ?? {})).toContain('pnpm -s run pipeline money-state-due --days 2');
+    // Every later step that runs, downloads or bundles waits for the due step to succeed and a
+    // state to be due: a failed due step leaves its output empty, which is not '[]'.
+    const ends = "steps.due.outcome == 'success' && steps.due.outputs.states != '[]'";
+    const state = stepById('state-due', 'state');
+    expect(condition(state)).toBe(`\${{ ${ends} }}`);
+    expect(asMap(state.env, 'env').STATES).toBe('${{ steps.due.outputs.states }}');
+    expect(condition(stepById('state-due', 'bundle'))).toBe(`\${{ !cancelled() && ${ends} }}`);
+    const download = list.find((step) => usesAction(step, 'actions/download-artifact'));
+    expect(condition(download ?? {})).toBe(`\${{ !cancelled() && ${ends} }}`);
+
+    // The due step: only the states= line reaches the output, and a failed command fails it.
+    const dueRun = runOf(list[first] ?? {});
+    const printed = runStep(dueRun, {}, [
+      '{"level":"info","event":"money_state_due"}',
+      'states=["CA","NY"]',
+    ]);
+    expect(printed.status).toBe(0);
+    expect(printed.output).toBe('states=["CA","NY"]\n');
+    expect(runStep(dueRun, {}, ['states=[]']).output).toBe('states=[]\n');
+    expect(runStep(dueRun, {}, ['states=["CA";rm -rf x]']).status).not.toBe(0);
+    // A local scope is printed and passed on as a state code is.
+    const local = runStep(dueRun, {}, ['states=["CA","NY-NYC","ZZ-TOWN"]']);
+    expect(local.status).toBe(0);
+    expect(local.output).toBe('states=["CA","NY-NYC","ZZ-TOWN"]\n');
+    expect(runStep(dueRun, {}, ['states=["ZZ-town"]']).status).not.toBe(0);
+    expect(runStep(dueRun, {}, ['states=["ZZ-TOOLONGNAME"]']).status).not.toBe(0);
+
+    // The state step runs money-state for each printed state, and one failure fails the step only
+    // after every state has run.
+    const run = runOf(state);
+    const ran = runStep(run, { STATES: '["CA","NY"]' });
+    expect(ran.status).toBe(0);
+    expect(ran.calls).toEqual([
+      'run',
+      'pipeline',
+      'money-state',
+      '--state',
+      'CA',
+      'run',
+      'pipeline',
+      'money-state',
+      '--state',
+      'NY',
+    ]);
+    expect(runStep(run, { STATES: '["C1"]' }).status).toBe(2);
+    expect(runStep(run, { STATES: '["CA","ZZ-TOWN"]' }).calls).toEqual([
+      'run',
+      'pipeline',
+      'money-state',
+      '--state',
+      'CA',
+      'run',
+      'pipeline',
+      'money-state',
+      '--state',
+      'ZZ-TOWN',
+    ]);
+    expect(runStep(run, { STATES: '["ZZ-"]' }).status).toBe(2);
+    expect(runStep(run, { STATES: '["CA","NY"]' }, []).calls.length).toBe(10);
+    expect(job('promote').needs).toContain('state-due');
+    expect(condition(job('promote'))).toContain("needs.state-due.outputs.version != ''");
+  });
+
+  it('both run in the Playwright image and the money concurrency group', () => {
+    const image = job('weekly').container;
+    expect(image).toMatch(/^mcr\.microsoft\.com\/playwright:v\d+\.\d+\.\d+-noble$/);
+    expect(workflow().concurrency).toEqual({
+      group: 'pipeline-money',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
+    for (const id of ['state-daily', 'state-due']) {
+      const value = job(id);
+      expect(value.container, id).toBe(image);
+      expect(asMap(value.defaults, 'defaults').run).toEqual({ shell: 'bash' });
+      // No job-level group of its own: the workflow's group keeps two money runs from overlapping.
+      expect(value.concurrency, id).toBeUndefined();
+      expect(value['timeout-minutes'], id).toBeLessThanOrEqual(360);
+    }
+  });
+});
+
+describe('pipeline-money.yml and a campaign own spending (D-945)', () => {
+  function ownStep(stepId: string): YamlMap {
+    const found = steps(job('own-spending')).find((step) => step.id === stepId);
+    if (found === undefined) {
+      throw new Error(`own-spending has no step ${stepId}`);
+    }
+    return found;
+  }
+
+  it('the daily own-spending job runs at 27 13 * * *', () => {
+    const schedule = Array.isArray(on().schedule) ? (on().schedule as unknown[]) : [];
+    expect(schedule.map((entry) => asMap(entry, 'schedule entry').cron)).toContain(
+      OWN_SPENDING_DAILY,
+    );
+    const own = job('own-spending');
+    expect(condition(own)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && github.event.schedule == '${OWN_SPENDING_DAILY}' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(own.environment).toBe('staging');
+    expect(own.needs).toBe('reports-pull');
+    expect(own.container).toBeUndefined();
+    expect(own['timeout-minutes']).toBeLessThanOrEqual(360);
+    // Only this job answers its cron, and no other scheduled job runs its two commands.
+    for (const [id, value] of Object.entries(jobs())) {
+      if (id === 'own-spending' || id === 'reports-pull' || id === 'promote') continue;
+      expect(condition(value), id).not.toContain(OWN_SPENDING_DAILY);
+      expect(JSON.stringify(steps(value)), id).not.toContain('--own-spending');
+    }
+    const list = steps(own);
+    const raw = stepOf(list, 'money-raw');
+    const build = stepOf(list, 'money-build');
+    const bundle = stepOf(list, 'money-bundle');
+    expect(runOf(list[raw] ?? {})).toBe('pnpm run pipeline money-raw --own-spending');
+    expect(runOf(list[build] ?? {})).toBe('pnpm run pipeline money-build --own-spending-only');
+    expect(raw).toBeGreaterThan(-1);
+    expect(build).toBe(raw + 1);
+    expect(bundle).toBeGreaterThan(build);
+    expect(runOf(list[bundle] ?? {})).toBe(
+      'pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"',
+    );
+    // The build waits for the raw read and the bundle for the build.
+    expect(condition(ownStep('build'))).toBe('');
+    expect(condition(ownStep('bundle'))).toBe(BUILD_SUCCEEDED);
+    expect(
+      runs(condition(ownStep('bundle')), {
+        failedBefore: true,
+        outcomes: { raw: 'success', build: 'failure' },
+        vars: {},
+      }),
+    ).toBe(false);
+    expect(
+      runs(condition(ownStep('bundle')), {
+        failedBefore: false,
+        outcomes: { raw: 'success', build: 'success' },
+        vars: {},
+      }),
+    ).toBe(true);
+    expect(asMap(own.outputs, 'outputs').version).toBe('${{ steps.published.outputs.version }}');
+    const upload = list.find((step) => usesAction(step, 'actions/upload-artifact'));
+    expect(condition(upload ?? {})).toBe(
+      `\${{ !cancelled() && ${PRODUCTION_READY} && steps.published.outputs.version != '' }}`,
+    );
+    expect(job('promote').needs).toContain('own-spending');
+    expect(condition(job('promote'))).toContain("needs.own-spending.outputs.version != ''");
+    expect(asMap(job('promote').env, 'promote env').VERSION).toContain(
+      'needs.own-spending.outputs.version',
+    );
+  });
+
+  it('the weekly money-bulk reads fec-oppexp', async () => {
+    const { MONEY_BULK_DATASETS } = await import('../pipeline/money/bulk.ts');
+    expect(MONEY_BULK_DATASETS).toContain('fec-oppexp');
+    // The Monday step names no --datasets, so it reads every dataset of the list.
+    const weekly = steps(job('weekly'));
+    expect(runOf(weekly[stepOf(weekly, 'money-bulk')] ?? {})).toBe('pnpm run pipeline money-bulk');
+    // The daily spending-by-others run names its two datasets only.
+    const daily = steps(job('daily'));
+    expect(runOf(daily[stepOf(daily, 'money-bulk')] ?? {})).not.toContain('fec-oppexp');
+    // The source entry names the weekly job as its schedule.
+    const sources = parse(readFileSync(join(repoRoot(), 'data', 'sources.yaml'), 'utf8')) as {
+      id: string;
+      cadence?: string;
+      schedule?: unknown;
+    }[];
+    const entry = sources.find((source) => source.id === 'fec-oppexp');
+    expect(entry?.cadence).toBe('weekly');
+    expect(entry?.schedule).toEqual({
+      workflow: 'pipeline-money.yml',
+      job: 'weekly',
+      cron: '37 10 * * 1',
+    });
   });
 });

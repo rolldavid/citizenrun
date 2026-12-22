@@ -492,14 +492,32 @@ describe('IconButton', () => {
     expect(corner?.style.justifyContent).toBe('flex-start');
   });
 
+  it('passes badgeTestID to its badge', () => {
+    const { target } = draw({ icon: 'messages', badge: 3, badgeTestID: 'probe.badge' });
+    const badge = screen.getByTestId('probe.badge');
+    expect(target.contains(badge)).toBe(true);
+    expect(badge.textContent).toBe('3');
+    // The badge is still hidden: the button's name carries the count.
+    expect(badge.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(draw({ icon: 'messages', badge: 100, badgeTestID: 'probe.badge' }).target).toBeTruthy();
+    expect(screen.getByTestId('probe.badge').textContent).toBe('99+');
+    // No count, no badge and no id; and without the prop a badge carries none.
+    draw({ icon: 'messages', badge: 0, badgeTestID: 'probe.badge' });
+    expect(screen.queryByTestId('probe.badge')).toBeNull();
+    const plain = draw({ icon: 'messages', badge: 3 }).target;
+    expect(plain.querySelectorAll('[data-testid]')).toHaveLength(0);
+  });
+
   it('the overflow badge rests on the icon and does not cover it', () => {
-    const { target, square } = drawState('badgeOverflow');
-    const badge = target.querySelector<HTMLElement>(
-      '[aria-hidden="true"][style*="flex-direction"]',
-    );
+    const { target, box } = drawState('badgeOverflow');
+    const badge = box.querySelector<HTMLElement>('[aria-hidden="true"][style*="flex-direction"]');
     expect(badge?.textContent).toBe('99+');
+    // No name says "99+", so the overflow form stands over the target and not in it: the target
+    // shows no figure its name does not hold. A count the badge writes out stays in the target.
     const corner = badge?.parentElement;
-    expect(corner?.parentElement).toBe(square);
+    expect(corner?.parentElement).toBe(box);
+    expect(target.textContent).toBe('');
+    expect(draw({ icon: 'messages', badge: 99 }).target.textContent).toBe('99');
     // Raised to the button's top edge: the badge is 16 high and the envelope starts below that.
     expect(corner?.style.top).toBe('0px');
     // Held at the button's right edge, so its width grows away from the screen's edge and it is
@@ -514,8 +532,8 @@ describe('IconButton', () => {
       expect(at?.style.right, String(count)).toBe('0px');
     }
     expect(
-      draw({ icon: 'messages', badge: 100 }).square.querySelector<HTMLElement>(
-        '[style*="position: absolute"]',
+      draw({ icon: 'messages', badge: 100 }).box.querySelector<HTMLElement>(
+        ':scope > [style*="position: absolute"]',
       )?.style.top,
     ).toBe('0px');
   });

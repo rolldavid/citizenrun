@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-08 01:43:21.455569+00",
+      "2024-11-10 06:32:45.787433+00",
+      "{}",
+      "ocd-vote/07fb0119-eb73-4d48-aac0-471b5c152cf4",
+      "",
+      "Assembly Vote",
+      "{passage}",
+      "2024-03-05T00:00:00-05:00",
+      "pass",
+      "ocd-bill/e9d39c5d-e455-4374-9b4a-a7d872a28789",
+      null,
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "0",
+      "https://nyassembly.gov/leg/?default_fld=&leg_video=&bn=C00905&term=2023&Floor%26nbspVotes=YAssembly Vote03/05/2024"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "618d28d5-703b-433f-a643-7b4bd9d5c1ed",
+        "yes",
+        "121",
+        "ocd-vote/07fb0119-eb73-4d48-aac0-471b5c152cf4"
+      ],
+      [
+        "653fd952-eccb-4119-a3e4-80c5fb5713e9",
+        "no",
+        "24",
+        "ocd-vote/07fb0119-eb73-4d48-aac0-471b5c152cf4"
+      ],
+      [
+        "852f11c7-75f9-4690-b5f2-0de5442ec045",
+        "absent",
+        "0",
+        "ocd-vote/07fb0119-eb73-4d48-aac0-471b5c152cf4"
+      ],
+      [
+        "f5b4dc72-4b42-4378-867d-a3b542fc4493",
+        "excused",
+        "5",
+        "ocd-vote/07fb0119-eb73-4d48-aac0-471b5c152cf4"
+      ],
+      [
+        "4600e660-7661-4e78-b10f-cc019369a389",
+        "not voting",
+        "0",
+        "ocd-vote/07fb0119-eb73-4d48-aac0-471b5c152cf4"
+      ],
+      [
+        "e6e54cc6-f91e-428f-9a78-320bc9ef9798",
+        "other",
+        "0",
+        "ocd-vote/07fb0119-eb73-4d48-aac0-471b5c152cf4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-05 01:27:23.162595+00",
+      "2024-04-20 01:38:11.54088+00",
+      "{}",
+      "ocd-bill/e9d39c5d-e455-4374-9b4a-a7d872a28789",
+      "C 905",
+      "Provides for the election of six Regents of the University of the State of New York",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "2024-03-04",
+      "2024-03-05",
+      "RETURNED TO ASSEMBLY",
+      "2024-03-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "77f2a16c-0035-4817-a667-3c78690e070b",
+        "C905",
+        "",
+        "ocd-bill/e9d39c5d-e455-4374-9b4a-a7d872a28789",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

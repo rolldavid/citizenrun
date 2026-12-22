@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
@@ -10,6 +10,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 
+import { loadUserPage } from '../components/user-page-loader';
 import * as fixtures from '../view-models/user-profile.fixtures';
 import type { FollowListViewModel, UserProfileViewModel } from '../view-models/user-profile.types';
 
@@ -215,6 +216,15 @@ function before(first: Element, second: Element): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
+/** The box a button draws: its fill, its edge and its height. */
+function boxOf(target: HTMLElement): HTMLElement {
+  const box = target.querySelector<HTMLElement>('[style*="min-height"]');
+  if (box === null) {
+    throw new Error('the button draws no box');
+  }
+  return box;
+}
+
 /** The menu the bar's action opens, opened. */
 function openMenu(): HTMLElement {
   fireEvent.click(screen.getByTestId('profile.more'));
@@ -233,9 +243,14 @@ afterEach(() => {
   hook.handles = [];
 });
 
+// What draws a loaded account arrives on demand: loaded first, every case draws the page at once.
+beforeAll(async () => {
+  await loadUserPage();
+});
+
 describe('UserProfileScreenView', () => {
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(25);
+    expect(Object.keys(FIXTURES)).toHaveLength(29);
   });
 
   // One case a theme and a width, so each stays short on a slow machine.
@@ -329,6 +344,85 @@ describe('UserProfileScreenView', () => {
     expect(screen.getByTestId('profile.follow').textContent).toBe('Following');
     // No way to edit another account's profile.
     expect(screen.queryByTestId('profile.edit')).toBeNull();
+  });
+
+  it('userCanMessage shows a secondary Message link to its messageHref with profile.message-button', () => {
+    const { messageHref } = fixtures.userCanMessage.data;
+    for (const theme of ['light', 'dark'] as const) {
+      draw(fixtures.userCanMessage, COMPACT, { theme });
+      const message = screen.getByTestId('profile.message-button');
+      expect(screen.getByTestId('profile.header').contains(message)).toBe(true);
+      expect(message.getAttribute('role')).toBe('link');
+      expect(message.getAttribute('href')).toBe(messageHref);
+      expect(message.textContent).toBe('Message');
+      expect(nameOf(message)).toBe('Message');
+      expect(message.querySelector('svg')).toBeNull();
+      // The outline button Follow is before it is taken, at the same height.
+      const follow = boxOf(screen.getByTestId('profile.follow'));
+      const box = boxOf(message);
+      expect(box.style.backgroundColor).not.toBe('');
+      expect(box.style.backgroundColor).toBe(follow.style.backgroundColor);
+      expect(box.style.borderColor).toBe(follow.style.borderColor);
+      expect(box.style.borderWidth).toBe(follow.style.borderWidth);
+      expect(box.style.minHeight).toBe(follow.style.minHeight);
+      expect(box.style.borderRadius).toBe(follow.style.borderRadius);
+    }
+    // A conversation the two already have is where the link leads.
+    draw(withData(fixtures.userCanMessage, { messageHref: '/messages/c1' }));
+    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/messages/c1');
+  });
+
+  it('userDefault, userOwn, userBlocked and userSignedOut show no Message', () => {
+    for (const vm of [
+      fixtures.userDefault,
+      fixtures.userOwn,
+      fixtures.userBlocked,
+      fixtures.userSignedOut,
+    ]) {
+      expect(vm.data.messageHref).toBeNull();
+    }
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      draw(vm);
+      const shown = screen.queryAllByTestId('profile.message-button');
+      expect(shown, name).toHaveLength(
+        vm.status === 'ready' && vm.data.messageHref !== null ? 1 : 0,
+      );
+      if (shown.length === 0) {
+        expect(screen.queryByRole('link', { name: 'Message' }), name).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Message' }), name).toBeNull();
+      }
+    }
+    // The link alone decides: what the profile says of messaging draws nothing by itself.
+    const base = fixtures.userDefault.data.profile;
+    draw(withData(fixtures.userDefault, { profile: { ...base, canMessage: true } }));
+    expect(screen.queryByTestId('profile.message-button')).toBeNull();
+    draw(withData(fixtures.userDefault, { messageHref: '/messages/c1' }));
+    expect(screen.getByTestId('profile.message-button').getAttribute('href')).toBe('/messages/c1');
+  });
+
+  it('the Message button follows Follow in the actions', () => {
+    draw(fixtures.userCanMessage);
+    const header = screen.getByTestId('profile.header');
+    const follow = screen.getByTestId('profile.follow');
+    const message = screen.getByTestId('profile.message-button');
+    expect(before(follow, message)).toBe(true);
+    // The two are the header's actions and stand under everything else it says.
+    expect(before(screen.getByTestId('profile.header-stats'), follow)).toBe(true);
+    expect(
+      [...header.querySelectorAll('[role="button"], [role="link"]')]
+        .map((each) => each.getAttribute('data-testid'))
+        .slice(-2),
+    ).toEqual(['profile.follow', 'profile.message-button']);
+    // Following already: Message keeps its place after the same button.
+    const base = fixtures.userCanMessage.data.profile;
+    draw(
+      withData(fixtures.userCanMessage, {
+        profile: { ...base, viewer: { ...base.viewer, following: true } },
+      }),
+    );
+    expect(
+      before(screen.getByTestId('profile.follow'), screen.getByTestId('profile.message-button')),
+    ).toBe(true);
   });
 
   it('own profile shows Edit profile and no follow, no report, no block', () => {
@@ -656,5 +750,80 @@ describe('UserProfileScreen', () => {
     expect(headFake.title()).toMatch(/^@test_bell · .+$/);
     expect(hook.handles.every((handle) => handle === 'test_bell')).toBe(true);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bell Fixture');
+  });
+});
+
+describe("I'll help on an account's page", () => {
+  it("shows I'll help for a user who accepts offers", () => {
+    draw(fixtures.userHelp);
+    const help = screen.getByTestId('person.help-button');
+    expect(help.textContent).toBe("I'll help");
+    expect(help.querySelector('svg')).toBeNull();
+    // Last among the header's actions: after Follow and Message.
+    const header = screen.getByTestId('profile.header');
+    expect(header.contains(help)).toBe(true);
+    expect(before(screen.getByTestId('profile.follow'), help)).toBe(true);
+    expect(screen.queryByTestId('person.help-notice')).toBeNull();
+
+    draw(fixtures.userHelpOffered);
+    const offered = screen.getByTestId('person.help-button');
+    expect(offered.textContent).toBe('You offered to help');
+    expect(offered.querySelector('svg')).not.toBeNull();
+
+    draw(fixtures.userHelpError);
+    const notice = screen.getByTestId('person.help-notice');
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain("This person isn't taking offers of help right now.");
+    // Under the header, over the offices the account runs for.
+    expect(before(screen.getByTestId('profile.header'), notice)).toBe(true);
+    expect(
+      before(notice, screen.getAllByTestId('profile.user-running-row')[0] as HTMLElement),
+    ).toBe(true);
+  });
+
+  it("shows no I'll help without the object", () => {
+    for (const vm of [fixtures.userDefault, fixtures.userOwn]) {
+      draw(vm);
+      expect(screen.queryByTestId('person.help-button')).toBeNull();
+      expect(screen.queryByTestId('person.help-notice')).toBeNull();
+      expect(screen.queryByText("I'll help")).toBeNull();
+    }
+  });
+
+  it('a press makes the offer through the view-model, and waits while it is sent', () => {
+    const onToggle = vi.fn<() => void>();
+    draw(
+      withData(fixtures.userHelp, {
+        help: { offered: false, sending: false, errorCode: null, onToggle },
+      }),
+    );
+    fireEvent.click(screen.getByTestId('person.help-button'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    draw(
+      withData(fixtures.userHelp, {
+        help: { offered: false, sending: true, errorCode: null, onToggle },
+      }),
+    );
+    const busy = screen.getByTestId('person.help-button');
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    fireEvent.click(busy);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    // With no connection the button says so and takes no press.
+    draw({
+      ...withData(fixtures.userHelp, {
+        help: { offered: false, sending: false, errorCode: null, onToggle },
+      }),
+      stale: true,
+    });
+    const waiting = screen.getByTestId('person.help-button');
+    expect(waiting.textContent).toBe('Needs a connection');
+    fireEvent.click(waiting);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('an account the viewer has just blocked is offered no help button', () => {
+    draw(withData(fixtures.userHelp, { blockedByViewer: true }));
+    expect(screen.getByTestId('profile.unblock')).toBeTruthy();
+    expect(screen.queryByTestId('person.help-button')).toBeNull();
   });
 });

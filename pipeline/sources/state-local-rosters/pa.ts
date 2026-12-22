@@ -3,10 +3,9 @@
 // Report of Elected and Appointed Officials with the Department, and the public report lists each
 // official by unit: the office's code and title, the official's name, party and the year the term
 // ends, and the date the entry was last updated. The report is a WebForms page with a report viewer:
-// the county is chosen, every office is selected, the report is displayed and the viewer's own CSV
-// export is pressed. The viewer keeps the displayed report in a session, so the export is read
-// through the fetcher's browser session, one county at a time. The export also carries each
-// official's street address, phone, fax, email and sex; those columns are never read (D-084).
+// use its statewide XLS link when available. For a county-only review every
+// office is selected and the report viewer's CSV export is pressed. Both
+// use the fetcher's browser session without retaining any contact fields.
 import { parse } from 'csv-parse/sync';
 import { BrowserExportError } from '../../lib/fetch/browser.ts';
 import type { FormBrowserSession } from '../../lib/fetch/browser.ts';
@@ -38,7 +37,7 @@ export const PA_DCED_OFFICIALS: DirectorySource = {
   publisher: 'Pennsylvania Department of Community and Economic Development',
   url: PA_REPORT_PAGE,
   hosts: ['apps.dced.pa.gov'],
-  form: 'csv',
+  form: 'xls',
   cadence: 'weekly',
   terms: {
     decision: 'allow',
@@ -47,9 +46,9 @@ export const PA_DCED_OFFICIALS: DirectorySource = {
       'Information provided on the Commonwealth’s websites is intended to allow for access to public information.',
     readOn: '2026-12-14',
   },
-  fields: ['officeTitle', 'holder', 'role', 'party', 'termEnd', 'selection', 'unitSite', 'asOf'],
+  fields: ['officeTitle', 'holder', 'role', 'party', 'termEnd', 'asOf'],
   notes:
-    "Every county and municipality's elected and appointed officials with party and the year the term ends, from the report viewer's CSV export, one county at a time through the browser session.",
+    'The statewide XLS through the official form. Keep only dated, current township and borough offices with exact title, class and capacity checks. A scoped review can still use the county CSV.',
 };
 
 /** The report's county select; its options are the county codes `01` to `67`. */
@@ -62,7 +61,10 @@ export const PA_CSV_EXPORT = 'CSV (comma delimited)';
 const COUNTY_CODE = /^(?:0[1-9]|[1-5]\d|6[0-7])$/u;
 
 /** The browser session steps the reader uses. */
-export type PaExportSession = Pick<FormBrowserSession, 'readSelectOptions' | 'exportAfterChoices'>;
+export type PaExportSession = Pick<
+  FormBrowserSession,
+  'readSelectOptions' | 'exportAfterChoices' | 'exportPostBack'
+>;
 
 const CLASS_KINDS: Readonly<Record<string, DirectoryUnitKind>> = {
   Counties: 'county',
@@ -82,10 +84,10 @@ const ORGANISATION =
 
 /** A word after a comma that names the holder's role on the body. */
 const ROLE_AFTER_COMMA =
-  /^(?:Acting\s+)?(?:Vice[- ])?(?:Chair(?:man|woman|person)?|President|Secretary|Treasurer|Mayor|Acting Chair)$/iu;
+  /^(?:Acting\s+)?(?:Vice[- ])?(?:Chair(?:man|woman|person)?|President(?:\s+Pro[- ]?Tem)?|Pro[- ]?Tem|Secretary|Treasurer|Mayor|Acting Chair)$/iu;
 
 /** A name suffix that stays with the name after a comma. */
-const NAME_SUFFIX_AFTER_COMMA = /^(?:Jr|Sr|II|III|IV|V)\.?$/u;
+const NAME_SUFFIX_AFTER_COMMA = /^(?:Jr|JR|Sr|SR|II|III|IV|V)\.?$/u;
 
 /** A courtesy title that is not part of the name. */
 const HONORIFIC = /^(?:Mr|Mrs|Ms|Miss|Dr|Hon)\.?\s+/iu;
@@ -233,6 +235,20 @@ export async function readPennsylvaniaOfficials(
   let options: readonly { readonly value: string; readonly label: string }[];
   try {
     session = await deps.session();
+    if (session.exportPostBack && deps.counties === undefined) {
+      const { PA_EXPORT, parsePaWorkbook } = await import('./pa-statewide.ts');
+      try {
+        const exported = await session.exportPostBack(PA_EXPORT);
+        if (
+          exported.status !== 200 ||
+          exported.finalUrl !== new URL(PA_EXPORT.relativeAction, PA_REPORT_PAGE).href
+        )
+          return incomplete(ctx, 'export');
+        return parsePaWorkbook(exported.bytes, ctx.today) ?? incomplete(ctx, 'export');
+      } catch (error) {
+        return reportFailure(ctx, key, error, 'export');
+      }
+    }
     options = await session.readSelectOptions({
       pageUrl: PA_REPORT_PAGE,
       state: 'PA',

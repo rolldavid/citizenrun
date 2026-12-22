@@ -172,6 +172,36 @@ describe('New Hampshire municipal family', () => {
     expect(named).toHaveLength(29);
   });
 
+  it('grounds each town power in the officer’s own duties across both ballot systems', () => {
+    for (const key of [BOW, WEARE, WILTON, GOFFSTOWN]) {
+      const powers = officesOf(run, key).map((office) => {
+        const rows = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+        const title = office.title.split(',')[0];
+        const actual = rows.map((p) => {
+          expect(p.quote).toBeTruthy();
+          return [p.power_id, p.relevance, p.source_url?.split('/').at(-1)];
+        });
+        return [title, actual.sort()];
+      });
+      expect(Object.fromEntries(powers)).toEqual({
+        [key === GOFFSTOWN ? 'Select Board member' : 'Selectman']: [
+          ['public-fund-investment', 2, '41-9.htm'],
+        ],
+        'Supervisor of the checklist': [['election-administration', 3, '654-25.htm']],
+        'Town clerk': [['election-administration', 2, '657-15.htm']],
+        'Town moderator': [
+          ['election-administration', 3, '659-9.htm'],
+          ['poll-worker-appointments', 2, '658-7.htm'],
+        ],
+        'Town treasurer': [['public-fund-investment', 3, '41-29.htm']],
+        'Trustee of trust funds': [['public-fund-investment', 3, '31-25.htm']],
+      });
+    }
+    // No transfer of selectmen’s statutory powers to Salem’s charter council.
+    const salem = officesOf(run, SALEM).map((o) => o.slug);
+    expect(run.expand.officePowers.filter((p) => salem.includes(p.office_key))).toEqual([]);
+  });
+
   it('a town gets its defaults', () => {
     for (const [key, name] of [
       [BOW, 'Bow town'],
@@ -382,8 +412,6 @@ describe('New Hampshire municipal family', () => {
 
 const rsa = (path: string) => `https://gc.nh.gov/rsa/html/${path}`;
 const CONCORD_CHARTER = 'https://www.concordnh.gov/DocumentCenter/View/103';
-const SALEM_CHARTER =
-  'https://www.salemnh.gov/DocumentCenter/View/5466/Charter-As-Amended---March-11-2025-Town-Meeting';
 
 /** A power row as [power id, relevance, source_url, citation]. */
 type PowerRow = [string, number, string, string];
@@ -394,40 +422,32 @@ const BARGAINING: PowerRow = [
   rsa('XXIII/273-A/273-A-1.htm'),
   'RSA 273-A:1, II',
 ];
-// The select board: RSA 75:8, 76:16, 273-A:1, 41:9, 673:2 (it appoints the planning board; the
-// town meeting adopts the zoning ordinance), 658:9 and 658:5.
+// The town entries' lists: the selectmen's investment policy (RSA 41:9, VII), the moderator's
+// conduct of voting and assistants (659:9, 658:7), the supervisors' checklist (654:25), the
+// clerk's absentee ballots (657:15), the treasurer's and the trustees' investments (41:29, 31:25).
 const SELECT_BOARD: PowerRow[] = [
-  ['property-assessment', 2, rsa('V/75/75-mrg.htm'), 'RSA 75:8, I'],
-  ['assessment-appeals', 2, rsa('V/76/76-mrg.htm'), 'RSA 76:16, II'],
-  BARGAINING,
-  ['public-fund-investment', 2, rsa('III/41/41-mrg.htm'), 'RSA 41:9, VII'],
-  ['zoning-land-use', 1, rsa('LXIV/673/673-mrg.htm'), 'RSA 673:2, II(a)'],
-  ['election-administration', 2, rsa('LXIII/658/658-mrg.htm'), 'RSA 658:9, I'],
-  ['poll-worker-appointments', 2, rsa('LXIII/658/658-mrg.htm'), 'RSA 658:5'],
-];
-const ASSISTANTS: PowerRow = [
-  'poll-worker-appointments',
-  2,
-  rsa('LXIII/658/658-mrg.htm'),
-  'RSA 658:14',
+  ['public-fund-investment', 2, rsa('III/41/41-9.htm'), 'RSA 41:9, VII'],
 ];
 const MODERATOR: PowerRow[] = [
-  ['election-administration', 2, rsa('LXIII/659/659-mrg.htm'), 'RSA 659:9'],
-  ASSISTANTS,
+  ['election-administration', 3, rsa('LXIII/659/659-9.htm'), 'RSA 659:9'],
+  ['poll-worker-appointments', 2, rsa('LXIII/658/658-7.htm'), 'RSA 658:7, state elections'],
 ];
 const SUPERVISORS: PowerRow[] = [
-  ['election-administration', 2, rsa('LXIII/654/654-mrg.htm'), 'RSA 654:25'],
+  ['election-administration', 3, rsa('LXIII/654/654-25.htm'), 'RSA 654:25'],
 ];
 const CLERK: PowerRow[] = [
-  ['election-administration', 2, rsa('LXIII/658/658-mrg.htm'), 'RSA 658:31'],
-  ASSISTANTS,
+  ['election-administration', 2, rsa('LXIII/657/657-15.htm'), 'RSA 657:15, I'],
 ];
 const TREASURER: PowerRow[] = [
-  ['public-fund-investment', 2, rsa('III/41/41-mrg.htm'), 'RSA 41:29, IV'],
+  [
+    'public-fund-investment',
+    3,
+    rsa('III/41/41-29.htm'),
+    'RSA 41:29, IV, excess funds not immediately needed for expenditure',
+  ],
 ];
-const TRUSTEES: PowerRow[] = [['public-fund-investment', 3, rsa('III/31/31-mrg.htm'), 'RSA 31:25']];
-const SALEM_COUNCIL: PowerRow[] = [
-  ['zoning-land-use', 2, SALEM_CHARTER, 'Salem Town Charter § 8.14'],
+const TRUSTEES: PowerRow[] = [
+  ['public-fund-investment', 3, rsa('III/31/31-25.htm'), 'RSA 31:25, trust funds in their custody'],
 ];
 
 const ZONING: PowerRow = ['zoning-land-use', 2, rsa('LXIV/674/674-mrg.htm'), 'RSA 674:16, I'];
@@ -543,19 +563,13 @@ describe('New Hampshire statute pass, municipal', () => {
       [BOW, 'Selectman, Bow town', SELECT_BOARD],
       [WILTON, 'Selectman, Wilton town', SELECT_BOARD],
       [GOFFSTOWN, 'Select Board member, Goffstown town', SELECT_BOARD],
-      [SALEM, 'Town Councilor, Salem town', SALEM_COUNCIL],
       [WEARE, 'Town moderator, Weare town', MODERATOR],
       [GOFFSTOWN, 'Town moderator, Goffstown town', MODERATOR],
-      [SALEM, 'Town moderator, Salem town', MODERATOR],
       [BOW, 'Supervisor of the checklist, Bow town', SUPERVISORS],
-      [SALEM, 'Supervisor of the checklist, Salem town', SUPERVISORS],
       [BOW, 'Town clerk, Bow town', CLERK],
       [WILTON, 'Town clerk, Wilton town', CLERK],
-      [SALEM, 'Town clerk, Salem town', CLERK],
       [WEARE, 'Town treasurer, Weare town', TREASURER],
-      [SALEM, 'Town treasurer, Salem town', TREASURER],
       [BOW, 'Trustee of trust funds, Bow town', TRUSTEES],
-      [SALEM, 'Trustee of trust funds, Salem town', TRUSTEES],
       [CONCORD, 'Mayor, Concord city', CONCORD_COUNCIL],
       [CONCORD, 'City Councilor at large, Concord city', CONCORD_COUNCIL],
       [CONCORD, 'Ward Councilor, Concord city Ward 3', CONCORD_COUNCIL],
@@ -584,21 +598,27 @@ describe('New Hampshire statute pass, municipal', () => {
       powerRows(BOW, 'Supervisor of the checklist, Bow town').find(
         (r) => r.power_id === 'election-administration',
       )?.quote,
-    ).toBe(
-      'The secretary of state shall issue and distribute guidelines for the content, composition, and style of checklists and for the maintenance of data related to checklists by which the supervisors of the checklist shall compile and correct the checklist.',
-    );
+    ).toBe('the supervisors of the checklist shall compile and correct the checklist.');
     expect(
       powerRows(CONCORD, 'Mayor, Concord city').find((r) => r.power_id === 'local-campaign-finance')
         ?.quote,
     ).toBe(
       'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.',
     );
-    // Every entry of the family carries statute powers but Salem's library trustees, whose duties
-    // no power id names.
+    // Every entry of the family carries statute powers but Salem's seven, whose charter council
+    // takes none of the selectmen's statutory powers.
     const bare = municipalEntries()
       .filter((o) => o.powers.length === 0)
       .map((o) => o.key);
-    expect(bare).toEqual(['salem-library-trustees']);
+    expect(bare).toEqual([
+      'salem-town-council',
+      'salem-moderator',
+      'salem-supervisors',
+      'salem-clerk',
+      'salem-treasurer',
+      'salem-library-trustees',
+      'salem-trust-trustees',
+    ]);
     expect(municipalEntries()).toHaveLength(29);
   });
 
@@ -684,7 +704,8 @@ describe('New Hampshire statute pass, municipal', () => {
 
   it('elected superintendents, regents and township officers', () => {
     // The town officers RSA 669:15 and 31:22 make elective in every town are township officers of
-    // the town, each with its statute powers; no superintendent or regent reaches a town or city.
+    // the town, each with its statute powers but Salem's, which take none under its charter; no
+    // superintendent or regent reaches a town or city.
     const officers = (unit: string) =>
       officesOf(merged, unit)
         .filter((o) => o.office_type_id === 'township-officer')
@@ -697,19 +718,19 @@ describe('New Hampshire statute pass, municipal', () => {
         ])
         .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
     expect(officers(BOW)).toEqual([
-      ['Supervisor of the checklist, Bow town', 3, 'election-administration 2'],
-      ['Town clerk, Bow town', 1, 'election-administration 2, poll-worker-appointments 2'],
-      ['Town moderator, Bow town', 1, 'election-administration 2, poll-worker-appointments 2'],
-      ['Town treasurer, Bow town', 1, 'public-fund-investment 2'],
+      ['Supervisor of the checklist, Bow town', 3, 'election-administration 3'],
+      ['Town clerk, Bow town', 1, 'election-administration 2'],
+      ['Town moderator, Bow town', 1, 'election-administration 3, poll-worker-appointments 2'],
+      ['Town treasurer, Bow town', 1, 'public-fund-investment 3'],
       ['Trustee of trust funds, Bow town', 3, 'public-fund-investment 3'],
     ]);
     expect(officers(SALEM)).toEqual([
       ['Library trustee, Salem town', 3, ''],
-      ['Supervisor of the checklist, Salem town', 3, 'election-administration 2'],
-      ['Town clerk, Salem town', 1, 'election-administration 2, poll-worker-appointments 2'],
-      ['Town moderator, Salem town', 1, 'election-administration 2, poll-worker-appointments 2'],
-      ['Town treasurer, Salem town', 1, 'public-fund-investment 2'],
-      ['Trustee of trust funds, Salem town', 3, 'public-fund-investment 3'],
+      ['Supervisor of the checklist, Salem town', 3, ''],
+      ['Town clerk, Salem town', 1, ''],
+      ['Town moderator, Salem town', 1, ''],
+      ['Town treasurer, Salem town', 1, ''],
+      ['Trustee of trust funds, Salem town', 3, ''],
     ]);
     for (const unit of ALL) {
       expect(

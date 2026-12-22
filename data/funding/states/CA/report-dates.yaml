@@ -1,0 +1,42 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-20 from the Fair Political Practices Commission's state and local filing
+# schedules page and the state candidate schedules it links: 2026_state_jun_01_cand_final.pdf,
+# 2026_state_nov_01_cand_final.pdf, 2026_state_nov_07_cand_not_ballot_final.pdf and
+# 2027_state_odd_01_pf_cand_final.pdf. Each quote names its schedule, then its row.
+state: CA
+source_url: https://www.fppc.ca.gov/learn/campaign-rules/when-and-where-to-file-campaign-statements/state-and-local-filing-schedules/
+checked_on: 2026-12-20
+dates:
+  - date: 2026-02-02
+    report: Semi-Annual
+    quote: 'Filing Schedule for State Candidates and their Controlled Committees Listed on the June 2, 2026 Ballot: Feb 2, 2026 Semi-Annual * – 12/31/25 460 or 470. The January 31 deadline falls on a Saturday, so the deadline is extended to the next business day.'
+  - date: 2026-04-23
+    report: 1st pre-Election
+    quote: 'Filing Schedule for State Candidates and their Controlled Committees Listed on the June 2, 2026 Ballot: Apr 23, 2026 1st pre-Election 1/1/26 – 4/18/26 460 or 470. Each candidate listed on the ballot must file Form 460 or Form 470 (see below).'
+  - date: 2026-05-21
+    report: 2nd Pre-Election
+    quote: 'Filing Schedule for State Candidates and their Controlled Committees Listed on the June 2, 2026 Ballot: May 21, 2026 2nd Pre-Election 4/19/26 – 5/16/26 460. All committees must file this statement.'
+  - date: 2026-07-31
+    report: Semi-Annual
+    quote: 'Filing Schedule for State Candidates and their Controlled Committees Listed on the November 3, 2026 Ballot: Jul 31, 2026 Semi-Annual * – 6/30/26 460. All committees must file Form 460 unless the committee filed termination Forms 410 and 460 before June 30, 2026.'
+  - date: 2026-09-24
+    report: 1st pre-Election
+    quote: 'Filing Schedule for State Candidates and their Controlled Committees Listed on the November 3, 2026 Ballot: Sep 24, 2026 1st pre-Election 7/1/26 – 9/19/26 460 or 470. Each candidate listed on the ballot must file Form 460 or Form 470 (see below).'
+  - date: 2026-10-22
+    report: 2nd Pre-Election
+    quote: 'Filing Schedule for State Candidates and their Controlled Committees Listed on the November 3, 2026 Ballot: Oct 22, 2026 2nd Pre-Election 9/20/26 – 10/17/26 460. All committees must file this statement.'
+  - date: 2027-02-01
+    report: Semi-Annual
+    quote: 'Filing Schedule for State Officeholders and Candidates Not Listed on the November 3, 2026 Ballot: Feb 1, 2027 Semi-Annual * – 12/31/26 460. All committees must file this statement. The January 31 deadline falls on a Sunday, so the deadline is extended to the next business day.'
+  - date: 2027-04-30
+    report: Odd-Year
+    quote: '2027 Filing Schedule for State Candidate Controlled Committees and Committees Primarily Formed to Support/Oppose Candidates for State Office: Apr 30, 2027 1/1/27 – 3/31/27 Odd-Year. File if contributions totaling $10,000 or more are made to other committees controlled by an elected state officer or a committee primarily formed to support or oppose another elected state officer during the period covered.'
+  - date: 2027-08-02
+    report: Semi-Annual
+    quote: '2027 Filing Schedule for State Candidate Controlled Committees and Committees Primarily Formed to Support/Oppose Candidates for State Office: Aug 2, 2027** 1/1/27 – 6/30/27 Semi-Annual. All committees must file this report.'
+  - date: 2027-11-01
+    report: Odd-Year
+    quote: '2027 Filing Schedule for State Candidate Controlled Committees and Committees Primarily Formed to Support/Oppose Candidates for State Office: Nov 1, 2027** 7/1/27 – 9/30/27 Odd-Year. File if contributions totaling $10,000 or more are made to other committees controlled by an elected state officer or a committee primarily formed to support or oppose another elected state officer during the period covered.'
+  - date: 2028-01-31
+    report: Semi-Annual
+    quote: '2027 Filing Schedule for State Candidate Controlled Committees and Committees Primarily Formed to Support/Oppose Candidates for State Office: Jan 31, 2028 7/1/27 – 12/31/27 Semi-Annual. All committees must file this report unless the committee filed for termination before December 31, 2027.'

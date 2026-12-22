@@ -266,7 +266,10 @@ describe('Montana courts part', () => {
     );
     expect(tracks[0]?.whereToFile?.value).toBe('the Secretary of State');
     expect(tracks[0]?.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+    expect(tracks[0]?.signatures?.value).toEqual({ kind: 'none' });
+    expect(tracks[0]?.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
     expect(tracks[0]?.withdrawalDeadline?.value).toBe('2026-03-04');
+    expect(tracks[1]?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('each seat is elected in the years its cycle gives, and a seat no source dates has none', () => {

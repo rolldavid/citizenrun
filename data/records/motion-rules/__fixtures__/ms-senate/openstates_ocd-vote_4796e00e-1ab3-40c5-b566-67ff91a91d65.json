@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-30 21:26:31.463021+00",
+      "2023-05-23 06:38:16.935759+00",
+      "{}",
+      "ocd-vote/4796e00e-1ab3-40c5-b566-67ff91a91d65",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-01-26T06:00:00+00:00",
+      "pass",
+      "ocd-bill/e7113a1a-c0c4-43ab-a742-7abee84c886d",
+      null,
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0",
+      "http://billstatus.ls.state.ms.us/2023/pdf/votes/senate/0240003.pdf#SB2338"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b4ff4193-cdd8-4012-8916-efe509d64336",
+        "yes",
+        "36",
+        "ocd-vote/4796e00e-1ab3-40c5-b566-67ff91a91d65"
+      ],
+      [
+        "808e1426-bfea-4803-956c-d136b916d0ec",
+        "no",
+        "14",
+        "ocd-vote/4796e00e-1ab3-40c5-b566-67ff91a91d65"
+      ],
+      [
+        "e5173200-3985-42fe-afc6-408a644e9a1e",
+        "absent",
+        "0",
+        "ocd-vote/4796e00e-1ab3-40c5-b566-67ff91a91d65"
+      ],
+      [
+        "ae219509-d11e-45e8-9158-36bbeda51fc4",
+        "not voting",
+        "1",
+        "ocd-vote/4796e00e-1ab3-40c5-b566-67ff91a91d65"
+      ],
+      [
+        "e20c55a8-2dd0-4283-ace7-dce500d75141",
+        "other",
+        "1",
+        "ocd-vote/4796e00e-1ab3-40c5-b566-67ff91a91d65"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-17 06:23:43.209648+00",
+      "2023-03-01 02:01:36.071599+00",
+      "{\"summary\": \"AN ACT TO AMEND SECTION 21-27-7, MISSISSIPPI CODE OF 1972, TO ENSURE JUST, REASONABLE AND TRANSPARENT BILLING FOR MUNICIPAL WATER, WASTEWATER, AND SEWER SERVICES; AND FOR RELATED PURPOSES.\"}",
+      "ocd-bill/e7113a1a-c0c4-43ab-a742-7abee84c886d",
+      "SB 2338",
+      "Municipal waterworks; ensure just, reasonable and transparent billing in.",
+      "{bill}",
+      "{Energy,\"Public Utilities\"}",
+      "ocd-organization/7e3c07c9-91ff-4445-8cef-57f85ab6ae9f",
+      "0ccc3b91-a04c-49ab-bb37-9d77131b891d",
+      "2023-01-16T06:00:00+00:00",
+      "2023-02-28T06:00:00+00:00",
+      "Died In Committee",
+      "2023-01-26T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0b4a9525-877f-4900-9130-c8757ee3a071",
+        "Current version",
+        "",
+        "ocd-bill/e7113a1a-c0c4-43ab-a742-7abee84c886d",
+        "{}",
+        ""
+      ],
+      [
+        "e885d6de-a218-48bf-ae86-cb73bdb5f8a3",
+        "As Introduced",
+        "",
+        "ocd-bill/e7113a1a-c0c4-43ab-a742-7abee84c886d",
+        "{}",
+        ""
+      ],
+      [
+        "550ead40-0c5e-4f53-9556-fed9a171212c",
+        "Committee Substitute",
+        "",
+        "ocd-bill/e7113a1a-c0c4-43ab-a742-7abee84c886d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

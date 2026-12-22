@@ -1,0 +1,28 @@
+# DATA-records-daily (Nevada). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025 Regular Session, the 36th Special Session and the
+# 2027 Regular Session, read 2026-12-20; the Legislature meets in odd years. Own source: NELIS, the
+# Legislature's bill system, whose session bill list links each bill's final-passage votes with
+# every member's vote, read 2026-12-20.
+state: NV
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:nv/government'
+  sessions:
+    - id: '83'
+      name: '2025 Regular Session'
+      start: 2025-02-01
+      end: 2025-06-01
+    - id: '2025Special36'
+      name: '36th (2026) Special Session'
+      start: 2025-11-13
+      end: 2025-11-21
+    - id: '84'
+      name: '2027 Regular Session'
+      start: 2027-02-01
+      end: 2027-05-31
+own_source:
+  host: www.leg.state.nv.us
+  listing_url: 'https://www.leg.state.nv.us/App/NELIS/REL/84th2027/Bills'
+  format: html
+  parser: null
+  reason: "no parser yet: the session's bill list (its rows from HomeBill/BillsTab, 50 a page) links each bill's page, whose votes tab lists the final-passage votes, each linking the list of every member's vote"
+chambers: [nv-house, nv-senate]

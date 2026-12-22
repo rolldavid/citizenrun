@@ -1,0 +1,66 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes each House roll call with the line of the
+# bill's history that records it, followed by "Roll Call # <n> Yeas <n> Nays <n> Excused <n> Not
+# Voting <n>". A bill's passage reads "passed" (with "by 2/3 vote" or "by 3/4 vote" where the
+# Constitution asks for more than a majority) or "defeated"; "given immediate effect" records the
+# separate motion that gave the act immediate effect, which the House decides without a roll call,
+# so the roll call is the passage. A concurrence in the Senate's substitute, a resolution's
+# adoption and a joint resolution's third reading are written as a bare "roll call" line after the
+# history line that names the question; each such roll call in the House Journal is a concurrence,
+# an adoption or a passage, except the resolutions that elect the Speaker Pro Tempore and the
+# Clerk of the House at the start of a Legislature.
+body: mi-house
+version: '2026.1'
+rules:
+  - id: mi-house-officer-election-resolution
+    match:
+      {
+        question_pattern: '^roll call Roll Call ?# ?(2 Yeas 100 Nays 9|3 Yeas 105 Nays 4|2 Yeas 110 Nays 0|3 Yeas 110 Nays 0) Excused 0 Not Voting [01]$',
+        measure_types: [resolution],
+      }
+    kind: nomination
+  - id: mi-house-passed
+    match:
+      {
+        question_pattern: '^passed( by [0-9]+/[0-9]+ vote)?(; given immediate effect)? Roll Call ?# ?[0-9]+ Yeas [0-9]+ Nays [0-9]+ Excused [0-9]+ Not Voting [0-9]+$',
+      }
+    kind: passage
+  - id: mi-house-defeated
+    match:
+      {
+        question_pattern: '^defeated Roll Call ?# ?[0-9]+ Yeas [0-9]+ Nays [0-9]+ Excused [0-9]+ Not Voting [0-9]+$',
+      }
+    kind: passage
+  - id: mi-house-joint-resolution-not-adopted
+    match:
+      {
+        question_pattern: '^not adopted( by [0-9]+/[0-9]+ vote)? Roll Call ?# ?[0-9]+ Yeas [0-9]+ Nays [0-9]+ Excused [0-9]+ Not Voting [0-9]+$',
+      }
+    kind: passage
+  - id: mi-house-senate-amendments-concurred-in
+    match:
+      {
+        question_pattern: '^Senate amendment\(s\) concurred in Roll Call ?# ?[0-9]+ Yeas [0-9]+ Nays [0-9]+ Excused [0-9]+ Not Voting [0-9]+$',
+      }
+    kind: passage
+  - id: mi-house-conference-report-adopted
+    match:
+      {
+        question_pattern: '^conference report adopted( with immediate effect)? Roll Call ?# ?[0-9]+ Yeas [0-9]+ Nays [0-9]+ Excused [0-9]+ Not Voting [0-9]+$',
+      }
+    kind: passage
+  - id: mi-house-roll-call-on-a-bill
+    match:
+      {
+        question_pattern: '^roll call Roll Call ?# ?[0-9]+ Yeas [0-9]+ Nays [0-9]+ Excused [0-9]+ Not Voting [0-9]+$',
+        measure_types: [bill],
+      }
+    kind: passage
+  - id: mi-house-roll-call-on-a-resolution
+    match:
+      {
+        question_pattern: '^roll call Roll Call ?# ?[0-9]+ Yeas [0-9]+ Nays [0-9]+ Excused [0-9]+ Not Voting [0-9]+$',
+        measure_types: [resolution],
+      }
+    kind: passage
+default: unknown

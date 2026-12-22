@@ -162,6 +162,52 @@ export const funding = {
     link_state_report: 'The report as filed with {{agency}}.',
     platform_total:
       "Donors' contributions passed on through {{platform}}, a payment platform, as the campaign reported them: {{amountCents, money}} in {{cycle, cycle}}.",
+    totals_conflict:
+      "{{name}}'s campaign reports to {{agency}} list {{rowsCents, money}} in itemized contributions from {{from, date}} to {{to, date}}, while the same reports' summary pages state {{secondSourceCents, money}}. Both figures are shown as filed.",
+    own_spending_heading:
+      "What {{name}}'s campaign spent in {{cycle, cycle}}, as itemized in its reports: {{totalCents, money}}.",
+    own_spending_line_one: '{{purposePhrase}}: {{cents, money}} in {{count, number}} payment.',
+    own_spending_line_other: '{{purposePhrase}}: {{cents, money}} in {{count, number}} payments.',
+    own_spending_line_mapped_one:
+      '{{purposePhrase}}: {{cents, money}} in {{count, number}} payment, grouped by the purpose the campaign wrote.',
+    own_spending_line_mapped_other:
+      '{{purposePhrase}}: {{cents, money}} in {{count, number}} payments, grouped by the purpose the campaign wrote.',
+    own_spending_not_itemised:
+      "A further {{cents, money}} appears in the campaign's report summaries without itemized detail.",
+    own_spending_conflict:
+      'The itemized payments add up to {{totalCents, money}}, more than the {{secondSourceCents, money}} the report summaries state. Both figures are shown as filed.',
+    link_own_spending: "See the payments on the filing agency's site",
+    spend_purpose_total: '{{purposePhrase}}: {{amountCents, money}} in total.',
+    spend_heading: 'How the campaign spent, as filed',
+    spend_row: '{{payee}}: {{amountCents, money}} for {{purposePhrase}}, {{date, date}}.',
+    spend_people: 'Payments to people: {{amountCents, money}}.',
+    link_spend_report: 'The payments as filed',
+    lobby_expense:
+      '{{organization}} reported spending {{amountCents, money}} related to {{person}} in {{period}}.',
+    lobby_expense_no_amount:
+      '{{organization}} reported spending related to {{person}} in {{period}}.',
+    lobby_employment: '{{organization}} reported employing {{person}} in {{period}}.',
+    sources_classified: '{{classifiedBp, percent}} of itemized receipts could be classified.',
+    sources_individuals: 'Individuals gave {{amountCents, money}} in total.',
+    sources_group: '{{group}}: {{shareBp, percent}}',
+    sources_smaller: 'Smaller groups together: {{shareBp, percent}}',
+    sources_unclassified: 'Not classified: {{shareBp, percent}}',
+    sources_method: 'Grouped by employer and occupation; some with an AI model.',
+  },
+  purpose: {
+    administrative: 'Staff, salaries and overhead',
+    travel: 'Travel',
+    fundraising: 'Fundraising',
+    advertising: 'Advertising',
+    polling: 'Polling',
+    materials: 'Campaign materials',
+    events: 'Campaign events',
+    transfers: 'Transfers to other committees',
+    loan_repayments: 'Loan repayments',
+    refunds: 'Refunds of contributions',
+    contributions: 'Contributions to other campaigns and committees',
+    donations: 'Donations',
+    not_categorised: 'Payments with no category',
   },
   fecKind: {
     O: 'a super PAC',
@@ -226,6 +272,14 @@ export const funding = {
       earmarked: "Individuals' contributions earmarked through a committee",
       bundled: 'Reported on FEC Form 3L',
       state: 'Organizations, as filed with the state',
+      spending: 'How the campaign spent',
+      lobbying: 'Reported by lobbyists to the state',
+    },
+    sources: {
+      title: 'Where the money comes from',
+      method: 'How donors are grouped',
+      group: 'Group',
+      share: 'Share',
     },
     showAll_one: 'Show the 1 row',
     showAll_other: 'Show all {{count, number}} rows',
@@ -245,7 +299,7 @@ export const funding = {
     notFound: { title: 'That page is not available.' },
     topicRows: 'Rows of the committees named on the topic line.',
     topicLine: { unchecked: 'Could not be checked yet' },
-    scope: { federal: 'Federal' },
+    scope: { federal: 'Federal', system: 'Filed with {{system}}' },
     state: {
       seeAll: 'See all on the state site',
       matchedByName: 'Matched to this person by name, office and district.',

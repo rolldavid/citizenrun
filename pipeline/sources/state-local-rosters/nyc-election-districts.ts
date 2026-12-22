@@ -6,6 +6,7 @@ import type { BOffice } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { cityEd } from '../nyc-precincts.ts';
 import { vtdCounty } from '../../stages/expand/precincts.ts';
 
 export const NYC_BOE_ED =
@@ -13,6 +14,16 @@ export const NYC_BOE_ED =
 export const NYC_DCP_ED =
   'https://data.cityofnewyork.us/resource/wwxk-38u4.json?' +
   new URLSearchParams({ $select: 'elect_dist', $order: 'elect_dist', $limit: '6000' }).toString();
+// The geometry is validated separately. The prior mayoral returns corroborate the district, never a party member.
+export const NYC_DCP_SHAPES =
+  'https://data.cityofnewyork.us/resource/wwxk-38u4.json?' +
+  new URLSearchParams({
+    $select: 'elect_dist,the_geom',
+    $order: 'elect_dist',
+    $limit: '6000',
+  }).toString();
+export const MANHATTAN_BOE_2025 =
+  'https://vote.nyc/sites/default/files/pdf/election_results/2025/20251104General%20Election/00100100000New%20York%20Mayor%20Citywide%20EDLevel.csv';
 const counties = new Map([
   ['New York', '36061'],
   ['Bronx', '36005'],
@@ -56,13 +67,16 @@ const header =
 
 // Read just the published public-counter marker for each reporting unit. No
 // candidate, write-in, tally or voter data is retained or returned on error.
-export function reconcileNycDistricts(csv: Uint8Array, maps: Uint8Array) {
+function reportingUnits(csv: Uint8Array, maps: Uint8Array | 'manhattan-2025') {
+  const earlier = maps === 'manhattan-2025';
   try {
-    const map = z
-      .array(z.strictObject({ elect_dist: z.string().regex(id) }))
-      .min(1)
-      .max(5999)
-      .parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(maps)));
+    const map = earlier
+      ? []
+      : z
+          .array(z.strictObject({ elect_dist: z.string().regex(id) }))
+          .min(1)
+          .max(5999)
+          .parse(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(maps)));
     const geo = new Set(map.map((r) => r.elect_dist));
     if (geo.size !== map.length) return null;
     const all = new Map<string, string>(),
@@ -77,9 +91,11 @@ export function reconcileNycDistricts(csv: Uint8Array, maps: Uint8Array) {
       if (
         line.length !== 22 ||
         line.slice(0, 11).join('|') !== header ||
-        line[15] !== 'General Election 2026 - 11/03/2026' ||
+        (earlier && line[13] !== 'New York') ||
+        line[15] !==
+          (earlier ? 'General Election 2025 - 11/04/2025' : 'General Election 2026 - 11/03/2026') ||
         line[16] !== '' ||
-        line[17] !== 'Governor/Lieutenant Governor' ||
+        line[17] !== (earlier ? 'Mayor' : 'Governor/Lieutenant Governor') ||
         line[18] !== 'NYC' ||
         line[19] !== '1'
       )
@@ -128,15 +144,32 @@ export function reconcileNycDistricts(csv: Uint8Array, maps: Uint8Array) {
   }
 }
 
-async function read(ctx: RunContext, url: string) {
+export function reconcileNycDistricts(csv: Uint8Array, maps: Uint8Array) {
+  return reportingUnits(csv, maps);
+}
+export function priorManhattanReports(csv: Uint8Array) {
+  const rows = reportingUnits(csv, 'manhattan-2025');
+  return rows?.length ? new Map(rows.map((r) => [r.ad + r.ed, r.combined_into])) : null;
+}
+
+export async function readNycElectionFile(ctx: RunContext, url: string) {
+  if (![NYC_BOE_ED, NYC_DCP_ED, MANHATTAN_BOE_2025, NYC_DCP_SHAPES].includes(url)) return 'refused';
+
   const parts: Uint8Array[] = [];
   const result = await ctx.fetcher.stream(
     {
       url,
       state: 'NY',
-      class: url === NYC_BOE_ED ? 'adapter' : 'api',
+      class: url === NYC_BOE_ED || url === MANHATTAN_BOE_2025 ? 'adapter' : 'api',
       transientStream: true,
-      maxBytes: url === NYC_BOE_ED ? 16000000 : 256000,
+      maxBytes:
+        url === NYC_BOE_ED
+          ? 16000000
+          : url === MANHATTAN_BOE_2025
+            ? 3500000
+            : url === NYC_DCP_SHAPES
+              ? 10000000
+              : 256000,
       followRedirect: () => false,
     },
     async (body) => {
@@ -165,12 +198,12 @@ async function read(ctx: RunContext, url: string) {
 
 export async function readNycDistrictInventory(ctx: RunContext): Promise<Inventory> {
   try {
-    const map = await read(ctx, NYC_DCP_ED);
+    const map = await readNycElectionFile(ctx, NYC_DCP_ED);
     if (typeof map === 'string') return { kind: map };
     const dcp_sha256 = digest(map);
     if (dcp_sha256 !== NycDistrictInventorySchema.options[0].shape.dcp_sha256.value)
       return { kind: 'review' };
-    const csv = await read(ctx, NYC_BOE_ED);
+    const csv = await readNycElectionFile(ctx, NYC_BOE_ED);
     if (typeof csv === 'string') return { kind: csv };
     const checked = NycDistrictInventorySchema.safeParse({
       kind: 'ok',
@@ -194,6 +227,7 @@ export function nycDistrictCounts(
   >[],
 ): Record<string, number> {
   if (inventory.kind !== 'ok') return { [inventory.kind]: 1 };
+  const current = new Set<string>();
   const old = new Set<string>(),
     city = new Set(counties.values());
   let placeholders = 0;
@@ -206,12 +240,14 @@ export function nycDistrictCounts(
       !office.jurisdiction_key.startsWith('party:NY:' + county + ':')
     )
       continue;
-    old.add(office.district_key);
+    if (cityEd(office.district_key)) current.add(office.district_key);
+    else old.add(office.district_key);
     if (office.placeholder) placeholders++;
   }
   const rows = inventory.districts;
   return {
     vtd_2020: old.size,
+    ...(current.size ? { mapped_2026: current.size } : {}),
     placeholder_rows: placeholders,
     ed_2026: rows.length,
     distinct_ad: new Set(rows.map((r) => r.ad)).size,

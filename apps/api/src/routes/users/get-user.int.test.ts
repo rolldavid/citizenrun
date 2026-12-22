@@ -2,9 +2,12 @@ import { users } from '@citizenrun/db';
 import {
   insertBlock,
   insertCandidacy,
+  insertConversation,
   insertDeclaration,
   insertElection,
   insertFollow,
+  insertHelpOffer,
+  insertJurisdiction,
   insertOffice,
   insertPerson,
   insertPost,
@@ -20,8 +23,9 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode, UserProfile } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { flagsOf } from '../../deps.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -392,4 +396,124 @@ describe('GET /v1/users/:handle', () => {
       }
     }
   });
+
+  it('canMessage follows L-can-message for a signed-in viewer', async () => {
+    const { db } = testApp.deps;
+    const viewer = await member();
+    const open = await member({ dmPolicy: 'everyone' });
+    const following = await member({ dmPolicy: 'following' });
+    const followsViewer = await member({ dmPolicy: 'following' });
+    const closed = await member({ dmPolicy: 'none' });
+    const partner = await member({ dmPolicy: 'none' });
+    const blocker = await member({ dmPolicy: 'everyone' });
+    await insertFollow(db, {
+      followerId: followsViewer.id,
+      targetType: 'user',
+      targetId: viewer.id,
+    });
+    // The viewer following the profile user does not count.
+    await insertFollow(db, { followerId: viewer.id, targetType: 'user', targetId: following.id });
+    await insertConversation(db, { users: [viewer.id, partner.id] });
+    expect((await profileOf(open.handle, viewer.auth)).canMessage).toBe(true);
+    expect((await profileOf(following.handle, viewer.auth)).canMessage).toBe(false);
+    expect((await profileOf(followsViewer.handle, viewer.auth)).canMessage).toBe(true);
+    expect((await profileOf(closed.handle, viewer.auth)).canMessage).toBe(false);
+    expect((await profileOf(partner.handle, viewer.auth)).canMessage).toBe(true);
+    // A block hides the profile itself.
+    await insertBlock(db, { blockerId: blocker.id, blockedId: viewer.id });
+    expect((await get(blocker.handle, viewer.auth)).status).toBe(404);
+    // With messages paused nobody gets the button.
+    await db.execute(sql`update app_flags set enabled = false where key = 'dms_open'`);
+    flagsOf(testApp.deps).invalidate();
+    for (const user of [open, followsViewer, partner]) {
+      expect((await profileOf(user.handle, viewer.auth)).canMessage).toBe(false);
+    }
+    await db.execute(sql`update app_flags set enabled = true where key = 'dms_open'`);
+    flagsOf(testApp.deps).invalidate();
+    expect((await profileOf(open.handle, viewer.auth)).canMessage).toBe(true);
+  });
+
+  it("canMessage is false logged out and on one's own profile", async () => {
+    const target = await member({ dmPolicy: 'everyone' });
+    expect((await profileOf(target.handle)).canMessage).toBe(false);
+    expect((await profileOf(target.handle, target.auth)).canMessage).toBe(false);
+  });
+
+  it("the profile's other keys are unchanged", async () => {
+    const viewer = await member();
+    const target = await member({ dmPolicy: 'following' });
+    const response = await get(target.handle, viewer.auth);
+    expect(response.status).toBe(200);
+    const body: Record<string, unknown> = await response.json();
+    expect(Object.keys(body)).toEqual([
+      'id',
+      'handle',
+      'name',
+      'avatar',
+      'claimedPerson',
+      'viewer',
+      'bio',
+      'link',
+      'linkDomain',
+      'counts',
+      'running',
+      'isSelf',
+      'canMessage',
+      'help',
+    ]);
+    // The policy itself is never part of a profile.
+    expect(JSON.stringify(body)).not.toContain('dmPolicy');
+  });
+
+  it('help is null for oneself', async () => {
+    const self = await helpCandidate();
+    expect((await profileOf(self.handle, self.auth)).help).toBeNull();
+  });
+
+  it('help is null for a user who cannot receive offers', async () => {
+    const viewer = await member();
+    const plain = await member();
+    const optedOut = await helpCandidate({ acceptsHelp: false });
+    for (const target of [plain, optedOut]) {
+      expect((await profileOf(target.handle, viewer.auth)).help).toBeNull();
+      expect((await profileOf(target.handle)).help).toBeNull();
+    }
+  });
+
+  it("help.offered follows the viewer's standing offer", async () => {
+    const viewer = await member();
+    const target = await helpCandidate();
+    expect((await profileOf(target.handle, viewer.auth)).help).toEqual({
+      available: true,
+      offered: false,
+    });
+    await insertHelpOffer(testApp.deps.db, { userId: viewer.id, candidateUserId: target.id });
+    expect((await profileOf(target.handle, viewer.auth)).help).toEqual({
+      available: true,
+      offered: true,
+    });
+    await testApp.deps.db.execute(
+      sql`update help_offers set withdrawn_at = now()
+          where user_id = ${viewer.id}::uuid and candidate_user_id = ${target.id}::uuid`,
+    );
+    expect((await profileOf(target.handle, viewer.auth)).help?.offered).toBe(false);
+  });
+
+  it('logged out, help.offered is false', async () => {
+    const target = await helpCandidate();
+    const fan = await member();
+    await insertHelpOffer(testApp.deps.db, { userId: fan.id, candidateUserId: target.id });
+    expect((await profileOf(target.handle)).help).toEqual({ available: true, offered: false });
+  });
 });
+
+/** A user who owns a claimed person with a candidacy in the fixture state ZZ. */
+async function helpCandidate(overrides: Parameters<typeof insertUser>[1] = {}): Promise<Signed> {
+  const user = await member(overrides);
+  const jurisdiction = await insertJurisdiction(testApp.deps.db, { state: 'ZZ' });
+  const office = await insertOffice(testApp.deps.db, { jurisdictionId: jurisdiction.id });
+  const election = await insertElection(testApp.deps.db, { officeId: office.id });
+  const person = await insertPerson(testApp.deps.db, { claimedBy: user.id });
+  await insertCandidacy(testApp.deps.db, { personId: person.id, electionId: election.id });
+  return user;
+}

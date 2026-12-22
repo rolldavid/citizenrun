@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
+import { attachReportContext } from '@citizenrun/db';
 import type { UserRow } from '@citizenrun/db';
 import {
   captureLogs,
@@ -10,15 +11,18 @@ import {
   getTestObject,
   insertCandidacy,
   insertComment,
+  insertConversation,
   insertDistrict,
   insertElection,
   insertFeedEvent,
   insertFeedFeature,
+  insertMessage,
   insertOffice,
   insertOfficeScoreSnapshot,
   insertOfficeholder,
   insertPerson,
   insertPost,
+  insertReport,
   insertResult,
   insertSearchLogRow,
   insertUnmatchedFiling,
@@ -901,6 +905,84 @@ describe('J-ml.export', () => {
         lines.some((line) => line.raw.includes(value)),
         value,
       ).toBe(false);
+    }
+  });
+
+  it('a message marker appears in no exported byte', async () => {
+    const fixture = await seedExportFixture();
+    const db = getTestDb();
+    const a = fixture.a.user;
+    const b = fixture.b.user;
+    // Message text in all three stores: two messages, the preview and a report's window.
+    const c = await insertConversation(db, { users: [a.id, b.id] });
+    const m1 = await insertMessage(db, { conversationId: c.id, senderId: a.id });
+    const m2 = await insertMessage(db, { conversationId: c.id, senderId: b.id });
+    const reportId = await db.transaction(async (tx) => {
+      const report = await insertReport(tx, {
+        reporterId: b.id,
+        targetType: 'message',
+        targetId: m1.id,
+      });
+      await attachReportContext(tx, {
+        reportId: report.id,
+        reporterId: b.id,
+        conversationId: c.id,
+        anchorMessageId: m1.id,
+        kind: 'message',
+      });
+      return report.id;
+    });
+
+    // Positive control, read raw (this is a test file).
+    const bodies = await db.execute<{ body: string | null }>(
+      sql`select body from messages where id = any(${sql.param([m1.id, m2.id])}::uuid[])`,
+      'objects',
+    );
+    const [preview] = await db.execute<{ last_preview: string | null }>(
+      sql`select last_preview from conversations where id = ${c.id}::uuid`,
+      'objects',
+    );
+    const [context] = await db.execute<{ context: string | null }>(
+      sql`select context::text as context from reports where id = ${reportId}::uuid`,
+      'objects',
+    );
+    const stored = [
+      ...bodies.map((row) => row.body ?? ''),
+      preview?.last_preview ?? '',
+      context?.context ?? '',
+    ];
+    expect(stored, 'fixture holds no message marker').toHaveLength(4);
+    for (const value of stored) {
+      expect(value.includes(marker()), 'fixture holds no message marker').toBe(true);
+    }
+
+    // One run.
+    expect((await runExport()).outcome).toBe('completed');
+    const pointerText = await objectText('ml/latest.json');
+    const prefix = String(asRecord(JSON.parse(pointerText)).prefix);
+    const keys = await listTestKeys('data', prefix);
+    expect(keys.map((key) => key.slice(prefix.length)).sort()).toEqual(
+      [...EXPORT_FILE_NAMES, 'manifest.json'].sort(),
+    );
+    const objects: Array<[string, string]> = [['ml/latest.json', pointerText]];
+    for (const key of keys) {
+      objects.push([key, await objectText(key)]);
+    }
+    expect(linesOf(await objectText(`${prefix}feed.ndjson.gz`)).length).toBeGreaterThan(0);
+
+    // No exported byte holds the marker, the message text or an id of the conversation's rows.
+    const values: Array<[string, string]> = [
+      ['marker', marker()],
+      ['message text', `Fixture message ${marker()}`],
+      ['conversation id', c.id],
+      ['message id', m1.id],
+      ['message id', m2.id],
+      ['report id', reportId],
+    ];
+    for (const [key, text] of objects) {
+      for (const [kind, value] of values) {
+        expect(text.includes(value), `${key} holds a ${kind}`).toBe(false);
+      }
     }
   });
 });

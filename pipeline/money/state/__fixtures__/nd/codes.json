@@ -1,0 +1,191 @@
+{
+  "header": [
+    "RegistrantID",
+    "CommitteeName",
+    "CandidateName",
+    "TransactionType",
+    "TransactionCategory",
+    "TransactionDate",
+    "TransactionAmount",
+    "ContributorPayeeType",
+    "ContributorPayeeName",
+    "ContributorAddress",
+    "EmployerName",
+    "FiledDate"
+  ],
+  "years": {
+    "2025": {
+      "id": 1018,
+      "rows": 2926,
+      "bytes": 467883
+    },
+    "2026": {
+      "id": 1019,
+      "rows": 8122,
+      "bytes": 1228828
+    }
+  },
+  "downloads": [
+    {
+      "id": 1019,
+      "dataType": "Contributions",
+      "year": 2026
+    },
+    {
+      "id": 1018,
+      "dataType": "Contributions",
+      "year": 2025
+    },
+    {
+      "id": 1020,
+      "dataType": "Expenditures",
+      "year": 2026
+    },
+    {
+      "id": 1016,
+      "dataType": "Expenditures",
+      "year": 2025
+    },
+    {
+      "id": 1015,
+      "dataType": "Filed reports",
+      "year": 2026
+    },
+    {
+      "id": 1017,
+      "dataType": "Registrations",
+      "year": 2026
+    },
+    {
+      "id": 1001,
+      "dataType": "Registrations",
+      "year": 2025
+    },
+    {
+      "id": 1002,
+      "dataType": "Registrations",
+      "year": 2024
+    },
+    {
+      "id": 1003,
+      "dataType": "Registrations",
+      "year": 2023
+    },
+    {
+      "id": 1004,
+      "dataType": "Registrations",
+      "year": 2022
+    },
+    {
+      "id": 1005,
+      "dataType": "Registrations",
+      "year": 2021
+    },
+    {
+      "id": 1006,
+      "dataType": "Registrations",
+      "year": 2020
+    },
+    {
+      "id": 1008,
+      "dataType": "Registrations",
+      "year": 2018
+    },
+    {
+      "id": 1010,
+      "dataType": "Registrations",
+      "year": 2016
+    },
+    {
+      "id": 1011,
+      "dataType": "Registrations",
+      "year": 2015
+    },
+    {
+      "id": 1012,
+      "dataType": "Registrations",
+      "year": 2014
+    },
+    {
+      "id": 1021,
+      "dataType": "Reporting Schedules",
+      "year": 2028
+    },
+    {
+      "id": 1014,
+      "dataType": "Reporting Schedules",
+      "year": 2027
+    },
+    {
+      "id": 1013,
+      "dataType": "Reporting Schedules",
+      "year": 2026
+    }
+  ],
+  "candidateKeys": [
+    "orgID",
+    "orgVersID",
+    "entityId",
+    "orgName",
+    "candidateName",
+    "officerName",
+    "isJointFundrisingOrg",
+    "countyName",
+    "municipalName",
+    "orgTypeCode",
+    "orgType",
+    "orgSubType",
+    "orgSubTypeCode",
+    "registrationDate",
+    "orgAddress",
+    "election",
+    "office",
+    "stance",
+    "district",
+    "party",
+    "orgStatus",
+    "totalCount",
+    "registrationYear"
+  ],
+  "offices": {
+    "": 234,
+    "Agriculture Commissioner": 3,
+    "Attorney General": 2,
+    "District Court Judge": 60,
+    "Governor and Lt. Governor": 3,
+    "Insurance Commissioner": 1,
+    "Public Service Commissioner": 9,
+    "Secretary of State": 4,
+    "State Auditor": 2,
+    "State Representative": 197,
+    "State Senator": 81,
+    "State Treasurer": 1,
+    "Superintendent of Public Instruction": 5,
+    "Supreme Court Justice": 5,
+    "Tax Commissioner": 3
+  },
+  "transactionTypes": {
+    "Contributions": 11048
+  },
+  "transactionCategories": {
+    "In-Kind": 139,
+    "Monetary": 7768,
+    "Reimbursement of Expenditure": 66,
+    "Total - $100 or less": 26,
+    "Total - $200 or less": 3049
+  },
+  "contributorTypes": {
+    "": 3075,
+    "Business or Organization": 344,
+    "Candidate": 265,
+    "Committee/PAC": 1478,
+    "Federal PAC": 334,
+    "Individual": 5349,
+    "Party Committee": 119,
+    "Self": 84
+  },
+  "fixture": {
+    "year": 2026,
+    "downloadId": 1019
+  }
+}

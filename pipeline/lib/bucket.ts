@@ -12,7 +12,7 @@ import {
   PutObjectCommand,
   UploadPartCommand,
 } from '@aws-sdk/client-s3';
-import type { CompletedPart, S3Client } from '@aws-sdk/client-s3';
+import type { CompletedPart, GetObjectCommandOutput, S3Client } from '@aws-sdk/client-s3';
 import { OWNER_SAVE_FOLDER } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
@@ -191,6 +191,8 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const HOST_LABEL = '[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?';
 const HOST = new RegExp(`^${HOST_LABEL}(\\.${HOST_LABEL})*$`);
 const STATE = /^[A-Z]{2}$/;
+/** A stage output's partition: a state code, or a local money scope `<ST>-<LOCAL>` (D-942). */
+const PARTITION = /^[A-Z]{2}(-[A-Z0-9]{2,8})?$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -240,6 +242,7 @@ function date(value: string): string {
 }
 
 const state = (value: string): string => check(value, STATE, 'state code');
+const partition = (value: string): string => check(value, PARTITION, 'state code');
 const sha = (value: string): string => check(value, SHA256, 'sha256');
 const ext = (value: string): string => check(value, EXT, 'extension');
 const name = (value: string): string => check(value, NAME, 'file name');
@@ -317,6 +320,7 @@ export const bucketKeys = Object.freeze({
   rawCache: (sha256: string, extension: string) => `cache/raw/${sha(sha256)}.${ext(extension)}`,
   textCache: (textSha256: string) => `cache/text/${sha(textSha256)}.txt.gz`,
   hosts: () => 'pipeline-state/hosts.json',
+  fetchQueuePrefix: () => 'pipeline-state/fetch-queue/',
   fetchQueue: (h: string) => `pipeline-state/fetch-queue/${host(h)}.json`,
   pages: (st: string) => `pipeline-state/pages/${state(st)}.ndjson.gz`,
   bodyFailures: (st: string) => `pipeline-state/body-failures/${state(st)}.json`,
@@ -324,12 +328,12 @@ export const bucketKeys = Object.freeze({
   aiQueue: () => 'pipeline-state/ai/queue.ndjson.gz',
   fieldReportsProcessed: () => 'pipeline-state/field-reports/processed.json',
   stageOut: (s: StageId, st: string, file: string) =>
-    `stage-out/${stage(s)}/${state(st)}/${name(file)}`,
+    `stage-out/${stage(s)}/${partition(st)}/${name(file)}`,
   stagePart: (s: StageId, st: string, file: string, run: string) =>
-    `stage-out/${stage(s)}/${state(st)}/${name(file)}.part-${runId(run)}`,
-  stageMeta: (s: StageId, st: string) => `stage-out/${stage(s)}/${state(st)}/_meta.json`,
+    `stage-out/${stage(s)}/${partition(st)}/${name(file)}.part-${runId(run)}`,
+  stageMeta: (s: StageId, st: string) => `stage-out/${stage(s)}/${partition(st)}/_meta.json`,
   stageFailed: (s: StageId, st: string, run: string) =>
-    `stage-out/${stage(s)}/${state(st)}/_failed-${runId(run)}.json`,
+    `stage-out/${stage(s)}/${partition(st)}/_failed-${runId(run)}.json`,
   findings: (textSha256: string, pass: string) =>
     `extract/findings/${sha(textSha256)}/${check(pass, PASS, 'pass')}.json`,
   aiBatchManifest: (id: string) => `ai-batches/${batchId(id)}/manifest.json`,
@@ -412,6 +416,9 @@ export const bucketKeys = Object.freeze({
   },
   /** A filing's header read once and cached, because a file number never changes. */
   filingHeaderKey: (n: number) => `${MONEY_PREFIXES.state}filing-headers/${fileNumber(n)}.json`,
+  // Header-only proof for a legacy entry whose parser dropped the filing type.
+  filingFormProofKey: (n: number) =>
+    `${MONEY_PREFIXES.state}filing-form-proofs/${fileNumber(n)}.json`,
   /** One committee a raw backfill has read and not yet written to its stage output (rule 13). */
   rawBackfillEntry: (committeeId: string) =>
     `${MONEY_PREFIXES.state}raw-backfill/${committee(committeeId)}.json`,
@@ -439,6 +446,7 @@ export const bucketKeys = Object.freeze({
     `owner-saves/${ownerFolder(folder)}/${saveId(id)}.meta.json`,
   ownerSavesIndex: () => 'pipeline-state/owner-saves/index.json',
   /** Each host's collection mode and strikes (PIPE-host-registry, D-1005). */
+  citationPage: (urlSha: string) => `pipeline-state/browser/citations/${sha(urlSha)}.json`,
   browserHostModes: () => 'pipeline-state/browser/host-modes.json',
   /** One day's browser probe report. */
   browserProbe: (d: string) => `pipeline-state/browser/probe/${date(d)}.json`,
@@ -491,7 +499,7 @@ export const bucketKeys = Object.freeze({
   aiBatchPendingPrefix: () => 'ai-batches/pending-',
   aiBatchOpenPrefix: () => 'ai-batches/open/',
   aiLedgerRunPrefix: (m: string) => `ai-ledger/${month(m)}/pipeline/`,
-  stageOutPrefix: (s: StageId, st: string) => `stage-out/${stage(s)}/${state(st)}/`,
+  stageOutPrefix: (s: StageId, st: string) => `stage-out/${stage(s)}/${partition(st)}/`,
   bundlesPrefix: () => 'bundles/',
   bundlesIndexPrefix: () => 'bundles/index/',
   assetsPrefix: () => 'assets/',
@@ -939,6 +947,123 @@ function toReadable(body: unknown): Readable {
   throw new Error('the store returned a body that is not a stream');
 }
 
+// The SDK resolves a GET when headers arrive. A reset while a consumer reads
+// the body happens later, outside withStoreRetry. Only join two responses when
+// the store proves that the next byte belongs to exactly the original object.
+function interruptedRead(error: unknown): boolean {
+  if (!(error instanceof Error) || !('code' in error)) return false;
+  return (
+    error.code === 'ECONNRESET' ||
+    error.code === 'ERR_STREAM_PREMATURE_CLOSE' ||
+    error.code === 'ETIMEDOUT'
+  );
+}
+
+function storeBody(
+  first: GetObjectCommandOutput,
+  attempts: number,
+  client: S3Client,
+  bucket: string,
+  key: string,
+  log: Logger,
+): Readable {
+  let source = toReadable(first.Body);
+  const tag = first.ETag;
+  const length = first.ContentLength;
+  if (
+    first.$metadata.httpStatusCode !== 200 ||
+    first.ContentRange !== undefined ||
+    typeof tag !== 'string' ||
+    !/^"[!#-~]+"$/.test(tag) ||
+    length === undefined ||
+    !Number.isSafeInteger(length) ||
+    length <= 0 ||
+    attempts >= STORE_ATTEMPTS
+  ) {
+    return source;
+  }
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  // A server may reset after sending headers but before the first consumer
+  // read. The async iterator still surfaces the stream's stored error.
+  source.once('error', () => undefined);
+
+  async function* read(size: number, etag: string): AsyncGenerator<Buffer> {
+    let offset = 0;
+    let tries = attempts;
+    for (;;) {
+      try {
+        if (tries > attempts) {
+          const response = await client.send(
+            new GetObjectCommand({
+              Bucket: bucket,
+              Key: key,
+              IfMatch: etag,
+              Range: `bytes=${String(offset)}-`,
+              ...(first.VersionId !== undefined ? { VersionId: first.VersionId } : {}),
+            }),
+            { abortSignal: signal },
+          );
+          source = toReadable(response.Body);
+          source.once('error', () => undefined);
+          if (
+            signal.aborted ||
+            response.$metadata.httpStatusCode !== 206 ||
+            response.ETag !== etag ||
+            response.VersionId !== first.VersionId ||
+            response.ContentLength !== size - offset ||
+            response.ContentRange !== `bytes ${String(offset)}-${String(size - 1)}/${String(size)}`
+          ) {
+            source.destroy();
+            throw new Error('store could not verify the remainder of an interrupted read');
+          }
+        }
+        for await (const part of source as AsyncIterable<Buffer>) {
+          offset += part.byteLength;
+          if (offset > size) throw new Error('store body exceeded its declared length');
+          yield part;
+        }
+        if (offset !== size) throw new Error('store body ended before its declared length');
+        return;
+      } catch (error) {
+        if (
+          signal.aborted ||
+          offset >= size ||
+          tries >= STORE_ATTEMPTS ||
+          !(interruptedRead(error) || isRetryableStoreError(error))
+        )
+          throw error;
+        source.destroy();
+        log.warn('bucket.read_interrupted', { attempt: tries, receivedBytes: offset });
+        await delay(STORE_RETRY_BASE_MS * 2 ** (tries - 1), undefined, { signal });
+        tries++;
+      }
+    }
+  }
+
+  // One chunk per pull. A reader that stops early also stops a pending range
+  // request or backoff, even if it never consumed the original body.
+  const parts = read(length, tag);
+  return new Readable({
+    read() {
+      void parts.next().then(
+        ({ value, done }) => {
+          if (!this.destroyed) this.push(done ? null : value);
+        },
+        (error: unknown) =>
+          this.destroy(error instanceof Error ? error : new Error('store read failed')),
+      );
+    },
+    destroy(error, done) {
+      controller.abort();
+      source.destroy();
+      void parts.return(undefined).catch(() => undefined);
+      done(error);
+    },
+  });
+}
+
 /**
  * The bucket over S3 (`createS3Client`, as the worker calls it). With `dryRun`, every write method
  * writes nothing and adds the key's top-level prefix, object count and bytes to `dryRunCounts()`;
@@ -975,11 +1100,13 @@ export function createDataBucket(
           };
         }
         try {
-          const result = await withStoreRetry(() =>
-            client.send(new GetObjectCommand({ Bucket: bucket, Key: key })),
-          );
+          let attempts = 0;
+          const result = await withStoreRetry(() => {
+            attempts++;
+            return client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+          });
           return {
-            body: toReadable(result.Body),
+            body: storeBody(result, attempts, client, bucket, key, opts.log),
             contentType: result.ContentType ?? null,
             size: result.ContentLength ?? 0,
           };

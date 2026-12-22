@@ -1,0 +1,42 @@
+# DATA-records-motion-rules
+body: ok-senate
+version: '2026.1'
+rules:
+  - id: ok-senate-committee
+    match:
+      question_pattern: '^(?:Committee On )?(?:Administrative Rules|Aeronautics & Transportation|Agriculture & Rural Affairs|Appropriations|Business & Commerce|Education|Energy & Telecommunications|Finance|General Government|Health & Human Services|Joint Committee On Appropriations And Budget|Judiciary|Public Safety|Retirement & Insurance|Revenue & Taxation|Rules|Technology & Telecommunications|Tourism & Wildlife|Veterans & Military Affairs)(?:: .+)?$'
+    kind: committee
+  - id: ok-senate-committee-recommendation
+    match: { question_pattern: '^Do Pass(?: Amended(?: Cs)?)?$' }
+    kind: committee
+  - id: ok-senate-committee-report-heading
+    match:
+      question_pattern: '^(?=.*\b(?:Agriculture|Appropriations|Committee|Education|Educational|Finance|Rules|Safety|Taxation)\b)(?=.*(?:;|\.$|(?:\S+ ){4}\S)).+$'
+    kind: committee
+  - id: ok-senate-amendment
+    match: { question_pattern: '^(?:Table )?Amendment$' }
+    kind: amendment
+  - id: ok-senate-emergency
+    match: { question: 'Emergency' }
+    kind: procedure
+  - id: ok-senate-special-election
+    match: { question: "Spec'L Election" }
+    kind: procedure
+  - id: ok-senate-floor-motion
+    match: { question_pattern: '^(?:Advance|Motion|Reconsider|Suspend Rule|Table)$' }
+    kind: procedure
+  - id: ok-senate-amendments-and-reports
+    match: { question_pattern: '^(?:House Amendments|Ccr|Jcr)$' }
+    kind: procedure
+  - id: ok-senate-third-or-fourth-reading
+    match: { question_pattern: '^(?:Third|Fourth) Reading$' }
+    kind: passage
+  - id: ok-senate-veto-override
+    match: { question_pattern: '^Veto Override (?:With|No) Emergency$' }
+    kind: passage
+  - id: ok-senate-resolution-adopted
+    match:
+      question: 'Adopt'
+      measure_types: [resolution, concurrent_resolution, joint_resolution]
+    kind: passage
+default: unknown

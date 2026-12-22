@@ -5,12 +5,15 @@ import * as funding from './funding.ts';
 import {
   CommitteeDetailSchema,
   CommitteeStateLobbyingSchema,
+  MoneyPeriodSchema,
+  OwnSpendingSchema,
   PersonMoneyQuerySchema,
   PersonMoneyRowsQuerySchema,
   PersonMoneySchema,
   StateLobbyingLineSchema,
   TopicMoneyListQuerySchema,
   TopicMoneyListSchema,
+  TotalsCheckSchema,
 } from './funding.ts';
 import type {
   CommitteeDetail,
@@ -114,6 +117,9 @@ const PERSON_MONEY: PersonMoney = {
   name: 'Fixture Person',
   scope: 'federal',
   scopes: ['federal'],
+  scopeViews: [
+    { scope: 'federal', level: 'federal', name: null, system: 'Federal Election Commission' },
+  ],
   coverage: 'covered',
   coverageLine: null,
   seat: null,
@@ -138,6 +144,7 @@ const PERSON_MONEY: PersonMoney = {
       individualsTotal: null,
       platformTotals: [],
       sources: null,
+      sourceLines: null,
       groups: [
         group('campaign', [row('campaign', 'direct', 'campaign')]),
         group('earmarked', [row('earmarked', 'earmarked_through', 'campaign')]),
@@ -148,6 +155,9 @@ const PERSON_MONEY: PersonMoney = {
         group('leadership', [row('leadership', 'direct', 'leadership_pac')]),
         group('jfc', [row('jfc', 'via_jfc', 'jfc')]),
       ],
+      ownSpending: null,
+      spending: null,
+      totalsCheck: null,
       ieNone: null,
       noneItemUrls: { ie: null, committeeMoney: null },
       noneReportTargets: { ie: null, committeeMoney: null },
@@ -423,7 +433,11 @@ function period(
     individualsTotal: null,
     platformTotals,
     sources: null,
+    sourceLines: null,
     groups,
+    ownSpending: null,
+    spending: null,
+    totalsCheck: null,
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
     noneReportTargets: { ie: null, committeeMoney: null },
@@ -466,6 +480,10 @@ const STATE_MONEY: PersonMoney = {
   ...PERSON_MONEY,
   scope: 'WA',
   scopes: ['federal', 'WA'],
+  scopeViews: [
+    { scope: 'federal', level: 'federal', name: null, system: 'Federal Election Commission' },
+    { scope: 'WA', level: 'state', name: 'Fixture State', system: 'Fixture Disclosure Agency' },
+  ],
   defaultCycle: 2025,
   periods: [period(2025, [group('others', []), group('state', [STATE_ROW])], [])],
   notShown: null,
@@ -596,6 +614,99 @@ describe('state scopes, Form 3L rows and platform totals', () => {
     expect(PersonMoneySchema.parse(STATE_MONEY).periods[0]?.platformTotals).toEqual([]);
   });
 
+  it('a state period carries its totals check, the conflict line with both figures', () => {
+    const check = {
+      agreement: 'conflict' as const,
+      rowsCents: 1_000_000,
+      secondSourceCents: 1_010_000,
+      secondSourceUrl: 'https://cf.example.test/report/1',
+      line: {
+        template: 'money.totals_conflict' as const,
+        values: {
+          name: 'Fixture Person',
+          agency: 'Fixture State Ethics Agency',
+          rowsCents: 1_000_000,
+          secondSourceCents: 1_010_000,
+          from: '2024-01-01',
+          to: '2025-12-31',
+        },
+      },
+    };
+    expect(TotalsCheckSchema.parse(check)).toEqual(check);
+    const [first] = STATE_MONEY.periods;
+    const withCheck = { ...first, totalsCheck: check };
+    expect(MoneyPeriodSchema.parse(withCheck)).toEqual(withCheck);
+    const noSecond = {
+      agreement: 'no_second_source' as const,
+      rowsCents: 1_000_000,
+      secondSourceCents: null,
+      secondSourceUrl: null,
+      line: null,
+    };
+    expect(TotalsCheckSchema.parse(noSecond)).toEqual(noSecond);
+    expect(TotalsCheckSchema.safeParse({ ...check, agreement: 'adjusted' }).success).toBe(false);
+    expect(
+      TotalsCheckSchema.safeParse({ ...check, secondSourceUrl: 'http://cf.example.test/r' })
+        .success,
+    ).toBe(false);
+    const withoutCheck = Object.fromEntries(
+      Object.entries(first ?? {}).filter(([key]) => key !== 'totalsCheck'),
+    );
+    expect(MoneyPeriodSchema.safeParse(withoutCheck).success).toBe(false);
+  });
+
+  it('a period carries its own spending, the lines rendered and no text field', () => {
+    const own = {
+      heading: {
+        template: 'money.own_spending_heading' as const,
+        values: { name: 'Fixture Person', cycle: 2026, totalCents: 1_550_000 },
+      },
+      totalCents: 1_550_000,
+      secondSourceCents: 2_000_000,
+      agreement: 'agrees' as const,
+      notItemised: {
+        template: 'money.own_spending_not_itemised' as const,
+        values: { cents: 450_000 },
+      },
+      conflict: null,
+      lines: [
+        {
+          purpose: 'advertising' as const,
+          cents: 1_500_000,
+          count: 2,
+          basis: 'filed_code' as const,
+          line: {
+            template: 'money.own_spending_line' as const,
+            values: { purpose: 'advertising', cents: 1_500_000, count: 2 },
+          },
+        },
+      ],
+      through: '2026-09-30',
+      links: [
+        {
+          label: { template: 'money.link_own_spending' as const, values: {} },
+          url: 'https://www.fec.gov/data/disbursements/?committee_id=C99999811&two_year_transaction_period=2026',
+          host: 'www.fec.gov',
+        },
+      ],
+    };
+    expect(OwnSpendingSchema.parse(own)).toEqual(own);
+    const [first] = PERSON_MONEY.periods;
+    const withOwn = { ...first, ownSpending: own };
+    expect(MoneyPeriodSchema.parse(withOwn)).toEqual(withOwn);
+    expect(
+      OwnSpendingSchema.safeParse({
+        ...own,
+        lines: [{ ...own.lines[0], purpose: 'staff' }],
+      }).success,
+    ).toBe(false);
+    expect(OwnSpendingSchema.safeParse({ ...own, agreement: 'adjusted' }).success).toBe(false);
+    const withoutOwn = Object.fromEntries(
+      Object.entries(first ?? {}).filter(([key]) => key !== 'ownSpending'),
+    );
+    expect(MoneyPeriodSchema.safeParse(withoutOwn).success).toBe(false);
+  });
+
   it('a period without platform totals is refused', () => {
     const [first] = PERSON_MONEY.periods;
     const withoutTotals = Object.fromEntries(
@@ -662,6 +773,10 @@ const LOBBYING_LINE: StateLobbyingLine = {
   amountText: '$5,000',
   sourceUrl: 'https://data.example.test/resource/zz-fixture.json',
   checkedAt: '2026-11-30T12:00:00.000Z',
+  line: {
+    template: 'money.lobby_employment',
+    values: { organization: 'Fixture Employer 1', person: 'Fixture Person', period: 2025 },
+  },
 };
 
 const EMPLOYER_YEAR: CommitteeStateLobbying = {
@@ -717,5 +832,104 @@ describe('state lobbying shapes', () => {
     expect(StateLobbyingLineSchema.meta()?.id).toBe('StateLobbyingLine');
     expect(CommitteeStateLobbyingSchema.meta()?.id).toBeUndefined();
     expect(json).toContain('employerName');
+  });
+});
+
+describe('the money depth shapes', () => {
+  const PAYEE = {
+    key: 'pay:federal:2026:fixture-1',
+    line: {
+      template: 'money.spend_row' as const,
+      values: {
+        payee: 'Fixture Print Shop LLC',
+        amountCents: 420000,
+        purpose: 'materials',
+        date: '2026-05-01',
+      },
+    },
+    links: [
+      {
+        label: { template: 'money.link_spend_report' as const, values: {} },
+        url: 'https://fixture.example.test/filing/1',
+        host: 'fixture.example.test',
+      },
+    ],
+  };
+  const SPENDING = {
+    heading: { template: 'money.spend_heading' as const, values: {} },
+    purposes: [
+      {
+        purpose: 'materials' as const,
+        total: {
+          template: 'money.spend_purpose_total' as const,
+          values: { purpose: 'materials', amountCents: 420000 },
+        },
+        rows: [PAYEE],
+      },
+    ],
+    people: { template: 'money.spend_people' as const, values: { amountCents: 150000 } },
+  };
+  const SOURCE_LINES = {
+    lines: [
+      { template: 'money.sources_classified' as const, values: { classifiedBp: 8100 } },
+      { template: 'money.sources_individuals' as const, values: { amountCents: 9000000 } },
+    ],
+    groups: [
+      {
+        code: 'fixture_industry',
+        line: {
+          template: 'money.sources_group' as const,
+          values: { group: 'Fixture industry', shareBp: 4200 },
+        },
+      },
+      {
+        code: 'not_classified',
+        line: { template: 'money.sources_unclassified' as const, values: { shareBp: 1900 } },
+      },
+    ],
+    method: { template: 'money.sources_method' as const, values: {} },
+  };
+
+  it('a period with its payees and source lines parses', () => {
+    const [first] = PERSON_MONEY.periods;
+    if (first === undefined) {
+      throw new Error('fixture period missing');
+    }
+    const withDepth = { ...first, spending: SPENDING, sourceLines: SOURCE_LINES };
+    expect(MoneyPeriodSchema.parse(withDepth)).toEqual(withDepth);
+    expect(funding.MoneySpendingSchema.parse({ ...SPENDING, people: null }).people).toBeNull();
+  });
+
+  it('a payee row without its receipt link list or a spending block without its heading is refused', () => {
+    const bare: Record<string, unknown> = { ...PAYEE };
+    delete bare['links'];
+    expect(funding.SpendingPayeeRowSchema.safeParse(bare).success).toBe(false);
+    const headless: Record<string, unknown> = { ...SPENDING };
+    delete headless['heading'];
+    expect(funding.MoneySpendingSchema.safeParse(headless).success).toBe(false);
+  });
+
+  it('a scope view names its level and refuses another', () => {
+    const local = { scope: 'ZZ-FIX', level: 'local', name: null, system: null };
+    expect(funding.MoneyScopeViewSchema.parse(local)).toEqual(local);
+    expect(funding.MoneyScopeViewSchema.safeParse({ ...local, level: 'county' }).success).toBe(
+      false,
+    );
+    expect(PersonMoneySchema.safeParse({ ...STATE_MONEY, scopeViews: [] }).success).toBe(false);
+  });
+
+  it('no depth shape declares a forbidden key, a donor or a lobbyist', () => {
+    const forbidden: readonly string[] = FORBIDDEN_RECORD_KEYS;
+    for (const schema of [
+      funding.MoneySpendingSchema,
+      funding.MoneySourceLinesSchema,
+      funding.MoneyScopeViewSchema,
+      StateLobbyingLineSchema,
+    ]) {
+      const names = propertyNames(z.toJSONSchema(schema, { unrepresentable: 'any', io: 'input' }));
+      expect([...names].filter((key) => forbidden.includes(key))).toEqual([]);
+      expect(names.has('lobbyist')).toBe(false);
+      expect(names.has('donor')).toBe(false);
+    }
   });
 });

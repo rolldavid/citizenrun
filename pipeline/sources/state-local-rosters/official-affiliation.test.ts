@@ -6,6 +6,7 @@ import {
   mergeRosterHolders,
   placeDirectoryRows,
 } from '../../stages/s09-local.ts';
+import { verifiedOfficialParty } from './official-affiliation.ts';
 import { MD_MANUAL } from './md.ts';
 import { PA_DCED_OFFICIALS } from './pa.ts';
 import { directoryRow, holderName } from './types.ts';
@@ -143,10 +144,12 @@ describe('party of a local official in a serving roster', () => {
       expect(place([{ ...row, ...change }]).map((h) => h.rosterParty)).toEqual([undefined]);
   });
   it('checks both the dated DCED affiliation column and the row with the same unit and title', () => {
-    const pa = { state: 'PA' };
+    const csv = (r: DirectoryHolder) => verifiedOfficialParty(r, 'PA', day, checkedAt, 7);
     const row = sample('PA');
-    expect(place([row], pa)[0]?.rosterParty).toBe('republican');
-    expect(place([sample('PA', 'Democrat')], pa)[0]?.rosterParty).toBe('democratic');
+    expect(csv(row)).toBe('republican');
+    expect(csv(sample('PA', 'Democrat'))).toBe('democratic');
+    // County CSV alone cannot clear statewide jurisdiction and board checks.
+    expect(place([row], { state: 'PA' })).toEqual([]);
     const undated = { ...row };
     delete undated.as_of;
     const unlabelled = { ...row };
@@ -162,7 +165,7 @@ describe('party of a local official in a serving roster', () => {
       { ...row, office_title: 'Appointed Mayor' },
       { ...row, source_url: manual },
     ]) {
-      expect(place([changed], pa).map((h) => h.rosterParty)).toEqual([undefined]);
+      expect(csv(changed)).toBeNull();
     }
   });
 });

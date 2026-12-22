@@ -381,7 +381,7 @@ function independentTrack(office: OfficeRef, year: number, holidays: StateHolida
   return {
     track: 'independent',
     ...sharedFields(office, year, INDEPENDENT_DECLARATION, holidays),
-    petitionOpens: null,
+    petitionOpens: computed(filingPeriod(year).opens, PETITION_DUE),
     petitionDue: computed(petitionDue(year, holidays), PETITION_DUE),
     signatures: computed(
       { kind: 'fixed', count: INDEPENDENT_SIGNATURES } as const,

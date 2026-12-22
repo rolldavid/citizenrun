@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-14 03:52:07.673544+00",
+      "2024-02-14 03:52:07.673568+00",
+      "{}",
+      "ocd-vote/72ee02ef-2b99-450f-9623-6ff55a8f43bf",
+      "",
+      "Third reading Passed",
+      "{passage}",
+      "2023-03-30",
+      "pass",
+      "ocd-bill/78765244-351c-4e01-b1f3-65bd44bf81f2",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "836cd010-c336-4f70-af5f-aa3c3c2a733d",
+        "yes",
+        "44",
+        "ocd-vote/72ee02ef-2b99-450f-9623-6ff55a8f43bf"
+      ],
+      [
+        "783a2cf1-11e6-457e-8814-e63fb658c9b2",
+        "no",
+        "20",
+        "ocd-vote/72ee02ef-2b99-450f-9623-6ff55a8f43bf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-03 21:11:31.747264+00",
+      "2024-01-18 07:46:41.231471+00",
+      "{}",
+      "ocd-bill/78765244-351c-4e01-b1f3-65bd44bf81f2",
+      "SF 1213",
+      "Public employee definition exclusions modifications",
+      "{bill}",
+      "{Government-Employees,\"Labor, Employment, and Labor and Industry Department\"}",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-02-06",
+      "2023-04-04",
+      "Second reading",
+      "2023-03-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c2260f48-53b5-4ed2-9515-72405f3806e8",
+        "Introduction",
+        "2023-02-02",
+        "ocd-bill/78765244-351c-4e01-b1f3-65bd44bf81f2",
+        "{}",
+        ""
+      ],
+      [
+        "988f1b81-3239-4314-accb-1d6341758de4",
+        "1st Engrossment",
+        "2023-02-21",
+        "ocd-bill/78765244-351c-4e01-b1f3-65bd44bf81f2",
+        "{}",
+        ""
+      ],
+      [
+        "c3cb6239-766e-4056-861b-e8bba0622a64",
+        "2nd Engrossment",
+        "2023-03-30",
+        "ocd-bill/78765244-351c-4e01-b1f3-65bd44bf81f2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

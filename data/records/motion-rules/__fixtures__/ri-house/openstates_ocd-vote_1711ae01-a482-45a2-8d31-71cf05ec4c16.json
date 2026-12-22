@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-04 23:07:14.486696+00",
+      "2025-01-10 15:26:26.841665+00",
+      "{}",
+      "ocd-vote/1711ae01-a482-45a2-8d31-71cf05ec4c16",
+      "",
+      "IN CONCURRENCE",
+      "{passage}",
+      "2024-06-04",
+      "pass",
+      "ocd-bill/371d1b98-8ac6-4174-9a07-58822b8b82ae",
+      null,
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=21033"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9e6ba896-0cb2-4869-ae04-94e70e73d549",
+        "yes",
+        "61",
+        "ocd-vote/1711ae01-a482-45a2-8d31-71cf05ec4c16"
+      ],
+      [
+        "d1ad8b3c-3735-440a-bc5c-e0f5a5e6cd54",
+        "no",
+        "7",
+        "ocd-vote/1711ae01-a482-45a2-8d31-71cf05ec4c16"
+      ],
+      [
+        "4d772305-a2e9-4916-94e8-a369c8d243e3",
+        "other",
+        "7",
+        "ocd-vote/1711ae01-a482-45a2-8d31-71cf05ec4c16"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-29 20:39:17.656148+00",
+      "2024-06-11 16:58:18.088546+00",
+      "{}",
+      "ocd-bill/371d1b98-8ac6-4174-9a07-58822b8b82ae",
+      "HB 7795",
+      "AN ACT RELATING TO PUBLIC PROPERTY AND WORKS -- LABOR AND PAYMENT OF DEBTS BY CONTRACTORS",
+      "{bill}",
+      "{}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "2024-02-29",
+      "2024-06-10",
+      "06/10/2024 Signed by Governor",
+      "2024-06-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "25f4536a-4aef-433a-b5e1-cadeaf4fbeae",
+        "7795  SUB B",
+        "",
+        "ocd-bill/371d1b98-8ac6-4174-9a07-58822b8b82ae",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

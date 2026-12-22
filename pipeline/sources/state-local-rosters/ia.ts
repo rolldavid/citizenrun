@@ -1,6 +1,7 @@
 // County election directories use either a heading above a group of names or a bold
 // role in an individual name cell. Only the latter row can inherit an inline role.
 import { load } from 'cheerio';
+import { iowaCountyRows } from './ia-county.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryRead, DirectoryRow } from './types.ts';
 import {
@@ -22,40 +23,60 @@ const counties = [
   ['19017', 'Bremer', 'bremercountyelections.iowa.gov/'],
   ['19021', 'Buena Vista', 'bvcountyelections.iowa.gov/'],
   ['19031', 'Cedar', 'elections.cedarcounty.iowa.gov/'],
+  ['19033', 'Cerro Gordo', 'cerrogordo.gov/about/'],
   ['19037', 'Chickasaw', 'chickasawcountyelections.iowa.gov/'],
+  ['19043', 'Clayton', 'elections.claytoncountyia.gov/'],
   ['19055', 'Delaware', 'delawarecountyelections.iowa.gov/'],
   ['19057', 'Des Moines', 'dmcountyelections.iowa.gov/'],
+  ['19069', 'Franklin', 'elections.franklincountyia.gov/'],
+  ['19081', 'Hancock', 'elections.hancockcountyia.gov/'],
   ['19095', 'Iowa', 'iowacounty.iowa.gov/about/'],
   ['19097', 'Jackson', 'jacksoncounty.iowa.gov/about/'],
   ['19099', 'Jasper', 'jaspercountyelections.iowa.gov/'],
+  ['19105', 'Jones', 'www.jonescountyiowaelections.gov/'],
   ['19107', 'Keokuk', 'keokukcounty.iowa.gov/about/'],
+  ['19115', 'Louisa', 'elections.louisacountyia.gov/'],
   ['19117', 'Lucas', 'lucascountyelections.iowa.gov/'],
   ['19119', 'Lyon', 'lyoncounty.iowa.gov/about/'],
+  ['19125', 'Marion', 'www.marioncountyiowa.gov/about/'],
+  ['19127', 'Marshall', 'elections.marshallcountyia.gov/'],
   ['19131', 'Mitchell', 'mitchellcountyelections.iowa.gov/'],
+  ['19139', 'Muscatine', 'www.muscatinecountyiowa.gov/about/'],
+  ['19155', 'Pottawattamie', 'www.pottcounty-ia.gov/about/'],
   ['19157', 'Poweshiek', 'poweshiekcounty.iowa.gov/'],
   ['19159', 'Ringgold', 'ringgoldcountyelections.iowa.gov/'],
+  ['19161', 'Sac', 'www.saccountyiowa.gov/about/'],
   ['19179', 'Wapello', 'wapellocounty.iowa.gov/'],
   ['19185', 'Wayne', 'waynecountyelections.iowa.gov/'],
+  ['19193', 'Woodbury', 'elections.woodburycountyiowa.gov/'],
+  ['19195', 'Worth', 'elections.worthcountyiowa.gov/'],
 ] as const;
 
 export const iowaDirectories = counties.flatMap(([fips, county, base]) =>
-  (['city', 'school'] as const).map((kind) => ({
-    key: 'ia-' + fips + '-' + kind + '-officials',
-    county,
-    fips,
-    kind,
-    title:
-      (kind === 'city' ? 'City' : 'School District') +
-      ' Elected Officials in ' +
-      county +
-      ' County, Iowa',
-    url: 'https://' + base + 'elected_officials/' + (kind === 'city' ? 'city/' : 'school_board/'),
-  })),
+  // Hancock lists districts but no school office rows.
+  (['city', 'school', 'county'] as const)
+    .filter((kind) => kind !== 'school' || fips !== '19081')
+    .map((kind) => ({
+      key: 'ia-' + fips + '-' + kind + '-officials',
+      county,
+      fips,
+      kind,
+      title:
+        (kind === 'city' ? 'City' : kind === 'county' ? 'County' : 'School District') +
+        ' Elected Officials in ' +
+        county +
+        ' County, Iowa',
+      url:
+        'https://' +
+        base +
+        'elected_officials/' +
+        (kind === 'city' ? 'city/' : kind === 'county' ? 'county/' : 'school_board/'),
+    })),
 );
 type Directory = (typeof iowaDirectories)[number];
 
 // The register states an end year, not an exact expiration day or a start day.
-// Iowa Code 376.2, 277.1 and 279.1. Stop at the start of the regular election
+// Iowa Code 376.1, 376.2, 277.1 and 279.1. Stop at the start of the regular election
 // month and resume in the new year using only terms from the new cycle.
 export function iowaTerm(year: string | null, day: string) {
   const current = Number(day.slice(0, 4));
@@ -64,13 +85,12 @@ export function iowaTerm(year: string | null, day: string) {
     year !== null &&
     /^\d{4}$/.test(year) &&
     day < String(next) + '-11-01' &&
-    Number(year) >= next &&
-    Number(year) <= next + 2
+    (Number(year) === next || Number(year) === next + 2)
   );
 }
 
 const vacancy =
-  /\b(?:vacant|vacancy|open|unfilled|pending|resigned|former|deceased|interim|elect|appointed|acting|unknown|none|tbd|contact|mayor|city|council|district|board|trustee|clerk|office|mayoral|ward|seat|director)\b/iu;
+  /\b(?:student|ex[ -]?officio|nonvoting|non-voting|vacant|vacancy|open|unfilled|pending|resigned|former|deceased|interim|elect|appointed|acting|unknown|none|tbd|contact|mayor|city|council|district|board|trustee|clerk|office|mayoral|ward|seat|director)\b/iu;
 
 export function parseIowaOfficials(html: string, s: Directory, day: string): DirectoryRead {
   const { key: directory, url } = s;
@@ -84,7 +104,9 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
     !(
       city
         ? /^(?:Elected Officials )?City$/u
-        : /^(?:Elected Officials School Board|School District)$/u
+        : s.kind === 'county'
+          ? /^(?:Elected Officials )?County$/u
+          : /^(?:Elected Officials School Board|School District)$/u
     ).test(words($('h1').text())) ||
     !$('.filterDiv').length ||
     !$('.offRow').length
@@ -104,6 +126,20 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
       directory,
       sentence: 'A published use policy requires review.',
     };
+  if (s.kind === 'county') {
+    const rows = iowaCountyRows($, s, day);
+    return rows
+      ? {
+          kind: 'ok',
+          directory,
+          rows,
+          counts: countsOf(rows, 1, 0, $('.offRow').length - rows.length),
+          refused: [],
+          failed: [],
+          unreadLines: [],
+        }
+      : invalid;
+  }
   const rows: DirectoryRow[] = [];
   const units = new Set<string>();
   for (const el of $('.filterDiv').toArray()) {
@@ -119,6 +155,12 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
       return invalid;
     units.add(unitName.toLowerCase());
     const groups = new Map<string, (DirectoryRow | null)[]>();
+    // A separate ward or director-district heading can make a group of five
+    // at-large seats only part of a larger governing body.
+    const divided = section
+      .find('.positionTitle, .offName > b')
+      .toArray()
+      .some((el) => /\b(?:ward|district|precinct|position|seat)\b/iu.test(words($(el).text())));
     for (const r of section.find('.offRow').toArray()) {
       const tr = $(r),
         name = tr.children('.offInfo').children('.offName');
@@ -139,6 +181,7 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
         .filter(Boolean);
       const raw = fields[0] ?? '';
       const holder = holderName(raw);
+      const atLarge = fields.length === 2 && fields[1] === 'At Large' && role !== 'Mayor';
       if (
         name.length !== 1 ||
         inline.length > 1 ||
@@ -147,7 +190,7 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
         term.children(':not(.termLengthInfo,.termLengthDescription)').length ||
         name.children(':not(b,br)').length ||
         term.length !== 1 ||
-        fields.length !== 1 ||
+        (fields.length !== 1 && !atLarge) ||
         tr.closest('[hidden],[aria-hidden=true]').length ||
         tr.find('[hidden]').length ||
         !iowaTerm(year, day) ||
@@ -167,9 +210,10 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
           county: s.county,
         },
         officeTitle: role,
+        seat: atLarge ? 'At Large' : null,
         holder,
         termEnd: year,
-        quote: [unitName, role, raw, termText].join(' … '),
+        quote: [unitName, role, ...fields, termText].join(' … '),
         readOn: day,
         sourceUrl: url,
       });
@@ -178,11 +222,13 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
     for (const [role, group] of groups) {
       // A ward, director district, mixed term status or incomplete pool cannot substantiate
       // an undivided five-seat office. Keep a separately stated mayor independent.
+      if (role !== 'Mayor' && divided) continue;
       const size = role === 'Mayor' ? 1 : 5;
       const valid = group.filter((row) => row !== null);
       if (
         group.length === size &&
         valid.length === size &&
+        new Set(valid.map((r) => r.seat)).size === 1 &&
         new Set(valid.map((r) => r.holder?.full.toLowerCase())).size === size
       )
         rows.push(...valid);
@@ -205,7 +251,14 @@ export async function readIowaOfficials(ctx: RunContext, s: Directory): Promise<
   if (!iowaDirectories.includes(s)) return { kind: 'not_found', directory, url };
   const chunks: Uint8Array[] = [];
   const result = await ctx.fetcher.stream(
-    { url, class: 'adapter', state: 'IA', maxBytes: 2_000_000, followRedirect: () => false },
+    {
+      url,
+      class: 'adapter',
+      state: 'IA',
+      maxBytes: 2_000_000,
+      transientStream: true,
+      followRedirect: () => false,
+    },
     async (body) => {
       for await (const chunk of body) {
         if (!(chunk instanceof Uint8Array)) return 'abort';

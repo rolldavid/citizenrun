@@ -3,6 +3,7 @@ import { ISSUES_MAX, ISSUES_MIN, STARRED_MAX } from '../constants/accounts.ts';
 import { isValidTimeZone } from '../time/zone.ts';
 import { DistrictRefSchema } from './civic.ts';
 import { InstantSchema, MediaSchema } from './common.ts';
+import { DmPolicySchema } from './messages.ts';
 
 // Response schemas send every key, with null for a value not known (L-wire-format); request schemas drop
 // unknown keys.
@@ -223,6 +224,8 @@ export const MeSchema = z
     calendarFeedEnabled: z.boolean(),
     ...MeSocialFieldsSchema.shape,
     personalize: z.boolean(),
+    dmPolicy: DmPolicySchema,
+    acceptsHelp: z.boolean(),
   })
   .meta({ id: 'Me' });
 
@@ -483,6 +486,55 @@ export const ExportFileSchema = z
     // The items the user hid from their feed, and their feed weights.
     feedHides: z.array(z.object({ itemKey: z.string(), createdAt: z.iso.datetime() })),
     affinities: z.array(z.object({ kind: z.string(), key: z.string(), weight: z.number() })),
+    // Every message the user can still see, by conversation; a photo is `hasPhoto`, never a link or
+    // key (PCM-43, D-488).
+    conversations: z.array(
+      z.object({
+        id: z.uuid(),
+        otherHandle: z.string().nullable(),
+        messages: z.array(
+          z.object({
+            id: z.uuid(),
+            fromMe: z.boolean(),
+            body: z.string().nullable(),
+            hasPhoto: z.boolean(),
+            sharedType: z.string().nullable(),
+            sharedId: z.uuid().nullable(),
+            createdAt: z.string(),
+          }),
+        ),
+      }),
+    ),
+    // Every claim the user made, with the website, sender address and code they sent (D-798).
+    claims: z.array(
+      z.strictObject({
+        personId: z.uuid(),
+        evidence: z.string().nullable(),
+        website: z.string(),
+        senderEmail: z.string(),
+        code: z.string(),
+        status: z.string(),
+        createdAt: InstantSchema,
+        decidedAt: InstantSchema.nullable(),
+      }),
+    ),
+    // The person the user owns, with only the links the user set; null when none.
+    claimedPerson: z
+      .strictObject({
+        slug: z.string(),
+        website: z.string().nullable(),
+        donateUrl: z.string().nullable(),
+        volunteerUrl: z.string().nullable(),
+      })
+      .nullable(),
+    // Every "I'll help" offer the user made, by the candidate's handle.
+    helpOffersMade: z.array(
+      z.strictObject({
+        candidateHandle: z.string().nullable(),
+        createdAt: InstantSchema,
+        withdrawnAt: InstantSchema.nullable(),
+      }),
+    ),
     // Every record report the user filed; never the deciding admin or the decision note.
     recordReportsFiled: z.array(
       z.strictObject({
@@ -527,6 +579,8 @@ export const UpdateMeBodySchema = z
     locale: z.literal('en').optional(),
     tagPolicy: TagPolicySchema.optional(),
     personalize: z.boolean().optional(),
+    dmPolicy: DmPolicySchema.optional(),
+    acceptsHelp: z.boolean().optional(),
   })
   .meta({ id: 'UpdateMeBody' });
 

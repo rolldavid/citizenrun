@@ -396,32 +396,31 @@ describe('Illinois statute pass, school', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The regional boards of school trustees hear boundary petitions (105 ILCS 5/7-6), a power no
-    // id names: their entries list none, so the school-board defaults stay, unquoted, at low.
+    // Regional boards of school trustees decide school district boundary changes (105 ILCS 5/7-1(a))
+    // and regional superintendents supervise school districts (105 ILCS 5/3-14.2).
     const region = officesOf(merged, STATE).find(
       (o) => o.title === 'Regional Board of School Trustees of Monroe and Randolph Counties',
     );
-    expect(entries.get('regional-board-of-school-trustees-roe-45')?.powers).toEqual([]);
+    expect(
+      entries
+        .get('regional-board-of-school-trustees-roe-45')
+        ?.powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([['school-governance', 2, `${ILCS}010500050K7-1.htm`]]);
     expect(
       merged.expand.officePowers
         .filter((p) => p.office_key === region?.slug)
-        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence])
+        .map((p) => [p.power_id, p.relevance, p.quote !== null, p.source_url])
         .sort(byPower),
-    ).toEqual([
-      ['property-tax-levy', 2, null, null, 'low'],
-      ['public-employee-bargaining', 2, null, null, 'low'],
-      ['school-governance', 3, null, null, 'low'],
-      ['school-tax-abatements', 2, null, null, 'low'],
-    ]);
-    // The superintendent's duties (105 ILCS 5/3-14.21, inspection) name no power id either, and
-    // its type has no default: no row.
+    ).toEqual([['school-governance', 2, true, `${ILCS}010500050K7-1.htm`]]);
     const superintendent = officesOf(merged, STATE).find(
       (o) => o.title === 'Regional Superintendent of Schools for Monroe and Randolph Counties',
     );
     expect(superintendent).toBeDefined();
-    expect(merged.expand.officePowers.filter((p) => p.office_key === superintendent?.slug)).toEqual(
-      [],
-    );
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === superintendent?.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote !== null, p.source_url]),
+    ).toEqual([['school-governance', 2, true, `${ILCS}010500050K3-14.2.htm`]]);
   });
 
   it('terms start as the law says', () => {
@@ -487,11 +486,19 @@ describe('Illinois statute pass, school', () => {
       ).toEqual(['none', 0, 'year', null, null]);
     }
     // The regional superintendent's salary (105 ILCS 5/3-2.5) is indexed each year, so no amount
-    // is written; the regional boards' pay is in no section read.
+    // is written; regional board of school trustees members serve without remuneration (105 ILCS 5/6-20).
     for (const office of officesOf(merged, STATE).filter(
-      (o) => o.office_type_id === 'school-superintendent' || o.title.startsWith('Regional Board'),
+      (o) => o.office_type_id === 'school-superintendent',
     )) {
       expect([office.pay_kind, office.pay_max_cents], office.title).toEqual([null, null]);
+    }
+    for (const office of officesOf(merged, STATE).filter((o) =>
+      o.title.startsWith('Regional Board'),
+    )) {
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents],
+        office.title,
+      ).toEqual(['none', 0, null]);
     }
   });
 

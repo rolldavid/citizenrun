@@ -127,6 +127,61 @@ describe('Iowa county elected official directories', () => {
       read(page(body.replace('Alex First', 'Alex First<br>District 1'), school), school),
     ).toHaveLength(0);
   });
+  it('requires every member to agree on an explicit at-large board or council and keeps the given proof', () => {
+    const marked = named.map((name) => row(name + '<br>At Large')).join('');
+    for (const source of [school, city]) {
+      const role = source.kind === 'school' ? 'Board of Directors' : 'City Council';
+      const scope = heading(role);
+      const rows = read(page(scope + marked, source), source);
+      expect(rows).toHaveLength(5);
+      expect(rows[0]).toMatchObject({
+        seat: 'At Large',
+        quote: ['Fixture', role, 'Alex First', 'At Large', 'Term Ends: 2027'].join(' … '),
+        read_on: day,
+        term_end: '2027',
+        term_start: null,
+      });
+      const options = { ...model(source), rows };
+      const placements = placeDirectoryRows(options).holdings;
+      expect(placements).toHaveLength(5);
+      expect(placements[0]).toMatchObject({
+        proof: { source_url: source.url, checked_at: checkedAt, quote: rows[0]?.quote },
+        since: null,
+        termEnd: null,
+      });
+      const plain = read(page(scope + panel, source), source);
+      for (const mixed of [
+        plain.slice(0, 1).concat(rows.slice(1)),
+        rows.map((r) => ({ ...r, seat: null })),
+        rows.map((r) => ({ ...r, quote: r.quote.replace('At Large … ', '') })),
+      ])
+        expect(placeDirectoryRows({ ...options, rows: mixed }).holdings).toHaveLength(0);
+      for (const bad of [
+        marked.replace('<br>At Large', ''),
+        marked.replace('At Large', 'District 3'),
+        marked + heading('Director District 2') + row('Casey Other'),
+        marked + row('Casey Other', 'Ward 3'),
+        marked.replace('At Large', 'At Large<br>Ward 2'),
+        marked.replace('Alex First', 'Student Representative'),
+        marked.replace('Alex First', 'Ex Officio'),
+        marked.replace('2027', '2028'),
+        marked + row('Taylor Sixth<br>At Large') + row('Parker Seventh<br>At Large'),
+      ])
+        expect(read(page(scope + bad, source), source)).toHaveLength(0);
+    }
+    expect(read(page(row('Alex Example<br>At Large', 'Mayor')))).toHaveLength(0);
+  });
+  it('requires a verified county URL for each district and excludes empty school indexes', () => {
+    const jones = iowaDirectories.find((s) => s.fips === '19105' && s.kind === 'school');
+    if (!jones) throw Error('missing county');
+    expect(jones.url).toBe(
+      'https://www.jonescountyiowaelections.gov/elected_officials/school_board/',
+    );
+    const rows = read(page(heading('Board of Directors') + panel, jones), jones);
+    expect(placeDirectoryRows({ ...model(jones), rows }).holdings).toHaveLength(5);
+    expect(placeDirectoryRows({ ...model(school), rows }).holdings).toHaveLength(0);
+    expect(iowaDirectories.some((s) => s.fips === '19081' && s.kind === 'school')).toBe(false);
+  });
   it('withholds ambiguous, expired, labeled or incomplete councils while keeping a separate mayor', () => {
     for (const bad of [
       panel + row('Taylor Sixth'),
@@ -194,6 +249,7 @@ describe('Iowa county elected official directories', () => {
       ...fakeFetcher(bucket, {}),
       async stream(req, consume) {
         calls.push(req.url);
+        expect(req.transientStream).toBe(true);
         expect(req.followRedirect?.('https://example.org/')).toBe(false);
         const bytes = Buffer.from(page(mayor));
         const done = await consume(Readable.from([bytes]), {
@@ -219,5 +275,36 @@ describe('Iowa county elected official directories', () => {
       'not_found',
     );
     expect(calls).toEqual([city.url]);
+  });
+  it('matches normalized city punctuation/abbreviations and school district suffixes within the same county', () => {
+    for (const [headingName, censusName, s] of [
+      ['Mt. Vernon', 'Mount Vernon city', city],
+      ['Saint Charles', 'St. Charles city', city],
+      ['Dewitt', 'DeWitt city', city],
+      ['Fixture CSD', 'Fixture Community School District', school],
+      ['Fixture Comm. School District', 'Fixture Community School District', school],
+      ['Fixture Community Schools', 'Fixture Community School District', school],
+    ] as const) {
+      const m = model(s, s.kind === 'city');
+      const unit = m.units[0];
+      const rec = m.records.get('ia-fixture');
+      if (!unit || !rec) throw Error('missing fixture');
+      const renamed = { ...unit, name: censusName };
+      const updated = {
+        ...rec,
+        title: censusName + ' ' + (s.kind === 'city' ? 'Mayor' : 'Board of Directors'),
+      };
+      const body = s.kind === 'city' ? mayor : heading('Board of Directors') + panel;
+      const rows = read(page(body, s).replace('<h2>Fixture', '<h2>' + headingName), s);
+      expect(
+        placeDirectoryRows({
+          ...m,
+          units: [renamed],
+          records: new Map([[updated.slug, updated]]),
+          rows,
+        }).holdings,
+        headingName,
+      ).toHaveLength(s.kind === 'city' ? 1 : 5);
+    }
   });
 });

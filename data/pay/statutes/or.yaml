@@ -1,0 +1,122 @@
+# The limits in ORS 198.190 apply only to districts specified in 198.180.
+# Only these elected governing bodies are matched by template and function.
+# No inference of payment, days worked, annual limit or reimbursement.
+schema_version: 1
+state: OR
+entries:
+  - key: rural-fire-protection-district-daily-limit
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^rural-fire-protection-district-directors$'
+      special_district_functions:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_pattern: '^(?!.*\bauthority\b).*\bfire\b.*\bdistrict\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: day
+      annual_cap_cents: null
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
+      quote: 'A member of the governing body of a district may receive an amount not to exceed $50 for each day or portion thereof'
+      citation: 'ORS 198.190, 198.180 and 198.010(14), board service limit per day or part of a day.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The district may pay less or nothing. Reimbursement of actual and reasonable expenses is separate.'
+  - key: domestic-water-supply-district-daily-limit
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^domestic-water-supply-district-commissioners$'
+      special_district_functions:
+        - '91 - WATER SUPPLY UTILITY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_pattern: '^(?!.*\b(control|improvement|irrigation|peoples?|utilit(y|ies)|sanitary|authority|commission|board|services|ditch|reservoir)\b).*\bwater\b.*\bdistrict\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: day
+      annual_cap_cents: null
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
+      quote: 'A member of the governing body of a district may receive an amount not to exceed $50 for each day or portion thereof'
+      citation: 'ORS 198.190, 198.180 and 198.010(2), board service limit per day or part of a day.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The district may pay less or nothing. Reimbursement of actual and reasonable expenses is separate.'
+  - key: sanitary-authority-daily-limit
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^sanitary-authority-board$'
+      special_district_functions:
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_pattern: '^(?!.*\bwater(-| and )sanitary\b).*\bsanitary authority\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: day
+      annual_cap_cents: null
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
+      quote: 'A member of the governing body of a district may receive an amount not to exceed $50 for each day or portion thereof'
+      citation: 'ORS 198.190, 198.180 and 198.010(12), board service limit per day or part of a day.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The district may pay less or nothing. Reimbursement of actual and reasonable expenses is separate.'
+  - key: health-district-daily-limit
+    office_types: ['hospital-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^health-district-directors$'
+      special_district_functions:
+        - '40 - HOSPITALS'
+        - '32 - HEALTH'
+        - '77 - PUBLIC WELFARE INSTITUTIONS'
+      name_pattern: '^(?!.*\bpublic health\b).*\b(health|hospital|health care) district\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: day
+      annual_cap_cents: null
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
+      quote: 'A member of the governing body of a district may receive an amount not to exceed $50 for each day or portion thereof'
+      citation: 'ORS 198.190, 198.180 and 198.010(10), board service limit per day or part of a day.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The district may pay less or nothing. Reimbursement of actual and reasonable expenses is separate.'
+  - key: transportation-district-daily-limit
+    office_types: ['transit-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^transportation-district-board$'
+      special_district_functions:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_pattern: '^(?!.*\bmetropolitan\b).*\btransportation district\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: day
+      annual_cap_cents: null
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors198.html
+      quote: 'A member of the governing body of a district may receive an amount not to exceed $50 for each day or portion thereof'
+      citation: 'ORS 198.190, 198.180 and 198.010(22), board service limit per day or part of a day.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The district may pay less or nothing. Reimbursement of actual and reasonable expenses is separate.'

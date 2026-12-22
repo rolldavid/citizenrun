@@ -1,5 +1,10 @@
 import { assertNever, localDateTimeIn, notificationDeepLink } from '@citizenrun/shared';
-import type { NotificationView, NotificationsPage, UserSummary } from '@citizenrun/shared';
+import type {
+  NotificationView,
+  NotificationsPage,
+  PersonSummary,
+  UserSummary,
+} from '@citizenrun/shared';
 
 import type { Href, Paged } from '@/lib/view-models/common.types';
 
@@ -18,9 +23,14 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'like':
     case 'comment':
     case 'reply':
+    case 'repost':
     case 'follow':
     case 'tag':
     case 'report_outcome':
+    case 'help_offer':
+    case 'new_filing':
+    case 'claim_prompt':
+    case 'claim_decision':
       return true;
     case 'account_notice':
       switch (n.notice) {
@@ -30,22 +40,16 @@ export function isShownInActivity(n: NotificationView): boolean {
         case 'post_failed':
         case 'profile_reset':
         case 'export_ready':
-          return true;
         case 'links_approved':
         case 'links_rejected':
-          return false;
+          return true;
         default:
           // A notice this build does not know.
           return false;
       }
-    case 'repost':
-    case 'help_offer':
-    case 'new_filing':
     case 'new_registration':
     case 'new_vote':
     case 'new_money':
-    case 'claim_prompt':
-    case 'claim_decision':
       return false;
     default:
       // A type this build does not know (admin_alert among them, D-801) is not drawn.
@@ -76,6 +80,9 @@ export function activityHref(n: NotificationView): Href | null {
     case 'reply':
     case 'tag':
       return notificationDeepLink({ type: n.type, postId: n.post.id });
+    case 'repost':
+      // The original post: the one the viewer wrote and others reposted.
+      return notificationDeepLink({ type: 'repost', originalId: n.post.id });
     case 'follow': {
       // The newest follower: a grouped row links to that one too.
       const actor = n.actors[0];
@@ -86,22 +93,35 @@ export function activityHref(n: NotificationView): Href | null {
     case 'report_outcome':
       return notificationDeepLink({ type: 'report_outcome' });
     case 'account_notice':
+      if (n.notice === 'links_approved' || n.notice === 'links_rejected') {
+        // The row carries the person's id, not a person: the person route takes an id as well as
+        // a slug (E-PPL-01).
+        return n.subjectType === 'person'
+          ? notificationDeepLink({
+              type: 'account_notice',
+              notice: n.notice,
+              personSlug: n.subjectId,
+            })
+          : null;
+      }
       return notificationDeepLink({ type: 'account_notice', notice: n.notice, personSlug: null });
-    case 'repost':
     case 'help_offer':
+      return notificationDeepLink({ type: 'help_offer' });
     case 'new_filing':
+    case 'claim_prompt':
+      return notificationDeepLink({ type: n.type, personSlug: n.person.slug, generic: false });
+    case 'claim_decision':
+      return notificationDeepLink({ type: 'claim_decision', personSlug: n.person.slug });
     case 'new_registration':
     case 'new_vote':
     case 'new_money':
-    case 'claim_prompt':
-    case 'claim_decision':
       return null;
     default:
       return assertNever(n);
   }
 }
 
-/** Follow back on a single new follower (E-USR-05); every other row has no action. */
+/** Follow back on a single new follower (E-USR-05); a claim prompt's action is claimActionOf's. */
 export function activityAction(
   n: NotificationView,
   onToggleFollow: (user: UserSummary) => void,
@@ -118,6 +138,77 @@ export function activityAction(
   };
 }
 
+export type ClaimPrompt = Extract<NotificationView, { type: 'claim_prompt' }>;
+export type ClaimAction = Extract<NonNullable<ActivityRow['action']>, { kind: 'claim' }>;
+
+/** At most this many people of the loaded claim prompts have their claim state read (E-PPL-01). */
+export const CLAIM_LOOKUP_MAX = 5;
+
+export type ClaimLookup =
+  | { claimStatus: 'pending' | 'approved' | 'rejected' | 'revoked' | null; claimsOn: boolean }
+  | 'unknown';
+
+/** The status of one claim_prompt row's action (SCR-activity); null when it offers none. */
+export function claimActionStatus(
+  person: PersonSummary,
+  lookup: ClaimLookup,
+): 'idle' | 'sent' | null {
+  if (person.claimed) return null;
+  if (lookup === 'unknown') return 'idle';
+  if (!lookup.claimsOn) return null;
+  switch (lookup.claimStatus) {
+    case null:
+      return 'idle';
+    case 'pending':
+      return 'sent';
+    case 'approved':
+    case 'rejected':
+    case 'revoked':
+      return null;
+    default:
+      return assertNever(lookup.claimStatus);
+  }
+}
+
+/**
+ * "This is me" on a claim prompt (D-798): an idle press asks the person page for its claim dialog
+ * and opens that page; it sends nothing and leaves the prompt as it is. A sent press does nothing.
+ */
+export function claimActionOf(
+  n: ClaimPrompt,
+  lookup: ClaimLookup,
+  openClaimDialog: (personId: string, href: Href) => void,
+): ClaimAction | null {
+  const status = claimActionStatus(n.person, lookup);
+  if (status === null) return null;
+  const href = activityHref(n);
+  return {
+    kind: 'claim',
+    status,
+    onPress: () => {
+      if (status !== 'idle' || href === null) return;
+      openClaimDialog(n.person.id, href);
+    },
+  };
+}
+
+/**
+ * The distinct people of the loaded claim prompts whose claim state is read: the first page's
+ * pinned rows first, then every page's items in list order, at most CLAIM_LOOKUP_MAX.
+ */
+export function claimPromptPeople(pages: readonly NotificationsPage[]): PersonSummary[] {
+  const rows = [...(pages[0]?.pinned ?? []), ...pages.flatMap((page) => page.items)];
+  const people: PersonSummary[] = [];
+  const seen = new Set<string>();
+  for (const n of rows) {
+    if (people.length === CLAIM_LOOKUP_MAX) break;
+    if (n.type !== 'claim_prompt' || seen.has(n.person.id)) continue;
+    seen.add(n.person.id);
+    people.push(n.person);
+  }
+  return people;
+}
+
 /** The calendar day ('YYYY-MM-DD') of an instant in the given zone, never the host's. */
 export function localDayOf(iso: string, zone: string): string {
   return localDateTimeIn(zone, new Date(iso)).date;
@@ -126,13 +217,17 @@ export function localDayOf(iso: string, zone: string): string {
 type RowCallbacks = {
   onOpen: (n: NotificationView) => void;
   onToggleFollow: (user: UserSummary) => void;
+  claimAction: (n: ClaimPrompt) => ClaimAction | null;
 };
 
 function rowOf(n: NotificationView, callbacks: RowCallbacks): ActivityRow {
   return {
     notification: n,
     href: activityHref(n),
-    action: activityAction(n, callbacks.onToggleFollow),
+    action:
+      n.type === 'claim_prompt'
+        ? callbacks.claimAction(n)
+        : activityAction(n, callbacks.onToggleFollow),
     onOpen: () => {
       callbacks.onOpen(n);
     },
@@ -145,6 +240,8 @@ export function buildActivity(input: {
   zone: string;
   onOpen: (n: NotificationView) => void;
   onToggleFollow: (user: UserSummary) => void;
+  /** The action of every claim_prompt row, wherever it sits; never called for another type. */
+  claimAction: (n: ClaimPrompt) => ClaimAction | null;
 }): { pinned: ActivityRow[]; days: { date: string; rows: ActivityRow[] }[] } {
   const first = input.pages[0];
   const pinned = (first?.pinned ?? []).filter(isShownInActivity).map((n) => rowOf(n, input));

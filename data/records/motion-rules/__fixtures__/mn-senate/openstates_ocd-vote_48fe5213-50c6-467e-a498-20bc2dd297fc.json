@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-18 07:26:40.463658+00",
+      "2024-01-18 07:26:40.463684+00",
+      "{}",
+      "ocd-vote/48fe5213-50c6-467e-a498-20bc2dd297fc",
+      "",
+      "Withdrawn",
+      "{passage}",
+      "2023-03-09",
+      "pass",
+      "ocd-bill/47c15b54-bc85-45c8-8937-a8f42fe53573",
+      null,
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ff57a6e1-675c-45e7-9997-4b35c2e9a308",
+        "yes",
+        "35",
+        "ocd-vote/48fe5213-50c6-467e-a498-20bc2dd297fc"
+      ],
+      [
+        "495d0cdb-2bf9-499b-9155-9e62f90ed446",
+        "no",
+        "29",
+        "ocd-vote/48fe5213-50c6-467e-a498-20bc2dd297fc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 05:07:13.456999+00",
+      "2023-03-10 04:09:05.370041+00",
+      "{}",
+      "ocd-bill/47c15b54-bc85-45c8-8937-a8f42fe53573",
+      "SF 395",
+      "Disqualification prohibition of individuals subject to human services background studies with expunged criminal records",
+      "{bill}",
+      "{\"Crimes and Criminals\",\"Human Services and Human Services Department\"}",
+      "ocd-organization/6a026144-758d-4d57-b856-9c60dce3c4b5",
+      "e7a8f3e9-5f65-4f56-b2e4-a27ccf5cba84",
+      "2023-01-19",
+      "2023-03-09",
+      "Second reading",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7c10e300-7223-4d9f-9df0-288a2056ca09",
+        "Introduction",
+        "2023-01-17",
+        "ocd-bill/47c15b54-bc85-45c8-8937-a8f42fe53573",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

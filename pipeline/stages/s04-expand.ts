@@ -14,24 +14,38 @@ import {
   BResultSchema,
 } from '@citizenrun/shared';
 import type { BDistrict, BGeometry, BOffice, BOfficePayYear } from '@citizenrun/shared';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import { loadPrecinctRollout } from '../lib/data-files.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
+import { FactSchema } from '../lib/facts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { assignSlugs, loadSlugRegistry } from '../lib/slug.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
 import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
+import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
+import { CharterRecordSchema } from '../sources/corpus-charters.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
+import { electionCheck, readRuleChecks } from '../templates/rule-checks.ts';
+import { calendarReceipts, CALENDAR_EVIDENCE_FILE } from '../templates/calendar-evidence.ts';
+import { EXTENDED_CHECKS_FILE } from '../templates/rule-extension.ts';
+import type { ExtendedCheck } from '../templates/rule-extension.ts';
 import { readTemplateOutput } from '../templates/output.ts';
+import type { TemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
+import {
+  CHARTER_EXPAND_COUNTS,
+  applyBodyPagePlaceholders,
+  applyCharterOffices,
+} from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
+import { texasWaterAssignments } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
 import {
@@ -55,6 +69,7 @@ import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
+import { inventoryPowers } from './expand/inventory-powers.ts';
 import { PAY_COUNTS, officePay, officePayYearRows, readPayInputs } from './expand/pay.ts';
 import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
@@ -64,12 +79,14 @@ import { planUnits } from './expand/units.ts';
 import type { ExpandUnit } from './expand/units.ts';
 import { calendarInput } from './shared/calendar-input.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
+import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { readRosterState } from './local/state.ts';
 import { VTD_COUNTIES_FILE, VtdCountyRowSchema } from './s01-base.ts';
 import { S03_CONTESTS_FILES } from './s03-contests.ts';
 import { S07_RESULTS_FILES } from './s07-results.ts';
@@ -298,6 +315,7 @@ async function applyInventory(
   state: string,
   output: ExpandOutput,
   frame: {
+    readonly template: TemplateOutput;
     readonly units: readonly ExpandUnit[];
     readonly districts: readonly BDistrict[];
     readonly geometry: readonly BGeometry[];
@@ -358,10 +376,11 @@ async function applyInventory(
       taken.set(ref.identity, ref.slug);
     }
   }
+  const units = new Map(frame.units.map((unit) => [unit.key, unit]));
   const plan = inventoryOffices({
     state,
     rows,
-    units: new Map(frame.units.map((unit) => [unit.key, unit])),
+    units,
     unitOffices,
     checkedAt: meta.finished_at,
     wards: new Set(
@@ -386,7 +405,17 @@ async function applyInventory(
     fallbackRow,
   });
 
-  const units = new Map(frame.units.map((unit) => [unit.key, unit]));
+  const keptPowers = output.officePowers.filter((power) => !replaced.has(power.office_key));
+  const powers = inventoryPowers({
+    state,
+    template: frame.template,
+    now: frame.now,
+    units,
+    unitOffices,
+    refBySlug,
+    rows,
+    plan,
+  });
   const paid = joinInventoryPay(plan.offices, plan.refs, units, frame.pay, frame.now);
   const offices = bySourceKey([
     ...output.offices.filter((office) => !replaced.has(office.slug)),
@@ -408,7 +437,7 @@ async function applyInventory(
         ...output.officePayYears.filter((row) => !replaced.has(row.office_key)),
         ...paid.payYears,
       ]),
-      officePowers: output.officePowers.filter((power) => !replaced.has(power.office_key)),
+      officePowers: powers.length === 0 ? keptPowers : bySourceKey([...keptPowers, ...powers]),
       elections: output.elections.filter((election) => !replaced.has(election.office_key)),
       conflicts: [
         ...output.conflicts.filter(
@@ -434,6 +463,75 @@ async function applyInventory(
       },
     ],
   };
+}
+
+/** The non-blocking check of step 3b's charter placeholder graduation counts. */
+export const CHARTER_CHECK = 'charters';
+
+/**
+ * Hydrated charters and quote-verified body-page facts graduate matching `placeholder: true`
+ * offices whose body size is stated into modeled seats, fill null uncited columns on modeled
+ * offices, and attach grounded charter powers.
+ */
+async function applyCharters(
+  ctx: RunContext,
+  state: string,
+  output: ExpandOutput,
+  units: readonly ExpandUnit[],
+): Promise<{
+  readonly output: ExpandOutput;
+  readonly counts: Readonly<Record<(typeof CHARTER_EXPAND_COUNTS)[number], number>>;
+}> {
+  const counts = {
+    charter_matched: 0,
+    charter_placeholder_replaced: 0,
+    charter_filled: 0,
+    charter_powers: 0,
+    body_page_placeholder_replaced: 0,
+    charter_absent: 1,
+  };
+  if (output.checks.some((check) => check.name === TEMPLATE_PATTERN && !check.passed)) {
+    return { output, counts };
+  }
+  let current = output;
+  const stored = await readRosterState(ctx, state, 'charters', z.array(CharterRecordSchema));
+  if (stored !== null && stored.payload.length > 0) {
+    const applied = applyCharterOffices({
+      records: stored.payload,
+      units,
+      offices: current.offices,
+      officeRefs: current.officeRefs,
+      officePowers: current.officePowers,
+    });
+    current = {
+      ...current,
+      offices: applied.offices,
+      officeRefs: applied.officeRefs,
+      officePowers: applied.officePowers,
+    };
+    counts.charter_matched = applied.counts.charter_matched;
+    counts.charter_placeholder_replaced = applied.counts.charter_placeholder_replaced;
+    counts.charter_filled = applied.counts.charter_filled;
+    counts.charter_powers = applied.counts.charter_powers;
+    counts.charter_absent = 0;
+  }
+  const localFacts = await loadStageRows(ctx, 's09-local', state, 'facts', FactSchema);
+  if (localFacts !== null && localFacts.length > 0) {
+    const bodyGraduated = applyBodyPagePlaceholders({
+      facts: localFacts,
+      offices: current.offices,
+      officeRefs: current.officeRefs,
+    });
+    if (bodyGraduated.replaced > 0) {
+      current = {
+        ...current,
+        offices: bodyGraduated.offices,
+        officeRefs: bodyGraduated.officeRefs,
+      };
+      counts.body_page_placeholder_replaced = bodyGraduated.replaced;
+    }
+  }
+  return { output: current, counts };
 }
 
 /** The non-blocking check of the derived cycle's counts (D-942 O-A). */
@@ -605,6 +703,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       return listStageStates(ctx, 's03-templates');
     },
     async run(ctx, state, opts): Promise<StageResult> {
+      const payInputs = await payStamps(ctx.bucket, state);
       const template = await required(state, 'template output', readTemplateOutput(ctx, state));
       const meta = await required(
         state,
@@ -640,13 +739,20 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           listing.set(row.pid6, row);
         }
       }
-      const { units, withoutDistrict } = planUnits(
+      const { units: planned, withoutDistrict } = planUnits(
         state,
         jurisdictions,
         districts,
         fallbacks,
         listing,
       );
+      const water = state === 'TX' ? await texasWaterAssignments(ctx, planned, template) : null;
+      const units = water?.size
+        ? planned.map((u) => {
+            const match = water.get(u.key);
+            return match ? { ...u, txWater: match } : u;
+          })
+        : planned;
       const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
@@ -709,6 +815,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       }
       // Step 3a: offices from the contest inventory (D-942 O-B).
       const inventory = await applyInventory(ctx, state, output, {
+        template,
         units,
         districts,
         geometry: geometryRows,
@@ -717,13 +824,25 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         pay,
         now: ctx.now,
       });
+      // Graduate placeholders and enrich offices from hydrated charters and body-page facts.
+      const chartered = await applyCharters(ctx, state, inventory.output, units);
       // Before step 8: the result-derived cycles (D-942 O-A).
-      const derived = await applyDerivedCycles(ctx, state, inventory.output, {
+      const derived = await applyDerivedCycles(ctx, state, chartered.output, {
         knownRefs,
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
       });
-      const final = derived.output;
+      const receipts: ExtendedCheck[] = [];
+      const input: { sha256?: string } = {};
+      const checks = await readRuleChecks(ctx, state, {
+        elections: derived.output.elections,
+        receipts,
+        input,
+      });
+      const final = {
+        ...derived.output,
+        elections: derived.output.elections.map((e) => electionCheck(state, e, checks)),
+      };
       const conflicts = acceptedConflicts(final.conflicts);
       const counts: Record<string, number> = {
         ...output.counts,
@@ -732,6 +851,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         offices: final.offices.length,
         elections: final.elections.length,
         ...inventory.counts,
+        ...chartered.counts,
         ...derived.counts,
       };
       for (const [name, value] of Object.entries(inventory.payCounts)) {
@@ -741,13 +861,27 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         counts['election_years_unknown'] = derived.yearsUnknown;
       }
       ctx.log.info('expand.inventory', { state, ...inventory.counts });
+      ctx.log.info('expand.charters', { state, ...chartered.counts });
       ctx.log.info('expand.derived_cycle', { state, ...derived.counts });
       const sourceCounts: Record<string, number> = {
         ...derived.sourceCounts,
         election_years_unknown: counts['election_years_unknown'] ?? 0,
       };
       ctx.log.info('expand.cycle_sources', { state, ...sourceCounts });
-      const files = await writeOutput(opts, final, pay.registerPresent);
+      const files = [...(await writeOutput(opts, final, pay.registerPresent))];
+      const payChecks = payReceipts(state, ctx.now, final.offices, payInputs, template, pay);
+      if (payChecks.length) files.push(await opts.out.writeRows(PAY_EVIDENCE_FILE, payChecks));
+      const calendar = calendarReceipts({
+        state,
+        checks,
+        day: ctx.today,
+        now: ctx.now,
+        ...input,
+        refs: [...final.officeRefs, ...knownRefs],
+        elections: final.elections,
+      });
+      if (calendar.length) files.push(await opts.out.writeRows(CALENDAR_EVIDENCE_FILE, calendar));
+      if (receipts.length) files.push(await opts.out.writeRows(EXTENDED_CHECKS_FILE, receipts));
       const blocked = [...output.checks, ...inventory.checks].some(
         (check) =>
           !check.passed &&
@@ -782,12 +916,20 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           }),
           ...inventory.checks,
           calendarInput(known, 's04-expand'),
+          rosterInput('s04-expand', final.officeRefs, final.offices),
           {
             name: INVENTORY_CHECK,
             passed: true,
             detail: INVENTORY_COUNTS.map((name) => `${name}=${String(counts[name] ?? 0)}`).join(
               ' ',
             ),
+          },
+          {
+            name: CHARTER_CHECK,
+            passed: true,
+            detail: CHARTER_EXPAND_COUNTS.map(
+              (name) => `${name}=${String(counts[name] ?? 0)}`,
+            ).join(' '),
           },
           {
             name: DERIVED_CYCLE_CHECK,

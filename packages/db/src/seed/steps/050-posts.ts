@@ -77,7 +77,7 @@ const MEDIA_CACHE_CONTROL = 'public, max-age=31536000, immutable'; // D-249
 const DELETE_BATCH = 1000;
 const PUT_CONCURRENCY = 8;
 
-type SeedPost = {
+export type SeedPost = {
   k: number;
   id: string;
   author: number;
@@ -125,7 +125,8 @@ function idList(ids: readonly string[]): string {
   return `{${ids.join(',')}}`;
 }
 
-function seedPosts(anchor: Date): SeedPost[] {
+/** Every post the step writes, with its id, author and time at `anchor`. */
+export function seedPosts(anchor: Date): SeedPost[] {
   const out: SeedPost[] = [];
   for (let k = 1; k <= SEED_POSTS; k += 1) {
     let author: number;

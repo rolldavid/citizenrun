@@ -39,6 +39,8 @@ const PROFILE = {
   counts: { posts: 4, followers: 12, following: 3 },
   running: ENTRY_IDS.map(entry),
   isSelf: false,
+  canMessage: true,
+  help: { available: true, offered: false },
 };
 
 const FOLLOWED_AT = '2027-01-15T10:00:00.000Z';
@@ -55,16 +57,39 @@ describe('UserProfile', () => {
       counts: { posts: 0, followers: 0, following: 0 },
       running: [],
       isSelf: true,
+      canMessage: false,
+      help: null,
     };
     expect(UserProfileSchema.parse(bare)).toEqual(bare);
     const eleven = Array.from({ length: PROFILE_RUNNING_MAX + 1 }, () =>
       entry(FIXTURE_IDS.declaration),
     );
     expect(UserProfileSchema.safeParse({ ...PROFILE, running: eleven }).success).toBe(false);
-    // `canMessage` is not a key of the profile yet; a stray one is dropped.
-    expect(UserProfileSchema.parse({ ...PROFILE, canMessage: true })).not.toHaveProperty(
+    // `canMessage` is a key of the profile: it is kept, and the profile needs it.
+    expect(UserProfileSchema.parse({ ...PROFILE, canMessage: false })).toHaveProperty(
       'canMessage',
+      false,
     );
+    const withoutCanMessage = Object.fromEntries(
+      Object.entries(PROFILE).filter(([key]) => key !== 'canMessage'),
+    );
+    expect(UserProfileSchema.safeParse(withoutCanMessage).success).toBe(false);
+    expect(UserProfileSchema.safeParse({ ...PROFILE, canMessage: 'yes' }).success).toBe(false);
+    // The keys follow 03c's order: canMessage right after isSelf, then help.
+    expect(Object.keys(UserProfileSchema.shape).slice(-3)).toEqual([
+      'isSelf',
+      'canMessage',
+      'help',
+    ]);
+    // `help` is always present: null or both flags.
+    const withoutHelp = Object.fromEntries(
+      Object.entries(PROFILE).filter(([key]) => key !== 'help'),
+    );
+    expect(UserProfileSchema.safeParse(withoutHelp).success).toBe(false);
+    expect(UserProfileSchema.safeParse({ ...PROFILE, help: { available: true } }).success).toBe(
+      false,
+    );
+    expect(UserProfileSchema.parse({ ...PROFILE, help: null }).help).toBeNull();
     expect(UserProfileSchema.safeParse({ ...PROFILE, linkDomain: undefined }).success).toBe(false);
   });
 

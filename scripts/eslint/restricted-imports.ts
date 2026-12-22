@@ -764,7 +764,7 @@ export function featureRows(features: readonly string[]): RestrictedRow[] {
       {
         regex:
           feature === 'office' || feature === 'profile'
-            ? `^@/features/(?!${feature}/|explore/map-entry$|[^/]+/fixtures$)[^/]+/`
+            ? `^@/features/(?!${feature}/|explore/map-entry$|post/repost-entry$|[^/]+/fixtures$)[^/]+/`
             : feature === 'dev'
               ? `^@/features/(?!${feature}/|office/preview$|[^/]+/fixtures$)[^/]+/`
               : `^@/features/(?!${feature}/|[^/]+/fixtures$)[^/]+/`,

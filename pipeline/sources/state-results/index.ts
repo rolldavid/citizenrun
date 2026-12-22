@@ -36,6 +36,7 @@ import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import { resultSourceKey, tallyToResult } from './aggregate.ts';
+import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
@@ -53,7 +54,7 @@ import {
 } from './due.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
-import { SOURCE as iaSosResults } from './ia.ts';
+import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { laResults } from './la.ts';
@@ -88,6 +89,7 @@ import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
 import { SOURCE as txSosResults } from './tx.ts';
+import { SOURCE as txTlcResults } from './tx-tlc.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ResultsState, StateResultsSource, StoredExport } from './types.ts';
 import { vaResults } from './va.ts';
@@ -131,14 +133,14 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AL: [alSosResults],
   AR: [arResults],
   AZ: [azSosResults],
-  CA: [caSosResults],
+  CA: [caSosResults, caCityArchive, caSchoolArchive],
   CO: [coSosResults],
   CT: [ctSotsResults],
   DC: [dcBoeResults],
   DE: [deSosResults],
   FL: [flDosResults],
   HI: [hiOeResults],
-  IA: [iaSosResults],
+  IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
   KS: [ksSosResults],
   LA: [laResults],
@@ -161,7 +163,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   RI: [riBoeResults],
   SC: [scResults],
   TN: [tnSosResults],
-  TX: [txSosResults],
+  TX: [txSosResults, txTlcResults],
   VA: [vaResults],
   VT: [vtSosResults],
   WA: [waResults],
@@ -541,6 +543,7 @@ function rowsOfDate(input: {
   readonly counts: Counts;
   readonly years: Map<string, YearTally>;
 }): BResult[] {
+  if (input.source.inventoryOnly) return [];
   const { ctx, state, date, parse, counts } = input;
   const resolved: {
     item: ReadExport;

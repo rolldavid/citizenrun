@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-25 00:10:07.771819+00",
+      "2023-02-15 02:10:47.418641+00",
+      "{}",
+      "ocd-vote/375d242c-0a6f-4bf2-bd17-10f638210c3e",
+      "",
+      "HB0090HW001: Amendment adopted 33-28-1-0-0",
+      "{}",
+      "2023-01-24T21:48:29+00:00",
+      "pass",
+      "ocd-bill/bdf4631f-75ac-4abc-853c-f84f4d2c66e4",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "db9767cf-e400-4256-9cf8-37f8b84be72d",
+        "yes",
+        "33",
+        "ocd-vote/375d242c-0a6f-4bf2-bd17-10f638210c3e"
+      ],
+      [
+        "6eeeb6b5-7b0e-4cee-9131-e5a33ef39648",
+        "no",
+        "28",
+        "ocd-vote/375d242c-0a6f-4bf2-bd17-10f638210c3e"
+      ],
+      [
+        "6fdf5b0f-26d4-4eb6-98e5-fb151ce9b5e4",
+        "absent",
+        "0",
+        "ocd-vote/375d242c-0a6f-4bf2-bd17-10f638210c3e"
+      ],
+      [
+        "67520296-2b6f-439b-8c0a-302d864faf0c",
+        "excused",
+        "1",
+        "ocd-vote/375d242c-0a6f-4bf2-bd17-10f638210c3e"
+      ],
+      [
+        "3f7371a9-0672-44e1-8a81-f2525c1e732c",
+        "other",
+        "0",
+        "ocd-vote/375d242c-0a6f-4bf2-bd17-10f638210c3e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-07 04:39:32.367993+00",
+      "2023-02-25 00:10:34.670769+00",
+      "{\"wy_bill_id\": 11218, \"effective_date\": \"2023-03-01\"}",
+      "ocd-bill/bdf4631f-75ac-4abc-853c-f84f4d2c66e4",
+      "HB 90",
+      "Sex offender registration requirements.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2023-01-06T22:36:39+00:00",
+      "2023-02-24T23:28:37+00:00",
+      "S:Died in Committee Returned Bill Pursuant to SR 5-4",
+      "2023-01-26T19:07:24+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ea1606fb-3cc9-440f-b763-349b0b95578e",
+        "Introduced",
+        "",
+        "ocd-bill/bdf4631f-75ac-4abc-853c-f84f4d2c66e4",
+        "{}",
+        ""
+      ],
+      [
+        "2bd1306a-3bda-420a-b5e0-185007f0437b",
+        "Amendment HB0090H3001 (3rd reading) - Representative Stith (Failed)",
+        "",
+        "ocd-bill/bdf4631f-75ac-4abc-853c-f84f4d2c66e4",
+        "{\"sponsor\": \"Representative Stith\", \"amendmentNumber\": \"HB0090H3001\"}",
+        ""
+      ],
+      [
+        "9f957cbd-ceea-4355-89ec-0dae2d18f249",
+        "Amendment HB0090H3002 (3rd reading) - Representative Stith (Adopted)",
+        "",
+        "ocd-bill/bdf4631f-75ac-4abc-853c-f84f4d2c66e4",
+        "{\"sponsor\": \"Representative Stith\", \"amendmentNumber\": \"HB0090H3002\"}",
+        ""
+      ],
+      [
+        "54e30953-b8c9-4847-8995-5ca36fcfcb53",
+        "Amendment HB0090HW001 (Committee of the Whole) - Representative Chestek (Adopted)",
+        "",
+        "ocd-bill/bdf4631f-75ac-4abc-853c-f84f4d2c66e4",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"HB0090HW001\"}",
+        ""
+      ]
+    ]
+  }
+}

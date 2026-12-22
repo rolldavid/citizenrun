@@ -38,7 +38,7 @@ export const createUploadRoute = defineRoute({
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
       description:
-        'The request-forgery check failed, the account is suspended, onboarding is not finished, or uploads are paused.',
+        'The request-forgery check failed, the account is suspended, onboarding is not finished, uploads are paused, or a person photo is asked for by a user who owns no claimed person.',
       content: ERROR_RESPONSE,
     },
     422: { description: 'The declared size is over the limit.', content: ERROR_RESPONSE },
@@ -55,6 +55,7 @@ export const createUploadRoute = defineRoute({
     'origin_rejected',
     'account_suspended',
     'onboarding_incomplete',
+    'forbidden',
     'uploads_paused',
     'web_video_paused',
     'upload_too_large',

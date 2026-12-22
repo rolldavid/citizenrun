@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:04:19.201411+00",
+      "2024-11-13 21:04:19.201437+00",
+      "{}",
+      "ocd-vote/a0d290a7-d6a5-42d7-a96d-4f60516e27eb",
+      "",
+      "MOTION TO APPEAL RULING OF THE CHAIR",
+      "{}",
+      "2023-04-24T19:20:00+00:00",
+      "pass",
+      "ocd-bill/f2259c3a-2d95-4ca1-80dc-16cd7fd33170",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=17#HB 1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "95a6ebcc-8ebc-4e7e-bf05-0ab32e26383c",
+        "yes",
+        "101",
+        "ocd-vote/a0d290a7-d6a5-42d7-a96d-4f60516e27eb"
+      ],
+      [
+        "854ddfad-fbd3-481f-96f0-5d96754f5ab7",
+        "no",
+        "100",
+        "ocd-vote/a0d290a7-d6a5-42d7-a96d-4f60516e27eb"
+      ],
+      [
+        "5a081c87-3c23-4f5f-9578-2799f364b593",
+        "other",
+        "0",
+        "ocd-vote/a0d290a7-d6a5-42d7-a96d-4f60516e27eb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-01 18:52:09.703337+00",
+      "2024-12-03 06:16:53.868189+00",
+      "{}",
+      "ocd-bill/f2259c3a-2d95-4ca1-80dc-16cd7fd33170",
+      "HB 1",
+      "A Joint Resolution proposing an amendment to the Constitution of the Commonwealth of Pennsylvania, further providing for courts to be open and suits against the Commonwealth.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-03-01T05:00:00+00:00",
+      "2023-05-08T04:00:00+00:00",
+      "Referred to State Government",
+      "2023-04-25T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d4600257-8d8c-4d2f-ac3d-dfdefaecc6fc",
+        "Printer's No. PN0004",
+        "",
+        "ocd-bill/f2259c3a-2d95-4ca1-80dc-16cd7fd33170",
+        "{}",
+        ""
+      ],
+      [
+        "be620965-4c55-474f-8aa5-242b9924b145",
+        "House Amendment A00157",
+        "",
+        "ocd-bill/f2259c3a-2d95-4ca1-80dc-16cd7fd33170",
+        "{}",
+        ""
+      ],
+      [
+        "03050ba5-e56b-42d2-923e-002c61dc2552",
+        "House Amendment A00158",
+        "",
+        "ocd-bill/f2259c3a-2d95-4ca1-80dc-16cd7fd33170",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -46,7 +46,7 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
   };
 });
 
-const STATE_NAMES = ['one', 'nine', 'ninetyNine', 'overflow', 'zero', 'row'] as const;
+const STATE_NAMES = ['one', 'nine', 'ninetyNine', 'overflow', 'zero', 'row', 'withTestID'] as const;
 
 type Drawn = {
   /** The view that hides the badge from screen readers; null when nothing is drawn. */
@@ -103,7 +103,7 @@ describe('CountBadge', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the six states', () => {
+  it('the fixtures hold the seven states', () => {
     expect(STATES).toEqual({
       one: { count: 1 },
       nine: { count: 9 },
@@ -111,6 +111,7 @@ describe('CountBadge', () => {
       overflow: { count: 100 },
       zero: { count: 0 },
       row: { count: 14, size: 'row' },
+      withTestID: { count: 3, testID: 'gallery.count-badge-with-test-id' },
     });
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
@@ -129,11 +130,33 @@ describe('CountBadge', () => {
   });
 
   it('has a testID', () => {
-    // Nothing in a badge is interactive, so nothing carries an id.
+    // Nothing in a badge is interactive, so nothing carries an id unless the caller names one.
     for (const state of STATE_NAMES) {
       draw(STATES[state]);
-      expect(document.querySelectorAll('[data-testid]'), state).toHaveLength(0);
+      expect(document.querySelectorAll('[data-testid]'), state).toHaveLength(
+        state === 'withTestID' ? 1 : 0,
+      );
     }
+  });
+
+  it('carries its testID', () => {
+    const { pill, hidden } = draw(STATES.withTestID);
+    // The id is on the pill, whose words are the count, and the badge stays hidden.
+    expect(pill?.getAttribute('data-testid')).toBe('gallery.count-badge-with-test-id');
+    expect(pill?.textContent).toBe('3');
+    expect(hidden?.getAttribute('aria-hidden')).toBe('true');
+    expect(hidden?.getAttribute('data-testid')).toBeNull();
+    // The overflow form and the row form carry it as well.
+    expect(draw({ count: 100, testID: 'probe.count' }).pill?.textContent).toBe('99+');
+    expect(document.querySelectorAll('[data-testid="probe.count"]')).toHaveLength(1);
+    draw({ count: 14, size: 'row', testID: 'probe.count' });
+    expect(document.querySelector('[data-testid="probe.count"]')?.textContent).toBe('14');
+  });
+
+  it('renders nothing at 0 even with a testID', () => {
+    expect(draw({ count: 0, testID: 'probe.count' }).hidden).toBeNull();
+    expect(document.querySelector('[data-testid="probe.count"]')).toBeNull();
+    expect(document.body.textContent).toBe('');
   });
 
   it('respects reduced motion', () => {

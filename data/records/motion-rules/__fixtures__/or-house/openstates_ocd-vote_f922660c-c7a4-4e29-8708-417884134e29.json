@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-30 00:06:56.248819+00",
+      "2023-03-30 00:06:56.248836+00",
+      "{}",
+      "ocd-vote/f922660c-c7a4-4e29-8708-417884134e29",
+      "",
+      "Heard and Reported Out",
+      "{}",
+      "2023-03-29T15:00:00+00:00",
+      "pass",
+      "ocd-bill/77317214-7539-4330-a48d-6a462a6a9a4c",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a27c279b-848a-47db-9391-f6f0fc0a826e",
+        "yes",
+        "8",
+        "ocd-vote/f922660c-c7a4-4e29-8708-417884134e29"
+      ],
+      [
+        "e0ed70c5-26ed-4840-8fd4-6f7ff243226e",
+        "no",
+        "3",
+        "ocd-vote/f922660c-c7a4-4e29-8708-417884134e29"
+      ],
+      [
+        "cb806984-8d9c-40fb-8074-9a6a2d547ef1",
+        "absent",
+        "0",
+        "ocd-vote/f922660c-c7a4-4e29-8708-417884134e29"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-14 18:03:24.857039+00",
+      "2023-06-29 02:06:23.039005+00",
+      "{}",
+      "ocd-bill/77317214-7539-4330-a48d-6a462a6a9a4c",
+      "HB 2008",
+      "Relating to protections from debt collection; prescribing an effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-14T18:34:02+00:00",
+      "2023-06-25T23:26:00+00:00",
+      "In committee upon adjournment.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d1866e37-28c0-471c-894e-7c37c46f342e",
+        "Introduced",
+        "",
+        "ocd-bill/77317214-7539-4330-a48d-6a462a6a9a4c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 // New York's municipal family part (D-950): the officers of New York City, of every village and of
-// every town. City and town officers are nominated at the June primary by designating petition
+// every town. City officers and town officers where a primary applies (§ 6-108) are nominated by designating petition
 // (Election Law §§ 6-110, 6-134, 6-158) and elected at the November general election; New York
 // City's offices in the years its Charter gives (§§ 4, 25), town offices biennially, in odd years
 // until 2025 and in even years from 2026 (Town Law § 80 as L. 2023, ch. 741 amended it, and § 5 of
@@ -34,6 +34,15 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { NY_VILLAGE_CENSUS } from './village-census.ts';
+import {
+  OPPORTUNITY_DUE,
+  OPPORTUNITY_SIGNING,
+  REGULAR_FROM,
+  petitionBoard,
+  PRIMARY_PARTIES,
+} from './local-petitions.ts';
+import { opportunityPlan } from './opportunity-plan.ts';
 
 /** The Consolidated Laws as the New York State Senate publishes them. */
 const LAWS = 'https://www.nysenate.gov/legislation/laws';
@@ -116,12 +125,6 @@ function yearOf(d: IsoDate): number {
 
 const JUNE = 6;
 const MARCH = 3;
-/**
- * The parties whose members nominate at the primary: the four parties the 2026 political calendar
- * of the Erie County Board of Elections names (Democratic, Republican, Conservative, Working
- * Families).
- */
-const PRIMARY_PARTIES = ['democratic', 'republican', 'conservative', 'working_families'] as const;
 
 const PRIMARY_DATE = cite(
   'N.Y. Election Law § 8-100(1)(a)',
@@ -510,10 +513,47 @@ const INDEPENDENT_SIGNING = cite(
   ELN_6_138,
   '4. A signature made earlier than six weeks prior to the last day to file independent petitions shall not be counted.',
 );
+const DESIGNATING_DECLINE = cite(
+  'N.Y. Election Law § 6-158(2)',
+  ELN_6_158,
+  '2. A certificate of acceptance or declination of a designation shall be filed not later than the fourth day after the last day to file such designation.',
+);
+const INDEPENDENT_DECLINE = cite(
+  'N.Y. Election Law § 6-158(11)',
+  ELN_6_158,
+  '11. A certificate of acceptance or declination of an independent nomination for an office to be filled at the time of a general election shall be filed not later than the third day after the twenty-third Tuesday preceding such election',
+);
 const LAST_DAY_ROLL = cite(
   'N.Y. Election Law § 1-106(1)',
   ELN_1_106,
   'If the last day for filing shall fall on a Saturday, Sunday or legal holiday, the next business day shall become the last day for filing.',
+);
+
+const ELN_6_136 = 'https://legislation.nysenate.gov/pdf/laws/ELN6-136/';
+const ELN_6_142 = 'https://legislation.nysenate.gov/pdf/laws/ELN6-142/';
+const DESIGNATING_SIGNERS_OPENING =
+  '2. All other petitions must be signed by not less than five per centum, as determined by the preceding enrollment, of the then enrolled voters of the party residing within the political unit in which the office or position is to be voted for (excluding voters in inactive status), provided, however, that for the following public offices the number of signatures need not exceed the following limits:';
+const DESIGNATING_LARGE_CITY = cite(
+  'N.Y. Election Law § 6-136(2)(d)',
+  ELN_6_136,
+  `${DESIGNATING_SIGNERS_OPENING} … (d) For any office to be filled by all the voters of cities or counties, except the city of New York and counties therein, containing more than two hundred fifty thousand inhabitants according to the last preceding federal enumeration, two thousand signatures;`,
+);
+const DESIGNATING_MIDDLE_CITY = cite(
+  'N.Y. Election Law § 6-136(2)(e)',
+  ELN_6_136,
+  `${DESIGNATING_SIGNERS_OPENING} … (e) For any office to be filled by all the voters of cities or counties containing more than twenty-five thousand and not more than two hundred fifty thousand inhabitants, according to the last preceding federal enumeration, one thousand signatures;`,
+);
+const DESIGNATING_SMALL_CITY_OR_COUNCIL = cite(
+  'N.Y. Election Law § 6-136(2)(f)',
+  ELN_6_136,
+  `${DESIGNATING_SIGNERS_OPENING} … (f) For any office to be filled by all the voters of any other city or county, or of a councilmanic district in any city other than the city of New York, five hundred signatures;`,
+);
+const INDEPENDENT_SIGNERS_OPENING =
+  '2. An independent nominating petition for the nomination of candidates for an office to be filled by the voters of any other political unit must be signed by voters numbering five per centum of the total number of votes cast for governor at the last gubernatorial election in such unit, excluding blank and void votes, except that not more than three thousand five hundred signatures shall be required upon any such petition for any office to be filled in any political subdivision of the state wholly outside the city of New York, and not more than the following numbers of signatures shall be required upon any such petition for the following public offices respectively:';
+const INDEPENDENT_OUTSIDE_NYC = cite(
+  'N.Y. Election Law § 6-142(2)(a)',
+  ELN_6_142,
+  `${INDEPENDENT_SIGNERS_OPENING} (a) for any office to be filled in any county or portion thereof outside the city of New York, one thousand five hundred;`,
 );
 
 /** Charter § 1057-b(a): the most signatures any petition for a city office may require. */
@@ -542,6 +582,8 @@ const OTB_SIGNING_DAYS = 16;
 const INDEPENDENT_OPEN_DAYS = 24 * DAYS_PER_WEEK;
 const INDEPENDENT_DUE_DAYS = 23 * DAYS_PER_WEEK;
 const SIX_WEEKS_DAYS = 6 * DAYS_PER_WEEK;
+const DESIGNATING_DECLINE_DAYS = 4;
+const INDEPENDENT_DECLINE_DAYS = 3;
 const ONE_TIME_YEAR = 2026;
 
 /** The calendar of `year` with the holidays of the year after it. */
@@ -572,14 +614,27 @@ type Signers = {
   readonly independent: Computed<SignatureRule> | null;
 };
 
+/** City-wide offices in non-NYC charter cities (excluding district council seats). */
+function isNonNycDistrictCouncil(templateKey: string): boolean {
+  return (
+    templateKey.includes('-council-') &&
+    !templateKey.endsWith('-council-at-large') &&
+    !templateKey.endsWith('-council-president')
+  );
+}
+
 /**
  * New York City's offices: the limits of Charter § 1057-b(a), which displaces the city's numbers in
  * Election Law §§ 6-136(2)(a), (c-1) and 6-142(2)(b), (d-1) (§ 1057-b(b)(1)) for designating and
  * independent petitions alike ("in no event ... exceed": the lesser of the Election Law's own count
- * and the limit, written as the limit). A town office's petition needs five per centum capped by
- * the number for the larger political subdivision (§ 6-136(2)(j)), which turns on enrolment: null.
+ * and the limit, written as the limit). Outside New York City, Election Law § 6-136(2)(d)–(f) caps
+ * city-wide and councilmanic-district designating petitions, and § 6-142(2)(a) caps independent
+ * nominating petitions for any county or portion thereof at 1,500. A town office's designating
+ * petition needs five per centum capped by the number for the larger political subdivision
+ * (§ 6-136(2)(j)), which turns on county population and enrollment: null.
  */
-function signersOf(templateKey: string): Signers {
+function signersOf(office: OfficeRef): Signers {
+  const { templateKey } = office;
   if (NYC_CITYWIDE.has(templateKey)) {
     return {
       designating: computed({ kind: 'fixed', count: 3750 }, NYC_CITYWIDE_SIGNERS),
@@ -592,7 +647,73 @@ function signersOf(templateKey: string): Signers {
       independent: computed({ kind: 'fixed', count: 450 }, NYC_COUNCIL_SIGNERS),
     };
   }
+  if (office.schedule === NY_MUNI_TOWN) {
+    return {
+      designating: null,
+      independent: computed({ kind: 'fixed', count: 1500 }, INDEPENDENT_OUTSIDE_NYC),
+    };
+  }
+  if (office.schedule === NY_MUNI_CHARTER) {
+    let designating: Computed<SignatureRule> | null = null;
+    if (isNonNycDistrictCouncil(templateKey)) {
+      designating = computed({ kind: 'fixed', count: 500 }, DESIGNATING_SMALL_CITY_OR_COUNCIL);
+    } else if (office.population !== null) {
+      if (office.population > 250_000) {
+        designating = computed({ kind: 'fixed', count: 2000 }, DESIGNATING_LARGE_CITY);
+      } else if (office.population > 25_000) {
+        designating = computed({ kind: 'fixed', count: 1000 }, DESIGNATING_MIDDLE_CITY);
+      } else {
+        designating = computed({ kind: 'fixed', count: 500 }, DESIGNATING_SMALL_CITY_OR_COUNCIL);
+      }
+    }
+    return {
+      designating,
+      independent: computed({ kind: 'fixed', count: 1500 }, INDEPENDENT_OUTSIDE_NYC),
+    };
+  }
   return { designating: null, independent: null };
+}
+
+const TOWN_TYPES = new Map([
+  ['town-supervisor', 'township-board'],
+  ['town-clerk', 'township-officer'],
+  ['town-highway-superintendent', 'township-officer'],
+  ['town-council', 'city-council'],
+]);
+
+// Only the reviewed single-county charter cities. Other cities can cross county lines.
+const CHARTER_COUNTIES = new Map([
+  ['albany', '36001'],
+  ['buffalo', '36029'],
+  ['rochester', '36055'],
+  ['syracuse', '36067'],
+  ['yonkers', '36119'],
+]);
+
+function municipalBoard(office: OfficeRef, contest: ContestRef): TrackOut['whereToFile'] {
+  const key = office.templateKey;
+  if (
+    office.jurisdictionKind === 'township' &&
+    office.schedule === NY_MUNI_TOWN &&
+    TOWN_TYPES.get(key) === office.officeTypeId
+  )
+    return petitionBoard(office, contest, 'town');
+  if (office.jurisdictionKind !== 'city') return null;
+  const type = key.endsWith('-mayor')
+    ? 'mayor'
+    : key.includes('-council')
+      ? 'city-council'
+      : 'city-officer';
+  if (office.officeTypeId !== type) return null;
+  if (office.schedule === NY_MUNI_NYC && (NYC_CITYWIDE.has(key) || key === 'nyc-council'))
+    return petitionBoard(office, contest, 'nyc');
+  if (
+    office.schedule === NY_MUNI_CHARTER &&
+    Object.hasOwn(NY_CHARTER_CYCLES, key) &&
+    CHARTER_COUNTIES.get(key.slice(0, key.indexOf('-'))) === office.countyGeoid
+  )
+    return petitionBoard(office, contest, 'county');
+  return null;
 }
 
 /** The designating petition: the filing window and the first day to sign (§§ 6-158(1), 6-134(4)). */
@@ -600,6 +721,7 @@ function designatingTrack(
   contest: ContestRef,
   signers: Signers,
   holidays: StateHolidays,
+  whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
   const year = yearOf(contest.date);
   const oneTime = year === ONE_TIME_YEAR;
@@ -612,6 +734,11 @@ function designatingTrack(
   const signing = oneTime
     ? computed(daysBefore(due.date, DESIGNATING_SIGNING_DAYS_2026), DESIGNATING_SIGNING_2026)
     : computed(daysBefore(due.date, DESIGNATING_SIGNING_DAYS), DESIGNATING_SIGNING);
+  const decline = lastDay(
+    addDays(due.date, DESIGNATING_DECLINE_DAYS),
+    DESIGNATING_DECLINE,
+    holidays,
+  );
   return {
     track: 'party_primary',
     opensOn: computed(opens, window),
@@ -623,13 +750,17 @@ function designatingTrack(
     fee: null,
     signatures: signers.designating,
     alternatives: [],
-    whereToFile: null,
-    withdrawalDeadline: null,
+    whereToFile,
+    withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
 
 /** The opportunity to ballot petition: a write-in line at the primary (§§ 6-158(4), 6-164). */
-function opportunityTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
+function opportunityTrack(
+  contest: ContestRef,
+  holidays: StateHolidays,
+  whereToFile: TrackOut['whereToFile'],
+): TrackOut {
   const year = yearOf(contest.date);
   const designatingUnrolled =
     year === ONE_TIME_YEAR
@@ -641,18 +772,22 @@ function opportunityTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
     THURSDAY,
     'opportunity last day',
   );
-  const due = lastDay(unrolled, OTB_DUE, holidays);
+  const reviewed = whereToFile !== null && contest.date >= REGULAR_FROM;
+  const due = lastDay(unrolled, reviewed ? OPPORTUNITY_DUE : OTB_DUE, holidays);
   return {
     track: 'write_in',
     opensOn: null,
     closesOn: computed(due.date, due.citation),
     closesTime: null,
-    petitionOpens: computed(daysBefore(designatingDue, OTB_SIGNING_DAYS), OTB_SIGNING),
+    petitionOpens: computed(
+      daysBefore(designatingDue, OTB_SIGNING_DAYS),
+      reviewed ? OPPORTUNITY_SIGNING : OTB_SIGNING,
+    ),
     petitionDue: computed(due.date, due.citation),
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile,
     withdrawalDeadline: null,
   };
 }
@@ -662,6 +797,7 @@ function independentTrack(
   contest: ContestRef,
   signers: Signers,
   holidays: StateHolidays,
+  whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
   const opens = checkWeekday(daysBefore(contest.date, INDEPENDENT_OPEN_DAYS), TUESDAY, 'opening');
   const unrolled = checkWeekday(
@@ -670,6 +806,11 @@ function independentTrack(
     'independent last day',
   );
   const due = lastDay(unrolled, INDEPENDENT_WINDOW, holidays);
+  const decline = lastDay(
+    addDays(unrolled, INDEPENDENT_DECLINE_DAYS),
+    INDEPENDENT_DECLINE,
+    holidays,
+  );
   return {
     track: 'independent',
     opensOn: computed(opens, INDEPENDENT_WINDOW),
@@ -680,8 +821,8 @@ function independentTrack(
     fee: null,
     signatures: signers.independent,
     alternatives: [],
-    whereToFile: null,
-    withdrawalDeadline: null,
+    whereToFile,
+    withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
 
@@ -698,6 +839,11 @@ const VILLAGE_INDEPENDENT_SIGNING = cite(
   ELN_15_108,
   'such signature was not made more than six weeks prior to the last day to file such petition',
 );
+const VILLAGE_INDEPENDENT_DECLINE = cite(
+  'N.Y. Election Law § 15-108(8)(b)',
+  ELN_15_108,
+  'A certificate of acceptance or declination of an independent nomination for an office to be filled at the time of a general or special village election shall be filed not later than three days after the last day to file the petition which made such independent nomination.',
+);
 const VILLAGE_CALENDAR_FROM_THIRD_TUESDAY = cite(
   'N.Y. Election Law § 15-104(1)(b)',
   ELN_15_104,
@@ -705,8 +851,10 @@ const VILLAGE_CALENDAR_FROM_THIRD_TUESDAY = cite(
 );
 const VILLAGE_SIGNERS = cite(
   'N.Y. Election Law § 15-108(6)',
-  ELN_15_108,
-  'An independent nominating petition for a village office must be signed by at least one hundred voters in villages containing a population of five thousand or more; by at least seventy-five voters in villages containing a population of three thousand and less than five thousand; by at least fifty voters in villages containing a population of one thousand and less than three thousand;',
+  'https://legislation.nysenate.gov/pdf/laws/ELN15-108/',
+  'An independent nominating petition for a village office must be signed by at least one hundred voters in villages containing a population of five thousand or more; by at least seventy-five voters in villages containing a population of three thousand and less than five thousand; and by at least fifty voters in villages containing a population of one thousand and less than three thousand; and in villages containing a population of less than one thousand by voters numbering at least five per centum of the number of voters at the last regular village election. For the purposes of this section, the population of a village shall be determined by the last federal decennial or local special population census federally supervised pursuant to section twenty of the general municipal law.',
+  IN_FORCE,
+  '2028-12-31',
 );
 const VILLAGE_OPEN_DAYS = 42;
 const VILLAGE_DUE_DAYS = 35;
@@ -717,14 +865,42 @@ const VILLAGE_TIERS = [
 ] as const;
 
 /** § 15-108(6)'s count for the village's population; a village under 1,000 needs a share of its last vote: null. */
-function villageSigners(population: number | null): Computed<SignatureRule> | null {
-  if (population === null) {
+function villageSigners(office: OfficeRef, contest: ContestRef): Computed<SignatureRule> | null {
+  // An annual GUS listing or ACS estimate is not the statutory census. The
+  // full village is the electoral unit on these two at-large entries only.
+  if (
+    office.state !== 'NY' ||
+    office.jurisdictionKind !== 'city' ||
+    office.schedule !== NY_MUNI_VILLAGE ||
+    office.trackSet !== NY_MUNI_VILLAGE ||
+    !(
+      (office.templateKey === 'village-mayor' && office.officeTypeId === 'mayor') ||
+      (office.templateKey === 'village-trustees' && office.officeTypeId === 'city-council')
+    ) ||
+    contest.party !== null ||
+    contest.date < VILLAGE_SIGNERS.validFrom ||
+    (VILLAGE_SIGNERS.validTo !== null && contest.date > VILLAGE_SIGNERS.validTo) ||
+    contest.date !== villageElectionDate(yearOf(contest.date))
+  )
     return null;
-  }
+  const geoid = /^tiger:place:(36\d{5})$/.exec(office.districtKey ?? '')?.[1];
+  if (!geoid) return null;
+  const population = NY_VILLAGE_CENSUS.get(geoid);
+  if (population === undefined) return null;
   const tier = VILLAGE_TIERS.find((t) => population >= t.from);
-  return tier === undefined
-    ? null
-    : computed({ kind: 'fixed', count: tier.count }, VILLAGE_SIGNERS);
+  if (tier === undefined) return null;
+  return computed(
+    { kind: 'fixed', count: tier.count },
+    {
+      ...VILLAGE_SIGNERS,
+      citation:
+        VILLAGE_SIGNERS.citation +
+        ', 2020 Census P1, village GEOID ' +
+        geoid +
+        ', population ' +
+        String(population),
+    },
+  );
 }
 
 function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolidays): TrackOut {
@@ -734,6 +910,11 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     anchor === contest.date ? VILLAGE_INDEPENDENT_WINDOW : VILLAGE_CALENDAR_FROM_THIRD_TUESDAY;
   const due = lastDay(daysBefore(anchor, VILLAGE_DUE_DAYS), VILLAGE_INDEPENDENT_WINDOW, holidays);
   const dueCitation = due.citation === VILLAGE_INDEPENDENT_WINDOW ? window : due.citation;
+  const decline = lastDay(
+    addDays(due.date, INDEPENDENT_DECLINE_DAYS),
+    VILLAGE_INDEPENDENT_DECLINE,
+    holidays,
+  );
   return {
     track: 'independent',
     opensOn: computed(daysBefore(anchor, VILLAGE_OPEN_DAYS), window),
@@ -742,10 +923,10 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), VILLAGE_INDEPENDENT_SIGNING),
     petitionDue: computed(due.date, dueCitation),
     fee: null,
-    signatures: villageSigners(office.population),
+    signatures: villageSigners(office, contest),
     alternatives: [],
     whereToFile: null,
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
 
@@ -761,11 +942,17 @@ function filingTracks(
   const { office, contest } = input;
   switch (office.trackSet) {
     case NY_MUNI_PARTISAN: {
-      const signers = signersOf(office.templateKey);
+      const signers = signersOf(office);
+      const board = municipalBoard(office, contest);
       if (contest.kind === 'primary') {
-        return [designatingTrack(contest, signers, holidays), opportunityTrack(contest, holidays)];
+        return [
+          designatingTrack(contest, signers, holidays, board),
+          opportunityTrack(contest, holidays, board),
+        ];
       }
-      return contest.kind === 'general' ? [independentTrack(contest, signers, holidays)] : [];
+      return contest.kind === 'general'
+        ? [independentTrack(contest, signers, holidays, board)]
+        : [];
     }
     case NY_MUNI_VILLAGE:
       return contest.kind === 'general' ? [villageTrack(office, contest, holidays)] : [];
@@ -800,14 +987,24 @@ export const CAUCUS_NOTE = {
   ruleCitation: 'N.Y. Election Law § 15-108(2)(a)',
 } as const;
 
-function runPlanTemplate(caucus: boolean): RunPlanTemplate {
+// Towns in counties over the statutory population threshold have primary
+// nominations. Elsewhere the party rules determine the method (§ 6-108).
+const TOWN_METHOD = {
+  quote:
+    'In any town in a county having a population of over seven hundred fifty thousand inhabitants, as shown by the latest federal decennial or special population census, party nominations of candidates for town offices shall be made at the primary preceding the election. In any other town, nominations of candidates for town offices shall be made by caucus or primary election as the rules of the county committee shall provide, except that the members of the county committee from a town may adopt by a two-thirds vote, a rule providing that the party candidates for town offices shall be nominated at the primary election.',
+  sourceUrl: 'https://legislation.nysenate.gov/pdf/laws/ELN6-108/',
+  ruleCitation: 'N.Y. Election Law § 6-108(1) (town offices only, check the current party rule)',
+};
+const METHOD_REVIEW = '2026-12-20';
+
+function runPlanTemplate(method: typeof TOWN_METHOD | null): RunPlanTemplate {
   return {
     state: 'NY',
-    validFrom: IN_FORCE,
+    validFrom: method === TOWN_METHOD ? METHOD_REVIEW : IN_FORCE,
     steps: GENERIC_RUN_PLAN_STEPS.map((step) => ({
       ...step,
       formKinds: [...step.formKinds],
-      note: caucus && step.id === 'choose_ballot_line' ? { ...CAUCUS_NOTE } : null,
+      note: step.id === 'choose_ballot_line' && method ? { ...method } : null,
     })),
     notarizationCents: null,
     requiredAdsCents: null,
@@ -828,10 +1025,16 @@ function runPlan(
   if (!(NY_MUNI_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) || on < IN_FORCE) {
     return null;
   }
+  // Villages never emit write_in. The mixed council type keeps the
+  // town-primary qualification on the individual track's filing board.
+  const town = officeTypeId === 'township-board' || officeTypeId === 'township-officer';
+  if (kind === 'write_in') return opportunityPlan(on, town ? TOWN_METHOD : undefined);
+  if (on >= METHOD_REVIEW && (kind === 'party_primary' || kind === null) && town)
+    return runPlanTemplate(TOWN_METHOD);
   if (kind === null) {
-    return runPlanTemplate(true);
+    return runPlanTemplate(CAUCUS_NOTE);
   }
-  return RUN_PLAN_TRACKS.includes(kind) ? runPlanTemplate(false) : null;
+  return RUN_PLAN_TRACKS.includes(kind) ? runPlanTemplate(null) : null;
 }
 
 /** New York's municipal family: city, town and village elections and their petitions. */

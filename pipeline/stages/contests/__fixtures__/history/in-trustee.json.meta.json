@@ -1,0 +1,24 @@
+{
+  "kind": "derived",
+  "sha256": "46f0b96c6f9b007c50b85314b2728a4c8e7bc179b85721bc05187947ea55a587",
+  "contentType": "application/json",
+  "description": "Indiana 2022 MEDSL single-seat general election. Only the office and place labels are retained. Census 2026 identifies the township within the reporting county.",
+  "inputs": [
+    {
+      "dataset": "medsl-precinct-2022",
+      "edition": "2026-09-18"
+    },
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "ccbe773c3169443d358e583d4c7b1631a5ca0407",
+    "paths": [
+      "pipeline/sources/medsl-local.ts",
+      "pipeline/stages/s03-contests.ts",
+      "pipeline/stages/contests/resolve.ts"
+    ]
+  }
+}

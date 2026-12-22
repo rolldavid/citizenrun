@@ -1,8 +1,9 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { moneyScopeRow, personScopes } from '@citizenrun/db/records';
+import { moneyScopeRow, personScopes, stateNamesOf } from '@citizenrun/db/records';
 import { SOURCE_CREDITS } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { stateAgencyName } from '@citizenrun/shared/funding';
+import type { MoneyScopeView } from '@citizenrun/shared';
 import type { SourceCredit, StateScopeFacts } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
@@ -28,15 +29,27 @@ export type ScopeFacts = {
   }>;
 };
 
-/** The scopes with a Funding section for the person: 'federal' first when the person has a federal person-cycle, then each state scope with one, ascending; each scope only while fundingShown. */
+/** A local scope `<ST>-<LOCAL>` is the only kind that holds a hyphen. */
+const isLocal = (scope: string): boolean => scope.includes('-');
+const byCode = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * The scopes with a Funding section for the person: 'federal' first when the person has a federal
+ * person-cycle, then each state scope with one by code, then each local scope with one by code;
+ * each scope only while fundingShown.
+ */
 export async function personMoneyScopes(
   tx: Db | Tx,
   ctx: RecordContext,
   personId: string,
 ): Promise<string[]> {
   const stored = await personScopes(tx, personId);
-  const states = stored.filter((scope) => scope !== FEDERAL).sort();
-  const ordered = stored.includes(FEDERAL) ? [FEDERAL, ...states] : states;
+  const others = stored.filter((scope) => scope !== FEDERAL);
+  const states = others.filter((scope) => !isLocal(scope)).sort(byCode);
+  const locals = others.filter(isLocal).sort(byCode);
+  const ordered = stored.includes(FEDERAL)
+    ? [FEDERAL, ...states, ...locals]
+    : [...states, ...locals];
   return ordered.filter((scope) => fundingShown(ctx, scope));
 }
 
@@ -102,4 +115,36 @@ export function logUnknownAgency(log: Logger, facts: ScopeFacts): void {
   if (facts.isState && facts.agency === null) {
     log.warn('funding.state_agency_unknown', { scope: facts.scope });
   }
+}
+
+/** The FEC's host: the federal scope's filing system is named by the credit that covers it. */
+const FEC_HOSTS: readonly string[] = ['www.fec.gov'];
+
+/**
+ * `PersonMoney.scopeViews`: each scope in the given order with its level, its stored name (a state's
+ * `jurisdictions` name; null for the federal scope and for a local scope, which stores none) and the
+ * publisher of its filings as a source credit names it (null when none does).
+ */
+export async function scopeViewsOf(
+  tx: Db | Tx,
+  scopes: readonly string[],
+  credits: readonly SourceCredit[] = SOURCE_CREDITS,
+): Promise<MoneyScopeView[]> {
+  const states = [...new Set(scopes.filter((s) => s !== FEDERAL).map((s) => s.slice(0, 2)))];
+  const [names, rows] = await Promise.all([
+    stateNamesOf(tx, states),
+    Promise.all(scopes.map((scope) => moneyScopeRow(tx, scope))),
+  ]);
+  return scopes.map((scope, index) => {
+    if (scope === FEDERAL) {
+      return { scope, level: 'federal', name: null, system: stateAgencyName(FEC_HOSTS, credits) };
+    }
+    const hosts = rows[index]?.officialHosts ?? [];
+    return {
+      scope,
+      level: isLocal(scope) ? 'local' : 'state',
+      name: isLocal(scope) ? null : (names.get(scope) ?? null),
+      system: hosts.length === 0 ? null : stateAgencyName(hosts, credits),
+    };
+  });
 }

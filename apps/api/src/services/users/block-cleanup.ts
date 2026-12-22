@@ -1,14 +1,16 @@
 import type { Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
+import { applyBlockToConversations } from '../messages/block.ts';
 
 // L-block-cleanup: what a block removes between the pair, in the block's transaction.
 // Step 1 ends the follows each way, of the user and of the person each owns; step 2 removes the
-// tags each put on the other, or on the other's person, on their own posts. Steps 3 and 4 arrive
-// with conversations and help offers. Nothing removed here comes back on unblock.
+// tags each put on the other, or on the other's person, on their own posts; step 3 deletes the
+// pair's pending message request and refreshes both badges; step 4 deletes the help offers each
+// way. Nothing removed here comes back on unblock.
 
 type OwnerRow = { id: string; claimedBy: string };
 
-/** L-block-cleanup steps 1 and 2 for the pair, inside the block's transaction; steps 3 and 4 join the end later. */
+/** L-block-cleanup steps 1 to 4 for the pair, where `a` blocks `b`, inside the block's transaction. */
 export async function applyBlockCleanup(tx: Tx, pair: { a: string; b: string }): Promise<void> {
   const { a, b } = pair;
   // index: people_one_owner
@@ -43,5 +45,14 @@ export async function applyBlockCleanup(tx: Tx, pair: { a: string; b: string }):
             or (p.author_id = ${b}::uuid
                 and ((pt.target_type = 'user' and pt.target_id = ${a}::uuid)
                   or (pt.target_type = 'person' and pt.target_id = ${pa}::uuid))))`,
+  );
+  // 3. The pair's pending request, and `unread` to both (L-block-conversations).
+  await applyBlockToConversations(tx, { blockerId: a, blockedId: b, kind: 'block' });
+  // 4. Help offers both ways, withdrawn or not.
+  // index: help_offers_pkey
+  await tx.execute(
+    sql`delete from help_offers
+        where (user_id = ${a}::uuid and candidate_user_id = ${b}::uuid)
+           or (user_id = ${b}::uuid and candidate_user_id = ${a}::uuid)`,
   );
 }

@@ -6,7 +6,15 @@ import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
-import { updatePersonalize, updateTagPolicy } from '../data/profile-requests';
+import {
+  updateAcceptsHelp,
+  updateDmPolicy,
+  updatePersonalize,
+  updateTagPolicy,
+} from '../data/profile-requests';
+import { useOwnUserProfile } from '../data/use-own-user-profile';
+
+import { showAcceptsHelpFor } from './settings-privacy.build';
 
 import type { SettingsPrivacyViewModel } from './settings-privacy.types';
 
@@ -19,6 +27,10 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
   const [saving, setSaving] = useState<PrivacyData['saving']>(null);
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null);
   const busy = useRef(false);
+  // The viewer's own public profile says whether the help switch is drawn; onboarding sets the
+  // handle before settings are reachable.
+  const ownProfile = useOwnUserProfile(me?.handle ?? null);
+  const showAcceptsHelp = showAcceptsHelpFor(ownProfile.data ?? null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -56,9 +68,31 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
     save('personalize', () => updatePersonalize(on));
   };
 
+  const onSetDmPolicy = (p: Me['dmPolicy']): void => {
+    if (!online || busy.current || me === null || p === me.dmPolicy) return;
+    save('dmPolicy', () => updateDmPolicy(p));
+  };
+
+  const onSetAcceptsHelp = (on: boolean): void => {
+    if (!online || busy.current || me === null || on === me.acceptsHelp) return;
+    save('acceptsHelp', () => updateAcceptsHelp(on));
+  };
+
   const view = viewStateOf<PrivacyData | null>(
     [source],
-    () => (me === null ? null : { me, saving, errorCode, onSetTagPolicy, onSetPersonalize }),
+    () =>
+      me === null
+        ? null
+        : {
+            me,
+            saving,
+            errorCode,
+            onSetTagPolicy,
+            onSetPersonalize,
+            onSetDmPolicy,
+            onSetAcceptsHelp,
+            showAcceptsHelp,
+          },
     online,
   );
   if (view.status !== 'ready') {

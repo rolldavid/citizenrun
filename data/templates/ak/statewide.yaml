@@ -263,7 +263,13 @@ legislature:
       source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
       quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
       citation: 'AS 15.25.030(a)(5)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8400000
+      period: 'year'
+      source_url: 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34'
+      quote: 'The commission also recommended that legislators’ salaries be increased to $84,000. These increases were not rejected by the legislature and subsequently became law.'
+      citation: 'Alaska State Officers Compensation Commission, Jan. 29, 2025, prior enacted salary. Legislative Finance Division, FY24 Legislature, item 9, annual basis. SB 87 (2025) rejected the proposed 2027 adjustment. Excludes per diem.'
     schedule: 'ak_legislature'
     track_set: 'ak_top_four'
     powers: []
@@ -324,7 +330,13 @@ legislature:
       source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
       quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
       citation: 'AS 15.25.030(a)(5)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8400000
+      period: 'year'
+      source_url: 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34'
+      quote: 'The commission also recommended that legislators’ salaries be increased to $84,000. These increases were not rejected by the legislature and subsequently became law.'
+      citation: 'Alaska State Officers Compensation Commission, Jan. 29, 2025, prior enacted salary. Legislative Finance Division, FY24 Legislature, item 9, annual basis. SB 87 (2025) rejected the proposed 2027 adjustment. Excludes per diem.'
     schedule: 'ak_legislature'
     track_set: 'ak_top_four'
     powers: []

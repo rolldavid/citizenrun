@@ -6,6 +6,7 @@
 // fourteenth from 28 August 2021, the sixteenth and the thirteenth (rolled past a state or federal
 // holiday) from 28 August 2026. Nursing home districts elect six directors, but 198.280 states no
 // term and no cycle, so their schedule gives no contest and their years read "not known yet".
+import { localDeclarationPlan } from './local-filing.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -86,6 +87,13 @@ const FROM_2021: IsoDate = '2021-08-28';
 const TO_2026: IsoDate = '2026-08-27';
 const FROM_2026: IsoDate = '2026-08-28';
 const SECTION_2021 = `${SECTION}115.127&bid=50036`;
+const WITHDRAWAL = cite(
+  'RSMo 115.127.6',
+  `${SECTION}115.127`,
+  'a candidate who has filed for an office or who has been duly nominated for an office may, at any time after the certification of the notice of election required in subsection 1 of section 115.125 but no later than 5:00 p.m. on the eighth Tuesday before the election, withdraw as a candidate pursuant to a court order',
+  FROM_2021,
+);
+const WITHDRAWAL_DAYS_BEFORE = 56;
 
 /** 115.127.5 as amended in 2021 (A.L. 2021 H.B. 271) and in 2026 (A.L. 2026 H.B. 1871, 1940). */
 const WINDOWS: readonly Versioned<Window>[] = [
@@ -253,7 +261,7 @@ function aprilTracks(
       signatures: null,
       alternatives: [],
       whereToFile: where === null ? null : selectVersion(where, contest.date),
-      withdrawalDeadline: null,
+      withdrawalDeadline: computed(daysBefore(contest.date, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
     },
   ];
 }
@@ -339,7 +347,8 @@ function runPlan(
   if (on < FROM_2021 || !(RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId)) {
     return null;
   }
-  return track === null || track === 'nonpartisan' ? selectVersion(PLANS, on) : null;
+  if (track === null) return selectVersion(PLANS, on);
+  return track === 'nonpartisan' ? localDeclarationPlan(selectVersion(PLANS, on), on) : null;
 }
 
 export const moSpecialDistrictsPart: StateRulesPart = {

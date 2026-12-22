@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-12-17 23:23:39.945006+00",
+      "2026-10-24 05:46:56.793524+00",
+      "{}",
+      "ocd-vote/bac45ed6-48b1-40ac-bfda-f38884fb8fb4",
+      "RC#793",
+      "MOTION TO PROCEED",
+      "{}",
+      "2025-12-17T20:24:00+00:00",
+      "pass",
+      "ocd-bill/ed2b5f4f-1d3e-4a40-97f5-ff7e906007f6",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=793#HB 1663"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2a0dcdf2-6e5e-460e-a5e7-1a11cb61ec36",
+        "yes",
+        "196",
+        "ocd-vote/bac45ed6-48b1-40ac-bfda-f38884fb8fb4"
+      ],
+      [
+        "f76785dd-9f43-4b1a-af1d-8fa1b260f1da",
+        "no",
+        "7",
+        "ocd-vote/bac45ed6-48b1-40ac-bfda-f38884fb8fb4"
+      ],
+      [
+        "56ef1a4d-7e1a-4bb0-bf49-9358ff37e2a6",
+        "other",
+        "0",
+        "ocd-vote/bac45ed6-48b1-40ac-bfda-f38884fb8fb4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-25 18:00:40.649121+00",
+      "2026-11-25 21:09:24.135515+00",
+      "{}",
+      "ocd-bill/ed2b5f4f-1d3e-4a40-97f5-ff7e906007f6",
+      "HB 1663",
+      "An Act amending the act of March 10, 1949 (P.L.30, No.14), known as the Public School Code of 1949, establishing the Statewide Children's Literacy Program and the Children's Literacy Program of Pennsylvania Restricted Account; and imposing duties on the Department of Education.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-06-25T04:00:00+00:00",
+      "2025-12-22T05:00:00+00:00",
+      "Referred to Education",
+      "2025-12-17T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "67c90a7e-22ab-4421-8de9-0452ea5e4da9",
+        "Printer's No. PN2720",
+        "",
+        "ocd-bill/ed2b5f4f-1d3e-4a40-97f5-ff7e906007f6",
+        "{}",
+        ""
+      ],
+      [
+        "c1158b19-dccd-41db-9b2a-c46983657d18",
+        "Printer's No. PN2710",
+        "",
+        "ocd-bill/ed2b5f4f-1d3e-4a40-97f5-ff7e906007f6",
+        "{}",
+        ""
+      ],
+      [
+        "8b03c03f-682a-4b90-b5dc-a8f1f08ba17b",
+        "House Amendment A02268",
+        "",
+        "ocd-bill/ed2b5f4f-1d3e-4a40-97f5-ff7e906007f6",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0f119d39-493b-457d-8745-6a94a53f6c2a",
+        "Printer's No. PN2031",
+        "",
+        "ocd-bill/ed2b5f4f-1d3e-4a40-97f5-ff7e906007f6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

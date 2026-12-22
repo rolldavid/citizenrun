@@ -49,15 +49,20 @@ special_districts:
         partisan: null
         powers:
           - power: 'property-tax-levy'
-            relevance: 2
-            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
-            quote: '(1) To provide funds for defraying expenses for the establishment, equipment and maintenance of the district, the district board may provide for a tax on the assessed value of all taxable property within the district.'
-            citation: 'ORS 478.410(1)'
-          - power: 'public-employee-bargaining'
             relevance: 3
             source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
-            quote: '(1) The district board shall select a fire chief and assistants and fix their compensation.'
+            quote: 'To provide funds for defraying expenses for the establishment, equipment and maintenance of the district, the district board may provide for a tax on the assessed value of all taxable property within the district.'
+            citation: 'ORS 478.410(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+            quote: 'The district board shall select a fire chief and assistants and fix their compensation.'
             citation: 'ORS 478.260(1)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors478.html'
+            quote: 'In addition to the investments authorized by ORS 294.035, the board of directors of a rural fire protection district organized under ORS chapter 478 may invest or cause to be invested any surplus funds of the district in contracts described in ORS 294.035 (3)(f) for the purpose of funding length of service awards for the volunteer firefighters of the district.'
+            citation: 'ORS 478.390'
         pay:
           local: true
         pay_range: null

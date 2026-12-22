@@ -10,64 +10,42 @@
     "apps/mobile/src/features/explore/map/",
     "apps/mobile/src/features/explore/components/explore-map-parts",
     "apps/mobile/src/platform/map/",
-    "apps/mobile/src/features/record/"
+    "apps/mobile/src/features/record/",
+    "apps/mobile/src/features/post/components/post-ready.tsx",
+    "apps/mobile/src/features/profile/components/person-page.tsx",
+    "apps/mobile/src/features/office/components/office-page.tsx",
+    "apps/mobile/src/features/profile/components/user-page.tsx"
   ],
-  "settled": {
-    "(tabs)/index": {
-      "bytes": 1081000,
-      "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +3090 bytes from the focus, larger text and crop fixes after merging main (1080382 bytes)"
-    },
-    "office/[slug]/index": {
-      "bytes": 1036000,
-      "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
-    },
-    "u/[handle]": {
-      "bytes": 1012000,
-      "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes)"
-    },
-    "p/[id]": {
-      "bytes": 965000,
-      "date": "2026-12-16",
-      "question": "O-30, server rendering for the public routes",
-      "note": "measured 2026-12-16 at 963992 bytes: +7682 bytes from the feed cache patches, the feed origin, the repost header and the share image items on the post page (D-1053, ceiling 970000); re-measured 2026-12-16: +115 bytes from the card header link's name (964107 bytes)"
-    }
-  },
   "baseline": {
     "(tabs)/index": {
-      "entry": 323502,
-      "common": 706701,
+      "entry": 333765,
+      "common": 536351,
       "route": 554,
-      "total": 1030757
+      "total": 870670
     },
     "office/[slug]/index": {
-      "entry": 323502,
-      "common": 697754,
-      "route": 570,
-      "total": 1021826
+      "entry": 333765,
+      "common": 595930,
+      "route": 568,
+      "total": 930263
     },
     "c/[slug]/index": {
-      "entry": 323502,
-      "common": 633274,
-      "route": 567,
-      "total": 957343
+      "entry": 333765,
+      "common": 595904,
+      "route": 566,
+      "total": 930235
     },
     "u/[handle]": {
-      "entry": 323502,
-      "common": 636383,
-      "route": 574,
-      "total": 960459
+      "entry": 333765,
+      "common": 596619,
+      "route": 571,
+      "total": 930955
     },
     "p/[id]": {
-      "entry": 323502,
-      "common": 632290,
-      "route": 565,
-      "total": 956357
+      "entry": 333765,
+      "common": 589245,
+      "route": 563,
+      "total": 923573
     }
   }
 }

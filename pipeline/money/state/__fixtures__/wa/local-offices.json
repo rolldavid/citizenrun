@@ -1,0 +1,43 @@
+[{"office":"APPEALS COURT JUDGE","jurisdiction_type":"Judicial","row_count":"1695"}
+,{"office":"ATTORNEY GENERAL","jurisdiction_type":"Statewide","row_count":"72607"}
+,{"office":"CITY ATTORNEY","jurisdiction_type":"Local","row_count":"16835"}
+,{"office":"CITY COUNCIL MEMBER","jurisdiction_type":"Local","row_count":"248831"}
+,{"office":"CITY COUNCIL PRESIDENT","jurisdiction_type":"Local","row_count":"3414"}
+,{"office":"CIVIL SERVICE BOARD MEMBER","jurisdiction_type":"Local","row_count":"4"}
+,{"office":"COMMUNITY COUNCIL MEMBER","jurisdiction_type":"Local","row_count":"1"}
+,{"office":"COUNTY ASSESSOR","jurisdiction_type":"Local","row_count":"3492"}
+,{"office":"COUNTY ASSESSOR-TREASURER","jurisdiction_type":"Local","row_count":"502"}
+,{"office":"COUNTY AUDITOR","jurisdiction_type":"Local","row_count":"8897"}
+,{"office":"COUNTY CHARTER REVIEW COMMISSIONER","jurisdiction_type":"Local","row_count":"1318"}
+,{"office":"COUNTY CLERK","jurisdiction_type":"Local","row_count":"2524"}
+,{"office":"COUNTY COMMISSIONER","jurisdiction_type":"Local","row_count":"39882"}
+,{"office":"COUNTY CORONER","jurisdiction_type":"Local","row_count":"1043"}
+,{"office":"COUNTY COUNCIL MEMBER","jurisdiction_type":"Local","row_count":"56215"}
+,{"office":"COUNTY DIR OF COMM DEV","jurisdiction_type":"Local","row_count":"287"}
+,{"office":"COUNTY DIR OF ELECTIONS","jurisdiction_type":"Local","row_count":"385"}
+,{"office":"COUNTY EXECUTIVE","jurisdiction_type":"Local","row_count":"26406"}
+,{"office":"COUNTY PROSECUTOR","jurisdiction_type":"Local","row_count":"14755"}
+,{"office":"COUNTY SHERIFF","jurisdiction_type":"Local","row_count":"19729"}
+,{"office":"COUNTY TREASURER","jurisdiction_type":"Local","row_count":"1919"}
+,{"office":"DISTRICT COURT JUDGE","jurisdiction_type":"Judicial","row_count":"7297"}
+,{"office":"FIRE COMMISSIONER","jurisdiction_type":"Local","row_count":"1051"}
+,{"office":"GOVERNOR","jurisdiction_type":"Statewide","row_count":"230273"}
+,{"office":"HOSPITAL COMMISSIONER","jurisdiction_type":"Local","row_count":"487"}
+,{"office":"INSURANCE COMMISSIONER","jurisdiction_type":"Statewide","row_count":"2899"}
+,{"office":"LIEUTENANT GOVERNOR","jurisdiction_type":"Statewide","row_count":"6885"}
+,{"office":"MAYOR","jurisdiction_type":"Local","row_count":"79649"}
+,{"office":"MUNICIPAL COURT JUDGE","jurisdiction_type":"Judicial","row_count":"3939"}
+,{"office":"PARK & RECREATION COMMISSIONER","jurisdiction_type":"Local","row_count":"992"}
+,{"office":"PORT COMMISSIONER","jurisdiction_type":"Local","row_count":"15092"}
+,{"office":"PUBLIC LANDS COMMISSIONER","jurisdiction_type":"Statewide","row_count":"12757"}
+,{"office":"PUBLIC UTILITY COMMISSIONER","jurisdiction_type":"Local","row_count":"4367"}
+,{"office":"SCHOOL DIRECTOR","jurisdiction_type":"Local","row_count":"24738"}
+,{"office":"SECRETARY OF STATE","jurisdiction_type":"Statewide","row_count":"16351"}
+,{"office":"STATE AUDITOR","jurisdiction_type":"Statewide","row_count":"624"}
+,{"office":"STATE REPRESENTATIVE","jurisdiction_type":"Legislative","row_count":"269882"}
+,{"office":"STATE SENATOR","jurisdiction_type":"Legislative","row_count":"133228"}
+,{"office":"STATE SUPREME COURT JUSTICE","jurisdiction_type":"Judicial","row_count":"13017"}
+,{"office":"STATE TREASURER","jurisdiction_type":"Statewide","row_count":"7707"}
+,{"office":"SUPERINTENDENT OF PUBLIC INSTRUCTION","jurisdiction_type":"Statewide","row_count":"4622"}
+,{"office":"SUPERIOR COURT JUDGE","jurisdiction_type":"Judicial","row_count":"13620"}
+,{"office":"WATER & SEWER COMMISSIONER","jurisdiction_type":"Local","row_count":"271"}]

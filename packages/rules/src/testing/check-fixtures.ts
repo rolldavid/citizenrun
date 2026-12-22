@@ -179,6 +179,7 @@ const OFFICE_KEY_SET: Record<keyof OfficeRef, true> = {
   templateKey: true,
   officeTypeId: true,
   jurisdictionKind: true,
+  districtKey: true,
   countyGeoid: true,
   partisan: true,
   schedule: true,
@@ -218,7 +219,8 @@ export function fixtureOffice(state: string, office: FixtureOffice, caseId: stri
       Object.defineProperty(result, key, { value: null, enumerable: true });
     } else {
       Object.defineProperty(result, key, {
-        enumerable: true,
+        // Optional keys must stay absent from spreads of unrelated states' fixture offices.
+        enumerable: key !== 'districtKey',
         get(): never {
           throw new Error(`${caseId} does not state ${key}`);
         },

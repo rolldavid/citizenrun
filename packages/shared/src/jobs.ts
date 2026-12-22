@@ -208,8 +208,10 @@ export const GroupedPushTypeSchema = z.enum([
   'like',
   'comment',
   'reply',
+  'repost',
   'follow',
   'tag',
+  'help_offer',
   'public_declaration',
   'new_filing',
   'new_registration',
@@ -245,8 +247,8 @@ export type DeadlineChangeField = DeadlineChange['field'];
 
 // A records body's key, as record-notices.send carries it.
 const RecordBodyKey = z.string().regex(/^[a-z0-9:_-]{1,80}$/);
-// A money scope: federal, or a state's two-letter code.
-const MoneyScope = z.string().regex(/^(federal|[A-Z]{2})$/);
+// A money scope: federal, a state's two-letter code, or a local scope `<ST>-<LOCAL>`.
+const MoneyScope = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
 
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
@@ -262,6 +264,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
     })
     .strict(),
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
+  z.object({ event: z.literal('help_offer'), userId: Id, candidateUserId: Id }).strict(),
   z
     .object({ event: z.literal('new_candidacy'), candidacyId: Id, bundleId: Id.nullable() })
     .strict(),
@@ -281,6 +284,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       changes: z.array(DeadlineChangeSchema).min(1).max(20),
     })
     .strict(),
+  z.object({ event: z.literal('claim_decided'), claimId: Id }).strict(),
   z.object({ event: z.literal('report_decided'), reportId: Id }).strict(),
   z
     .object({
@@ -324,7 +328,7 @@ export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
 const SessionIds = z.array(Id).min(1).max(10).nullable();
 
-/** What a `notify.push` job sends: one stored notification, or a batched group of one type. */
+/** What a `notify.push` job sends: one stored notification, a batched group of one type, or one message. */
 export const NotifyPushSchema = z.discriminatedUnion('kind', [
   z
     .object({ kind: z.literal('notification'), notificationId: Id, sessionIds: SessionIds })
@@ -336,6 +340,9 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
       type: GroupedPushTypeSchema,
       sessionIds: SessionIds,
     })
+    .strict(),
+  z
+    .object({ kind: z.literal('message'), messageId: Id, recipientId: Id, sessionIds: SessionIds })
     .strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
@@ -399,11 +406,12 @@ export const ReplayLogPayloadSchema = z
   })
   .strict();
 
-// The item a `media.process.image` job re-encodes. Message photos and person photos arrive with
-// their paths.
+// The item a `media.process.image` job re-encodes.
 const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+  z.object({ target: z.literal('message'), messageId: Id }).strict(),
+  z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
 ]);
 
 export const JOB_PAYLOADS = {
@@ -430,6 +438,7 @@ export const JOB_PAYLOADS = {
   'uploads.cleanup': z.discriminatedUnion('scope', [
     z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+    z.object({ scope: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
     z.object({ scope: z.literal('upload'), uploadId: Id }).strict(),
   ]),
   'media.process.image': MediaTargetSchema,

@@ -1,0 +1,6 @@
+{
+  "url": "https://data.ny.gov/resource/7x2g-h32p.json?%24select=filer_id%2Cfiler_name%2Ccompliance_type_desc%2Cfiler_type_desc%2Ccommittee_type_desc%2Cfiler_status%2Coffice_desc%2Cdistrict&%24where=filer_id+in%28%2716851%27%2C%2727197%27%29&%24order=filer_id",
+  "fetchedAt": "2026-12-21T07:47:38.905Z",
+  "sha256": "95aff84e56fe2b87acecf58116cb55fc5081d05122a8c7ce2e90de3190b13eee",
+  "contentType": "application/json;charset=utf-8"
+}

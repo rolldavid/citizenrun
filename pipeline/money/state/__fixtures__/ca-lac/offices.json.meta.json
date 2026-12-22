@@ -1,0 +1,6 @@
+{
+  "url": "https://data.lacity.org/resource/m6g2-gc6c.json?%24select=seat_desc%2Ccount%28*%29+AS+row_count&%24where=cmt_type%3D%27C%27+AND+seat_desc+IS+NOT+NULL+AND+election_date+between+%272018-01-01T00%3A00%3A00.000%27+and+%272026-12-31T23%3A59%3A59.999%27&%24group=seat_desc&%24order=seat_desc&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T19:31:44.837Z",
+  "sha256": "3b7ed9ebfbb37fd83f968a99e52be654dd813b6f2870d9fd24bcc63aa5cb6dd0",
+  "contentType": "application/json;charset=utf-8"
+}

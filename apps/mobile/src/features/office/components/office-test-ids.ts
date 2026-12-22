@@ -41,12 +41,18 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per source row of the sources section. */
   sourcesOpen: 'office.sources-open',
   sourcesSheet: 'office.sources-sheet',
+  /** Around the words that say how complete the record is, in the head of the sources section. */
+  recordMark: 'office.record-mark',
   /** Base: one id per power. */
   power: 'office.power',
   /** Base: one id per person who holds the office. */
   holder: 'office.holder',
-  /** Base: one id per candidacy. */
-  candidate: 'office.candidate',
+  /** The row of a person who filed; every such row has this id. */
+  candidateRow: 'office.candidate-row',
+  /** The `more` button of a filed candidate's row; every such row has this id. */
+  candidateMenu: 'office.candidate-menu',
+  /** The menu that button opens. */
+  candidateMenuItems: 'office.candidate-menu-items',
   runningShowAll: 'office.running-show-all',
   /** Around the people who say they are running: their head, their rows and "Show all". */
   declaredRunners: 'office.declared-runners',

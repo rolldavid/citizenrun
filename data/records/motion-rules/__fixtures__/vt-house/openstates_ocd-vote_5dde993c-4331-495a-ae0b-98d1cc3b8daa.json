@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-05 21:32:32.890919+00",
+      "2026-11-01 09:47:08.220363+00",
+      "{}",
+      "ocd-vote/5dde993c-4331-495a-ae0b-98d1cc3b8daa",
+      "5/30/2025--Which was agreed to on a Roll Call Passed -- Needed 70 of 139 to Pass -- Yeas = 137, Nays = 2--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/76",
+      "Which was agreed to on a Roll Call Passed -- Needed 70 of 139 to Pass -- Yeas = 137, Nays = 2",
+      "{passage}",
+      "2025-05-30",
+      "pass",
+      "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+      null,
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "82e40c7d-3b91-4fab-92db-7baa806dffcf",
+        "yes",
+        "137",
+        "ocd-vote/5dde993c-4331-495a-ae0b-98d1cc3b8daa"
+      ],
+      [
+        "ed7ce5ee-3f61-40c6-8e5d-f6790f9d6923",
+        "no",
+        "2",
+        "ocd-vote/5dde993c-4331-495a-ae0b-98d1cc3b8daa"
+      ],
+      [
+        "3c4766c2-1bc7-4691-a8cd-6e00e582f461",
+        "not voting",
+        "11",
+        "ocd-vote/5dde993c-4331-495a-ae0b-98d1cc3b8daa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-18 16:25:47.441419+00",
+      "2026-10-28 11:17:26.341864+00",
+      "{}",
+      "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+      "S 127",
+      "An act relating to housing and housing development",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "2025-03-18",
+      "2025-06-13",
+      "Senate Message: Signed by Governor June 12, 2025",
+      "2025-05-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9d118994-e7ae-48a7-8a68-d1045c16ea3f",
+        "As IntroducedOpens in a new window",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "a0620c5d-ce38-4a10-9288-be289ea64094",
+        "As Passed By the Senate (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "877bfbb3-c906-4945-9d47-efe6f1827d29",
+        "As Passed By the Senate (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "470618f7-61c2-4016-81ef-ec313a19b93c",
+        "House Proposal of Amendment (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "6f6d9830-fe0b-4457-992f-44cddd7620c8",
+        "House Proposal of Amendment (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "481a4243-eeea-433d-a5e9-a16a91d80370",
+        "As Passed by Both House and Senate (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "85ed3e34-b6c9-42e0-aaa2-50990b078cca",
+        "As Passed by Both House and Senate (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "b2e4287b-c3ae-4cec-a4be-87dbdf0f5c64",
+        "As EnactedOpens in a new window",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ],
+      [
+        "d72cb011-21f1-40ad-be3b-13d41685d64d",
+        "Act SummaryOpens in a new window",
+        "",
+        "ocd-bill/9b2686b7-8cdc-42b4-b5ac-9d8eae052795",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

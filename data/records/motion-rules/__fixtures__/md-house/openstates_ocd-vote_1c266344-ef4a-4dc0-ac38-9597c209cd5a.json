@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-30 16:30:20.816847+00",
+      "2026-11-11 17:04:36.574624+00",
+      "{}",
+      "ocd-vote/1c266344-ef4a-4dc0-ac38-9597c209cd5a",
+      "",
+      "Motion to suspend rules and allow 2 Rdgs on 1 Day",
+      "{passage}",
+      "2026-03-11",
+      "pass",
+      "ocd-bill/b972f2fb-9429-439a-9ea7-ee3fa37c18e4",
+      null,
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "0",
+      "http://mgaleg.maryland.gov/2026RS/votes/house/0889.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ae93ce13-5556-46ae-8e81-17bcbd1ed41d",
+        "yes",
+        "129",
+        "ocd-vote/1c266344-ef4a-4dc0-ac38-9597c209cd5a"
+      ],
+      [
+        "fb27355f-a9f8-48bb-b6a0-f2017ff674ab",
+        "no",
+        "2",
+        "ocd-vote/1c266344-ef4a-4dc0-ac38-9597c209cd5a"
+      ],
+      [
+        "1c5b3182-db21-4fdb-bb36-298309891d78",
+        "not voting",
+        "8",
+        "ocd-vote/1c266344-ef4a-4dc0-ac38-9597c209cd5a"
+      ],
+      [
+        "4a93b075-fecc-44eb-9f87-2eaf81947336",
+        "excused",
+        "0",
+        "ocd-vote/1c266344-ef4a-4dc0-ac38-9597c209cd5a"
+      ],
+      [
+        "9726b0f2-ef27-46c5-b966-44e88e072c2e",
+        "absent",
+        "2",
+        "ocd-vote/1c266344-ef4a-4dc0-ac38-9597c209cd5a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-20 07:01:05.365231+00",
+      "2026-10-30 15:45:30.858896+00",
+      "{\"date_effective\": \"October 1, 2026\"}",
+      "ocd-bill/b972f2fb-9429-439a-9ea7-ee3fa37c18e4",
+      "HB 336",
+      "Criminal Procedure - District Court - Issuance of Summonses and Arrest Warrants",
+      "{bill}",
+      "{\"Applicants and Applications\",Arrests,\"Circuit Courts\",\"Criminal Charges\",\"Criminal Law - Procedures\",\"District Courts\",Fraud,Judges,\"Law Enforcement\",\"Penalties and Sentences\",Reports,\"State's Attorneys\",Summonses,Time,Victims,Warrants}",
+      "ocd-organization/bd8388d3-8fcd-4e28-9c1b-f23f0e376544",
+      "c8ba93dd-68e5-4c82-a8e9-e617d3dcab8c",
+      "2026-01-19",
+      "2026-04-13",
+      "Third Reading Passed",
+      "2026-04-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "243a5300-d96a-4274-92aa-749f0474c1bc",
+        "First - Criminal Procedure – District Court Commissioners and False Statements",
+        "",
+        "ocd-bill/b972f2fb-9429-439a-9ea7-ee3fa37c18e4",
+        "{}",
+        ""
+      ],
+      [
+        "6c0dc787-10d6-453c-a939-eddafbe893ff",
+        "Third - Criminal Procedure - District Court - Issuance of Summonses and Arrest Warrants",
+        "",
+        "ocd-bill/b972f2fb-9429-439a-9ea7-ee3fa37c18e4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

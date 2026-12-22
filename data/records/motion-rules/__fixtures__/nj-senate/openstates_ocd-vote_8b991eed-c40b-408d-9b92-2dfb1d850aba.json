@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-02 05:59:05.497147+00",
+      "2026-01-13 16:24:33.161635+00",
+      "{}",
+      "ocd-vote/8b991eed-c40b-408d-9b92-2dfb1d850aba",
+      "",
+      "CONCUR ASMB AM/AM",
+      "{passage}",
+      "2025-06-30T04:00:00+00:00",
+      "pass",
+      "ocd-bill/f65e05cf-2a24-44e6-9df1-ddb12e17ce78",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "S4293_upper_CONCUR_ASMB_AM/AM"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "15513910-e2b8-456a-8583-611e16a3f7a0",
+        "yes",
+        "34",
+        "ocd-vote/8b991eed-c40b-408d-9b92-2dfb1d850aba"
+      ],
+      [
+        "b8d9d930-d8b5-4ffd-bf96-5ab93c36a734",
+        "no",
+        "3",
+        "ocd-vote/8b991eed-c40b-408d-9b92-2dfb1d850aba"
+      ],
+      [
+        "dd5fe67f-5953-4c6e-a0e9-a6efbdb752e7",
+        "other",
+        "3",
+        "ocd-vote/8b991eed-c40b-408d-9b92-2dfb1d850aba"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-17 23:13:49.112777+00",
+      "2025-11-06 19:42:55.078555+00",
+      "{}",
+      "ocd-bill/f65e05cf-2a24-44e6-9df1-ddb12e17ce78",
+      "S 4293",
+      "Requires owner or operator of data center to submit water and energy usage report to BPU.",
+      "{bill}",
+      "{\"PUBLIC UTIL\"}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2025-03-24T04:00:00+00:00",
+      "2025-10-20T04:00:00+00:00",
+      "Conditional Veto, Received in the Senate",
+      "2025-06-30T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "910387dd-cc4b-4ef1-ab9b-6defa332a4b1",
+        "Introduced Version",
+        "",
+        "ocd-bill/f65e05cf-2a24-44e6-9df1-ddb12e17ce78",
+        "{}",
+        ""
+      ],
+      [
+        "33e67639-4bf7-449f-80d1-492cb10e1f79",
+        "Reprint SEN 5/22/25 1R",
+        "",
+        "ocd-bill/f65e05cf-2a24-44e6-9df1-ddb12e17ce78",
+        "{}",
+        ""
+      ],
+      [
+        "14594e6f-defb-47ed-90c6-330e63a31180",
+        "Reprint Assembly  6/30/25 2R",
+        "",
+        "ocd-bill/f65e05cf-2a24-44e6-9df1-ddb12e17ce78",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

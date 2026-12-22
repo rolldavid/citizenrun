@@ -1,0 +1,11 @@
+{
+  "url": "https://tracer.sos.colorado.gov/PublicSite/Search.aspx",
+  "fetchedAt": "2026-12-08T06:12:37.573Z",
+  "sha256": "9ab4f6cb356e56fae01d37359f3fad405e0baf995add336c0af6062894af2367",
+  "contentType": "text/csv",
+  "originalSha256": "1f5626b707b8a386a3247d99e218fea2c438898a7660258fb1a0420bc16a4cb6",
+  "transformations": [
+    "cut to 2 rows: the registrations of the two fixture candidates, as exported",
+    "CRLF line ends converted to LF"
+  ]
+}

@@ -1,0 +1,237 @@
+import { expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import {
+  TX_COURTS,
+  txCourtPeriod,
+  txCourtName,
+  txElected,
+  txPersonnel,
+  txClerkNames,
+  txConfirmed,
+  readTexasCountyCourts,
+} from './tx-courts.ts';
+const today = '2026-12-20',
+  checkedAt = today + 'T15:00:00.000Z';
+const line = (x: number, y: number, str: string) => ({ x, y, str, width: 20 });
+function courts() {
+  const page = [
+    line(287, 721, 'Anderson'),
+    line(244, 699, 'County Seat: Example'),
+    line(35, 652, 'County Court'),
+    line(184, 652, 'Alex Sample'),
+    line(35, 642, 'County Court at Law'),
+    line(184, 642, 'Other Judge'),
+    line(35, 620, 'County Clerk'),
+    line(184, 619, 'Avery Example'),
+    line(290, 620, 'private@example.org'),
+    line(35, 605, 'District Clerk'),
+    line(184, 605, 'Riley Fixture'),
+  ];
+  const personnel = txPersonnel([page])?.result ?? [];
+  const index = txClerkNames([
+    [
+      line(54, 725, 'Example, Avery'),
+      line(156, 725, 'Co Clk, Anderson'),
+      line(342, 516, 'Fixture, Riley'),
+      line(444, 516, 'Dist Clk, Anderson'),
+    ],
+  ]);
+  return { personnel, index };
+}
+function html(role: string, name: string) {
+  const badge = role === 'County Judge' ? 'County judge' : 'County clerk';
+  return (
+    '<h1>Election Officials, Voter Registrars, and Office Holders</h1><select><option value="' +
+    badge +
+    '">' +
+    badge +
+    ' (254)</option></select>' +
+    ['Anderson County', 'Andrews County', 'Sample County', 'Fixture County']
+      .map(
+        (county) =>
+          '<div class="election-official-page"><div class="card"><div class="ctop"><span class="badge">' +
+          badge +
+          '</span></div><h3 class="official-county">' +
+          county +
+          '</h3><p class="official-name">' +
+          name +
+          '</p><div class="official-title">' +
+          role +
+          '</div><div class="official-address">private@example.org</div></div></div>',
+      )
+      .join('')
+  );
+}
+function current() {
+  const judge = txElected(html('County Judge', 'Alex Sample'), 'County Judge', 5);
+  const clerk = txElected(html('County Clerk', 'Avery Example'), 'County Clerk', 5);
+  if (!judge?.[0] || !clerk?.[0]) throw Error('fixture');
+  return [judge[0], clerk[0]] as const;
+}
+it('uses only exact county and title matches and leaves contact data and term dates out', () => {
+  const { personnel, index } = courts();
+  const entries = txConfirmed(personnel, index, current(), today);
+  expect(entries.map((e) => e.officeTitle)).toEqual([
+    'County Judge',
+    'County Clerk',
+    'District Clerk',
+  ]);
+  expect(entries[0]?.sourceUrl).toContain('?role=County%20judge&page=5');
+  expect(entries[2]?.sourceUrl).toContain('personnel-by-county.pdf#page=1');
+  expect(entries.every((e) => !e.asOf && !e.termStart && !e.termEnd)).toBe(true);
+  expect(JSON.stringify(entries)).not.toMatch(/private|example.org|at Law|Other/);
+  const [judge, clerk] = current();
+  for (const changed of [
+    { ...clerk, county: 'Other County' },
+    { ...clerk, holder: null },
+    { ...clerk, holder: txCourtName('Avery B. Example') },
+  ]) {
+    expect(
+      txConfirmed(personnel, index, [judge, changed], today).map((e) => e.officeTitle),
+    ).toEqual(['County Judge']);
+  }
+  expect(txConfirmed(personnel, index, [judge, clerk, clerk], today)).toHaveLength(1);
+  const combined = personnel.map((r) =>
+    r.role === 'District Clerk' ? { ...r, holder: clerk.holder } : r,
+  );
+  expect(txConfirmed(combined, index, current(), today)).toHaveLength(1);
+  expect(txConfirmed(personnel, [], current(), today)).toHaveLength(1);
+  expect(txConfirmed(personnel, index, [judge, judge, clerk], today)).toHaveLength(2);
+  const suffixedPersonnel = personnel.map((r) =>
+    r.role === 'District Clerk' ? { ...r, holder: txCourtName('Riley Fixture Jr.') } : r,
+  );
+  const suffixedIndex = txClerkNames([
+    [
+      line(54, 725, 'Example, Avery'),
+      line(156, 725, 'Co Clk, Anderson'),
+      line(342, 516, 'Fixture, Riley, JR.'),
+      line(444, 516, 'Dist Clk, Anderson'),
+    ],
+  ]);
+  expect(txConfirmed(suffixedPersonnel, suffixedIndex, current(), today)).toHaveLength(3);
+  const badIndex = txClerkNames([
+    [line(342, 516, 'Fixture, Riley, Deputy'), line(444, 516, 'Dist Clk, Anderson')],
+  ]);
+  expect(badIndex[0]?.holder).toBeNull();
+  expect(txConfirmed(personnel, suffixedIndex, current(), today)).toHaveLength(2);
+});
+it('rejects incomplete pages, joint roles, missing headers and ambiguous names', () => {
+  const joint = html('District & County Clerk', 'Avery Example');
+  expect(txElected(joint, 'County Clerk', 5)?.every((r) => r.holder === null)).toBe(true);
+  expect(txElected(joint, 'County Clerk', 0)).toBeNull();
+  expect(txElected(joint, 'County Judge', 5)).toBeNull();
+  expect(txElected(joint.replace('(254)', '(251)'), 'County Clerk', 5)).toBeNull();
+  expect(txPersonnel([[line(263, 701, 'County Seat: Sample')]])).toBeNull();
+  expect(
+    txPersonnel([[line(35, 605, 'District Clerk'), line(184, 605, 'Riley Fixture')]])?.result,
+  ).toEqual([]);
+  for (const value of [
+    'Interim Officer',
+    'Vacant Seat',
+    'County Judge',
+    'Private Name 42',
+    'Alex Test, Avery Sample',
+    'Sample @example.org',
+  ])
+    expect(txCourtName(value)).toBeNull();
+});
+function model() {
+  const { personnel, index } = courts();
+  const rows = txConfirmed(personnel, index, current(), today)
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  const unit = jurisdiction('census:990001', {
+    state: 'TX',
+    kind: 'county',
+    name: 'Anderson County',
+    census_active: true,
+  });
+  const offices = (
+    [
+      ['Judge', 'county-executive'],
+      ['Clerk', 'county-clerk'],
+      ['District Clerk', 'county-row-other'],
+    ] as const
+  ).map(([suffix, type], i) =>
+    office('test-office-' + String(i), {
+      title: unit.name + ' ' + suffix,
+      office_type_id: type,
+      district_key: 'tiger:county:48001',
+      seats: 1,
+      jurisdiction_key: unit.source_key,
+    }),
+  );
+  const refs = offices.map((r, i) =>
+    officeRef(r.slug, {
+      jurisdiction_key: r.jurisdiction_key,
+      jurisdiction_kind: 'county',
+      office_type_id: r.office_type_id,
+      template_key: ['county-judge', 'county-clerk', 'district-clerk'][i] ?? null,
+      county_geoid: '48001',
+      district_key: r.district_key,
+      seats: 1,
+    }),
+  );
+  return {
+    rows,
+    refs,
+    units: [unit],
+    offices: offices.map(bodyOfficeOf),
+    records: new Map(offices.map((o) => [o.slug, o])),
+    today,
+    checkedAt,
+  };
+}
+it('requires the active county, matching FIPS boundary, title, source and capacity and stops on turnover', () => {
+  const m = model();
+  expect(placeDirectoryRows(m).holdings.map((h) => h.officeKey)).toEqual(
+    m.offices.map((o) => o.slug),
+  );
+  for (const change of [
+    { county_geoid: '48003', district_key: 'tiger:county:48003' },
+    { county_geoid: null },
+    { seats: 2 },
+    { template_key: 'other' },
+    { office_type_id: 'trial-judge' },
+  ]) {
+    const refs = m.refs.map((r, i) => (i ? r : { ...r, ...change }));
+    expect(placeDirectoryRows({ ...m, refs }).holdings.length).toBeLessThan(3);
+  }
+  for (const change of [
+    { source_url: 'https://example.org/' },
+    { read_on: '2026-12-21' },
+    { first: 'Other' },
+    { term_end: '2028' },
+    { quote: 'Other' },
+  ]) {
+    const rows = m.rows.map((r) => ({ ...r, ...change }));
+    expect(placeDirectoryRows({ ...m, rows }).holdings).toEqual([]);
+  }
+  expect(placeDirectoryRows({ ...m, rows: [...m.rows, ...m.rows] }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...m, refs: [] }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...m, today: '2026-12-28' }).holdings).toEqual([]);
+  expect(placeDirectoryRows({ ...m, today: '2027-01-01' }).holdings).toEqual([]);
+});
+it('streams the reviewed edition only and makes no request after year end', async () => {
+  expect(txCourtPeriod('2026-12-31')).toBe(true);
+  expect((await readTexasCountyCourts({ today: '2027-01-01' } as RunContext)).kind).toBe(
+    'not_found',
+  );
+  const ctx = {
+    today,
+    fetcher: {
+      async stream(
+        req: { url: string; transientStream: boolean },
+        consume: (b: Uint8Array[]) => Promise<void>,
+      ) {
+        expect(req.transientStream).toBe(true);
+        await consume([Uint8Array.of(3)]);
+        return { kind: 'streamed', status: 200, finalUrl: req.url, aborted: false };
+      },
+    },
+  } as unknown as RunContext;
+  expect(await readTexasCountyCourts(ctx)).toMatchObject({ kind: 'format', directory: TX_COURTS });
+});

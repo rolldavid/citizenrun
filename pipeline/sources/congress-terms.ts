@@ -12,7 +12,8 @@ import type { RunContext } from '../lib/runner.ts';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
 import { DatasetFileMissingError, requireDatasetFile } from './dataset.ts';
 
-export const SOURCE_IDS = ['congress-legislators-terms'] as const;
+export const CONGRESS_HISTORY_DATASET = 'congress-legislators-historical';
+export const SOURCE_IDS = ['congress-legislators-terms', CONGRESS_HISTORY_DATASET] as const;
 
 export const CONGRESS_TERMS_DATASET = 'congress-legislators-terms';
 export const LEGISLATORS_YAML_FILE = 'legislators-current.yaml';
@@ -411,11 +412,19 @@ export function loadPastCongress(ctx: RunContext): Promise<PastCongress> {
           'legislators-historical.yaml is not a list of members',
         );
       }
-      return {
-        key,
-        members: new Map(parsed.members.map((member) => [member.bioguide, member])),
-        invalid: parsed.invalid,
-      };
+      const members = new Map<string, PastCongressMember>();
+      const seen = new Set<string>();
+      let invalid = parsed.invalid;
+      for (const member of parsed.members) {
+        if (seen.has(member.bioguide)) {
+          members.delete(member.bioguide);
+          invalid += 1;
+          continue;
+        }
+        seen.add(member.bioguide);
+        members.set(member.bioguide, member);
+      }
+      return { key, members, invalid };
     })();
     // A failed download is not kept, so a later state of the run may try again.
     load.catch(() => pastLoads.delete(ctx));

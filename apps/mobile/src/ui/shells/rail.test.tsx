@@ -39,7 +39,12 @@ const STATE_NAMES = [
   'iconsActivityOnly',
   'labeledActivityOverflow',
   'labeledActivityActive',
+  'iconsMessagesOverflow',
+  'labeledMessagesOverflow',
 ] as const;
+
+/** The id of the count on the Messages item. */
+const MESSAGES_BADGE = 'messages.unread-badge';
 
 const ITEMS = ['home', 'explore', 'post', 'activity', 'messages', 'profile'] as const;
 const NAMES = ['Home', 'Explore', 'Post', 'Activity', 'Messages', 'Profile'];
@@ -159,7 +164,7 @@ describe('Rail', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the eleven states', () => {
+  it('the fixtures hold the thirteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.iconsHome).toMatchObject({ variant: 'icons', active: 'home', place: null });
     expect(STATES.iconsUnread.unread).toEqual({ messages: 3, activity: 12 });
@@ -193,6 +198,14 @@ describe('Rail', () => {
       variant: 'labeled',
       active: 'activity',
       unread: { messages: 0, activity: 2 },
+    });
+    expect(STATES.iconsMessagesOverflow).toMatchObject({
+      variant: 'icons',
+      unread: { messages: 100, activity: 0 },
+    });
+    expect(STATES.labeledMessagesOverflow).toMatchObject({
+      variant: 'labeled',
+      unread: { messages: 100, activity: 0 },
     });
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -378,6 +391,63 @@ describe('Rail', () => {
     expect(item('activity').getAttribute('aria-label')).toBe('Activity, 120 unread');
     expect(drawnCount(item('activity'), '99+')).toBeDefined();
     expect(seenText(item('activity'))).toBe('Activity');
+  });
+
+  it('the Messages item carries messages.unread-badge in both variants', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      // On the icon's corner in the icons rail.
+      drawState('iconsUnread', { theme });
+      const corner = screen.getByTestId(MESSAGES_BADGE);
+      expect(corner.textContent, theme).toBe('3');
+      expect(corner.style.backgroundColor, theme).toBe(written(color[theme].brand));
+      expect(corner.style.borderRadius, theme).toBe('9999px');
+      expect(corner.style.minHeight, theme).toBe(`${String(size.badge)}px`);
+      expect(corner.closest('[aria-hidden="true"]'), theme).not.toBeNull();
+      expect(item('messages').contains(corner), theme).toBe(false);
+      expect(item('messages').parentElement?.contains(corner), theme).toBe(true);
+      const held = corner.closest<HTMLElement>('[style*="position: absolute"]');
+      expect(held?.style.top, theme).toBe(`${String(-space.x1)}px`);
+      expect(held?.style.right, theme).toBe(`${String(-space.x2)}px`);
+
+      // At the row's end in the labeled rail: the one that is seen, never its twin.
+      drawState('labeledUnread', { theme });
+      const row = screen.getByTestId(MESSAGES_BADGE);
+      expect(row.textContent, theme).toBe('3');
+      expect(row.style.minHeight, theme).toBe(`${String(size.badgeRow)}px`);
+      expect(row.closest('[style*="height: 0px"]'), theme).toBeNull();
+      const over = row.closest<HTMLElement>('[style*="position: absolute"]');
+      expect(over?.style.right, theme).toBe(`${String(space.x3)}px`);
+      expect(item('messages').contains(row), theme).toBe(false);
+    }
+    // Above 99 both read 99+.
+    drawState('iconsMessagesOverflow');
+    expect(screen.getByTestId(MESSAGES_BADGE).textContent).toBe('99+');
+    drawState('labeledMessagesOverflow');
+    expect(screen.getByTestId(MESSAGES_BADGE).textContent).toBe('99+');
+    // Activity's count carries no id.
+    drawState('iconsActivityOnly');
+    expect(screen.queryByTestId(MESSAGES_BADGE)).toBeNull();
+  });
+
+  it('its name says the count', () => {
+    for (const variant of ['icons', 'labeled'] as const) {
+      drawRail({ variant, unread: { messages: 3, activity: 0 } });
+      expect(item('messages').getAttribute('aria-label'), variant).toBe('Messages, 3 unread');
+      drawRail({ variant, unread: { messages: 1, activity: 0 } });
+      expect(item('messages').getAttribute('aria-label'), variant).toBe('Messages, 1 unread');
+      // The name counts on where the badge stops.
+      drawRail({ variant, unread: { messages: 100, activity: 0 } });
+      expect(item('messages').getAttribute('aria-label'), variant).toBe('Messages, 100 unread');
+      expect(item('activity').getAttribute('aria-label'), variant).toBe('Activity');
+    }
+  });
+
+  it('no badge at 0', () => {
+    for (const state of ['iconsHome', 'labeledHome', 'iconsActivityOnly'] as const) {
+      drawState(state);
+      expect(screen.queryByTestId(MESSAGES_BADGE), state).toBeNull();
+      expect(item('messages').getAttribute('aria-label'), state).toBe('Messages');
+    }
   });
 
   it('only Activity has a badge', () => {
@@ -609,7 +679,15 @@ describe('Rail', () => {
       const ids = [...document.querySelectorAll('[data-testid]')].map((element) =>
         element.getAttribute('data-testid'),
       );
-      expect(ids, state).toEqual(['shell.rail', ...ITEMS.map((name) => `shell.rail-${name}`)]);
+      // The one id beside the items' own is the count on Messages, drawn after its link.
+      expect(ids, state).toEqual([
+        'shell.rail',
+        ...ITEMS.flatMap((name) =>
+          name === 'messages' && STATES[state].unread.messages > 0
+            ? [`shell.rail-${name}`, MESSAGES_BADGE]
+            : [`shell.rail-${name}`],
+        ),
+      ]);
       for (const id of ids) {
         expect(id, state).toMatch(TEST_ID);
       }

@@ -1,0 +1,172 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-14 02:36:18.116694+00",
+      "2025-11-14 02:36:18.116727+00",
+      "{}",
+      "ocd-vote/5019a360-9d6d-4877-abad-cc955c87187c",
+      "",
+      "Refused to concur in Senate amendments",
+      "{passage}",
+      "2025-06-12T02:50:28+00:00",
+      "fail",
+      "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+      null,
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "0",
+      "vote-revno-638197"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a8681f5b-3010-45d9-aeeb-f1302d49d0ca",
+        "yes",
+        "1",
+        "ocd-vote/5019a360-9d6d-4877-abad-cc955c87187c"
+      ],
+      [
+        "7229f6bf-1fc8-4c5d-a944-f5bc2d4a7585",
+        "no",
+        "85",
+        "ocd-vote/5019a360-9d6d-4877-abad-cc955c87187c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-11 20:46:49.358185+00",
+      "2026-10-27 01:10:03.924128+00",
+      "{}",
+      "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+      "HB 96",
+      "Make state operating appropriations for FY 2026-27",
+      "{bill}",
+      "{\"Finance and Appropriations\"}",
+      "ocd-organization/3cb2bb10-f68b-4a7d-a7c5-41986e71ff3a",
+      "71d73d19-7a68-49b0-8425-0ba97baa01c9",
+      "2025-02-11T05:00:00+00:00",
+      "2025-10-01T04:00:00+00:00",
+      "Item passed notwithstanding objections of the Governor",
+      "2025-06-27T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a78284f2-29c4-4bea-9be7-3b91dded2e5e",
+        "As Introduced",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ],
+      [
+        "937a90ef-cef6-49a0-969e-6534ffabf7df",
+        "As Reported by the House Finance Committee",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ],
+      [
+        "5f531a5b-2a56-491f-b0d1-997979a41605",
+        "As Passed by the House",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ],
+      [
+        "2a1e864c-6fe3-43c6-a3ed-c241505f59e9",
+        "As Pending in the Senate Finance Committee",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ],
+      [
+        "7b6ff3e2-c40c-4650-bbaa-7e59a40342a2",
+        "As Reported by the Senate Finance Committee",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ],
+      [
+        "6ee3549c-fd3d-47e6-a2f7-24066d3faeb5",
+        "As Passed by the Senate",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ],
+      [
+        "1b7a75e1-01a0-4517-bcbf-804390ce1f90",
+        "As Reported by the Committee of Conference",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ],
+      [
+        "2ca81851-068f-48e1-ba0b-80a1923c7ff1",
+        "As Enrolled",
+        "",
+        "ocd-bill/4e02024d-881d-4a05-9191-b218c16ecff4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

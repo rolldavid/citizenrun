@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-23 04:11:09.43309+00",
+      "2024-03-26 00:12:19.240363+00",
+      "{}",
+      "ocd-vote/d883a056-e138-4895-82da-69f6e053bd5c",
+      "",
+      "H 3rd Reading:Pursuant to HR 7-7 Accelerated to 3rd Reading 45-17-0-0-0",
+      "{}",
+      "2024-02-23T02:34:08+00:00",
+      "pass",
+      "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ff0fd69f-7870-4695-b040-cbbd8661903b",
+        "yes",
+        "45",
+        "ocd-vote/d883a056-e138-4895-82da-69f6e053bd5c"
+      ],
+      [
+        "3edf6b81-ca21-4ced-a757-500e9be1ec23",
+        "no",
+        "17",
+        "ocd-vote/d883a056-e138-4895-82da-69f6e053bd5c"
+      ],
+      [
+        "94e5590f-e16f-40e5-910f-5ebc0f7ea608",
+        "absent",
+        "0",
+        "ocd-vote/d883a056-e138-4895-82da-69f6e053bd5c"
+      ],
+      [
+        "44b13761-b6b1-4609-a415-8a3921d7ea4f",
+        "excused",
+        "0",
+        "ocd-vote/d883a056-e138-4895-82da-69f6e053bd5c"
+      ],
+      [
+        "f9aff7fc-7803-4764-9e6a-073588f12942",
+        "other",
+        "0",
+        "ocd-vote/d883a056-e138-4895-82da-69f6e053bd5c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-04 17:26:10.349153+00",
+      "2024-03-22 20:10:25.280866+00",
+      "{\"chapter\": \"CH0106\", \"wy_bill_id\": 11643, \"effective_date\": \"2025-01-01\", \"wy_enrolled_number\": \"HEA0044\"}",
+      "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+      "HB 3",
+      "Property tax exemption for long-term homeowners.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2023-11-30T16:35:50+00:00",
+      "2024-03-21T17:38:12+00:00",
+      "Assigned Chapter Number 106",
+      "2024-03-06T19:08:13+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2611ab0e-a46d-4c5a-8875-9637445f3191",
+        "Introduced",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{}",
+        ""
+      ],
+      [
+        "6e027410-ab7c-4236-9144-09e9f8c0a738",
+        "Enrolled",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{}",
+        ""
+      ],
+      [
+        "af935f25-df50-4d78-be73-f62e5f06562a",
+        "Amendment HB0003H2001 (2nd reading) - Representative Olsen (Adopted)",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{\"sponsor\": \"Representative Olsen\", \"amendmentNumber\": \"HB0003H2001\"}",
+        ""
+      ],
+      [
+        "0e3bba22-da22-4253-98bd-57f9e2c05111",
+        "Amendment HB0003H2002 (2nd reading) - Representative Lawley (Failed)",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{\"sponsor\": \"Representative Lawley\", \"amendmentNumber\": \"HB0003H2002\"}",
+        ""
+      ],
+      [
+        "dc733f6d-03f9-40ac-a7c3-25146dad465e",
+        "Amendment HB0003H2003 (2nd reading) - Representative Yin (Adopted)",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{\"sponsor\": \"Representative Yin\", \"amendmentNumber\": \"HB0003H2003\"}",
+        ""
+      ],
+      [
+        "6feff9b4-e148-43a0-8e75-c78f45230c68",
+        "Amendment HB0003H2004 (2nd reading) - Representative Oakley (Failed)",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{\"sponsor\": \"Representative Oakley\", \"amendmentNumber\": \"HB0003H2004\"}",
+        ""
+      ],
+      [
+        "49e89ba8-d79c-437f-8b03-56299dd26481",
+        "Amendment HB0003H3001 (3rd reading) - Representative Northrup (Failed)",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{\"sponsor\": \"Representative Northrup\", \"amendmentNumber\": \"HB0003H3001\"}",
+        ""
+      ],
+      [
+        "c168e8c5-eb85-4a02-a6ac-1d7cccd1fb0f",
+        "Amendment HB0003HS001 (Standing Committee) - House Revenue Committee (Adopted)",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{\"sponsor\": \"House Revenue Committee\", \"amendmentNumber\": \"HB0003HS001\"}",
+        ""
+      ],
+      [
+        "735d2359-7296-4ec4-b8b1-c78d01d1ce2a",
+        "Amendment HB0003SS001 (Standing Committee) - Senate Revenue Committee (Failed)",
+        "",
+        "ocd-bill/181abbb5-f127-4b1e-be31-7126eb78bc2e",
+        "{\"sponsor\": \"Senate Revenue Committee\", \"amendmentNumber\": \"HB0003SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

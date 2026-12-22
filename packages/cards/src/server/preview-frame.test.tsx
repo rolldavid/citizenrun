@@ -1,0 +1,477 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BRAND } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import { renderToStaticMarkup } from 'react-dom/server';
+import sharp from 'sharp';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { FIXTURE_CTX } from '../__fixtures__/office.fixtures.ts';
+import { PREVIEW_FIXTURE_NAMES, previewFixtures } from '../__fixtures__/preview.fixtures.ts';
+import type { PreviewFixtureName } from '../__fixtures__/preview.fixtures.ts';
+import { SHARE_FIXTURES } from '../__fixtures__/share.fixtures.ts';
+import { CANVAS } from '../canvas.ts';
+import type { CardTheme } from '../colors.ts';
+import { measureText, setStrictGlyphs } from '../layout-text.ts';
+import { buildPreviewElement } from '../preview/build-preview.tsx';
+import type { PreviewInput } from '../preview/build-preview.tsx';
+import { buildPreviewFrameModel, PREVIEW_LAYOUT } from '../preview/preview-model.ts';
+import type { PreviewFrameModel } from '../preview/preview-model.ts';
+import type { PreviewFrameInput } from '../preview/types.ts';
+import { renderCardPng } from './render-png.ts';
+import {
+  CARD_COLORS,
+  cardT,
+  expectAltGolden,
+  FONT_DIR,
+  goldenBytes,
+  goldenText,
+  pixelDiffRatio,
+  plainCanvasProblems,
+  scanTags,
+} from './testing/golden.ts';
+import type { ScannedTag } from './testing/golden.ts';
+
+// TEST-card-render and TEST-og-images for the link preview (CARD-preview-frame): the golden files
+// of its seven fixtures, and what its markup may and may not hold.
+
+const SIZE = { width: 1200, height: 630 };
+const brand = { displayName: BRAND.displayName, slug: BRAND.slug };
+const ctx = FIXTURE_CTX;
+const light = CARD_COLORS.light;
+
+/** The post's image as a server hands one to a canvas: the committed JPEG, as it is. */
+const POST_IMAGE =
+  'data:image/jpeg;base64,' +
+  readFileSync(new URL('../__fixtures__/photo.jpg', import.meta.url)).toString('base64');
+const FIXTURES = previewFixtures(POST_IMAGE);
+
+let tEn: TFunction;
+let tPseudo: TFunction;
+
+beforeAll(async () => {
+  setStrictGlyphs(true);
+  tEn = await cardT('en');
+  tPseudo = await cardT('pseudo');
+});
+
+function build(input: PreviewInput, t: TFunction = tEn): ReturnType<typeof buildPreviewElement> {
+  return buildPreviewElement(input, CARD_COLORS, t, ctx, brand);
+}
+
+function markupOf(input: PreviewInput): string {
+  return renderToStaticMarkup(build(input).element);
+}
+
+function modelOf(input: PreviewFrameInput): PreviewFrameModel {
+  return buildPreviewFrameModel(input, tEn, ctx, brand);
+}
+
+function goldenName(fixture: PreviewFixtureName): string {
+  return `preview-frame.${fixture}`;
+}
+
+/** The value of an attribute as a number; NaN when the tag has none. */
+function numberOf(tag: ScannedTag, name: string): number {
+  return Number(tag.attributes.get(name) ?? Number.NaN);
+}
+
+/** True when `tag` is a rectangle at (x, y) of the size given. */
+function isRectAt(tag: ScannedTag, x: number, y: number, width: number, height: number): boolean {
+  return (
+    tag.name === 'rect' &&
+    numberOf(tag, 'x') === x &&
+    numberOf(tag, 'y') === y &&
+    numberOf(tag, 'width') === width &&
+    numberOf(tag, 'height') === height
+  );
+}
+
+/** Every `text` element of `markup`: its attributes and the string it draws. */
+function textsOf(markup: string): { attributes: Map<string, string>; text: string }[] {
+  return [...markup.matchAll(/<text\b([^>]*)>([^<]*)<\/text>/g)].map((match) => ({
+    attributes: scanTags(`<text${match[1] ?? ''}>`)[0]?.attributes ?? new Map<string, string>(),
+    text: match[2] ?? '',
+  }));
+}
+
+function transformsOf(markup: string): string[] {
+  return scanTags(markup)
+    .filter((tag) => tag.name === 'g')
+    .map((tag) => tag.attributes.get('transform') ?? '');
+}
+
+/** What the frame draws after its own wordmark's group opens: the right column, and nothing of the left box. */
+function rightColumnOf(markup: string): string {
+  const parts = markup.split('<g transform="translate(560 56)');
+  if (parts.length !== 2) {
+    throw new Error('the frame has no wordmark of its own, or more than one');
+  }
+  return parts[1] ?? '';
+}
+
+const CANVAS_SCALE = `scale(${String(630 / 1350)})`;
+const CHAIR_PLACE = 'translate(52 115)';
+
+describe('Preview frame renders to PNG', () => {
+  for (const fixture of PREVIEW_FIXTURE_NAMES) {
+    it(`preview ${fixture} matches its golden SVG`, () => {
+      const markup = markupOf(FIXTURES[fixture]);
+      const file = `${goldenName(fixture)}.light.svg`;
+      expect(markup, file).toBe(goldenText(file, markup));
+    });
+
+    it(`preview ${fixture} matches its golden PNG`, async () => {
+      const png = await renderCardPng(build(FIXTURES[fixture]).element, {
+        ...SIZE,
+        fontDir: FONT_DIR,
+      });
+      const { width, height, format } = await sharp(png).metadata();
+      expect({ width, height, format }).toEqual({ ...SIZE, format: 'png' });
+      const file = `${goldenName(fixture)}.light.png`;
+      expect(await pixelDiffRatio(png, goldenBytes(file, png)), file).toBeLessThanOrEqual(0.01);
+    });
+
+    it(`preview ${fixture} alt text in two locales`, () => {
+      const input = FIXTURES[fixture];
+      const english = build(input, tEn).alt;
+      expect(english.trim()).not.toBe('');
+      expectAltGolden(goldenName(fixture), 'en', english);
+      expectAltGolden(goldenName(fixture), 'pseudo', build(input, tPseudo).alt);
+    });
+  }
+});
+
+describe('preview frame checks', () => {
+  it('a preview is 1200 by 630 and always light', () => {
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      const preview = build(FIXTURES[fixture]);
+      expect({ width: preview.width, height: preview.height }, fixture).toEqual(SIZE);
+      expect(markupOf(FIXTURES[fixture]), fixture).toMatch(
+        /^<svg width="1200" height="630" viewBox="0 0 1200 630"/,
+      );
+    }
+    const office = FIXTURES.office;
+    if (office.type !== 'office') {
+      throw new Error('the office fixture is not an office');
+    }
+    const dark = markupOf({ ...office, theme: 'dark' });
+    expect(dark).toBe(markupOf(office));
+    const golden = 'preview-frame.office.light.svg';
+    expect(dark).toBe(goldenText(golden, dark));
+    // No color of the dark theme that the light theme does not share reaches the image.
+    expect(CARD_COLORS.dark.bg).not.toBe(light.bg);
+    expect(dark).not.toContain(CARD_COLORS.dark.bg);
+    expect(dark).not.toContain(`fill="${CARD_COLORS.dark.text}"`);
+  });
+
+  it('plain canvas in every preview', () => {
+    const allowed = new Set([
+      'svg',
+      'g',
+      'rect',
+      'circle',
+      'path',
+      'text',
+      'image',
+      // A gradient of the drawing or the ground it paints, each in its own defs.
+      'defs',
+      'linearGradient',
+      'radialGradient',
+      'stop',
+    ]);
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      const markup = markupOf(FIXTURES[fixture]);
+      expect(plainCanvasProblems(markup, light, false), fixture).toEqual([]);
+      const tags = scanTags(markup);
+      for (const tag of tags) {
+        expect(allowed.has(tag.name), `${fixture} <${tag.name}>`).toBe(true);
+        for (const name of ['style', 'class', 'opacity', 'filter', 'clip-path', 'mask']) {
+          expect(tag.attributes.has(name), `${fixture} <${tag.name}> ${name}`).toBe(false);
+        }
+      }
+      // No line is left to the renderer to wrap, and nothing turns or moves.
+      expect(markup, fixture).not.toContain('<tspan');
+      expect(markup, fixture).not.toContain('rotate(');
+      // Only the brand's ground has a glow; a canvas and the chair have none.
+      expect(tags.filter((tag) => tag.name === 'radialGradient').length, `${fixture} glows`).toBe(
+        fixture === 'default' ? 1 : 0,
+      );
+    }
+  });
+
+  it('the frame sits where its contract places it', () => {
+    const wordmark = `translate(560 56) scale(${String(Math.round((30 / 745) * 100_000) / 100_000)})`;
+    expect(wordmark).toBe('translate(560 56) scale(0.04027)');
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      const markup = markupOf(FIXTURES[fixture]);
+      const tags = scanTags(markup);
+      // The ground is the first thing drawn.
+      const [, ground] = tags;
+      expect(ground !== undefined && isRectAt(ground, 0, 0, 1200, 630), fixture).toBe(true);
+      expect(ground?.attributes.get('fill'), fixture).toBe(light.bg);
+      // The wordmark: one outline in the text color, its capitals 30 high from y 56.
+      expect(transformsOf(markup), fixture).toContain(wordmark);
+      // The rule, in the soft rule color.
+      const rules = tags.filter((tag) => isRectAt(tag, 560, 498, 584, 2));
+      expect(
+        rules.map((tag) => tag.attributes.get('fill')),
+        fixture,
+      ).toEqual([light.ruleSoft]);
+      // The link: SemiBold in the brand's text color, on its baseline.
+      const model = modelOf(FIXTURES[fixture]);
+      const column = textsOf(rightColumnOf(markup));
+      const links = column.filter((line) => line.attributes.get('y') === '542');
+      expect(
+        links.map((line) => [
+          line.attributes.get('x'),
+          line.attributes.get('font-weight'),
+          line.attributes.get('font-size'),
+          line.attributes.get('fill'),
+        ]),
+        fixture,
+      ).toEqual([['560', '600', '28', light.brandText]]);
+      expect(model.link.baseline, fixture).toBe(542);
+      // The right column is the model's lines, in order, each starting at x 560.
+      const lines = [
+        ...model.title.lines,
+        ...(model.second === null ? [] : [model.second]),
+        ...model.third,
+        model.link,
+        ...model.caution,
+      ];
+      expect(
+        column.map((text) => [text.text, text.attributes.get('x'), text.attributes.get('y')]),
+        fixture,
+      ).toEqual(lines.map((line) => [line.text, '560', String(line.baseline)]));
+      const scaled = transformsOf(markup).includes(CANVAS_SCALE);
+      expect(scaled, fixture).toBe(
+        fixture === 'office' || fixture === 'candidate' || fixture === 'default',
+      );
+    }
+    expect(CANVAS_SCALE).toBe('scale(0.4666666666666667)');
+    // The canvas fills the left box: 1080 by 1350 units become 504 by 630.
+    expect(CANVAS.width * (630 / 1350)).toBeCloseTo(CANVAS.preview.canvasWidth, 9);
+  });
+
+  it('the title is the loudest text of the right column', () => {
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      const model = modelOf(FIXTURES[fixture]);
+      const column = textsOf(rightColumnOf(markupOf(FIXTURES[fixture])));
+      const titles = column.slice(0, model.title.lines.length);
+      expect(titles.length, fixture).toBeGreaterThan(0);
+      for (const title of titles) {
+        expect(title.attributes.get('font-weight'), fixture).toBe('700');
+        expect(title.attributes.get('fill'), fixture).toBe(light.text);
+        expect([64, 52], fixture).toContain(Number(title.attributes.get('font-size')));
+      }
+      // Every other line of the column is smaller and no heavier than SemiBold.
+      for (const line of column.slice(titles.length)) {
+        expect(Number(line.attributes.get('font-size')), `${fixture} ${line.text}`).toBeLessThan(
+          model.title.size,
+        );
+        expect(['400', '600'], `${fixture} ${line.text}`).toContain(
+          line.attributes.get('font-weight'),
+        );
+      }
+    }
+  });
+
+  it('every preview line stays in its slot', () => {
+    const { measure, thirdLastBaseline } = PREVIEW_LAYOUT;
+    const sizes = CANVAS.type.preview;
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      const model = modelOf(FIXTURES[fixture]);
+      const widths: [string, number][] = [
+        ...model.title.lines.map((line): [string, number] => [
+          line.text,
+          measureText(line.text, { face: 'title', size: model.title.size }),
+        ]),
+        ...model.third.map((line): [string, number] => [
+          line.text,
+          measureText(line.text, { face: 'medium', size: sizes.deal }),
+        ]),
+        ...model.caution.map((line): [string, number] => [
+          line.text,
+          measureText(line.text, { face: 'regular', size: sizes.caution }),
+        ]),
+        [model.link.text, measureText(model.link.text, { face: 'medium', size: sizes.link })],
+      ];
+      if (model.second !== null) {
+        widths.push([
+          model.second.text,
+          measureText(model.second.text, { face: model.second.face, size: model.second.size }),
+        ]);
+      }
+      for (const [text, width] of widths) {
+        expect(width, `${fixture} "${text}"`).toBeLessThanOrEqual(measure);
+      }
+      for (const line of model.third) {
+        expect(line.baseline, `${fixture} "${line.text}"`).toBeLessThanOrEqual(thirdLastBaseline);
+      }
+      expect(model.caution.length > 0, fixture).toBe(
+        fixture === 'office' || fixture === 'candidate',
+      );
+      // The whole frame is used and nothing is drawn under its foot.
+      for (const line of model.caution) {
+        expect(line.baseline, fixture).toBeLessThan(SIZE.height);
+      }
+    }
+  });
+
+  it('at most three numbers in a preview', () => {
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      const figures = textsOf(markupOf(FIXTURES[fixture])).filter(
+        (line) => line.attributes.get('font-weight') === '800' && /\d/.test(line.text),
+      );
+      expect(figures.length, fixture).toBeLessThanOrEqual(3);
+    }
+    // The office canvas does draw its figures in that weight.
+    expect(
+      textsOf(markupOf(FIXTURES.office)).filter(
+        (line) => line.attributes.get('font-weight') === '800',
+      ).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('user and post previews draw no avatar', () => {
+    expect(markupOf(FIXTURES.user)).not.toContain('<image');
+    expect(markupOf(FIXTURES.userNameNotDrawable)).not.toContain('<image');
+    const images = scanTags(markupOf(FIXTURES.post)).filter((tag) => tag.name === 'image');
+    expect(images.map((tag) => Object.fromEntries(tag.attributes))).toEqual([
+      {
+        x: '0',
+        y: '0',
+        width: '504',
+        height: '630',
+        href: POST_IMAGE,
+        preserveAspectRatio: 'xMidYMid slice',
+      },
+    ]);
+    // Nothing is drawn over the photo: the image is the left box, and all that follows it stands
+    // in the right column.
+    const [beforeColumn = ''] = markupOf(FIXTURES.post).split('<g transform="translate(560 56)');
+    expect(scanTags(beforeColumn).map((tag) => tag.name)).toEqual(['svg', 'rect', 'image']);
+    for (const tag of scanTags(rightColumnOf(markupOf(FIXTURES.post)))) {
+      if (tag.name === 'rect' || tag.name === 'text') {
+        expect(numberOf(tag, 'x'), tag.name).toBeGreaterThanOrEqual(CANVAS.preview.canvasWidth);
+      }
+    }
+    // A post with no image stands on the empty chair.
+    const post = FIXTURES.post;
+    if (post.type !== 'post') {
+      throw new Error('the post fixture is not a post');
+    }
+    const bare = markupOf({ ...post, imageDataUri: null });
+    expect(bare).not.toContain('<image');
+    expect(transformsOf(bare)).toContain(CHAIR_PLACE);
+  });
+
+  it("a candidate preview never draws the person's own photo", () => {
+    expect(markupOf(FIXTURES.candidate)).not.toContain('<image');
+    const noOffice = markupOf(FIXTURES.candidateNoOffice);
+    expect(noOffice).not.toContain('<image');
+    expect(transformsOf(noOffice)).toContain(CHAIR_PLACE);
+    expect(transformsOf(noOffice)).not.toContain(CANVAS_SCALE);
+    expect(transformsOf(markupOf(FIXTURES.candidate))).not.toContain(CHAIR_PLACE);
+  });
+
+  it('the empty chair stands whole on paper, centred in the left box', () => {
+    for (const fixture of ['candidateNoOffice', 'user', 'userNameNotDrawable'] as const) {
+      const markup = markupOf(FIXTURES[fixture]);
+      const tags = scanTags(markup);
+      const boxes = tags.filter((tag) => isRectAt(tag, 0, 0, 504, 630));
+      expect(
+        boxes.map((tag) => tag.attributes.get('fill')),
+        fixture,
+      ).toEqual([light.surface]);
+      const chairs = tags.filter(
+        (tag) => tag.name === 'svg' && tag.attributes.get('viewBox') === '0 0 96 96',
+      );
+      expect(
+        chairs.map((tag) => [tag.attributes.get('width'), tag.attributes.get('height')]),
+        fixture,
+      ).toEqual([['400', '400']]);
+      // 400 units in a 504 by 630 box: 52 at each side, 115 over and under.
+      expect((504 - 400) / 2).toBe(PREVIEW_LAYOUT.chairX);
+      expect((630 - 400) / 2).toBe(PREVIEW_LAYOUT.chairY);
+      // Its one spot is the accent, and nothing else in the frame is.
+      expect(markup.split(`fill="${light.accent}"`).length - 1, fixture).toBe(1);
+    }
+  });
+
+  it("the default preview stands on the brand's ground, with the wordmark over it", () => {
+    const markup = markupOf(FIXTURES.default);
+    const tags = scanTags(markup);
+    expect(markup).not.toContain('<image');
+    expect(transformsOf(markup)).not.toContain(CHAIR_PLACE);
+    // The poster's ground, whole, at the left box's scale, and the glow in its top right corner.
+    const grounds = tags.filter((tag) => isRectAt(tag, 0, 0, 1080, 1350));
+    expect(grounds.map((tag) => tag.attributes.get('fill'))).toEqual([light.posterBg]);
+    const [glow] = tags.filter((tag) => tag.name === 'radialGradient');
+    expect(glow?.attributes.get('cx')).toBe('1080');
+    expect(glow?.attributes.get('cy')).toBe('0');
+    expect(glow?.attributes.get('r')).toBe(String(CANVAS.glow.radius));
+    // Two wordmarks: white and centred on the ground, and the frame's own in the text color.
+    expect(transformsOf(markup)).toContain('translate(101.4 293) scale(0.05906)');
+    const marks = tags
+      .filter((tag) => tag.name === 'path')
+      .map((tag) => tag.attributes.get('fill'));
+    expect(marks).toEqual([light.onHero, light.text]);
+    expect(light.onHero).not.toBe(light.accent);
+    // The title and the link, and nothing else to read.
+    expect(textsOf(markup).map((line) => line.text)).toEqual([
+      'See the offices',
+      'you could run for.',
+      `${BRAND.displayName}.test/`,
+    ]);
+  });
+
+  it('the product name keeps its casing', () => {
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      const markup = markupOf(FIXTURES[fixture]);
+      expect(markup, fixture).toContain(`>${BRAND.displayName}.test/`);
+      expect(markup, fixture).not.toContain(BRAND.displayName.toLocaleUpperCase('en-US'));
+    }
+    expect(build(FIXTURES.user).alt).toBe(`Wren Fixture on ${BRAND.displayName}.`);
+    expect(build(FIXTURES.post).alt).toBe(`A post by Wren Fixture on ${BRAND.displayName}.`);
+  });
+
+  it('the share image is unchanged', () => {
+    const goldenDir = join(import.meta.dirname, '../__golden__');
+    const { data, link } = SHARE_FIXTURES.share;
+    for (const theme of ['light', 'dark'] as const satisfies readonly CardTheme[]) {
+      const share = build({
+        type: 'office',
+        format: 'share',
+        theme,
+        data,
+        photoDataUri: null,
+        link,
+      });
+      expect({ width: share.width, height: share.height }, theme).toEqual({
+        width: 1080,
+        height: 1350,
+      });
+      expect(renderToStaticMarkup(share.element), theme).toBe(
+        readFileSync(join(goldenDir, `share.share.${theme}.svg`), 'utf8'),
+      );
+    }
+  });
+
+  it('pure', () => {
+    for (const fixture of PREVIEW_FIXTURE_NAMES) {
+      expect(markupOf(FIXTURES[fixture]), fixture).toBe(markupOf(FIXTURES[fixture]));
+    }
+    // Nothing that draws a preview reads a clock or an environment: the day comes from ctx.now.
+    for (const file of [
+      'preview/preview-model.ts',
+      'preview/types.ts',
+      'templates/preview-frame.tsx',
+    ]) {
+      const source = readFileSync(join(import.meta.dirname, '..', file), 'utf8');
+      expect(source, file).not.toMatch(
+        /Date\.now|new Date\(\s*\)|performance\.now|process\.env|import\.meta\.env/,
+      );
+    }
+  });
+});

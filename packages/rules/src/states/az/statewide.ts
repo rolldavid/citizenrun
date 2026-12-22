@@ -300,6 +300,31 @@ const STATE_FILING_HOUR = ars(
   'The nomination paper of a candidate for the office of United States senator or representative in Congress, for the office of presidential elector or for a state office, including a member of the legislature, or for any other office for which the electors of the entire state or a subdivision of the state greater than a county are entitled to vote, shall be filed with the secretary of state not later than 5:00 p.m. on the last date for filing.',
   SERVED_FROM,
 );
+// The independent petition goes to the primary filing officer (§ 16-341(C));
+// write-ins follow § 16-311 (§ 16-312(C)). Cite the subsection that names
+// the actual recipient, without transferring the party filing hour.
+function stateFiler(office: OfficeRef): boolean {
+  return (
+    office.jurisdictionKind === 'state' &&
+    SCHEDULES.includes(office.schedule) &&
+    (AZ_STATEWIDE_RUN_PLAN_TYPES.includes(office.officeTypeId) ||
+      office.officeTypeId === 'us-house' ||
+      office.officeTypeId === 'us-senate')
+  );
+}
+
+function destination(
+  office: OfficeRef,
+  via: '16-341(C)' | '16-312(C)' | null,
+): Computed<string> | null {
+  if (!stateFiler(office)) return null;
+  const citation =
+    via === null
+      ? STATE_FILING_HOUR
+      : { ...STATE_FILING_HOUR, citation: `A.R.S. 16-311(E) via ${via}` };
+  return computed('the secretary of state', citation);
+}
+
 const PETITION_WITH_PAPER = ars(
   16,
   '16-314',
@@ -335,6 +360,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
   const closes = computed(window.closes, PARTY_WINDOW);
   return {
     ...blankTrack('party_primary', closes),
+    whereToFile: destination(ctx.office, null),
     opensOn: computed(window.opens, PARTY_WINDOW),
     closesTime: computed('17:00', STATE_FILING_HOUR),
     petitionDue: computed(window.closes, PETITION_WITH_PAPER),
@@ -363,6 +389,7 @@ function independent(ctx: FilingContext): TrackOut {
   const closes = computed(window.closes, INDEPENDENT_WINDOW);
   return {
     ...blankTrack('independent', closes),
+    whereToFile: destination(ctx.office, '16-341(C)'),
     opensOn: computed(window.opens, INDEPENDENT_WINDOW),
     petitionDue: closes,
   };
@@ -414,7 +441,19 @@ function writeIn(ctx: FilingContext): TrackOut {
     nextBusinessDay(daysBefore(ctx.contest.date, rule.days), ctx.holidays),
     rule.citation,
   );
-  return { ...blankTrack('write_in', closes), closesTime: computed('17:00', rule.citation) };
+  return {
+    ...blankTrack('write_in', closes),
+    // § 16-312(B), ordinary state filings. The Secretary's 2026 guide
+    // (https://azsos.gov/elections/candidates/candidate-filing) distinguishes
+    // the Saturday online opening from Monday counter service. Older text
+    // in this family's version table proves only the close.
+    opensOn:
+      stateFiler(ctx.office) && ctx.contest.date >= '2026-01-01'
+        ? computed(daysBefore(ctx.contest.date, 150), rule.citation)
+        : null,
+    closesTime: computed('17:00', rule.citation),
+    whereToFile: destination(ctx.office, '16-312(C)'),
+  };
 }
 
 function filingTracks(ctx: FilingContext): readonly TrackOut[] {

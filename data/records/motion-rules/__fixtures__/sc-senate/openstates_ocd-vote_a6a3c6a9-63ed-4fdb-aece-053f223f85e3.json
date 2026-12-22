@@ -1,0 +1,210 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 13:04:18.350938+00",
+      "2024-03-26 13:11:24.901412+00",
+      "{}",
+      "ocd-vote/a6a3c6a9-63ed-4fdb-aece-053f223f85e3",
+      "",
+      "Rule 15A Cloture",
+      "{passage}",
+      "2023-02-09",
+      "pass",
+      "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=22033"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "340dd677-2605-47d8-9f8d-c5b46c1ea734",
+        "yes",
+        "27",
+        "ocd-vote/a6a3c6a9-63ed-4fdb-aece-053f223f85e3"
+      ],
+      [
+        "724478c9-84f0-4a28-84b6-8cd9f3dddccc",
+        "no",
+        "13",
+        "ocd-vote/a6a3c6a9-63ed-4fdb-aece-053f223f85e3"
+      ],
+      [
+        "729cb7b2-0505-4715-bfcd-d89d58250815",
+        "other",
+        "6",
+        "ocd-vote/a6a3c6a9-63ed-4fdb-aece-053f223f85e3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-02 00:03:12.322765+00",
+      "2024-03-12 21:16:37.982353+00",
+      "{}",
+      "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+      "S 474",
+      "Abortion - Fetal Heartbeat",
+      "{bill}",
+      "{}",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-02-01",
+      "2023-05-25",
+      "Act No. 70",
+      "2023-05-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d3d5223e-9a11-412a-b9bc-8ada9d6654a7",
+        "02/01/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "6258f794-8190-4a6a-9ab2-386b59de3088",
+        "02/02/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "6c19c404-5871-4396-89ee-55aff4a74dff",
+        "02/03/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "d3214374-f228-485f-abb9-d77b41f17988",
+        "02/07/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "a1ad3e3d-0cda-44a1-b24e-9cc0be3bfcca",
+        "02/08/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "15e0b5e7-2baf-4292-89c3-93ca14bbd209",
+        "02/09/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "7017c8bb-8562-4dfb-bede-925444513288",
+        "02/13/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "73672807-592b-489e-8aad-2ba12c7ed44c",
+        "05/10/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "f55b58c6-7d2e-4c65-802b-c0cbca169367",
+        "05/16/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "a8ec4d54-275e-4b70-b396-2df5eda95e99",
+        "05/18/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "384b2a50-42b3-4133-aea2-3f562b94cfe9",
+        "05/23/2023",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ],
+      [
+        "7206951e-5bfb-44b0-a539-7d5c02323181",
+        "Filed",
+        "",
+        "ocd-bill/39a2f543-b83f-44f5-bd14-5d5491343b00",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

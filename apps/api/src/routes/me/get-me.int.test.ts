@@ -507,6 +507,15 @@ describe('GET /v1/me notifications', () => {
     expect((await readMe(none.auth)).tagPolicy).toBe('none');
   });
 
+  it('Me.dmPolicy is everyone by default', async () => {
+    const plain = await newUser();
+    expect((await readMe(plain.auth)).dmPolicy).toBe('everyone');
+    for (const dmPolicy of ['following', 'none'] as const) {
+      const stored = await newUser({ dmPolicy });
+      expect((await readMe(stored.auth)).dmPolicy).toBe(dmPolicy);
+    }
+  });
+
   it('personalize is returned', async () => {
     const { user, auth } = await newUser();
     expect((await readMe(auth)).personalize).toBe(true);
@@ -626,5 +635,14 @@ describe('GET /v1/me notifications', () => {
       unreadNotifications: info.me.unreadNotifications,
       calendarFeedEnabled: info.me.calendarFeedEnabled,
     });
+  });
+});
+
+describe('GET /v1/me, acceptsHelp', () => {
+  it('GET /v1/me returns acceptsHelp, true by default', async () => {
+    const { auth } = await newUser();
+    expect((await readMe(auth)).acceptsHelp).toBe(true);
+    const off = await newUser({ acceptsHelp: false });
+    expect((await readMe(off.auth)).acceptsHelp).toBe(false);
   });
 });

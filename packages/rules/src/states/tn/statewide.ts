@@ -84,6 +84,35 @@ const QUALIFYING_RULE = cite(
   'Qualifying Deadline Tuesday, March 10, 2026, 12:00 Noon (2nd Tuesday in March)',
   RULE_FROM,
 );
+// The Code Commission's 2026 reenactment volume, p.25, identifies the
+// nominating petition itself as the qualifying filing for both ballot lines.
+// Preserve published past cycles, including the special 2026 House window.
+const CODE_2026 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf';
+const NOVEMBER_PETITION_DUE = cite(
+  'Tenn. Code Ann. § 2-5-101(a)(2)',
+  CODE_2026,
+  'Independent and primary candidates for any office to be filled at the regular November election for which a primary is required to be held at the regular August election shall qualify by filing such candidates’ nominating petitions no later than twelve o’clock (12:00) noon, prevailing time, on the second Tuesday in March.',
+  '2027-01-01',
+);
+const WHERE_STATEWIDE = cite(
+  'Tenn. Code Ann. § 2-5-103(a)',
+  CODE_2026,
+  "Each independent or primary candidate for an office elected by the voters of the entire state shall file the candidate's original nominating petition in the office of the state election commission and a certified duplicate with the coordinator of elections and with the chair of the party's state executive committee in the case of primary candidates.",
+  '2022-01-01',
+);
+const WHERE_CONGRESS = cite(
+  'Tenn. Code Ann. § 2-5-104(b)',
+  CODE_2026,
+  "(1) Each independent or primary candidate for the office of representative to the United States congress shall file the candidate's nominating petitions as a candidate for an office elected by the voters of the entire state would file the candidate's nominating petitions under § 2-5-103. (2) However, any independent and primary candidate for the office of representative to the United States congress from a district located entirely in one (1) county shall file the candidate's nominating petitions under this section.",
+  '2022-01-01',
+);
+const WHERE_DISTRICT = cite(
+  'Tenn. Code Ann. § 2-5-104(a)',
+  CODE_2026,
+  "Each independent or primary candidate, other than those filing under § 2-5-103, and those filing under subsection (b) or subsection (c), shall file the candidate's original nominating petition with the chair or the administrator of elections of the county election commission in the county in which the candidate is a resident and shall file certified duplicates of the nominating petition with the chairs or administrators of the county election commissions in all counties wholly or partially within the area served by the office which the candidate seeks.",
+  '2022-01-01',
+);
 const PETITIONS_RULE = cite(
   'Tenn. Code Ann. § 2-5-102',
   KEY_DATES_2026_RULES,
@@ -274,18 +303,53 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   }
 }
 
-function track(kind: TrackKind, papers: Papers, closesOn: Computed<IsoDate>): TrackOut {
+function whereToFile(office: OfficeRef): Computed<string> | null {
+  switch (office.officeTypeId) {
+    case 'governor':
+    case 'us-senate':
+      return {
+        value:
+          'the State Election Commission (original) and the Coordinator of Elections (certified duplicate)',
+        citation: WHERE_STATEWIDE,
+      };
+    case 'us-house':
+      return {
+        value:
+          'the State Election Commission (or the county election commission for a single-county district)',
+        citation: WHERE_CONGRESS,
+      };
+    case 'state-senate':
+    case 'state-house':
+      return {
+        value:
+          'the county election commission of the county of residence, with certified duplicates in each county of the district',
+        citation: WHERE_DISTRICT,
+      };
+    default:
+      return null;
+  }
+}
+
+function track(
+  office: OfficeRef,
+  kind: TrackKind,
+  papers: Papers,
+  closesOn: Computed<IsoDate>,
+): TrackOut {
   return {
     track: kind,
     opensOn: null,
     closesOn,
     closesTime: papers.closesTime,
     petitionOpens: papers.petitionOpens,
-    petitionDue: null,
+    petitionDue:
+      closesOn.value >= NOVEMBER_PETITION_DUE.validFrom
+        ? { value: closesOn.value, citation: NOVEMBER_PETITION_DUE }
+        : null,
     fee: papers.fee,
     signatures: papers.signatures,
     alternatives: [],
-    whereToFile: null,
+    whereToFile: whereToFile(office),
     withdrawalDeadline: papers.withdrawal,
   };
 }
@@ -315,20 +379,26 @@ function filingTracks(office: OfficeRef, c: ContestRef): readonly TrackOut[] {
       return [];
     }
     return [
-      track('independent', papers, { value: papers.closesOn.value, citation: papers.independent }),
+      track(office, 'independent', papers, {
+        value: papers.closesOn.value,
+        citation: papers.independent,
+      }),
     ];
   }
   if (office.officeTypeId === 'us-house' && year === 2026) {
     return [
       {
-        ...track('party_primary', papers, { value: '2026-05-15', citation: US_HOUSE_2026_SPECIAL }),
+        ...track(office, 'party_primary', papers, {
+          value: '2026-05-15',
+          citation: US_HOUSE_2026_SPECIAL,
+        }),
         closesTime: { value: NOON, citation: US_HOUSE_2026_SPECIAL },
         petitionOpens: null,
         withdrawalDeadline: null,
       },
     ];
   }
-  return [track('party_primary', papers, papers.closesOn)];
+  return [track(office, 'party_primary', papers, papers.closesOn)];
 }
 
 /** The run-plan template of a party-primary or an independent filer, both one petition. */

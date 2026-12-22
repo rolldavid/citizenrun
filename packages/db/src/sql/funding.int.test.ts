@@ -1,3 +1,5 @@
+import { newId } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import {
@@ -5,6 +7,7 @@ import {
   captureStatements,
   getTestDb,
   insertDonorEntity,
+  insertJurisdiction,
   insertMoneyPersonCycle,
   insertMoneyReceipt,
   insertMoneyScope,
@@ -14,8 +17,10 @@ import {
 import type { PersonRef } from '../testing/index.ts';
 import {
   personScopes,
+  spendingPayeesOf,
   stateLobbyingForEntity,
   stateLobbyingForPerson,
+  stateNamesOf,
   stateReceiptsThroughLinks,
 } from './funding.ts';
 
@@ -284,5 +289,47 @@ describe('stateReceiptsThroughLinks', () => {
       stateReceiptsThroughLinks(db, 'ZZ', [{ linkKey: 'a', cycle: 2025, stateFilerId: 'F' }], []),
     );
     expect(noChannel.statements).toEqual([]);
+  });
+});
+
+describe('spendingPayeesOf', () => {
+  async function payee(
+    db: Db,
+    p: { key: string; line: string; name: string; cents: number },
+  ): Promise<void> {
+    await db.execute(
+      sql`insert into money_spending_payees (id, source_key, line_source_key, scope, cycle, purpose,
+            payee_name, payee_entity, amount_cents, count, latest_date, source_url, checked_at)
+          values (${newId()}::uuid, ${p.key}, ${p.line}, 'federal', 2026, 'advertising', ${p.name},
+            'ORG', ${p.cents}, 1, '2026-05-01', 'https://fixture.example.test/f/1',
+            '2026-10-01T00:00:00Z'::timestamptz)`,
+    );
+  }
+
+  it('reads only the payees of the lines given, by line, amount descending, then name', async () => {
+    const db = getTestDb();
+    await payee(db, { key: 'p:1', line: 'line:a', name: 'Fixture B Org', cents: 100 });
+    await payee(db, { key: 'p:2', line: 'line:a', name: 'Fixture A Org', cents: 100 });
+    await payee(db, { key: 'p:3', line: 'line:a', name: 'Fixture C Org', cents: 900 });
+    await payee(db, { key: 'p:4', line: 'line:other', name: 'Fixture Unread Org', cents: 5_000 });
+    const rows = await spendingPayeesOf(db, ['line:a']);
+    expect(rows.map((r) => [r.payeeName, r.amountCents])).toEqual([
+      ['Fixture C Org', 900],
+      ['Fixture A Org', 100],
+      ['Fixture B Org', 100],
+    ]);
+    expect(rows[0]).toMatchObject({ lineKey: 'line:a', cycle: 2026, latestDate: '2026-05-01' });
+    expect(await spendingPayeesOf(db, [])).toEqual([]);
+  });
+});
+
+describe('stateNamesOf', () => {
+  it("reads a state's stored jurisdiction name by its code and nothing for an unknown code", async () => {
+    const db = getTestDb();
+    await insertJurisdiction(db, { state: 'ZZ', kind: 'state', name: 'Fixture State ZZ' });
+    await insertJurisdiction(db, { state: 'ZZ', kind: 'county', name: 'Fixture County' });
+    const names = await stateNamesOf(db, ['ZZ', 'ZY']);
+    expect([...names]).toEqual([['ZZ', 'Fixture State ZZ']]);
+    expect(await stateNamesOf(db, [])).toEqual(new Map());
   });
 });

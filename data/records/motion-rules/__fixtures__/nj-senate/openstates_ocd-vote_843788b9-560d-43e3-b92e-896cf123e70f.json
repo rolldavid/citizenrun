@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-25 17:30:56.668346+00",
+      "2024-10-25 17:30:56.668385+00",
+      "{}",
+      "ocd-vote/843788b9-560d-43e3-b92e-896cf123e70f",
+      "",
+      "Reported out of Assembly committee with amendments",
+      "{passage}",
+      "2024-10-24T04:00:00+00:00",
+      "pass",
+      "ocd-bill/6cb616c7-0288-4e9b-9915-3aa6419fffde",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "SR98_upper_Reported_out_of_Assembly_committee_with_amendments_SSG"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "04020d41-8129-4fd7-a96c-a084a238e144",
+        "yes",
+        "4",
+        "ocd-vote/843788b9-560d-43e3-b92e-896cf123e70f"
+      ],
+      [
+        "91e13c49-36fa-4820-aa60-53ec01492448",
+        "no",
+        "0",
+        "ocd-vote/843788b9-560d-43e3-b92e-896cf123e70f"
+      ],
+      [
+        "38f82954-f260-408b-a7d6-e646bbdcbdf0",
+        "other",
+        "1",
+        "ocd-vote/843788b9-560d-43e3-b92e-896cf123e70f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-05-09 20:59:10.010195+00",
+      "2024-10-29 17:20:40.781074+00",
+      "{}",
+      "ocd-bill/6cb616c7-0288-4e9b-9915-3aa6419fffde",
+      "SR 98",
+      "Commemorates 45th anniversary of enactment of Taiwan Relations Act and 35th anniversary of New Jersey-Taiwan sister state relationship.",
+      "{resolution}",
+      "{COMMEMORATIO,\"INTERNAT AFF\"}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-05-09T04:00:00+00:00",
+      "2024-10-28T04:00:00+00:00",
+      "Filed with Secretary of State",
+      "2024-10-28T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a3331f93-7b9a-4ac5-81f7-e1ef3288699c",
+        "Introduced Version",
+        "",
+        "ocd-bill/6cb616c7-0288-4e9b-9915-3aa6419fffde",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

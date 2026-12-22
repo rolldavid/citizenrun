@@ -114,7 +114,7 @@ export const NO_FEE = cite(
 export const WRITE_IN_COUNTS = cite(
   'MCA 13-38-201(4)(c)',
   mca(13, 38, 2, 1),
-  'write-in votes for a precinct committee representative may be counted as specified in 13-15-206 (5) only if the individual whose name is written in has filed a declaration of intent as a write-in candidate by the deadline prescribed in 13-10-211 (1);',
+  'write-in votes for a precinct committee representative may be counted as specified in 13-15-206(5) only if the individual whose name is written in has filed a declaration of intent as a write-in candidate by the deadline prescribed in 13-10-211(1);',
 );
 /** The county canvass, within 14 days after the election. */
 export const COUNTY_CANVASS = cite(
@@ -227,23 +227,35 @@ function isPrimary(contest: ContestRef): boolean {
   return contest.kind === 'primary' && primaryDate(yearOf(contest.date)) === contest.date;
 }
 
+const DECLARATION_ONLY = cite(
+  'MCA 13-10-201(3)',
+  mca(13, 10, 2, 1),
+  '(3) Each candidate shall sign the declaration and send with it the required filing fee or, in the case of an indigent candidate, send with it the documents required by 13-10-203.',
+);
+const WITHDRAWAL = cite(
+  'MCA 13-10-325(1)(b)',
+  mca(13, 10, 3, 25),
+  '(b) A candidate may not withdraw after the candidate filing deadline established in 13-10-201(7).',
+);
+
 /**
  * The declaration for nomination, in the window of 13-10-201(7). Both texts count whole weeks and
  * days back from a Tuesday, so each date falls on one weekday every year.
  */
 function declarationTrack(rule: WindowRule, primary: IsoDate): TrackOut {
+  const closes = addDays(primary, -rule.closesDays);
   return {
     track: 'party_primary',
     opensOn: computed(addDays(primary, -rule.opensDays), rule.window),
-    closesOn: computed(addDays(primary, -rule.closesDays), rule.window),
+    closesOn: computed(closes, rule.window),
     closesTime: computed(FIVE_PM, rule.window),
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, DECLARATION_ONLY),
     alternatives: [],
     whereToFile: computed('the county election administrator', WHERE_TO_FILE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(closes, WITHDRAWAL),
   };
 }
 
@@ -257,9 +269,9 @@ function writeInTrack(deadline: Citation, primary: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, deadline),
     alternatives: [],
-    whereToFile: computed('the county election administrator', WHERE_TO_FILE),
+    whereToFile: computed('the county election administrator', COUNTY_INTENT),
     withdrawalDeadline: null,
   };
 }
@@ -334,14 +346,80 @@ const PARTY_OFFICE_PLAN: Versioned<RunPlanTemplate> = {
   },
 };
 
+// A private election or appointment is not the county-administered primary.
+// The declaration of intent has its own methods and deadline. Section
+// 13-10-201(7)'s 105-day opening expressly excepts 13-10-211.
+const PARTY_CHOICE = cite(
+  'MCA 13-38-201(3)',
+  mca(13, 38, 2, 1),
+  "(3) If a political party chooses to elect precinct committee representatives, the party may: (a) administer the election itself as provided in the party's rules; or (b) elect precinct committee representatives in a primary election, subject to 13-10-209 and subsection (4) of this section.",
+);
+// County administrators can provide the current prescribed blank. This is a
+// separate step from filing a precinct declaration with the county. The
+// electronic exception in subsection (3) is for Secretary of State filings.
+const REQUEST_BLANK = cite(
+  'MCA 13-10-201(6)(c) (obtaining the nomination form)',
+  mca(13, 10, 2, 1),
+  'The secretary of state and election administrator shall furnish declaration for nomination forms to individuals requesting them.',
+);
+const ACKNOWLEDGMENT = cite(
+  'MCA 13-10-201(3) (acknowledgment of a county filing)',
+  mca(13, 10, 2, 1),
+  'the declaration for nomination must be acknowledged by an officer empowered to acknowledge signatures or by the officer of the office at which the filing is made.',
+);
+
+const PRIMARY_PLAN: RunPlanTemplate = {
+  ...PARTY_OFFICE_PLAN.rule,
+  validFrom: '2026-12-20',
+  steps: [
+    step('check_eligibility', 'always', null, [], RESIDENT_VOTER),
+    step('choose_ballot_line', 'partisan', null, [], PARTY_CHOICE),
+    step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
+    step('prepare_declaration', 'always', 'closes_on', ['declaration'], REQUEST_BLANK),
+    step('pay_filing_fee', 'fee', 'closes_on', [], null),
+    step('file_paperwork', 'always', 'closes_on', [], ACKNOWLEDGMENT),
+    step('confirm_on_ballot', 'always', null, [], null),
+  ],
+};
+
+// Quote the method list only. The lead-in also names the Secretary of
+// State, who is not the recipient of a single-county precinct filing.
+const INTENT_DELIVERY = cite(
+  'MCA 13-10-211(5) (delivery of the completed, signed declaration to the county election administrator)',
+  mca(13, 10, 2, 11),
+  '(a) by facsimile transmission; (b) in person; (c) by mail; or (d) by electronic mail.',
+  HB_207_FROM,
+);
+const COUNTY_INTENT = cite(
+  'MCA 13-10-201(2)(b) via 13-10-211(1)',
+  mca(13, 10, 2, 1),
+  WHERE_TO_FILE.quote,
+  HB_207_FROM,
+);
+
+const WRITE_IN_PLAN: RunPlanTemplate = {
+  ...PARTY_OFFICE_PLAN.rule,
+  validFrom: '2026-12-20',
+  steps: [
+    step('check_eligibility', 'always', null, [], RESIDENT_VOTER),
+    step('choose_ballot_line', 'partisan', null, [], PARTY_CHOICE),
+    step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
+    step('prepare_declaration', 'always', 'closes_on', ['declaration'], WRITE_IN_COUNTS),
+    step('pay_filing_fee', 'fee', 'closes_on', [], null),
+    step('file_paperwork', 'always', 'closes_on', [], INTENT_DELIVERY),
+    step('confirm_on_ballot', 'always', null, [], null),
+  ],
+};
+
 function runPlan(
   officeTypeId: string,
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (officeTypeId !== PARTY_OFFICE_TYPE || track !== 'party_primary') {
-    return null;
-  }
+  if (officeTypeId !== PARTY_OFFICE_TYPE) return null;
+  if (track === 'write_in') return on >= WRITE_IN_PLAN.validFrom ? WRITE_IN_PLAN : null;
+  if (track !== 'party_primary') return null;
+  if (on >= PRIMARY_PLAN.validFrom) return PRIMARY_PLAN;
   if (on < PARTY_OFFICE_PLAN.validFrom) {
     return null;
   }

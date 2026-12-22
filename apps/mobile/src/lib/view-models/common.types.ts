@@ -7,6 +7,8 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
+import type { ShareMenuExtraId } from '@/lib/share-menu';
+
 /** An internal path that passes safeInternalPath. */
 export type Href = string;
 
@@ -50,7 +52,7 @@ export type Paged<T> = {
   onRetryMore: () => void;
 };
 
-/** A suggested account, person or office, with its public reason (R-117); offices once they are suggested (R-077). */
+/** A suggested account, person or office, with its public reason; offices once they are suggested. */
 export type SuggestionEntry =
   | {
       kind: 'user';
@@ -108,6 +110,7 @@ export type ShareMenuItemId = 'shareImage' | 'shareLink' | 'copyLink' | 'downloa
 export type ShareMenuViewModel = {
   open: boolean;
   items: readonly ShareMenuItemId[]; // what the device can do, in the menu's order
+  extraItems: readonly { id: ShareMenuExtraId; onSelect: () => void }[]; // after items: repost, office share, message
   notice: { seq: number; kind: 'copied' | 'failed' } | null; // a new seq is a new toast, shown once
   onSelect: (id: ShareMenuItemId) => void; // runs the item on the share the hook prepared
   onClose: () => void; // closes the menu and releases every prepared share of that opening

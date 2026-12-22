@@ -19,7 +19,13 @@ import { holdMoneyRow } from '../data/person-money';
 import { FundingSectionBlock } from '../screens/funding-section-screen';
 import { PersonFundingScreen } from '../screens/person-funding-screen';
 
-import { fundingState } from './funding-section.fixtures';
+import {
+  fundingCampaignSpending,
+  fundingLobbying,
+  fundingLocalScope,
+  fundingSources,
+  fundingState,
+} from './funding-section.fixtures';
 import type { FundingSectionData, FundingSectionModel } from './funding-section.types';
 import {
   COMMITTEE_A,
@@ -3130,5 +3136,75 @@ describe('useFundingSection', () => {
       });
       expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.status).toBe('ready');
     });
+  });
+});
+
+describe('the depth families', () => {
+  /** A fixture's answer, served by the stub as E-FND-01's. */
+  function served(money: PersonMoney): PersonMoney {
+    return { ...money, personId: ID };
+  }
+
+  it('scope names and systems pass through', async () => {
+    const money = served(fundingLocalScope.data.money);
+    answer(json(200, money));
+    const hook = render();
+    await waitFor(() => {
+      expect(hook.result.current?.status).toBe('ready');
+    });
+    const data = readyOf(hook.result.current);
+    expect(data.money.scopeViews).toEqual([
+      { scope: 'WA', level: 'state', name: 'Washington', system: 'Fixture Disclosure Commission' },
+      {
+        scope: 'WA-FIXCO',
+        level: 'local',
+        name: 'Fixture County',
+        system: 'Fixture County Elections Office',
+      },
+    ]);
+    // The control lists the scopes in the same order as their views.
+    expect(data.scope?.options).toEqual(data.money.scopeViews.map((view) => view.scope));
+    expect(data.scope?.value).toBe('WA-FIXCO');
+  });
+
+  it('sources pass through', async () => {
+    const money = served(fundingSources.data.money);
+    answer(json(200, money));
+    const hook = render();
+    await waitFor(() => {
+      expect(hook.result.current?.status).toBe('ready');
+    });
+    const [period] = readyOf(hook.result.current).money.periods;
+    const [sent] = money.periods;
+    expect(period?.sources).toEqual(sent?.sources);
+    expect(period?.sourceLines).toEqual(sent?.sourceLines);
+    // Largest share first, as sent, then the share that could not be classified.
+    expect(period?.sourceLines?.groups.map((group) => group.code)).toEqual([
+      'health',
+      'education',
+      'real_estate',
+      'environment',
+      'not_classified',
+    ]);
+  });
+
+  it('spending and lobbying pass through', async () => {
+    const spending = served(fundingCampaignSpending.data.money);
+    answer(json(200, spending));
+    const hook = render();
+    await waitFor(() => {
+      expect(hook.result.current?.status).toBe('ready');
+    });
+    expect(readyOf(hook.result.current).money.periods[0]?.spending).toEqual(
+      spending.periods[0]?.spending,
+    );
+    queryClientFake.reset();
+    const lobbying = served(fundingLobbying.data.money);
+    answer(json(200, lobbying));
+    const next = render();
+    await waitFor(() => {
+      expect(next.result.current?.status).toBe('ready');
+    });
+    expect(readyOf(next.result.current).money.lobbying).toEqual(lobbying.lobbying);
   });
 });

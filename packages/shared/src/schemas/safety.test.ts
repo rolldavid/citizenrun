@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CreateClientErrorBodySchema,
   CreateReportResponseSchema,
+  REPORT_INPUT_TARGET_TYPES,
   REPORT_REASONS,
   ReportInputSchema,
 } from './safety.ts';
@@ -38,15 +39,57 @@ describe('ReportInputSchema', () => {
   });
 
   it('report targets of this milestone', () => {
-    for (const targetType of ['post', 'comment', 'user', 'person', 'declaration']) {
+    for (const targetType of [
+      'post',
+      'comment',
+      'user',
+      'message',
+      'conversation',
+      'person',
+      'declaration',
+      'candidacy',
+    ]) {
       expect(ReportInputSchema.safeParse({ ...REPORT, targetType }).success, targetType).toBe(true);
     }
-    for (const targetType of ['message', 'conversation', 'candidacy', 'office']) {
+    for (const targetType of ['office', 'election']) {
       expect(ReportInputSchema.safeParse({ ...REPORT, targetType }).success, targetType).toBe(
         false,
       );
     }
     expect(ReportInputSchema.safeParse({ ...REPORT, targetId: 'x' }).success).toBe(false);
+  });
+
+  it('message and conversation targets parse', () => {
+    expect(REPORT_INPUT_TARGET_TYPES).toEqual([
+      'post',
+      'comment',
+      'user',
+      'message',
+      'conversation',
+      'person',
+      'declaration',
+      'candidacy',
+    ]);
+    for (const targetType of ['message', 'conversation'] as const) {
+      const body = { targetType, targetId: TARGET_ID, reason: 'harassment' } as const;
+      expect(ReportInputSchema.parse(body)).toEqual(body);
+    }
+    // A conversation is named by its id, a uuid like every target.
+    expect(
+      ReportInputSchema.safeParse({ ...REPORT, targetType: 'conversation', targetId: 'c-1' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('a candidacy target parses', () => {
+    const body = {
+      targetType: 'candidacy',
+      targetId: TARGET_ID,
+      reason: 'voting_misinfo',
+    } as const;
+    expect(ReportInputSchema.parse(body)).toEqual(body);
+    const unknown = ReportInputSchema.safeParse({ ...REPORT, targetType: 'office' });
+    expect(unknown.error?.issues.map((issue) => issue.path)).toEqual([['targetType']]);
   });
 
   it('report note', () => {

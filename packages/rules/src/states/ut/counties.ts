@@ -30,6 +30,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withUtahFilingOfficer } from './filing-officer.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 
 export const UT_COUNTY_PARTISAN = 'ut_county_partisan';
@@ -330,6 +331,12 @@ function declarationPeriod(date: IsoDate, holidays: StateHolidays): Period {
 // The signature path of 20A-9-408: a notice of intent filed in the declaration period opens the
 // gathering, and a county office race needs signatures of 3% of the party's eligible voters. The
 // deadline is set by each party's county convention date (20A-9-408(12)), so it is not computed.
+const SIGNATURE_PATH = cite(
+  '20A-9-408',
+  '(3)(a)',
+  'during the applicable declaration of candidacy filing period described in Section 20A-9-201.5, and before gathering signatures under this section, file with the filing officer on a form approved by the lieutenant governor a notice of intent to gather signatures for candidacy',
+  '2026-05-06',
+);
 const COUNTY_SIGNATURES = cite(
   '20A-9-408',
   '(8)(b)(vi)',
@@ -506,8 +513,11 @@ function partyTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     opensOn: period.opens,
     closesOn: period.closes,
     closesTime: fivePm(period.closes.citation),
-    // The gathering opens on the day each candidate files a notice of intent (20A-9-408(8)(b)).
-    petitionOpens: null,
+    // The notice of intent is filed in the declaration period (20A-9-408(3)(a)), opening gathering.
+    petitionOpens:
+      contest.date >= SIGNATURE_PATH.validFrom
+        ? computed(period.opens.value, SIGNATURE_PATH)
+        : null,
     petitionDue: null,
     // 20A-9-201(8)(a)(ii): $50 plus 1/8 of 1% of the full term's salary, which no fee rule states.
     fee: null,
@@ -535,15 +545,16 @@ function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackO
 }
 
 function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
+  const { citation } = selectVersion(WRITE_IN_VERSIONS, contest.date);
   return track({
     track: 'write_in',
     opensOn: null,
     closesOn: writeInDue(contest.date, holidays),
-    closesTime: fivePm(selectVersion(WRITE_IN_VERSIONS, contest.date).citation),
+    closesTime: fivePm(citation),
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, citation),
   });
 }
 
@@ -714,7 +725,8 @@ export const utCountiesPart: StateRulesPart = {
   trackSets: [UT_COUNTY_PARTISAN],
   runPlanOfficeTypes: UT_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
+  filingTracks: ({ office, contest }, holidays) =>
+    withUtahFilingOfficer(office, filingTracks(office, contest, holidays)),
   certificationDate: ({ contest }, holidays) => certificationDate(contest, holidays),
   runPlan,
 };

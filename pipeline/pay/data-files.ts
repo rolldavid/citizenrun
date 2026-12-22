@@ -6,6 +6,7 @@ import { RefIdSchema, SafeUrlSchema, text } from '@citizenrun/shared';
 import { z } from 'zod';
 import { dataDir } from '../lib/paths.ts';
 import { DataFileError, readYamlFile } from '../lib/yaml.ts';
+import { ServiceScheduleSchema } from './service-schedule.ts';
 import { PayEntrySchema, cited } from '../templates/schema.ts';
 
 const StateSchema = z.string().regex(/^[A-Z]{2}$/);
@@ -41,7 +42,21 @@ export const StatutePayEntrySchema = z
       population_min: z.int().min(0).nullable(),
       population_max: z.int().min(0).nullable(),
     }),
-    pay: PayEntryFixedSchema.nullable(),
+    pay: z
+      .union([
+        PayEntryFixedSchema,
+        PayEntryFixedSchema.extend({
+          kind: z.literal('stipend'),
+          period: z.literal('day'),
+          amount_cents: z.int().positive(),
+        }),
+      ])
+      .nullable(),
+    service_schedule: ServiceScheduleSchema.optional(),
+    // A statutory daily amount requires a separately cited entitlement.
+    service_basis: z
+      .strictObject({ source_url: SafeUrlSchema, quote: text(2000), citation: text(300) })
+      .optional(),
     pay_max: PayMaxEntrySchema.nullable(),
     benefits: z
       .strictObject({
@@ -57,6 +72,31 @@ export const StatutePayEntrySchema = z
     (e) =>
       e.applies_to.jurisdiction_kind !== 'state' || e.applies_to.template_key_pattern !== undefined,
     { message: 'state-level schedules must identify their office templates' },
+  )
+  .refine(
+    (e) =>
+      e.pay?.period === 'day'
+        ? e.service_basis !== undefined &&
+          e.applies_to.template_key_pattern !== undefined &&
+          e.service_basis.source_url !== e.pay.source_url
+        : e.service_basis === undefined,
+    {
+      message:
+        'a daily service rate requires both the entitlement and the amount for a specific template',
+    },
+  )
+  .refine(
+    (e) =>
+      !e.service_schedule ||
+      (e.pay === null &&
+        e.pay_max === null &&
+        e.applies_to.jurisdiction_kind !== null &&
+        e.applies_to.template_key_pattern !== undefined &&
+        e.office_types.length === 1),
+    {
+      message:
+        'scope a variable schedule to a single type and specific template without a flat amount or ceiling',
+    },
   )
   .refine((e) => e.pay === null || e.pay_max === null || e.pay.kind !== 'none', {
     message: 'an entry with a pay maximum has no pay of kind none',

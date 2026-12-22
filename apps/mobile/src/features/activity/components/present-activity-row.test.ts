@@ -1,8 +1,10 @@
+import { illustrationFor } from '@citizenrun/cards';
 import { createI18n, relativeAge } from '@citizenrun/shared';
 import type {
   ActivityOfficeRef,
   ActivityPostRef,
   NotificationView,
+  PersonSummary,
   TFunction,
   UserSummary,
 } from '@citizenrun/shared';
@@ -134,8 +136,59 @@ const EXPORT_READY: NotificationView = {
   subjectId: '01890000-0000-7000-8000-000000001792',
 };
 
+/** An invented person a filing made, with no account behind the profile. */
+const ORTIZ: PersonSummary = {
+  id: '01890000-0000-7000-8000-000000001780',
+  slug: 'fixture-candidate-ortiz',
+  name: 'Fixture Candidate Ortiz',
+  party: null,
+  partyLabel: {
+    kind: 'unknown',
+    key: null,
+    name: null,
+    lines: [],
+    sourceUrl: null,
+    asOf: null,
+    stale: false,
+    conflict: false,
+  },
+  photo: null,
+  photoCredit: null,
+  claimed: false,
+  rosterOnly: false,
+  retiredAt: null,
+  viewer: { following: false },
+};
+const CANDIDACY_ID = '01890000-0000-7000-8000-000000001781';
+const CLAIM_ID = '01890000-0000-7000-8000-000000001782';
+
+const FILED: NotificationView = {
+  ...COMMON,
+  type: 'new_filing',
+  office: TREASURER,
+  person: ORTIZ,
+  candidacyId: CANDIDACY_ID,
+};
+
+const PROMPT: NotificationView = {
+  ...COMMON,
+  pinned: true,
+  type: 'claim_prompt',
+  office: TREASURER,
+  person: ORTIZ,
+  candidacyId: CANDIDACY_ID,
+};
+
+function decided(decision: 'approved' | 'rejected' | 'revoked'): NotificationView {
+  return { ...COMMON, type: 'claim_decision', person: ORTIZ, claimId: CLAIM_ID, decision };
+}
+
 function rowOf(notification: NotificationView, onOpen: () => void = () => undefined): ActivityRow {
   return { notification, href: activityHref(notification), action: null, onOpen };
+}
+
+function onOpen(): void {
+  // A row nobody opens.
 }
 
 /** A row about these people: the newest first, and `actorCount` of them in all. */
@@ -303,7 +356,7 @@ describe('presentActivityRow', () => {
     expect(props?.pinned).toBe(true);
     expect(props?.unread).toBe(true);
     // Every row says how long ago, a pinned one too.
-    expect(props?.ageLabel).toBe('56m');
+    expect(props?.ageLabel).toBe(relativeAge(CREATED, NOW, 'en', t));
     expect(props?.accessibleText).toBe(
       'The filing details for Fixture County Treasurer changed. Check your run plan.',
     );
@@ -317,7 +370,7 @@ describe('presentActivityRow', () => {
     expect(read.pinned).toBe(true);
     const props = presentActivityRow(rowOf(read), t, ctx, 'day');
     expect(props?.pinned).toBe(false);
-    expect(props?.ageLabel).toBe('56m');
+    expect(props?.ageLabel).toBe(relativeAge(CREATED, NOW, 'en', t));
     expect(props?.unread).toBe(false);
     // The place decides alone: a row with no stored flag is pinned where the pinned list holds it.
     expect(presentActivityRow(rowOf(DECLARED), t, ctx, 'pinned')?.pinned).toBe(true);
@@ -392,6 +445,69 @@ describe('presentActivityRow', () => {
     const alone = presentActivityRow(rowOf({ ...by([BELL], 4), type: 'follow' }), t, ctx, 'day');
     expect(alone?.leading.kind).toBe('avatar');
     expect(alone?.accessibleText).toBe('@test_bell and 3 other people followed you.');
+  });
+
+  it('a single repost row reads the single sentence and names who reposted', () => {
+    const one = presentActivityRow(
+      rowOf({ ...by([BELL]), type: 'repost', post: POST }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(one?.accessibleText).toBe('@test_bell reposted your post.');
+    expect(saidOf(one?.text)).toBe(one?.accessibleText);
+    expect(strongOf(one?.text)).toEqual(['@test_bell']);
+    // Nothing of the post or of a line added to the repost stands under it.
+    expect(underOf(one?.text)).toBeNull();
+    expect(one?.leading).toEqual({
+      kind: 'avatar',
+      image: null,
+      name: 'Bell Fixture',
+      handle: 'test_bell',
+    });
+    expect(one?.followBack).toBeNull();
+    expect(one?.pinned).toBe(false);
+    expect(one?.unread).toBe(true);
+    expect(one?.ageLabel).toBe('56m');
+  });
+
+  it('a grouped repost row reads the grouped sentence with count 2 for three actors and two avatars', () => {
+    const three = presentActivityRow(
+      rowOf({ ...by([BELL, CRUZ], 3), type: 'repost', post: POST }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(three?.accessibleText).toBe('@test_bell and 2 other people reposted your post.');
+    expect(saidOf(three?.text)).toBe(three?.accessibleText);
+    // One name in the strong face: never a second person's.
+    expect(strongOf(three?.text)).toEqual(['@test_bell']);
+    expect(three?.leading).toEqual({
+      kind: 'avatars',
+      people: [
+        { kind: 'avatar', image: null, name: 'Bell Fixture', handle: 'test_bell' },
+        { kind: 'avatar', image: null, name: null, handle: 'test_cruz' },
+      ],
+    });
+    // Two people: the one named and one other.
+    expect(said({ ...by([BELL, CRUZ]), type: 'repost', post: POST })).toBe(
+      '@test_bell and 1 other person reposted your post.',
+    );
+    // Nobody left to name: no row.
+    expect(
+      presentActivityRow(rowOf({ ...by([]), type: 'repost', post: POST }), t, ctx, 'day'),
+    ).toBeNull();
+  });
+
+  it('a repost row opens its href', () => {
+    const notification: NotificationView = { ...by([BELL]), type: 'repost', post: POST };
+    const onOpen = vi.fn();
+    const props = presentActivityRow({ ...rowOf(notification), onOpen }, t, ctx, 'day');
+    // The original post: the one the viewer wrote.
+    expect(props?.href).toBe(`/p/${POST.id}`);
+    expect(props?.href).toBe(activityHref(notification));
+    props?.onPress?.();
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
   it('a comment and a reply quote how they start', () => {
@@ -572,10 +688,179 @@ describe('presentActivityRow', () => {
     );
   });
 
+  it('words a new filing', () => {
+    const props = presentActivityRow(rowOf(FILED), t, ctx, 'day');
+    expect(props?.accessibleText).toBe('Someone filed for Fixture County Treasurer.');
+    expect(saidOf(props?.text)).toBe(props?.accessibleText);
+    expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
+    // The office's own drawing stands before the sentence.
+    expect(typeof illustrationFor('county-treasurer')).toBe('string');
+    expect(props?.leading).toEqual({
+      kind: 'office',
+      illustration: illustrationFor('county-treasurer'),
+    });
+    expect(props?.href).toBe('/c/fixture-candidate-ortiz');
+    expect(props?.ageLabel).toBe(relativeAge(CREATED, NOW, 'en', t));
+    // Nothing is offered beside it, and it says no more than that someone filed.
+    expect(props?.claim).toBeNull();
+    expect(props?.followBack).toBeNull();
+    expect(props?.accessibleText).not.toMatch(/just|Ortiz/);
+  });
+
+  it('words a claim prompt', () => {
+    const onPress = vi.fn();
+    const row: ActivityRow = {
+      ...rowOf(PROMPT),
+      action: { kind: 'claim', status: 'idle', onPress },
+    };
+    // Unread, in the list of pinned rows: the notice form, with the action the row carries.
+    const pinned = presentActivityRow(row, t, ctx, 'pinned');
+    expect(pinned?.accessibleText).toBe('Someone filed for Fixture County Treasurer. Is this you?');
+    expect(saidOf(pinned?.text)).toBe(pinned?.accessibleText);
+    expect(strongOf(pinned?.text)).toEqual(['Fixture County Treasurer']);
+    expect(pinned?.pinned).toBe(true);
+    expect(pinned?.claim).toEqual({ status: 'idle', onPress });
+    expect(pinned?.href).toBe('/c/fixture-candidate-ortiz');
+    // Opened, it arrives under its day: an ordinary row with the office's tile and the same action.
+    const opened = presentActivityRow(
+      { ...row, notification: { ...PROMPT, read: true } },
+      t,
+      ctx,
+      'day',
+    );
+    expect(opened?.pinned).toBe(false);
+    expect(opened?.unread).toBe(false);
+    expect(opened?.leading).toEqual({
+      kind: 'office',
+      illustration: illustrationFor('county-treasurer'),
+    });
+    expect(opened?.claim).toEqual({ status: 'idle', onPress });
+    // A claim already sent says so, and a profile that cannot be claimed offers nothing.
+    const sent = presentActivityRow(
+      { ...row, action: { kind: 'claim', status: 'sent', onPress } },
+      t,
+      ctx,
+      'pinned',
+    );
+    expect(sent?.claim?.status).toBe('sent');
+    expect(presentActivityRow(rowOf(PROMPT), t, ctx, 'pinned')?.claim).toBeNull();
+    // Presenting a row presses nothing.
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('words each claim decision', () => {
+    const sentences = {
+      approved: 'Your claim to the profile of Fixture Candidate Ortiz was approved.',
+      rejected: 'Your claim to the profile of Fixture Candidate Ortiz was not approved.',
+      revoked: 'Your claim to the profile of Fixture Candidate Ortiz was withdrawn by an admin.',
+    } as const;
+    for (const decision of ['approved', 'rejected', 'revoked'] as const) {
+      const props = presentActivityRow(rowOf(decided(decision)), t, ctx, 'day');
+      expect(props?.accessibleText, decision).toBe(sentences[decision]);
+      expect(saidOf(props?.text), decision).toBe(sentences[decision]);
+      expect(strongOf(props?.text), decision).toEqual(['Fixture Candidate Ortiz']);
+      expect(props?.leading, decision).toEqual({ kind: 'icon', icon: 'check' });
+      expect(props?.href, decision).toBe('/c/fixture-candidate-ortiz');
+      expect(props?.claim, decision).toBeNull();
+    }
+    // A decision this build does not know is not drawn.
+    const unknown = { ...decided('approved'), decision: 'future_decision' };
+    expect(
+      presentActivityRow(rowOf(unknown as unknown as NotificationView), t, ctx, 'day'),
+    ).toBeNull();
+  });
+
+  it('words a single and a grouped help offer', () => {
+    const one = presentActivityRow(rowOf({ ...by([AMES]), type: 'help_offer' }), t, ctx, 'day');
+    expect(one?.accessibleText).toBe('@test_ames offered to help your campaign.');
+    expect(saidOf(one?.text)).toBe(one?.accessibleText);
+    expect(strongOf(one?.text)).toEqual(['@test_ames']);
+    expect(one?.leading).toEqual({
+      kind: 'avatar',
+      image: null,
+      name: 'Ames Fixture',
+      handle: 'test_ames',
+    });
+    expect(one?.href).toBe('/profile');
+    const three = presentActivityRow(
+      rowOf({ ...by([AMES, BELL, CRUZ]), type: 'help_offer' }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(three?.accessibleText).toBe(
+      '@test_ames and 2 other people offered to help your campaign.',
+    );
+    expect(saidOf(three?.text)).toBe(three?.accessibleText);
+    expect(strongOf(three?.text)).toEqual(['@test_ames']);
+    // Two faces stand for the three.
+    expect(three?.leading).toEqual({
+      kind: 'avatars',
+      people: [
+        { kind: 'avatar', image: null, name: 'Ames Fixture', handle: 'test_ames' },
+        { kind: 'avatar', image: null, name: 'Bell Fixture', handle: 'test_bell' },
+      ],
+    });
+    expect(said({ ...by([AMES, BELL]), type: 'help_offer' })).toBe(
+      '@test_ames and 1 other person offered to help your campaign.',
+    );
+    // An offer whose people are all gone has nobody to name.
+    expect(presentActivityRow(rowOf({ ...by([]), type: 'help_offer' }), t, ctx, 'day')).toBeNull();
+  });
+
+  it('words the links notices without a name', () => {
+    const sentences = {
+      links_approved: 'The new links on your candidate profile are live.',
+      links_rejected:
+        'The links you sent for your candidate profile were not approved. The earlier links stay.',
+    } as const;
+    for (const kind of ['links_approved', 'links_rejected'] as const) {
+      const about: NotificationView = {
+        ...COMMON,
+        type: 'account_notice',
+        notice: kind,
+        subjectType: 'person',
+        subjectId: ORTIZ.id,
+      };
+      const props = presentActivityRow(rowOf(about), t, ctx, 'day');
+      expect(props?.accessibleText, kind).toBe(sentences[kind]);
+      expect(saidOf(props?.text), kind).toBe(sentences[kind]);
+      // The row carries no person, so nothing in it is a name and no slot is left open.
+      expect(strongOf(props?.text), kind).toEqual([]);
+      expect(props?.accessibleText, kind).not.toMatch(/\{\{|Ortiz/);
+      expect(props?.leading, kind).toEqual({ kind: 'icon', icon: 'info' });
+      expect(props?.href, kind).toBe(`/c/${ORTIZ.id}`);
+    }
+  });
+
+  it('drops a type it does not know', () => {
+    const future = { ...COMMON, type: 'future_type' };
+    expect(
+      presentActivityRow(
+        { notification: future as unknown as NotificationView, href: null, action: null, onOpen },
+        t,
+        ctx,
+        'day',
+      ),
+    ).toBeNull();
+    // A kind the list knows and this screen has no sentence for is not drawn either.
+    expect(
+      presentActivityRow(
+        {
+          notification: { ...COMMON, type: 'new_vote' } as unknown as NotificationView,
+          href: null,
+          action: null,
+          onOpen,
+        },
+        t,
+        ctx,
+        'day',
+      ),
+    ).toBeNull();
+  });
+
   it('a kind this build does not draw', () => {
-    // A notice about links has no sentence in this build.
-    expect(presentActivityRow(rowOf(notice('links_approved', 'person')), t, ctx, 'day')).toBeNull();
-    // Nor has the removal of something that is not a post, a comment or a declaration.
+    // The removal of something that is not a post, a comment or a declaration has no sentence.
     expect(presentActivityRow(rowOf(notice('content_removed', 'user')), t, ctx, 'day')).toBeNull();
     // A declaration whose declarer is gone has nobody to name, and so has a like.
     expect(

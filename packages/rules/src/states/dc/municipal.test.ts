@@ -216,8 +216,9 @@ describe('District of Columbia municipal family', () => {
       petition?.petitionOpens,
       petition?.opensOn,
       petition?.fee,
-      petition?.withdrawalDeadline,
-    ]).toEqual([null, null, null, null]);
+      petition?.withdrawalDeadline?.value,
+    ]).toEqual([null, null, null, '2026-09-10']);
+    expect(petition?.withdrawalDeadline?.citation.citation).toBe('3 DCMR § 603.4');
   });
 
   it('a contest other than the regular general election gives no papers', () => {

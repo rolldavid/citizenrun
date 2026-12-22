@@ -6,6 +6,7 @@
 // each district's years have those years here, by template key; a district whose years no source
 // gives has no contest (D-923). No write-in track is given: no section read asks a write-in
 // candidate to file.
+import { localNominationFee } from './local-fee.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -329,16 +330,16 @@ const FIVE_PM = '17:00';
 
 function partyTrack(office: OfficeRef, year: number): TrackOut {
   const primary = primaryDate(year);
+  const opens = daysBefore(primary, 92);
   const closes = computed(daysBefore(primary, 74), PARTY_FILING);
   return {
     track: 'party_primary',
-    opensOn: computed(daysBefore(primary, 92), PARTY_FILING),
+    opensOn: computed(opens, PARTY_FILING),
     closesOn: closes,
     closesTime: computed(FIVE_PM, PARTY_FILING),
     petitionOpens: null,
     petitionDue: closes,
-    // Iowa Code chapter 43 sets no filing fee; none is written ("not known yet" is not a fee).
-    fee: null,
+    fee: localNominationFee(opens),
     signatures: signaturesFor(office, year),
     alternatives: [],
     whereToFile: computed('the county auditor, the county commissioner of elections', COMMISSIONER),
@@ -348,15 +349,16 @@ function partyTrack(office: OfficeRef, year: number): TrackOut {
 
 function petitionTrack(office: OfficeRef, year: number, general: IsoDate): TrackOut {
   const primary = primaryDate(year);
+  const opens = daysBefore(primary, 92);
   const closes = computed(primary, PETITION_FILING);
   return {
     track: 'independent',
-    opensOn: computed(daysBefore(primary, 92), PETITION_FILING),
+    opensOn: computed(opens, PETITION_FILING),
     closesOn: closes,
     closesTime: computed(FIVE_PM, PETITION_FILING),
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: localNominationFee(opens),
     signatures: signaturesFor(office, year),
     alternatives: [],
     whereToFile: computed('the county auditor, the county commissioner of elections', COMMISSIONER),

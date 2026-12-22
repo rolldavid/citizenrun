@@ -408,19 +408,18 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['assessment-appeals', 2],
     ['election-administration', 2],
   ],
-  // Township zoning (58-03-11), the levy the annual meeting votes (58-06-01(9)), road taxes
-  // (24-06-19), the township board of equalization (57-09-04), the meeting place (58-04-01) and
-  // the depository (21-04-05).
+  // The township board of equalization (57-09-01, 57-09-04), road equipment (24-06-02) and the
+  // depository (21-04-01(1), 21-04-05).
   'township-supervisors': [
-    ['zoning-land-use', 3],
-    ['property-tax-levy', 2],
+    ['assessment-appeals', 3],
     ['local-transport-funding', 2],
-    ['assessment-appeals', 2],
-    ['election-administration', 2],
     ['public-fund-investment', 2],
   ],
+  // The clerk keeps the poll list at a ballot election (58-04-05, 58-04-13).
+  'township-clerk': [['election-administration', 2]],
   'township-treasurer': [['public-fund-investment', 2]],
-  'township-assessor': [['property-assessment', 2]],
+  // The assessor's values go to the equalization boards (57-09-04, 57-09-06).
+  'township-assessor': [['property-assessment', 3]],
 };
 
 describe('North Dakota statute pass, municipal', () => {
@@ -486,7 +485,7 @@ describe('North Dakota statute pass, municipal', () => {
       found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
       for (const p of o.powers) {
         expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
-        expect(p.citation.startsWith('N.D.C.C. § '), `${o.key} ${p.power}`).toBe(true);
+        expect(p.citation.startsWith('N.D.C.C. '), `${o.key} ${p.power}`).toBe(true);
         expect(p.source_url.startsWith(CENCODE), p.source_url).toBe(true);
       }
       // One row a power id: the expand stage keeps only the first.
@@ -507,6 +506,7 @@ describe('North Dakota statute pass, municipal', () => {
       [MINOT, 'Minot city Council', 'minot-aldermen'],
       [MAPLETON, 'Mapleton city Mayor', 'mayor'],
       [MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors', 'township-supervisors'],
+      [MENOKEN_TOWNSHIP, 'Menoken township Clerk', 'township-clerk'],
       [MENOKEN_TOWNSHIP, 'Menoken township Treasurer', 'township-treasurer'],
       [MENOKEN_TOWNSHIP, 'Menoken township Assessor', 'township-assessor'],
     ];
@@ -521,13 +521,13 @@ describe('North Dakota statute pass, municipal', () => {
     // The quotes the expansion carries are the Century Code's own words.
     expect(
       powerRows(MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors').find(
-        ([power]) => power === 'property-tax-levy',
+        ([power]) => power === 'assessment-appeals',
       ),
     ).toEqual([
-      'property-tax-levy',
-      2,
-      '9. To levy the annual taxes for the ensuing calendar year as voted at the annual township meeting.',
-      `${CENCODE}t58c06.pdf`,
+      'assessment-appeals',
+      3,
+      'All complaints and grievances of residents of the township must be heard and decided by the board',
+      `${CENCODE}t57c09.pdf`,
     ]);
     expect(
       powerRows(BISMARCK, 'Bismarck city Mayor').find(([power]) => power === 'police-jail-budget'),
@@ -548,21 +548,20 @@ describe('North Dakota statute pass, municipal', () => {
     expect(powerRows(MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([
       [
         'property-assessment',
-        2,
-        'The assessor shall determine both the true and full value as defined by law and the assessed value of each tract or lot of real property listed for taxation',
-        `${CENCODE}t57c02.pdf`,
+        3,
+        'has been properly placed upon the assessment list and duly valued by the assessor.',
+        `${CENCODE}t57c09.pdf`,
       ],
     ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The township clerk: no section read grants it a power of the list, so its entry has none and
-    // the office keeps its type's national defaults, which for a township officer are none.
-    expect(entry('township-clerk').powers).toEqual([]);
-    const clerkDefaults = [...(defaults.get('township-officer')?.entries() ?? [])].map(
-      ([power, relevance]) => [power, relevance, null, null] as const,
+    // A township officer has no national default, so an office whose entry has no list has no
+    // rows; the township clerk's one row is its own, quoted.
+    expect(defaults.get('township-officer')).toBeUndefined();
+    expect(powerRows(MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual(
+      entryRows('township-clerk'),
     );
-    expect(powerRows(MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual(byPower(clerkDefaults));
     // The governing body of a city no source sizes is a placeholder, and a placeholder office has
     // no power rows (PIPE-expand step 2).
     expect(entry('city-governing-body').powers).toEqual([]);

@@ -4,6 +4,7 @@ export { createS3Client } from './client.ts';
 export type { S3BucketConfig } from './client.ts';
 export { ensureBucket } from './ensure-bucket.ts';
 export { MEDIA_URL_EXPIRES_S, MEDIA_URL_WINDOW_MS, mediaUrl } from './media-url.ts';
+export { messageMediaKeys } from './message-keys.ts';
 export {
   avatarKeys,
   avatarUploadPrefix,

@@ -113,4 +113,6 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      # County-level until an entire county has reviewed precinct geometry.
+      per_precinct: true
       placeholder: true

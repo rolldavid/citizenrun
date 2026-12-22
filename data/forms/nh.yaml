@@ -1,6 +1,8 @@
+# The three papers name the November 3, 2026 election. Retain as sources, with no later-cycle distribution.
 # The Secretary of State issues declarations on request. The filing instructions
 # also cover primary petitions and the accompanying assent to candidacy.
 - id: nh-declaration-of-candidacy
+  distribution: issued-on-request
   kind: declaration
   title: Declaration of Candidacy and Primary Petitions
   office_types: &state_election
@@ -22,6 +24,7 @@
 # The 2026 election page links three blank nomination papers (RSA 655:40 to 655:43). None
 # has AcroForm fields, so each is link-only.
 - id: nh-nomination-paper-individual
+  distribution: past-edition
   kind: petition
   title: Nomination Paper, Individual (State General Election)
   office_types: *state_election
@@ -30,6 +33,7 @@
   source_url: https://mm.nh.gov/files/uploads/sos/docs/nomination-paper-individual-2026.pdf
   field_map: null
 - id: nh-nomination-paper-multi
+  distribution: past-edition
   kind: petition
   title: Nomination Paper, Multi Candidates (State General Election)
   office_types: *state_election
@@ -39,6 +43,7 @@
   field_map: null
 # Nominates a political organization itself (RSA 655:40-a), not a candidate.
 - id: nh-nomination-paper-political-organization
+  distribution: past-edition
   kind: other
   title: Nomination Paper, Political Organization (State General Election)
   office_types: *state_election
@@ -47,6 +52,7 @@
   source_url: https://mm.nh.gov/files/uploads/sos/docs/nomination-paper-political-organization-2026.pdf
   field_map: null
 - id: nh-political-committee-registration
+  distribution: online-only
   kind: finance_registration
   title: Political Committee Registration
   office_types:

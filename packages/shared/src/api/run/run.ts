@@ -22,6 +22,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AnswerFiledSurveyBody,
   CalendarFeedLink,
   CalendarTokenStatus,
   DeclarationDetail,
@@ -1348,4 +1349,84 @@ export const useRunForOffice = <TError = ErrorType<ErrorEnvelope>, TContext = un
   TContext
 > => {
   return useMutation(getRunForOfficeMutationOptions(options), queryClient);
+};
+export const getAnswerFiledSurveyUrl = () => {
+  return `/v1/surveys/filed-using-app`;
+};
+
+export const answerFiledSurvey = async (
+  answerFiledSurveyBody: AnswerFiledSurveyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getAnswerFiledSurveyUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(answerFiledSurveyBody),
+  });
+};
+
+export const getAnswerFiledSurveyMutationKey = () => ['answerFiledSurvey'] as const;
+
+export const getAnswerFiledSurveyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof answerFiledSurvey>>,
+    TError,
+    AnswerFiledSurveyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof answerFiledSurvey>>,
+  TError,
+  AnswerFiledSurveyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAnswerFiledSurveyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof answerFiledSurvey>>,
+    AnswerFiledSurveyMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return answerFiledSurvey(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AnswerFiledSurveyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof answerFiledSurvey>>
+>;
+export type AnswerFiledSurveyMutationBody = AnswerFiledSurveyBody;
+export type AnswerFiledSurveyMutationError = ErrorType<ErrorEnvelope>;
+export type AnswerFiledSurveyMutationVariables = { data: AnswerFiledSurveyBody };
+
+export const useAnswerFiledSurvey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof answerFiledSurvey>>,
+      TError,
+      AnswerFiledSurveyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof answerFiledSurvey>>,
+  TError,
+  AnswerFiledSurveyMutationVariables,
+  TContext
+> => {
+  return useMutation(getAnswerFiledSurveyMutationOptions(options), queryClient);
 };

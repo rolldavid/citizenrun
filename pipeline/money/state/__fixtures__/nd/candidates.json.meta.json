@@ -1,0 +1,11 @@
+{
+  "url": "https://cfrs.sos.nd.gov/api/Public-Service/Committee/getPublicCandidatesCommitteeDataList",
+  "fetchedAt": "2026-12-21T11:55:14.044Z",
+  "sha256": "11310db5f1ddd5b6f7fa1ac72573d9852653bb745a277699feb756d3820a6daf",
+  "contentType": "application/json",
+  "originalSha256": "28efa14e7213966d532bf98771486d12e2970e1d688ad5d6c027f5ffcf1cc42c",
+  "transformations": [
+    "cut to 10 registrants: the candidates of the contributions cut, a district judge and a committee",
+    "redacted: every key but the registrant's id, type, candidate, office, district and election dropped (officers, addresses and committee names)"
+  ]
+}

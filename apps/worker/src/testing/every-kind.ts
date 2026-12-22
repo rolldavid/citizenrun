@@ -13,8 +13,10 @@ import {
   insertAppEvent,
   insertBlock,
   insertBookmark,
+  insertClaim,
   insertComment,
   insertConsents,
+  insertConversation,
   insertCopyrightStrike,
   insertDataExport,
   insertDeclaration,
@@ -28,12 +30,15 @@ import {
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
+  insertHelpOffer,
   insertLike,
+  insertMessage,
   insertModelVersion,
   insertModerationFlag,
   insertNotification,
   insertOffice,
   insertPerson,
+  insertPersonMerge,
   insertPersonReply,
   insertPost,
   insertPostMedia,
@@ -101,6 +106,31 @@ export type EveryKind = {
   social: EveryKindSocial;
   /** The feed and learning rows: the user's, the other user's about the user, and the survivors. */
   feed: EveryKindFeed;
+  /** The candidate rows: the user's claims, the person the user owns, help offers and a merge. */
+  candidate: EveryKindCandidate;
+};
+
+/** The ids and values the candidate step records as it runs; empty until its step has run. */
+export type EveryKindCandidate = {
+  /** The person the user's approved claim owns. */
+  personId: string;
+  personSlug: string;
+  /** The user's pending claim on another person, and the approved one. */
+  pendingClaimId: string;
+  approvedClaimId: string;
+  /** The links the user set as the owner, and the Volunteer link an admin set. */
+  ownerWebsite: string;
+  ownerDonateUrl: string;
+  adminVolunteerUrl: string;
+  /** The owner-set photo's upload and its object under `people/<person id>/<upload id>/`. */
+  photoUploadId: string;
+  photoKeys: string[];
+  /** The user the user offered help to, and that user's handle; the other user offered help to the user. */
+  helpedId: string;
+  helpedHandle: string;
+  /** The merge whose moved followers list the user and one more id. */
+  mergeId: string;
+  mergeOtherFollowerId: string;
 };
 
 /** The ids and values the feed step records as it runs; empty until its step has run. */
@@ -160,6 +190,26 @@ export type EveryKindSocial = {
   /** The user's copyright strike. */
   strikeId: string;
   noticeRef: string;
+  /** The user's active conversation with the other user, and the request the user started with a third user. */
+  activeConversationId: string;
+  requestConversationId: string;
+  /** The other user's own text message in the active conversation. */
+  otherMessageId: string;
+  /** The user's delivered photo in the active conversation, with its objects under `messages/`. */
+  userPhotoMessageId: string;
+  userPhotoKeys: string[];
+  /** The other user's blocked photo in the active conversation: its upload and stored original. */
+  otherBlockedMessageId: string;
+  otherBlockedUploadId: string;
+  otherBlockedOriginalKey: string;
+  /**
+   * The other user's conversation with a third user: the third user's text message, then the
+   * other user's message sharing the user's profile as the conversation's last message.
+   */
+  sharedCardConversationId: string;
+  sharedCardThirdUserId: string;
+  sharedCardEarlierMessageId: string;
+  sharedCardMessageId: string;
 };
 
 /** The variants of the scenario. */
@@ -230,6 +280,7 @@ export type EveryKindBuild = {
   run: EveryKindRun;
   social: EveryKindSocial;
   feed: EveryKindFeed;
+  candidate: EveryKindCandidate;
 };
 
 const MINUTE_MS = 60_000;
@@ -330,6 +381,18 @@ export async function everyKindUsers(
       otherFlagId: '',
       strikeId: '',
       noticeRef: '',
+      activeConversationId: '',
+      requestConversationId: '',
+      otherMessageId: '',
+      userPhotoMessageId: '',
+      userPhotoKeys: [],
+      otherBlockedMessageId: '',
+      otherBlockedUploadId: '',
+      otherBlockedOriginalKey: '',
+      sharedCardConversationId: '',
+      sharedCardThirdUserId: '',
+      sharedCardEarlierMessageId: '',
+      sharedCardMessageId: '',
     },
     feed: {
       snapshotId: '',
@@ -342,6 +405,21 @@ export async function everyKindUsers(
       affinity: { kind: '', key: '', weight: 0 },
       otherSuggestedId: '',
       modelVersionId: '',
+    },
+    candidate: {
+      personId: '',
+      personSlug: '',
+      pendingClaimId: '',
+      approvedClaimId: '',
+      ownerWebsite: '',
+      ownerDonateUrl: '',
+      adminVolunteerUrl: '',
+      photoUploadId: '',
+      photoKeys: [],
+      helpedId: '',
+      helpedHandle: '',
+      mergeId: '',
+      mergeOtherFollowerId: '',
     },
   };
 }
@@ -1144,6 +1222,180 @@ export async function everyKindFeed(build: EveryKindBuild): Promise<void> {
   build.forbidden.push(snapshot.id, event.sessionId, event.itemKey, feature.itemKey, seen.itemKey);
 }
 
+/**
+ * `conversations`, `conversation_members` and `messages`: an active conversation between the user
+ * and the other user with one text message from each, the user's delivered photo with its objects
+ * and the other user's blocked photo whose original is still stored under the other user's
+ * `incoming/` prefix (the derivative was never written); a request the user started with a third
+ * user holding one text message from the user; and the other user's conversation with another user,
+ * whose last message shares the user's profile. The user row's cascade removes the first two
+ * conversations; the third stays. No open report is added: it would defer every deletion.
+ */
+export async function everyKindConversations(build: EveryKindBuild): Promise<void> {
+  const active = await insertConversation(build.db, {
+    users: [build.user.id, build.other.id],
+    status: 'active',
+  });
+  await insertMessage(build.db, { conversationId: active.id, senderId: build.user.id });
+  const theirs = await insertMessage(build.db, {
+    conversationId: active.id,
+    senderId: build.other.id,
+  });
+  const third = await insertUser(build.db, {}, { now: build.now });
+  const request = await insertConversation(build.db, {
+    users: [build.user.id, third.id],
+    status: 'request',
+    requestedBy: build.user.id,
+  });
+  await insertMessage(build.db, { conversationId: request.id, senderId: build.user.id });
+  build.social.activeConversationId = active.id;
+  build.social.requestConversationId = request.id;
+  build.social.otherMessageId = theirs.id;
+
+  const photo = await insertMessage(build.db, {
+    conversationId: active.id,
+    senderId: build.user.id,
+    photo: true,
+    withObjects: true,
+  });
+  const photoKey = photo.mediaKey ?? '';
+  build.social.userPhotoMessageId = photo.id;
+  build.social.userPhotoKeys = [photoKey, photoKey.replace(/1080\.jpg$/, '320.jpg')];
+
+  const blockedUpload = await insertUpload(build.db, {
+    userId: build.other.id,
+    purpose: 'message',
+    kind: 'photo',
+    consumedAt: build.now,
+  });
+  await putObject(build.media, blockedUpload.key, FIXTURE_JPEG, { contentType: 'image/jpeg' });
+  const blocked = await insertMessage(build.db, {
+    conversationId: active.id,
+    senderId: build.other.id,
+    photo: true,
+    status: 'blocked',
+    uploadId: blockedUpload.id,
+  });
+  build.social.otherBlockedMessageId = blocked.id;
+  build.social.otherBlockedUploadId = blockedUpload.id;
+  build.social.otherBlockedOriginalKey = blockedUpload.key;
+
+  const fourth = await insertUser(build.db, {}, { now: build.now });
+  const shared = await insertConversation(build.db, {
+    users: [build.other.id, fourth.id],
+    status: 'active',
+  });
+  const earlier = await insertMessage(build.db, {
+    conversationId: shared.id,
+    senderId: fourth.id,
+  });
+  const card = await insertMessage(build.db, {
+    conversationId: shared.id,
+    senderId: build.other.id,
+    shared: { type: 'user', id: build.user.id },
+  });
+  build.social.sharedCardConversationId = shared.id;
+  build.social.sharedCardThirdUserId = fourth.id;
+  build.social.sharedCardEarlierMessageId = earlier.id;
+  build.social.sharedCardMessageId = card.id;
+}
+
+/**
+ * `claims`, `help_offers`, `person_merges` and the claimed profile (02 section 10.1 step 5): a
+ * pending claim on one person and an approved claim on the person the user owns, whose website,
+ * Donate link and photo (with its object) the user set and whose Volunteer link an admin set; an
+ * offer of help from the user to a third user and one from the other user to the user; and a merge
+ * whose moved followers list the user.
+ */
+export async function everyKindCandidates(build: EveryKindBuild): Promise<void> {
+  const { db, now, user } = build;
+  const at = now.toISOString();
+  const adminId = newId();
+  const ownerEntry = (value: string | number | null, suppressed = false) => ({
+    value,
+    suppressed,
+    by: user.id,
+    role: 'owner',
+    at,
+  });
+  const upload = await insertUpload(db, {
+    userId: user.id,
+    purpose: 'person_photo',
+    kind: 'photo',
+    consumedAt: now,
+    objectDeletedAt: now,
+  });
+  const personId = newId();
+  const photoKey = `people/${personId}/${upload.id}/320.jpg`;
+  const website = `https://campaign-${String(build.seq)}.example.test`;
+  const donateUrl = `https://campaign-${String(build.seq)}.example.test/donate`;
+  const volunteerUrl = `https://campaign-${String(build.seq)}.example.test/volunteer`;
+  const person = await insertPerson(db, {
+    id: personId,
+    claimedBy: user.id,
+    website,
+    donateUrl,
+    volunteerUrl,
+    photoKey,
+    photoWidth: 320,
+    photoHeight: 400,
+    photoCredit: null,
+    photoLicense: null,
+    photoSourceUrl: null,
+    pendingLinks: { website: `${website}/new` },
+    overrides: {
+      website: ownerEntry(website),
+      donate_url: ownerEntry(donateUrl),
+      volunteer_url: { value: volunteerUrl, suppressed: false, by: adminId, role: 'admin', at },
+      photo_key: ownerEntry(photoKey),
+      photo_width: ownerEntry(320),
+      photo_height: ownerEntry(400),
+      photo_credit: ownerEntry(null, true),
+      photo_license: ownerEntry(null, true),
+      photo_source_url: ownerEntry(null, true),
+    },
+  });
+  await putObject(build.media, photoKey, FIXTURE_JPEG, { contentType: 'image/jpeg' });
+  const approved = await insertClaim(db, {
+    userId: user.id,
+    personId: person.id,
+    status: 'approved',
+    decidedAt: now,
+    website,
+  });
+  const pending = await insertClaim(db, { userId: user.id });
+
+  const helped = await insertUser(db, {}, { now });
+  await insertHelpOffer(db, { userId: user.id, candidateUserId: helped.id });
+  await insertHelpOffer(db, { userId: build.other.id, candidateUserId: user.id });
+
+  const otherFollowerId = newId();
+  const merge = await insertPersonMerge(db, {
+    moved: {
+      candidacy_ids: [],
+      officeholder_ids: [],
+      aliases: [],
+      follower_ids: [user.id, otherFollowerId],
+      tag_post_ids: [],
+      claim_id: null,
+    },
+  });
+
+  build.candidate.personId = person.id;
+  build.candidate.personSlug = person.slug;
+  build.candidate.pendingClaimId = pending.id;
+  build.candidate.approvedClaimId = approved.id;
+  build.candidate.ownerWebsite = website;
+  build.candidate.ownerDonateUrl = donateUrl;
+  build.candidate.adminVolunteerUrl = volunteerUrl;
+  build.candidate.photoUploadId = upload.id;
+  build.candidate.photoKeys = [photoKey];
+  build.candidate.helpedId = helped.id;
+  build.candidate.helpedHandle = helped.handle ?? '';
+  build.candidate.mergeId = merge.id;
+  build.candidate.mergeOtherFollowerId = otherFollowerId;
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -1179,6 +1431,8 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindModerationFlags,
   everyKindCopyrightStrikes,
   everyKindFeed,
+  everyKindConversations,
+  everyKindCandidates,
 ];
 
 /**
@@ -1217,7 +1471,9 @@ export async function insertEveryKind(
       uploadIds: [...build.social.uploadIds],
       postObjectKeys: [...build.social.postObjectKeys],
       flagIds: [...build.social.flagIds],
+      userPhotoKeys: [...build.social.userPhotoKeys],
     },
     feed: { ...build.feed, affinity: { ...build.feed.affinity } },
+    candidate: { ...build.candidate, photoKeys: [...build.candidate.photoKeys] },
   };
 }

@@ -1,0 +1,221 @@
+import { act, cleanup, screen, within } from '@testing-library/react';
+import { cloneElement, createElement, useImperativeHandle } from 'react';
+import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import { View } from 'react-native';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock, setRoute } from '@/test/router-mock';
+
+import type { InboxRouteInput, InboxViewModel } from '../view-models/inbox.types';
+
+import { MessagesLayout } from './messages-layout';
+
+/** The two methods of the library's list that the pane's list calls. */
+type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  ref?: Ref<Handle>;
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+  ItemSeparatorComponent?: ComponentType | null;
+  ListHeaderComponent?: ReactNode;
+  ListFooterComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws no item there. A stand-in that draws every item
+// takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const { ref, data, renderItem, keyExtractor } = props;
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
+      [],
+    );
+    const items = data ?? [];
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      props.ListHeaderComponent,
+      items.map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index) },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+      props.ListFooterComponent,
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    Link: (props: { href: string; children: ReactElement }): ReactElement =>
+      cloneElement(props.children, { href: props.href, role: 'link' } as Record<string, unknown>),
+  };
+});
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+vi.mock('expo-image', () => ({
+  Image: (): ReactElement => createElement('div'),
+}));
+
+// The pane's view-model is the connected hook, which needs a session and a server. This stands in
+// for it: it keeps what the route gave it and answers a ready inbox with that route's box and row.
+const seen = vi.hoisted(() => {
+  const state: { inputs: InboxRouteInput[] } = { inputs: [] };
+  return state;
+});
+vi.mock('../view-models/use-inbox-view-model', async () => {
+  const fixtures = await import('../view-models/inbox.fixtures');
+  return {
+    useInboxViewModel: (input: InboxRouteInput): InboxViewModel => {
+      seen.inputs.push(input);
+      const ready = fixtures.inboxReady;
+      if (ready.status !== 'ready') {
+        throw new Error('the fixture is not a ready state');
+      }
+      return { ...ready, data: { ...ready.data, box: input.box, selectedId: input.selectedId } };
+    },
+  };
+});
+
+const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
+const EXPANDED = [1440, 900] as const;
+/** A thread's id, as its route writes it. */
+const THREAD = '01890000-0000-7000-8000-000000002801';
+
+function draw(viewport: readonly [number, number]): void {
+  cleanup();
+  seen.inputs = [];
+  setViewport(viewport[0], viewport[1]);
+  renderWithProviders(
+    <MessagesLayout>
+      <View testID="test.stack" />
+    </MessagesLayout>,
+  );
+}
+
+function lastInput(): InboxRouteInput {
+  const input = seen.inputs.at(-1);
+  if (input === undefined) {
+    throw new Error('the pane asked for no view-model');
+  }
+  return input;
+}
+
+function selectedTab(): string | null {
+  const [tab] = screen
+    .getAllByRole('tab')
+    .filter((each) => each.getAttribute('aria-selected') === 'true');
+  return tab?.getAttribute('data-testid') ?? null;
+}
+
+afterEach(() => {
+  cleanup();
+  resetRouterMock();
+});
+
+describe('MessagesLayout', () => {
+  it('compact renders the stack only', () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      setRoute('/messages');
+      draw(viewport);
+      expect(screen.getByTestId('test.stack')).toBeTruthy();
+      expect(screen.queryByTestId('messages.list-pane')).toBeNull();
+      expect(screen.queryAllByRole('tab')).toHaveLength(0);
+      // The list is the route's own screen there: the layout asks for no view-model.
+      expect(seen.inputs).toEqual([]);
+    }
+  });
+
+  it('expanded renders the list pane and the stack', () => {
+    setRoute('/messages');
+    draw(EXPANDED);
+    const pane = screen.getByTestId('messages.list-pane');
+    const stack = screen.getByTestId('test.stack');
+    // The list stands before the stack, and holds none of it.
+    expect(pane.contains(stack)).toBe(false);
+    expect(pane.compareDocumentPosition(stack) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(within(pane).getAllByTestId('messages.row')).toHaveLength(5);
+    expect(within(pane).getByRole('heading', { level: 1 }).textContent).toBe('Messages');
+    // The pane is no screen: it has no way back and marks no main landmark.
+    expect(within(pane).queryByTestId('shell.app-bar-back')).toBeNull();
+    expect(pane.querySelector('[role="main"]')).toBeNull();
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
+    expect(selectedTab()).toBe('messages.tabs-inbox');
+  });
+
+  it('the pane remembers the box', () => {
+    setRoute('/messages/requests');
+    draw(EXPANDED);
+    expect(lastInput()).toEqual({ box: 'requests', selectedId: null, share: false });
+    expect(selectedTab()).toBe('messages.requests-tab');
+    const stack = screen.getByTestId('test.stack');
+
+    // A thread opened from Requests: the pane keeps that box and marks the thread's row.
+    act(() => {
+      setRoute(`/messages/${THREAD}`);
+    });
+    expect(lastInput()).toEqual({ box: 'requests', selectedId: THREAD, share: false });
+    expect(selectedTab()).toBe('messages.requests-tab');
+    // The stack at its right was not drawn anew.
+    expect(screen.getByTestId('test.stack')).toBe(stack);
+
+    // Back on the inbox, then on a thread: the inbox is the box it keeps.
+    act(() => {
+      setRoute('/messages');
+    });
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
+    act(() => {
+      setRoute(`/messages/${THREAD}`);
+    });
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
+    expect(selectedTab()).toBe('messages.tabs-inbox');
+
+    // A pair with no conversation yet is no row: nothing is marked.
+    act(() => {
+      setRoute('/messages/to-01890000-0000-7000-8000-000000002802');
+    });
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
+  });
+
+  it('a first render on a thread uses the inbox', () => {
+    setRoute(`/messages/${THREAD}`);
+    draw(EXPANDED);
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
+    expect(selectedTab()).toBe('messages.tabs-inbox');
+  });
+
+  it('the share request reaches the pane', () => {
+    setRoute('/messages', { share: '1' });
+    draw(EXPANDED);
+    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: true });
+  });
+});

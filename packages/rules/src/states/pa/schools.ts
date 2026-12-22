@@ -73,7 +73,13 @@ const PETITION_FILING = cite(
   ELECTION_CODE,
   'All nomination petitions shall be filed on or before the tenth Tuesday prior to the primary.',
 );
-const PETITION_SIGNATURES = cite('25 P.S. § 2872.1(35)', ELECTION_CODE, 'School director: Ten.');
+// Keep both adjoining ten-signature paragraphs for a verifiable excerpt. The rule
+// for school directors is the specific one in paragraph (35).
+const PETITION_SIGNATURES = cite(
+  '25 P.S. § 2872.1(35)',
+  ELECTION_CODE,
+  '(35) School director: Ten. (36) All other public and party offices: Ten.',
+);
 const PETITION_NO_FEE = cite(
   '25 P.S. § 2873(b.2)',
   ELECTION_CODE,
@@ -103,6 +109,11 @@ const PAPERS_ROLL = cite(
   '1 Pa.C.S. § 1908',
   COMPUTATION_OF_TIME,
   'Whenever the last day of any such period shall fall on Saturday or Sunday, or on any day made a legal holiday by the laws of this Commonwealth or of the United States, such day shall be omitted from the computation.',
+);
+const PAPERS_WITHDRAWAL = cite(
+  '25 P.S. § 2938(b)',
+  ELECTION_CODE,
+  'Such written withdrawals shall be filed with the Secretary of the Commonwealth or the county board of elections, as the case may be, not later than the ordinary closing hour of said office on the seventh day next succeeding the last day for filing nomination papers for said office.',
 );
 const PAPERS_FEE = cite(
   '25 P.S. § 2914',
@@ -191,6 +202,12 @@ function papersTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
   const unrolled = `${String(year)}-${PAPERS_CLOSE_MONTH_DAY}`;
   const closes = roll(unrolled, 'next_business_day', calendarOf(unrolled, holidays));
   const closesOn = computed(closes, closes === unrolled ? PAPERS_CLOSE : PAPERS_ROLL);
+  const unrolledWithdrawal = addDays(closes, 7);
+  const withdrawal = roll(
+    unrolledWithdrawal,
+    'next_business_day',
+    calendarOf(unrolledWithdrawal, holidays),
+  );
   return {
     track: 'independent',
     opensOn: computed(opens, PAPERS_OPEN),
@@ -204,7 +221,10 @@ function papersTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county board of elections', PAPERS_WHERE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      withdrawal,
+      withdrawal === unrolledWithdrawal ? PAPERS_WITHDRAWAL : PAPERS_ROLL,
+    ),
   };
 }
 

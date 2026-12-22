@@ -32,6 +32,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withUtahFilingOfficer } from './filing-officer.ts';
 
 const STATE = 'UT';
 const XCODE = 'https://le.utah.gov/xcode/';
@@ -977,7 +978,8 @@ export const utStatewidePart: StateRulesPart = {
   trackSets: [UT_QPP],
   runPlanOfficeTypes: UT_STATEWIDE_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
+  filingTracks: ({ office, contest }, holidays) =>
+    withUtahFilingOfficer(office, filingTracks({ office, contest, holidays })),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan: (officeTypeId, track, on) => runPlan(officeTypeId, track, on),
 };

@@ -110,10 +110,12 @@ function officeIdOf(type: string, target: unknown): string | null {
     case 'public_declaration':
     case 'deadline_reminder':
     case 'deadline_changed':
-    case 'new_registration': {
+    case 'new_registration':
+    case 'claim_prompt': {
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? parsed.data.office_id : null;
     }
+    case 'new_filing':
     case 'new_vote':
     case 'new_money': {
       const parsed = targetSchemaFor(type).safeParse(target);
@@ -124,14 +126,20 @@ function officeIdOf(type: string, target: unknown): string | null {
   }
 }
 
-/** The person the target of a registration, vote or money row names. */
+/** The person the target of a filing, registration, vote, money or claim decision row names. */
 function personIdOf(type: string, target: unknown): string | null {
   switch (type) {
+    case 'new_filing':
     case 'new_registration':
     case 'new_vote':
-    case 'new_money': {
+    case 'new_money':
+    case 'claim_decision': {
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? parsed.data.person_id : null;
+    }
+    case 'claim_prompt': {
+      const parsed = targetSchemaFor(type).safeParse(target);
+      return parsed.success ? parsed.data.id : null;
     }
     default:
       return null;
@@ -145,7 +153,9 @@ function socialIdsOf(
 ): { postId: string; commentId: string | null } | null {
   switch (type) {
     case 'like':
-    case 'tag': {
+    case 'tag':
+    case 'repost': {
+      // A repost row's post is the original (target.id).
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? { postId: parsed.data.id, commentId: null } : null;
     }
@@ -602,6 +612,11 @@ export async function hydrateGroups(
     const office = offices.get(id);
     return office === undefined || office.retiredAt !== null ? null : office;
   };
+  // The person a filing, prompt or claim decision names, unless retired or left out (roster-only).
+  const livePerson = (id: string): PersonSummary | null => {
+    const person = people.get(id);
+    return person === undefined || person.retiredAt !== null ? null : person;
+  };
 
   const views: NotificationView[] = [];
   for (const group of groups) {
@@ -629,7 +644,8 @@ export async function hydrateGroups(
     };
     switch (head.type) {
       case 'like':
-      case 'tag': {
+      case 'tag':
+      case 'repost': {
         const parsed = targetSchemaFor(head.type).safeParse(head.target);
         if (!parsed.success) {
           invalid();
@@ -680,6 +696,75 @@ export async function hydrateGroups(
           break;
         }
         views.push({ ...common, type: 'follow' });
+        break;
+      }
+      case 'help_offer': {
+        // The offerers are the actors; the Supporters list is E-HELP-03.
+        const parsed = targetSchemaFor('help_offer').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        views.push({ ...common, type: 'help_offer' });
+        break;
+      }
+      case 'new_filing': {
+        const parsed = targetSchemaFor('new_filing').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const office = liveOffice(parsed.data.id);
+        const person = livePerson(parsed.data.person_id);
+        if (office === null || person === null) {
+          break;
+        }
+        views.push({
+          ...common,
+          type: 'new_filing',
+          office: officeRefOf(office),
+          person,
+          candidacyId: parsed.data.candidacy_id,
+        });
+        break;
+      }
+      case 'claim_prompt': {
+        const parsed = targetSchemaFor('claim_prompt').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const office = liveOffice(parsed.data.office_id);
+        const person = livePerson(parsed.data.id);
+        if (office === null || person === null) {
+          break;
+        }
+        views.push({
+          ...common,
+          type: 'claim_prompt',
+          office: officeRefOf(office),
+          person,
+          candidacyId: parsed.data.candidacy_id,
+        });
+        break;
+      }
+      case 'claim_decision': {
+        const parsed = targetSchemaFor('claim_decision').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const person = livePerson(parsed.data.person_id);
+        if (person === null) {
+          break;
+        }
+        views.push({
+          ...common,
+          type: 'claim_decision',
+          person,
+          claimId: parsed.data.id,
+          decision: parsed.data.decision,
+        });
         break;
       }
       case 'report_outcome': {

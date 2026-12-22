@@ -19,10 +19,16 @@ function titleOf(type: ReportTarget['type'], t: TFunction): string {
       return t('safety:report.title.comment');
     case 'user':
       return t('safety:report.title.user');
+    case 'message':
+      return t('safety:report.title.message');
+    case 'conversation':
+      return t('safety:report.title.conversation');
     case 'person':
       return t('safety:report.title.person');
     case 'declaration':
       return t('safety:report.title.declaration');
+    case 'candidacy':
+      return t('safety:report.title.candidacy');
     default:
       return assertNever(type);
   }
@@ -111,6 +117,12 @@ export function presentReportSheet(
   return {
     open: flow.target !== null,
     title: flow.target === null ? '' : titleOf(flow.target.type, t),
+    // A message is reported with the messages around it, and the sheet says so.
+    note:
+      flow.target !== null &&
+      (flow.target.type === 'message' || flow.target.type === 'conversation')
+        ? t('safety:report.messagesNote')
+        : null,
     reasons: REPORT_REASONS.map((value) => {
       const helper = reasonHelper(value, t);
       return helper === null

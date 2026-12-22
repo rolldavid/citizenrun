@@ -62,6 +62,7 @@ export const RATE_LIMIT_POLICIES = {
   web_page: [{ subject: 'ip', action: 'web_page', limit: 240, window: '1m', store: 'memory' }], // E-WEB-05
   web_seo: [{ subject: 'ip', action: 'web_seo', limit: 120, window: '1m', store: 'memory' }], // E-WEB-03
   web_og: [{ subject: 'ip', action: 'web_og', limit: 120, window: '1m', store: 'memory' }], // E-WEB-14
+  web_media: [{ subject: 'ip', action: 'web_media', limit: 600, window: '1m', store: 'memory' }], // E-WEB-19
   // E-WEB-14: renders, checked inside the handler on a miss of both caches; no route names it
   web_og_render: [
     { subject: 'ip', action: 'web_og_render', limit: 20, window: '1m', store: 'memory' },
@@ -87,6 +88,12 @@ export const RATE_LIMIT_POLICIES = {
   map_static: [{ subject: 'ip', action: 'map', limit: 300, window: '1m', store: 'memory' }], // E-TILE-06
   // E-RUN-01, E-RUN-04, E-RUN-05; the Run-tap limit is counted from declarations
   run_write: [{ subject: 'user', action: 'run', limit: 30, window: '1m', store: 'db' }],
+  // E-PPL-03, E-PPL-04, E-PPL-07
+  people_write: [{ subject: 'user', action: 'pwrite', limit: 30, window: '1m', store: 'db' }],
+  // E-PPL-05; the claim limits are counted from claims
+  claim: [{ subject: 'user', action: 'claim', limit: 5, window: '1h', store: 'db' }],
+  links: [{ subject: 'user', action: 'links', limit: 20, window: '1h', store: 'db' }], // E-PPL-06
+  survey: [{ subject: 'user', action: 'survey', limit: 3, window: '1d', store: 'db' }], // E-RUN-06
   // E-RUN-02, E-RUN-03, E-FORM-01, E-CAL-01
   run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
   // E-CAL-02; the per-token count is checked in the service (D-481)
@@ -136,6 +143,8 @@ export const RATE_LIMIT_POLICIES = {
   'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }], // E-USR-03, E-USR-04, E-USR-09
   'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }], // E-USR-05, E-USR-06
   'block.write': [{ subject: 'user', action: 'block', limit: 30, window: '1m', store: 'db' }], // E-USR-07, E-USR-08
+  // E-HELP-01, E-HELP-02; the daily offer limit is counted from help_offers
+  'help.write': [{ subject: 'user', action: 'help', limit: 20, window: '1m', store: 'db' }],
   'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }], // E-POST-01, E-POST-07, E-POST-09
   'post.delete': [{ subject: 'user', action: 'post_del', limit: 30, window: '1m', store: 'db' }], // E-POST-03, E-POST-06, E-POST-08
   'like.write': [{ subject: 'user', action: 'like', limit: 120, window: '1m', store: 'db' }], // E-POST-04, E-POST-05
@@ -148,6 +157,11 @@ export const RATE_LIMIT_POLICIES = {
   'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }], // E-FEED-01
   'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }], // E-FEED-02
   'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }], // E-FEED-03
+  'messages.read': [{ subject: 'user', action: 'msgr', limit: 120, window: '1m', store: 'db' }], // E-MSG-01, E-MSG-03, E-MSG-04, E-MSG-13
+  'messages.unread': [{ subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' }], // E-MSG-12
+  'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }], // E-MSG-02, E-MSG-05
+  'messages.write': [{ subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' }], // E-MSG-06, E-MSG-07, E-MSG-08, E-MSG-09, E-MSG-10, E-MSG-11
+  'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }], // E-WS-01, after authentication
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },

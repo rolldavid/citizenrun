@@ -88,6 +88,30 @@ describe('resolveResultContest', () => {
     });
   });
 
+  it('Louisiana: historical dates outside the expand window resolve by statutory calendar', async () => {
+    const list = await tallies('LA', 'election-results-2026-06-27.xlsx', '2026-06-27');
+    const sheriff = find(list, 'Sheriff', 'Jackson');
+    const laCtx = context('LA');
+    expect(resolveResultContest('LA', sheriff, '2024-11-05', URL_OF, laCtx)).toEqual({
+      officeSlug: 'la-jackson-parish-sheriff',
+      kind: 'primary',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolveResultContest('LA', sheriff, '2025-11-15', URL_OF, laCtx)).toEqual({
+      officeSlug: 'la-jackson-parish-sheriff',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolveResultContest('LA', sheriff, '2023-12-16', URL_OF, laCtx)).toEqual({
+      officeSlug: 'la-jackson-parish-sheriff',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
+
   it('Virginia: a statewide office on its expand election', async () => {
     const list = await tallies('VA', 'download_search-2025-11-04.csv', '2025-11-04');
     expect(

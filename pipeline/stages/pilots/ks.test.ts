@@ -778,39 +778,40 @@ describe('Kansas statute pass, merged', () => {
   });
 
   it('municipal: the township trustee levies, a third-class mayor names the chief of police', () => {
-    // K.S.A. 80-301(f) and (b), each 2.
+    // K.S.A. 80-301(f) and 80-404, each 2.
     const trustee = powersOf('municipal', WAKARUSA, 'Wakarusa township Trustee');
     expect(trustee.map((r) => [r[0], r[1], r[3]])).toEqual([
-      ['local-transport-funding', 2, KSA('ch80/080_003_0001')],
       ['property-tax-levy', 2, KSA('ch80/080_003_0001')],
+      ['public-fund-investment', 2, KSA('ch80/080_004_0004')],
     ]);
-    expect(trustee[1]?.[2]).toBe(
-      'superintend all the financial concerns of the township, and at the July session of the board of county commissioners, annually, with the advice and concurrence of the board of county commissioners shall levy a tax on the property in the township for township road and other purposes',
+    expect(trustee[0]?.[2]).toBe(
+      '(f) superintend all the financial concerns of the township, and at the July session of the board of county commissioners, annually, with the advice and concurrence of the board of county commissioners shall levy a tax on the property in the township for township road and other purposes, and report the same to the county clerk, who shall enter the same on the proper tax roll in a separate column or columns, and the treasurer shall collect the same as other taxes are collected. If the trustee and board of county commissioners fail to agree on any such levy, the board of county commissioners shall levy such township road and other taxes',
     );
     // K.S.A. 15-204 at 1: the mayor appoints with the council's consent.
     expect(cited('municipal', LECOMPTON, 'Lecompton city Mayor')).toEqual([
       ['police-jail-budget', 1, KSA('ch15/015_002_0004')],
     ]);
-    // The clerk's records and audits match no id; `township-officer` has no default.
-    expect(powersOf('municipal', WAKARUSA, 'Wakarusa township Clerk')).toEqual([]);
+    // The clerk sits on the township board that names the depository (K.S.A. 80-404).
+    expect(cited('municipal', WAKARUSA, 'Wakarusa township Clerk')).toEqual([
+      ['public-fund-investment', 2, KSA('ch80/080_004_0004')],
+    ]);
   });
 
   it('schools: the board of education levies and bargains, the State Board shares its power', () => {
-    // 72-1134(a) at 3; 72-5147(a), 72-2228(a), 12-1771(d), 12-1675(a), each 2.
+    // 72-1134(a) at 3; 72-53,113, 72-1134(a), 12-1675(a), each 2.
     const board = powersOf(
       'schools',
       KCK_USD,
       'Kansas City Unified School District 500 Board of Education',
     );
     expect(board.map((r) => [r[0], r[1], r[3]])).toEqual([
-      ['property-tax-levy', 2, KSA('ch72/072_051_0047')],
-      ['public-employee-bargaining', 2, KSA('ch72/072_022_0028')],
+      ['property-tax-levy', 2, KSA('ch72/072_053_0113')],
+      ['public-employee-bargaining', 2, KSA('ch72/072_011_0034')],
       ['public-fund-investment', 2, KSA('ch12/012_016_0075')],
       ['school-governance', 3, KSA('ch72/072_011_0034')],
-      ['school-tax-abatements', 2, KSA('ch12/012_017_0071')],
     ]);
-    expect(board[0]?.[2]).toBe(
-      'In each school year, the board of each school district that has adopted a local option budget may levy an ad valorem tax on the taxable tangible property of the school district for the purposes of:',
+    expect(board[0]?.[2]).toContain(
+      'The board of education of any school district may make an annual tax levy at a mill rate not to exceed the statutorily prescribed mill rate',
     );
     // Art. 6, § 2(a), lowered from the wave's 3 to 2 (the legislature funds and bounds, § 6(b)).
     expect(cited('statewide', STATE, 'State Board of Education, District 7')).toEqual([
@@ -818,7 +819,7 @@ describe('Kansas statute pass, merged', () => {
     ]);
   });
 
-  it('special districts: the water board fixes its rates, cemetery directors share the levy', () => {
+  it('special districts: the water board fixes its rates, the conservation supervisors plan and hire', () => {
     // K.S.A. 19-3516(a) at 3.
     expect(
       powersOf(

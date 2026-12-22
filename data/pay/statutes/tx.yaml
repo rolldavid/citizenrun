@@ -129,3 +129,47 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Excludes chief and presiding roles, service increases and supplements.'
+  # Use only district attorneys expressly listed in § 46.002(1). The
+  # private-practice and Harris County entries in figure 34 are separate.
+  - key: district-attorney-1-97
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-(?:1|2|8|9|18|21|23|24|26|27|29|31|32|33|34|35|36|38|39|42|43|46|47|49|50|51|52|53|63|64|66|69|70|76|79|81|83|84|85|88|90|97)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17500000
+      period: year
+      source_url: https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Figure 34, first service tier only. The current § 46.002(1) list is effective until January 1, 2029. See https://tcss.legis.texas.gov/resources/GV/htm/GV.46.htm'
+  - key: district-attorney-100-506-and-kleberg-kenedy
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-(?:100|105|106|109|110|112|118|119|123|132|142|143|145|156|159|173|196|198|216|220|229|235|253|258|259|266|268|271|286|287|329|344|349|355|369|452|506|kleberg-kenedy)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17500000
+      period: year
+      source_url: https://www.lbb.texas.gov/Documents/Publications/Primer/9394_Financing_the_Judiciary.pdf
+      quote: 'State prosecutors (1) §46.003 sets the salaries for state prosecutors at the district judge level $175,000 $192,500 $210,000'
+      citation: 'Texas Legislative Budget Board, Financing the Judiciary in Texas, fig. 34, 2026–27 biennium, district attorney state base only (Tex. Gov. Code §§ 46.002(1), 46.003). Excludes service adjustments, longevity and county supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Figure 34, first service tier only. The current § 46.002(1) list is effective until January 1, 2029. See https://tcss.legis.texas.gov/resources/GV/htm/GV.46.htm'

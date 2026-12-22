@@ -8,6 +8,6 @@ export type GetPersonMoneyParams = {
    * @maximum 2100
    */
   cycle?: number;
-  /** @pattern ^(federal|[A-Z]{2})$ */
+  /** @pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$ */
   scope?: string;
 };

@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-02 15:18:09.225385+00",
+      "2024-03-02 15:18:09.225411+00",
+      "{}",
+      "ocd-vote/cbc07c0d-a5cd-48a1-9f7f-58e2e51ce066",
+      "",
+      "Judiciary",
+      "{passage}",
+      "2023-04-11",
+      "pass",
+      "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+      null,
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "http://webserver1.lsb.state.ok.us/cf/2023-24%20SUPPORT%20DOCUMENTS/votes/Senate/HB2423_VOTES.HTM#88"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d7a41786-6eaf-4bee-b5a3-c4d13c3f9d89",
+        "yes",
+        "6",
+        "ocd-vote/cbc07c0d-a5cd-48a1-9f7f-58e2e51ce066"
+      ],
+      [
+        "348bf257-e1aa-436b-aaff-23bd82512db3",
+        "no",
+        "5",
+        "ocd-vote/cbc07c0d-a5cd-48a1-9f7f-58e2e51ce066"
+      ],
+      [
+        "9e764f70-3727-4027-8f34-2c03d6bfc170",
+        "other",
+        "0",
+        "ocd-vote/cbc07c0d-a5cd-48a1-9f7f-58e2e51ce066"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-05 15:19:49.900883+00",
+      "2024-10-07 19:49:04.803799+00",
+      "{}",
+      "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+      "HB 2423",
+      "Marriage; solemnization; formal ceremonies; effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "ed3ca3ba-e6c9-456c-98e8-49748513cb5c",
+      "2023-02-06",
+      "2023-04-11",
+      "Reported Do Pass Judiciary committee; CR filed",
+      "2023-03-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1cf0eb87-5d73-41ae-a462-76e45801eade",
+        "Introduced",
+        "",
+        "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+        "{}",
+        ""
+      ],
+      [
+        "fca9ef8c-ddbc-48e1-9703-f9e44fdc9daa",
+        "House Committee Substitute",
+        "",
+        "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+        "{}",
+        ""
+      ],
+      [
+        "d6fcefbe-de4f-42f0-af40-71e7309a9821",
+        "Floor (House)",
+        "",
+        "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+        "{}",
+        ""
+      ],
+      [
+        "9de1297e-0d94-463f-a285-fbf89409a61f",
+        "Floor (Senate)",
+        "",
+        "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+        "{}",
+        ""
+      ],
+      [
+        "7aac9b25-d546-40b7-8fc1-8f8ee84c7d48",
+        "Engrossed",
+        "",
+        "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+        "{}",
+        ""
+      ],
+      [
+        "52e15829-ff49-4023-b313-1713bc971605",
+        "HB2423 FULLPCS1 STAN MAY-CMA.PDF",
+        "",
+        "ocd-bill/38abe6c2-ff2c-461e-b5ac-f719ac335b8f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

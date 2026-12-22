@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-08 03:02:07.878378+00",
+      "2026-10-24 05:25:35.790952+00",
+      "{}",
+      "ocd-vote/a223659e-bbf6-4d8f-9bb5-f7b801ddf44e",
+      "RC#546",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2026-10-07T16:18:00+00:00",
+      "pass",
+      "ocd-bill/92e3dde2-e62d-4cd0-8dd4-0e897a6bb183",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=546#HB 1006"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "926ed136-233a-4b91-921e-e6e75f535cb8",
+        "yes",
+        "49",
+        "ocd-vote/a223659e-bbf6-4d8f-9bb5-f7b801ddf44e"
+      ],
+      [
+        "6cafa4fb-d544-48c8-9a44-1d625e11d1cc",
+        "no",
+        "0",
+        "ocd-vote/a223659e-bbf6-4d8f-9bb5-f7b801ddf44e"
+      ],
+      [
+        "83cf4171-6799-4c25-9b55-6541ecb30357",
+        "other",
+        "1",
+        "ocd-vote/a223659e-bbf6-4d8f-9bb5-f7b801ddf44e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-21 17:40:19.899425+00",
+      "2026-11-27 13:04:25.136734+00",
+      "{}",
+      "ocd-bill/92e3dde2-e62d-4cd0-8dd4-0e897a6bb183",
+      "HB 1006",
+      "An Act amending the act of April 28, 1937 (P.L.417, No.105), known as the Milk Marketing Law, in weighing and testing, further providing for certified testers and for certified weighers and samplers.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-03-24T04:00:00+00:00",
+      "2026-10-22T04:00:00+00:00",
+      "Act No. 70 of 2026",
+      "2026-10-07T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dab1185d-0d8f-44ab-b21e-a9981ce11b03",
+        "Printer's No. PN1093",
+        "",
+        "ocd-bill/92e3dde2-e62d-4cd0-8dd4-0e897a6bb183",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

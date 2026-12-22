@@ -1,6 +1,9 @@
 // Stage 10, the bundle writer (PIPE-bundle-writer): files, ATTRIBUTION.md and coverage, then the
 // manifest, then the pointers, then the carried filing sources in published.json. Nothing is
 // written on any stop.
+import { loadFormsLibrary } from '../stages/s12-forms.ts';
+import { distributableForms } from '../forms/publication.ts';
+import { adviseOnShrink, currentLoads } from './load-status.ts';
 import { spawn } from 'node:child_process';
 import {
   BDistrictFallbackSchema,
@@ -103,7 +106,7 @@ import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
-import { staleCalendar } from './stage-plan.ts';
+import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -113,8 +116,11 @@ import {
   deriveFitsDayJob,
   freshenRows,
   mergeFacts,
+  mergedValueOf,
   previousPrecincts,
+  readFieldReportMerge,
 } from './merge.ts';
+import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 
 export { versionStamp } from './publish.ts';
@@ -535,6 +541,8 @@ export async function runBundle(
 
   // 2. The deployed loader's revision.
   const loader = await readLoader(ctx, deps.writerRevision);
+  const accepted =
+    opts.kind === 'full' && !opts.dryRun ? await currentLoads(ctx.bucket, ctx.now) : null;
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
@@ -567,7 +575,15 @@ export async function runBundle(
       }
     }
   }
-  const read = await readInputs(ctx, await baseStates(ctx));
+  const baseScopes = await baseStates(ctx);
+  if (opts.kind === 'full') {
+    const snapshots = await calendarSnapshots(ctx.bucket, baseScopes);
+    const stale = snapshots.flatMap((snapshot) =>
+      staleCalendar(snapshot).map((reason) => `calendar_stale:${snapshot.state}:${reason}`),
+    );
+    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+  }
+  const read = await readInputs(ctx, baseScopes);
   // The known offices can refresh while the stage matrix runs. Check what this bundle will use.
   if (opts.kind === 'full') {
     const stale = read.states.flatMap(({ state, known, templates, expand, deadlines }) =>
@@ -607,7 +623,7 @@ export async function runBundle(
   // and plausibility, per state.
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
   const ramped = applyPrecinctRamp(
-    assemble(inputs),
+    assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
   );
@@ -635,19 +651,28 @@ export async function runBundle(
     });
   }
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
+  // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
+  const withResolutions =
+    opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
+  const reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
   const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
     const finished = input?.expand.meta?.finished_at;
+    const reportNotices = reports?.notices.get(state.state) ?? [];
     const noticed = applyDeadlineNotices(
       state.rows,
-      input?.notices ?? [],
+      reportNotices.length === 0
+        ? (input?.notices ?? [])
+        : [...(input?.notices ?? []), ...reportNotices],
       ctx.today,
       ctx.now,
       new Map(finished === undefined ? [] : [[state.state, finished]]),
     );
-    const merged = mergeFacts(noticed.rows, state.facts, state.origins, ctx.now);
-    const fresh = freshenRows(merged.rows, state.facts, ctx.now, noticed.settled);
+    const reportFacts = reports?.facts.get(state.state) ?? [];
+    const facts = reportFacts.length === 0 ? state.facts : [...state.facts, ...reportFacts];
+    const merged = mergeFacts(noticed.rows, facts, state.origins, ctx.now);
+    const fresh = freshenRows(merged.rows, facts, ctx.now, noticed.settled);
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
     const plausible = applyPlausibility(derived, assembled.officeRefs, ctx.today);
     const kept = keepResults(plausible.rows.results, plausible.rows);
@@ -686,6 +711,16 @@ export async function runBundle(
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
+  const ms = states.find((state) => state.state === 'MS')?.rows;
+  const uploadable = distributableForms(
+    rows.forms,
+    ms,
+    ms?.forms.length ? (await loadFormsLibrary('MS', root)).entries : [],
+  );
+  if (uploadable.length < rows.forms.length) {
+    ctx.log.info('bundle.forms_source_only', { withheld: rows.forms.length - uploadable.length });
+    rows.forms = uploadable;
+  }
   // The files this writer's revision declares.
   const fullFiles = FULL_FILES.filter((name) => FILE_FIRST_REVISION[name] <= deps.writerRevision);
 
@@ -869,9 +904,16 @@ export async function runBundle(
       fileRows['filings'] = encoded.rows;
     }
     // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
-    // filings. The correction loop's evidence fills it; until then it has no row.
-    if (FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision) {
-      const resolutions: readonly BFieldReportResolution[] = [];
+    // filings: every report whose values the merged rows hold; with no state file it has no row.
+    if (withResolutions) {
+      const resolutions: readonly BFieldReportResolution[] =
+        reports?.state == null
+          ? []
+          : resolutionRows(
+              reports.state,
+              mergedValueOf(rows),
+              new Set(rows.offices.map((office) => office.slug)),
+            );
       const encoded = await encodeFileAsync(
         resolutions,
         BFieldReportResolutionSchema,
@@ -1122,6 +1164,7 @@ export async function runBundle(
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
     });
+    if (!opts.dryRun) adviseOnShrink(ctx, accepted, manifest.files);
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
       text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),

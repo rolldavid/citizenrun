@@ -70,6 +70,11 @@ import {
   loadRecordsDir,
   loadRecordsFiles,
   loadRubricFilesSync,
+  FINANCE_CALENDARS_FILE,
+  FinanceCalendarRowSchema,
+  FinanceCalendarsFileSchema,
+  financeCalendarProblems,
+  loadFinanceCalendars,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -257,6 +262,8 @@ describe('the register files', () => {
       'al-sos-results',
       'ar-results',
       'az-sos-results',
+      'ca-ceda-city-results',
+      'ca-ceda-school-results',
       'ca-county-results',
       'ca-sos-results',
       'clarity-enr',
@@ -267,6 +274,7 @@ describe('the register files', () => {
       'enhanced-voting',
       'fl-dos-results',
       'hi-oe-results',
+      'ia-clarity-results',
       'ia-sos-results',
       'id-results',
       'ks-sos-results',
@@ -296,6 +304,7 @@ describe('the register files', () => {
       'sc-results',
       'tn-sos-results',
       'tx-sos-results',
+      'tx-tlc-results',
       'va-results',
       'vt-sos-results',
       'wa-results',
@@ -345,6 +354,32 @@ describe('data/training.yaml', () => {
 });
 
 describe('SourcesFileSchema', () => {
+  it('reuses only identical frozen registry data and fails closed on a bad replacement', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'source-register-'));
+    const path = join(dir, 'sources.yaml');
+    try {
+      const first = sourceYaml({ id: 'first-source' });
+      const second = sourceYaml({ id: 'other-source' });
+      expect(first.length).toBe(second.length);
+      await writeFile(path, first);
+      const [original] = await loadSources(dir);
+      expect(original?.id).toBe('first-source');
+      expect(Object.isFrozen(original)).toBe(true);
+      expect(Object.isFrozen(original?.schedule)).toBe(true);
+      expect((await loadSources(dir))[0]).toBe(original);
+      await writeFile(path, second);
+      expect((await loadSources(dir))[0]?.id).toBe('other-source');
+      await writeFile(path, sourceYaml({ kind: 'incorrect' }));
+      await expect(loadSources(dir)).rejects.toThrow(DataFileError);
+      await writeFile(path, first);
+      expect((await loadSources(dir))[0]?.id).toBe('first-source');
+      await rm(path);
+      await expect(loadSources(dir)).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('accepts the fixture entry', () => {
     expect(problemsOf(sourceYaml(), SourcesFileSchema)).toEqual([]);
   });
@@ -660,6 +695,7 @@ describe('sourceHostRules', () => {
       'azsos.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
+      'data.capitol.texas.gov',
       'electionarchive.vermont.gov',
       'electionhistory.ct.gov',
       'electionresults.dcboe.org',
@@ -1286,8 +1322,9 @@ describe('the optional fields of a source row', () => {
     }
     // Every county of a county-level list is in the state the row names.
     for (const entry of sources.filter((row) => row.county_geoid !== undefined)) {
-      expect(entry.state, entry.id).toBe('TX');
-      expect(entry.county_geoid?.startsWith('48'), entry.id).toBe(true);
+      const state = PIPELINE_STATES.find((row) => row.code === entry.state);
+      expect(state, entry.id).toBeDefined();
+      expect(entry.county_geoid?.slice(0, 2), entry.id).toBe(state?.fips);
     }
   });
 });
@@ -2348,12 +2385,26 @@ describe('the state, local and lobbying reference files', () => {
     const records = loadRecordsFiles(repoRoot());
     expect(funding.ldaRegistrants).toEqual([]);
     expect(funding.form3lThresholds.length).toBeGreaterThan(0);
-    expect([...funding.stateDonors.keys()]).toEqual(['WA']);
-    expect(funding.stateDonors.get('WA')?.reviewed_on).not.toBeNull();
+    expect([...funding.stateDonors.keys()].sort()).toEqual([
+      'IA',
+      'KS',
+      'MA',
+      'MN',
+      'UT',
+      'WA',
+      'WI',
+    ]);
+    for (const donors of funding.stateDonors.values()) {
+      expect(donors.reviewed_on).not.toBeNull();
+    }
     expect(records.legistarClients).toEqual([]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
-    expect(records.aliases.size).toBe(0);
+    expect([...records.aliases.keys()].sort()).toEqual(
+      'AZ CA CO CT DE FL GA HI ID IL KS KY MA MD ME MI MN MS ND NH NJ NM NV NY OH OK OR PA RI SC SD TN UT VT WV WY'.split(
+        ' ',
+      ),
+    );
     // Every committed cross-file rule holds but the one the pilot chambers' rule files settle.
     const findings = checkRecordsFiles(records, { rubric: RUBRIC });
     expect(findings.filter((finding) => finding.message !== RULE_FILE_MISSING)).toEqual([]);
@@ -2362,7 +2413,29 @@ describe('the state, local and lobbying reference files', () => {
   it('the committed state scopes carry 12a keys, false topic lines and their own hosts', () => {
     const { scopes } = loadFundingFiles(repoRoot());
     const states = scopes.filter((scope) => scope.scope !== 'federal');
-    expect(states.map((scope) => scope.scope)).toEqual(['WA', 'TX', 'VA', 'NC']);
+    expect(states.map((scope) => scope.scope)).toEqual([
+      'WA',
+      'TX',
+      'VA',
+      'NC',
+      'AR',
+      'AZ',
+      'CA',
+      'DC',
+      'IA',
+      'KS',
+      'KY',
+      'MA',
+      'MN',
+      'ND',
+      'UT',
+      'VT',
+      'WI',
+      'WY',
+      'CA-LAC',
+      'CA-SF',
+      'NY-NYC',
+    ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);
       expect('cycles' in scope).toBe(false);
@@ -3083,5 +3156,99 @@ describe('DATA-funding-topics with state donor keys', () => {
       );
       expect(problems.join('\n'), key).toContain('decisions[0].entity');
     }
+  });
+});
+
+describe('the finance calendars', () => {
+  const calendar = {
+    state: 'WA',
+    source_id: 'wa-pdc',
+    due_dates: ['2026-01-12', '2026-02-10'],
+    source_url: 'https://example.test/fixture-calendar',
+    quote: 'Fixture quote',
+    retrieved_on: '2026-12-20',
+  };
+
+  it('finance calendars parse', async () => {
+    const rows = await loadFinanceCalendars();
+    expect(rows.length).toBeGreaterThan(0);
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(DATA_FILE_LOADERS['financeCalendars']).toBe(loadFinanceCalendars);
+    const sources = new Map((await loadSources()).map((entry) => [entry.id, entry]));
+    const banned = forbiddenHosts([...sources.values()]);
+    for (const row of rows) {
+      const source = sources.get(row.source_id);
+      expect(source && isReadSource(source), row.source_id).toBe(true);
+      expect(source?.state, row.source_id).toBe(row.state);
+      expect(source?.cadence, row.source_id).toBe('daily');
+      expect(coveredBy(row.source_url, banned), row.source_url).toBe(false);
+      for (const date of row.due_dates) {
+        expect(typeof date, row.source_url).toBe('string');
+      }
+    }
+  });
+
+  it('a due date that is not a date fails', () => {
+    expect(FinanceCalendarRowSchema.safeParse(calendar).success).toBe(true);
+    for (const bad of ['2026-02-30', '2026-13-01', '2026-1-5', 'soon', '']) {
+      const result = FinanceCalendarRowSchema.safeParse({ ...calendar, due_dates: [bad] });
+      expect(result.success, bad).toBe(false);
+    }
+    // An unquoted date in the file stays text and is checked as a date.
+    const yaml = `- state: WA\n  source_id: wa-pdc\n  due_dates: [2026-02-31]\n  source_url: https://example.test/fixture-calendar\n  quote: Fixture quote\n  retrieved_on: 2026-12-20\n`;
+    expect(problemsOf(yaml, FinanceCalendarsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(yaml.replace('2026-02-31', '2026-02-28'), FinanceCalendarsFileSchema),
+    ).toEqual([]);
+  });
+
+  it('refuses unordered or repeated dates, an unknown key and an empty list', () => {
+    const parse = (row: object) => FinanceCalendarRowSchema.safeParse(row).success;
+    expect(parse({ ...calendar, due_dates: ['2026-02-10', '2026-01-12'] })).toBe(false);
+    expect(parse({ ...calendar, due_dates: ['2026-01-12', '2026-01-12'] })).toBe(false);
+    expect(parse({ ...calendar, due_dates: [] })).toBe(false);
+    expect(parse({ ...calendar, citation: 'x' })).toBe(false);
+    expect(parse({ ...calendar, quote: 'line one\nline two' })).toBe(false);
+  });
+
+  it('refuses a repeated page and two sources for one state', () => {
+    const repeated = FinanceCalendarsFileSchema.safeParse([calendar, calendar]);
+    expect(repeated.error?.issues).toEqual([
+      expect.objectContaining({ path: [1, 'source_url'], message: 'duplicate calendar page' }),
+    ]);
+    const two = FinanceCalendarsFileSchema.safeParse([
+      calendar,
+      { ...calendar, source_id: 'wa-finance', source_url: 'https://example.test/other' },
+    ]);
+    expect(two.error?.issues).toEqual([
+      expect.objectContaining({
+        path: [1, 'source_id'],
+        message: "a state's calendars name one source",
+      }),
+    ]);
+  });
+
+  it('a data folder without the file has no calendar', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-calendars-'));
+    try {
+      await expect(loadFinanceCalendars(dir)).resolves.toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a source that is not a read source of the state', async () => {
+    const sources = await loadSources();
+    const rows = [
+      calendar,
+      { ...calendar, source_id: 'zz-missing' },
+      { ...calendar, state: 'TX' },
+      { ...calendar, state: 'MI', source_id: 'mi-sos-finance' },
+    ];
+    expect(financeCalendarProblems(rows, sources)).toEqual([
+      `${FINANCE_CALENDARS_FILE} [1].source_id: not a read source of sources.yaml`,
+      `${FINANCE_CALENDARS_FILE} [2].source_id: a source of another state`,
+      `${FINANCE_CALENDARS_FILE} [3].source_id: not a read source of sources.yaml`,
+    ]);
   });
 });

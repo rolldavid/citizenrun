@@ -1,4 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
+import { officialFilingLink } from '@citizenrun/shared/filing-links';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 
@@ -11,10 +12,26 @@ import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 
+import { filingInstructions } from './filing-instructions';
 import { presentFormRow } from './present-run-plan';
 import type { PresentCtx } from './present-run-plan';
 import { ROWS } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
+
+function formLabel(source: NonNullable<ReturnType<typeof officialFilingLink>>, t: TFunction) {
+  switch (source.id) {
+    case 'mn-affidavit':
+      return { title: t('run:forms.mnAffidavit'), subtitle: t('run:forms.mnSource') };
+    case 'ny-independent':
+      return { title: t('run:forms.nyIndependent'), subtitle: t('run:forms.nySource') };
+    case 'mo-primary-example':
+      return { title: t('run:forms.moExample'), subtitle: t('run:forms.moSource') };
+    case 'mi-affidavit':
+      return { title: t('run:forms.miAffidavit'), subtitle: t('run:forms.miSource') };
+    case 'mi-write-in':
+      return { title: t('run:forms.miWriteIn'), subtitle: t('run:forms.miSource') };
+  }
+}
 
 type FormRowProps = {
   entry: RunFormEntry;
@@ -82,7 +99,13 @@ export function FormRow({ entry, t, ctx, form, idPrefix, onFill }: FormRowProps)
  */
 export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   const { forms } = data;
-  let body: JSX.Element;
+  const instructions = filingInstructions(data);
+  const source = officialFilingLink(data.declaration, data.plan);
+  const showSource =
+    source &&
+    (typeof forms === 'string' ||
+      !forms.some(({ form }) => form.sourceUrl.split('#')[0] === source.url));
+  let body: JSX.Element | null;
   if (forms === 'loading') {
     body = (
       <View testID="run.forms-loading">
@@ -104,11 +127,12 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
       />
     );
   } else if (forms.length === 0) {
-    body = (
-      <GroupCard>
-        <Text role="body">{t('run:forms.none')}</Text>
-      </GroupCard>
-    );
+    body =
+      showSource || instructions ? null : (
+        <GroupCard>
+          <Text role="body">{t('run:forms.none')}</Text>
+        </GroupCard>
+      );
   } else {
     body = (
       <View style={ROWS}>
@@ -129,7 +153,37 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   return (
     <View>
       <SectionHeader label={t('run:section.forms')} />
-      {body}
+      <View style={ROWS}>
+        {source && showSource ? (
+          <ListRow
+            form="floating"
+            {...formLabel(source, t)}
+            trailing={{ kind: 'chevron' }}
+            onPress={() => {
+              data.onOpenSource(source.url);
+            }}
+            testID={`run.${source.id}`}
+          />
+        ) : null}
+        {source?.confirmTownCalendar ? (
+          <GroupCard>
+            <Text role="body">{t('run:forms.mnTownDates')}</Text>
+          </GroupCard>
+        ) : null}
+        {instructions ? (
+          <ListRow
+            form="floating"
+            title={t('run:forms.instructions')}
+            subtitle={t('run:forms.confirmEdition')}
+            trailing={{ kind: 'chevron' }}
+            onPress={() => {
+              data.onOpenSource(instructions);
+            }}
+            testID="run.filing-instructions"
+          />
+        ) : null}
+        {body}
+      </View>
     </View>
   );
 }

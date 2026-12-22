@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-17 18:56:04.20989+00",
+      "2026-11-17 18:56:04.20992+00",
+      "{}",
+      "ocd-vote/15a0c4b8-f14d-4bc9-bc24-36720f6f9f8a",
+      "B26-0325-Not Considered at COW-Approved",
+      "Not Considered at COW",
+      "{}",
+      "2026-11-10T05:00:00+00:00",
+      "pass",
+      "ocd-bill/136de776-cd51-42f2-9c47-a6aedd10de51",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1a5a9503-cb79-44fb-8cfa-699405d9cdbe",
+        "yes",
+        "13",
+        "ocd-vote/15a0c4b8-f14d-4bc9-bc24-36720f6f9f8a"
+      ],
+      [
+        "44248e63-a8b3-484f-ab3a-0dba893d56b7",
+        "no",
+        "0",
+        "ocd-vote/15a0c4b8-f14d-4bc9-bc24-36720f6f9f8a"
+      ],
+      [
+        "3612b510-e9fa-426f-bf65-f77dd80937d4",
+        "absent",
+        "0",
+        "ocd-vote/15a0c4b8-f14d-4bc9-bc24-36720f6f9f8a"
+      ],
+      [
+        "1ee1ff6c-4146-4b50-9ba7-f9958f340e41",
+        "abstain",
+        "0",
+        "ocd-vote/15a0c4b8-f14d-4bc9-bc24-36720f6f9f8a"
+      ],
+      [
+        "5ad495f1-5358-4277-b36b-66c13506da6a",
+        "other",
+        "0",
+        "ocd-vote/15a0c4b8-f14d-4bc9-bc24-36720f6f9f8a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-07-12 06:15:20.198452+00",
+      "2026-11-30 18:52:37.447704+00",
+      "{}",
+      "ocd-bill/136de776-cd51-42f2-9c47-a6aedd10de51",
+      "B 26-0325",
+      "Board of Ethics and Government Accountability Authority Clarification Amendment Act of 2025",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-07-11T04:00:00+00:00",
+      "2026-12-01T05:00:00+00:00",
+      "Committee Mark-up of B26-0325 by the Committee of the Whole",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "479a0528-8863-47fa-9f17-4deff50304fd",
+        "Introduction",
+        "",
+        "ocd-bill/136de776-cd51-42f2-9c47-a6aedd10de51",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

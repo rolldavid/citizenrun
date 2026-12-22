@@ -1,7 +1,9 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  claimDecisionRow,
   followRow,
+  helpOfferRow,
   likeRow,
   notifications,
   pushTickets,
@@ -18,10 +20,14 @@ import {
   captureLogs,
   getTestDb,
   insertBlock,
+  insertConversation,
   insertDeclaration,
+  insertHelpOffer,
   insertJurisdiction,
+  insertMessage,
   insertNotification,
   insertOffice,
+  insertPerson,
   insertPushToken,
   insertUser,
 } from '@citizenrun/db/testing';
@@ -32,10 +38,11 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCapturePushClient } from '../../lib/push.ts';
-import type { PushClient } from '../../lib/push.ts';
+import type { PushClient, PushMessage } from '../../lib/push.ts';
 import { FakePush } from '../../testing/fakes/push.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { PUSH_RECEIPTS_DELAY_SECONDS } from './batching.ts';
+import { notifyEvent } from './event.ts';
 import { notifyPush } from './push.ts';
 
 // J-notify.push: TEST-push-receipts' ticket cases, quiet hours by type, INV-46 and CTL-29.
@@ -571,6 +578,28 @@ describe('J-notify.push', () => {
     ]);
   });
 
+  it('a message job reaches pushMessage', async () => {
+    const sender = await recipient();
+    const user = await recipient();
+    const device = await token(user.id);
+    const conversation = await insertConversation(getTestDb(), { users: [sender.id, user.id] });
+    const message = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: sender.id,
+    });
+    const push = new FakePush();
+    const result = await run(
+      { kind: 'message', messageId: message.id, recipientId: user.id, sessionIds: null },
+      DAY,
+      push,
+    );
+    expect(result.outcome, String(result.error)).toBe('completed');
+    expect(push.messages.map((sent) => [sent.to, sent.collapseId])).toEqual([
+      [device.token, `m:${conversation.id}`],
+    ]);
+    expect((await tickets()).map((stored) => stored.notificationId)).toEqual([null]);
+  });
+
   it('the capture client runs every step', async () => {
     const { device, notification } = await changedScene();
     const capture = createCapturePushClient();
@@ -890,5 +919,199 @@ describe('J-notify.push, the social and account notice types', () => {
     expect((await peekQueue('notify.push-receipts')).map((job) => job.data)).toEqual([
       { ticketRowIds: [stored_[0]?.id], attempt: 1 },
     ]);
+  });
+});
+
+// The candidate types through the capture client with EXPO_ACCESS_TOKEN unset (OI-expo-push):
+// claim decisions, help offers and the links notices.
+describe('J-notify.push, the candidate types', () => {
+  // The capture client stands in for Expo; it holds each message's token, title, body and data,
+  // and this wrapper records the whole message it was handed (ttl, priority, channel, collapse id).
+  async function captured(payload: JobPayload<'notify.push'>, at: string) {
+    const capture = createCapturePushClient();
+    const sent: PushMessage[] = [];
+    const client: PushClient = {
+      mode: capture.mode,
+      send(messages, signal) {
+        sent.push(...messages);
+        return capture.send(messages, signal);
+      },
+      receipts: (ticketIds, signal) => capture.receipts(ticketIds, signal),
+    };
+    const result = await runJob(notifyPush, payload, {
+      clock: new FakeClock(at),
+      push: client,
+      env: { EXPO_ACCESS_TOKEN: undefined },
+    });
+    expect(result.outcome, String(result.error)).toBe('completed');
+    expect(result.ctx.env.EXPO_ACCESS_TOKEN).toBeNull();
+    expect(capture.held.map((message) => [message.to, message.body, message.data])).toEqual(
+      sent.map((message) => [message.to, message.body, message.data]),
+    );
+    return sent;
+  }
+
+  it('a claim decision push has the approved text, /c/<slug>, the account channel and ttl 86400', async () => {
+    const user = await recipient();
+    const device = await token(user.id, 'America/Los_Angeles');
+    const person = await insertPerson(getTestDb(), { name: 'Fixture Candidate' });
+    const claimId = newId();
+    const row = await stored(
+      user.id,
+      claimDecisionRow({ claimId, personId: person.id, decision: 'approved' }),
+      DAY,
+    );
+
+    const held = await captured(single(row.id), DAY);
+
+    expect(held).toEqual([
+      expect.objectContaining({
+        to: device.token,
+        title: null,
+        body: 'Your claim to the profile of Fixture Candidate was approved.',
+        data: { url: `/c/${person.slug}`, nid: row.id, t: 'claim_decision' },
+        ttl: 86_400,
+        priority: 'normal',
+        collapseId: `n:claim:${claimId}`,
+        channelId: 'account',
+      }),
+    ]);
+    expect(await tickets()).toHaveLength(1);
+  });
+
+  it('three help offers within 10 minutes queue one push job with the debounce key <user id>:help_offer and render the grouped text', async () => {
+    const candidate = await recipient();
+    await token(candidate.id, 'America/Los_Angeles');
+    const handles = ['fixture_helper_a', 'fixture_helper_b', 'fixture_helper_c'];
+    for (const [index, handle] of handles.entries()) {
+      const offerer = await recipient({ handle });
+      await insertHelpOffer(getTestDb(), { userId: offerer.id, candidateUserId: candidate.id });
+      const result = await runJob(
+        notifyEvent,
+        { event: 'help_offer', userId: offerer.id, candidateUserId: candidate.id },
+        { clock: new FakeClock(minutesBefore(9 - index * 4)) },
+      );
+      expect(result.outcome, String(result.error)).toBe('completed');
+    }
+    const jobs = await peekQueue('notify.push');
+    // One push per user and type in a 900-second slot; a later row waits under the same key.
+    expect(jobs.length).toBeGreaterThan(0);
+    expect(jobs.length).toBeLessThanOrEqual(2);
+    for (const job of jobs) {
+      expect(job.data).toEqual({
+        kind: 'group',
+        userId: candidate.id,
+        type: 'help_offer',
+        sessionIds: null,
+      });
+      expect(job.singletonKey).toBe(`${candidate.id}:help_offer`);
+    }
+
+    const held = await captured(
+      { kind: 'group', userId: candidate.id, type: 'help_offer', sessionIds: null },
+      GROUP_NIGHT,
+    );
+
+    expect(held).toEqual([
+      expect.objectContaining({
+        title: null,
+        body: '@fixture_helper_c and 2 other people offered to help your campaign.',
+        data: expect.objectContaining({ url: '/profile', t: 'help_offer' }) as unknown,
+        collapseId: 'n:help_offer',
+        channelId: 'social',
+        ttl: 3600,
+      }),
+    ]);
+  });
+
+  it('a links notice push names the person', async () => {
+    const owner = await recipient();
+    await token(owner.id, 'America/Los_Angeles');
+    const person = await insertPerson(getTestDb(), {
+      name: 'Fixture Candidate',
+      claimedBy: owner.id,
+    });
+    const approved = await stored(
+      owner.id,
+      accountNoticeRow({
+        recipientId: owner.id,
+        kind: 'links_approved',
+        subjectType: 'person',
+        subjectId: person.id,
+        utcDate: DAY.slice(0, 10),
+      }),
+      DAY,
+    );
+    const rejected = await stored(
+      owner.id,
+      accountNoticeRow({
+        recipientId: owner.id,
+        kind: 'links_rejected',
+        subjectType: 'person',
+        subjectId: person.id,
+        utcDate: DAY.slice(0, 10),
+      }),
+      DAY,
+    );
+
+    const first = await captured(single(approved.id), DAY);
+    const second = await captured(single(rejected.id), DAY);
+
+    expect(first).toEqual([
+      expect.objectContaining({
+        body: 'The new links for Fixture Candidate are now on the profile.',
+        data: { url: `/c/${person.slug}`, nid: approved.id, t: 'account_notice' },
+        collapseId: 'n:account:links_approved',
+        channelId: 'account',
+        ttl: 86_400,
+      }),
+    ]);
+    expect(second[0]?.body).toBe(
+      'The links you sent for Fixture Candidate were not approved. The earlier links stay on the profile.',
+    );
+  });
+
+  it('push data holds url, nid and t only', async () => {
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const person = await insertPerson(getTestDb(), { claimedBy: user.id });
+    const offerer = await recipient({ handle: 'fixture_helper' });
+    const rows = [
+      await stored(
+        user.id,
+        claimDecisionRow({ claimId: newId(), personId: person.id, decision: 'revoked' }),
+        DAY,
+      ),
+      await stored(
+        user.id,
+        accountNoticeRow({
+          recipientId: user.id,
+          kind: 'links_rejected',
+          subjectType: 'person',
+          subjectId: person.id,
+          utcDate: DAY.slice(0, 10),
+        }),
+        DAY,
+      ),
+    ];
+    const held = [];
+    for (const row of rows) {
+      held.push(...(await captured(single(row.id), DAY)));
+    }
+    await stored(
+      user.id,
+      helpOfferRow({ offererId: offerer.id, utcDate: SOCIAL_DAY }),
+      GROUP_NIGHT,
+    );
+    held.push(
+      ...(await captured(
+        { kind: 'group', userId: user.id, type: 'help_offer', sessionIds: null },
+        GROUP_NIGHT,
+      )),
+    );
+    expect(held).toHaveLength(3);
+    for (const message of held) {
+      expect(Object.keys(message.data).sort()).toEqual(['nid', 't', 'url']);
+    }
   });
 });

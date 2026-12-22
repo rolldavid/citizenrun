@@ -25,6 +25,7 @@ import {
   runSeed,
 } from './index.ts';
 import type { SeedMedia, SeedStep } from './index.ts';
+import { seedId } from './ids.ts';
 import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
 import { seedMoneyRecords } from './steps/090-money-records.ts';
@@ -37,17 +38,37 @@ const STEPS_DIR = new URL('./steps/', import.meta.url);
 const NOW = new Date('2027-03-05T22:17:42.123Z');
 // The full seed loads the sample bundle; every case that runs it may take longer than the default.
 const SEED_TIMEOUT_MS = 300_000;
-// The tables steps 010, 030, 040, 050 and 060 write.
+
+/**
+ * The declarations of a run at `now` other than step 080's own: the private one it gives
+ * seed_user_09 when step 040 gave none on the claimed office.
+ */
+async function declarationCounts(db: Db, now: Date): Promise<{ n: number; public: number }> {
+  const anchor = Math.floor(now.getTime() / 60_000) * 60_000;
+  const own = seedId('declaration-080', 1, new Date(anchor - 3 * 24 * 60 * 60_000));
+  const [found] = await db.execute<{ n: number; public: number }>(
+    sql`select count(*)::int as n, count(*) filter (where is_public)::int as public
+        from declarations where id <> ${own}::uuid`,
+    'objects',
+  );
+  return found ?? { n: -1, public: -1 };
+}
+// The tables steps 010, 030, 040, 050, 060, 070 and 080 write.
 const SEEDED_TABLES = [
   'auth_identities',
   'blocks',
   'bookmarks',
+  'claims',
   'comments',
+  'conversation_members',
+  'conversations',
   'data_exports',
   'declarations',
   'field_reports',
   'follows',
+  'help_offers',
   'likes',
+  'messages',
   'moderation_flags',
   'notifications',
   'post_media',
@@ -113,6 +134,9 @@ const BIO_TEMPLATE = /^Seed account \d{2} for local testing\.$/;
 const CAPTION_TEMPLATE = /^Seed post \d+\.$/;
 const COMMENT_TEMPLATE = /^Seed comment \d+\.$/;
 const REPORT_NOTE_TEMPLATE = /^Seed report\.$/;
+// Every repost note and message body the seed writes.
+const REPOST_NOTE_TEMPLATE = /^Seed repost note \d+\.$/;
+const MESSAGE_TEMPLATE = /^Seed message \d+\.$/;
 
 async function media(): Promise<SeedMedia> {
   return getTestBucket('media');
@@ -133,6 +157,16 @@ async function seedPostMediaKeys(db: Db): Promise<string[]> {
     sql`select object_key as key from post_media
         union all select thumb_key from post_media where thumb_key is not null
         union all select poster_key from post_media where poster_key is not null`,
+    'objects',
+  );
+  return rows.map((row) => row.key).sort();
+}
+
+/** Every media key a seed message names: each photo's 1080 object and its thumbnail. */
+async function seedMessageMediaKeys(db: Db): Promise<string[]> {
+  const rows = await db.execute<{ key: string }>(
+    sql`select media_key as key from messages where media_key is not null
+        union all select media->>'thumb_key' from messages where media is not null`,
     'objects',
   );
   return rows.map((row) => row.key).sort();
@@ -207,6 +241,8 @@ describe('runSeed', () => {
       '040-declarations',
       '050-posts',
       '060-feed',
+      '070-reposts-conversations',
+      '080-candidates',
       '090-money-records',
     ]);
     expect(SEED_STEPS.filter((step) => step.ownTransactions === true).map((s) => s.name)).toEqual([
@@ -276,11 +312,8 @@ describe('runSeed', () => {
     // Step 060 replaces each seed user's suggestions: the same rows after a run at another anchor.
     expect(await suggestionKeys(db)).toEqual(firstSuggestions);
     // Step 040's rows: ten declarations, one copy of each seed notification, one export.
-    const [declarations] = await db.execute<{ n: number }>(
-      sql`select count(*)::int as n from declarations`,
-      'objects',
-    );
-    expect(declarations?.n).toBe(10);
+    const declarations = await declarationCounts(db, new Date(NOW.getTime() + 60 * 60_000));
+    expect(declarations.n).toBe(10);
     const dedupe = await db.execute<{ key: string; n: number }>(
       sql`select dedupe_key as key, count(*)::int as n from notifications group by 1`,
       'objects',
@@ -330,6 +363,10 @@ describe('runSeed', () => {
     const postKeys = await seedPostMediaKeys(db);
     expect(postKeys).toHaveLength(163 * 2 + 4 * 3);
     expect((await listTestKeys('media', 'posts/')).sort()).toEqual(postKeys);
+    // The same for the message photos, and no object under messages/ is left without a row.
+    const messageKeys = await seedMessageMediaKeys(db);
+    expect(messageKeys).toHaveLength(2);
+    expect((await listTestKeys('media', 'messages/')).sort()).toEqual(messageKeys);
   });
 
   it('060-feed writes suggestions for every seed user', { timeout: SEED_TIMEOUT_MS }, async () => {
@@ -419,7 +456,7 @@ describe('runSeed', () => {
     }
     const captions = await texts(
       db,
-      sql`select caption as value from posts where caption is not null`,
+      sql`select caption as value from posts where kind = 'post' and caption is not null`,
     );
     expect(captions.length).toBeGreaterThan(0);
     for (const caption of captions) {
@@ -434,6 +471,23 @@ describe('runSeed', () => {
     expect(notes.length).toBeGreaterThan(0);
     for (const note of notes) {
       expect(note).toMatch(REPORT_NOTE_TEMPLATE);
+    }
+    // Repost notes and message bodies, read raw: this is a test file.
+    const repostNotes = await texts(
+      db,
+      sql`select caption as value from posts where kind = 'repost' and caption is not null`,
+    );
+    expect(repostNotes).toHaveLength(10);
+    for (const note of repostNotes) {
+      expect(note).toMatch(REPOST_NOTE_TEMPLATE);
+    }
+    const messageBodies = await texts(
+      db,
+      sql`select body as value from messages where body is not null`,
+    );
+    expect(messageBodies).toHaveLength(89);
+    for (const body of messageBodies) {
+      expect(body).toMatch(MESSAGE_TEMPLATE);
     }
   });
 
@@ -513,12 +567,7 @@ describe('runSeed', () => {
     );
     expect(located?.n).toBe(40);
     expect(withDistricts?.n).toBe(40);
-    const [declared] = await db.execute<{ n: number; public: number }>(
-      sql`select count(*)::int as n, count(*) filter (where is_public)::int as public
-          from declarations`,
-      'objects',
-    );
-    expect(declared).toEqual({ n: 10, public: 4 });
+    expect(await declarationCounts(db, NOW)).toEqual({ n: 10, public: 4 });
     const [posted] = await db.execute<{
       live: number;
       held: number;
@@ -527,9 +576,9 @@ describe('runSeed', () => {
       videos: number;
       comments: number;
     }>(
-      sql`select (select count(*)::int from posts where status = 'live') as live,
-                 (select count(*)::int from posts where status = 'held') as held,
-                 (select count(*)::int from posts where status = 'removed') as removed,
+      sql`select (select count(*)::int from posts where kind = 'post' and status = 'live') as live,
+                 (select count(*)::int from posts where kind = 'post' and status = 'held') as held,
+                 (select count(*)::int from posts where kind = 'post' and status = 'removed') as removed,
                  (select count(*)::int from post_media where kind = 'image') as images,
                  (select count(*)::int from post_media where kind = 'video') as videos,
                  (select count(*)::int from comments) as comments`,
@@ -543,6 +592,19 @@ describe('runSeed', () => {
       videos: 4,
       comments: 107,
     });
+    const [social] = await db.execute<{
+      reposts: number;
+      shares: number;
+      conversations: number;
+      messages: number;
+    }>(
+      sql`select (select count(*)::int from posts where repost_of is not null) as reposts,
+                 (select count(*)::int from posts where shared_office_id is not null) as shares,
+                 (select count(*)::int from conversations) as conversations,
+                 (select count(*)::int from messages) as messages`,
+      'objects',
+    );
+    expect(social).toEqual({ reposts: 34, shares: 10, conversations: 10, messages: 90 });
   });
 
   it('refuses where it must', { timeout: SEED_TIMEOUT_MS }, async () => {

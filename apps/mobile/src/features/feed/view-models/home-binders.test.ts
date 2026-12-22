@@ -1,5 +1,5 @@
 import type { OfficeSummary, PostView } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   fixtureFeedOffice,
@@ -7,15 +7,26 @@ import {
   fixtureFeedPost,
   fixtureFeedUser,
   issueSpotlightItem,
+  newFilingItem,
+  personSuggestion,
   postItem,
   repostItem,
   runAgainstItem,
+  suggestedFollowsItem,
 } from '@/lib/optimistic-feed.fixtures';
 import { fixtureBlockFlow, fixtureReportFlow } from '@/lib/view-models/__fixtures__/social';
 
 import { createHomeBinders } from './home-binders';
 import type { HomeBinderInput } from './home-binders';
 import type { MenuTargets } from './home.build';
+import type { ShareMenuExtras } from '@/lib/share-menu';
+
+// The post feature's index draws its screens, which a node test cannot load; who may repost is the
+// rule canRepost states, tested with canRepost itself.
+vi.mock('@/features/post', () => ({
+  canRepost: (post: PostView, signedIn: boolean): boolean =>
+    signedIn && !post.viewer.isAuthor && post.kind === 'post' && post.status === 'live',
+}));
 
 const VIEWER_ID = '00000000-0000-4000-8000-000000000999';
 
@@ -36,6 +47,7 @@ function recording(): { input: HomeBinderInput; log: Call[] } {
       toggleOfficeBookmark: spy('toggleOfficeBookmark'),
       toggleLike: spy('toggleLike'),
       toggleUserFollow: spy('toggleUserFollow'),
+      togglePersonFollow: spy('togglePersonFollow'),
       markRunning: spy('markRunning'),
     },
     record: spy('record'),
@@ -43,6 +55,8 @@ function recording(): { input: HomeBinderInput; log: Call[] } {
     navigate: spy('navigate'),
     runOffice: spy('runOffice'),
     share: spy('share'),
+    openRepost: spy('openRepost'),
+    undoRepost: spy('undoRepost'),
     openWhy: spy('openWhy'),
     hide: spy('hide'),
     report: fixtureReportFlow({ onOpen: spy('report') }),
@@ -66,6 +80,18 @@ function withViewer(
 
 function liked(post: PostView): PostView {
   return { ...post, viewer: { ...post.viewer, liked: true } };
+}
+
+const NO_EXTRAS: ShareMenuExtras = {
+  onRepost: null,
+  onShareToFollowers: null,
+  sendInMessage: null,
+};
+
+/** The extras a logged share call carried. */
+function extrasOf(call: Call | undefined): ShareMenuExtras {
+  if (call?.[0] !== 'share') throw new Error('expected a share call');
+  return call[3] as ShareMenuExtras; // the share input's third argument
 }
 
 const O1 = fixtureFeedOffice(11);
@@ -168,7 +194,7 @@ describe('createHomeBinders', () => {
     expect(entry.href).toBe(`/p/${POST.id}`);
     expect(entry.authorHref).toBe(`/u/${AUTHOR.handle}`);
     expect(entry.itemKey).toBe(`post:${POST.id}`);
-    expect(entry.onToggleRepost).toBeNull();
+    expect(entry.onToggleRepost).toBeTypeOf('function');
     const claimed = { ...AUTHOR, claimedPerson: { id: AUTHOR.id, slug: 'fixture-person-9' } };
     expect(createHomeBinders(input).post({ ...POST, author: claimed }, null).authorHref).toBe(
       '/c/fixture-person-9',
@@ -185,6 +211,9 @@ describe('createHomeBinders', () => {
       block: { userId: AUTHOR.id, handle: AUTHOR.handle },
       removeTag: { postId: POST.id },
       delete: { postId: POST.id },
+      repost: null,
+      shareToFollowers: null,
+      sendInMessage: null,
     };
     const menu = binders.menu(item, targets);
     expect(menu.onReport).toBeNull();
@@ -198,7 +227,7 @@ describe('createHomeBinders', () => {
     menu.onHide?.();
     expect(log).toEqual([
       ['askDelete', POST.id, item.key],
-      ['share', { kind: 'post', post: POST }, item],
+      ['share', { kind: 'post', post: POST }, item, NO_EXTRAS],
       ['block', { userId: AUTHOR.id, handle: AUTHOR.handle }],
       ['removeTag', POST.id],
       ['openWhy', item.id],
@@ -213,6 +242,9 @@ describe('createHomeBinders', () => {
       block: null,
       removeTag: null,
       delete: null,
+      repost: null,
+      shareToFollowers: null,
+      sendInMessage: null,
     });
     expect(empty).toMatchObject({
       onShare: null,
@@ -240,7 +272,81 @@ describe('createHomeBinders', () => {
     menu.onShare?.();
     expect(log).toEqual([
       ['askDelete', own.id, null],
-      ['share', { kind: 'post', post: own }, null],
+      [
+        'share',
+        { kind: 'post', post: own },
+        null,
+        { onRepost: null, onShareToFollowers: null, sendInMessage: { type: 'post', post: own } },
+      ],
+    ]);
+  });
+
+  it('the repost control opens the dialog on the original and undoes a reposted post', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = repostItem(5, POST, [fixtureFeedUser(22)]);
+    binders.post(POST, item).onToggleRepost?.();
+    expect(log).toEqual([['openRepost', { kind: 'post', postId: POST.id }, item]]);
+    log.length = 0;
+    const reposted = { ...POST, viewer: { ...POST.viewer, reposted: true } };
+    binders.post(reposted, item).onToggleRepost?.();
+    expect(log).toEqual([['undoRepost', POST.id]]);
+  });
+
+  it("no repost control on the viewer's own post or an office share", () => {
+    const { input } = recording();
+    const binders = createHomeBinders(input);
+    const own = { ...POST, viewer: { ...POST.viewer, isAuthor: true } };
+    expect(binders.post(own, null).onToggleRepost).toBeNull();
+    expect(binders.post(own, postItem(1, own)).onToggleRepost).toBeNull();
+    const share = { ...POST, kind: 'office_share' as const, sharedOffice: O1 };
+    expect(binders.post(share, postItem(1, share)).onToggleRepost).toBeNull();
+  });
+
+  it("a post's share menu offers Repost and Send in a message", () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = postItem(1, POST);
+    binders.post(POST, item).onShare();
+    const extras = extrasOf(log[0]);
+    expect(log[0]?.slice(0, 3)).toEqual(['share', { kind: 'post', post: POST }, item]);
+    expect(extras.onShareToFollowers).toBeNull();
+    expect(extras.sendInMessage).toEqual({ type: 'post', post: POST });
+    log.length = 0;
+    extras.onRepost?.();
+    expect(log).toEqual([['openRepost', { kind: 'post', postId: POST.id }, item]]);
+    // A reposted post is undone from its control, so its menu offers no Repost.
+    log.length = 0;
+    const reposted = { ...POST, viewer: { ...POST.viewer, reposted: true } };
+    binders.post(reposted, item).onShare();
+    expect(extrasOf(log[0]).onRepost).toBeNull();
+  });
+
+  it("a menu's extras open the dialog for a post or an office", () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = runAgainstItem(2, O1);
+    const shared = { type: 'office', office: O1 } as const;
+    binders
+      .menu(item, {
+        share: { kind: 'office', office: O1 },
+        report: null,
+        block: null,
+        removeTag: null,
+        delete: null,
+        repost: { postId: POST.id },
+        shareToFollowers: { officeId: O1.id },
+        sendInMessage: shared,
+      })
+      .onShare?.();
+    const extras = extrasOf(log[0]);
+    expect(extras.sendInMessage).toBe(shared);
+    log.length = 0;
+    extras.onRepost?.();
+    extras.onShareToFollowers?.();
+    expect(log).toEqual([
+      ['openRepost', { kind: 'post', postId: POST.id }, item],
+      ['openRepost', { kind: 'office', officeId: O1.id }, item],
     ]);
   });
 
@@ -271,10 +377,6 @@ describe('createHomeBinders', () => {
     const viewer = fixtureFeedUser(999);
     expect(viewer.id).toBe(VIEWER_ID);
     expect(binders.user(viewer, item).onToggleFollow).toBeNull();
-    const person = fixtureFeedPerson(41);
-    expect(binders.person(person).onToggleFollow).toBeNull();
-    expect(binders.person(person).href).toBe(`/c/${person.slug}`);
-    expect(binders.person({ ...person, rosterOnly: true }).href).toBeNull();
     const other = fixtureFeedUser(22);
     binders.user(other, null).onToggleFollow?.();
     expect(log).toEqual([['toggleUserFollow', other]]);
@@ -284,6 +386,54 @@ describe('createHomeBinders', () => {
       ['record', item, null, 'follow'],
       ['toggleUserFollow', other],
     ]);
+  });
+
+  it('a suggested person is followed, with one event from the feed only', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const person = fixtureFeedPerson(41);
+    const module = suggestedFollowsItem(3, [personSuggestion(person)]);
+    expect(binders.person(person, module).href).toBe(`/c/${person.slug}`);
+    expect(binders.person({ ...person, rosterOnly: true }, module).href).toBeNull();
+
+    binders.person(person, module).onToggleFollow?.();
+    expect(log).toEqual([
+      ['record', module, null, 'follow'],
+      ['togglePersonFollow', person],
+    ]);
+    log.length = 0;
+
+    // Turning a follow off reports nothing.
+    const followed = { ...person, viewer: { following: true } };
+    binders.person(followed, module).onToggleFollow?.();
+    expect(log).toEqual([['togglePersonFollow', followed]]);
+    log.length = 0;
+
+    // The right column has no origin and reports nothing.
+    binders.person(person, null).onToggleFollow?.();
+    expect(log).toEqual([['togglePersonFollow', person]]);
+  });
+
+  it('a new filing reports its candidacy', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = newFilingItem(2, fixtureFeedOffice(43), fixtureFeedPerson(44));
+    const target = { type: 'candidacy' as const, id: item.candidacy.id };
+    const menu = binders.menu(item, {
+      share: { kind: 'office', office: item.office },
+      report: target,
+      block: null,
+      removeTag: null,
+      delete: null,
+      repost: null,
+      shareToFollowers: null,
+      sendInMessage: null,
+    });
+    expect(menu.onBlock).toBeNull();
+    expect(menu.onRemoveTag).toBeNull();
+    expect(menu.onDelete).toBeNull();
+    menu.onReport?.();
+    expect(log).toEqual([['report', target]]);
   });
 
   it('the prompt keeps the device and leads to the address form', () => {

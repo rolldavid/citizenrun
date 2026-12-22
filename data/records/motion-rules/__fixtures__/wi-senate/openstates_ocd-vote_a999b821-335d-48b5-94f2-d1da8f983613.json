@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 23:30:24.658616+00",
+      "2024-02-22 23:30:24.65864+00",
+      "{}",
+      "ocd-vote/a999b821-335d-48b5-94f2-d1da8f983613",
+      "",
+      "Referred to joint committee on Finance by Committee on Senate Organization pursuant to Senate Rule 41 (1)(e), Ayes 3, Noes 2",
+      "{}",
+      "2024-02-19T06:00:00+00:00",
+      "pass",
+      "ocd-bill/0705d55b-912c-41e1-8502-65530e5f79e5",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "hist189829-SB624"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1fe6b0b7-05de-479f-a14a-1e072b2bed24",
+        "yes",
+        "3",
+        "ocd-vote/a999b821-335d-48b5-94f2-d1da8f983613"
+      ],
+      [
+        "39ab1f82-bbcb-4b35-bb81-468bd9d07826",
+        "no",
+        "2",
+        "ocd-vote/a999b821-335d-48b5-94f2-d1da8f983613"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-11-07 22:36:17.144951+00",
+      "2024-03-21 23:17:49.040956+00",
+      "{\"status\": \"Status: S - Enacted into law\"}",
+      "ocd-bill/0705d55b-912c-41e1-8502-65530e5f79e5",
+      "SB 624",
+      "Relating to: method for establishing proof of financial responsibility for municipal solid waste facilities; payments for closure, long-term care, and corrective action costs for certain solid or hazardous waste facilities; extending the time limit for emergency rule procedures; providing an exemption from emergency rule procedures; granting rule-making authority; and making an appropriation. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-11-07T06:00:00+00:00",
+      "2024-03-14T05:00:00+00:00",
+      "Published 3-15-2024",
+      "2024-02-20T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3522f3db-b3e5-41c7-9d21-7513467acbad",
+        "Bill Text",
+        "",
+        "ocd-bill/0705d55b-912c-41e1-8502-65530e5f79e5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

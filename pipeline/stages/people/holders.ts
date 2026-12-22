@@ -11,6 +11,7 @@ import {
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  IsoDateSchema,
   looksPersonal,
   nameKey,
   parseName,
@@ -64,6 +65,8 @@ import type { HolderDateRule, HolderDateSource, HolderDates } from '../s02-known
 import { contestsInWindow } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
+import { termsForMayor } from './nyc-mayor.ts';
+import type { MayorTerm } from './nyc-mayor.ts';
 import { executivePartyEvidence, municipalPartyEvidence } from './party.ts';
 import type { PartyEvidence } from './party.ts';
 import type { PhotoCandidate } from './photos.ts';
@@ -87,6 +90,7 @@ export type PeopleInput = {
   readonly rules?: StateRules | null;
   /** Open States municipal holders (`data/<st>/municipalities/*.yml`) for the state. */
   readonly municipalities?: readonly MunicipalityPerson[];
+  readonly nycMayorTerm?: MayorTerm | null;
   /** Stage 4 offices supply the placeholder flag absent from the office refs. */
   readonly municipalOffices?: readonly Pick<
     BOffice,
@@ -112,10 +116,13 @@ export type HolderHistory = {
   /** Open States people with a past legislative role (`loadPastLegislators`). */
   readonly legislators: readonly PastLegislator[];
   readonly openStatesCheckedAt: string;
+  readonly openStatesCommit?: string;
   /** P8-23, as stage 7 computes it: `${year}|${layer}|${pastGeoid}` -> current district key. */
   readonly overlap: ReadonlyMap<string, string>;
   /** The election years whose past layers the overlap was computed for. */
   readonly overlapYears: readonly number[];
+  /** Independent S02 service on these offices. It takes precedence over history. */
+  readonly active?: readonly BOfficeholder[];
 };
 
 export type HoldersOutput = {
@@ -502,6 +509,7 @@ export const PAST_COUNTS = [
   'past_no_office',
   'past_no_start',
   'past_person_unknown',
+  'past_conflict',
 ] as const;
 
 function personFromCongress(member: PastCongressMember, parties: PartiesFile): BPerson {
@@ -536,7 +544,9 @@ export function pastHolders(
   const add = (name: string) => {
     counts[name] = (counts[name] ?? 0) + 1;
   };
-  const refs = input.officeRefs;
+  const refs = input.officeRefs.filter(
+    (ref) => ref.origin === 's02-known' && ref.jurisdiction_key === 'state:' + input.state,
+  );
   const stateKey = `state:${input.state}`;
   const computed = new Set(history.overlapYears);
   const senateOffice = (senateClass: 1 | 2 | 3 | null): string | null => {
@@ -548,7 +558,7 @@ export function pastHolders(
         SENATE_CLASS.exec(ref.slug)?.[1] === String(senateClass),
     );
     const [only] = found;
-    return only !== undefined && found.length === 1 ? only.slug : null;
+    return only !== undefined && found.length === 1 && only.seats === 1 ? only.slug : null;
   };
   const districtOffice = (
     typeId: PastRow['typeId'],
@@ -568,7 +578,7 @@ export function pastHolders(
     if (key === undefined || keys.size !== 1) return null;
     const found = refs.filter((ref) => ref.office_type_id === typeId && ref.district_key === key);
     const [only] = found;
-    return only !== undefined && found.length === 1 ? only.slug : null;
+    return only !== undefined && found.length === 1 && only.seats === 1 ? only.slug : null;
   };
   const congressRow = (term: CongressTerm, bioguide: string, url: string): PastRow => {
     const office =
@@ -628,12 +638,16 @@ export function pastHolders(
     if (legislator.state !== input.state) continue;
     const roles = pastLegislativeRoles(legislator, input.today);
     if (roles.length === 0) continue;
-    const person = executivePerson(legislator, input.parties);
+    // The archived profile's links need not still belong to this person.
+    const person = executivePerson({ ...legislator, links: [] }, input.parties);
     if (!people.has(person.source_key)) {
       people.set(person.source_key, person);
       add('past_people');
     }
-    const url = `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/${legislator.folder}`;
+    const tree = history.openStatesCommit
+      ? OPENSTATES_PEOPLE_TREE.replace('/main/', '/' + history.openStatesCommit + '/')
+      : OPENSTATES_PEOPLE_TREE;
+    const url = `${tree}/${input.state.toLowerCase()}/${legislator.folder}`;
     for (const role of roles) {
       const until = role.endDate;
       if (until === null) continue;
@@ -656,14 +670,45 @@ export function pastHolders(
     }
   }
 
+  // Discard identical source lines, then withhold both sides of a disputed
+  // interval. Consecutive terms may share their turnover date.
+  const unique = new Map(rows.map((item) => [JSON.stringify(item), item]));
+  const placed = [...unique.values()].filter(
+    ({ row }) => row.since !== null && row.office !== null,
+  );
   const officeholders: BOfficeholder[] = [];
-  for (const { personKey, row } of rows) {
+  for (const { personKey, row } of unique.values()) {
     if (row.since === null) {
       add('past_no_start');
       continue;
     }
     if (row.office === null) {
       add('past_no_office');
+      continue;
+    }
+    const since = row.since;
+    if (
+      !IsoDateSchema.safeParse(since).success ||
+      !IsoDateSchema.safeParse(row.until).success ||
+      since >= row.until ||
+      row.until >= input.today ||
+      history.active?.some(
+        (h) =>
+          h.office_key === row.office &&
+          (h.since === null
+            ? h.person_key === personKey
+            : h.since < row.until || (h.since === row.until && h.person_key === personKey)),
+      ) ||
+      placed.some(
+        (other) =>
+          other.row !== row &&
+          (other.row.office === row.office || other.personKey === personKey) &&
+          other.row.since !== null &&
+          other.row.since < row.until &&
+          other.row.until > since,
+      )
+    ) {
+      add('past_conflict');
       continue;
     }
     const sourceKey = `${row.office}|${personKey}|${row.since}`;
@@ -929,6 +974,17 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           personRow.source_key,
           titlesOf([...item.person.links, ...item.person.sources]),
         );
+        const reviewed =
+          input.state === 'NY'
+            ? termsForMayor(
+                input.nycMayorTerm,
+                ref,
+                item.person.name,
+                item.startDate,
+                item.endDate,
+                input.today,
+              )
+            : null;
         const dates = holderDates(
           `${ref.slug}|${personRow.source_key}|`,
           {
@@ -941,10 +997,18 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           },
           null,
           input.now,
+          reviewed ?? undefined,
         );
         const row = officeholder(ref, personRow.source_key, dates);
         if (!officeholders.has(row.source_key)) {
           officeholders.set(row.source_key, row);
+          if (reviewed) {
+            counts.municipal_terms_verified = 1;
+            if (dates.conflict !== null) {
+              counts.municipal_term_conflicts = 1;
+              conflicts.push(dates.conflict);
+            }
+          }
           const evidence = municipalPartyEvidence(item.person, {
             state: input.state,
             checkedAt: input.now.toISOString(),

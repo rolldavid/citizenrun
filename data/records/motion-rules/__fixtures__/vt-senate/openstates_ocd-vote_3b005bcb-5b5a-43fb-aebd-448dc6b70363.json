@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 13:05:58.591726+00",
+      "2024-12-16 07:03:11.631404+00",
+      "{}",
+      "ocd-vote/3b005bcb-5b5a-43fb-aebd-448dc6b70363",
+      "2/17/2023--Committee on Appropriations   proposal of amendment agreed to on roll call requested by Senator Sears, Passed -- Needed 15 of 30 to Pass -- Yeas = 30, Nays = 0--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/5",
+      "Committee on Appropriations   proposal of amendment agreed to on roll call requested by Senator Sears, Passed -- Needed 15 of 30 to Pass -- Yeas = 30, Nays = 0",
+      "{passage}",
+      "2023-02-17",
+      "pass",
+      "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8b6e71a2-7938-4591-98d5-d4f8ba426c56",
+        "yes",
+        "30",
+        "ocd-vote/3b005bcb-5b5a-43fb-aebd-448dc6b70363"
+      ],
+      [
+        "ebd277a9-267b-440d-a3a4-d0fd3b428dc1",
+        "no",
+        "0",
+        "ocd-vote/3b005bcb-5b5a-43fb-aebd-448dc6b70363"
+      ],
+      [
+        "3fbce6ec-ff24-4ae4-ac7b-0c41305f3ae8",
+        "not voting",
+        "0",
+        "ocd-vote/3b005bcb-5b5a-43fb-aebd-448dc6b70363"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-31 06:03:05.174878+00",
+      "2024-05-05 01:14:12.311697+00",
+      "{}",
+      "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+      "H 145",
+      "An act relating to fiscal year 2023 budget adjustments",
+      "{bill}",
+      "{}",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-01-31",
+      "2023-03-22",
+      "House message: Governor allowed to become law without signature on March 20, 2023",
+      "2023-03-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a9d8157e-ecd3-421d-bba7-43e703c9c47b",
+        "As Introduced",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "712db570-61d9-4d11-84c2-70a9c88a7b4c",
+        "As Passed By the House (Official)",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "4a7e5c44-0bdc-4d8c-929d-87bcb45dd0b8",
+        "As Passed By the House (Unofficial)",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "742d6565-7ffb-4f3f-ae13-d8e6d0893e32",
+        "Senate Proposal of Amendment (Official)",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "fd11af17-f9b8-4c67-994c-ec1df63c5963",
+        "Senate Proposal of Amendment (Unofficial)",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "8b8f26d8-a5d3-4482-8a7e-14a27f069de4",
+        "As Passed by Both House and Senate (Official)",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "c46c3f73-e596-4c38-a74f-239d2b5f3204",
+        "As Passed by Both House and Senate (Unofficial)",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "fc9807c9-fb0c-4c22-b3a3-cfe411e14cea",
+        "As Enacted",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ],
+      [
+        "e9221244-53bb-4075-9e77-234ef4f1ae40",
+        "Act Summary",
+        "",
+        "ocd-bill/47ff6147-547f-4215-9e96-81bdf069c621",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -40,6 +40,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { affidavitPlan } from './write-in-plan.ts';
 
 const STATE = 'KS';
 
@@ -570,6 +571,10 @@ function runPlan(
     on < RULES_FROM
   ) {
     return null;
+  }
+  if (kind === 'write_in' && !GOVERNOR_TICKET.has(officeTypeId)) {
+    const deadline = writeInCitation(officeTypeId, 'general');
+    return deadline === null ? null : affidavitPlan(on, deadline);
   }
   if (kind === 'party_primary') {
     return plan(PETITION_BY_THE_DEADLINE);

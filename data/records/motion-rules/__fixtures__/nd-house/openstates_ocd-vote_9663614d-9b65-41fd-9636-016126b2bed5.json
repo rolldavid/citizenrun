@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-23 10:08:38.164697+00",
+      "2026-11-26 01:12:02.195786+00",
+      "{}",
+      "ocd-vote/9663614d-9b65-41fd-9636-016126b2bed5",
+      "",
+      "Motion for Final Passage on HB 1627",
+      "{passage}",
+      "2026-01-22T17:12:00+00:00",
+      "fail",
+      "ocd-bill/8c9f2053-1b36-4bce-9c16-73b1efb4a5a5",
+      null,
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0f3e0abd-6648-4a6c-95aa-5f2275f1df8d",
+        "yes",
+        "45",
+        "ocd-vote/9663614d-9b65-41fd-9636-016126b2bed5"
+      ],
+      [
+        "9cbc0916-c513-4ca9-9edf-874fe158d2ec",
+        "no",
+        "48",
+        "ocd-vote/9663614d-9b65-41fd-9636-016126b2bed5"
+      ],
+      [
+        "d5be6304-f170-4f2e-97ac-30240885889c",
+        "other",
+        "1",
+        "ocd-vote/9663614d-9b65-41fd-9636-016126b2bed5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 09:55:18.477373+00",
+      "2026-03-18 00:53:37.680522+00",
+      "{}",
+      "ocd-bill/8c9f2053-1b36-4bce-9c16-73b1efb4a5a5",
+      "HB 1627",
+      "A BILL for an Act to provide an appropriation to the department of public instruction to provide school meals at no cost to eligible students; and to provide an effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/b9f9b32c-a2cc-4cca-941f-862aecc30617",
+      "5dea601e-1626-4893-a2bc-e73dfba2ffec",
+      "2026-01-21",
+      "2026-01-22",
+      "Second reading, failed to pass, yeas 45 nays 48",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "53ba7979-2611-425b-8151-2694ea268144",
+        "INTRODUCED",
+        "",
+        "ocd-bill/8c9f2053-1b36-4bce-9c16-73b1efb4a5a5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

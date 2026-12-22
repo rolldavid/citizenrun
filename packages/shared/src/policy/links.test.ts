@@ -4,6 +4,7 @@ import {
   SAFE_URL_MAX,
   SOURCE_URL_MAX,
   containsLink,
+  emailMatchesSite,
   linkify,
   parseSafeUrl,
 } from './links.ts';
@@ -213,5 +214,46 @@ describe('containsLink', () => {
     for (const text of ['no links here', 'e.g. this', '3.14']) {
       expect(containsLink(text), text).toBe(false);
     }
+  });
+});
+
+describe('emailMatchesSite', () => {
+  const site = 'jane.example.test';
+
+  it("an address at the site's domain matches", () => {
+    expect(emailMatchesSite('press@jane.example.test', site)).toBe(true);
+  });
+
+  it('a subdomain matches', () => {
+    expect(emailMatchesSite('team@mail.jane.example.test', site)).toBe(true);
+  });
+
+  it('case does not matter', () => {
+    expect(emailMatchesSite('Press@JANE.Example.Test', site)).toBe(true);
+    expect(emailMatchesSite(' press@jane.example.test ', ' JANE.example.test ')).toBe(true);
+  });
+
+  it('another domain does not match', () => {
+    expect(emailMatchesSite('jane@other.example.test', site)).toBe(false);
+  });
+
+  it('a suffix without a dot does not match', () => {
+    expect(emailMatchesSite('x@notjane.example.test', site)).toBe(false);
+  });
+
+  it('the site domain inside a longer domain does not match', () => {
+    expect(emailMatchesSite('x@jane.example.test.other.example', site)).toBe(false);
+  });
+
+  it('an address without @ or local part does not match', () => {
+    expect(emailMatchesSite('jane.example.test', site)).toBe(false);
+    expect(emailMatchesSite('@jane.example.test', site)).toBe(false);
+    expect(emailMatchesSite('press@', site)).toBe(false);
+    expect(emailMatchesSite('press@.jane.example.test', site)).toBe(false);
+  });
+
+  it('the domain is the part after the last @', () => {
+    expect(emailMatchesSite('a@other.example.test@jane.example.test', site)).toBe(true);
+    expect(emailMatchesSite('a@jane.example.test@other.example.test', site)).toBe(false);
   });
 });

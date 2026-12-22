@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-07-11 22:08:23.29639+00",
+      "2023-07-11 22:08:23.296406+00",
+      "{}",
+      "ocd-vote/34dc6c91-7ff9-4f45-880f-b04ee0ba237a",
+      "",
+      "Under the provisions of the Report of the Committee on Permanent Organization and Order of Business, read final time.  Carried by Lieber.  Adopted.",
+      "{}",
+      "2023-01-09T20:22:53+00:00",
+      "pass",
+      "ocd-bill/4bdca3e6-187a-49b8-b0b7-9f6c0a873e2a",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e1f2ca78-06e1-4cae-a55a-c68210d7868b",
+        "yes",
+        "25",
+        "ocd-vote/34dc6c91-7ff9-4f45-880f-b04ee0ba237a"
+      ],
+      [
+        "f1a6fc8b-14f6-4083-b7f3-86855e278975",
+        "no",
+        "1",
+        "ocd-vote/34dc6c91-7ff9-4f45-880f-b04ee0ba237a"
+      ],
+      [
+        "3a2572e6-54f2-4639-8651-b8607cc87d0f",
+        "absent",
+        "3",
+        "ocd-vote/34dc6c91-7ff9-4f45-880f-b04ee0ba237a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:35.013346+00",
+      "2023-08-22 22:58:45.132712+00",
+      "{}",
+      "ocd-bill/4bdca3e6-187a-49b8-b0b7-9f6c0a873e2a",
+      "HCR 23",
+      "Establishing deadlines for completion of legislative measures for 2023 regular session of Eighty-second Legislative Assembly.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:10:20+00:00",
+      "2023-01-24T23:02:43+00:00",
+      "Filed with Secretary of State.",
+      "2023-01-24T20:43:39+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a4b28d96-37bd-43a4-9771-3ae37d29a015",
+        "Enrolled",
+        "",
+        "ocd-bill/4bdca3e6-187a-49b8-b0b7-9f6c0a873e2a",
+        "{}",
+        ""
+      ],
+      [
+        "22544b35-a907-4955-a359-c8b5b9fde050",
+        "Introduced",
+        "",
+        "ocd-bill/4bdca3e6-187a-49b8-b0b7-9f6c0a873e2a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

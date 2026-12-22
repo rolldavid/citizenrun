@@ -9,6 +9,7 @@
 // files in, which opens at 8:00 a.m. on the last Tuesday in February (RSMo 115.349, 115.611). A write-in
 // candidate files a declaration of intent by 5:00 p.m. on the second Friday before the election (RSMo
 // 115.453). No independent filer exists for a party office.
+import { waiverNotice } from './fee-waiver.ts';
 import { MONDAY, TUESDAY, daysBefore, firstWeekdayAfter, nthWeekdayOfMonth } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -307,7 +308,7 @@ const PARTY_OFFICE_PLAN: RunPlanTemplate = {
     step('choose_ballot_line', 'partisan', null, [], null),
     step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
     step('prepare_declaration', 'always', 'closes_on', ['declaration'], ELECTION_AUTHORITY),
-    step('pay_filing_fee', 'fee', 'closes_on', [], null),
+    step('pay_filing_fee', 'fee', 'closes_on', [], waiverNotice('committee')),
     step('file_paperwork', 'always', 'closes_on', [], DECLARATION_CLOSES),
     step('confirm_on_ballot', 'always', null, [], null),
   ],

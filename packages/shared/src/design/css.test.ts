@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
-import { DOCUMENT_PAGE_CSS, EMAIL_STYLES, FONT_FACE_CSS, SHELL_CSS, tokensCss } from './css.ts';
-import { color, elevation, fixed, glow, gradient, radius, shadow } from './tokens.ts';
+import {
+  DOCUMENT_PAGE_CSS,
+  EMAIL_STYLES,
+  FONT_FACE_CSS,
+  PUBLIC_HERO_CSS,
+  SHELL_CSS,
+  tokensCss,
+} from './css.ts';
+import {
+  color,
+  elevation,
+  fixed,
+  glow,
+  gradient,
+  gutter,
+  radius,
+  shadow,
+  size,
+  space,
+} from './tokens.ts';
 import type { ThemeName } from './tokens.ts';
 import { FONT_STACKS } from './type.ts';
 
@@ -65,6 +83,64 @@ const DOCUMENT_PAGE_RULE_LINES = [
   'input[name=website],label:has(input[name=website]){display:none}',
   '[hidden]{display:none}',
 ];
+
+const PUBLIC_HERO_RULE_LINES = [
+  '#os-hero{box-sizing:border-box;margin:0;padding:108px 16px 24px;background:var(--bg);color:var(--text);font:400 16px/22px var(--font-sans);display:flex;flex-direction:column;gap:8px;min-height:100vh}',
+  '#os-hero *{box-sizing:border-box;margin:0}',
+  '@media (min-width:380px){#os-hero{padding-left:24px;padding-right:24px}}',
+  '@media (min-width:600px){#os-hero{padding-left:calc(72px + (100vw - 72px - 600px)/2);padding-right:calc((100vw - 72px - 600px)/2)}}',
+  '@media (min-width:1024px){#os-hero{padding-left:calc(max(0px,(100vw - 1280px)/2) + 268px);padding-right:calc(max(0px,(100vw - 1280px)/2) + 48px);max-width:none}#os-hero>*{max-width:640px}}',
+  '.os-hero__media{order:-1;margin:0 -16px 8px;background:var(--surface)}',
+  '@media (min-width:380px){.os-hero__media{margin-left:-24px;margin-right:-24px}}',
+  '@media (min-width:600px){.os-hero__media{margin-left:0;margin-right:0;border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow-card)}}',
+  '.os-hero__media img{display:block;width:100%;height:auto}',
+  '.os-hero__media--card{aspect-ratio:4/5}',
+  '.os-hero__media--photo{background:none;max-width:320px;box-shadow:none}',
+  '.os-hero__media--photo img{border:1px solid var(--rule-soft)}',
+  '.os-hero__credit{font:600 12px/16px var(--font-sans);color:var(--text-secondary);padding-top:4px}',
+  '.os-hero__avatar{order:-1;width:80px;height:80px;border-radius:50%;background:var(--well);object-fit:cover}',
+  '.os-hero__title{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
+  '.os-hero__subtitle,.os-hero__author{font:400 13px/18px var(--font-sans);color:var(--text-secondary)}',
+  '.os-hero__lines{list-style:none;padding:8px 0 0;font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
+  '.os-hero__caption{padding-top:8px}',
+  '.os-hero__timeline{list-style:none;padding:8px 0 0;font:600 14px/18px var(--font-sans)}',
+  '.os-hero__timeline li{padding:8px 0;border-top:1px solid var(--rule-soft)}',
+  '.os-hero__link a,.os-hero__source{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.18em}',
+  '.os-hero__facts{margin-top:24px;border-top:1px solid var(--rule-soft);padding-top:12px}',
+  '.os-hero__facts dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 16px}',
+  '.os-hero__facts dt,.os-hero__facts dd{padding:12px 0;border-top:1px solid var(--rule-soft)}',
+  '.os-hero__facts dt{color:var(--text-secondary)}',
+  '.os-hero__facts dd{font-weight:600;text-align:right}',
+  '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
+  '.os-hero__confidence,.os-hero__source{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary);text-align:right}',
+  '.os-hero__note{padding-top:12px;font:600 14px/18px var(--font-sans)}',
+];
+
+/** The classes the server writes on the hero's elements. */
+const PUBLIC_HERO_SELECTORS = [
+  '#os-hero',
+  '.os-hero__media',
+  '.os-hero__media--card',
+  '.os-hero__media--photo',
+  '.os-hero__credit',
+  '.os-hero__avatar',
+  '.os-hero__title',
+  '.os-hero__subtitle',
+  '.os-hero__author',
+  '.os-hero__lines',
+  '.os-hero__caption',
+  '.os-hero__timeline',
+  '.os-hero__link',
+  '.os-hero__source',
+  '.os-hero__facts',
+  '.os-hero__confidence',
+  '.os-hero__note',
+];
+
+/** The hero stylesheet after its custom properties. */
+function publicHeroRules(): string {
+  return PUBLIC_HERO_CSS.slice(`${tokensCss()}\n`.length);
+}
 
 /** Every stop color of every linear gradient, in both themes. */
 const GRADIENT_STOPS = (['light', 'dark'] as const).flatMap((theme) =>
@@ -240,7 +316,12 @@ describe('server CSS from tokens', () => {
       ...Object.values(fixed).flat(),
       ...GRADIENT_STOPS,
     ]);
-    const sources = [tokensCss(), DOCUMENT_PAGE_CSS, ...Object.values(EMAIL_STYLES)];
+    const sources = [
+      tokensCss(),
+      DOCUMENT_PAGE_CSS,
+      PUBLIC_HERO_CSS,
+      ...Object.values(EMAIL_STYLES),
+    ];
     let seen = 0;
     for (const source of sources) {
       for (const match of source.matchAll(/#[0-9A-Fa-f]{6}\b/g)) {
@@ -294,6 +375,93 @@ describe('server CSS from tokens', () => {
         expect(dark.has(name), `dark --${name}`).toBe(true);
       }
     }
+  });
+
+  it('PUBLIC_HERO_CSS hex colors are tokens', () => {
+    const themeValues = new Set([
+      ...Object.values(color.light),
+      ...Object.values(color.dark),
+      ...GRADIENT_STOPS,
+    ]);
+    const found = [...PUBLIC_HERO_CSS.matchAll(/#[0-9A-Fa-f]{6}\b/g)].map((match) => match[0]);
+    expect(found.length).toBeGreaterThan(0);
+    for (const value of found) {
+      expect(themeValues.has(value), value).toBe(true);
+    }
+    // The rules name colors only through the custom properties.
+    expect(publicHeroRules()).not.toMatch(/#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(/);
+  });
+
+  it('PUBLIC_HERO_CSS starts with the token properties', () => {
+    expect(PUBLIC_HERO_CSS.startsWith(tokensCss())).toBe(true);
+    expect(PUBLIC_HERO_CSS.split('\n').slice(0, TOKENS_CSS_LINES.length)).toEqual(TOKENS_CSS_LINES);
+    expect(PUBLIC_HERO_CSS).toContain(':root{color-scheme:light;');
+    expect(PUBLIC_HERO_CSS).toContain('@media (prefers-color-scheme:dark)');
+    expect(declarationsOf(PUBLIC_HERO_CSS, 'color-scheme:light')).toBe(1);
+    expect(declarationsOf(PUBLIC_HERO_CSS, 'color-scheme:dark')).toBe(1);
+  });
+
+  it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(29);
+    expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
+    // Joined as the document page joins its parts: one line feed between the properties and each rule.
+    expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));
+    expect(DOCUMENT_PAGE_CSS).toBe(
+      [FONT_FACE_CSS, tokensCss(), ...DOCUMENT_PAGE_RULE_LINES].join('\n'),
+    );
+  });
+
+  it('PUBLIC_HERO_CSS styles every hero class', () => {
+    for (const selector of PUBLIC_HERO_SELECTORS) {
+      const styled = publicHeroRules()
+        .split('\n')
+        .some((line) => new RegExp(`(^|[{,])${selector.replace('.', '\\.')}[ ,{>:]`).test(line));
+      expect(styled, selector).toBe(true);
+    }
+    // Every class the stylesheet names is one of the hero's.
+    const named = new Set(
+      [...publicHeroRules().matchAll(/\.os-hero__[a-z-]+/g)].map((match) => match[0]),
+    );
+    for (const name of named) {
+      expect(PUBLIC_HERO_SELECTORS, name).toContain(name);
+    }
+  });
+
+  it('PUBLIC_HERO_CSS loads nothing', () => {
+    expect(PUBLIC_HERO_CSS).not.toContain('@import');
+    expect(PUBLIC_HERO_CSS).not.toContain('url(');
+    expect(PUBLIC_HERO_CSS).not.toContain('@font-face');
+  });
+
+  it('PUBLIC_HERO_CSS uses only declared custom properties', () => {
+    const [lightLine, darkLine] = tokensCss().split('\n');
+    const light = declarations(lightLine ?? '');
+    const dark = declarations(darkLine ?? '');
+    const used = new Set(
+      [...publicHeroRules().matchAll(/var\(--([a-z-]+)\)/g)].map((match) => match[1] ?? ''),
+    );
+    expect(used.size).toBeGreaterThan(0);
+    expect(count(publicHeroRules(), 'var(')).toBe(count(publicHeroRules(), 'var(--'));
+    for (const name of used) {
+      expect(light.has(name), `--${name}`).toBe(true);
+      if (!THEME_FREE.test(name)) {
+        expect(dark.has(name), `dark --${name}`).toBe(true);
+      }
+    }
+    // Run red is the Run control's alone: nothing of the hero takes it.
+    expect(publicHeroRules()).not.toContain('var(--accent)');
+  });
+
+  it('the hero band is the bar plus the app bar', () => {
+    const band = size.getAppBar + size.appBar + space.x4;
+    expect(band).toBe(108);
+    expect(PUBLIC_HERO_CSS).toContain(
+      `padding:${String(band)}px ${String(gutter.narrow)}px ${String(space.x6)}px`,
+    );
+    expect(PUBLIC_HERO_CSS).toContain('padding:108px 16px 24px');
+    // The column at expanded starts after the rail and the gap, as the app's does.
+    expect(PUBLIC_HERO_CSS).toContain(`+ ${String(size.rail + size.columnGap)}px)`);
+    expect(size.rail + size.columnGap).toBe(268);
   });
 
   it('the submit button is cobalt with a white label, never Run red', () => {

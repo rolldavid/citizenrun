@@ -77,6 +77,18 @@ const CIVIC_CODE_STATUSES: Record<string, number> = {
   candidate_tools_off: 403,
 };
 
+// The candidate, claim and help codes and their statuses (L-error-registry).
+const CANDIDATE_CODE_STATUSES: Record<string, number> = {
+  person_retired: 422,
+  claim_pending: 409,
+  claim_limit: 429,
+  already_claimed: 409,
+  already_owner: 409,
+  not_a_candidate: 422,
+  help_not_available: 422,
+  claim_email_domain_mismatch: 422,
+};
+
 // The codes the run and notification routes answer with, and their statuses.
 const RUN_CODE_STATUSES: Record<string, number> = {
   email_required: 422,
@@ -149,6 +161,55 @@ const SOCIAL_CODE_STATUSES: Record<string, number> = {
   cannot_block_self: 422,
   invalid_parent: 422,
   cannot_report_self: 422,
+};
+
+// The repost and message codes: status, developer message and `errors:` text, written out by hand.
+const MESSAGE_CODES: Record<string, { status: number; message: string; text: string }> = {
+  cannot_message_self: {
+    status: 422,
+    message: 'Cannot message oneself.',
+    text: "You can't send a message to yourself.",
+  },
+  messages_not_allowed: {
+    status: 403,
+    message: "The recipient's message setting refuses this sender.",
+    text: "This person isn't accepting messages from you.",
+  },
+  awaiting_reply: {
+    status: 422,
+    message: 'No more messages before a reply.',
+    text: 'Wait for a reply before sending more messages.',
+  },
+  request_not_accepted: {
+    status: 409,
+    message: 'The request must be accepted first.',
+    text: 'Accept this request to reply.',
+  },
+  not_a_request: {
+    status: 409,
+    message: 'The conversation is not a request.',
+    text: "This conversation isn't a request anymore.",
+  },
+  request_text_only: {
+    status: 422,
+    message: 'Requests carry text only.',
+    text: 'Message requests can only contain text.',
+  },
+  shared_item_unavailable: {
+    status: 422,
+    message: 'The shared item is not available.',
+    text: "That can't be shared right now.",
+  },
+  repost_not_allowed: {
+    status: 422,
+    message: 'This post cannot be reposted.',
+    text: "This can't be reposted.",
+  },
+  report_target_empty: {
+    status: 422,
+    message: 'The conversation has no message to report.',
+    text: "There's no message here to report.",
+  },
 };
 
 // The feed's code (FEED area).
@@ -406,6 +467,30 @@ describe('error registry', () => {
     }
   });
 
+  it('the repost and message codes have their statuses, messages and catalog text', () => {
+    expect(Object.keys(MESSAGE_CODES)).toHaveLength(9);
+    const catalog: Record<string, string> = errors;
+    for (const [code, { status, message, text }] of Object.entries(MESSAGE_CODES)) {
+      expect(
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode] // narrowed by the hasOwn check above
+          : null,
+        code,
+      ).toEqual({ status, message });
+      expect(catalog[code], code).toBe(text);
+    }
+    // The codes the message routes share with other areas were registered before them, once.
+    expect(ERROR_CODES.links_not_allowed.status).toBe(422);
+    expect(ERROR_CODES.id_out_of_window.status).toBe(422);
+    expect(ERROR_CODES.dms_paused.status).toBe(403);
+  });
+
+  it('withdrawn message codes do not exist', () => {
+    for (const code of ['conversation_limit_reached', 'upload_not_usable']) {
+      expect(Object.hasOwn(ERROR_CODES, code), code).toBe(false);
+    }
+  });
+
   it('every error code maps to one status', () => {
     const entries = Object.entries(ERROR_CODES);
     expect(new Set(entries.map(([code]) => code)).size).toBe(entries.length);
@@ -427,7 +512,7 @@ describe('error registry', () => {
     expect(errors.snapshot_expired).toBe('Your feed has changed. Refresh to see the latest.');
   });
 
-  it('holds exactly the starting, account, bundle, civic, run, record, social, feed and admin moderation codes', () => {
+  it('holds exactly the starting, account, bundle, civic, run, record, social, message, feed and admin moderation codes', () => {
     expect(Object.keys(ERROR_CODES).sort()).toEqual(
       [
         ...new Set([
@@ -435,11 +520,13 @@ describe('error registry', () => {
           ...Object.keys(ACCOUNT_CODE_STATUSES),
           ...Object.keys(BUNDLE_CODE_STATUSES),
           ...Object.keys(CIVIC_CODE_STATUSES),
+          ...Object.keys(CANDIDATE_CODE_STATUSES),
           ...Object.keys(RUN_CODE_STATUSES),
           ...Object.keys(RECORD_CODE_STATUSES),
           ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
           ...Object.keys(MODEL_ADMIN_CODES),
           ...Object.keys(SOCIAL_CODE_STATUSES),
+          ...Object.keys(MESSAGE_CODES),
           ...Object.keys(FEED_CODE_STATUSES),
           ...Object.keys(ADMIN_MODERATION_CODES),
         ]),
@@ -591,16 +678,39 @@ describe('error registry', () => {
     expect(Object.keys(ACCOUNT_CODE_STATUSES)).toHaveLength(34);
   });
 
-  it('no later code is registered', () => {
-    for (const code of [
-      'repost_not_allowed',
-      'report_target_empty',
-      'help_not_available',
-      'person_retired',
-      'claim_email_domain_mismatch',
-    ]) {
-      expect(Object.hasOwn(ERROR_CODES, code)).toBe(false);
-    }
+  it('the candidate, claim and help codes have their statuses and messages', () => {
+    const registered = Object.fromEntries(
+      Object.keys(CANDIDATE_CODE_STATUSES).map((code) => [
+        code,
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode].status // narrowed by the hasOwn check above
+          : null,
+      ]),
+    );
+    expect(registered).toEqual(CANDIDATE_CODE_STATUSES);
+    expect(ERROR_CODES.person_retired.message).toBe('The person is retired.');
+    expect(ERROR_CODES.claim_pending.message).toBe('A claim is already pending.');
+    expect(ERROR_CODES.claim_limit.message).toBe('Claim limit reached.');
+    expect(ERROR_CODES.already_claimed.message).toBe('The person has an approved claim.');
+    expect(ERROR_CODES.already_owner.message).toBe('The user already owns a person.');
+    expect(ERROR_CODES.not_a_candidate.message).toBe('The person has no candidacy.');
+    expect(ERROR_CODES.help_not_available.message).toBe('The user cannot receive offers.');
+    expect(ERROR_CODES.claim_email_domain_mismatch.message).toBe(
+      "The sender address is not at the website's domain.",
+    );
+  });
+
+  it('the candidate, claim and help codes have their catalog text', () => {
+    expect(errors.person_retired).toBe('This profile is no longer listed.');
+    expect(errors.claim_pending).toBe('You already have a claim waiting for review.');
+    expect(errors.claim_limit).toBe("You've made 3 claims in the last 30 days. Try again later.");
+    expect(errors.already_claimed).toBe('This profile has already been claimed.');
+    expect(errors.already_owner).toBe('Your account already owns a candidate profile.');
+    expect(errors.not_a_candidate).toBe('Only the profile of someone who filed can be claimed.');
+    expect(errors.help_not_available).toBe("This person isn't taking offers of help right now.");
+    expect(errors.claim_email_domain_mismatch).toBe(
+      "Use an email address at your campaign website's domain.",
+    );
   });
 
   it('every code has catalog text', () => {

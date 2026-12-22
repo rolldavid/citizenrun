@@ -8,7 +8,14 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { newId } from '@citizenrun/shared';
 import { runMigrations } from './migrator.ts';
 import { recordOverrides } from './schema/disputes.ts';
-import { donorCategories, moneyCategoryBreakdowns, moneyScopes } from './schema/money.ts';
+import {
+  donorCategories,
+  moneyCategoryBreakdowns,
+  moneyScopes,
+  moneySpendingLines,
+  moneySpendingPayees,
+} from './schema/money.ts';
+import type { NewMoneySpendingLineRow, NewMoneySpendingPayeeRow } from './schema/money.ts';
 import {
   connectHarnessClient,
   databaseUrlFor,
@@ -413,6 +420,119 @@ describe('the funding tables', () => {
     expect(await countOf(sql`select count(*)::int as n from money_scopes`)).toBe(2);
   });
 
+  it('the database accepts scope NY-NYC and refuses NY- and ny-nyc', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const donor = (scope: string, sourceKey = `state:${scope}:fixture-donor`) =>
+      insertDonorEntity(db, {
+        kind: 'organisation',
+        entityType: 'state_donor',
+        scope,
+        sourceKey,
+        nameAsFiled: 'FIXTURE DONOR ASSN',
+      });
+    const scopeRow = (scope: string) => insertMoneyScope(db, { ...STATE_SCOPE, scope });
+    const link = (scope: string) =>
+      insertFinanceFilerLink(db, {
+        person,
+        ...STATE_LINK,
+        scope,
+        cycle: 2025,
+        sourceKey: `${person.sourceKey}|${scope}:FIXTURE-0001|2025`,
+      });
+    const receipt = (scope: string, entity: EntityRef) =>
+      insertMoneyReceipt(db, {
+        entity,
+        scope,
+        cycle: 2025,
+        channel: 'state_direct',
+        committeeId: null,
+        recipientCommitteeId: null,
+        stateFilerId: 'FIXTURE-0001',
+        recipientKind: 'campaign',
+        count: 2,
+        countKind: 'contributions',
+        builtFrom: 'state_file',
+        sourceFiles: null,
+        sourceUrl: 'https://fixture.example/report/1',
+        sourceKey: `${scope}:2025:FIXTURE-0001:${entity.sourceKey}:state_direct`,
+      });
+    const personCycle = (scope: string) =>
+      insertMoneyPersonCycle(db, {
+        person,
+        scope,
+        cycle: 2025,
+        windowFrom: '2024-01-01',
+        windowTo: '2025-12-31',
+      });
+
+    // Each of the five tables takes the local scope, and its state donor's key names it whole.
+    const local = await donor('NY-NYC');
+    expect(local.sourceKey).toBe('state:NY-NYC:fixture-donor');
+    const localRef: EntityRef = { id: local.id, sourceKey: local.sourceKey, fecCommitteeId: null };
+    await scopeRow('NY-NYC');
+    await link('NY-NYC');
+    await receipt('NY-NYC', localRef);
+    await personCycle('NY-NYC');
+
+    for (const wrong of ['NY-', 'ny-nyc', 'NY-A', 'NY-ABCDEFGHI']) {
+      await expectCheck(donor(wrong), 'donor_entities_scope_check');
+      await expectCheck(scopeRow(wrong), 'money_scopes_scope_check');
+      await expectCheck(link(wrong), 'finance_filer_links_scope_check');
+      await expectCheck(receipt(wrong, localRef), 'money_receipts_scope_check');
+      await expectCheck(personCycle(wrong), 'money_person_cycles_scope_check');
+    }
+    // The key form check reads the hyphen of a local scope literally.
+    await expectCheck(
+      donor('NY-NYC', 'state:NY-NYCX:fixture-donor-two'),
+      'donor_entities_key_form_check',
+    );
+    await expectCheck(
+      donor('NY-NYC', 'state:NY:fixture-donor-two'),
+      'donor_entities_key_form_check',
+    );
+    // A local row is never matched by name: that mark stays Louisiana's alone.
+    await expectCheck(
+      insertMoneyReceipt(db, {
+        entity: localRef,
+        scope: 'NY-NYC',
+        cycle: 2025,
+        channel: 'state_direct',
+        committeeId: null,
+        recipientCommitteeId: null,
+        stateFilerId: 'FIXTURE-0002',
+        recipientKind: 'campaign',
+        count: 2,
+        countKind: 'contributions',
+        builtFrom: 'state_file',
+        sourceFiles: null,
+        matchedByName: true,
+        sourceUrl: 'https://fixture.example/report/2',
+        sourceKey: `NY-NYC:2025:FIXTURE-0002:${local.sourceKey}:state_direct`,
+      }),
+      'money_receipts_matched_by_name_check',
+    );
+
+    // A state row and a federal row are unchanged.
+    const state = await donor('ZZ');
+    await scopeRow('ZZ');
+    await insertMoneyScope(db);
+    await link('ZZ');
+    await receipt('ZZ', { id: state.id, sourceKey: state.sourceKey, fecCommitteeId: null });
+    await personCycle('ZZ');
+    await insertMoneyPersonCycle(db, { person });
+    expect(
+      await countOf(
+        sql`select count(*)::int as n from money_scopes where scope in ('NY-NYC', 'ZZ', 'federal')`,
+      ),
+    ).toBe(3);
+    expect(
+      await countOf(
+        sql`select count(*)::int as n from money_person_cycles where person_id = ${person.id}::uuid`,
+      ),
+    ).toBe(3);
+  });
+
   it('name_match and matched_by_name', async () => {
     const person = await insertPerson(getTestDb());
     await expectCheck(
@@ -484,6 +604,193 @@ describe('the funding tables', () => {
       ldaRegistrantName: 'FIXTURE REGISTRANT TWO',
       ldaIssueCodes: ['TAX', 'BUD'],
     });
+  });
+
+  it('the totals check: a state figure needs its result, and a federal row has none', async () => {
+    const db = getTestDb();
+    const state = {
+      scope: 'ZZ',
+      cycle: 2025,
+      windowFirstCycle: 2025,
+      windowFrom: '2024-01-01',
+      windowTo: '2025-12-31',
+      totalReceiptsCents: 1_000_000,
+    } as const;
+    const summaryUrl = 'https://www.example.test/finance/report/1';
+    // The database refuses no_second_source with a figure, and a federal row with agrees.
+    await expectCheck(
+      insertMoneyPersonCycle(db, {
+        ...state,
+        totalsAgreement: 'no_second_source',
+        secondSourceCents: 1_000_000,
+      }),
+      'money_person_cycles_agreement_check',
+    );
+    await expectCheck(
+      insertMoneyPersonCycle(db, {
+        totalsAgreement: 'agrees',
+        secondSourceCents: 1_000_000,
+        secondSourceUrl: summaryUrl,
+      }),
+      'money_person_cycles_agreement_check',
+    );
+    await expectCheck(
+      insertMoneyPersonCycle(db, { totalsAgreement: 'no_second_source' }),
+      'money_person_cycles_agreement_check',
+    );
+    for (const refused of [
+      { totalsAgreement: 'conflict', secondSourceCents: null, secondSourceUrl: summaryUrl },
+      { totalsAgreement: 'conflict', secondSourceCents: 1_010_000, secondSourceUrl: null },
+      {
+        totalsAgreement: 'agrees',
+        secondSourceCents: 1_000_000,
+        secondSourceUrl: 'http://www.example.test/finance/report/1',
+      },
+      { totalsAgreement: 'adjusted', secondSourceCents: 1_000_000, secondSourceUrl: summaryUrl },
+      { totalsAgreement: null, secondSourceCents: 1_000_000, secondSourceUrl: null },
+    ]) {
+      await expectCheck(
+        insertMoneyPersonCycle(db, { ...state, ...refused }),
+        'money_person_cycles_agreement_check',
+      );
+    }
+    const conflict = await insertMoneyPersonCycle(db, {
+      ...state,
+      totalsAgreement: 'conflict',
+      secondSourceCents: 1_010_000,
+      secondSourceUrl: summaryUrl,
+    });
+    expect(conflict.totalsAgreement).toBe('conflict');
+    expect(conflict.secondSourceCents).toBe(1_010_000);
+    const none = await insertMoneyPersonCycle(db, {
+      ...state,
+      totalsAgreement: 'no_second_source',
+    });
+    expect(none.secondSourceCents).toBeNull();
+    // Every row from before the totals check passes with all three null.
+    const federal = await insertMoneyPersonCycle(db);
+    expect([federal.totalsAgreement, federal.secondSourceCents, federal.secondSourceUrl]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('own spending lines: the purpose, basis, filer and source checks hold', async () => {
+    const db = getTestDb();
+    const line = (overrides: Partial<NewMoneySpendingLineRow>): NewMoneySpendingLineRow => ({
+      id: newId(),
+      sourceKey: `fec:2026:${CAMPAIGN}:spend:advertising:${newId()}`,
+      scope: 'federal',
+      cycle: 2026,
+      filerKind: 'fec_committee',
+      fecCommitteeId: CAMPAIGN,
+      stateFilerId: null,
+      purpose: 'advertising',
+      basis: 'filed_code',
+      amountCents: 1_500_000,
+      count: 2,
+      filerItemisedCents: 1_500_000,
+      secondSourceCents: 2_000_000,
+      secondSourceUrl: `https://www.fec.gov/data/committee/${CAMPAIGN}/?cycle=2026`,
+      totalsAgreement: 'agrees',
+      builtFrom: 'bulk_oppexp',
+      through: '2026-09-30',
+      sourceUrl: `https://www.fec.gov/data/disbursements/?committee_id=${CAMPAIGN}&two_year_transaction_period=2026`,
+      sourceFiles: [90000001],
+      checkedAt: new Date('2026-11-16T12:00:00.000Z'),
+      individualPayeesCents: null,
+      individualPayeesFew: false,
+      ...overrides,
+    });
+    const state: Partial<NewMoneySpendingLineRow> = {
+      scope: 'ZZ',
+      cycle: 2025,
+      filerKind: 'state_filer',
+      fecCommitteeId: null,
+      stateFilerId: 'FIXTURE-0001',
+      builtFrom: 'state_file',
+      sourceFiles: null,
+      sourceUrl: 'https://www.example.test/finance/report/1',
+      secondSourceCents: null,
+      secondSourceUrl: null,
+      totalsAgreement: 'no_second_source',
+    };
+    const insertLine = (overrides: Partial<NewMoneySpendingLineRow>) =>
+      db.insert(moneySpendingLines).values(line(overrides)).returning();
+
+    // The database refuses a line with basis none and a purpose, and a state line with file numbers.
+    await expectCheck(insertLine({ basis: 'none' }), 'money_spending_lines_basis_check');
+    await expectCheck(
+      insertLine({ ...state, sourceFiles: [90000001] }),
+      'money_spending_lines_built_from_check',
+    );
+    for (const [refused, constraint] of [
+      [{ purpose: 'not_categorised', basis: 'filed_code' }, 'money_spending_lines_basis_check'],
+      [{ purpose: 'staff' }, 'money_spending_lines_purpose_check'],
+      [{ stateFilerId: 'FIXTURE-0001' }, 'money_spending_lines_filer_check'],
+      [{ fecCommitteeId: 'C1234' }, 'money_spending_lines_filer_check'],
+      [{ cycle: 2025 }, 'money_spending_lines_cycle_check'],
+      [{ count: -1 }, 'money_spending_lines_count_check'],
+      [{ totalsAgreement: 'no_second_source' }, 'money_spending_lines_agreement_check'],
+      [{ secondSourceUrl: 'http://www.fec.gov/x' }, 'money_spending_lines_agreement_check'],
+      [{ builtFrom: 'state_file' }, 'money_spending_lines_built_from_check'],
+      [{ sourceFiles: null }, 'money_spending_lines_built_from_check'],
+      [{ sourceUrl: 'http://www.fec.gov/x' }, 'money_spending_lines_source_url_check'],
+      [
+        { individualPayeesCents: 40_000, individualPayeesFew: true },
+        'money_spending_lines_individuals_check',
+      ],
+      [{ individualPayeesCents: -1 }, 'money_spending_lines_individuals_check'],
+    ] as const) {
+      await expectCheck(insertLine(refused), constraint);
+    }
+    // A state-shaped row, so the scope check is the only one it fails.
+    await expectCheck(insertLine({ ...state, scope: 'zz' }), 'money_spending_lines_scope_check');
+    const [federal] = await insertLine({ individualPayeesCents: 40_000 });
+    expect(federal?.individualPayeesFew).toBe(false);
+    const [local] = await insertLine({
+      ...state,
+      scope: 'ZZ-KING',
+      purpose: 'not_categorised',
+      basis: 'none',
+      individualPayeesFew: true,
+    });
+    expect(local?.scope).toBe('ZZ-KING');
+    const key = federal?.sourceKey ?? '';
+    expect(await refusal(insertLine({ sourceKey: key }))).toMatchObject({
+      code: UNIQUE_VIOLATION,
+    });
+
+    const payee = (overrides: Partial<NewMoneySpendingPayeeRow>): NewMoneySpendingPayeeRow => ({
+      id: newId(),
+      sourceKey: `${key}:payee:${newId().replaceAll('-', '').slice(0, 16)}`,
+      lineSourceKey: key,
+      scope: 'federal',
+      cycle: 2026,
+      purpose: 'advertising',
+      payeeName: 'FIXTURE MEDIA LLC',
+      payeeEntity: 'ORG',
+      amountCents: 1_000_000,
+      count: 1,
+      latestDate: '2026-09-15',
+      sourceUrl: `https://docquery.fec.gov/cgi-bin/forms/${CAMPAIGN}/90000001/`,
+      checkedAt: new Date('2026-11-16T12:00:00.000Z'),
+      ...overrides,
+    });
+    const insertPayee = (overrides: Partial<NewMoneySpendingPayeeRow>) =>
+      db.insert(moneySpendingPayees).values(payee(overrides)).returning();
+    for (const [refused, constraint] of [
+      [{ count: 0 }, 'money_spending_payees_count_check'],
+      [{ amountCents: -1 }, 'money_spending_payees_count_check'],
+      [{ payeeName: '' }, 'money_spending_payees_name_check'],
+      [{ payeeName: 'F'.repeat(201) }, 'money_spending_payees_name_check'],
+      [{ sourceUrl: 'http://docquery.fec.gov/x' }, 'money_spending_payees_source_url_check'],
+    ] as const) {
+      await expectCheck(insertPayee(refused), constraint);
+    }
+    const [stored] = await insertPayee({});
+    expect(stored?.payeeName).toBe('FIXTURE MEDIA LLC');
   });
 
   it('a campaign faces one to four elections in a period', async () => {

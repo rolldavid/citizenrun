@@ -272,7 +272,7 @@ describe('Florida counties fragment', () => {
     }
   });
 
-  it('county officers qualify with the supervisor of elections and pay a share of salary', () => {
+  it('keeps current sheriff pay separate from the future qualifying fee basis', () => {
     const sheriff = officeByTitle(LIBERTY, 'Liberty County Sheriff');
     const pay = sheriff.pay_annual_cents;
     if (pay === null) {
@@ -282,7 +282,9 @@ describe('Florida counties fragment', () => {
       (e) => e.kind === 'primary' && e.party === 'republican',
     );
     // s. 99.061(2): noon of the 71st day (June 12, 2028) to noon of the 67th (June 16); s. 99.092(1):
-    // 6 percent of the salary for a party candidate, 4 for one with no party, none for a write-in.
+    // F.S. 99.092(1) uses the salary authorized on July 1, 2027 for this window.
+    // The present rate cannot price those routes. A write-in still pays zero.
+    expect(pay).toBeGreaterThan(0);
     expect(
       tracksOf(run, primary?.source_key ?? '').map((t) => [
         t.track,
@@ -298,7 +300,7 @@ describe('Florida counties fragment', () => {
         '2028-06-12',
         '2028-06-16',
         '12:00',
-        Math.round((pay * 6) / 100),
+        null,
         'The supervisor of elections of the county',
       ],
     ]);
@@ -308,7 +310,7 @@ describe('Florida counties fragment', () => {
         .map((t) => [t.track, t.opens_on, t.closes_on, t.fee_cents])
         .sort(byTitle),
     ).toEqual([
-      ['independent', '2028-06-12', '2028-06-16', Math.round((pay * 4) / 100)],
+      ['independent', '2028-06-12', '2028-06-16', null],
       ['write_in', '2028-06-12', '2028-06-16', 0],
     ]);
     // A charter county's officers are not priced by the chapter here (s. 145.012).

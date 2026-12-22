@@ -3,6 +3,7 @@
  */
 import type { AgeRecord } from './ageRecord.ts';
 import type { ConsentState } from './consentState.ts';
+import type { DmPolicy } from './dmPolicy.ts';
 import type { KillSwitches } from './killSwitches.ts';
 import type { LocationState } from './locationState.ts';
 import type { Media } from './media.ts';
@@ -61,4 +62,6 @@ export interface Me {
   bioHeld: boolean;
   flags: KillSwitches;
   personalize: boolean;
+  dmPolicy: DmPolicy;
+  acceptsHelp: boolean;
 }

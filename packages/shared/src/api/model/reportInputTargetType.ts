@@ -9,6 +9,9 @@ export const ReportInputTargetType = {
   post: 'post',
   comment: 'comment',
   user: 'user',
+  message: 'message',
+  conversation: 'conversation',
   person: 'person',
   declaration: 'declaration',
+  candidacy: 'candidacy',
 } as const;

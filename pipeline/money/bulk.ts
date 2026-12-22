@@ -49,6 +49,7 @@ import {
 import type { LobbyistBundleColumns } from '../sources/fec/lobbyist-bundle.ts';
 import { parseLobbyist } from '../sources/fec/lobbyist.ts';
 import { parseCommitteeTxns } from '../sources/fec/oth.ts';
+import { OppexpFilingRowSchema, parseOppexpFilings } from '../sources/fec/oppexp.ts';
 import {
   RssUnavailableError,
   mergeFilingsLog,
@@ -106,6 +107,7 @@ export const MONEY_BULK_DATASETS = [
   'fec-ccl',
   'fec-pas2',
   'fec-oth',
+  'fec-oppexp',
   'fec-webk',
   'fec-committee-summary',
   'fec-candidate-summary',
@@ -415,6 +417,10 @@ const SPECS: Readonly<Record<Exclude<ParsedDataset, typeof LOBBYIST_BUNDLE>, Spe
   ),
   'fec-oth': pipeSpec(CommitteeTxnRowSchema, (lines, cycle, fields, counts, extra) =>
     parseCommitteeTxns(lines, 'oth', cycle, fields, { counts, ...extra }),
+  ),
+  // The operating expenditures file: its reports, text-free; the build reads its rows (D-942 O-O).
+  'fec-oppexp': pipeSpec(OppexpFilingRowSchema, (lines, cycle, fields, counts) =>
+    parseOppexpFilings(lines, cycle, fields, counts),
   ),
   'fec-webk': pipeSpec(WebkRowSchema, (lines, cycle, fields, counts) =>
     parseWebk(lines, cycle, fields, counts),

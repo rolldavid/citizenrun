@@ -1,6 +1,7 @@
 // The state funding adapter contract and the per-state profile the run reads (PIPE-money-state).
 // Types only: the run itself tests no state code (INV-76); every per-state difference is data of
 // the state's own adapter entry.
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import type { FundingFiles } from '../../lib/data-files.ts';
 import type { RunContext, StageResult, StateCode } from '../../lib/runner.ts';
 import type { CategoryResult, ContributorHash, ContributorText } from '../categories/classify.ts';
@@ -49,6 +50,8 @@ export type StateFiler = {
   readonly district: string | null;
   readonly candidateName: string;
   readonly electionYear: number | null;
+  /** The jurisdiction the filer's office belongs to, as filed; absent or null when not filed. */
+  readonly jurisdictionText?: string | null;
 };
 
 /** A spending row; `date` (YYYY-MM-DD) is null when the source gives none. */
@@ -65,6 +68,12 @@ export type StateWindowRule = 'latest_campaign' | 'two_year_dated' | 'election_c
 
 export type Chamber = 'house' | 'senate';
 
+/**
+ * The seat group a window reads: a chamber of the legislature, the state's statewide offices, or
+ * the local offices a scope covers.
+ */
+export type SeatGroup = 'house' | 'senate' | 'statewide' | 'local';
+
 export type StateWindow = {
   readonly rule: StateWindowRule;
   /** The election year that ends the window (F7). */
@@ -73,24 +82,96 @@ export type StateWindow = {
   readonly from: string;
   /** YYYY-MM-DD, inclusive. */
   readonly to: string;
-  /** Set for election_cycle_by_chamber only. */
+  /** Set for election_cycle_by_chamber only; null for a statewide window. */
   readonly chamber: Chamber | null;
+  /**
+   * Set for election_cycle_by_chamber only, whose windows are made per cycle and seat group;
+   * under the other rules a window holds every seat group of its cycle and has none.
+   */
+  readonly seatGroup?: SeatGroup;
   /** The filers whose rows the run wants: ascending, distinct, never empty. */
   readonly filerIds: readonly string[];
 };
 
+/**
+ * `<st>-<agency>`, or for a local scope's entry `<st>-<agency>` or `<st>-<agency>-<local>`: the
+ * state's code in lower case, then the agency's short name. One adapter per scope.
+ */
+export type StateAdapterId = string;
+/** The form of every registry entry's id; its first two letters are its state in lower case. */
+export const STATE_ADAPTER_ID_PATTERN = /^[a-z]{2}-[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** One report's own summary of what it received (the second source, D-944). */
+export type StateSummaryRow = {
+  readonly filerId: string;
+  readonly reportId: string;
+  /** YYYY-MM-DD, the report's covered period. */
+  readonly periodFrom: string;
+  readonly periodTo: string;
+  /** The summary's total of contributions received in the period, as filed. */
+  readonly contributionsCents: number;
+  /** The summary's own line for contributions not itemised, when it states one. */
+  readonly unitemisedCents: number | null;
+};
+
+/**
+ * One itemised expenditure of a campaign filer (PIPE-money-state step 4b). `purposeText` is read
+ * only by the run's purpose lookup and dropped; `payeeName` and `payeeEntityCode` go to the payee
+ * test, and a name is kept only for an organisation; `payeeZip` is used only for the in-memory
+ * count of distinct individuals.
+ */
+export type StateExpenditureRow = {
+  readonly filerId: string;
+  readonly reportId: string;
+  /** YYYY-MM-DD. */
+  readonly date: string;
+  readonly amountCents: number;
+  /** The state's own expenditure code, as filed. */
+  readonly purposeCode: string | null;
+  readonly purposeText: string | null;
+  readonly payeeName: string | null;
+  /** The state's own payee entity code, as filed. */
+  readonly payeeEntityCode: string | null;
+  readonly payeeZip: string | null;
+};
+
+/** One report's own figure for its expenditures (the spending lines' second source, D-944). */
+export type StateExpenditureTotal = {
+  readonly filerId: string;
+  readonly reportId: string;
+  /** YYYY-MM-DD, the end of the report's covered period. */
+  readonly periodTo: string;
+  readonly totalCents: number;
+};
+
 export interface StateMoneyAdapter {
-  readonly id: 'wa-pdc' | 'tx-tec' | 'va-elect' | 'nc-sbe-cf' | 'la-ethics';
+  readonly id: StateAdapterId;
   readonly state: StateCode;
   filers(ctx: RunContext): AsyncIterable<StateFiler>;
   contributions(ctx: RunContext, window: StateWindow): AsyncIterable<StateContributionRow>;
   spending?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSpendingRow>;
+  /** The report summaries of the window's filers, each report's latest amendment only (D-944). */
+  summaries?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSummaryRow>;
+  /** The itemised expenditures of the window's filers (PIPE-money-state step 4b). */
+  expenditures?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureRow>;
+  /** The reports' own expenditure totals of the window's filers, each report's latest amendment last. */
+  expenditureTotals?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureTotal>;
 }
 
-export type ContributorCategory = 'organisation' | 'party_caucus' | 'individual' | 'self';
+/**
+ * `unclassified`: every row of a source that files no contributor class. Such rows count in the
+ * total only and are never named; a person cycle holding any stores no shares (D-414 rule 1).
+ */
+export type ContributorCategory =
+  'organisation' | 'party_caucus' | 'individual' | 'self' | 'unclassified';
 
 export type JoinTier =
-  'chamber_district_family' | 'chamber_full_name' | 'full_name' | 'name_office_district_unique';
+  | 'chamber_district_family'
+  | 'chamber_full_name'
+  | 'full_name'
+  | 'name_office_district_unique'
+  | 'office_full_name'
+  | 'jurisdiction_office_full_name';
 
 export type DuplicateRule =
   'none' | 'info_only_flag' | 'superseded_original' | 'exact_repeat_other_report';
@@ -116,6 +197,29 @@ export type StateAdapterProfile = {
   chamberOf(officeText: string | null): Chamber | null;
   /** election_cycle_by_chamber only. */
   readonly termYears: Readonly<Record<Chamber, number>> | null;
+  /**
+   * The office_type_id a filer's office text names, among STATE_SCOPE_STATEWIDE_TYPES; null for
+   * any other office. An adapter without it lists no statewide filer.
+   */
+  statewideOfficeOf?(officeText: string | null): string | null;
+  /** election_cycle_by_chamber only: the statewide offices' term, in years. */
+  readonly statewideTermYears?: number | null;
+  /**
+   * The local office a filer's office and jurisdiction texts name: its office_type_id, the
+   * jurisdiction's name as the run resolves it, and the district or position the office text
+   * names (null when it names none); null for any other office. An adapter without it lists no
+   * local filer.
+   */
+  localOfficeOf?(
+    officeText: string | null,
+    jurisdictionText: string | null,
+  ): {
+    readonly officeTypeId: string;
+    readonly jurisdictionName: string;
+    readonly district: string | null;
+  } | null;
+  /** True when the source covers statewide filers only, so legislators are never proposed or matched. */
+  readonly statewideOnly?: boolean;
   /** Applied inside the adapter before a row is yielded. */
   readonly duplicateRule: DuplicateRule;
   /** Null: the row links to the scope's state_site_url (D-583). */
@@ -126,18 +230,35 @@ export type StateAdapterProfile = {
   readonly stateNameTokens: readonly string[];
   /** The data/sources.yaml ids the adapter reads. */
   readonly datasets: readonly string[];
+  /** The state's own expenditure codes and their purposes, by code only; any other code has none. */
+  readonly purposeClasses?: Readonly<Record<string, SpendingPurpose>>;
+  /** The state's own payee entity codes; absent, payees are unclassified and individual totals are null. */
+  readonly payeeEntityClasses?: Readonly<Record<string, 'organisation' | 'individual'>>;
 };
 
 export type StateAdapterEntry = {
   readonly id: StateMoneyAdapter['id'];
   readonly state: StateCode;
+  /**
+   * The entry's money scope: its state's code, or `<ST>-<LOCAL>` for a city's or county's own
+   * system. Absent on a state adapter's entry, whose scope is its state.
+   */
+  readonly scope?: string;
   readonly profile: StateAdapterProfile;
   /** One fresh adapter per run, classifying through the run's classifier pass. */
   create(classifier: StateClassifier): StateMoneyAdapter & { report(): AdapterReport };
 };
 
-/** A state entry of `data/funding/scopes.yaml` (DATA-funding-scopes). */
-export type StateScopeEntry = Exclude<FundingFiles['scopes'][number], { scope: 'federal' }>;
+type LoadedStateScope = Exclude<FundingFiles['scopes'][number], { scope: 'federal' }>;
+
+/**
+ * A state or local entry of `data/funding/scopes.yaml` (DATA-funding-scopes). The loader gives
+ * `statewide` on every entry (false when the file leaves it out); an entry built without it covers
+ * the legislature only, and one with `local` the local offices of the jurisdictions it lists too.
+ */
+export type StateScopeEntry = Omit<LoadedStateScope, 'statewide'> & {
+  readonly statewide?: boolean;
+};
 
 /** An entry of `data/funding/links.yaml` (DATA-funding-links). */
 export type LinksFileEntry = FundingFiles['links'][number];

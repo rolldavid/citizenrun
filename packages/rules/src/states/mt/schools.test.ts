@@ -234,7 +234,7 @@ describe('MT school and education rules', () => {
     expect(after?.closesOn.citation.citation).toBe('MCA 20-3-305(2)(a)');
     expect(after?.whereToFile?.value).toBe('the clerk of the district');
     expect(after?.fee?.value).toEqual({ kind: 'none' });
-    expect(after?.signatures).toBeNull();
+    expect(after?.signatures?.value).toEqual({ kind: 'none' });
     expect(after?.closesTime).toBeNull();
   });
 
@@ -288,6 +288,9 @@ describe('MT school and education rules', () => {
     });
     expect(party?.track).toBe('party_primary');
     expect(party?.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 0.5 });
+    expect(party?.signatures?.value).toEqual({ kind: 'none' });
+    expect(party?.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
+    expect(party?.withdrawalDeadline?.value).toBe('2026-03-04');
     expect(party?.whereToFile?.value).toBe('the county election administrator');
     // 13-10-211(1): 90 days before the primary, Wednesday 4 March, 5 p.m.
     expect([
@@ -295,6 +298,7 @@ describe('MT school and education rules', () => {
       primaryWriteIn?.closesOn.value,
       primaryWriteIn?.closesTime?.value,
     ]).toEqual(['write_in', '2026-03-04', '17:00']);
+    expect(primaryWriteIn?.signatures?.value).toEqual({ kind: 'none' });
     const [independent, generalWriteIn] = rules.filingTracks({
       office: superintendent,
       contest: general('2026-11-03'),

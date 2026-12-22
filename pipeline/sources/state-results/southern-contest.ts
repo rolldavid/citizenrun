@@ -90,6 +90,7 @@ function alCounty(
   const county = clerk?.[1] ?? row?.[1];
   const year = Number(date.slice(0, 4));
   if (
+    !/^(?:2018|2020|2022|2024|2026)-\d{2}-\d{2}$/u.test(date) ||
     !county ||
     !inventory ||
     tally.districtText !== null ||
@@ -141,17 +142,28 @@ function nmLegislature(
 ): ResolvedResultContest | null | undefined {
   const upper = tally.contestName === 'State Senate';
   if (!upper && tally.contestName !== 'State Representative') return undefined;
-  // On the current district lines. The Senate is not regularly up in 2026.
+  const isGeneral = tally.electionLabel === 'General';
+  const isPrimary = tally.electionLabel === 'Primary';
   if (
-    (date !== '2024-06-04' && (upper || date !== '2026-06-02')) ||
-    tally.electionLabel !== 'Primary' ||
+    !/^(?:2018|2020|2022|2024|2026)-\d{2}-\d{2}$/u.test(date) ||
+    (!isPrimary && !isGeneral) ||
     tally.magnitude !== 1 ||
-    (tally.partyText !== 'Democratic' && tally.partyText !== 'Republican') ||
     !tally.districtText ||
     !/^[1-9]\d?$/u.test(tally.districtText) ||
     Number(tally.districtText) > (upper ? 42 : 70)
   )
     return null;
+  // On the current 2021-redistricted lines. The Senate is not regularly up in 2022 or 2026.
+  if (isPrimary) {
+    if (
+      (date !== '2024-06-04' && (upper || date !== '2026-06-02')) ||
+      (tally.partyText !== 'Democratic' && tally.partyText !== 'Republican')
+    )
+      return null;
+  } else {
+    if (date < '2022-11-08' || (upper && date.slice(0, 4) !== '2024') || tally.partyText !== null)
+      return null;
+  }
   const number = tally.districtText;
   const district = (upper ? 'tiger:sldu:35' : 'tiger:sldl:35') + number.padStart(3, '0');
   const name = (upper ? 'State Senate District ' : 'State House District ') + number;
@@ -165,9 +177,10 @@ function nmLegislature(
     name,
     (o) => o.officeTypeId === type && o.title === title,
   );
-  return slug
-    ? primary(slug, date, tally.partyText === 'Democratic' ? 'democratic' : 'republican', parse)
-    : null;
+  if (!slug) return null;
+  return isGeneral
+    ? bindGeneral(slug, date, parse)
+    : primary(slug, date, tally.partyText === 'Democratic' ? 'democratic' : 'republican', parse);
 }
 
 /** Undefined delegates other sources and offices. Null rejects conflicting evidence. */
@@ -185,7 +198,6 @@ export function resolveSouthernContest(
     parse.state !== state ||
     source.resolver !== 'inventory' ||
     source.severalPerDate === true ||
-    !/^(?:2018|2020|2022|2024|2026)-\d{2}-\d{2}$/u.test(electionDate) ||
     electionDate > parse.today ||
     !tally.candidates.some((c) => !c.writeIn)
   )

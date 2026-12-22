@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 08:33:17.543671+00",
+      "2024-08-30 07:09:25.934655+00",
+      "{}",
+      "ocd-vote/8b31385e-b684-44fb-adfd-834e01ad06bb",
+      "",
+      "Concur in Senate Amendments",
+      "{passage}",
+      "2023-03-15",
+      "pass",
+      "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=22547"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5cecca93-660d-4016-81c4-7fcdb8d84943",
+        "yes",
+        "100",
+        "ocd-vote/8b31385e-b684-44fb-adfd-834e01ad06bb"
+      ],
+      [
+        "8e85da92-2547-4463-802c-05005c5f33b0",
+        "no",
+        "12",
+        "ocd-vote/8b31385e-b684-44fb-adfd-834e01ad06bb"
+      ],
+      [
+        "76ed79d2-95e1-4f89-b164-c8bcdb0b1a18",
+        "other",
+        "12",
+        "ocd-vote/8b31385e-b684-44fb-adfd-834e01ad06bb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 06:11:12.589386+00",
+      "2023-05-13 07:33:58.115157+00",
+      "{}",
+      "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+      "H 3604",
+      "Appropriations",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-01-11",
+      "2023-03-23",
+      "Act No. 3",
+      "2023-03-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f8b6ee05-daf3-4f12-8b28-634e26e78620",
+        "1/11/2023",
+        "",
+        "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+        "{}",
+        ""
+      ],
+      [
+        "8bdc8fc2-cbe2-4bc9-bbf5-4cc33a8fa2d7",
+        "1/19/2023",
+        "",
+        "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+        "{}",
+        ""
+      ],
+      [
+        "f5111593-05cb-4fd9-9a2f-c1fc3f0c4613",
+        "3/8/2023",
+        "",
+        "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+        "{}",
+        ""
+      ],
+      [
+        "ee4b9d66-f049-4063-ac19-dec9d9d85114",
+        "3/9/2023",
+        "",
+        "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+        "{}",
+        ""
+      ],
+      [
+        "ed930081-f268-4614-9e8d-e8e43482313e",
+        "3/14/2023",
+        "",
+        "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+        "{}",
+        ""
+      ],
+      [
+        "c2d257c1-9efd-4b57-9a68-ec259bf40f88",
+        "3/15/2023",
+        "",
+        "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+        "{}",
+        ""
+      ],
+      [
+        "11ead0ae-211c-4aca-94a5-21960064955c",
+        "Filed",
+        "",
+        "ocd-bill/1be8ad5b-25ab-44ff-b063-47e9c0f2e9b2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

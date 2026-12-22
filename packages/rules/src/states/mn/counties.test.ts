@@ -199,6 +199,8 @@ describe('Minnesota counties family rules', () => {
     expect(affidavit.withdrawalDeadline?.value).toBe('2026-06-04');
     expect(affidavit.whereToFile?.citation.citation).toBe('Minn. Stat. 204B.09, subd. 1(d)');
     expect(affidavit.fee?.value).toEqual({ kind: 'fixed', cents: 5000 });
+    expect(affidavit.signatures?.value).toEqual({ kind: 'none' });
+    expect(affidavit.signatures?.citation.citation).toBe('Minn. Stat. 204B.03');
   });
 
   it('the windows count back from the election', () => {

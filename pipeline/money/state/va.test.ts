@@ -1,6 +1,7 @@
 // The Virginia adapter (`va-elect`, PIPE-money-state-va) on the monthly files under __fixtures__/va:
 // the report index and its office, district and amendment rules, the Schedule A rows of a window,
-// the join, the receipt links and the saved samples. No case fetches: a fake fetcher serves the
+// the join, the receipt links, the saved samples and the Schedule D expenditures with the spending
+// lines they make. No case fetches: a fake fetcher serves the
 // fixture months by URL. A captured file is read when one exists; until then its made-up `zz-`
 // stand-in in the same shape.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { parse } from 'csv-parse/sync';
 import { createLogger, looksPersonal } from '@citizenrun/shared';
+import { BMoneySpendingLineSchema, BMoneySpendingPayeeSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
@@ -31,6 +33,9 @@ import {
   VA_DATASET_ID,
   VA_REPORT_COLUMNS,
   VA_SCHEDULE_A_COLUMNS,
+  VA_SCHEDULE_D_COLUMNS,
+  VA_SCHEDULE_D_OPTIONAL,
+  VA_STATEWIDE_SPELLINGS,
   VaFetchFailed,
   VaFieldsChanged,
   VaFolderMissing,
@@ -42,6 +47,7 @@ import {
   makeVaElectAdapter,
   monthsBetween,
   parseSourceDate,
+  parseVaExpenditureRow,
   parseVaReportRow,
   vaDistrict,
   vaElectEntry,
@@ -50,6 +56,7 @@ import {
   vaFileUrl,
   vaFilers,
   vaReportUrl,
+  vaStatewideOfficeOf,
 } from '../../sources/states/va-elect.ts';
 import type { VaAdapterDeps, VaReport } from '../../sources/states/va-elect.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -57,14 +64,23 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample, SidecarSchema } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
+import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, inStateWindow, spellingKey } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines, normaliseSpendingText } from './spending.ts';
+import type { PurposeMapLookup } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
-import { windowDates } from './scope.ts';
-import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+import { windowDates, windowsFor } from './scope.ts';
+import type {
+  StateContributionRow,
+  StateExpenditureRow,
+  StateFiler,
+  StateScopeEntry,
+  StateWindow,
+} from './types.ts';
 
 const testScope: StateScopeEntry = {
   scope: 'VA',
@@ -128,7 +144,7 @@ const NEXT_MONTH = (() => {
   return `${String(Math.floor(index / 12))}-${String((index % 12) + 1).padStart(2, '0')}-14`;
 })();
 
-type MonthFile = 'Report.csv' | 'ScheduleA.csv';
+type MonthFile = 'Report.csv' | 'ScheduleA.csv' | 'ScheduleD.csv';
 
 function monthText(month: string, file: MonthFile): string {
   return fixtureText(join(FIXTURE_DIR, month), file);
@@ -228,7 +244,7 @@ function fakeFetcher(
       if (forced !== null) {
         return forced;
       }
-      const match = /^(\d{4}_\d{2})\/(Report\.csv|ScheduleA\.csv)$/u.exec(
+      const match = /^(\d{4}_\d{2})\/(Report\.csv|ScheduleA\.csv|ScheduleD\.csv)$/u.exec(
         req.url.startsWith(VA_CF_BASE) ? req.url.slice(VA_CF_BASE.length) : '',
       );
       const month = match?.[1];
@@ -528,14 +544,12 @@ describe('the va-elect parsers', () => {
     for (const label of ['0.00', '', '   ', null]) {
       expect(classifyVaOffice(label), String(label)).toBe('blank');
     }
-    for (const label of [
-      'City Council',
-      'School Board',
-      'Sheriff',
-      'Governor',
-      'Attorney General',
-    ]) {
+    for (const label of ['City Council', 'School Board', 'Sheriff', "Commonwealth's Attorney"]) {
       expect(classifyVaOffice(label), label).toBe('other');
+    }
+    // The three statewide offices are a class of their own, never a chamber.
+    for (const label of ['Governor', 'Lieutenant Governor', 'Attorney General']) {
+      expect(classifyVaOffice(label), label).toBe('statewide');
     }
 
     const base = only(
@@ -1202,6 +1216,207 @@ describe('the va-elect capture redaction', () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Statewide campaigns
+
+/** The made-up statewide committees' rows, appended to the second fixture month's files. */
+const STATEWIDE_MONTH = only(MONTHS.present.slice(-1), 'present month');
+
+function statewideRows(file: MonthFile): string {
+  const text = readFileSync(fixtureFile(FIXTURE_DIR, `zz-statewide-${file}`), 'utf8');
+  return text.slice(text.indexOf('\n') + 1);
+}
+
+function withStatewide(month: string, file: MonthFile, text: string): string {
+  if (month !== STATEWIDE_MONTH) return text;
+  return `${text.endsWith('\n') ? text : `${text}\n`}${statewideRows(file)}`;
+}
+
+const STATEWIDE_CYCLE = 2025;
+
+function statewideWindow(filerIds: readonly string[]): StateWindow {
+  return {
+    rule: 'election_cycle_by_chamber',
+    cycle: STATEWIDE_CYCLE,
+    ...windowDates(
+      'election_cycle_by_chamber',
+      STATEWIDE_CYCLE,
+      null,
+      vaElectProfile.termYears,
+      vaElectProfile.statewideTermYears ?? null,
+    ),
+    chamber: null,
+    seatGroup: 'statewide',
+    filerIds: [...filerIds].sort(),
+  };
+}
+
+async function statewideFilers(): Promise<StateFiler[]> {
+  const adapter = makeVaElectAdapter(NO_RECORD);
+  return collect(adapter.filers(context(fakeFetcher({ transform: withStatewide }))));
+}
+
+function filerOf(filers: readonly StateFiler[], filerId: string): StateFiler {
+  return only(
+    filers.filter((filer) => filer.filerId === filerId),
+    `filer ${filerId}`,
+  );
+}
+
+describe('the va-elect statewide campaigns', () => {
+  it('the statewide spellings resolve to their office types, and no legislative or local label does', () => {
+    const cases: readonly (readonly [string, string])[] = [
+      ['Governor', 'governor'],
+      ['GOVERNOR OF VIRGINIA', 'governor'],
+      ['Lieutenant Governor', 'statewide-executive-other'],
+      ['Lt. Governor', 'statewide-executive-other'],
+      ['Lt Gov', 'statewide-executive-other'],
+      ['Attorney General', 'attorney-general'],
+      ['Attorney General of Virginia', 'attorney-general'],
+    ];
+    for (const [label, type] of cases) {
+      expect(vaStatewideOfficeOf(label), label).toBe(type);
+      expect(vaElectProfile.statewideOfficeOf?.(label), label).toBe(type);
+      expect(STATE_SCOPE_STATEWIDE_TYPES, label).toContain(type);
+      expect(classifyVaOffice(label), label).toBe('statewide');
+      expect(vaElectProfile.chamberOf(label), label).toBeNull();
+    }
+    for (const label of [
+      "Commonwealth's Attorney",
+      'House of Delegates',
+      'Senate of Virginia',
+      'Clerk of Circuit Court',
+      'U.S. Senate',
+      '',
+      null,
+    ]) {
+      expect(vaStatewideOfficeOf(label), String(label)).toBeNull();
+    }
+    expect(
+      Object.values(VA_STATEWIDE_SPELLINGS).every((type) =>
+        STATE_SCOPE_STATEWIDE_TYPES.includes(type),
+      ),
+    ).toBe(true);
+    expect(vaElectProfile.statewideTermYears).toBe(4);
+  });
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    const filers = await statewideFilers();
+    const expected: readonly (readonly [string, string, string])[] = [
+      ['CC-25-00201', 'Governor', 'governor'],
+      ['CC-25-00202', 'Lt. Governor', 'statewide-executive-other'],
+      ['CC-25-00203', 'Attorney General of Virginia', 'attorney-general'],
+    ];
+    for (const [filerId, officeText, type] of expected) {
+      const filer = filerOf(filers, filerId);
+      expect(filer).toEqual(
+        expect.objectContaining({ officeText, district: null, electionYear: STATEWIDE_CYCLE }),
+      );
+      expect(vaElectProfile.statewideOfficeOf?.(filer.officeText)).toBe(type);
+      expect(vaElectProfile.chamberOf(filer.officeText)).toBeNull();
+    }
+    // A local office is not listed.
+    expect(filers.some((filer) => filer.filerId === 'CC-25-00204')).toBe(false);
+    // The legislative filers are those the months list without the statewide rows.
+    const legislative = await collect(makeVaElectAdapter(NO_RECORD).filers(context(fakeFetcher())));
+    expect(filers.filter((filer) => !filer.filerId.startsWith('CC-25-002'))).toEqual(legislative);
+    for (const filer of legislative) {
+      expect(vaElectProfile.statewideOfficeOf?.(filer.officeText) ?? null).toBeNull();
+    }
+    expect(vaElectionYear('statewide', ['2021-09-30'], TODAY)).toBe(2021);
+    expect(vaElectionYear('statewide', ['2026-06-30'], TODAY)).toBeNull();
+  });
+
+  it('a statewide window spans the four-year term and reads its committees rows', async () => {
+    const window = statewideWindow(['CC-25-00201', 'CC-25-00203']);
+    expect(window.from).toBe('2022-01-01');
+    expect(window.to).toBe('2025-12-31');
+    const links: UsedLink[] = window.filerIds.map((filerId, i) => ({
+      personKey: `roster:fixture-va-${String(i + 1)}`,
+      filerId,
+      cycle: STATEWIDE_CYCLE,
+      method: 'state_rule',
+      reviewedOn: '2026-12-01',
+      committeeName: 'Fixture Campaign',
+    }));
+    expect(
+      windowsFor({
+        rule: 'election_cycle_by_chamber',
+        links,
+        chamberOf: () => null,
+        termYears: vaElectProfile.termYears,
+        statewideTermYears: vaElectProfile.statewideTermYears ?? null,
+      }),
+    ).toEqual([window]);
+    const adapter = makeVaElectAdapter(NO_RECORD);
+    const rows = await collect(
+      adapter.contributions(context(fakeFetcher({ transform: withStatewide })), window),
+    );
+    expect(rows.filter((row) => row.organisationName !== null)).toEqual([
+      expect.objectContaining({
+        filerId: 'CC-25-00201',
+        organisationName: 'Fixture Builders PAC',
+        amountCents: 500_000,
+      }),
+      expect.objectContaining({
+        filerId: 'CC-25-00203',
+        organisationName: 'Fixture Energy PAC',
+        amountCents: 100_000,
+      }),
+    ]);
+    expect(rows.filter((row) => row.contributorClass === 'True')).toEqual([
+      expect.objectContaining({
+        filerId: 'CC-25-00201',
+        organisationName: null,
+        amountCents: 25_000,
+      }),
+    ]);
+    expect(rows.some((row) => row.reportId === '1104')).toBe(false);
+  });
+
+  it('a statewide person is linked only through office_full_name, and a legislator never through it', async () => {
+    const filers = await statewideFilers();
+    const governor = person({
+      personKey: 'roster:fixture-va-governor',
+      firstName: 'Morgan',
+      lastName: 'Fixtureseven',
+      chamber: null,
+      officeTypeId: 'governor',
+      officeKey: 'va-governor',
+    });
+    const propose = (persons: StatePerson[]) =>
+      proposeLinks({
+        persons,
+        filers,
+        profile: vaElectProfile,
+        rule: 'election_cycle_by_chamber',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+    expect(propose([governor]).proposals).toEqual([
+      expect.objectContaining({
+        personKey: governor.personKey,
+        filerId: 'CC-25-00201',
+        cycle: STATEWIDE_CYCLE,
+        tier: 'office_full_name',
+        outcome: 'proposed',
+      }),
+    ]);
+    // Virginia lists no full_name tier: another statewide office of the same name finds no filer.
+    const general = propose([{ ...governor, officeTypeId: 'attorney-general' }]);
+    expect(general.proposals).toEqual([]);
+    expect(general.noFiler).toEqual([governor.personKey]);
+    // A legislator of the same name is never tried on office_full_name.
+    const member = propose([
+      { ...governor, chamber: 'house', district: 12, officeTypeId: 'state-house' },
+    ]);
+    expect(member.proposals).toEqual([]);
+    // The given-name rule holds for statewide people.
+    const other = propose([{ ...governor, firstName: 'Fixture' }]);
+    expect(other.proposals).toEqual([]);
+  });
+});
+
 describe('the va-elect registry entry', () => {
   it('the entry and its profile', () => {
     expect(vaElectEntry.id).toBe('va-elect');
@@ -1211,8 +1426,13 @@ describe('the va-elect registry entry', () => {
     );
     expect(vaElectEntry.create(unclassifiedStateClassifier()).state).toBe(vaElectEntry.state);
     expect(vaElectProfile.classes).toEqual({ True: 'individual', False: 'organisation' });
-    expect(vaElectProfile.tiers).toEqual(['chamber_district_family', 'chamber_full_name']);
+    expect(vaElectProfile.tiers).toEqual([
+      'chamber_district_family',
+      'chamber_full_name',
+      'office_full_name',
+    ]);
     expect(vaElectProfile.termYears).toEqual({ house: 2, senate: 4 });
+    expect(vaElectProfile.statewideTermYears).toBe(4);
     expect(vaElectProfile.duplicateRule).toBe('superseded_original');
     expect(vaElectProfile.datasets).toEqual([VA_DATASET_ID]);
     expect(vaElectProfile.stateNameTokens).toEqual(['VIRGINIA', 'VA']);
@@ -1313,5 +1533,372 @@ describe('the va-elect contributor classifier', () => {
     expect(rows.some((row) => row.industryKey !== null && row.contributorClass === 'True')).toBe(
       false,
     );
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The Schedule D expenditures (PIPE-money-state step 4b)
+
+const AVERY = 'CC-25-00101';
+const BLAKE = 'CC-25-00102';
+const CASEY = 'CC-25-00103';
+const DANA = 'CC-25-00104';
+
+function expendituresOf(
+  adapter: ReturnType<typeof makeVaElectAdapter>,
+  ctx: RunContext,
+  window: StateWindow,
+): AsyncIterable<StateExpenditureRow> {
+  if (adapter.expenditures === undefined) throw new Error('va-elect has no expenditures');
+  return adapter.expenditures(ctx, window);
+}
+
+/** The House filers' Schedule D rows of their 2025 window, through one adapter. */
+async function houseExpenditures(fetcher: FakeFetcher = fakeFetcher()): Promise<{
+  adapter: ReturnType<typeof makeVaElectAdapter>;
+  ctx: RunContext;
+  window: StateWindow;
+  rows: StateExpenditureRow[];
+}> {
+  const adapter = makeVaElectAdapter(NO_RECORD);
+  const ctx = context(fetcher);
+  const filers = houseFilers(await collect(adapter.filers(ctx)));
+  const window = houseWindow(filers.map((filer) => filer.filerId));
+  expect(window.filerIds).toEqual([AVERY, BLAKE, CASEY]);
+  return { adapter, ctx, window, rows: await collect(expendituresOf(adapter, ctx, window)) };
+}
+
+function vaSpending(
+  window: StateWindow,
+  rows: readonly StateExpenditureRow[],
+  purposeMap: PurposeMapLookup,
+): ReturnType<typeof buildStateSpendingLines> {
+  return buildStateSpendingLines({
+    scope: testScope.scope,
+    profile: vaElectProfile,
+    stateSiteUrl: testScope.state_site_url,
+    reads: [{ window, rows, totals: [] }],
+    purposeMap,
+    now: NOW.toISOString(),
+  });
+}
+
+const YARD_SIGNS: PurposeMapLookup = (text) =>
+  text !== null && normaliseSpendingText(text) === 'YARD SIGNS' ? 'materials' : null;
+
+describe('the va-elect expenditures', () => {
+  it('the Schedule D read takes no address or contact column, and its item or service is the only purpose text', async () => {
+    for (const column of [...VA_SCHEDULE_D_COLUMNS, ...Object.values(VA_SCHEDULE_D_OPTIONAL)]) {
+      expect(column).not.toMatch(/address|city|state|phone|email|authoriz/iu);
+    }
+    const { rows } = await houseExpenditures();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(Object.keys(row).sort()).toEqual([
+        'amountCents',
+        'date',
+        'filerId',
+        'payeeEntityCode',
+        'payeeName',
+        'payeeZip',
+        'purposeCode',
+        'purposeText',
+        'reportId',
+      ]);
+      expect(row.purposeCode).toBeNull();
+    }
+    const text = stringsOf(rows);
+    for (const value of ['123 Fixture St', 'Testville', 'ZZ', 'FIXTURE-D1', 'FIXTURE-U1']) {
+      expect(text).not.toContain(value);
+    }
+    expect(new Set(rows.map((row) => row.purposeText))).toEqual(
+      new Set(['Yard signs', 'Field staff', 'Consulting', 'Digital ads', 'Bank fees', 'Refund']),
+    );
+  });
+
+  it("a superseded original's Schedule D rows are counted and not yielded, an empty date takes the report's end date, and an amount that does not parse yields an unreadable row", async () => {
+    const { adapter, rows } = await houseExpenditures();
+    expect(rows.map((row) => [row.filerId, row.reportId, row.date, row.amountCents])).toEqual([
+      [AVERY, '1001', '2025-05-02', 120_000],
+      [AVERY, '1001', '2025-05-30', 130_000],
+      [AVERY, '1001', '2025-06-01', 50_000],
+      [AVERY, '1001', '2025-06-05', 15_000],
+      [AVERY, '1001', '2025-06-30', 80_000],
+      [BLAKE, '1002', '', 0],
+      [BLAKE, '1002', '2025-06-03', -7_500],
+      [CASEY, '1010', '2025-05-10', 40_000],
+      [AVERY, '1011', '2025-08-02', 70_000],
+      [AVERY, '1011', '2025-08-20', 10_000],
+    ]);
+    const report = adapter.report();
+    expect(report.duplicatesRemoved).toBe(1);
+    expect(report.rowsDropped).toContainEqual({ reason: 'superseded_original', count: 1 });
+    expect(report.rowsDropped).toContainEqual({ reason: 'date_from_report', count: 1 });
+    expect(report.rowsDropped).toContainEqual({ reason: 'expenditure_row_invalid', count: 1 });
+  });
+
+  it('a payee flagged as no individual is an organisation; an individual, or a flagged payee with a given name, carries no entity code', () => {
+    const present = new Set([...VA_SCHEDULE_D_COLUMNS, ...Object.values(VA_SCHEDULE_D_OPTIONAL)]);
+    const report = { filerId: AVERY, endDate: '2025-06-30' };
+    const base = {
+      ReportId: '1001',
+      FirstName: '',
+      LastOrCompanyName: 'Fixture Printing Company',
+      ZipCode: '00000',
+      IsIndividual: 'False',
+      TransactionDate: '2025-05-02 00:00:00',
+      Amount: '10.00',
+      ItemOrService: 'Yard signs',
+      AddressLine1: '123 Fixture St',
+    };
+    expect(parseVaExpenditureRow(base, '1001', report, present)).toEqual({
+      row: {
+        filerId: AVERY,
+        reportId: '1001',
+        date: '2025-05-02',
+        amountCents: 1_000,
+        purposeCode: null,
+        purposeText: 'Yard signs',
+        payeeName: 'Fixture Printing Company',
+        payeeEntityCode: 'False',
+        payeeZip: null,
+      },
+      note: null,
+    });
+    const named = parseVaExpenditureRow(
+      { ...base, FirstName: 'Fixture', LastOrCompanyName: 'Person' },
+      '1001',
+      report,
+      present,
+    ).row;
+    expect([named.payeeName, named.payeeEntityCode, named.payeeZip]).toEqual([
+      'Fixture Person',
+      null,
+      '00000',
+    ]);
+    const person = parseVaExpenditureRow(
+      { ...base, IsIndividual: 'True', FirstName: 'Fixture', LastOrCompanyName: 'Person' },
+      '1001',
+      report,
+      present,
+    ).row;
+    expect([person.payeeName, person.payeeEntityCode]).toEqual(['Fixture Person', 'True']);
+    // Without the flag in the header every payee is an individual; without the item, no text.
+    const bare = new Set(VA_SCHEDULE_D_COLUMNS);
+    const unflagged = parseVaExpenditureRow(base, '1001', report, bare).row;
+    expect([unflagged.payeeEntityCode, unflagged.purposeText, unflagged.payeeZip]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(vaElectProfile.payeeEntityClasses).toEqual({
+      True: 'individual',
+      False: 'organisation',
+    });
+  });
+
+  it('Virginia files no expenditure code: an unreviewed item is not_categorised, a reviewed one is placed by the map, and organisations are named while individuals are only counted', async () => {
+    const { window, rows } = await houseExpenditures();
+    expect(vaElectProfile.purposeClasses).toBeUndefined();
+    const none = vaSpending(window, rows, NO_PURPOSE_MAP);
+    expect(
+      none.lines.map((line) => [
+        line.state_filer_id,
+        line.purpose,
+        line.basis,
+        line.amount_cents,
+        line.count,
+      ]),
+    ).toEqual([
+      [AVERY, 'not_categorised', 'none', 475_000, 7],
+      // BLAKE's one readable row is a -7,500 correction: the filer gets no line (D-1060 item 1).
+      [CASEY, 'not_categorised', 'none', 40_000, 1],
+    ]);
+    expect(none.report.rows.unknown_code).toBe(0);
+    expect(none.report.filers_withheld).toEqual({ negative_group: 1 });
+    const mapped = vaSpending(window, rows, YARD_SIGNS);
+    const avery = mapped.lines.filter((line) => line.state_filer_id === AVERY);
+    expect(avery.map((line) => [line.purpose, line.basis, line.amount_cents, line.count])).toEqual([
+      ['materials', 'purpose_map', 320_000, 3],
+      ['not_categorised', 'none', 155_000, 4],
+    ]);
+    expect(avery.every((line) => line.filer_itemised_cents === 475_000)).toBe(true);
+    // One distinct individual: the total is withheld; the materials line paid none.
+    expect(avery.every((line) => line.individual_payees_cents === null)).toBe(true);
+    expect(avery.map((line) => line.individual_payees_few)).toEqual([false, true]);
+    expect(avery.find((line) => line.purpose === 'not_categorised')?.source_url).toBe(
+      vaReportUrl('1011'),
+    );
+    expect(
+      mapped.payees.map((payee) => [
+        payee.line_source_key,
+        payee.payee_name,
+        payee.payee_entity,
+        payee.amount_cents,
+        payee.count,
+        payee.latest_date,
+        payee.source_url,
+      ]),
+    ).toEqual(
+      [
+        [
+          `VA:2025:${AVERY}:spend:materials`,
+          'Fixture Printing Company',
+          'False',
+          320_000,
+          3,
+          '2025-08-02',
+          vaReportUrl('1011'),
+        ],
+        [
+          `VA:2025:${AVERY}:spend:not_categorised`,
+          'Fixture Media Group',
+          'False',
+          80_000,
+          1,
+          '2025-06-30',
+          vaReportUrl('1001'),
+        ],
+        [
+          `VA:2025:${CASEY}:spend:materials`,
+          'Fixture Printing Company',
+          'False',
+          40_000,
+          1,
+          '2025-05-10',
+          vaReportUrl('1010'),
+        ],
+      ].sort((a, b) => byteOrder(String(a[0]), String(b[0]))),
+    );
+    for (const line of mapped.lines) {
+      expect(BMoneySpendingLineSchema.safeParse(line).success).toBe(true);
+    }
+    for (const payee of mapped.payees) {
+      expect(BMoneySpendingPayeeSchema.safeParse(payee).success).toBe(true);
+    }
+    // No individual's name, ZIP code or purpose text is in any output.
+    const text = stringsOf([mapped.lines, mapped.payees, mapped.queue, mapped.report]);
+    for (const value of ['Fixture Person', 'Person', '00000', 'Yard signs', 'Field staff']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it('with no report totals in its files every Virginia filer is no_second_source, and an unreadable row is counted', async () => {
+    const { adapter, window, rows } = await houseExpenditures();
+    expect('expenditureTotals' in adapter).toBe(false);
+    const out = vaSpending(window, rows, NO_PURPOSE_MAP);
+    expect(out.lines.every((line) => line.totals_agreement === 'no_second_source')).toBe(true);
+    expect(out.lines.every((line) => line.second_source_cents === null)).toBe(true);
+    expect(out.queue).toEqual([]);
+    expect(out.report.rows.unreadable).toBe(1);
+    expect(out.report.filers_by_agreement).toEqual({
+      agrees: 0,
+      conflict: 0,
+      no_second_source: 2,
+    });
+    expect(out.report.filers_withheld).toEqual({ negative_group: 1 });
+  });
+
+  it("each month's Schedule D is read once per run however many windows ask for it", async () => {
+    const fetcher = fakeFetcher();
+    const { adapter, ctx } = await houseExpenditures(fetcher);
+    const dates = windowDates(
+      'election_cycle_by_chamber',
+      2027,
+      'senate',
+      vaElectProfile.termYears,
+    );
+    const senate: StateWindow = {
+      rule: 'election_cycle_by_chamber',
+      cycle: 2027,
+      from: dates.from,
+      to: dates.to,
+      chamber: 'senate',
+      filerIds: [DANA],
+    };
+    const rows = await collect(expendituresOf(adapter, ctx, senate));
+    expect(rows.map((row) => [row.reportId, row.date, row.amountCents, row.payeeName])).toEqual([
+      ['1004', '2025-03-05', 25_000, 'Fixture Postal Service Center'],
+      ['1012', '2025-08-21', 9_000, 'Fixture Postal Service Center'],
+    ]);
+    const scheduleD = fetcher.urls.filter((url) => url.endsWith('/ScheduleD.csv'));
+    expect(scheduleD.length).toBeGreaterThan(0);
+    expect(new Set(scheduleD).size).toBe(scheduleD.length);
+    // The senate window reaches a later month than the House window did.
+    expect(scheduleD.at(-1)).toBe(vaFileUrl(ABSENT, 'ScheduleD.csv'));
+    expect(fetcher.fetchCalls + fetcher.downloadCalls).toBe(0);
+  });
+
+  it('spending rows are assigned to windows by transaction date across boundary-straddling and late-filed reports', async () => {
+    // A report covering 2025-12-01..2026-01-15 in folder 2025_10 (and a late amendment in 2026_05)
+    // holds a 2025-12-20 row (belongs in 2025 House window) and a 2026-01-05 row (belongs in 2027).
+    const straddlingReport =
+      '1099,CC-25-00101,Friends of Avery Fixtureone,Candidate Campaign Committee,Avery Fixtureone,False,False,2025-12-01 00:00:00,2026-01-15 00:00:00,123 Fixture St,,Testville,ZZ,00000,2026-01-16 00:00:00,0,FIXTURE-A1,House of Delegates,12,2025 November General,True,555-0100,fixture@example.test,Fixture Person,FIXTURE-U99';
+    const straddlingRows = [
+      'FIXTURE-D91,1099,,,,Fixture Printing Company,,,123 Fixture St,,Testville,ZZ,00000,False,2025-12-20 00:00:00,250.00,Fixture Person,Yard signs,FIXTURE-U99',
+      'FIXTURE-D92,1099,,,,Fixture Printing Company,,,123 Fixture St,,Testville,ZZ,00000,False,2026-01-05 00:00:00,300.00,Fixture Person,Yard signs,FIXTURE-U99',
+    ].join('\n');
+    const fetcher = fakeFetcher({
+      transform: (month, file, text) => {
+        if (month !== '2025_10') return text;
+        const base = text.endsWith('\n') ? text : `${text}\n`;
+        if (file === 'Report.csv') return `${base}${straddlingReport}\n`;
+        if (file === 'ScheduleD.csv') return `${base}${straddlingRows}\n`;
+        return text;
+      },
+    });
+    const adapter = makeVaElectAdapter(NO_RECORD);
+    const ctx = context(fetcher);
+    await collect(adapter.filers(ctx));
+
+    const win2025 = houseWindow([AVERY]);
+    const rows2025 = await collect(expendituresOf(adapter, ctx, win2025));
+    expect(rows2025.filter((row) => row.reportId === '1099')).toEqual([
+      expect.objectContaining({
+        filerId: AVERY,
+        reportId: '1099',
+        date: '2025-12-20',
+        amountCents: 25_000,
+      }),
+    ]);
+
+    const win2027: StateWindow = {
+      rule: 'election_cycle_by_chamber',
+      cycle: 2027,
+      from: '2026-01-01',
+      to: '2027-12-31',
+      chamber: 'house',
+      filerIds: [AVERY],
+    };
+    const rows2027 = await collect(expendituresOf(adapter, ctx, win2027));
+    expect(rows2027.filter((row) => row.reportId === '1099')).toEqual([
+      expect.objectContaining({
+        filerId: AVERY,
+        reportId: '1099',
+        date: '2026-01-05',
+        amountCents: 30_000,
+      }),
+    ]);
+  });
+
+  it('a missing Schedule D column fails with VaFieldsChanged naming it, and a window of another rule is refused', async () => {
+    const renamed = fakeFetcher({
+      transform: (_month, file, text) =>
+        file === 'ScheduleD.csv' ? text.replace(',Amount,', ',AmountRenamed,') : text,
+    });
+    await expect(houseExpenditures(renamed)).rejects.toMatchObject({
+      datasetId: VA_DATASET_ID,
+      column: 'Amount',
+    });
+    const adapter = makeVaElectAdapter(NO_RECORD);
+    const ctx = context(fakeFetcher());
+    await expect(
+      collect(
+        expendituresOf(adapter, ctx, {
+          ...houseWindow([AVERY]),
+          rule: 'two_year_dated',
+        }),
+      ),
+    ).rejects.toBeInstanceOf(VaWindowRuleUnsupported);
   });
 });

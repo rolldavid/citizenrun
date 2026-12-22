@@ -68,7 +68,9 @@ export const PayKindSchema = z
 export type PayKind = z.infer<typeof PayKindSchema>;
 
 /** `offices.pay_period`. */
-export const PayPeriodSchema = z.enum(['year', 'month', 'meeting']).meta({ id: 'PayPeriod' });
+export const PayPeriodSchema = z
+  .enum(['year', 'month', 'meeting', 'day'])
+  .meta({ id: 'PayPeriod' });
 
 export type PayPeriod = z.infer<typeof PayPeriodSchema>;
 
@@ -1426,10 +1428,22 @@ export const OfficeSearchItemSchema = z
 
 export type OfficeSearchItem = z.infer<typeof OfficeSearchItemSchema>;
 
-/** One item of a search: an office, or a user account for the tag picker; the person member joins later as a new value of `kind`. */
+/** A search hit that is a person, with the office of their newest candidacy, else of a current seat. */
+export const PersonSearchItemSchema = z
+  .object({
+    kind: z.literal('person'),
+    person: PersonSummarySchema,
+    office: OfficeRefSchema.nullable(),
+  })
+  .meta({ id: 'PersonSearchItem' });
+
+export type PersonSearchItem = z.infer<typeof PersonSearchItemSchema>;
+
+/** One item of a search: an office, a person, or a user account for the tag picker. */
 export const SearchItemSchema = z
   .discriminatedUnion('kind', [
     OfficeSearchItemSchema,
+    PersonSearchItemSchema,
     z.object({ kind: z.literal('user'), user: UserSummarySchema }),
   ])
   .meta({ id: 'SearchItem' });
@@ -1705,8 +1719,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
   funding: FundingPointerSchema,
   /** The person's positions on the viewer's issues ("On your issues"); null while the Record section does not show. */
   positions: PersonPositionsSchema,
-  // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.
-  claimedBy: z.null(),
+  /** The claimed owner through visibleUser: null when unclaimed, the owner is not active, or the pair block each other. */
+  claimedBy: UserSummarySchema.nullable(),
   followerCount: z.number().int().min(0),
   tools: z.object({ claims: z.boolean(), links: z.boolean(), help: z.boolean() }),
   help: z.object({ available: z.boolean(), offered: z.boolean() }).nullable(),

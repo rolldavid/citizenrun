@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-06 18:56:56.790852+00",
+      "2026-10-26 11:02:16.351015+00",
+      "{}",
+      "ocd-vote/58315e2f-4e46-4753-a950-863755736b19",
+      "",
+      "Adopt",
+      "{passage}",
+      "2026-05-05",
+      "pass",
+      "ocd-bill/c4a19e1d-78d9-4416-911b-96ce20214e5b",
+      null,
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "ocd-organization/5c78775c-6ff3-4cf8-a5f2-4e5e550861f3",
+      "0",
+      "https://www.oklegislature.gov/cf/2025-26%20SUPPORT%20DOCUMENTS/votes/Senate/HCR1027_VOTES.HTM#693"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bfc94b75-bfca-410d-8286-d66c4b8439cf",
+        "yes",
+        "28",
+        "ocd-vote/58315e2f-4e46-4753-a950-863755736b19"
+      ],
+      [
+        "bf8be44f-d219-4325-9379-07de487c5da0",
+        "no",
+        "17",
+        "ocd-vote/58315e2f-4e46-4753-a950-863755736b19"
+      ],
+      [
+        "30d2ca16-27b4-45fb-9e7f-d5c69bf45fc7",
+        "excused",
+        "3",
+        "ocd-vote/58315e2f-4e46-4753-a950-863755736b19"
+      ],
+      [
+        "b536530c-7c9b-4861-84ef-d99b3c16510f",
+        "not voting",
+        "0",
+        "ocd-vote/58315e2f-4e46-4753-a950-863755736b19"
+      ],
+      [
+        "a1590e40-88f8-42ec-aee8-ec280e7a3763",
+        "other",
+        "0",
+        "ocd-vote/58315e2f-4e46-4753-a950-863755736b19"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-05 17:12:22.454855+00",
+      "2026-05-06 18:13:18.642386+00",
+      "{}",
+      "ocd-bill/c4a19e1d-78d9-4416-911b-96ce20214e5b",
+      "HCR 1027",
+      "Concurrent Resolution; sine die adjournment.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/cba1f18c-65a2-4eb0-886d-eada16da3d8a",
+      "0470935d-db28-4b43-aeae-32d7461f12fa",
+      "2026-05-04",
+      "2026-05-05",
+      "Filed with Secretary of State",
+      "2026-05-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "952e200f-5334-40ae-bb54-c3774c210e54",
+        "Introduced",
+        "",
+        "ocd-bill/c4a19e1d-78d9-4416-911b-96ce20214e5b",
+        "{}",
+        ""
+      ],
+      [
+        "32f8cc01-68f4-440d-82d7-8896a513ef96",
+        "Floor (House)",
+        "",
+        "ocd-bill/c4a19e1d-78d9-4416-911b-96ce20214e5b",
+        "{}",
+        ""
+      ],
+      [
+        "dff15d5a-9c00-4fc0-80de-e39b35a8e1c1",
+        "Engrossed",
+        "",
+        "ocd-bill/c4a19e1d-78d9-4416-911b-96ce20214e5b",
+        "{}",
+        ""
+      ],
+      [
+        "71a4b3a5-83f5-4680-8124-8e6e18f287f0",
+        "Enrolled (final version)",
+        "",
+        "ocd-bill/c4a19e1d-78d9-4416-911b-96ce20214e5b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

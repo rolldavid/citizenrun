@@ -1,6 +1,8 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  claimDecisionRow,
+  claimPromptRow,
   commentRow,
   comments,
   deadlineChangedRow,
@@ -8,14 +10,18 @@ import {
   declarations,
   elections,
   followRow,
+  helpOfferRow,
   insertNotificationRows,
   likeRow,
+  newFilingRow,
   notifications,
   offices,
+  people,
   posts,
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
+  repostRow,
   tagRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
@@ -27,6 +33,7 @@ import {
   insertElection,
   insertJurisdiction,
   insertOffice,
+  insertPerson,
   insertPost,
   insertPostMedia,
   insertRateCounter,
@@ -1053,5 +1060,245 @@ describe('GET /v1/notifications, social rows', () => {
     const body = await page(viewer.auth);
     expect(body.items).toEqual([]);
     expect(body.pinned).toEqual([]);
+  });
+});
+
+describe('GET /v1/notifications, repost rows', () => {
+  /** One repost row for each actor on `original`, an hour apart on the day `daysAgo`, as J-notify.event writes them. */
+  async function reposts(viewerId: string, originalId: string, actors: string[], daysAgo = 1) {
+    const ids: string[] = [];
+    for (const [index, actorId] of actors.entries()) {
+      const repost = await insertRepost(db(), { original: originalId, authorId: actorId });
+      const at = dayAt(daysAgo, 9 + index);
+      const row = repostRow({ originalId, repostId: repost.id, actorId, utcDate: utcDate(at) });
+      ids.push(await write(viewerId, row, at));
+    }
+    return ids;
+  }
+
+  it('repost rows group per original and day with the original as post', async () => {
+    const viewer = await user();
+    const original = await insertPost(db(), { authorId: viewer.id });
+    await insertPostMedia(db(), { postId: original.id });
+    const other = await insertPost(db(), { authorId: viewer.id });
+    const [a, b, c] = [
+      await user({ handle: 'fixture_a' }),
+      await user({ handle: 'fixture_b' }),
+      await user({ handle: 'fixture_c' }),
+    ];
+    const ids = await reposts(viewer.id, original.id, [c.id, b.id, a.id]);
+    // Another day, and another original, are groups of their own.
+    const d = await user();
+    await reposts(viewer.id, original.id, [d.id], 3);
+    await reposts(viewer.id, other.id, [a.id], 2);
+    const body = await page(viewer.auth);
+    const groups = ofType(body.items, 'repost');
+    expect(groups.map((item) => [item.post.id, item.count, item.actorCount])).toEqual([
+      [original.id, 3, 3],
+      [other.id, 1, 1],
+      [original.id, 1, 1],
+    ]);
+    const [newest] = groups;
+    expect(newest?.id).toBe(ids[2]);
+    expect(newest?.actors.map((actor) => actor.handle)).toEqual([
+      'fixture_a',
+      'fixture_b',
+      'fixture_c',
+    ]);
+    // The original's ref with its first finished photo, never the repost's.
+    expect(newest?.post.kind).toBe('post');
+    expect(newest?.post.thumb).not.toBeNull();
+    expect(groups[1]?.post).toEqual({ id: other.id, kind: 'post', thumb: null });
+  });
+
+  it('a reposter the viewer then blocked is left out', async () => {
+    const viewer = await user();
+    const original = await insertPost(db(), { authorId: viewer.id });
+    const lonely = await insertPost(db(), { authorId: viewer.id });
+    const [kept, blocked] = [await user({ handle: 'fixture_kept' }), await user()];
+    await reposts(viewer.id, original.id, [kept.id, blocked.id]);
+    await reposts(viewer.id, lonely.id, [blocked.id], 2);
+    await insertBlock(db(), { blockerId: viewer.id, blockedId: blocked.id });
+    const groups = ofType((await page(viewer.auth)).items, 'repost');
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ count: 1, actorCount: 1, post: { id: original.id } });
+    expect(groups[0]?.actors.map((actor) => actor.handle)).toEqual(['fixture_kept']);
+  });
+});
+
+// E-NOTIF-01's candidate rows: filings, prompts, claim decisions, help offers and the links notices.
+describe('GET /v1/notifications, candidate rows', () => {
+  it('new_filing and claim_prompt rows carry the office, the person and the candidacy id', async () => {
+    const viewer = await user();
+    const seat = await office({ title: 'Fixture Treasurer' });
+    const person = await insertPerson(db());
+    const filed = newId();
+    const prompted = newId();
+    await write(
+      viewer.id,
+      newFilingRow({ candidacyId: filed, officeId: seat.id, personId: person.id }),
+      dayAt(1, 9),
+    );
+    await write(
+      viewer.id,
+      claimPromptRow({ candidacyId: prompted, officeId: seat.id, personId: person.id }),
+      dayAt(1, 10),
+    );
+    const body = await page(viewer.auth);
+    const [filing] = ofType(body.items, 'new_filing');
+    expect(filing).toMatchObject({
+      pinned: false,
+      office: { id: seat.id, slug: seat.slug, title: 'Fixture Treasurer' },
+      person: { id: person.id, slug: person.slug, name: person.name },
+      candidacyId: filed,
+      actors: [],
+      actorCount: 0,
+    });
+    // An unread prompt is pinned, so it is listed apart.
+    expect(ofType(body.items, 'claim_prompt')).toEqual([]);
+    const [prompt] = ofType(body.pinned, 'claim_prompt');
+    expect(prompt).toMatchObject({
+      pinned: true,
+      office: { id: seat.id, slug: seat.slug },
+      person: { id: person.id, slug: person.slug },
+      candidacyId: prompted,
+    });
+  });
+
+  it('claim_decision carries the person, the claim id and the decision', async () => {
+    const viewer = await user();
+    const person = await insertPerson(db());
+    const claimId = newId();
+    await write(
+      viewer.id,
+      claimDecisionRow({ claimId, personId: person.id, decision: 'revoked' }),
+      dayAt(1),
+    );
+    const [decision] = ofType((await page(viewer.auth)).items, 'claim_decision');
+    expect(decision).toMatchObject({
+      person: { id: person.id, slug: person.slug },
+      claimId,
+      decision: 'revoked',
+      actors: [],
+      actorCount: 0,
+    });
+  });
+
+  it('a help_offer group lists up to three offerers newest first', async () => {
+    const viewer = await user();
+    const offerers: string[] = [];
+    for (let index = 0; index < 4; index += 1) {
+      const offerer = await user();
+      offerers.push(offerer.id);
+      const at = dayAt(1, 9, index);
+      await write(viewer.id, helpOfferRow({ offererId: offerer.id, utcDate: utcDate(at) }), at);
+    }
+    const body = await page(viewer.auth);
+    expect(body.items).toHaveLength(1);
+    const [group] = ofType(body.items, 'help_offer');
+    expect(group?.count).toBe(4);
+    expect(group?.actorCount).toBe(4);
+    expect(group?.actors.map((actor) => actor.id)).toEqual(offerers.slice(1).reverse());
+  });
+
+  it('a links notice has subjectType person', async () => {
+    const viewer = await user();
+    const person = await insertPerson(db(), { claimedBy: viewer.id });
+    await write(
+      viewer.id,
+      accountNoticeRow({
+        recipientId: viewer.id,
+        kind: 'links_approved',
+        subjectType: 'person',
+        subjectId: person.id,
+        utcDate: utcDate(testApp.deps.clock.now()),
+      }),
+      dayAt(1),
+    );
+    const [notice] = ofType((await page(viewer.auth)).items, 'account_notice');
+    expect(notice).toMatchObject({
+      notice: 'links_approved',
+      subjectType: 'person',
+      subjectId: person.id,
+    });
+  });
+
+  it('a group naming a retired person is dropped and paging skips nothing', async () => {
+    const viewer = await user();
+    const seat = await office();
+    const kept = await insertPerson(db());
+    const retired = await insertPerson(db());
+    const oldest = await write(
+      viewer.id,
+      newFilingRow({ candidacyId: newId(), officeId: seat.id, personId: kept.id }),
+      dayAt(1, 8),
+    );
+    await write(
+      viewer.id,
+      claimDecisionRow({ claimId: newId(), personId: retired.id, decision: 'approved' }),
+      dayAt(1, 9),
+    );
+    const newest = await write(
+      viewer.id,
+      newFilingRow({ candidacyId: newId(), officeId: seat.id, personId: kept.id }),
+      dayAt(1, 10),
+    );
+    await db()
+      .update(people)
+      .set({ retiredAt: testApp.deps.clock.now() })
+      .where(eq(people.id, retired.id));
+    const first = await page(viewer.auth, { limit: '2' });
+    expect(first.items.map((item) => item.id)).toEqual([newest]);
+    expect(first.nextCursor).not.toBeNull();
+    const second = await page(viewer.auth, { limit: '2', cursor: first.nextCursor ?? '' });
+    expect(second.items.map((item) => item.id)).toEqual([oldest]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it('no query per item', async () => {
+    const seat = await office();
+    const count = async (rows: number): Promise<number> => {
+      const viewer = await user();
+      for (let index = 0; index < rows; index += 1) {
+        const person = await insertPerson(db());
+        await write(
+          viewer.id,
+          newFilingRow({ candidacyId: newId(), officeId: seat.id, personId: person.id }),
+          dayAt(1, 8, index),
+        );
+        await write(
+          viewer.id,
+          claimDecisionRow({ claimId: newId(), personId: person.id, decision: 'approved' }),
+          dayAt(1, 9, index),
+        );
+        const offerer = await user();
+        const at = dayAt(1, 10, index);
+        await write(viewer.id, helpOfferRow({ offererId: offerer.id, utcDate: utcDate(at) }), at);
+        await write(
+          viewer.id,
+          accountNoticeRow({
+            recipientId: viewer.id,
+            kind: 'links_rejected',
+            subjectType: 'person',
+            subjectId: person.id,
+            utcDate: utcDate(dayAt(1 + index)),
+          }),
+          dayAt(1, 11, index),
+        );
+      }
+      const prompted = await insertPerson(db());
+      await write(
+        viewer.id,
+        claimPromptRow({ candidacyId: newId(), officeId: seat.id, personId: prompted.id }),
+        dayAt(1, 12),
+      );
+      testApp.resetStatementCount();
+      const body = await page(viewer.auth, { limit: '50' });
+      // The help offers of a day are one group.
+      expect(body.items).toHaveLength(rows * 3 + 1);
+      expect(body.pinned).toHaveLength(1);
+      return testApp.statementCount();
+    };
+    expect(await count(6)).toBe(await count(1));
   });
 });

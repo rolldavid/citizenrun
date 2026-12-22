@@ -13,6 +13,7 @@ import type {
   BOfficePower,
 } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { precinctDistrictKey } from '../../sources/precinct-keys.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';
@@ -21,6 +22,7 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { fallbackDistricts } from './districts.ts';
 import { buildElections } from './elections.ts';
+import { flCddPlan } from './fl-cdd.ts';
 import { templatePatternErrors } from './match.ts';
 import { unitOffices } from './offices.ts';
 import type { FallbackPlan, OfficeContext } from './offices.ts';
@@ -95,7 +97,7 @@ export function precinctInputOf(
     return null;
   }
   return {
-    districts: districts.filter((d) => d.source_key.startsWith('tiger:vtd:')),
+    districts: districts.filter((d) => precinctDistrictKey(d.source_key)),
     allActualCounties: new Set(
       counties
         .filter((c) => c.actual > 0 && c.pseudo === 0 && !c.incomplete)
@@ -256,8 +258,10 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
 
   const drafts: PartyDraft[] = [];
   const plans: FallbackPlan[] = [];
+  const cdd = input.state === 'FL' ? flCddPlan(input) : null;
   for (const unit of input.units) {
-    const made = unitOffices(unit, template, ctx);
+    const original = unitOffices(unit, template, ctx);
+    const made = cdd ? cdd(unit, original) : original;
     if (made.outcome === 'inactive') {
       counts['inactive_unit_skipped'] = (counts['inactive_unit_skipped'] ?? 0) + 1;
     } else if (made.outcome === 'placeholder') {

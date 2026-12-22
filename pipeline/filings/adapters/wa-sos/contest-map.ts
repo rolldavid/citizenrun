@@ -7,6 +7,7 @@
 // type that has offices, in the order specific to general; the list's own office texts replace
 // them when the adapter is built on a list.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { senateSeatOfYear } from '../../../sources/state-results/contest-maps/senate.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../types.ts';
 
@@ -102,16 +103,130 @@ function rule(id: string, kind: string, test: RegExp): ContestRule {
   };
 }
 
+/** The one qualifying non-placeholder office's slug: alone, or the only one with an election on the row's date; else null. */
+function pickOne(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const real = offices.filter((office) => !office.placeholder);
+  const [only] = real;
+  if (real.length === 1 && only !== undefined) {
+    return only.slug;
+  }
+  const dated = real.filter((office) =>
+    parse.elections.some(
+      (election) => election.officeSlug === office.slug && election.date === row.election_date,
+    ),
+  );
+  const [first] = dated;
+  return dated.length === 1 && first !== undefined ? first.slug : null;
+}
+
+/** Normalise VoteWA seat labels (`Position No. 4`, `- Position No. 4`, `#4`, `At-Large`) to template labels. */
+function waSeatLabel(raw: string | null): string | null {
+  if (raw === null) return null;
+  const cleaned = raw
+    .replace(/^[-, ]+/u, '')
+    .replace(/\bpos(?:ition)?\.?\s*(?:no\.?\s*)?#?0*(\d{1,2})\b/iu, 'position $1')
+    .replace(/\bdist(?:rict)?\.?\s*(?:no\.?\s*)?#?0*(\d{1,2})\b/iu, 'district $1')
+    .replace(/\bward\s*(?:no\.?\s*)?#?0*(\d{1,2})\b/iu, 'ward $1')
+    .replace(/\bat[- ]large\b/iu, 'at large')
+    .replace(/^#?0*(\d{1,2})$/u, 'position $1')
+    .trim();
+  return cleaned === '' ? null : cleaned;
+}
+
 /** `, label` or ` label` after the role, as a list writes the district beside the office or in its own column. */
 const LABEL = '(?:,? (?<label>.+))?';
 const COMMISSIONER = `(?<role>commissioner)${LABEL}$`;
 
 export const WA_CONTEST_RULES: readonly ContestRule[] = [
+  {
+    id: 'us-senate',
+    test: /^(?:u\.? ?s\.?|united states) senator$/u,
+    resolve: (_m, row, parse) =>
+      pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === 'state:WA' &&
+            office.officeTypeId === 'us-senate',
+        ),
+        row,
+        parse,
+      ) ?? senateSeatOfYear(row, parse),
+  },
+  {
+    id: 'us-house',
+    test: /^(?:congressional district 0*(?<n>\d{1,2}) (?:u\.? ?s\.?|united states) representative|(?:u\.? ?s\.?|united states) representative,? (?:congressional )?district 0*(?<m>\d{1,2}))$/u,
+    resolve: (m, row, parse) => {
+      const num = Number(m.groups?.['n'] ?? m.groups?.['m'] ?? '');
+      if (!Number.isSafeInteger(num) || num < 1 || num > 10) return null;
+      const key = `tiger:cd:53${String(num).padStart(2, '0')}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === 'state:WA' &&
+            office.officeTypeId === 'us-house' &&
+            office.districtKey === key,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'state-senate',
+    test: /^(?:legislative district 0*(?<n>\d{1,2}) state senator|state senator,? (?:legislative )?district 0*(?<m>\d{1,2}))$/u,
+    resolve: (m, row, parse) => {
+      const num = Number(m.groups?.['n'] ?? m.groups?.['m'] ?? '');
+      if (!Number.isSafeInteger(num) || num < 1 || num > 49) return null;
+      const key = `tiger:sldu:53${String(num).padStart(3, '0')}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === 'state:WA' &&
+            office.officeTypeId === 'state-senate' &&
+            office.districtKey === key,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'state-house',
+    test: /^(?:legislative district 0*(?<n>\d{1,2}) state representative,? (?:pos\.?|position) (?<p>[12])|state representative,? (?:legislative )?district 0*(?<m>\d{1,2}),? (?:pos\.?|position) (?<q>[12]))$/u,
+    resolve: (m, row, parse) => {
+      const num = Number(m.groups?.['n'] ?? m.groups?.['m'] ?? '');
+      const pos = m.groups?.['p'] ?? m.groups?.['q'] ?? '';
+      if (!Number.isSafeInteger(num) || num < 1 || num > 49 || (pos !== '1' && pos !== '2')) {
+        return null;
+      }
+      const key = `tiger:sldl:53${String(num).padStart(3, '0')}`;
+      const suffix = `, position ${pos}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === 'state:WA' &&
+            office.officeTypeId === 'state-house' &&
+            office.districtKey === key &&
+            normaliseOfficeText(office.title).endsWith(suffix),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
   rule(
     'statewide',
     'state',
     new RegExp(
-      `^(?<role>governor|lieutenant governor|secretary of state|attorney general)${LABEL}$`,
+      `^(?<role>governor|lieutenant governor|secretary of state|attorney general|state treasurer|state auditor|commissioner of public lands|superintendent of public instruction|insurance commissioner)${LABEL}$`,
       'u',
     ),
   ),
@@ -166,14 +281,28 @@ export const WA_CONTEST_RULES: readonly ContestRule[] = [
       'u',
     ),
   ),
-  rule(
-    'municipality',
-    'city',
-    new RegExp(
-      `^(?<jurisdiction>.+? (?:city|town)) (?<role>mayor|treasurer|council member|council president)${LABEL}$`,
-      'u',
-    ),
-  ),
+  {
+    id: 'municipality',
+    test: /^(?:(?<kind>city|town) of (?<place>.+?)|(?<jurisdiction>.+? (?:city|town))) (?<role>mayor|treasurer|council president|council members?|councilmembers?|council(?:man|men)|council)(?:(?:\s*-\s*|,?\s+)(?<label>.+))?$/u,
+    resolve(m, _row, parse) {
+      const place = m.groups?.['place'];
+      const kind = m.groups?.['kind'];
+      const jurisdiction =
+        place !== undefined && kind !== undefined
+          ? `${place} ${kind}`
+          : (m.groups?.['jurisdiction'] ?? null);
+      const rawRole = m.groups?.['role'];
+      if (jurisdiction === null || rawRole === undefined) {
+        return null;
+      }
+      const role =
+        rawRole === 'mayor' || rawRole === 'treasurer' || rawRole === 'council president'
+          ? rawRole
+          : 'council member';
+      const label = waSeatLabel(m.groups?.['label'] ?? null);
+      return placeOffice(parse, 'city', jurisdiction, role, label);
+    },
+  },
 ];
 
 /** The office text a rule reads: `normaliseOfficeText` of the office text, with the district text after one space when present. */

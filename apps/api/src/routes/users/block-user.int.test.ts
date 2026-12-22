@@ -1,7 +1,11 @@
-import { blocks, follows, postTags } from '@citizenrun/db';
+import { blocks, conversations, follows, helpOffers, messages, postTags } from '@citizenrun/db';
 import {
+  captureOsEvents,
   insertBlock,
+  insertConversation,
   insertFollow,
+  insertHelpOffer,
+  insertMessage,
   insertOffice,
   insertPerson,
   insertPost,
@@ -11,7 +15,7 @@ import {
 } from '@citizenrun/db/testing';
 import { BlockUserResponseSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -75,6 +79,15 @@ async function followTargets(followerId: string): Promise<string[]> {
     .from(follows)
     .where(eq(follows.followerId, followerId));
   return rows.map((row) => row.targetId).sort();
+}
+
+/** The statuses of the conversations still stored among `ids`, by id. */
+async function conversationStatuses(ids: readonly string[]): Promise<Record<string, string>> {
+  const rows = await testApp.deps.db
+    .select({ id: conversations.id, status: conversations.status })
+    .from(conversations)
+    .where(inArray(conversations.id, [...ids]));
+  return Object.fromEntries(rows.map((row) => [row.id, row.status]));
 }
 
 async function tagTargets(postId: string): Promise<string[]> {
@@ -245,13 +258,83 @@ describe('POST /v1/users/:id/block', () => {
     ] as const) {
       await insertPostTag(db, { postId, targetType: type, targetId: target });
     }
+    // B's pending message request to A goes; A's request to C stays.
+    const request = await insertConversation(db, {
+      users: [b.id, a.id],
+      status: 'request',
+      requestedBy: b.id,
+    });
+    const other = await insertConversation(db, {
+      users: [a.id, c.id],
+      status: 'request',
+      requestedBy: a.id,
+    });
+    // Help offers both ways go, a withdrawn one included; offers with C stay.
+    for (const [offerer, candidate, withdrawnAt] of [
+      [a.id, b.id, null],
+      [b.id, a.id, testApp.deps.clock.now()],
+      [a.id, c.id, null],
+      [c.id, b.id, null],
+    ] as const) {
+      await insertHelpOffer(db, { userId: offerer, candidateUserId: candidate, withdrawnAt });
+    }
     expect((await block(b.id, { auth: a.auth })).status).toBe(200);
+    expect(await conversationStatuses([request.id, other.id])).toEqual({ [other.id]: 'request' });
+    const offers = await db
+      .select({ userId: helpOffers.userId, candidateUserId: helpOffers.candidateUserId })
+      .from(helpOffers)
+      .where(inArray(helpOffers.userId, [a.id, b.id, c.id]));
+    expect(offers.map((row) => `${row.userId}>${row.candidateUserId}`).sort()).toEqual(
+      [`${a.id}>${c.id}`, `${c.id}>${b.id}`].sort(),
+    );
     expect(await followTargets(a.id)).toEqual([office.id, c.id].sort());
     expect(await followTargets(b.id)).toEqual([c.id]);
     expect(await followTargets(c.id)).toEqual([a.id, b.id, pa.id].sort());
     expect(await tagTargets(postA.id)).toEqual([a.id, c.id, office.id].sort());
     expect(await tagTargets(postB.id)).toEqual([c.id]);
     expect(await tagTargets(postC.id)).toEqual([a.id, b.id, pb.id].sort());
+  });
+
+  it('a pending request between them is deleted and an active conversation is kept', async () => {
+    const { db } = testApp.deps;
+    const a = await member({ onboardingStep: 'done' });
+    const b = await member({ onboardingStep: 'done' });
+    const c = await member({ onboardingStep: 'done' });
+    const request = await insertConversation(db, {
+      users: [a.id, b.id],
+      status: 'request',
+      requestedBy: a.id,
+    });
+    const requestMessage = await insertMessage(db, {
+      conversationId: request.id,
+      senderId: a.id,
+    });
+    const active = await insertConversation(db, { users: [a.id, c.id] });
+    await insertMessage(db, { conversationId: active.id, senderId: c.id });
+    const capture = await captureOsEvents(db);
+    try {
+      expect((await block(b.id, { auth: a.auth })).status).toBe(200);
+      expect((await block(c.id, { auth: a.auth })).status).toBe(200);
+      await capture.flush();
+      // Each block refreshes both of its pair's badges.
+      expect(capture.events.map((event) => `${event.t}:${event.u}`).sort()).toEqual(
+        [`unread:${a.id}`, `unread:${b.id}`, `unread:${a.id}`, `unread:${c.id}`].sort(),
+      );
+    } finally {
+      await capture.stop();
+    }
+    expect(await conversationStatuses([request.id, active.id])).toEqual({
+      [active.id]: 'active',
+    });
+    // The request's messages went with it.
+    expect(await db.select().from(messages).where(eq(messages.id, requestMessage.id))).toEqual([]);
+    // The kept conversation is hidden from both of its pair.
+    for (const viewer of [a, c]) {
+      const response = await testApp.request.get(`/v1/conversations/${active.id}`, {
+        auth: viewer.auth,
+      });
+      expect(response.status).toBe(404);
+    }
   });
 
   it("each side then gets 404 on the other's profile", async () => {

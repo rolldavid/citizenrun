@@ -13,9 +13,9 @@ import {
   roundDiv,
 } from '@citizenrun/shared';
 import type {
+  CandidacyView,
   DealInput,
   ElectionView,
-  ErrorCode,
   FieldMeta,
   FieldReportField,
   FilingTrack,
@@ -23,8 +23,10 @@ import type {
   OfficeDetail,
   TFunction,
 } from '@citizenrun/shared';
+import type { ReactElement } from 'react';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
+import type { PersonEntry } from '@/lib/view-models/common.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
 import type { BigNumberProps } from '@/ui/components/big-number';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
@@ -546,7 +548,16 @@ export function presentHero(
 
 export type OfficeNotice = NoticeProps & { key: string; testID: string };
 
-type ActOnField = 'pay' | 'filingFee' | 'signatures' | 'whereToFile' | 'filingDeadline';
+export type ActOnField = 'pay' | 'filingFee' | 'signatures' | 'whereToFile' | 'filingDeadline';
+
+/** The act-on values of an office, in the order the minimal notice names them. */
+export const ACT_ON_FIELD_ORDER: readonly ActOnField[] = [
+  'pay',
+  'filingFee',
+  'signatures',
+  'whereToFile',
+  'filingDeadline',
+];
 
 function actOnName(field: ActOnField, t: TFunction): string {
   switch (field) {
@@ -565,26 +576,52 @@ function actOnName(field: ActOnField, t: TFunction): string {
   }
 }
 
+/** True when the office has no value for one of its act-on fields. A fee of 0 is known. */
+function actOnUnknown(field: ActOnField, office: OfficeDetail): boolean {
+  switch (field) {
+    case 'pay':
+      return office.payAnnualCents === null && office.payAmountCents === null;
+    case 'filingFee':
+      return office.filingFeeCents === null;
+    case 'signatures':
+      return office.signaturesRequired === null;
+    case 'whereToFile':
+      return office.whereToFile === null;
+    case 'filingDeadline':
+      return office.filingDeadline === null;
+    default:
+      return assertNever(field);
+  }
+}
+
 /** The act-on values of an office that are not known, in the order the notice names them. */
-function unknownActOnFields(office: OfficeDetail): ActOnField[] {
-  const missing: ActOnField[] = [];
-  if (office.payAnnualCents === null && office.payAmountCents === null) {
-    missing.push('pay');
+export function unknownActOnFields(office: OfficeDetail): ActOnField[] {
+  return ACT_ON_FIELD_ORDER.filter((field) => actOnUnknown(field, office));
+}
+
+export type MinimalNotice = { kind: 'info'; text: string; testID: 'office.notice-minimal' };
+
+/**
+ * The notice of an office with a minimal record: the act-on values not known yet, in one sentence.
+ * None for a placeholder, which has its own notice, and none with nothing to name.
+ */
+export function presentMinimalNotice(office: OfficeDetail, t: TFunction): MinimalNotice | null {
+  if (office.completeness !== 'minimal' || office.placeholder) {
+    return null;
   }
-  // A fee of 0 is known.
-  if (office.filingFeeCents === null) {
-    missing.push('filingFee');
+  const missing = unknownActOnFields(office);
+  if (missing.length === 0) {
+    return null;
   }
-  if (office.signaturesRequired === null) {
-    missing.push('signatures');
-  }
-  if (office.whereToFile === null) {
-    missing.push('whereToFile');
-  }
-  if (office.filingDeadline === null) {
-    missing.push('filingDeadline');
-  }
-  return missing;
+  const fields = formatList(
+    missing.map((field) => actOnName(field, t)),
+    t,
+  );
+  return {
+    kind: 'info',
+    text: t('office:notice.minimal', { fields }),
+    testID: `${OFFICE_TEST_IDS.notice}-minimal`,
+  };
 }
 
 /** The notices that stand under the hero, in their fixed order. */
@@ -622,20 +659,10 @@ export function presentNotices(
             },
           }),
     });
-  } else if (office.completeness === 'minimal') {
-    const missing = unknownActOnFields(office);
-    if (missing.length > 0) {
-      const fields = formatList(
-        missing.map((field) => actOnName(field, t)),
-        t,
-      );
-      notices.push({
-        key: 'minimal',
-        kind: 'info',
-        text: t('office:notice.minimal', { fields }),
-        testID: idOf('minimal'),
-      });
-    }
+  }
+  const minimal = presentMinimalNotice(office, t);
+  if (minimal !== null) {
+    notices.push({ key: 'minimal', ...minimal });
   }
   if (office.filingStatus === 'no_election') {
     notices.push({
@@ -811,6 +838,8 @@ function payPeriodLabel(period: PayPeriod | null, t: TFunction): string {
       return t('office:pay.periodMonth');
     case 'meeting':
       return t('office:pay.periodMeeting');
+    case 'day':
+      return t('office:pay.periodDay');
     case null:
       return t('office:pay.label');
     default:
@@ -833,6 +862,8 @@ function paySentence(period: PayPeriod | null, value: DisplayValue, t: TFunction
       return value.about
         ? t('office:pay.a11yMeeting_about', said)
         : t('office:pay.a11yMeeting', said);
+    case 'day':
+      return value.about ? t('office:pay.a11yDay_about', said) : t('office:pay.a11yDay', said);
     case null:
       return value.about ? t('office:pay.a11y_about', said) : t('office:pay.a11y', said);
     default:
@@ -1593,6 +1624,16 @@ export function presentTracks(
 // ---------------------------------------------------------------------------------------------------
 // Blocks 14 and 15: the sources, and who is running
 
+export type RecordMark = { kind: 'record'; level: NonNullable<OfficeDetail['completeness']> };
+
+/**
+ * How complete the office's record is, for the head of the sources section. None for an office
+ * loaded before records carried the label.
+ */
+export function presentRecordMark(office: OfficeDetail): RecordMark | null {
+  return office.completeness === null ? null : { kind: 'record', level: office.completeness };
+}
+
 /** Every source of the page, one entry per distinct source. */
 export function presentPageSources(
   office: OfficeDetail,
@@ -1605,6 +1646,7 @@ export function presentPageSources(
 export type RunningProps = {
   /** The number of people who filed or say they are running, for the section's head. */
   count: string;
+  /** The people who filed, one row each in the order they were sent; every row has the same id. */
   rows: PersonRowProps[];
   showAll: { label: string; onPress: () => void; testID: string } | null;
   /** The sentence that says nobody has filed; null where somebody has. */
@@ -1655,28 +1697,45 @@ function presentDeclared(
   };
 }
 
-/** Block 15: the people who filed, then the people who say they are running. */
+/** One filed candidate as C-PersonRow props. `menu` is the row's report control, or null for a visitor. */
+export function presentCandidateRow(
+  item: { candidacy: CandidacyView; entry: PersonEntry },
+  t: TFunction,
+  ctx: CardContext,
+  menu: ReactElement | null,
+): PersonRowProps {
+  return {
+    ...presentPersonRow(
+      {
+        kind: 'candidate',
+        entry: item.entry,
+        candidacy: item.candidacy,
+        testID: OFFICE_TEST_IDS.candidateRow,
+      },
+      t,
+      ctx,
+    ),
+    action: menu,
+  };
+}
+
+/**
+ * Block 15: the people who filed, then the people who say they are running. `menuOf` gives a filed
+ * candidate's row its report control; without it no row has one.
+ */
 export function presentRunning(
   candidates: OfficeReadyData['candidates'],
   declaredRunners: OfficeReadyData['declaredRunners'],
   t: TFunction,
   ctx: CardContext,
+  menuOf: (candidacy: CandidacyView) => ReactElement | null = () => null,
 ): RunningProps {
   const count = formatNumber(candidates.total, ctx.locale);
   const { onShowAll } = candidates;
   return {
     count: formatNumber(candidates.total + declaredRunners.total, ctx.locale),
-    rows: candidates.entries.map(({ candidacy, entry }) =>
-      presentPersonRow(
-        {
-          kind: 'candidate',
-          entry,
-          candidacy,
-          testID: `${OFFICE_TEST_IDS.candidate}-${candidacy.id}`,
-        },
-        t,
-        ctx,
-      ),
+    rows: candidates.entries.map((item) =>
+      presentCandidateRow(item, t, ctx, menuOf(item.candidacy)),
     ),
     showAll:
       onShowAll === null
@@ -1719,15 +1778,9 @@ export function presentActions(
   };
 }
 
-/**
- * The sentence of an error code. A failure with no code, and the one code whose sentence holds a
- * date this page does not have, read the generic sentence.
- */
-export function errorSentence(code: ErrorCode | null, t: TFunction): string {
-  return code === null || code === 'handle_change_too_soon'
-    ? t('errors:generic')
-    : t(`errors:${code}`);
-}
+// The sentence of an error code stands with the page's translate function, where the screen
+// reaches it without this module.
+export { errorSentence } from './use-office-t';
 
 type CardMeter = Omit<MeterProps, 'form' | 'onPress'>;
 

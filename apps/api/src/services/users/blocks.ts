@@ -12,6 +12,7 @@ import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { applyBlockToConversations } from '../messages/block.ts';
 import { applyBlockCleanup } from './block-cleanup.ts';
 import { loadUserSummaries } from './user-summary.ts';
 
@@ -56,7 +57,7 @@ export async function blockUser(
   return { blocked: true };
 }
 
-/** E-USR-08: removes the viewer's block; any status may be unblocked, and nothing removed comes back. */
+/** E-USR-08: removes the viewer's block and refreshes both badges; any status may be unblocked, and nothing removed comes back. */
 export async function unblockUser(
   deps: Deps,
   viewer: Viewer,
@@ -67,10 +68,22 @@ export async function unblockUser(
   if (target === undefined) {
     throw new ApiError('not_found');
   }
-  // index: blocks_pkey
-  await deps.db.execute(
-    sql`delete from blocks where blocker_id = ${viewer.userId}::uuid and blocked_id = ${targetId}::uuid`,
-  );
+  await deps.db.transaction(async (tx) => {
+    // index: blocks_pkey
+    const removed = await tx.execute<{ one: number }>(
+      sql`delete from blocks where blocker_id = ${viewer.userId}::uuid and blocked_id = ${targetId}::uuid
+          returning 1 as one`,
+      'objects',
+    );
+    // A repeat that deletes nothing sends nothing.
+    if (removed.length > 0) {
+      await applyBlockToConversations(tx, {
+        blockerId: viewer.userId,
+        blockedId: targetId,
+        kind: 'unblock',
+      });
+    }
+  });
   return { blocked: false };
 }
 

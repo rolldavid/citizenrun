@@ -250,7 +250,7 @@ function parseIdLists(raw: Uint8Array, parse: ParseContext): ParseResult {
     const filing: ParsedFiling = {
       row: read.row,
       electionKind: read.electionKind,
-      officeHint: resolveOffice(read.row, parse),
+      officeHint: resolveOffice(read.row, parse, read.electionKind),
       facts: [],
     };
     // The same candidate twice for one office and date is one filing; a copy that disagrees is counted.

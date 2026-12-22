@@ -405,14 +405,11 @@ special_districts:
         track_set: 'ks_district_meeting'
         partisan: null
         powers:
-          # K.S.A. 17-1330(b): only in a district with a city may the board authorize the levy; in the
-          # others the electors at the annual meeting fix the tax (17-1333), so the power is shared.
-          - power: 'property-tax-levy'
-            relevance: 2
-            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0030.html'
-            quote: '(b) In any cemetery district in which a city is located, the board of directors of the district may, in lieu of levying the tax provided for in subsection (a), authorize the levying of a tax of not to exceed two mills on all the taxable tangible property within the district.'
-            citation: 'K.S.A. 17-1330(b)'
-        # No section read (17-1330 to 17-1337) states the directors' pay.
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0039.html'
+            quote: 'The board of directors of such cemetery district shall have entire control of raising such permanent fund, the loaning of the same, and collecting and disbursing the income therefrom. The treasurer shall be custodian of such fund.'
+            citation: 'K.S.A. 17-1339 (permanent fund, subject to K.S.A. 17-1338 and donor instructions)'
         pay: null
         pay_range: null
         benefits: null
