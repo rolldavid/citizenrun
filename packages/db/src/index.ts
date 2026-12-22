@@ -195,6 +195,8 @@ export {
 } from './bundle/stats.ts';
 export { matchFilings } from './bundle/match.ts';
 export type { MatchOptions, MatchResult } from './bundle/match.ts';
+export { filingNameFromRaw, loadNicknamePairs, poolCandidates } from './bundle/match-person.ts';
+export type { FilingName, FilingNameRaw } from './bundle/match-person.ts';
 export { closeFromResults } from './bundle/results-close.ts';
 export { applyFilingDecision, FilingDecisionError } from './bundle/apply-filing-decision.ts';
 export type { FilingDecision } from './bundle/apply-filing-decision.ts';
