@@ -10,19 +10,22 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wyRules } from '@citizenrun/rules/states/wy';
 import { wyHolidays } from '@citizenrun/rules/states/wy/holidays';
 import { wyStatewidePart } from '@citizenrun/rules/states/wy/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -232,6 +235,18 @@ describe('WY statewide family', () => {
           'may not be appointed to a civil office under the state during the term, nor hold an office under the United States or Wyoming (other than notary public or the militia) while a member',
         ],
         ['other', 'citizen of the United States and of Wyoming'],
+        [
+          'other',
+          'not eligible to either house after expulsion from the legislature for corruption',
+        ],
+        [
+          'other',
+          'not eligible to the legislature after expulsion for bribery or solicitation of bribery (trading votes on measures)',
+        ],
+        [
+          'other',
+          'a person convicted of bribery or corrupt solicitation may not hold any office of honor, trust or profit in Wyoming',
+        ],
       ]);
     }
   });
@@ -345,5 +360,231 @@ describe('WY statewide family', () => {
       expect(text, name).not.toContain('2028-01-01');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+describe('Wyoming statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'wy');
+  const W = (title: string) => `https://wyoleg.gov/statutes/compress/title${title}.pdf`;
+  const CONST = W('97');
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder with the registered module, over this family's saved units.
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: wyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', async () => {
+    const own = await ownFragment();
+    const statewide = StateTemplateSchema.shape.statewide.parse(own['statewide']);
+    const legislature = StateTemplateSchema.shape.legislature.parse(own['legislature']);
+    for (const entry of statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(legislature);
+  });
+
+  it('statute powers carry their quotes', async () => {
+    // The Governor returns bills with objections (Wyo. Const. art. 4, § 8); sits on the board of land
+    // commissioners (art. 18, § 3), which is the state loan and investment board (W.S. 11-34-102(b))
+    // that adopts the state investment policy (9-4-716(a)); chairs the oil and gas conservation
+    // commission (30-5-103(c)); appoints judges from the nominating commission's list (art. 5,
+    // § 4(b)), the public service commission (37-2-101(a)), the insurance commissioner
+    // (26-2-102(b)), the director of workforce services (9-2-2602(a)), the retirement board's
+    // appointed members (9-3-404(b)) and the state board of education's (21-2-301(a)).
+    expect(summary('governor')).toEqual([
+      ['bail-and-sentencing', 1, CONST],
+      ['insurance-rate-review', 1, W('26')],
+      ['labor-law-enforcement', 1, W('09')],
+      ['oil-gas-permits', 2, W('30')],
+      ['pension-investment', 1, W('09')],
+      ['public-fund-investment', 2, W('09')],
+      ['state-education-policy', 1, W('21')],
+      ['state-land-leasing', 2, CONST],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, W('37')],
+    ]);
+    // The Secretary of State is the chief election officer beside the county clerks (22-2-103) and
+    // makes the uniform voting rules (22-2-121(b)).
+    expect(summary('secretary-of-state')).toEqual([
+      ['election-administration', 2, W('22')],
+      ['election-rules-enforcement', 2, W('22')],
+      ['public-fund-investment', 2, W('09')],
+      ['state-land-leasing', 2, CONST],
+    ]);
+    expect(summary('state-auditor')).toEqual([
+      ['public-fund-investment', 2, W('09')],
+      ['state-land-leasing', 2, CONST],
+    ]);
+    // The Treasurer invests within the board's policy (9-4-715(b)) and is one of the eleven members
+    // of the retirement board, which invests the retirement account (9-3-404(a)(i), 9-3-408(b)).
+    expect(summary('state-treasurer')).toEqual([
+      ['pension-investment', 2, W('09')],
+      ['public-fund-investment', 2, W('09')],
+      ['state-land-leasing', 2, CONST],
+    ]);
+    // Every row of every entry carries its entry's quote and page.
+    const own = await ownFragment();
+    const statewide = StateTemplateSchema.shape.statewide.parse(own['statewide']);
+    for (const entry of statewide) {
+      expect(entry.powers.length, entry.key).toBeGreaterThan(0);
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    // The investment board's rows quote 9-4-716(a); the Treasurer's own row quotes 9-4-715(b).
+    const fundQuote = (key: string) =>
+      powerRows(key).find((row) => row[0] === 'public-fund-investment')?.[3];
+    expect(fundQuote('governor')).toMatch(/^The board, in consultation with the investment funds/);
+    expect([fundQuote('secretary-of-state'), fundQuote('state-auditor')]).toEqual([
+      fundQuote('governor'),
+      fundQuote('governor'),
+    ]);
+    expect(fundQuote('state-treasurer')).toMatch(/^The state treasurer, or his designee/);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Secretary of State's two defaults (3 and 3) are carried at 2: the county clerks run the
+    // county's elections (22-2-103). The Treasurer's public-fund-investment default (3) is carried at
+    // 2: the state loan and investment board adopts the policy and approves alternative
+    // investments (9-4-715(c), 9-4-716(a)).
+    expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 3],
+    ]);
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    // The State Auditor's type has no defaults; the entry carries what the statutes give it.
+    expect([...(defaults.get('statewide-executive-other') ?? [])]).toEqual([]);
+    // The chambers carry both national defaults, each quoted from art. 3, § 1.
+    for (const chamber of merged.template.template.legislature) {
+      expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2, CONST, 'Wyo. Const. art. 3, § 1'],
+        ['state-health-law', 2, CONST, 'Wyo. Const. art. 3, § 1'],
+      ]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. 3, § 2: the age, the citizenship and twelve months in the county or district; W.S.
+    // 22-5-102(a): a year in the legislative district; art. 6, § 15: a qualified elector; art. 3, § 8:
+    // the incompatible offices; §§ 12, 42 and 44: the disqualifications for corruption and bribery.
+    expect(merged.template.template.eligibility_common.map((e) => [e.kind, e.citation])).toEqual([
+      ['registered_voter', 'Wyo. Const. art. 6, § 15'],
+    ]);
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      const shape = chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+      expect(shape, type).toEqual([
+        ['min_age', age, CONST],
+        [
+          'residency',
+          'resident of the county or district for the twelve months before the election',
+          CONST,
+        ],
+        [
+          'residency',
+          'resident of the legislative district for at least one year before the election',
+          W('22'),
+        ],
+        ['registered_voter', 'qualified elector', CONST],
+        [
+          'outside_employment_ban',
+          'may not be appointed to a civil office under the state during the term, nor hold an office under the United States or Wyoming (other than notary public or the militia) while a member',
+          CONST,
+        ],
+        ['other', 'citizen of the United States and of Wyoming', CONST],
+        [
+          'other',
+          'not eligible to either house after expulsion from the legislature for corruption',
+          CONST,
+        ],
+        [
+          'other',
+          'not eligible to the legislature after expulsion for bribery or solicitation of bribery (trading votes on measures)',
+          CONST,
+        ],
+        [
+          'other',
+          'a person convicted of bribery or corrupt solicitation may not hold any office of honor, trust or profit in Wyoming',
+          CONST,
+        ],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. 3, § 5: the members' terms "begin on the first Monday of January thereafter"; W.S.
+    // 22-2-107: state officers "assume their offices on the first Monday in January next following
+    // their election" (art. 6, § 17 says the same). The first Monday of January 2025 is the 6th and
+    // of 2027 the 4th.
+    const firstMonday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' as const },
+      year_offset: 1,
+    };
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual(firstMonday);
+      expect(chamber.term_start?.citation, chamber.office_type).toBe('Wyo. Const. art. 3, § 5');
+    }
+    for (const key of ['governor', 'secretary-of-state', 'state-auditor', 'state-treasurer']) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(firstMonday);
+      expect(mergedEntry(key).term_start?.citation, key).toBe('W.S. 22-2-107');
+    }
+    expect([termStartDate(firstMonday, 2024), termStartDate(firstMonday, 2026)]).toEqual([
+      '2025-01-06',
+      '2027-01-04',
+    ]);
   });
 });

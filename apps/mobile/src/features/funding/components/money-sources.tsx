@@ -1,0 +1,99 @@
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { Link } from '@/ui/components/link';
+import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
+import { Table } from '@/ui/components/table';
+import { Text } from '@/ui/components/text';
+import type { MoneySourcesView } from '@/ui/present/present-funding';
+import { size, space } from '@/ui/tokens';
+
+export type MoneySourcesProps = MoneySourcesView;
+
+const BLOCK: ViewStyle = { gap: space.x3 };
+// A name may run to several lines: it keeps room over and under it inside its row.
+const NAME: ViewStyle = { paddingVertical: space.x2 };
+// A link in a line of its own keeps a target's height.
+const TARGET: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+/** The room the share column keeps: a figure of one decimal place and its sign, at any text size. */
+const SHARE_WIDTH = size.target * 2 + space.x4;
+
+/**
+ * C-MoneySources: where a period's money comes from. The heading, the sent lines as sentences, then
+ * the industries and interest groups as a table of two columns, the name and its share, in the
+ * order they were sent: fixed-width figures at the right, every second row on the ground of the
+ * page. Under it the line that says how the groups were made, with the way to the published rule,
+ * and the filing the figures were read from. A table and nothing else: no bar, no chart and no
+ * color for a group, and every row is drawn the same. No share is added or compared here, and no
+ * individual is named.
+ */
+export function MoneySources({
+  title,
+  lines,
+  columns,
+  groups,
+  method,
+  receipt,
+  testID,
+}: MoneySourcesProps): JSX.Element {
+  return (
+    <View style={BLOCK} testID={testID}>
+      <MoneyGroupHeading text={title} sentence={false} level={3} />
+      {lines.map((line, index) => (
+        // The lines stand in the order sent and never reorder, so a line's place is its key.
+        <Text key={index} role="body" selectable={true}>
+          {line}
+        </Text>
+      ))}
+      {groups.length === 0 ? null : (
+        <Table
+          caption={title}
+          columns={[
+            { id: 'group', header: columns.group },
+            { id: 'share', header: columns.share, numeric: true, width: SHARE_WIDTH },
+          ]}
+          rows={groups.map((group, index) => ({
+            // A code may stand twice in what is sent; a row's place never does.
+            id: String(index),
+            cells: {
+              group: (
+                <View style={NAME}>
+                  <Text role="body" selectable={true}>
+                    {group.name}
+                  </Text>
+                </View>
+              ),
+              // A row whose sentence holds its own figure leaves the column empty.
+              share: group.share === null ? <View /> : { text: group.share, about: false },
+            },
+          }))}
+          testID={`${testID}-table`}
+        />
+      )}
+      <View>
+        {method.text === null ? null : (
+          <Text role="caption" tone="secondary" selectable={true}>
+            {method.text}
+          </Text>
+        )}
+        <View style={TARGET}>
+          <Text role="caption" tone="secondary">
+            <Link href={method.href} testID={`${testID}-method`}>
+              {method.label}
+            </Link>
+          </Text>
+        </View>
+        {receipt === null ? null : (
+          <View style={TARGET}>
+            <Text role="meta" tone="secondary">
+              <Link external={true} href={receipt.url} testID={`${testID}-receipt`}>
+                {receipt.text}
+              </Link>
+            </Text>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}

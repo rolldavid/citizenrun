@@ -11,6 +11,12 @@
 # Commissioner of Education, the superintendents, the Board of Regents for Higher Education and the Board of
 # Trustees of The University of Connecticut are appointed (§§ 10-1, 10-3a, 10-157, 10a-1a, 10a-103), so the
 # fragment has no statewide entry.
+# D-942: every board's powers replace the type's defaults. A board negotiates with its teachers'
+# representative, and the town's legislative body may reject the contract (§ 10-153d(b)), so bargaining
+# is 2; it submits an estimate to the town's appropriating authority, which appropriates (§ 10-222), and
+# no section of chapter 170 gives it a levy or an abatement, so neither default is carried. Members
+# serve without pay (§ 10-225). A town's term start is the second Tuesday after the election unless a
+# special act, charter or the legislative body sets another day (§ 9-187a): no month-and-day rule, so null.
 schema_version: 1
 state: 'CT'
 government_types:
@@ -65,7 +71,18 @@ government_types:
             source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
             quote: 'Each local or regional board of education shall maintain good public elementary and secondary schools, implement the educational interests of the state, as defined in section 10-4a, and provide such other educational activities as in its judgment will best serve the interests of the school district'
             citation: 'Conn. Gen. Stat. § 10-220(a)'
-        pay: null
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_166.htm'
+            quote: 'The local or regional board of education and the organization designated or elected as the exclusive representative for the appropriate unit, through designated officials or their representatives, shall have the duty to negotiate with respect to salaries, hours and other conditions of employment about which either party wishes to negotiate.'
+            citation: 'Conn. Gen. Stat. § 10-153d(b)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
+          quote: 'provided no member of the board of education shall receive any compensation for services rendered as such member, but such member may be paid necessary expenses when performing a duty delegated by said board.'
+          citation: 'Conn. Gen. Stat. § 10-225'
         pay_range: null
         benefits: null
         eligibility:
@@ -116,7 +133,16 @@ government_types:
           quote: 'Commencing on December 1, 2007, and December 1, 2009, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4)'
           citation: 'Waterbury Charter § 2B-2(b)(3)'
         term_limit_terms: null
-        term_start: null
+        # The members elected in November take office on December 1 of the same year.
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf'
+          quote: '(3) Four Year Term for Board of Education. Commencing on December 1, 2007, and December 1, 2009, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4)'
+          citation: 'Waterbury Charter § 2B-2(b)(3)'
         retention: null
         schedule: 'ct_school_municipal'
         track_set: 'ct_school_partisan'
@@ -131,7 +157,18 @@ government_types:
             source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
             quote: 'Each local or regional board of education shall maintain good public elementary and secondary schools, implement the educational interests of the state, as defined in section 10-4a, and provide such other educational activities as in its judgment will best serve the interests of the school district'
             citation: 'Conn. Gen. Stat. § 10-220(a)'
-        pay: null
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_166.htm'
+            quote: 'The local or regional board of education and the organization designated or elected as the exclusive representative for the appropriate unit, through designated officials or their representatives, shall have the duty to negotiate with respect to salaries, hours and other conditions of employment about which either party wishes to negotiate.'
+            citation: 'Conn. Gen. Stat. § 10-153d(b)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
+          quote: 'provided no member of the board of education shall receive any compensation for services rendered as such member, but such member may be paid necessary expenses when performing a duty delegated by said board.'
+          citation: 'Conn. Gen. Stat. § 10-225'
         pay_range: null
         benefits: null
         eligibility:
@@ -175,7 +212,18 @@ government_types:
             source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
             quote: 'Each local or regional board of education shall maintain good public elementary and secondary schools, implement the educational interests of the state, as defined in section 10-4a, and provide such other educational activities as in its judgment will best serve the interests of the school district'
             citation: 'Conn. Gen. Stat. § 10-220(a)'
-        pay: null
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_166.htm'
+            quote: 'The local or regional board of education and the organization designated or elected as the exclusive representative for the appropriate unit, through designated officials or their representatives, shall have the duty to negotiate with respect to salaries, hours and other conditions of employment about which either party wishes to negotiate.'
+            citation: 'Conn. Gen. Stat. § 10-153d(b)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_170.htm'
+          quote: 'provided no member of the board of education shall receive any compensation for services rendered as such member, but such member may be paid necessary expenses when performing a duty delegated by said board.'
+          citation: 'Conn. Gen. Stat. § 10-225'
         pay_range: null
         benefits: null
         eligibility:

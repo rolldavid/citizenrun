@@ -119,7 +119,22 @@ describe('PersonRecordScreenView', () => {
       'recordDocumentsOnly',
       'recordNoRecordedVotes',
       'recordPriorOffice',
+      'recordAttendance',
+      'recordCommittees',
+      'recordExecutiveGovernor',
+      'recordExecutive287g',
+      'recordDocuments',
+      'recordDocumentHeld',
+      'recordLensMine',
+      'recordLensAll',
+      'recordLensNoIssues',
+      'recordDepthTextScale',
     ]);
+    // The officeholders of the executive fixtures: each under their own office.
+    const executives: Readonly<Record<string, readonly [string, string, string]>> = {
+      recordExecutiveGovernor: ['Morgan Fixture', 'Fixture State Governor', '/c/morgan-fixture'],
+      recordExecutive287g: ['Casey Fixture', 'Fixture County Sheriff', '/c/casey-fixture'],
+    };
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       for (const [name, vm] of Object.entries(FIXTURES)) {
@@ -139,6 +154,12 @@ describe('PersonRecordScreenView', () => {
             expect(vm.data.person.line, at).toBeNull();
             expect(person.textContent, at).toBe('Lee Fixture');
             expect(person.getAttribute('href'), at).toBe('/c/lee-fixture');
+          } else if (executives[name] !== undefined) {
+            const [personName, office, href] = executives[name];
+            expect(vm.data.person.name, at).toBe(personName);
+            expect(vm.data.person.line, at).toBe(office);
+            expect(person.textContent, at).toContain(office);
+            expect(person.getAttribute('href'), at).toBe(href);
           } else {
             expect(vm.data.person.line, at).toBe('Fixture State Senator, District 9');
             expect(person.textContent, at).toContain(vm.data.person.line);

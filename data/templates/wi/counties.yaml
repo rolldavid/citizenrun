@@ -42,7 +42,17 @@ government_types:
           quote: 'Supervisors are county officers, shall be elected for 2-year terms at the election to be held on the first Tuesday in April in even-numbered years and shall take office on the 3rd Tuesday in April of that year.'
           citation: 'Wis. Stat. 59.10(3)(d)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: 'tue'
+            year_offset: 0
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.10'
+          quote: 'Supervisors are county officers, shall be elected for 2-year terms at the election to be held on the first Tuesday in April in even-numbered years and shall take office on the 3rd Tuesday in April of that year.'
+          citation: 'Wis. Stat. 59.10(3)(d)'
         retention: null
         schedule: 'wi_county_board'
         track_set: 'wi_county_spring'
@@ -51,7 +61,42 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/210_officials_and_employees.pdf'
           quote: 'The county board is composed of supervisors who are elected at the nonpartisan spring election for two-year terms'
           citation: 'Wisconsin Blue Book 2025–2026, Statistics and Reference: Officials, Wisconsin county officers, note'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/83.03'
+            quote: 'The county board may construct or improve or repair or aid in constructing or improving or repairing any highway or bridge in the county.'
+            citation: 'Wis. Stat. 83.03(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.54'
+            quote: 'At least once each year the board of each county, or a committee thereof, shall visit, inspect and examine each jail maintained by the county, as to health, cleanliness and discipline, and the keeper of the jail shall lay before the board or the committee a calendar setting forth the name, age and cause of committal of each prisoner.'
+            citation: 'Wis. Stat. 59.54(15)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.51'
+            quote: 'The board may represent the county, have the management of the business and concerns of the county in all cases where no other provision is made, apportion and levy taxes and appropriate money to carry into effect any of the board’s powers and duties.'
+            citation: 'Wis. Stat. 59.51(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.22'
+            quote: 'The board or any board, commission, committee or agency to which the board or statutes has delegated the authority to manage and control any institution or department of the county government may contract for the services of employees, setting up the hours, wages, duties and terms of employment for periods not to exceed 2 years.'
+            citation: 'Wis. Stat. 59.22(2)(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.62'
+            quote: 'The board may delegate to any officer or employee any authority assigned by law to the board to invest county funds.'
+            citation: 'Wis. Stat. 59.62(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/251.02'
+            quote: 'In counties with a population of less than 750,000, unless a county board establishes a city-county health department under sub. (1m) jointly with the governing body of a city or establishes a multiple county health department under sub. (3) in conjunction with another county, the county board shall establish a single county health department, which shall meet the requirements of this chapter.'
+            citation: 'Wis. Stat. 251.02(1)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.69'
+            quote: 'For the purpose of promoting the public health, safety and general welfare the board may by ordinance effective within the areas within such county outside the limits of incorporated villages and cities establish districts of such number, shape and area, and adopt such regulations for each such district as the board considers best suited to carry out the purposes of this section.'
+            citation: 'Wis. Stat. 59.69(4)'
         pay:
           local: true
         pay_range: null
@@ -87,7 +132,17 @@ government_types:
           quote: 'For an election that is held in 2016 and thereafter, supervisors shall be elected for 2-year terms at the election to be held on the first Tuesday in April next preceding the expiration of their respective terms, and shall take office on the 3rd Monday in April following their election.'
           citation: 'Wis. Stat. 59.10(2)(b)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: 'mon'
+            year_offset: 0
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.10'
+          quote: 'For an election that is held in 2016 and thereafter, supervisors shall be elected for 2-year terms at the election to be held on the first Tuesday in April next preceding the expiration of their respective terms, and shall take office on the 3rd Monday in April following their election.'
+          citation: 'Wis. Stat. 59.10(2)(b)'
         retention: null
         schedule: 'wi_county_board'
         track_set: 'wi_county_spring'
@@ -96,7 +151,27 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/210_officials_and_employees.pdf'
           quote: 'The county board is composed of supervisors who are elected at the nonpartisan spring election for two-year terms'
           citation: 'Wisconsin Blue Book 2025–2026, Statistics and Reference: Officials, Wisconsin county officers, note'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/83.03'
+            quote: 'The county board may construct or improve or repair or aid in constructing or improving or repairing any highway or bridge in the county.'
+            citation: 'Wis. Stat. 83.03(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.54'
+            quote: 'At least once each year the board of each county, or a committee thereof, shall visit, inspect and examine each jail maintained by the county, as to health, cleanliness and discipline, and the keeper of the jail shall lay before the board or the committee a calendar setting forth the name, age and cause of committal of each prisoner.'
+            citation: 'Wis. Stat. 59.54(15)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.51'
+            quote: 'The board may represent the county, have the management of the business and concerns of the county in all cases where no other provision is made, apportion and levy taxes and appropriate money to carry into effect any of the board’s powers and duties.'
+            citation: 'Wis. Stat. 59.51(2)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.62'
+            quote: 'The board may delegate to any officer or employee any authority assigned by law to the board to invest county funds.'
+            citation: 'Wis. Stat. 59.62(1)'
         pay:
           local: true
         pay_range: null
@@ -149,7 +224,17 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
           quote: 'A county executive is elected for a four-year term at the nonpartisan spring election.'
           citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.17'
+            quote: 'The county executive shall annually, and otherwise as may be necessary, communicate to the board the condition of the county, and shall recommend such matters to the board for its consideration as he or she considers expedient. Notwithstanding any other provision of the law, he or she shall be responsible for the submission of the annual budget to the board and may exercise the power to veto any increases or decreases in the budget under sub. (6).'
+            citation: 'Wis. Stat. 59.17(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.17'
+            quote: 'The county executive shall annually, and otherwise as may be necessary, communicate to the board the condition of the county, and shall recommend such matters to the board for its consideration as he or she considers expedient. Notwithstanding any other provision of the law, he or she shall be responsible for the submission of the annual budget to the board and may exercise the power to veto any increases or decreases in the budget under sub. (6).'
+            citation: 'Wis. Stat. 59.17(5)'
         pay:
           local: true
         pay_range: null
@@ -192,7 +277,17 @@ government_types:
           quote: 'Beginning in 2012 and quadrennially thereafter, a comptroller shall be chosen at the spring election by the electors of each county having a population of 750,000 or more for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(am)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 3
+              weekday: 'tue'
+            year_offset: 0
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each comptroller shall commence on the 3rd Tuesday in April next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(am)'
         retention: null
         schedule: 'wi_county_comptroller'
         track_set: 'wi_county_spring'
@@ -241,7 +336,17 @@ government_types:
           quote: 'Beginning in 2006 and quadrennially thereafter, a sheriff shall be chosen at the general election by the electors of each county for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(b)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each sheriff and coroner shall commence on the first Monday in January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
         retention: null
         schedule: 'wi_county_officer_2006'
         track_set: 'wi_county_partisan'
@@ -250,7 +355,12 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
           quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
           citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.27'
+            quote: 'Take the charge and custody of the jail maintained by the county and the persons in the jail, and keep the persons in the jail personally or by a deputy or jailer.'
+            citation: 'Wis. Stat. 59.27(1)'
         pay:
           local: true
         pay_range: null
@@ -290,7 +400,17 @@ government_types:
           quote: 'Beginning in 2006 and quadrennially thereafter, a clerk of circuit court shall be chosen at the general election for the term of 4 years by the electors of each county, subject to removal as provided by law.'
           citation: 'Wis. Stat. 59.20(2)(bm)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each clerk of circuit court shall commence on the first Monday of January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(bm)'
         retention: null
         schedule: 'wi_county_officer_2006'
         track_set: 'wi_county_partisan'
@@ -342,7 +462,17 @@ government_types:
           quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(b)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each sheriff and coroner shall commence on the first Monday in January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
         retention: null
         schedule: 'wi_county_officer_2006'
         track_set: 'wi_county_partisan'
@@ -394,7 +524,17 @@ government_types:
           quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(b)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each sheriff and coroner shall commence on the first Monday in January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
         retention: null
         schedule: 'wi_county_officer_2006'
         track_set: 'wi_county_partisan'
@@ -443,7 +583,17 @@ government_types:
           quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each register of deeds, county clerk, county treasurer, and county surveyor shall commence on the first Monday of January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
         retention: null
         schedule: 'wi_county_officer_2008'
         track_set: 'wi_county_partisan'
@@ -452,7 +602,17 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
           quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
           citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.23'
+            quote: 'As the chief election officer of the county, perform all duties that are imposed on the clerk in relation to the preparation and distribution of ballots and the canvass and return of votes at general, judicial, and special elections.'
+            citation: 'Wis. Stat. 59.23(2)(i)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/7.60'
+            quote: 'The county clerk and 2 qualified electors of the county appointed by the clerk constitute the county board of canvassers.'
+            citation: 'Wis. Stat. 7.60(2)'
         pay:
           local: true
         pay_range: null
@@ -492,7 +652,17 @@ government_types:
           quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each register of deeds, county clerk, county treasurer, and county surveyor shall commence on the first Monday of January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
         retention: null
         schedule: 'wi_county_officer_2008'
         track_set: 'wi_county_partisan'
@@ -501,7 +671,12 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
           quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
           citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.25'
+            quote: 'Exercise any investment authority delegated to the treasurer by the board under s. 59.62.'
+            citation: 'Wis. Stat. 59.25(3)(s)'
         pay:
           local: true
         pay_range: null
@@ -541,7 +716,17 @@ government_types:
           quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each register of deeds, county clerk, county treasurer, and county surveyor shall commence on the first Monday of January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
         retention: null
         schedule: 'wi_county_officer_2008'
         track_set: 'wi_county_partisan'
@@ -593,7 +778,17 @@ government_types:
           quote: 'Except as provided in this paragraph, beginning in 2008 and quadrennially thereafter, a surveyor shall be chosen at the general election by the electors of each county in which the office of surveyor is filled by election, for the term of 4 years.'
           citation: 'Wis. Stat. 59.20(2)(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'The regular term of office of each register of deeds, county clerk, county treasurer, and county surveyor shall commence on the first Monday of January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
         retention: null
         schedule: 'wi_county_officer_2008'
         track_set: 'wi_county_partisan'
@@ -645,7 +840,17 @@ government_types:
           quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
           citation: 'Wis. Stat. 978.01(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+          quote: 'The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election.'
+          citation: 'Wis. Stat. 978.01(1)'
         retention: null
         schedule: 'wi_county_da'
         track_set: 'wi_county_partisan'
@@ -654,7 +859,12 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
           quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
           citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.05'
+            quote: 'Except as otherwise provided by law, prosecute all criminal actions before any court within his or her prosecutorial unit'
+            citation: 'Wis. Stat. 978.05(1)'
         pay:
           local: true
         pay_range: null
@@ -704,7 +914,17 @@ statewide:
       quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
       citation: 'Wis. Stat. 978.01(1)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+      quote: 'The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election.'
+      citation: 'Wis. Stat. 978.01(1)'
     retention: null
     schedule: 'wi_county_da'
     track_set: 'wi_county_partisan'
@@ -713,7 +933,12 @@ statewide:
       source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
       quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
       citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.05'
+        quote: 'Except as otherwise provided by law, prosecute all criminal actions before any court within his or her prosecutorial unit'
+        citation: 'Wis. Stat. 978.05(1)'
     pay:
       local: true
     pay_range: null

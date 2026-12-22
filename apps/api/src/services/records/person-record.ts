@@ -30,6 +30,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { loadShownClaims } from './claims.ts';
 import type { ShownClaim } from './claims.ts';
+import { personExecutiveBlock } from './executive-actions.ts';
 import { currentQuotes } from './quotes.ts';
 import { memberCoverageOf, resolveRecordSection } from './section-gate.ts';
 import type { RecordSection } from './section-gate.ts';
@@ -589,6 +590,9 @@ export async function buildPersonRecord(
     });
   }
 
+  // The executive block: acts of the scopes whose record shows, as E-REC-12 lists them.
+  const executive = await personExecutiveBlock(tx, ctx, { id: person.id, slug: person.slug });
+
   return {
     personId: person.id,
     coverage: section.coverage,
@@ -596,6 +600,7 @@ export async function buildPersonRecord(
     minutesUrl: section.minutesUrl,
     bodies,
     topics,
+    executive,
     footers:
       bodies.length === 0
         ? []

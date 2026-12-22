@@ -12,6 +12,7 @@ import type { RecordVoteRowMeasure } from './recordVoteRowMeasure.ts';
 import type { RecordVoteRowPartyTalliesItem } from './recordVoteRowPartyTalliesItem.ts';
 import type { RecordVoteRowPlainWords } from './recordVoteRowPlainWords.ts';
 import type { RecordVoteRowReadFrom } from './recordVoteRowReadFrom.ts';
+import type { RecordVoteRowSourceLine } from './recordVoteRowSourceLine.ts';
 import type { RecordVoteRowTallies } from './recordVoteRowTallies.ts';
 import type { ReportTarget } from './reportTarget.ts';
 import type { RollCallKind } from './rollCallKind.ts';
@@ -46,5 +47,6 @@ export interface RecordVoteRow {
   readFrom: RecordVoteRowReadFrom;
   /** @nullable */
   sourceQuote: string | null;
+  sourceLine: RecordVoteRowSourceLine;
   itemUrl: string;
 }

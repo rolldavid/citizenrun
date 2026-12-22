@@ -1,8 +1,9 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { moneyScopeRow, personScopes } from '@citizenrun/db/records';
+import { moneyScopeRow, personScopes, stateNamesOf } from '@citizenrun/db/records';
 import { SOURCE_CREDITS } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { stateAgencyName } from '@citizenrun/shared/funding';
+import type { MoneyScopeView } from '@citizenrun/shared';
 import type { SourceCredit, StateScopeFacts } from '@citizenrun/shared/funding';
 import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
@@ -114,4 +115,36 @@ export function logUnknownAgency(log: Logger, facts: ScopeFacts): void {
   if (facts.isState && facts.agency === null) {
     log.warn('funding.state_agency_unknown', { scope: facts.scope });
   }
+}
+
+/** The FEC's host: the federal scope's filing system is named by the credit that covers it. */
+const FEC_HOSTS: readonly string[] = ['www.fec.gov'];
+
+/**
+ * `PersonMoney.scopeViews`: each scope in the given order with its level, its stored name (a state's
+ * `jurisdictions` name; null for the federal scope and for a local scope, which stores none) and the
+ * publisher of its filings as a source credit names it (null when none does).
+ */
+export async function scopeViewsOf(
+  tx: Db | Tx,
+  scopes: readonly string[],
+  credits: readonly SourceCredit[] = SOURCE_CREDITS,
+): Promise<MoneyScopeView[]> {
+  const states = [...new Set(scopes.filter((s) => s !== FEDERAL).map((s) => s.slice(0, 2)))];
+  const [names, rows] = await Promise.all([
+    stateNamesOf(tx, states),
+    Promise.all(scopes.map((scope) => moneyScopeRow(tx, scope))),
+  ]);
+  return scopes.map((scope, index) => {
+    if (scope === FEDERAL) {
+      return { scope, level: 'federal', name: null, system: stateAgencyName(FEC_HOSTS, credits) };
+    }
+    const hosts = rows[index]?.officialHosts ?? [];
+    return {
+      scope,
+      level: isLocal(scope) ? 'local' : 'state',
+      name: isLocal(scope) ? null : (names.get(scope) ?? null),
+      system: hosts.length === 0 ? null : stateAgencyName(hosts, credits),
+    };
+  });
 }

@@ -54,6 +54,36 @@ statewide:
         source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
         quote: 'Every bill which shall have passed the Senate and House of Representatives shall, before it becomes a law, be presented to the Governor; if the Governor approve, the Governor shall sign it; if not, the Governor shall return it, with objections in writing, to the House in which it shall have originated'
         citation: 'Vt. Const. ch. II, § 11'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Governor, with the advice and consent of the Senate, shall fill a vacancy in the office of the Chief justice of the State, associate justice of the Supreme Court or judge of any other court, except the office of Assistant Judge and of Judge of Probate, from a list of nominees presented by a judicial nominating body established by the General Assembly having authority to apply reasonable standards of selection.'
+        citation: 'Vt. Const. ch. II, § 32'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/007'
+        quote: 'The Treasurer and the Governor shall select the banks in which the funds of the State Treasury shall be deposited.'
+        citation: '32 V.S.A. § 431(a)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/017'
+        quote: 'two members and one alternate, who shall each be a financial expert and independent, appointed by the Governor;'
+        citation: '3 V.S.A. § 522(a)(4)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/30/001'
+        quote: 'The Governor shall make the appointment from the list of qualified candidates. The appointment shall be subject to the advice and consent of the Senate.'
+        citation: '30 V.S.A. § 3(c)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/003'
+        quote: 'Eight members, including the two student members, shall be appointed by the Governor with the advice and consent of the Senate.'
+        citation: '16 V.S.A. § 161'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/21/001'
+        quote: 'Biennially, with the advice and consent of the Senate, the Governor shall appoint a Commissioner of Labor.'
+        citation: '21 V.S.A. § 1(b)'
     pay:
       kind: 'salary'
       amount_cents: 24352000
@@ -175,7 +205,17 @@ statewide:
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
       quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
       citation: '17 V.S.A. § 2351'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/043'
+        quote: 'The Secretary of State shall maintain a uniform and nondiscriminatory statewide voter checklist. This checklist shall serve as the official voter registration list for all elections in the State.'
+        citation: '17 V.S.A. § 2154(a)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/061'
+        quote: 'The Secretary of State shall administer this chapter and shall perform all duties required under this chapter.'
+        citation: '17 V.S.A. § 2907'
     pay:
       kind: 'salary'
       amount_cents: 15441300
@@ -226,7 +266,17 @@ statewide:
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
       quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
       citation: '17 V.S.A. § 2351'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/007'
+        quote: 'Investments of State funds shall be made in accordance with written guidelines adopted by the Treasurer.'
+        citation: '32 V.S.A. § 433(c)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/017'
+        quote: 'the State Treasurer or designee, an ex-officio voting member;'
+        citation: '3 V.S.A. § 522(a)(5)'
     pay:
       kind: 'salary'
       amount_cents: 15441300
@@ -333,7 +383,22 @@ statewide:
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
       quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
       citation: '17 V.S.A. § 2351'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/007'
+        quote: 'The Attorney General may represent the State in all civil and criminal matters as at common law and as allowed by statute. The Attorney General shall also have the same authority throughout the State as a State’s Attorney.'
+        citation: '3 V.S.A. § 152'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/21/005'
+        quote: 'The Attorney General or a State’s Attorney may enforce the provisions of this subchapter by restraining prohibited acts, seeking civil penalties, obtaining assurances of discontinuance, and conducting civil investigations'
+        citation: '21 V.S.A. § 495b(a)(1)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/061'
+        quote: 'In addition to the other penalties provided in this section, a State’s Attorney or the Attorney General may institute any appropriate action, injunction, or other proceeding to prevent, restrain, correct, or abate any violation of this chapter.'
+        citation: '17 V.S.A. § 2903(c)'
     pay:
       kind: 'salary'
       amount_cents: 18489400
@@ -376,7 +441,12 @@ statewide:
     schedule: 'vt_pension_board'
     track_set: 'vt_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/017'
+        quote: 'one member and one alternate, elected by the employee and retiree members of the Board of the Vermont State Teachers’ Retirement System;'
+        citation: '3 V.S.A. § 522(a)(2)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -424,7 +494,12 @@ statewide:
     schedule: 'vt_pension_board'
     track_set: 'vt_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/017'
+        quote: 'one member and one alternate, elected by the municipal employee and municipal official members of the Board of the Vermont Municipal Employees’ Retirement System;'
+        citation: '3 V.S.A. § 522(a)(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -480,17 +555,32 @@ legislature:
         source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
         quote: 'The Supreme Legislative power shall be exercised by a Senate and a House of Representatives.'
         citation: 'Vt. Const. ch. II, § 2'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'They may prepare bills and enact them into laws, redress grievances, grant charters of incorporation, subject to the provisions of section 69, constitute towns, borroughs, cities and counties; and they shall have all other powers necessary for the Legislature of a free and sovereign State'
+        citation: 'Vt. Const. ch. II, § 6'
     eligibility:
       - kind: 'residency'
         value: 'resided in Vermont for two years, the last year in the legislative district'
         source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
         quote: 'No person shall be elected a Representative or a Senator until the person has resided in this State two years, the last year of which shall be in the legislative district for which the person is elected.'
         citation: 'Vt. Const. ch. II, § 15'
+      - kind: 'other'
+        value: 'incapable of serving for the year after an election at which the person gave or promised a reward to be elected'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'any person who shall directly or indirectly give, promise, or bestow, any such rewards to be elected, shall thereby be rendered incapable to serve for the ensuing year'
+        citation: 'Vt. Const. ch. II, § 55'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, Treasurer, member of the House, Surveyor-General or Sheriff'
         source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
         quote: 'No person in this State shall be capable of holding or exercising more than one of the following offices at the same time: Governor, Lieutenant-Governor, Justice of the Supreme Court, Treasurer of the State, member of the Senate, member of the House of Representatives, Surveyor-General, or Sheriff.'
+        citation: 'Vt. Const. ch. II, § 54'
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office of profit or trust under the authority of Congress, members of the reserve components not on extended active duty excepted'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'Nor shall any person holding any office of profit or trust under the authority of Congress, other than a member of the commissioned or enlisted personnel in the reserve components of the armed forces of the United States while not on extended active duty, be eligible to any appointment in the Legislature, or to any executive or judiciary office under this State.'
         citation: 'Vt. Const. ch. II, § 54'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
@@ -570,17 +660,32 @@ legislature:
         source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
         quote: 'The Supreme Legislative power shall be exercised by a Senate and a House of Representatives.'
         citation: 'Vt. Const. ch. II, § 2'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'They may prepare bills and enact them into laws, redress grievances, grant charters of incorporation, subject to the provisions of section 69, constitute towns, borroughs, cities and counties; and they shall have all other powers necessary for the Legislature of a free and sovereign State'
+        citation: 'Vt. Const. ch. II, § 6'
     eligibility:
       - kind: 'residency'
         value: 'resided in Vermont for two years, the last year in the legislative district'
         source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
         quote: 'No person shall be elected a Representative or a Senator until the person has resided in this State two years, the last year of which shall be in the legislative district for which the person is elected.'
         citation: 'Vt. Const. ch. II, § 15'
+      - kind: 'other'
+        value: 'incapable of serving for the year after an election at which the person gave or promised a reward to be elected'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'any person who shall directly or indirectly give, promise, or bestow, any such rewards to be elected, shall thereby be rendered incapable to serve for the ensuing year'
+        citation: 'Vt. Const. ch. II, § 55'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, Treasurer, member of the Senate, Surveyor-General or Sheriff'
         source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
         quote: 'No person in this State shall be capable of holding or exercising more than one of the following offices at the same time: Governor, Lieutenant-Governor, Justice of the Supreme Court, Treasurer of the State, member of the Senate, member of the House of Representatives, Surveyor-General, or Sheriff.'
+        citation: 'Vt. Const. ch. II, § 54'
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office of profit or trust under the authority of Congress, members of the reserve components not on extended active duty excepted'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'Nor shall any person holding any office of profit or trust under the authority of Congress, other than a member of the commissioned or enlisted personnel in the reserve components of the armed forces of the United States while not on extended active duty, be eligible to any appointment in the Legislature, or to any executive or judiciary office under this State.'
         citation: 'Vt. Const. ch. II, § 54'
 federal:
   us_house:

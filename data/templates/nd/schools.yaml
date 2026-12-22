@@ -57,6 +57,21 @@ statewide:
         source_url: 'https://ndlegis.gov/cencode/t15-1c02.pdf'
         quote: '1. Shall supervise the provision of elementary and secondary education to the students of this state.'
         citation: 'N.D.C.C. § 15.1-02-04(1)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a09.pdf'
+        quote: 'The superintendent of public instruction, governor, attorney general, secretary of state and state treasurer comprise a board of commissioners, to be denominated the "board of university and school lands". Subject to the provisions of this article and any law that may be passed by the legislative assembly, the board has control of the appraisement, sale, rental, and disposal of all school and university lands, and the proceeds from the sale of such lands shall be invested as provided by law.'
+        citation: 'N.D. Const. art. IX, § 3'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t15c03.pdf'
+        quote: 'Subject to the provisions of section 15-03-05, the board of university and school lands shall apply the prudent investor rule in investing the permanent funds under its control.'
+        citation: 'N.D.C.C. § 15-03-04 (the board is the governor, secretary of state, state treasurer, attorney general and superintendent of public instruction, § 15-01-01)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t15c39-1.pdf'
+        quote: 'Shall establish investment policy for the trust fund under section 21-10-02.1.'
+        citation: "N.D.C.C. § 15-39.1-05.2(2) (the teachers' fund for retirement board, of which the superintendent of public instruction is a member, § 15-39.1-05.1(1)(d))"
     pay:
       kind: 'salary'
       amount_cents: 15241700
@@ -155,6 +170,16 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
             quote: '20. Contract with, employ, and compensate school district personnel.'
             citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
         pay:
           local: true
         pay_range: null
@@ -217,6 +242,16 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
             quote: '20. Contract with, employ, and compensate school district personnel.'
             citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
         pay:
           local: true
         pay_range: null
@@ -278,6 +313,16 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
             quote: '20. Contract with, employ, and compensate school district personnel.'
             citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
         pay:
           local: true
         pay_range: null
@@ -319,7 +364,34 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
           quote: 'The ballot must be nonpartisan in form and include:'
           citation: 'N.D.C.C. § 15.1-09-11(2)'
-        powers: []
+        # The statute's powers of every board (D-942); a placeholder office takes no power rows
+        # until its seats are known (PIPE-expand step 2).
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.'
+            citation: 'N.D.C.C. § 40-57.1-03(7)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.'
+            citation: 'N.D.C.C. § 21-04-15'
         pay:
           local: true
         pay_range: null

@@ -27,7 +27,7 @@ const STEPS: ViewStyle = { marginTop: space.x4 };
  */
 export function OfficeFiling({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
-  const filing = presentFiling(data.office, t, ctx, page);
+  const filing = presentFiling(data.office, t, ctx, page, data.depth);
   const { partySeat, primaryBallotLine, deadline, steps } = filing;
   return (
     <View>

@@ -239,7 +239,62 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -309,7 +364,62 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -379,7 +489,62 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -449,7 +614,62 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -519,7 +739,62 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 's. 125.01(1)(h), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Enforce the Florida Building Code as provided in s. 553.80 and adopt and enforce local technical amendments to the Florida Building Code as provided in s. 553.73(4).'
+            citation: 's. 125.01(1)(bb), F.S.'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide hospitals, ambulance service, and health and welfare programs.'
+            citation: 's. 125.01(1)(e), F.S.'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; regulate the placement of signs, lights, and other structures within the right-of-way limits of the county road system; provide and regulate parking facilities; and develop and enforce plans for the control of traffic and parking.'
+            citation: 's. 125.01(1)(m), F.S.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Levy and collect taxes, both for county purposes and for the providing of municipal services within any municipal service taxing unit, and special assessments; borrow and expend money; and issue bonds, revenue certificates, and other obligations of indebtedness, which power shall be exercised in such manner, and subject to such limitations, as may be provided by general law.'
+            citation: 's. 125.01(1)(r), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and operate air, water, rail, and bus terminals; port facilities; and public transportation systems.'
+            citation: 's. 125.01(1)(l), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'Provide and regulate waste and sewage collection and disposal, water and alternative water supplies, including, but not limited to, reclaimed water and water from aquifer storage and recovery and desalination systems, and conservation programs.'
+            citation: 's. 125.01(1)(k)1., F.S.'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -590,7 +865,17 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.15'
+            quote: 'Sheriffs, in their respective counties, in person or by deputy, shall: (a) Execute all process of the Supreme Court, circuit courts, county courts, and boards of county commissioners of this state, to be executed in their counties. (b) Execute such other writs, processes, warrants, and other papers directed to them, as may come to their hands to be executed in their counties. (c) Attend all sessions of the circuit court and county court held in their counties. (d) Execute all orders of the boards of county commissioners of their counties, for which services they shall receive such compensation, out of the county treasury, as said boards may deem proper. (e) Be conservators of the peace in their counties.'
+            citation: 's. 30.15(1)(e), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.53'
+            quote: 'The independence of the sheriffs, including a sheriff in a consolidated government, consolidated pursuant to s. 3 or s. 6(e), Art. VIII of the State Constitution or s. 9, Art. VIII of the State Constitution of 1885, as preserved by s. 6(e), Art. VIII of the State Constitution, shall be preserved concerning the purchase and procurement of supplies and equipment, selection of personnel, and the hiring, firing, and setting of salaries of such personnel; provided that nothing herein contained shall restrict the establishment or operation of any civil service system or civil service board created pursuant to s. 14, Art. III of the State Constitution'
+            citation: 's. 30.53, F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -659,7 +944,12 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/192.001'
+            quote: '“County property appraiser” means the county officer charged with determining the value of all property within the county, with maintaining certain records connected therewith, and with determining the tax on taxable property after taxes have been levied.'
+            citation: 's. 192.001(3), F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -725,7 +1015,12 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/219.075'
+            quote: 'Immediately after such funds have cleared and have been properly credited to the tax collector’s account, the tax collector shall invest such funds according to the provisions of s. 218.415.'
+            citation: 's. 219.075(2), F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -791,7 +1086,17 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
           quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
           citation: 's. 99.061(2), F.S.'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/98.015'
+            quote: 'The supervisor shall update voter registration information, enter new voter registrations into the statewide voter registration system, and act as the official custodian of documents received by the supervisor related to the registration of electors and changes in voter registration status of electors of the supervisor’s county.'
+            citation: 's. 98.015(3), F.S.'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/102.012'
+            quote: 'The supervisor of elections of each county, at least 20 days prior to the holding of any election, shall appoint an election board comprised of poll workers who serve as clerks or inspectors for each precinct in the county.'
+            citation: 's. 102.012(1)(a), F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -930,7 +1235,17 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'The Mayor shall within ten days of final adoption by the Commission, have veto authority over any legislative, quasi-judicial, zoning, master plan or land use decision of the Commission, including the budget or any particular component contained therein which was approved by the Commission; provided, however, that (1) if any revenue item is vetoed, an expenditure item in the same or greater dollar amount must also be vetoed'
+            citation: 'Miami-Dade County Home Rule Charter, s. 2.02(D)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'The Mayor shall within ten days of final adoption by the Commission, have veto authority over any legislative, quasi-judicial, zoning, master plan or land use decision of the Commission, including the budget or any particular component contained therein which was approved by the Commission; provided, however, that (1) if any revenue item is vetoed, an expenditure item in the same or greater dollar amount must also be vetoed'
+            citation: 'Miami-Dade County Home Rule Charter, s. 2.02(D)'
         pay:
           local: true
         pay_range: null
@@ -989,7 +1304,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1053,7 +1423,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1117,7 +1542,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1181,7 +1661,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1245,7 +1780,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1309,7 +1899,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1373,7 +2018,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1437,7 +2137,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1501,7 +2256,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1565,7 +2375,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1629,7 +2494,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1693,7 +2613,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1757,7 +2732,62 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'All elections for Mayor, Clerk of the Circuit Court and the members of the Board shall be nonpartisan and no ballot shall show the party designation of any candidate.'
           citation: 'Miami-Dade County Home Rule Charter, s. 3.03'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Establish, coordinate, and enforce zoning and such business regulations as are necessary for the protection of the public.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Adopt and enforce uniform building and related technical codes and regulations for both the incorporated and unincorporated areas of the county; provide for examinations for contractors and all parties engaged in the building trades and for the issuance of certificates of competency and their revocation after hearing.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(13)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/196.1995'
+            quote: 'Upon a majority vote in favor of such authority, the board of county commissioners or the governing authority of the municipality, at its discretion, by ordinance may exempt from ad valorem taxation up to 100 percent of the assessed value of all improvements to real property made by or for the use of a new business and of all tangible personal property of such new business, or up to 100 percent of the assessed value of all added improvements to real property made to facilitate the expansion of an existing business and of the net increase in all tangible personal property acquired to facilitate such expansion of an existing business.'
+            citation: 's. 196.1995(5), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/30.49'
+            quote: 'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.'
+            citation: 's. 30.49(4), F.S.'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide hospitals and uniform health and welfare programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(6)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate arterial, toll, and other roads, bridges, tunnels, and related facilities; eliminate grade crossings; provide and regulate parking facilities; and develop and enforce master plans for the control of traffic and parking.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Levy and collect taxes and special assessments, borrow and expend money and issue bonds, revenue certificates, and other obligations of indebtedness in such manner, and subject to such limitations, as may be provided by law.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(10)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.01'
+            quote: 'The enumeration of powers herein may not be deemed exclusive or restrictive, but is deemed to incorporate all implied powers necessary or incident to carrying out such powers enumerated, including, specifically, authority to employ personnel, expend funds, enter into contractual obligations, and purchase or lease and sell or exchange real or personal property.'
+            citation: 's. 125.01(3)(a), F.S.'
+          - power: 'transit-service-fares'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and operate air, water, rail, and bus terminals, port facilities, and public transportation systems.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(2)'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
+            quote: 'Provide and regulate or permit municipalities to provide and regulate waste and sewage collection and disposal and water supply and conservation programs.'
+            citation: 'Miami-Dade County Home Rule Charter, s. 1.01(A)(9)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/194.015'
+            quote: 'There is hereby created a value adjustment board for each county, which shall consist of two members of the governing body of the county as elected from the membership of the board of said governing body, one of whom shall be elected chairperson, and one member of the school board as elected from the membership of the school board, and two citizen members, one of whom shall be appointed by the governing body of the county and must own homestead property within the county and one of whom must be appointed by the school board and must own a business occupying commercial space located within the school district.'
+            citation: 's. 194.015, F.S.'
         pay:
           kind: 'salary'
           amount_cents: 600000
@@ -1821,7 +2851,12 @@ government_types:
           source_url: 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf'
           quote: 'Commencing with the general election to be held in November 2008 and every four years thereafter, the Miami-Dade County Property Appraiser shall be elected on a nonpartisan basis, by a majority of the qualified electors voting at a county-wide election held within Miami-Dade County, Florida.'
           citation: 'Miami-Dade County Home Rule Charter, s. 5.04(A)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/192.001'
+            quote: '“County property appraiser” means the county officer charged with determining the value of all property within the county, with maintaining certain records connected therewith, and with determining the tax on taxable property after taxes have been levied.'
+            citation: 's. 192.001(3), F.S.'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -1878,7 +2913,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -1949,7 +2989,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2020,7 +3065,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2091,7 +3141,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2162,7 +3217,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2233,7 +3293,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2304,7 +3369,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2375,7 +3445,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2446,7 +3521,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2517,7 +3597,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2588,7 +3673,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2659,7 +3749,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2730,7 +3825,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2801,7 +3901,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2872,7 +3977,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -2943,7 +4053,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -3014,7 +4129,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -3085,7 +4205,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -3156,7 +4281,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null
@@ -3227,7 +4357,12 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.061'
       quote: 'each person seeking to qualify for nomination or election to a federal, state, or multicounty district office, other than election to a judicial office as defined in chapter 105 or the office of school board member, shall file his or her qualification papers with, and pay the qualifying fee, which shall consist of the filing fee and election assessment, and party assessment, if any has been levied, to, the Department of State'
       citation: 's. 99.061(1), F.S.'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Except as otherwise provided in this constitution, the state attorney shall be the prosecuting officer of all trial courts in that circuit and shall perform other duties prescribed by general law; provided, however, when authorized by general law, the violations of all municipal ordinances may be prosecuted by municipal prosecutors.'
+        citation: 'Art. V, s. 17, Fla. Const.'
     pay: null
     pay_range: null
     benefits: null

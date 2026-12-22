@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { flRules } from '@citizenrun/rules/states/fl';
 import {
   FL_COUNTY_MIAMI_DADE,
   FL_COUNTY_PARTISAN,
@@ -20,10 +21,12 @@ import {
 } from '@citizenrun/rules/states/fl/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
+import type { RelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -393,5 +396,335 @@ describe('Florida counties fragment', () => {
         office.title,
       ).toEqual(['https://www.flsenate.gov/Laws/Statutes/2025/99.012']);
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Florida Statutes and the Constitution on the
+// Senate's site, or from the Miami-Dade County Home Rule Charter on the county's site; every
+// expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'fl');
+const STATUTE = (section: string) => `https://www.flsenate.gov/Laws/Statutes/2025/${section}`;
+const CONSTITUTION = 'https://www.flsenate.gov/Laws/Constitution';
+const CHARTER = 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf';
+
+type PowerRow = [string, number];
+
+describe('Florida statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: RelevanceDefaults;
+  let own: OfficeEntry[];
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    // The fragment alone: the merged run keeps only the circuits of the saved counties.
+    const fragment = (await fragmentTemplateForTest(FRAGMENT)).template;
+    own = [
+      ...fragment.government_types.filter((t) => t.kind === 'county').flatMap((t) => t.offices),
+      ...fragment.statewide.filter((o) => IDS.includes(o.schedule)),
+    ];
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: flRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's county or statewide entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = [
+      ...merged.template.template.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices),
+      ...merged.template.template.statewide,
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county or statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The board of county commissioners, s. 125.01: zoning (1)(h); the Florida Building Code, which
+  // the board enforces and amends only locally (1)(bb); the economic development exemptions the
+  // voters authorise and the board grants by ordinance (196.1995(5)); the sheriff's budget, which
+  // the board may amend subject to the sheriff's appeal to the Administration Commission
+  // (30.49(4)); hospitals and health and welfare programs, the county health department being
+  // kept with the Department of Health (154.01) (1)(e); roads (1)(m); the levy within general law
+  // (1)(r); its own personnel, the constitutional officers hiring theirs (30.53) (3)(a); public
+  // transportation (1)(l); water supply (1)(k)1.; and two of the five seats of the value
+  // adjustment board (194.015). Miami-Dade's board carries the same ids from charter s. 1.01(A)
+  // where the charter speaks, and from the general laws that name every board.
+  const COMMISSION: PowerRow[] = [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['local-transport-funding', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['transit-service-fares', 2],
+    ['water-supply-rates', 2],
+    ['assessment-appeals', 2],
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [
+      BROWARD,
+      'Broward County Commissioner, District 1',
+      'county-commissioner-district-1',
+      COMMISSION,
+    ],
+    [
+      MIAMI_DADE,
+      'Miami-Dade County Commissioner, District 7',
+      'miami-dade-commissioner-district-7',
+      COMMISSION,
+    ],
+    // Charter s. 2.02(D): the veto over zoning, land use and the budget's revenue items.
+    [
+      MIAMI_DADE,
+      'Miami-Dade County Mayor',
+      'miami-dade-mayor',
+      [
+        ['zoning-land-use', 2],
+        ['property-tax-levy', 2],
+      ],
+    ],
+    // 30.15(1)(e): conservators of the peace; 30.53: their personnel and salaries.
+    [
+      LIBERTY,
+      'Liberty County Sheriff',
+      'sheriff',
+      [
+        ['jail-and-patrol', 3],
+        ['public-employee-bargaining', 2],
+      ],
+    ],
+    // 192.001(3): the officer charged with determining the value of all property.
+    [
+      COLLIER,
+      'Collier County Property Appraiser',
+      'property-appraiser',
+      [['property-assessment', 3]],
+    ],
+    [
+      MIAMI_DADE,
+      'Miami-Dade County Property Appraiser',
+      'miami-dade-property-appraiser',
+      [['property-assessment', 3]],
+    ],
+    // 219.075(2): collections pending distribution are invested under s. 218.415.
+    [BROWARD, 'Broward County Tax Collector', 'tax-collector', [['public-fund-investment', 2]]],
+    // 98.015(3): the rolls in the statewide system; 102.012(1)(a): the election boards.
+    [
+      COLLIER,
+      'Collier County Supervisor of Elections',
+      'supervisor-of-elections',
+      [
+        ['election-administration', 2],
+        ['poll-worker-appointments', 3],
+      ],
+    ],
+    // Art. V, s. 17: the prosecuting officer of all trial courts in the circuit.
+    [
+      STATE,
+      'State Attorney, Judicial Circuit 20',
+      'state-attorney-circuit-20',
+      [['charging-decisions', 3]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byTitle),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byTitle),
+      );
+      for (const row of rows) {
+        const url = row.source_url ?? '';
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(
+          url === CONSTITUTION ||
+            url === CHARTER ||
+            /^https:\/\/www\.flsenate\.gov\/Laws\/Statutes\/2025\/[0-9.]+$/.test(url),
+          `${title} ${row.power_id} ${url}`,
+        ).toBe(true);
+      }
+    }
+    const cited = (key: string, id: string) => {
+      const found = mergedEntry(key).powers.find((p) => p.power === id);
+      return [found?.citation, found?.source_url];
+    };
+    expect(cited('county-commissioner-district-3', 'zoning-land-use')).toEqual([
+      's. 125.01(1)(h), F.S.',
+      STATUTE('125.01'),
+    ]);
+    expect(cited('county-commissioner-district-3', 'tax-abatements')).toEqual([
+      's. 196.1995(5), F.S.',
+      STATUTE('196.1995'),
+    ]);
+    expect(cited('county-commissioner-district-3', 'assessment-appeals')).toEqual([
+      's. 194.015, F.S.',
+      STATUTE('194.015'),
+    ]);
+    expect(cited('miami-dade-commissioner-district-7', 'zoning-land-use')).toEqual([
+      'Miami-Dade County Home Rule Charter, s. 1.01(A)(12)',
+      CHARTER,
+    ]);
+    expect(cited('miami-dade-commissioner-district-7', 'police-jail-budget')).toEqual([
+      's. 30.49(4), F.S.',
+      STATUTE('30.49'),
+    ]);
+    expect(cited('miami-dade-mayor', 'zoning-land-use')).toEqual([
+      'Miami-Dade County Home Rule Charter, s. 2.02(D)',
+      CHARTER,
+    ]);
+    expect(cited('state-attorney-circuit-2', 'charging-decisions')).toEqual([
+      'Art. V, s. 17, Fla. Const.',
+      CONSTITUTION,
+    ]);
+    expect(
+      powersOf(BROWARD, 'Broward County Commissioner, District 1').find(
+        (r) => r.power_id === 'police-jail-budget',
+      )?.quote,
+    ).toBe(
+      'At the hearings held pursuant to s. 200.065, the board or commission may amend, modify, increase, or reduce any or all items of expenditure in the proposed budget, as certified by the sheriff pursuant to paragraphs (2)(a)-(c), and shall approve such budget, as amended, modified, increased, or reduced.',
+    );
+    // The sections are general law for every county off the charter, so the five default
+    // districts carry one list, and the thirteen Miami-Dade districts another.
+    const board = mergedEntry('county-commissioner-district-1').powers;
+    for (let district = 2; district <= 5; district += 1) {
+      expect(mergedEntry(`county-commissioner-district-${String(district)}`).powers).toEqual(board);
+    }
+    const miamiDade = mergedEntry('miami-dade-commissioner-district-1').powers;
+    for (let district = 2; district <= 13; district += 1) {
+      expect(mergedEntry(`miami-dade-commissioner-district-${String(district)}`).powers).toEqual(
+        miamiDade,
+      );
+    }
+    // Each circuit's state attorney carries the same constitutional row.
+    const attorneys = own.filter((o) => o.office_type === 'district-attorney');
+    expect(attorneys).toHaveLength(20);
+    for (const entry of attorneys) {
+      expect(entry.powers, entry.key).toEqual(mergedEntry('state-attorney-circuit-20').powers);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's list replaces its type's nine defaults. Not carried: local wage standards (a
+    // political subdivision may not require an employer to pay a minimum wage other than the
+    // state or federal one, or to provide benefits state or federal law does not, 218.077(2)).
+    const board = powersOf(BROWARD, 'Broward County Commissioner, District 1');
+    const boardDefaults = defaults.get('county-commission');
+    expect(boardDefaults?.has('local-wage-labor-standards')).toBe(true);
+    expect(board.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
+    const relevance = (id: string) => board.find((r) => r.power_id === id)?.relevance;
+    // Carried at the statute's relevance, not the default's.
+    expect(boardDefaults?.get('public-health-programs')).toBe(3);
+    expect(relevance('public-health-programs')).toBe(2);
+    // Powers the statute grants that are not defaults of the type.
+    for (const id of ['assessment-appeals', 'transit-service-fares', 'water-supply-rates']) {
+      expect(boardDefaults?.has(id), id).toBe(false);
+      expect(relevance(id), id).toBe(2);
+    }
+    expect(board.every((r) => r.quote !== null)).toBe(true);
+    // The supervisor of elections: statewide election rules and campaign finance enforcement are
+    // not carried (the Secretary of State is the chief election officer, 97.012; violations are
+    // the Florida Elections Commission's, 106.25(1)); election administration is shared with the
+    // statewide system; the election boards are the supervisor's own.
+    expect(defaults.get('county-clerk')?.get('election-administration')).toBe(3);
+    expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
+    expect(
+      powersOf(COLLIER, 'Collier County Supervisor of Elections').map((r): PowerRow => [
+        r.power_id,
+        r.relevance,
+      ]),
+    ).toEqual([
+      ['election-administration', 2],
+      ['poll-worker-appointments', 3],
+    ]);
+    // The appraiser, the tax collector and the state attorney keep their defaults' relevance,
+    // quoted; so does the sheriff's jail and patrol.
+    for (const [unit, title, type] of [
+      [LIBERTY, 'Liberty County Property Appraiser', 'county-assessor'],
+      [LIBERTY, 'Liberty County Tax Collector', 'county-treasurer'],
+      [STATE, 'State Attorney, Judicial Circuit 2', 'district-attorney'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? new Map<string, number>())]);
+      expect(
+        rows.every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    expect(
+      powersOf(BROWARD, 'Broward County Sheriff').find((r) => r.power_id === 'jail-and-patrol')
+        ?.relevance,
+    ).toBe(defaults.get('sheriff')?.get('jail-and-patrol'));
+    // The clerk of the circuit court and the public defenders (`county-row-other`) have no
+    // national default and no list: their offices have no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(mergedEntry('clerk-of-the-circuit-court').powers).toEqual([]);
+    expect(powersOf(LIBERTY, 'Liberty County Clerk of the Circuit Court')).toEqual([]);
+    expect(mergedEntry('public-defender-circuit-20').powers).toEqual([]);
+    expect(powersOf(STATE, 'Public Defender, Judicial Circuit 20')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Every office of this family starts its term on a day the term-start shape cannot hold:
+    // county commissioners "on the second Tuesday following such election" (100.041(2)(a)),
+    // Miami-Dade's mayor and commissioners "on the second Tuesday next succeeding the date of the
+    // general election in November" (charter s. 3.01(C)), the supervisor of elections "on the
+    // first Tuesday after the first Monday in January succeeding his or her election" (98.015(1)),
+    // and the other county officers on that same day (100.041(4)); no section read gives the
+    // state attorneys' or public defenders' first day in a form the shape holds either. So no
+    // entry writes one, and each office's term end stays "not known yet".
+    expect(own).toHaveLength(65);
+    for (const entry of own) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+    for (const key of ['county-commissioner-district-2', 'miami-dade-mayor', 'sheriff']) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+    // The nearest rules the shape holds miss the statute's day: the first Tuesday in January is
+    // January 1 after the 2040 election, a week before the first Tuesday after the first Monday
+    // (January 8, 2041); the second Tuesday is January 9 after the 2028 election, a week after it
+    // (January 2, 2029, the first Monday being January 1).
+    expect(
+      termStartDate(
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'tue' }, year_offset: 1 },
+        2040,
+      ),
+    ).toBe('2041-01-01');
+    expect(
+      termStartDate(
+        { month: 1, day: null, nth_weekday: { n: 2, weekday: 'tue' }, year_offset: 1 },
+        2028,
+      ),
+    ).toBe('2029-01-09');
   });
 });

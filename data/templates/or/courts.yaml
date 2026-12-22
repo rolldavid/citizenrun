@@ -26,6 +26,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -33,7 +44,12 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors138.html'
+        quote: '(1) The judgment of conviction and sentence of death entered under ORS 163.150 (1)(f) is subject to automatic and direct review by the Supreme Court.'
+        citation: 'ORS 138.052(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -83,6 +99,17 @@ statewide:
       quote: '(3) Each judge of the Court of Appeals shall hold office for a term of six years and until a successor is elected and qualified.'
       citation: 'ORS 2.540(3)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -90,7 +117,12 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors138.html'
+        quote: '(4)(a) The appellate court shall remand the case to the trial court: (A) If the appellate court, in a case involving multiple convictions, reverses at least one conviction and affirms at least one other conviction. (B) If the appellate court determines that the trial court, in imposing or failing to impose a sentence in the case, committed an error that requires resentencing.'
+        citation: 'ORS 138.257(4)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -135,6 +167,17 @@ statewide:
       quote: '(1) The judge of the tax court shall be elected by the electors of the state for a term of six years, in the manner provided in ORS chapter 249.'
       citation: 'ORS 305.452(1)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_position'
     track_set: 'or_court_judicial'
     partisan:
@@ -142,7 +185,12 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors305.html'
+        quote: 'When the determination of real market value or the correct valuation of any property subject to special assessment is an issue before the tax court, the court has jurisdiction to determine the real market value or correct valuation on the basis of the evidence before the court, without regard to the values pleaded by the parties.'
+        citation: 'ORS 305.412'
     pay: null
     pay_range: null
     benefits: null
@@ -187,6 +235,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -194,7 +253,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -249,6 +318,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -256,7 +336,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -311,6 +401,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -318,7 +419,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -373,6 +484,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -380,7 +502,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -435,6 +567,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -442,7 +585,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -497,6 +650,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -504,7 +668,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -559,6 +733,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -566,7 +751,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -621,6 +816,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_position'
     track_set: 'or_court_judicial'
     partisan:
@@ -628,7 +834,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -678,6 +894,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -685,7 +912,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -740,6 +977,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -747,7 +995,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -802,6 +1060,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -809,7 +1078,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -864,6 +1143,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -871,7 +1161,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -926,6 +1226,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -933,7 +1244,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -988,6 +1309,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -995,7 +1327,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1050,6 +1392,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1057,7 +1410,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1112,6 +1475,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1119,7 +1493,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1174,6 +1558,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1181,7 +1576,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1236,6 +1641,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1243,7 +1659,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1298,6 +1724,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1305,7 +1742,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1360,6 +1807,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1367,7 +1825,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1422,6 +1890,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1429,7 +1908,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1484,6 +1973,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1491,7 +1991,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1546,6 +2056,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1553,7 +2074,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1608,6 +2139,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_position'
     track_set: 'or_court_judicial'
     partisan:
@@ -1615,7 +2157,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1665,6 +2217,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1672,7 +2235,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1727,6 +2300,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_position'
     track_set: 'or_court_judicial'
     partisan:
@@ -1734,7 +2318,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null
@@ -1784,6 +2378,17 @@ statewide:
       quote: 'The judges of the supreme and other courts shall be elected by the legal voters of the state or of their respective districts for a term of six years, and shall receive such compensation as may be provided by law, which compensation shall not be diminished during the term for which they are elected.'
       citation: 'Or. Const. art. VII (Amended), sec. 1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors001.html'
+      quote: 'The term of office of a judge of the Supreme Court, the Court of Appeals, the Oregon Tax Court, or of any circuit court shall begin on the first Monday in January following the election of the judge.'
+      citation: 'ORS 1.305'
     schedule: 'or_court_judicial'
     track_set: 'or_court_judicial'
     partisan:
@@ -1791,7 +2396,17 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors137.html'
+        quote: '(1) The statutes that define offenses impose a duty upon the court having jurisdiction to pass sentence in accordance with this section or, for felonies committed on or after November 1, 1989, in accordance with rules of the Oregon Criminal Justice Commission unless otherwise specifically provided by law.'
+        citation: 'ORS 137.010(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors105.html'
+        quote: 'When a forcible entry is made upon any premises, or when an entry is made in a peaceable manner and possession is held by force, the person entitled to the premises may maintain in the county where the property is situated an action to recover the possession of the premises in the circuit court or before any justice of the peace of the county.'
+        citation: 'ORS 105.110'
     pay: null
     pay_range: null
     benefits: null

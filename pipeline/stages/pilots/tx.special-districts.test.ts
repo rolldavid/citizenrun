@@ -8,11 +8,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { txRules } from '@citizenrun/rules/states/tx';
 import { txBaseRules } from '@citizenrun/rules/states/tx/base';
 import { txSpecialDistrictsPart } from '@citizenrun/rules/states/tx/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { loadStatutePayFile } from '../../pay/data-files.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { currentStatuteRows, officePay } from '../expand/pay.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -21,6 +27,7 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 const TODAY = '2026-12-09';
 const NOW = new Date('2026-12-09T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'tx', 'special-districts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'tx');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -287,5 +294,235 @@ describe('Texas special districts', () => {
     expect(tracks.map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time])).toEqual([
       ['nonpartisan', '2028-01-19', '2028-02-18', '17:00'],
     ]);
+  });
+});
+
+describe('Texas statute pass, special-district', () => {
+  // The merged template folder (read by readTemplateFile) with the registered module, over the
+  // family's saved units (D-942 A1). Every expected value is copied by hand from the cited sections.
+  let merged: PilotRun;
+
+  const WATER_CODE = (chapter: string) =>
+    `https://tcss.legis.texas.gov/resources/WA/htm/WA.${chapter}.htm`;
+  const LIBRARY_CODE = 'https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm';
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: txRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((block) => block.offices)
+      .find((office) => office.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    expect(found, jurisdictionKey).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  type PowerRow = readonly [string, number, string | null, string | null];
+
+  function powerRows(jurisdictionKey: string): PowerRow[] {
+    const office = onlyOffice(jurisdictionKey);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]): PowerRow[] =>
+    powers
+      .map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote])
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    expect(text).toContain('Tex. Water Code § 53.107(a)(1), (2)');
+    expect(text).toContain("Tex. Local Gov't Code § 326.049(c)");
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Each board's entry names the powers its chapter and ch. 49 grant, with the granting passage;
+    // the expansion writes exactly those rows, in power-id order, in place of the type's defaults.
+    const cases: [string, string, [string, number, string, string][]][] = [
+      [
+        DENTON_MUD_4,
+        'municipal-utility-district-directors',
+        [
+          ['water-supply-rates', 3, WATER_CODE('49'), 'Tex. Water Code § 49.212(a)'],
+          ['property-tax-levy', 2, WATER_CODE('49'), 'Tex. Water Code § 49.107(b)'],
+          ['public-employee-bargaining', 3, WATER_CODE('49'), 'Tex. Water Code § 49.056(b)'],
+          ['public-fund-investment', 3, WATER_CODE('49'), 'Tex. Water Code § 49.156(a)'],
+        ],
+      ],
+      [
+        FRISCO_WEST_WCID,
+        'water-control-and-improvement-district-directors',
+        [
+          ['water-supply-rates', 3, WATER_CODE('51'), 'Tex. Water Code § 51.317'],
+          ['property-tax-levy', 2, WATER_CODE('49'), 'Tex. Water Code § 49.107(b)'],
+          ['public-employee-bargaining', 3, WATER_CODE('49'), 'Tex. Water Code § 49.056(b)'],
+          ['public-fund-investment', 3, WATER_CODE('49'), 'Tex. Water Code § 49.156(a)'],
+        ],
+      ],
+      [
+        DENTON_FWSD_6,
+        'fresh-water-supply-district-supervisors',
+        [
+          ['water-supply-rates', 3, WATER_CODE('53'), 'Tex. Water Code § 53.107(a)(1), (2)'],
+          ['property-tax-levy', 2, WATER_CODE('49'), 'Tex. Water Code § 49.107(b)'],
+          ['public-employee-bargaining', 3, WATER_CODE('49'), 'Tex. Water Code § 49.056(b)'],
+          ['public-fund-investment', 3, WATER_CODE('49'), 'Tex. Water Code § 49.156(a)'],
+        ],
+      ],
+      [
+        CALHOUN_DRAINAGE_6,
+        'drainage-district-directors-odd-years',
+        [
+          ['property-tax-levy', 3, WATER_CODE('56'), 'Tex. Water Code § 56.242(a)'],
+          ['public-employee-bargaining', 3, WATER_CODE('49'), 'Tex. Water Code § 49.056(b)'],
+          ['public-fund-investment', 3, WATER_CODE('49'), 'Tex. Water Code § 49.156(a)'],
+        ],
+      ],
+      [
+        CAMERON_DRAINAGE_1,
+        'drainage-district-directors',
+        [
+          ['property-tax-levy', 3, WATER_CODE('56'), 'Tex. Water Code § 56.242(a)'],
+          ['public-employee-bargaining', 3, WATER_CODE('49'), 'Tex. Water Code § 49.056(b)'],
+          ['public-fund-investment', 3, WATER_CODE('49'), 'Tex. Water Code § 49.156(a)'],
+        ],
+      ],
+      [
+        CANYON_LAKE_LIBRARY,
+        'library-district-trustees',
+        [
+          ['public-employee-bargaining', 3, LIBRARY_CODE, "Tex. Local Gov't Code § 326.049(c)"],
+          ['public-fund-investment', 3, LIBRARY_CODE, "Tex. Local Gov't Code § 326.066(a)"],
+        ],
+      ],
+    ];
+    for (const [unit, key, expected] of cases) {
+      const powers = entry(key).powers;
+      expect(
+        powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual(expected);
+      expect(powerRows(unit), key).toEqual(asRows(powers));
+    }
+    // The quote is the granting passage itself: § 53.107(a) has the board fix the water rate.
+    const fwsdRates = powerRows(DENTON_FWSD_6).find((r) => r[0] === 'water-supply-rates');
+    expect(fwsdRates?.[3]).toBe(
+      '(a) The board shall: (1) prescribe the terms on which water will be furnished; (2) fix the rate to be paid by users of water from the district; and',
+    );
+    // § 49.107(b): the voters authorize the maintenance tax and the board levies it, so the board
+    // holds the levy with the voters (relevance 2).
+    const mudTax = powerRows(DENTON_MUD_4).find((r) => r[0] === 'property-tax-levy');
+    expect(mudTax?.[3]).toContain("After such a tax has been authorized by the district's voters");
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A drainage district's list replaces the water-district-board default: it sells no water, so
+    // water-supply-rates is not carried.
+    for (const unit of [CALHOUN_DRAINAGE_6, CAMERON_DRAINAGE_1]) {
+      expect(
+        powerRows(unit).map((r) => r[0]),
+        unit,
+      ).not.toContain('water-supply-rates');
+    }
+    // An unclassified district keeps its placeholder, and special-district-other has no national
+    // default: no power row.
+    for (const unit of [DENTON_ESD_1, CAMERON_WID_10]) {
+      expect(onlyOffice(unit).placeholder, unit).toBe(true);
+      expect(powerRows(unit), unit).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // § 56.064(b): the odd-year drainage directors' terms begin on May 15 following the election.
+    const drainage = entry('drainage-district-directors-odd-years').term_start;
+    expect(drainage?.value).toEqual({ month: 5, day: 15, nth_weekday: null, year_offset: 0 });
+    expect(drainage?.citation).toBe('Tex. Water Code § 56.064(b)');
+    expect(drainage === null ? null : termStartDate(drainage.value, 2027)).toBe('2027-05-15');
+    // Chapters 49, 51, 53 and 54, the rest of ch. 56 and Local Gov't Code ch. 326 fix no day.
+    for (const key of [
+      'municipal-utility-district-directors',
+      'water-control-and-improvement-district-directors',
+      'fresh-water-supply-district-supervisors',
+      'drainage-district-directors',
+      'library-district-trustees',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', async () => {
+    type PayRow = [string | null, number | null, string | null, number | null];
+    const pay = (unit: string): PayRow => {
+      const o = onlyOffice(unit);
+      return [o.pay_kind, o.pay_amount_cents, o.pay_period, o.pay_annual_cents];
+    };
+    // § 49.060(a): "The board by resolution shall set the fees of office", within the legislators'
+    // per diem the Texas Ethics Commission sets: pay left to the body, no figure in the template.
+    for (const [unit, key] of [
+      [DENTON_MUD_4, 'municipal-utility-district-directors'],
+      [FRISCO_WEST_WCID, 'water-control-and-improvement-district-directors'],
+      [DENTON_FWSD_6, 'fresh-water-supply-district-supervisors'],
+      [CALHOUN_DRAINAGE_6, 'drainage-district-directors-odd-years'],
+      [CAMERON_DRAINAGE_1, 'drainage-district-directors'],
+    ] as const) {
+      expect(entry(key).pay, key).toEqual({ local: true });
+      expect(pay(unit), key).toEqual([null, null, null, null]);
+    }
+    // Local Gov't Code ch. 326 says nothing of a trustee's pay: not known yet.
+    expect(entry('library-district-trustees').pay).toBeNull();
+    expect(pay(CANYON_LAKE_LIBRARY)).toEqual([null, null, null, null]);
+
+    // § 49.060(a-1): the yearly fees may not exceed $7,200. The ceiling is the state's statute pay
+    // file's, joined in stage 4: a water district's office gets it as its maximum and no pay.
+    const file = await loadStatutePayFile('TX');
+    const inputs = { register: [], statute: currentStatuteRows([], file, 'TX').rows };
+    const mud = onlyOffice(DENTON_MUD_4);
+    const name = units.jurisdictions.find((j) => j.source_key === DENTON_MUD_4)?.name ?? '';
+    const joined = officePay({
+      office: {
+        source_key: mud.slug,
+        jurisdiction_key: DENTON_MUD_4,
+        jurisdiction_kind: 'special_district',
+        special_district_function: null,
+        unit_name: name,
+        population: null,
+        office_type_id: mud.office_type_id,
+        title: mud.title,
+        placeholder: false,
+      },
+      template: [],
+      county: null,
+      inputs,
+      now: NOW,
+    });
+    expect([
+      joined.columns.pay_kind,
+      joined.columns.pay_max_cents,
+      joined.columns.pay_max_period,
+      joined.columns.pay_max_annual_cents,
+    ]).toEqual([null, 720000, 'year', 720000]);
+    expect(joined.meta['pay_max_cents']?.source_url).toBe(WATER_CODE('49'));
   });
 });

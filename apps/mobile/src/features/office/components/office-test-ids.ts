@@ -41,6 +41,8 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per source row of the sources section. */
   sourcesOpen: 'office.sources-open',
   sourcesSheet: 'office.sources-sheet',
+  /** Base: one id per wash panel that opens its figure's footing. */
+  proofOpen: 'office.proof-open',
   /** Around the words that say how complete the record is, in the head of the sources section. */
   recordMark: 'office.record-mark',
   /** Base: one id per power. */

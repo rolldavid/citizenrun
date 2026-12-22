@@ -11,13 +11,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { okRules } from '@citizenrun/rules/states/ok';
 import { OK_COUNTY_PARTISAN, okCountiesPart } from '@citizenrun/rules/states/ok/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -371,5 +373,259 @@ describe('Oklahoma counties fragment', () => {
     const eligibility = attorney.eligibility?.map((e) => [e.kind, e.value]) ?? [];
     expect(eligibility).toContainEqual(['min_age', '28']);
     expect(eligibility).toContainEqual(['other', 'licensed attorney for at least five years']);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Oklahoma Statutes as the Legislature publishes each
+// title; every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ok');
+const OS = 'https://oklegislature.gov/OK_Statutes/CompleteTitles/';
+
+type PowerRow = [string, number];
+
+describe('Oklahoma statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: okRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's entry of this family with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = [
+      ...merged.template.template.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices),
+      ...merged.template.template.statewide,
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The board of county commissioners: its estimate of needs and probable income, ad valorem tax
+  // included, from which the county excise board computes the levy (68 O.S. § 3002(A)); the county
+  // highways and bridges (19 O.S. § 339(A)(3)); the county jail (57 O.S. § 41); the salaries of the
+  // elected county officers, set by the budget board where the County Budget Act applies (19 O.S.
+  // § 180.62(B)); approval of the county planning commission's plan (§ 865.58); and two of the five
+  // seats of the county board of health, which keeps the county health department (63 O.S. § 1-201).
+  const COMMISSION: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    ['zoning-land-use', 2],
+    ['public-health-programs', 1],
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [
+      OKLAHOMA_COUNTY,
+      'Oklahoma County Commissioner, District 1',
+      'county-commissioner-district-1',
+      COMMISSION,
+    ],
+    [
+      TULSA_COUNTY,
+      'Tulsa County Commissioner, District 2',
+      'county-commissioner-district-2',
+      COMMISSION,
+    ],
+    [
+      CIMARRON_COUNTY,
+      'Cimarron County Commissioner, District 3',
+      'county-commissioner-district-3',
+      COMMISSION,
+    ],
+    // 19 O.S. § 513: the charge and custody of the jail.
+    [TULSA_COUNTY, 'Tulsa County Sheriff', 'sheriff', [['jail-and-patrol', 3]]],
+    // 62 O.S. § 348(A): the county's money is invested as its board's written policy directs the
+    // treasurer.
+    [
+      CLEVELAND_COUNTY,
+      'Cleveland County Treasurer',
+      'county-treasurer',
+      [['public-fund-investment', 2]],
+    ],
+    // 68 O.S. § 2829(A): the assessor establishes the fair cash value.
+    [CIMARRON_COUNTY, 'Cimarron County Assessor', 'county-assessor', [['property-assessment', 3]]],
+    // 19 O.S. § 215.4: the district's prosecutions.
+    [
+      STATE,
+      'District Attorney, District 7',
+      'district-attorney-district-7',
+      [['charging-decisions', 3]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byTitle),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byTitle),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url?.startsWith(OS), `${title} ${row.power_id}`).toBe(true);
+      }
+    }
+    expect(powersOf(TULSA_COUNTY, 'Tulsa County Sheriff').map((r) => r.quote)).toEqual([
+      'The sheriff shall have the charge and custody of the jail of his county, and all the prisoners in the same, and shall keep such jail himself, or by his deputy or jailer, for whose acts he and his sureties shall be liable.',
+    ]);
+    expect(mergedEntry('sheriff').powers[0]?.citation).toBe('19 O.S. § 513');
+    expect(mergedEntry('sheriff').powers[0]?.source_url).toBe(`${OS}os19.pdf`);
+    const jail = mergedEntry('county-commissioner-district-1').powers.find(
+      (p) => p.power === 'police-jail-budget',
+    );
+    expect([jail?.citation, jail?.source_url]).toEqual(['57 O.S. § 41', `${OS}os57.pdf`]);
+    // The three commissioners sit on one board and carry one list.
+    for (const key of ['county-commissioner-district-2', 'county-commissioner-district-3']) {
+      expect(mergedEntry(key).powers, key).toEqual(
+        mergedEntry('county-commissioner-district-1').powers,
+      );
+    }
+    // Every district attorney of the merged run (the districts of the saved counties) carries the
+    // same grant, quoted the same.
+    const attorneys = merged.template.template.statewide.filter((o) =>
+      o.key.startsWith('district-attorney-district-'),
+    );
+    expect(attorneys.map((o) => o.key)).toEqual([
+      'district-attorney-district-1',
+      'district-attorney-district-7',
+      'district-attorney-district-14',
+      'district-attorney-district-21',
+    ]);
+    for (const attorney of attorneys) {
+      expect(attorney.powers, attorney.key).toEqual(
+        mergedEntry('district-attorney-district-7').powers,
+      );
+    }
+    expect(mergedEntry('district-attorney-district-7').powers[0]?.citation).toBe('19 O.S. § 215.4');
+  });
+
+  it('every district attorney of the fragment carries the same grant', async () => {
+    const attorneys = (await fragmentTemplateForTest(FRAGMENT)).template.statewide;
+    expect(attorneys).toHaveLength(27);
+    for (const attorney of attorneys) {
+      expect(attorney.office_type, attorney.key).toBe('district-attorney');
+      expect(attorney.powers, attorney.key).toEqual(
+        mergedEntry('district-attorney-district-7').powers,
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's list replaces its type's nine defaults. Not carried: building codes (19 O.S.
+    // §§ 863.44 and 868.17A give them only to the counties those acts reach), abatements and local
+    // wage standards (no section read grants them).
+    const commission = powersOf(OKLAHOMA_COUNTY, 'Oklahoma County Commissioner, District 1');
+    const commissionDefaults = defaults.get('county-commission');
+    for (const dropped of [
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+    ]) {
+      expect(commissionDefaults?.has(dropped), dropped).toBe(true);
+      expect(
+        commission.map((r) => r.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    // Carried at the statute's relevance, not the default's.
+    const relevance = (rows: typeof commission, id: string) =>
+      rows.find((r) => r.power_id === id)?.relevance;
+    expect(commissionDefaults?.get('zoning-land-use')).toBe(3);
+    expect(relevance(commission, 'zoning-land-use')).toBe(2);
+    expect(commissionDefaults?.get('public-health-programs')).toBe(3);
+    expect(relevance(commission, 'public-health-programs')).toBe(1);
+    expect(commission.every((r) => r.quote !== null)).toBe(true);
+    // The sheriff, the treasurer and the assessor keep their defaults' relevance, now quoted.
+    for (const [unit, title, type] of [
+      [TULSA_COUNTY, 'Tulsa County Sheriff', 'sheriff'],
+      [CLEVELAND_COUNTY, 'Cleveland County Treasurer', 'county-treasurer'],
+      [CIMARRON_COUNTY, 'Cimarron County Assessor', 'county-assessor'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? new Map<string, number>())]);
+      expect(
+        rows.every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // The county clerk: no section read gives the clerk a power of the list (each county has an
+    // appointed county election board, 26 O.S. §§ 2-110 to 2-112), and an empty list keeps the
+    // type's defaults, unquoted.
+    expect(mergedEntry('county-clerk').powers).toEqual([]);
+    const clerk = powersOf(CLEVELAND_COUNTY, 'Cleveland County Clerk');
+    expect(clerk.map((r) => [r.power_id, r.relevance, r.quote]).sort(byTitle)).toEqual(
+      [...(defaults.get('county-clerk') ?? new Map<string, number>())]
+        .map(([id, r]) => [id, r, null])
+        .sort(byTitle),
+    );
+    // The court clerk: no national default and no power of the list, so no row.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(mergedEntry('court-clerk').powers).toEqual([]);
+    expect(powersOf(CIMARRON_COUNTY, 'Cimarron County Court Clerk')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 19 O.S. § 131(B): the treasurer's term begins on the first Monday in July after the election.
+    expect(mergedEntry('county-treasurer').term_start).toEqual({
+      value: { month: 7, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      source_url: `${OS}os19.pdf`,
+      quote:
+        'The term of the county treasurer shall begin on the first Monday in July following the election',
+      citation: '19 O.S. § 131(B)',
+    });
+    const rule = mergedEntry('county-treasurer').term_start?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2026)).toBe('2027-07-05');
+    expect(rule === undefined ? null : termStartDate(rule, 2022)).toBe('2023-07-03');
+    // Every other county officer begins "on the first business day in January following" the
+    // election (§ 131(A), (B), (C)), which neither a fixed day nor a weekday of the month states,
+    // and the district attorney's term start (§ 215.20) is printed across a page break of the
+    // title: none is written.
+    for (const key of [
+      'county-commissioner-district-1',
+      'county-commissioner-district-2',
+      'county-commissioner-district-3',
+      'sheriff',
+      'county-clerk',
+      'court-clerk',
+      'county-assessor',
+      'district-attorney-district-7',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });

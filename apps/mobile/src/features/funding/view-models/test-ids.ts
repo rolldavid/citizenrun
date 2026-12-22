@@ -9,3 +9,10 @@ export const COMMITTEE_TEST_IDS = {
   topicLink: 'committee.topic-link',
   topicReport: 'committee.topic-report',
 } as const;
+
+/** The ids of the Funding section's depth parts: the campaign's spending, lobbying reports and sources. */
+export const FUNDING_DEPTH_TEST_IDS = {
+  groupSpending: 'funding.group-spending',
+  groupLobbying: 'funding.group-lobbying',
+  sources: 'funding.sources',
+} as const;

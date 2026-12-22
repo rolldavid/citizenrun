@@ -53,7 +53,8 @@ export function PostGrid({
     [posts.items, t],
   );
   // The grid draws nothing in the frame it takes to learn its width: `top` stands above it until
-  // the grid draws it itself.
+  // the box round them is laid out, and from then on the grid draws it. The box and the grid are
+  // told their sizes apart, so the one switch moves `top`: it is never drawn in both places.
   const [measured, setMeasured] = useState(false);
   const none = posts.items.length === 0 && posts.status === 'end';
   if (posts.status === 'loading') {
@@ -79,10 +80,10 @@ export function PostGrid({
         cells={cells}
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.
         status={none ? 'ready' : posts.status}
-        header={<View style={OVER_GRID}>{top}</View>}
+        header={measured ? <View style={OVER_GRID}>{top}</View> : null}
         empty={
           <ScrollView style={FILL} contentContainerStyle={[OVER_GRID, EMPTY_END]}>
-            {top}
+            {measured ? top : null}
             {empty}
           </ScrollView>
         }

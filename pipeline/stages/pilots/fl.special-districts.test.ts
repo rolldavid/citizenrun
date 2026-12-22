@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { flRules } from '@citizenrun/rules/states/fl';
 import { flSpecialDistrictsPart } from '@citizenrun/rules/states/fl/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -267,5 +268,162 @@ describe('Florida special districts', () => {
         o.key,
       ).toEqual([['resign_to_run', 's. 99.012(3)(a), F.S.']]);
     }
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/fl), expanded with the
+// registered Florida module over this family's saved units. Every expected value is written by hand
+// from the fragment's cited sections.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'fl');
+const STATUTE = (section: string) => `https://www.flsenate.gov/Laws/Statutes/2025/${section}`;
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+function byPower(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+// ss. 191.009(1), 191.008(2) and 191.006(16): fire-district-board has no national default, so these
+// are the commissioners' only rows.
+const FIRE_POWERS: readonly PowerRow[] = (
+  [
+    [
+      'property-tax-levy',
+      3,
+      'An elected board may levy and assess ad valorem taxes on all taxable property in the district to construct, operate, and maintain district facilities and services, to pay the principal of, and interest on, general obligation bonds of the district, and to provide for any sinking or other funds established in connection with such bonds.',
+      STATUTE('191.009'),
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The compensation and other conditions of employment of the officers and employees of the district shall be provided by the board.',
+      STATUTE('191.008'),
+    ],
+    [
+      'public-fund-investment',
+      3,
+      'To select as a depository for its funds any qualified public depository as defined in s. 280.02 which meets all the requirements of chapter 280 and has been designated by the Chief Financial Officer as a qualified public depository, upon such terms and conditions as to the payment of interest upon the funds deposited as the board deems just and reasonable.',
+      STATUTE('191.006'),
+    ],
+  ] as PowerRow[]
+).sort(byPower);
+
+// s. 582.20(2) and (9): the type's default (soil-water-conservation, 3) is carried with its quote,
+// and the supervisors' own staff is added.
+const SOIL_POWERS: readonly PowerRow[] = (
+  [
+    [
+      'soil-water-conservation',
+      3,
+      'To conduct agricultural best management practices demonstration projects and projects for the conservation, protection, and restoration of soil and water resources',
+      STATUTE('582.20'),
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The supervisors may also employ additional permanent and temporary staff, as needed, and determine their qualifications, duties, and compensation.',
+      STATUTE('582.20'),
+    ],
+  ] as PowerRow[]
+).sort(byPower);
+
+// s. 388.221(1): special-district-other has no national default.
+const MOSQUITO_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    3,
+    'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.',
+    STATUTE('388.221'),
+  ],
+];
+
+describe('Florida statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: flRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort(byPower),
+    );
+  }
+
+  function entryOf(blockKey: string) {
+    const block = merged.template.template.special_districts.find((b) => b.key === blockKey);
+    const [entry, ...rest] = block?.offices ?? [];
+    expect(rest, blockKey).toEqual([]);
+    if (entry === undefined) throw new Error(`no entry in ${blockKey}`);
+    return entry;
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(powersOf(SANIBEL_FIRE)).toEqual([FIRE_POWERS]);
+    expect(powersOf(BROWARD_SOIL)).toEqual([SOIL_POWERS]);
+    expect(powersOf(LEE_MOSQUITO)).toEqual([MOSQUITO_POWERS]);
+    // s. 418.304: the creating ordinance, not the statute, grants the trustees' powers, so the
+    // entry quotes none and its type has no default.
+    expect(entryOf('mobile-home-park-recreation-district').powers).toEqual([]);
+    expect(powersOf(PORT_MALABAR_RECREATION)).toEqual([[]]);
+    // A placeholder of a type with no default gets no power row.
+    expect(powersOf(PEMBROKE_HARBOR_CDD)).toEqual([[]]);
+    expect(powersOf(NORTH_BROWARD_HOSPITAL)).toEqual([[]]);
+  });
+
+  it('terms start as the law says', () => {
+    // s. 191.005(3): members "assume office 10 days following the member's election", an offset
+    // from the election day that no term-start rule states. ss. 582.18(1)(c) and 388.101(1): "the
+    // first Tuesday after the first Monday in January", which is the second Tuesday when January 1
+    // is a Tuesday, so no nth weekday states it. s. 418.302 names no day. No rule is written.
+    for (const blockKey of [
+      'independent-special-fire-control-district',
+      'soil-and-water-conservation-district',
+      'mosquito-control-district',
+      'mobile-home-park-recreation-district',
+    ]) {
+      expect(entryOf(blockKey).term_start, blockKey).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    type PayRow = [string | null, number | null, string | null, number | null, number | null];
+    function pay(jurisdictionKey: string): PayRow[] {
+      return officesOf(merged, jurisdictionKey).map((o): PayRow => [
+        o.pay_kind,
+        o.pay_amount_cents,
+        o.pay_period,
+        o.pay_annual_cents,
+        o.pay_max_cents,
+      ]);
+    }
+    // s. 191.005(4): a salary the board sets that "may not exceed $500 per month": the entry's pay
+    // is the board's, with its range up to $6,000 a year, and the office has no pay column.
+    const fire = entryOf('independent-special-fire-control-district');
+    expect(fire.pay).toEqual({ local: true });
+    expect([
+      fire.pay_range?.min_cents,
+      fire.pay_range?.max_cents,
+      fire.pay_range?.citation,
+    ]).toEqual([0, 600_000, 's. 191.005(4), F.S.']);
+    expect(pay(SANIBEL_FIRE)).toEqual([[null, null, null, null, null]]);
+    // s. 582.19(2) and s. 418.302(4): no compensation.
+    expect(pay(BROWARD_SOIL)).toEqual([['none', 0, 'year', 0, null]]);
+    expect(pay(PORT_MALABAR_RECREATION)).toEqual([['none', 0, 'year', 0, null]]);
+    // s. 388.141(1): a salary by unanimous vote up to $4,800 a year unless a special act allows
+    // more, so the board sets it and the fragment writes no range.
+    const mosquito = entryOf('mosquito-control-district');
+    expect([mosquito.pay, mosquito.pay_range]).toEqual([{ local: true }, null]);
+    expect(pay(LEE_MOSQUITO)).toEqual([[null, null, null, null, null]]);
   });
 });

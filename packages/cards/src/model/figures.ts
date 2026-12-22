@@ -1,8 +1,9 @@
 import { formatCompact, formatMoney, formatNumber, roundDiv } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
 import { measureText } from '../layout-text.ts';
+import { FACT_COLUMNS } from '../regions/facts.tsx';
 
 // Figures on a canvas (CARD-region-big-number): every builder writes a number through these.
 
@@ -51,4 +52,54 @@ export function bigNumberPrefix(aboutWord: string | null): number {
 export function overflowsBigSlot(value: string, aboutWord: string | null): boolean {
   const width = measureText(value, { face: 'bold', size: CANVAS.type.hero.min });
   return bigNumberPrefix(aboutWord) + width > HERO_INNER_WIDTH;
+}
+
+/** The most the law lets an office pay, and what that is paid per. */
+export type PayMaximum = { cents: number; period: 'year' | 'month' | 'meeting' | 'day' };
+
+/**
+ * The maximum a canvas says "up to" (D-317): the most the law allows, only where the pay itself is
+ * not known. `pay` is the office's pay as the canvas reads it; a pay that is known, an unpaid
+ * office included, beats its maximum, and a maximum with no period is not said.
+ */
+export function payUpTo(office: OfficeSummary, pay: object | null): PayMaximum | null {
+  if (pay !== null || office.payMaxCents === null || office.payMaxPeriod === null) {
+    return null;
+  }
+  return { cents: office.payMaxCents, period: office.payMaxPeriod };
+}
+
+/** The word before a pay maximum, set where the estimate word is set. */
+export function upToWord(t: TFunction): string {
+  return t('cards:figure.payUpTo');
+}
+
+/** The words that go with an electoral count: the figure tile's caption, or a fact's label. */
+export function electoralVotesWords(t: TFunction): string {
+  return t('cards:figure.electoralVotes');
+}
+
+/** True when a fact tile can draw `label` whole: within the label's budget and its column. */
+export function factLabelFits(label: string): boolean {
+  return (
+    Array.from(label).length <= CANVAS.budget.factLabel &&
+    measureText(label, { face: 'medium', size: CANVAS.type.small }) <= FACT_COLUMNS[0].width
+  );
+}
+
+/**
+ * The electoral votes that win an office, as a canvas draws them in `slot` in place of the votes
+ * to win; null for an office not won by electoral votes or with no count, and in a fact tile whose
+ * label has no room for the catalog's words: a canvas never draws a line cut.
+ */
+export function electoralVotesIn(
+  slot: 'big' | 'fact',
+  office: OfficeSummary,
+  t: TFunction,
+): number | null {
+  const votes = office.electoral?.electoralVotesToWin ?? null;
+  if (votes === null) {
+    return null;
+  }
+  return slot === 'big' || factLabelFits(electoralVotesWords(t)) ? votes : null;
 }

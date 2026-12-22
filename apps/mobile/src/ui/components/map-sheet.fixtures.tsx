@@ -72,6 +72,29 @@ const FIRE: Office = {
   href: '/office/fixture-fire-district-board',
 };
 
+// The pay itself is not known: the line says the most the law allows, after "up to" (D-317).
+const DISTRICT_2: Office = {
+  id: 'fixture-office-8',
+  illustration: 'city-council',
+  issueId: null,
+  title: 'County Council, District 2',
+  line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
+  result: null,
+  deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+  href: '/office/fixture-county-council-district-2',
+};
+// The President of an invented nation: the pay is known, and no filing date is.
+const PRESIDENT: Office = {
+  id: 'fixture-office-9',
+  illustration: 'us-president',
+  issueId: null,
+  title: 'President',
+  line: 'Fixture Nation, US · pays $400,000 a year',
+  result: null,
+  deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+  href: '/office/fixture-president',
+};
+
 const OFFICES: readonly Office[] = [COUNCIL, TREASURER, WATER, CLERK, SCHOOLS, FIRE];
 
 const SHARED = {
@@ -185,6 +208,18 @@ export const STATES = {
     ],
     testID: 'gallery.map-sheet-won-by-unofficial',
   },
+  // A row whose pay is known only as its maximum leads the list.
+  payUpTo: {
+    ...SHARED,
+    offices: [DISTRICT_2, COUNCIL, TREASURER, WATER, CLERK, SCHOOLS],
+    testID: 'gallery.map-sheet-pay-up-to',
+  },
+  // The President's row leads the list.
+  president: {
+    ...SHARED,
+    offices: [PRESIDENT, COUNCIL, TREASURER, WATER, CLERK, SCHOOLS],
+    testID: 'gallery.map-sheet-president',
+  },
 } as const satisfies Readonly<Record<string, MapSheetProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
@@ -205,4 +240,6 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   wonBy: WELL,
   unopposed: WELL,
   wonByUnofficial: WELL,
+  payUpTo: WELL,
+  president: WELL,
 };

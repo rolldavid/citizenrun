@@ -1,5 +1,8 @@
 import { districtMapModel } from '@/lib/view-models/district-map';
+import { officeDepthOf } from '@/lib/view-models/depth';
+import type { OfficeDepth } from '@/lib/view-models/depth.types';
 import type {
+  DealInput,
   MapMeta,
   OfficeCandidateView,
   Issue,
@@ -130,6 +133,16 @@ export function declaredRunnerEntry(declaration: PublicDeclarationView): {
   };
 }
 
+/** The deal line's inputs from the depth facts: the pay maximum and the electoral votes (L-deal-line). */
+export function dealDepthOf(depth: OfficeDepth): Required<Pick<DealInput, 'payMax' | 'electoral'>> {
+  const { max, maxPeriod } = depth.pay;
+  return {
+    payMax:
+      max.value === null || maxPeriod === null ? null : { cents: max.value, period: maxPeriod },
+    electoral: depth.electoral === null ? null : { votesToWin: depth.electoral.votesToWin },
+  };
+}
+
 /**
  * The office page's ready data from its queries, without the social members the hook adds; the
  * office itself is passed through unchanged.
@@ -138,6 +151,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
   const { office, callbacks, fieldReport, signedIn } = input;
   return {
     office,
+    depth: officeDepthOf(office),
     actions: {
       ...runStateFor(office, true),
       following: office.viewer.following,

@@ -63,6 +63,7 @@ export * from './flag';
 export * from './confidence-badge';
 export * from './source-link';
 export * from './sources-sheet';
+export * from './field-proof-sheet';
 export * from './prose';
 export * from './photo-credit';
 export * from './stat-row';

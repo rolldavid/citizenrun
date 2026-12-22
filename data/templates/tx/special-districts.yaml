@@ -65,7 +65,27 @@ special_districts:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
           quote: A candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 144.002
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: A district may adopt and enforce all necessary charges, mandatory fees, or rentals, in addition to taxes, for providing or making available any district facility or service
+            citation: Tex. Water Code § 49.212(a)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: An operation and maintenance tax may not be levied by a district until it is approved by a majority of the electors voting at an election held for that purpose. After such a tax has been authorized by the district's voters, the board shall be authorized to levy the tax and have it assessed and collected as other district taxes.
+            citation: Tex. Water Code § 49.107(b)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (b) The board may delegate to the general manager the authority to employ all persons necessary for the proper handling of the business and operation of the district and to determine the compensation to be paid all employees other than the general manager.
+            citation: Tex. Water Code § 49.056(b)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (a) The board, by order or resolution, shall designate one or more banks or savings associations within the state to serve as the depository for the funds of the district.
+            citation: Tex. Water Code § 49.156(a)
         # Fees of office for each day of service, set by the board by resolution (§ 49.060).
         pay:
           local: true
@@ -155,7 +175,27 @@ special_districts:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
           quote: A candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 144.002
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.51.htm
+            quote: The board may make, establish, and collect maintenance and operation charges for service on the basis of the quantity of water furnished or appropriate measure of the service rendered.
+            citation: Tex. Water Code § 51.317
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: An operation and maintenance tax may not be levied by a district until it is approved by a majority of the electors voting at an election held for that purpose. After such a tax has been authorized by the district's voters, the board shall be authorized to levy the tax and have it assessed and collected as other district taxes.
+            citation: Tex. Water Code § 49.107(b)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (b) The board may delegate to the general manager the authority to employ all persons necessary for the proper handling of the business and operation of the district and to determine the compensation to be paid all employees other than the general manager.
+            citation: Tex. Water Code § 49.056(b)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (a) The board, by order or resolution, shall designate one or more banks or savings associations within the state to serve as the depository for the funds of the district.
+            citation: Tex. Water Code § 49.156(a)
         # Fees of office for each day of service, set by the board by resolution (§ 49.060).
         pay:
           local: true
@@ -241,7 +281,27 @@ special_districts:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
           quote: A candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 144.002
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.53.htm
+            quote: '(a) The board shall: (1) prescribe the terms on which water will be furnished; (2) fix the rate to be paid by users of water from the district; and'
+            citation: Tex. Water Code § 53.107(a)(1), (2)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: An operation and maintenance tax may not be levied by a district until it is approved by a majority of the electors voting at an election held for that purpose. After such a tax has been authorized by the district's voters, the board shall be authorized to levy the tax and have it assessed and collected as other district taxes.
+            citation: Tex. Water Code § 49.107(b)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (b) The board may delegate to the general manager the authority to employ all persons necessary for the proper handling of the business and operation of the district and to determine the compensation to be paid all employees other than the general manager.
+            citation: Tex. Water Code § 49.056(b)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (a) The board, by order or resolution, shall designate one or more banks or savings associations within the state to serve as the depository for the funds of the district.
+            citation: Tex. Water Code § 49.156(a)
         # Fees of office for each day of service, set by the board by resolution (§ 49.060).
         pay:
           local: true
@@ -324,7 +384,24 @@ special_districts:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
           quote: A candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 144.002
-        powers: []
+        # A drainage district supplies no water, so the type's water-rates default is not carried;
+        # its maintenance tax is the board's own (§ 56.242(a)), which ch. 49 yields to (§ 49.002(a)).
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: (a) The board shall have a tax assessed and collected on district property sufficient to maintain, repair, and preserve district improvements and to pay legal debts, demands, and obligations of the district
+            citation: Tex. Water Code § 56.242(a)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (b) The board may delegate to the general manager the authority to employ all persons necessary for the proper handling of the business and operation of the district and to determine the compensation to be paid all employees other than the general manager.
+            citation: Tex. Water Code § 49.056(b)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (a) The board, by order or resolution, shall designate one or more banks or savings associations within the state to serve as the depository for the funds of the district.
+            citation: Tex. Water Code § 49.156(a)
         pay:
           local: true
         pay_range: null
@@ -390,7 +467,24 @@ special_districts:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
           quote: A candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 144.002
-        powers: []
+        # A drainage district supplies no water, so the type's water-rates default is not carried;
+        # its maintenance tax is the board's own (§ 56.242(a)), which ch. 49 yields to (§ 49.002(a)).
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: (a) The board shall have a tax assessed and collected on district property sufficient to maintain, repair, and preserve district improvements and to pay legal debts, demands, and obligations of the district
+            citation: Tex. Water Code § 56.242(a)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (b) The board may delegate to the general manager the authority to employ all persons necessary for the proper handling of the business and operation of the district and to determine the compensation to be paid all employees other than the general manager.
+            citation: Tex. Water Code § 49.056(b)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+            quote: (a) The board, by order or resolution, shall designate one or more banks or savings associations within the state to serve as the depository for the funds of the district.
+            citation: Tex. Water Code § 49.156(a)
         # Fees of office for each day of service, set by the board by resolution (§ 49.060).
         pay:
           local: true
@@ -558,7 +652,17 @@ special_districts:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
           quote: A candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 144.002
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: (c) The board shall determine the term of office and compensation of any employee and consultant by contract or by resolution of the board.
+            citation: Tex. Local Gov't Code § 326.049(c)
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: (a) The board shall designate one or more banks inside or outside of the district to serve as the depository for district money.
+            citation: Tex. Local Gov't Code § 326.066(a)
         pay: null
         pay_range: null
         benefits: null

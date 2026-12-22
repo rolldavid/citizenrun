@@ -272,6 +272,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
                   }
                 : {}),
               seatPartisan: seatOffice.data?.partisan ?? null,
+              seatOffice: seatOffice.data ?? null,
               openExternal: (url) => {
                 void links.openExternal(url);
               },

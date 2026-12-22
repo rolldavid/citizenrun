@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
@@ -36,7 +36,15 @@ export type RecordSectionProps = {
     lines: readonly string[];
     summary: RecordSummaryProps | null;
     composition: string[] | null;
+    /** What stands under the body's own lines: its attendance and its committee seats, drawn by the host. */
+    depth?: ReactNode;
   }[];
+  /** The control that keeps only the viewer's topics, drawn by the host; none for a viewer with no issues. */
+  lens?: ReactNode;
+  /** The executive actions of an office that takes them, drawn by the host. */
+  executive?: ReactNode;
+  /** The disclosures and ethics records, drawn by the host. */
+  documents?: ReactNode;
   /** The topics, in the order sent. */
   topics: readonly RecordTopicProps[];
   footers: RecordFootersProps;
@@ -67,15 +75,19 @@ const BODY_PART: ViewStyle = { marginTop: space.x3 };
 const TOPIC: ViewStyle = { marginTop: space.x6 };
 const UNDER_RULE: ViewStyle = { marginTop: space.x4 };
 const AFTER_TOPICS: ViewStyle = { marginTop: space.x6 };
+// The lens at the end of its own row under the heading.
+const LENS: ViewStyle = { marginTop: space.x3, alignItems: 'flex-end' };
 // The list of topics at its own width, at the start of the column.
 const SELECT: ViewStyle = { alignSelf: 'stretch', maxWidth: size.rightColumn };
 
 /**
  * C-RecordSection: the frame of a person's Record section. The heading with the link to how it is
  * counted; the coverage line of a record that cannot be shown in full; each body with its as-of
- * line, its summary and what its counted votes are made of; the topics in the order sent, each
- * after a rule; the owner's list of other topics; and the fixed footers. One column, nothing
- * sticky. A combined profile can open the supporting votes under the summary.
+ * line, its summary, what its counted votes are made of, and its attendance and committee seats;
+ * the executive actions and the filed documents, each a group of its own; the topics in the order
+ * sent, each after a rule, with the control that keeps only the viewer's topics under the heading;
+ * the owner's list of other topics; and the fixed footers. One column, nothing sticky. A combined
+ * profile keeps the lead in view and opens the rest under the summary.
  * No topic is reordered, colored or grouped by how its counts fall, and
  * the section carries no score and no party label for the person.
  */
@@ -87,6 +99,9 @@ export function RecordSection({
   topics,
   footers,
   ownerReply,
+  lens = null,
+  executive = null,
+  documents = null,
   partTestIDs,
   headingLevel,
   testID,
@@ -101,8 +116,17 @@ export function RecordSection({
     topics.length > 0 &&
     ownerReply === null &&
     footers.note === null;
+  const hasDepth = (body: RecordSectionProps['bodies'][number]): boolean =>
+    body.depth !== undefined && body.depth !== null && body.depth !== false;
+  const groups = (
+    <>
+      {executive === null ? null : <View style={BLOCK}>{executive}</View>}
+      {documents === null ? null : <View style={BLOCK}>{documents}</View>}
+    </>
+  );
   const detail = (
     <>
+      {preview && lens !== null ? <View style={LENS}>{lens}</View> : null}
       {preview && first.summary ? (
         <View style={LINES}>
           {first.summary.topics.map((line, index) => (
@@ -122,6 +146,12 @@ export function RecordSection({
           <CompositionLine lines={first.composition} testID={partTestIDs.composition} />
         </View>
       ) : null}
+      {preview && hasDepth(first) ? (
+        <View style={BLOCK}>
+          <GroupCard>{first.depth}</GroupCard>
+        </View>
+      ) : null}
+      {preview ? groups : null}
       {topics.map((topic) => (
         <View key={topic.testID} style={TOPIC}>
           <Rule variant="soft" />
@@ -147,6 +177,7 @@ export function RecordSection({
           />
         }
       />
+      {preview || lens === null ? null : <View style={LENS}>{lens}</View>}
       {coverage === null ? null : (
         <View style={AFTER_HEADER}>
           <RecordCoverage {...coverage} />
@@ -156,7 +187,8 @@ export function RecordSection({
         body.name === null &&
         body.lines.length === 0 &&
         body.summary === null &&
-        !body.composition?.length ? null : (
+        !body.composition?.length &&
+        !hasDepth(body) ? null : (
           <View key={body.id} style={at === 0 && coverage === null ? AFTER_HEADER : BLOCK}>
             <GroupCard>
               {body.name === null ? null : <Text role="bodyStrong">{body.name}</Text>}
@@ -194,10 +226,25 @@ export function RecordSection({
                   </View>
                 </View>
               )}
+              {preview || !hasDepth(body) ? null : (
+                <View
+                  style={
+                    body.name === null &&
+                    body.lines.length === 0 &&
+                    body.summary === null &&
+                    !body.composition?.length
+                      ? null
+                      : BODY_PART
+                  }
+                >
+                  {body.depth}
+                </View>
+              )}
             </GroupCard>
           </View>
         ),
       )}
+      {preview ? null : groups}
       {preview ? (
         <View style={BODY_PART}>
           <ProfileDisclosure kind="record">

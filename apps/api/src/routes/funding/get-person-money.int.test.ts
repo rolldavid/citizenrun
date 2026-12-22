@@ -545,6 +545,9 @@ describe('GET /v1/people/:id/money', () => {
       name: person.name,
       scope: 'federal',
       scopes: ['federal'],
+      scopeViews: [
+        { scope: 'federal', level: 'federal', name: null, system: 'Federal Election Commission' },
+      ],
       coverage: 'not_covered',
       coverageLine: { template: 'money.not_covered', values: {} },
       seat: null,
@@ -660,6 +663,16 @@ describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform tota
     const wa = await moneyOf(m.federalAndWa.id, '?scope=WA');
     expect(wa.scope).toBe('WA');
     expect(wa.scopes).toEqual(['federal', 'WA']);
+  });
+
+  it('state and local scopes carry level, name and system', async () => {
+    const money = await moneyOf(m.federalAndWa.id);
+    expect(money.scopeViews).toEqual([
+      { scope: 'federal', level: 'federal', name: null, system: 'Federal Election Commission' },
+      // The state's stored jurisdiction name and the publisher the WA hosts' credit names.
+      { scope: 'WA', level: 'state', name: 'Fixture WA', system: m.waAgency },
+    ]);
+    expect(money.scopeViews.map((v) => v.scope)).toEqual(money.scopes);
   });
 
   it('a state legislator with only state rows answers the state scope', async () => {
@@ -1122,6 +1135,12 @@ describe('GET /v1/people/:id/money, local scopes', () => {
     const money = await moneyOf(m.federalAndWa.id);
     expect(money.scopes).toEqual(['federal', 'WA', 'ZZ', 'WA-SEA', 'ZZ-TOWN']);
     expect(money.scope).toBe('federal');
+    // A local scope stores no name, so none is sent; a host no credit covers names no system.
+    expect(money.scopeViews.slice(2)).toEqual([
+      { scope: 'ZZ', level: 'state', name: 'Fixture ZZ', system: null },
+      { scope: 'WA-SEA', level: 'local', name: null, system: null },
+      { scope: 'ZZ-TOWN', level: 'local', name: null, system: null },
+    ]);
     const local = await moneyOf(m.federalAndWa.id, '?scope=ZZ-TOWN');
     expect(local.scope).toBe('ZZ-TOWN');
     expect(local.scopes).toEqual(money.scopes);

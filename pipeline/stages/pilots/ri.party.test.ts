@@ -10,13 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riRules } from '@citizenrun/rules/states/ri';
 import { riHolidays } from '@citizenrun/rules/states/ri/holidays';
 import { riPartyPart } from '@citizenrun/rules/states/ri/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -27,6 +29,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-16';
 const NOW = new Date('2026-12-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ri', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ri');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ri', 'party');
 const RULES_FIXTURES = join(repoRoot(), 'packages', 'rules', 'src', '__fixtures__', 'ri', 'party');
 const STATUTES = 'https://webserver.rilegislature.gov/Statutes/TITLE17';
@@ -354,6 +357,151 @@ describe('Rhode Island party family', () => {
       const text = await readFile(join(RULES_FIXTURES, name), 'utf8');
       expect(text, name).not.toContain('2028-06-26');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
+    }
+  });
+});
+
+describe('Rhode Island statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, Newport and Providence Counties. Every expected value is written
+  // by hand from R.I. Gen. Laws §§ 17-12-8, 17-14-1.1 and 17-14-2 and R.I. Const. art. III, §§ 1
+  // and 2 on the General Assembly's hosts.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  const CONSTITUTION = 'https://rilegislature.gov/riconstitution/Constitution/C03.aspx';
+  /** The entry's three rows, then the two common `other` rows its kinds leave in place. */
+  const ROWS = [
+    [
+      'residency',
+      'a qualified elector of the ward or town',
+      `${STATUTES}/17-12/17-12-8.htm`,
+      'No member of a ward, town, or district committee shall hold or continue to hold membership on the ward, town, or district committee, unless that member is a qualified elector of the ward, town, or district.',
+    ],
+    [
+      'registered_voter',
+      'qualified to vote in the party primary within the ward or town when the declaration is filed',
+      `${STATUTES}/17-14/17-14-2.htm`,
+      'No person shall be eligible to file a declaration of candidacy, or be eligible to be a candidate or be eligible to be voted for or to be nominated or elected in a party primary unless the person, at the time of filing the declaration, is qualified to vote in a primary within the district for the office which he or she seeks.',
+    ],
+    [
+      'party_member',
+      'not a member of another political party within ninety days of filing the declaration of candidacy',
+      `${STATUTES}/17-14/17-14-1.1.htm`,
+      'Whenever any person seeks elective office, that person shall not have been a member of a political party other than the declared political party within ninety (90) days of the filing of their declaration of candidacy',
+    ],
+    [
+      'other',
+      'a qualified elector for the office',
+      CONSTITUTION,
+      'No person shall hold any civil office unless that person be a qualified elector for such office.',
+    ],
+    [
+      'other',
+      'not convicted of, and no plea of nolo contendere to, a felony, or a misdemeanor resulting in a jail sentence of six months or more',
+      CONSTITUTION,
+      'An elector shall be disqualified as a candidate for elective or appointive state or local office or from holding such office if such elector has been convicted of or plead nolo contendere to a felony or if such elector has been convicted or plead nolo contendere to a misdemeanor resulting in a jail sentence of six months or more, either suspended or to be served.',
+    ],
+  ] as const;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'RI',
+      officeTypeIds,
+      powerIds,
+      rules: riRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: riRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual([KEY]);
+
+    // Written explicitly: members hold office "from the date of their election" (§ 17-12-8(b)),
+    // the primary, whose day no month and day or nth weekday states (§ 17-15-1): no term start.
+    const [written] = committee.offices;
+    expect(written && 'term_start' in written).toBe(true);
+    expect(written?.term_start).toBeNull();
+    const [entry] = merged.party_committee.offices;
+    expect(entry?.term_start).toBeNull();
+    expect(entry?.term_years).toBeNull();
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+
+    // The election code's qualifications, unchanged by the pass (chapters 12 and 14 read whole):
+    // an elector of the ward or town, a qualified primary voter, ninety days in no other party.
+    expect(
+      entry?.eligibility.map((e) => [e.kind, e.value, e.source_url, e.quote, e.citation]),
+    ).toEqual([
+      [...ROWS[0], 'R.I. Gen. Laws § 17-12-8(a)'],
+      [...ROWS[1], 'R.I. Gen. Laws § 17-14-2(a)'],
+      [...ROWS[2], 'R.I. Gen. Laws § 17-14-1.1'],
+    ]);
+    expect(entry?.job_restrictions).toEqual([]);
+
+    // Each party office of the two counties carries the entry's rows, then the statewide family's
+    // two common `other` rows (art. III, §§ 1 and 2), a kind the entry does not set; the common
+    // registered-voter row gives way to the entry's. The harness grounds nothing, so each row is
+    // low.
+    const rows = ROWS.map(([kind, value, sourceUrl, quote]) => ({
+      kind,
+      value,
+      quote,
+      source_url: sourceUrl,
+      confidence: 'low',
+    }));
+    const partyKeys = mergedRun.expand.jurisdictions
+      .filter((j) => j.kind === 'party')
+      .map((j) => j.source_key);
+    expect(partyKeys).toHaveLength(COUNTIES.length * PARTIES.length);
+    for (const [geoid, county] of COUNTIES) {
+      for (const [party, label] of PARTIES) {
+        const key = `party:RI:${geoid}:${party}`;
+        const offices = officesOf(mergedRun, key);
+        expect(
+          offices.map((o) => [
+            o.title,
+            o.office_type_id,
+            o.seats,
+            o.term_years,
+            o.party_selection,
+            o.placeholder,
+          ]),
+          key,
+        ).toEqual([
+          [
+            `${county} ${label} Party Ward and Town Committee Member`,
+            'party-precinct-committee',
+            1,
+            null,
+            'primary_ballot',
+            true,
+          ],
+        ]);
+        for (const office of offices) {
+          expect(office.eligibility ?? [], office.title).toEqual(rows);
+          expect(
+            electionsOf(mergedRun, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+            office.title,
+          ).toEqual([
+            ['2026-09-09', 'primary', party],
+            ['2028-09-12', 'primary', party],
+          ]);
+        }
+      }
     }
   });
 });

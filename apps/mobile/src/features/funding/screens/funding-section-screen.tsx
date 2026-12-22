@@ -17,12 +17,17 @@ import { Skeleton } from '@/ui/components/skeleton';
 import {
   presentFundingPeriod,
   presentFundingScope,
+  presentLobbyingGroup,
+  presentLobbyingRowDetail,
   presentMoneyRowDetail,
+  presentMoneySources,
+  presentSpendingRowDetail,
 } from '@/ui/present/present-funding';
 import type {
   FundingT,
   ReportControl,
   ShowAllState,
+  SpendingRowShape,
   TopicRowsGroupState,
 } from '@/ui/present/present-funding';
 import { presentLine } from '@/ui/present/present-line';
@@ -32,14 +37,25 @@ import { size, space } from '@/ui/tokens';
 import { FUNDING_TEST_IDS, REPORT_SHEET_TEST_ID } from '../components/funding-ids';
 import { errorSentence, useFundingWords } from '../components/funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
+import { MoneySources } from '../components/money-sources';
 import { ReportSheetHost } from '../components/report-sheet-host';
 import { FUNDING_GROUPS } from '../view-models/constants';
 import { allKey } from '../view-models/funding-section.build';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
+import { FUNDING_DEPTH_TEST_IDS } from '../view-models/test-ids';
 import { useFundingSection } from '../view-models/use-funding-section';
 
 /** The groups of rows the section shows while it loads. */
 const LOADING_GROUPS = 3;
+
+/** Where the page that says how things are counted says how donors are grouped. */
+const SOURCES_METHOD_HREF = '/how-we-count#sources';
+
+/**
+ * The detail that is shown: a money row's, a payment's or a lobbying report's, by the key of its
+ * row; `open` false while the sheet leaves. One at a time.
+ */
+type ShownDetail = { kind: 'row' | 'payment' | 'lobbying'; key: string; open: boolean };
 
 // One column, no wider than a column of long-form text: the width the ready section keeps.
 const SECTION: ViewStyle = { alignSelf: 'stretch', width: '100%', maxWidth: size.longForm };
@@ -152,6 +168,22 @@ function focusedRow(data: FundingSectionData): MoneyRow | null {
   return row === null || row.underReview ? null : row;
 }
 
+/** The payment row with this key and the heading of the spending it stands under, in any period. */
+function findPayment(
+  data: FundingSectionData,
+  key: string,
+): { row: SpendingRowShape; heading: RenderedLine } | null {
+  for (const period of data.money.periods) {
+    for (const purpose of period.spending?.purposes ?? []) {
+      const row = purpose.rows.find((each) => each.key === key);
+      if (row !== undefined && period.spending !== null) {
+        return { row, heading: period.spending.heading };
+      }
+    }
+  }
+  return null;
+}
+
 /** A report control that closes the row's detail before it opens the sheet: one overlay at a time. */
 function afterClosing(control: ReportControl, close: () => void): ReportControl {
   if (control === null || 'href' in control || 'disabled' in control) {
@@ -184,7 +216,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
     data.scope?.onSelect(value);
   };
   const scope = presentFundingScope(
-    data.scope === null ? null : { ...data.scope, onSelect: selectScope },
+    data.scope === null ? null : { ...data.scope, onSelect: selectScope, views: money.scopeViews },
     funding,
   );
 
@@ -196,8 +228,8 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   // The row whose detail is shown; `open` false while the sheet leaves.
   const canLand = !hasChosenScope && !periodLoading;
   const landing = canLand ? focusedRow(data) : null;
-  const [detail, setDetail] = useState<{ key: string; open: boolean } | null>(() =>
-    landing === null ? null : { key: landing.key, open: true },
+  const [detail, setDetail] = useState<ShownDetail | null>(() =>
+    landing === null ? null : { kind: 'row', key: landing.key, open: true },
   );
   // The hook drops the open groups on selection, even if the last answer stays on screen.
   const [previousScope, setPreviousScope] = useState(requestedScope);
@@ -213,7 +245,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   useEffect(() => {
     if (landingKey === null || landed.current) return;
     landed.current = true;
-    setDetail({ key: landingKey, open: true });
+    setDetail({ kind: 'row', key: landingKey, open: true });
   }, [landingKey]);
   // A link to a line with no row of its own lands on the section.
   const frame = useRef<ViewInstance>(null);
@@ -225,6 +257,21 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   };
 
   const period = money.periods.find((each) => each.cycle === selectedCycle) ?? null;
+  // Where the selected period's money comes from, with the filing the breakdown was read from.
+  const sources =
+    period === null || period.coverageLine !== null
+      ? { props: null, dropped: 0 }
+      : presentMoneySources(period.sourceLines, funding, ctx, {
+          methodHref: SOURCES_METHOD_HREF,
+          receipt: period.sources,
+          testID: FUNDING_DEPTH_TEST_IDS.sources,
+        });
+  // The reports filed with the state about the person belong to the scope, not to a period.
+  const lobbying = presentLobbyingGroup(money.lobbying, funding, {
+    onOpenRow: (key) => {
+      setDetail({ kind: 'lobbying', key, open: true });
+    },
+  });
   let periodProps = null;
   let periodDropped = 0;
   if (period !== null) {
@@ -264,7 +311,10 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       stateSiteUrl: money.stateSiteUrl,
       focusedRowKey: landingKey ?? firstTopicRowKey,
       onOpenRow: (row) => {
-        setDetail({ key: row.key, open: true });
+        setDetail({ kind: 'row', key: row.key, open: true });
+      },
+      onOpenPayment: (key) => {
+        setDetail({ kind: 'payment', key, open: true });
       },
       showAll,
       expanded: open,
@@ -284,7 +334,10 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       onClearTopicRows: data.committees?.onClear ?? nothing,
     });
     periodDropped = presented.dropped;
-    periodProps = presented.props;
+    periodProps =
+      sources.props === null
+        ? presented.props
+        : { ...presented.props, sources: <MoneySources {...sources.props} /> };
   }
 
   const periods = money.periods.map((each) => ({
@@ -297,10 +350,16 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
   const notShown = worded(money.notShown, funding);
   const footer = worded(money.footer, funding);
   const dropped =
-    periodDropped + coverage.dropped + seat.dropped + notShown.dropped + footer.dropped;
+    periodDropped +
+    sources.dropped +
+    lobbying.dropped +
+    coverage.dropped +
+    seat.dropped +
+    notShown.dropped +
+    footer.dropped;
 
-  const row = periodLoading || detail === null ? null : findRow(data, detail.key);
-  const detailProps =
+  const row = periodLoading || detail?.kind !== 'row' ? null : findRow(data, detail.key);
+  const rowDetail =
     row === null || row.underReview || detail === null
       ? null
       : presentMoneyRowDetail(row, funding, ctx, {
@@ -315,6 +374,31 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
           share: null,
           testID: FUNDING_TEST_IDS.detail,
         });
+  // A payment's or a lobbying report's detail: its sentence again and the filing it was read from.
+  const filedBind =
+    periodLoading || detail === null
+      ? null
+      : {
+          open: detail.open,
+          onClose: closeDetail,
+          onOpenLink: data.onOpenLink,
+          testID: FUNDING_TEST_IDS.detail,
+        };
+  const payment =
+    filedBind === null || detail?.kind !== 'payment' ? null : findPayment(data, detail.key);
+  const report =
+    filedBind === null || detail?.kind !== 'lobbying'
+      ? undefined
+      : money.lobbying.find((each) => each.key === detail.key);
+  const detailProps =
+    rowDetail ??
+    (filedBind === null
+      ? null
+      : payment !== null
+        ? presentSpendingRowDetail(payment.row, payment.heading, funding, filedBind)
+        : report !== undefined
+          ? presentLobbyingRowDetail(report, funding, ctx, filedBind)
+          : null);
 
   return (
     <View
@@ -326,6 +410,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
         title={t('funding:ui.section.title')}
         method={{ label: t('funding:ui.section.method'), href: data.methodHref }}
         {...(scope === undefined ? {} : { scope })}
+        lobbying={lobbying.group}
         periodLoading={periodLoading}
         coverageLine={coverage.text}
         seatLine={seat.text}

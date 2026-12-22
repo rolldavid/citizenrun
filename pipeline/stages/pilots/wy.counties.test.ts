@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wyRules } from '@citizenrun/rules/states/wy';
 import {
   WY_COUNTY_COMMISSION,
   WY_COUNTY_OFFICERS,
@@ -18,11 +19,11 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appliesTo } from '../expand/offices.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -308,6 +309,248 @@ describe('Wyoming counties fragment', () => {
         officesOf(run, key).filter((o) => o.placeholder),
         key,
       ).toEqual([]);
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: each county office's powers are quoted from the Wyoming Statutes as the Legislature
+// publishes them (titles 9, 18, 22, 35 and 39), and every expected value is written by hand from
+// those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'wy');
+const TITLE = (n: string) => `https://wyoleg.gov/statutes/compress/title${n}.pdf`;
+
+type PowerRow = [string, number];
+
+/** Rows in the expansion's order: by power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+type Cited = [power: string, relevance: number, title: string, citation: string];
+
+// 18-5-201(a) zoning in the unincorporated county; 35-9-121(a)(i) building standards adopted by
+// the county's resolution, with local enforcement granted by the state fire marshal; 18-3-602(b)
+// the sheriff's deputies at a salary the board fixes; 35-1-304(d) the board funds the health
+// department's budget; 18-3-504(a)(vi) county roads; 39-13-104(b)(i) the county levy up to twelve
+// mills; 18-3-107(e) the officers' deputies at salaries the board sets; 39-13-102(c) the board
+// sits as the county board of equalization, appealable to the state board; 18-8-102(b) the board
+// levies for the county hospital its trustees run.
+const COMMISSION: Cited[] = [
+  ['zoning-land-use', 3, '18', 'W.S. 18-5-201(a)'],
+  ['building-energy-codes', 2, '35', 'W.S. 35-9-121(a)(i)'],
+  ['police-jail-budget', 2, '18', 'W.S. 18-3-602(b)'],
+  ['public-health-programs', 2, '35', 'W.S. 35-1-304(d)'],
+  ['local-transport-funding', 2, '18', 'W.S. 18-3-504(a)(vi)'],
+  ['property-tax-levy', 2, '39', 'W.S. 39-13-104(b)(i)'],
+  ['public-employee-bargaining', 2, '18', 'W.S. 18-3-107(e)'],
+  ['assessment-appeals', 2, '39', 'W.S. 39-13-102(c)(iv)'],
+  ['public-hospital-governance', 1, '18', 'W.S. 18-8-102(b)'],
+];
+
+const CITED: Record<string, Cited[]> = {
+  'county-commissioners': COMMISSION,
+  'sheridan-county-commissioners': COMMISSION,
+  'sublette-county-commissioners': COMMISSION,
+  'teton-county-commissioners': COMMISSION,
+  // 22-2-103 the county's chief election officer; 22-25-108(f) the civil penalty for a county
+  // report filed late, issued by the filing office or the county attorney; 22-8-101(d) election
+  // judges appointed from the parties' lists.
+  'county-clerk': [
+    ['election-administration', 3, '22', 'W.S. 22-2-103'],
+    ['election-rules-enforcement', 2, '22', 'W.S. 22-25-108(f)'],
+    ['poll-worker-appointments', 2, '22', 'W.S. 22-8-101(d)'],
+  ],
+  'county-treasurer': [['public-fund-investment', 2, '09', 'W.S. 9-4-831(a)']],
+  'county-assessor': [['property-assessment', 3, '39', 'W.S. 39-13-103(b)(v)']],
+  sheriff: [['jail-and-patrol', 3, '18', 'W.S. 18-3-603(a)']],
+  'county-and-prosecuting-attorney': [['charging-decisions', 3, '18', 'W.S. 18-3-302(b)']],
+  'district-attorney': [['charging-decisions', 3, '09', 'W.S. 9-1-804(a)(i)']],
+};
+
+describe('Wyoming statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: wyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's county entry of this family with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // Each saved county's office and the entry it comes from: Hot Springs on the three-member
+  // default with a county and prosecuting attorney, Sheridan on its five-member entry, Laramie and
+  // Natrona with a district attorney.
+  const OFFICES: [unit: string, title: string, key: string][] = [
+    [HOT_SPRINGS, 'Hot Springs County Board of County Commissioners', 'county-commissioners'],
+    [SHERIDAN, 'Sheridan County Board of County Commissioners', 'sheridan-county-commissioners'],
+    [LARAMIE, 'Laramie County Board of County Commissioners', 'county-commissioners'],
+    [HOT_SPRINGS, 'Hot Springs County Clerk', 'county-clerk'],
+    [NATRONA, 'Natrona County Treasurer', 'county-treasurer'],
+    [SHERIDAN, 'Sheridan County Assessor', 'county-assessor'],
+    [LARAMIE, 'Laramie County Sheriff', 'sheriff'],
+    [
+      HOT_SPRINGS,
+      'County and Prosecuting Attorney, Hot Springs County',
+      'county-and-prosecuting-attorney',
+    ],
+    [LARAMIE, 'District Attorney, Laramie County', 'district-attorney'],
+    [NATRONA, 'District Attorney, Natrona County', 'district-attorney'],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, cited] of Object.entries(CITED)) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): Cited => [
+          p.power,
+          p.relevance,
+          p.source_url.replace(/^.*title(\d+)\.pdf$/, '$1'),
+          p.citation,
+        ]),
+        key,
+      ).toEqual(cited);
+      for (const p of written.powers) {
+        expect(p.source_url, `${key} ${p.power}`).toBe(TITLE(p.source_url.slice(-6, -4)));
+      }
+    }
+    for (const [unit, title, key] of OFFICES) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+        title,
+      ).toEqual(
+        byPower(mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+      }
+    }
+    expect(powersOf(LARAMIE, 'Laramie County Sheriff').map((r) => r.quote)).toEqual([
+      '(a) Each sheriff has charge of the jail and the prisoners therein confined in his county.',
+    ]);
+    expect(powersOf(HOT_SPRINGS, 'Hot Springs County Clerk').map((r) => r.quote)[0]).toBe(
+      'Each county clerk is the chief election officer for the county.',
+    );
+    expect(
+      powersOf(SHERIDAN, 'Sheridan County Assessor').map((r) => [r.quote, r.source_url]),
+    ).toEqual([
+      [
+        'The county assessor or his deputies shall enter the fair market value of the property for taxation on the assessment roll.',
+        TITLE('39'),
+      ],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's list replaces the type's defaults: Title 18 and the property tax code give a
+    // Wyoming board no tax abatement and no local wage standard, so neither is carried; public
+    // health falls to relevance 2 because the board of health runs the department the board funds;
+    // the board of equalization and the county hospital levy are added.
+    expect([...(defaults.get('county-commission') ?? new Map<string, number>())]).toEqual([
+      ['zoning-land-use', 3],
+      ['building-energy-codes', 2],
+      ['tax-abatements', 3],
+      ['local-wage-labor-standards', 3],
+      ['police-jail-budget', 2],
+      ['public-health-programs', 3],
+      ['local-transport-funding', 2],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    const board = powersOf(HOT_SPRINGS, 'Hot Springs County Board of County Commissioners');
+    expect(board.map((r): PowerRow => [r.power_id, r.relevance])).toEqual(
+      byPower(COMMISSION.map(([power, relevance]): PowerRow => [power, relevance])),
+    );
+    expect(board.some((r) => r.power_id === 'tax-abatements')).toBe(false);
+    expect(board.some((r) => r.power_id === 'local-wage-labor-standards')).toBe(false);
+    // The sheriff, the prosecutors, the assessor and the treasurer keep their default's power and
+    // relevance, now quoted; the clerk's statewide-rules default falls to 2 (the filing office's
+    // county penalties, shared with the county attorney) and election judges are added.
+    for (const [unit, title, type] of [
+      [LARAMIE, 'Laramie County Sheriff', 'sheriff'],
+      [NATRONA, 'District Attorney, Natrona County', 'district-attorney'],
+      [HOT_SPRINGS, 'County and Prosecuting Attorney, Hot Springs County', 'district-attorney'],
+      [SHERIDAN, 'Sheridan County Assessor', 'county-assessor'],
+      [NATRONA, 'Natrona County Treasurer', 'county-treasurer'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? new Map<string, number>())]);
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      }
+    }
+    expect([...(defaults.get('county-clerk') ?? new Map<string, number>())]).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 3],
+    ]);
+    expect(
+      powersOf(LARAMIE, 'Laramie County Clerk').map((r): PowerRow => [r.power_id, r.relevance]),
+    ).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 2],
+      ['poll-worker-appointments', 2],
+    ]);
+    // The coroner (7-4-101) and the clerk of the district court (5-3-201) hold no power of the
+    // list, and their type has no national default: no row.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const key of ['coroner', 'clerk-of-district-court']) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+    }
+    for (const [unit, county] of [
+      [HOT_SPRINGS, 'Hot Springs County'],
+      [NATRONA, 'Natrona County'],
+    ] as const) {
+      expect(powersOf(unit, `${county} Coroner`), county).toEqual([]);
+      expect(powersOf(unit, `${county} Clerk of District Court`), county).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 18-3-101 (and 22-2-107, in the same words for state and county officers): the first Monday
+    // in January after the general election.
+    const expected = {
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      source_url: TITLE('18'),
+      quote:
+        'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.',
+      citation: 'W.S. 18-3-101',
+    };
+    for (const key of [...Object.keys(CITED), 'coroner', 'clerk-of-district-court']) {
+      const start = mergedEntry(key).term_start;
+      expect(start, key).toEqual(expected);
+      const rule = start?.value;
+      expect(rule === undefined ? null : termStartDate(rule, 2026), key).toBe('2027-01-04');
+      expect(rule === undefined ? null : termStartDate(rule, 2030), key).toBe('2031-01-06');
     }
   });
 });

@@ -8,17 +8,19 @@ import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
+import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { presentResults } from './present-office-scores';
 
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 
 /**
- * Block 8: the past results as a table, newest first, each row opening its source; or the one
- * sentence that says none is loaded yet.
+ * Block 8: the past results as a table, newest first, each row opening the footing of its
+ * result; or the one sentence that says none is loaded yet.
  */
 export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element {
-  const table = presentResults(data.office, t, ctx, data.onOpenSource);
+  const page = useOfficeSheets();
+  const table = presentResults(data.office, t, ctx, page, data.depth);
   return (
     <View>
       <SectionHeader label={t('office:section.results')} />

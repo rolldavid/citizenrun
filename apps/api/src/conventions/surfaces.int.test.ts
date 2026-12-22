@@ -197,11 +197,17 @@ describe('the money surfaces', () => {
       expect(response.status, `${label}: ${text.slice(0, 200)}`).toBe(200);
       expectNoMarker(text, label);
     }
-    // The office's and the person's public shells, logged out.
+    // The office's and the person's public shells, logged out: their data block carries what the
+    // logged-out read carries (D-949), and nothing outside it carries a money value. The held row's
+    // and the withdrawn row's amounts are nowhere, the data block included.
     for (const path of [`/office/${fixture.officeSlug}`, `/c/${fixture.personSlugs[0] ?? ''}`]) {
       const response = await app.request.get(path, { client: null, ip: '203.0.113.70' });
       expect(response.status, path).toBe(200);
-      expectNoMarker(await response.text(), path);
+      const html = await response.text();
+      expect(html, path).toMatch(DATA_BLOCK);
+      expectNoMarker(html.replace(DATA_BLOCK, ''), path);
+      expect(html, path).not.toContain(String(fixture.heldRowCents));
+      expect(html, path).not.toContain(String(fixture.overriddenRowCents));
     }
   });
 
@@ -330,10 +336,13 @@ describe('the record surfaces', () => {
     }
     // The live body's office is listed with its holder's record item.
     expect(items).toBeGreaterThan(0);
+    // The public shells carry the record only in their data block, as the logged-out read does (D-949).
     for (const path of [`/office/${record.officeSlug}`, `/c/${record.holderSlug}`]) {
       const response = await app.request.get(path, { client: null, ip: '203.0.113.72' });
       expect(response.status, path).toBe(200);
-      expectNoRecordMarker(await response.text(), path);
+      const html = await response.text();
+      expect(html, path).toMatch(DATA_BLOCK);
+      expectNoRecordMarker(html.replace(DATA_BLOCK, ''), path);
     }
   });
 
@@ -535,10 +544,13 @@ describe('the state, Form 3L, earlier-office and local rows on the surfaces', ()
       `/office/${world.officeSlugs.council}`,
       `/office/${world.officeSlugs.usHouse}`,
     ];
+    // The public shells carry these rows only in their data block, as the logged-out reads do (D-949).
     for (const path of shells) {
       const response = await app.request.get(path, { client: null, ip: '203.0.113.80' });
       expect(response.status, path).toBe(200);
-      expectNothingOfTheRows(await response.text(), path);
+      const html = await response.text();
+      expect(html, path).toMatch(DATA_BLOCK);
+      expectNothingOfTheRows(html.replace(DATA_BLOCK, ''), path);
     }
   });
 

@@ -1,5 +1,5 @@
 import { FIELD_REPORT_FIELDS, LIMITS } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import type { FieldReportField, TFunction } from '@citizenrun/shared';
 import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -25,6 +25,11 @@ export type FieldReportSheetProps = {
   fieldReport: OfficeFieldReport;
   /** True while the page is shown without a connection: a report cannot be sent. */
   stale: boolean;
+  /**
+   * The field the report starts on, when it is opened from that field's footing; null starts on no
+   * choice, as a report opened from the sources does.
+   */
+  preset?: FieldReportField | null;
   t: TFunction;
 };
 
@@ -64,10 +69,13 @@ export function FieldReportSheet({
   onClose,
   fieldReport,
   stale,
+  preset = null,
   t,
 }: FieldReportSheetProps): JSX.Element {
   const scroller = useSheetScroll();
-  const [choice, setChoice] = useState<string | null>(null);
+  // What the person chose; until they choose, the field the report was opened on.
+  const [chosen, setChoice] = useState<string | null>(null);
+  const choice = chosen ?? preset;
   const [message, setMessage] = useState('');
   const [link, setLink] = useState('');
 

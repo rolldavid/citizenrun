@@ -16,6 +16,7 @@ import {
   presentLean,
   presentResults,
 } from './present-office-scores';
+import type { OfficePageActions } from './present-office';
 
 // The presenters are pure. The parts their index loads draw only on a page or a phone, and this
 // project has neither; the year cell of a result that is not certified is read by its props.
@@ -29,7 +30,10 @@ vi.mock('@/ui/components/mini-map-still', () => ({
     openLabel: 'the open label',
   }),
 }));
-vi.mock('./office-result-year', () => ({ OfficeResultYear: (): null => null }));
+vi.mock('./office-result-year', () => ({
+  OfficeResultYear: (): null => null,
+  OfficeResultWords: (): null => null,
+}));
 
 // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
 const t = createI18n().getFixedT('en') as unknown as TFunction;
@@ -63,6 +67,17 @@ function withEaseRow(key: EaseRow['key'], over: Partial<EaseRow>): OfficeDetail 
 
 function opens(): { pay: () => void; impact: () => void; votes: () => void } {
   return { pay: vi.fn(), impact: vi.fn(), votes: vi.fn() };
+}
+
+/** The page as the results read it: where a row's footing opens, and what it is bound to. */
+function resultsPage(): {
+  openProof: ReturnType<typeof vi.fn<OfficePageActions['openProof']>>;
+  proofBind: OfficePageActions['proofBind'];
+} {
+  return {
+    openProof: vi.fn<OfficePageActions['openProof']>(),
+    proofBind: () => ({ onOpenSource: vi.fn(), onReport: null, onClose: vi.fn() }),
+  };
 }
 
 describe('the deal', () => {
@@ -117,8 +132,8 @@ describe('the deal', () => {
 
 describe('past results', () => {
   it('results rows', () => {
-    const onOpenSource = vi.fn<(url: string) => void>();
-    const table = presentResults(OFFICE, t, ctx, onOpenSource);
+    const page = resultsPage();
+    const table = presentResults(OFFICE, t, ctx, page);
     expect(table?.testID).toBe('office.results');
     expect(table?.caption).toBe('Past results');
     expect(table?.columns.map((column) => [column.header, column.numeric ?? false])).toEqual([
@@ -139,15 +154,29 @@ describe('past results', () => {
     // Newest first, as sent.
     expect(rows[0]?.cells).toEqual({
       year: { text: '2024 general', about: false },
-      winner: { text: 'Fixture Holder', about: false },
+      // The office is partisan: the winner's party stands after the name, as a word.
+      winner: expect.objectContaining({ props: { text: 'Fixture Holder, Democratic' } }),
       margin: { text: '1,903', about: false },
       votes: { text: '34,505', about: false },
     });
     expect(rows[1]?.cells.year).toEqual({ text: '2020 general', about: false });
     expect(rows[1]?.cells.margin).toEqual({ text: 'Nobody else ran', about: false });
-    // A row opens its own source.
+    // A row opens the footing of its own result: what came of it, its source and its day.
     rows[0]?.onPress?.();
-    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/fixture-results-2024');
+    expect(page.openProof).toHaveBeenCalledTimes(1);
+    expect(page.openProof).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: '2024 general',
+        value: 'Fixture Holder, Democratic',
+        sources: [
+          expect.objectContaining({
+            publisher: 'example.test',
+            url: 'https://example.test/fixture-results-2024',
+            checked: 'Checked Nov 9, 2026',
+          }),
+        ],
+      }),
+    );
   });
 
   it('a result that is not certified says so, and one with no source opens nothing', () => {
@@ -171,7 +200,7 @@ describe('past results', () => {
       }),
       t,
       ctx,
-      vi.fn(),
+      resultsPage(),
     );
     const row = table?.rows[0];
     const year = row?.cells.year;
@@ -188,7 +217,7 @@ describe('past results', () => {
   });
 
   it('an office with no result loaded has no table', () => {
-    expect(presentResults(UNKNOWN.office, t, ctx, vi.fn())).toBeNull();
+    expect(presentResults(UNKNOWN.office, t, ctx, resultsPage())).toBeNull();
   });
 });
 

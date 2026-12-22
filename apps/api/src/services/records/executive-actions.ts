@@ -3,6 +3,7 @@ import {
   executiveOffice,
   officeExecutiveActions,
   personExecutiveActions,
+  personExecutiveSummary,
 } from '@citizenrun/db/records';
 import type { ExecutiveActionListRow, ExecutiveActionsQuery } from '@citizenrun/db/records';
 import {
@@ -16,16 +17,67 @@ import type {
   ExecutiveActionRow,
   ExecutiveHolderBasis,
   Page,
+  PersonExecutive,
+  RenderedLine,
 } from '@citizenrun/shared';
-import { recordShownForScope } from '@citizenrun/shared/record';
+import { line, recordShownForScope } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { resolvePerson } from '../people/resolve-person.ts';
 
 // A person's or an office's executive actions (E-REC-12, E-REC-13): facts with their source, newest
-// first then by key, behind `records_on` and each action's scope rule. Nothing here counts, scores
-// or summarises an act (D-943), and nothing is cached (INV-87): every request reads the rows.
+// first then by key, behind `records_on` and each action's scope rule, each with its sentence. The
+// Record section's executive block (E-REC-01) counts bills signed and vetoed per year by code
+// (D-414 rule 2, D-948); nothing scores an act, and nothing is cached (INV-87).
+
+/** The latest acts the Record section's executive block carries. */
+const LATEST_ACTS = 3;
+
+/** What an act's sentence reads from its row. */
+export type ExecutiveLineInput = {
+  kind: ExecutiveActionKind;
+  identifier: string | null;
+  title: string;
+  number: string | null;
+  agreementModel: Agreement287gModel | null;
+  actionText: string;
+  date: string;
+};
+
+/**
+ * The act as a sentence: a template per kind from its stored values; an act whose kind names no
+ * template, or whose identifier, number or model is not stored, reads the source's own words.
+ */
+export function executiveLine(a: ExecutiveLineInput): RenderedLine {
+  const fallback = line('record.exec_action', { action: a.actionText, date: a.date });
+  const bill = a.identifier === null ? null : { identifier: a.identifier, title: a.title };
+  switch (a.kind) {
+    case 'bill_signed':
+      return bill === null ? fallback : line('record.exec_signed', bill);
+    case 'bill_vetoed':
+    case 'matter_vetoed':
+      return bill === null ? fallback : line('record.exec_vetoed', bill);
+    case 'bill_line_item_veto':
+      return bill === null ? fallback : line('record.exec_line_item', bill);
+    case 'bill_pocket_veto':
+      return bill === null ? fallback : line('record.exec_pocket', bill);
+    case 'bill_became_law_unsigned':
+      return bill === null ? fallback : line('record.exec_unsigned', bill);
+    case 'executive_order':
+      return a.number === null
+        ? fallback
+        : line('record.exec_order', { number: a.number, title: a.title });
+    case 'agreement_287g':
+      // The agency as the ICE list names it is the act's title; shown only when the list names it.
+      return a.agreementModel === null
+        ? fallback
+        : line(`record.exec_287g_${a.agreementModel}`, { agency: a.title, signed: a.date });
+    case 'veto_overridden':
+    case 'tie_breaking_vote':
+      return fallback;
+  }
+}
 
 /** The cursor of E-REC-12 and E-REC-13: the last row's date and key. */
 const ExecutiveCursorSchema = z.strictObject({
@@ -57,6 +109,8 @@ function rowOf(row: ExecutiveActionListRow): ExecutiveActionRow | null {
     row.personId !== null && row.personName !== null && basis !== null
       ? { id: row.personId, name: row.personName }
       : null;
+  const agreementModel =
+    row.agreementModel !== null && isModel(row.agreementModel) ? row.agreementModel : null;
   return {
     key: row.sourceKey,
     kind: row.kind,
@@ -70,11 +124,19 @@ function rowOf(row: ExecutiveActionListRow): ExecutiveActionRow | null {
     identifier: row.identifier,
     title: row.title,
     number: row.number,
-    agreementModel:
-      row.agreementModel !== null && isModel(row.agreementModel) ? row.agreementModel : null,
+    agreementModel,
     measure: row.measure,
     links: row.links,
     checkedAt: row.checkedAt.toISOString(),
+    line: executiveLine({
+      kind: row.kind,
+      identifier: row.identifier,
+      title: row.title,
+      number: row.number,
+      agreementModel,
+      actionText: row.actionText,
+      date: row.actionDate,
+    }),
   };
 }
 
@@ -133,6 +195,40 @@ export async function listPersonExecutiveActions(
     return 'not_found';
   }
   return pageOf((q) => personExecutiveActions(tx, person.id, q), shownScopes(ctx), input, after);
+}
+
+/**
+ * The Record section's executive block (E-REC-01): `record.exec_summary` per year with a bill signed
+ * or vetoed, newest first, the latest acts and the count of every act, of the scopes whose record
+ * shows; null for a person with no act shown (an office that takes no executive action has none).
+ */
+export async function personExecutiveBlock(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  person: { id: string; slug: string },
+): Promise<PersonExecutive | null> {
+  const scopes = shownScopes(ctx);
+  const summary = await personExecutiveSummary(tx, person.id, scopes);
+  if (summary.total === 0) {
+    return null;
+  }
+  const latest = await personExecutiveActions(tx, person.id, {
+    kinds: null,
+    scopes,
+    cursor: null,
+    limit: LATEST_ACTS,
+  });
+  return {
+    summary: summary.years.map((y) =>
+      line('record.exec_summary', { signed: y.signed, vetoed: y.vetoed, year: y.year }),
+    ),
+    latest: latest.flatMap((row) => {
+      const item = rowOf(row);
+      return item === null ? [] : [item];
+    }),
+    total: summary.total,
+    href: `/c/${person.slug}/record/actions`,
+  };
 }
 
 /**

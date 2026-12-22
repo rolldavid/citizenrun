@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { CardContext } from '@citizenrun/cards';
-import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import { formatDate, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { FundingPeriodProps } from '@/ui/components/funding-period';
@@ -16,17 +16,36 @@ export type PresentCtx = CardContext;
 /** The translate function these presenters read the funding catalog with; the app's own `t` is one. */
 export type FundingT = TFunction<readonly ['common', 'funding']>;
 
+/** What these presenters read of a scope as the server names it. The API's scope view is one. */
+export type MoneyScopeViewShape = {
+  scope: string;
+  /** The scope's name as stored: a state's or a county's; null where none is stored. */
+  name: string | null;
+  /** The name of the system the scope's reports are filed with; null when none is named. */
+  system: string | null;
+};
+
 export type FundingScopeInput = {
   value: string;
   options: readonly string[];
   onSelect: (scope: string) => void;
+  /** The scopes as the server names them. A scope with no view keeps the name of its code. */
+  views?: readonly MoneyScopeViewShape[];
 };
 
+/**
+ * The scope control: one option per scope in the order sent, each under the name sent for it, and
+ * under the control the system the selected scope is filed with. The federal scope keeps its own
+ * word; a scope sent with no name reads the name of its state's code.
+ */
 export function presentFundingScope(
   scope: FundingScopeInput | null,
   t: FundingT,
 ): FundingSectionProps['scope'] {
   if (scope === null) return undefined;
+  const viewOf = (value: string): MoneyScopeViewShape | undefined =>
+    scope.views?.find((view) => view.scope === value);
+  const system = viewOf(scope.value)?.system ?? null;
   return {
     label: t('funding:ui.section.title'),
     value: scope.value,
@@ -35,8 +54,10 @@ export function presentFundingScope(
       label:
         value === 'federal'
           ? t('funding:ui.scope.federal')
-          : t(`common:state.${value.toLowerCase()}`, { defaultValue: value }),
+          : (viewOf(value)?.name ??
+            t(`common:state.${value.toLowerCase()}`, { defaultValue: value })),
     })),
+    system: system === null ? null : t('funding:ui.scope.system', { system }),
     onChange: scope.onSelect,
   };
 }
@@ -79,6 +100,60 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   platformTotals: readonly RenderedLine[];
   groups: readonly MoneyGroupShape<Row, Name>[];
   ieNone: RenderedLine | null;
+  /** How the campaign spent in the period, as filed; null or absent with nothing sent. */
+  spending?: MoneySpendingShape | null;
+};
+
+/** What these presenters read of a link a filed row carries. */
+export type FiledLinkShape = { label: RenderedLine; url: string; host: string };
+
+/** What these presenters read of one organisation a campaign paid. The API's payee row is one. */
+export type SpendingRowShape = {
+  key: string;
+  line: RenderedLine;
+  links: readonly FiledLinkShape[];
+};
+
+/** What these presenters read of a period's spending. The API's spending is one. */
+export type MoneySpendingShape = {
+  heading: RenderedLine;
+  /** Each purpose with its subtotal line and its rows, in the order sent. */
+  purposes: readonly { total: RenderedLine; rows: readonly SpendingRowShape[] }[];
+  /** The people paid, as one total; no person is a value of it. */
+  people: RenderedLine | null;
+};
+
+/** What these presenters read of a lobbying report about the official. The API's line is one. */
+export type LobbyingLineShape = {
+  key: string;
+  /** The organisation that filed the report. No lobbyist is a value. */
+  employerName: string;
+  sourceUrl: string;
+  checkedAt: string;
+  line: RenderedLine;
+};
+
+/** What these presenters read of where a period's money comes from. The API's source lines are one. */
+export type MoneySourcesShape = {
+  lines: readonly RenderedLine[];
+  groups: readonly { code: string; line: RenderedLine }[];
+  method: RenderedLine;
+};
+
+/**
+ * The props of the block that says where the money comes from: the sent lines, the groups as rows
+ * of a name and a share in the order sent, the method line with the link to how donors are grouped,
+ * and the filing the breakdown was read from.
+ */
+export type MoneySourcesView = {
+  title: string;
+  lines: readonly string[];
+  columns: { group: string; share: string };
+  /** A row with no share of its own keeps its whole sentence as its name. */
+  groups: readonly { id: string; name: string; share: string | null }[];
+  method: { text: string | null; label: string; href: string };
+  receipt: { text: string; url: string } | null;
+  testID: string;
 };
 
 /**
@@ -121,6 +196,8 @@ const SHOW_MORE_ID = 'funding.show-more';
 const SHOW_FEWER_ID = 'funding.show-fewer';
 const TOPIC_ROWS_ID = 'funding.topic-rows';
 const TYPE_BREAKDOWN_ID = 'funding.type-breakdown';
+const SPENDING_GROUP = 'spending';
+const LOBBYING_GROUP = 'lobbying';
 
 const nothing = (): void => undefined;
 
@@ -291,6 +368,8 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     /** The rows a topic line named, for the campaign and earmarked groups of this period. */
     topicRows: Readonly<Partial<Record<'campaign' | 'earmarked', TopicRowsGroupState<Row>>>> | null;
     onClearTopicRows: () => void;
+    /** Opens the detail of a payment row, by its key. Without it a payment row has no receipt. */
+    onOpenPayment?: (key: string) => void;
   },
 ): { props: FundingPeriodProps; dropped: number } {
   let dropped = 0;
@@ -504,8 +583,355 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     });
   }
 
+  // How the campaign spent stands after every group of receipts, and is never added to one.
+  const spending = presentSpendingGroup(period.spending ?? null, t, bind.onOpenPayment ?? null);
+  dropped += spending.dropped;
+  if (spending.group !== null) {
+    groups.push(spending.group);
+  }
+
   return {
     props: { totals, coverageLine: null, groups, testID: bind.testID },
+    dropped,
+  };
+}
+
+/** The ids of the controls a group has no use for still have their places. */
+function partTestIDsOf(name: string): Group['partTestIDs'] {
+  return {
+    showAll: `${SHOW_ALL_ID}-${name}`,
+    showMore: `${SHOW_MORE_ID}-${name}`,
+    showFewer: `${SHOW_FEWER_ID}-${name}`,
+    noneLine: `${GROUP_ID}-${name}-none`,
+    noneReport: `${GROUP_ID}-${name}-none-report`,
+    unchecked: `${GROUP_ID}-${name}-unchecked`,
+    topicRows: `${TOPIC_ROWS_ID}-${name}`,
+  };
+}
+
+/** The receipt row of a filed row: it opens the row's detail, where its links stand. */
+function filedReceipt(t: FundingT, onPress: () => void): NonNullable<MoneyRowProps['receipt']> {
+  const label = t('funding:ui.receipt.plain');
+  return { label, accessibilityLabel: t('funding:ui.receipt.open', { label }), onPress };
+}
+
+/**
+ * The group that says how the campaign spent, as filed: under the heading sent, each purpose's
+ * subtotal as the first row of its rows, then the organisations paid in the order sent, and last
+ * the people paid as one total with no name. Every figure is the one inside its sent line: nothing
+ * is summed or sorted here. Null when nothing is sent, or when no line of it has words in this
+ * build: a heading never stands over nothing.
+ */
+export function presentSpendingGroup(
+  spending: MoneySpendingShape | null,
+  t: FundingT,
+  onOpenRow: ((key: string) => void) | null,
+): { group: Group | null; dropped: number } {
+  if (spending === null) {
+    return { group: null, dropped: 0 };
+  }
+  let dropped = 0;
+  const rows: MoneyRowProps[] = [];
+  const parts: number[] = [];
+  const add = (line: RenderedLine, receipt: MoneyRowProps['receipt']): boolean => {
+    const text = presentLine(line, t);
+    if (text === null) {
+      dropped += 1;
+      return false;
+    }
+    rows.push({
+      line: text,
+      sideLine: null,
+      notes: [],
+      receipt,
+      underReview: false,
+      focused: false,
+      testID: `${GROUP_ID}-${SPENDING_GROUP}-row-${String(rows.length)}`,
+    });
+    return true;
+  };
+  for (const purpose of spending.purposes) {
+    const start = rows.length;
+    add(purpose.total, null);
+    for (const row of purpose.rows) {
+      add(
+        row.line,
+        onOpenRow === null || row.links.length === 0
+          ? null
+          : filedReceipt(t, () => {
+              onOpenRow(row.key);
+            }),
+      );
+    }
+    if (rows.length > start) {
+      parts.push(start);
+    }
+  }
+  if (spending.people !== null) {
+    const start = rows.length;
+    if (add(spending.people, null)) {
+      parts.push(start);
+    }
+  }
+  if (rows.length === 0) {
+    return { group: null, dropped };
+  }
+  return {
+    group: {
+      id: SPENDING_GROUP,
+      // The heading as sent; a build with no words for it keeps the group under its own label.
+      heading: {
+        text: presentLine(spending.heading, t) ?? t('funding:ui.group.spending'),
+        sentence: false,
+      },
+      rows,
+      parts,
+      siteLink: null,
+      noneLine: null,
+      uncheckedLine: null,
+      topicRows: null,
+      showAll: null,
+      more: null,
+      partTestIDs: partTestIDsOf(SPENDING_GROUP),
+      testID: `${GROUP_ID}-${SPENDING_GROUP}`,
+    },
+    dropped,
+  };
+}
+
+/**
+ * The group of the reports organisations filed with the state about the official, in the order
+ * sent. A row is its sent sentence, which names the organisation and never a lobbyist; its receipt
+ * opens the filing. Null with no line to draw: an empty list never reads as "none".
+ */
+export function presentLobbyingGroup(
+  lines: readonly LobbyingLineShape[],
+  t: FundingT,
+  bind: { onOpenRow: (key: string) => void },
+): { group: Group | null; dropped: number } {
+  let dropped = 0;
+  const rows: MoneyRowProps[] = [];
+  for (const each of lines) {
+    const text = presentLine(each.line, t);
+    if (text === null) {
+      dropped += 1;
+      continue;
+    }
+    rows.push({
+      line: text,
+      sideLine: null,
+      notes: [],
+      receipt:
+        parseSafeUrl(each.sourceUrl, SOURCE_URL_MAX) === null
+          ? null
+          : filedReceipt(t, () => {
+              bind.onOpenRow(each.key);
+            }),
+      underReview: false,
+      focused: false,
+      testID: `${GROUP_ID}-${LOBBYING_GROUP}-row-${String(rows.length)}`,
+    });
+  }
+  if (rows.length === 0) {
+    return { group: null, dropped };
+  }
+  return {
+    group: {
+      id: LOBBYING_GROUP,
+      heading: { text: t('funding:ui.group.lobbying'), sentence: false },
+      rows,
+      siteLink: null,
+      noneLine: null,
+      uncheckedLine: null,
+      topicRows: null,
+      showAll: null,
+      more: null,
+      partTestIDs: partTestIDsOf(LOBBYING_GROUP),
+      testID: `${GROUP_ID}-${LOBBYING_GROUP}`,
+    },
+    dropped,
+  };
+}
+
+type FiledDetailBind = {
+  open: boolean;
+  onClose: () => void;
+  onOpenLink: (url: string) => void;
+  testID: string;
+};
+
+/**
+ * The detail behind a payment row: the row's sentence again and the filing's links, under the
+ * heading of its group. It names no person, and carries no report control: a payment row is sent
+ * with no report target. Null when this build has no words for the row's sentence.
+ */
+export function presentSpendingRowDetail(
+  row: SpendingRowShape,
+  heading: RenderedLine,
+  t: FundingT,
+  bind: FiledDetailBind,
+): MoneyRowDetailProps | null {
+  const line = presentLine(row.line, t);
+  if (line === null) {
+    return null;
+  }
+  const links = row.links.flatMap((link, index) => {
+    const label = presentLine(link.label, t);
+    return label === null ? [] : [{ id: String(index), label, host: link.host, url: link.url }];
+  });
+  return {
+    open: bind.open,
+    onClose: bind.onClose,
+    title: presentLine(heading, t) ?? t('funding:ui.group.spending'),
+    nameAsFiled: null,
+    line,
+    filerAsOf: null,
+    through: null,
+    links: { form: 'list', links, onOpen: bind.onOpenLink, testID: `${bind.testID}-link` },
+    committee: null,
+    report: null,
+    share: null,
+    testID: bind.testID,
+  };
+}
+
+/** The calendar date of an instant, worded; null when the instant does not parse. */
+function checkedDate(checkedAt: string, ctx: PresentCtx): string | null {
+  if (Number.isNaN(Date.parse(checkedAt))) {
+    return null;
+  }
+  const date = checkedAt.slice(0, 10);
+  const sameYear = Number(date.slice(0, 4)) === ctx.now.getUTCFullYear();
+  return formatDate(date, ctx.locale, sameYear ? 'short' : 'medium');
+}
+
+/** "host. Checked date." for a stored link and the moment it was last read; null without either. */
+function checkedLine(
+  url: string,
+  checkedAt: string,
+  t: FundingT,
+  ctx: PresentCtx,
+): { text: string; host: string } | null {
+  const parsed = parseSafeUrl(url, SOURCE_URL_MAX);
+  const date = checkedDate(checkedAt, ctx);
+  if (parsed === null || date === null) {
+    return null;
+  }
+  return { text: t('common:source.line', { domain: parsed.domain, date }), host: parsed.domain };
+}
+
+/**
+ * The detail behind a lobbying report: named by the organisation that filed it, with the row's
+ * sentence again, where the report is and when it was last checked, and the link to it. No lobbyist
+ * is named, and there is no report control: a lobbying line is sent with no report target.
+ */
+export function presentLobbyingRowDetail(
+  row: LobbyingLineShape,
+  t: FundingT,
+  ctx: PresentCtx,
+  bind: FiledDetailBind,
+): MoneyRowDetailProps | null {
+  const line = presentLine(row.line, t);
+  if (line === null) {
+    return null;
+  }
+  const parsed = parseSafeUrl(row.sourceUrl, SOURCE_URL_MAX);
+  return {
+    open: bind.open,
+    onClose: bind.onClose,
+    title: row.employerName,
+    nameAsFiled: null,
+    line,
+    filerAsOf: null,
+    through: checkedLine(row.sourceUrl, row.checkedAt, t, ctx)?.text ?? null,
+    links: {
+      form: 'list',
+      links:
+        parsed === null
+          ? []
+          : [
+              {
+                id: '0',
+                label: t('funding:ui.receipt.plain'),
+                host: parsed.domain,
+                url: row.sourceUrl,
+              },
+            ],
+      onOpen: bind.onOpenLink,
+      testID: `${bind.testID}-link`,
+    },
+    committee: null,
+    report: null,
+    share: null,
+    testID: bind.testID,
+  };
+}
+
+/**
+ * A sentence that ends in its share: the words before the colon, and the share as the catalog
+ * words it. The table sets such a figure in a column of its own.
+ */
+const ENDS_WITH_SHARE = /^(.*\S)\s*:\s*(\d[\d.,\s]*%)$/su;
+
+/**
+ * Where a period's money comes from, as the block draws it: the sent lines, then one row per sent
+ * group line in the order sent, the share that ends each sentence set in its own column. No share
+ * is computed, added or compared here, and no row is moved: the largest stands first and the
+ * not-classified share last because that is how they are sent. `props` is null when nothing is
+ * sent, or when this build has words for none of it.
+ */
+export function presentMoneySources(
+  sources: MoneySourcesShape | null,
+  t: FundingT,
+  ctx: PresentCtx,
+  bind: {
+    /** Where the page says how donors are grouped. */
+    methodHref: string;
+    /** The filing the breakdown was read from and when; null when none is sent. */
+    receipt: { sourceUrl: string; checkedAt: string } | null;
+    testID: string;
+  },
+): { props: MoneySourcesView | null; dropped: number } {
+  if (sources === null) {
+    return { props: null, dropped: 0 };
+  }
+  const lines = presentLines(sources.lines, t);
+  let dropped = lines.dropped;
+  const groups: MoneySourcesView['groups'][number][] = [];
+  for (const group of sources.groups) {
+    const text = presentLine(group.line, t);
+    if (text === null) {
+      dropped += 1;
+      continue;
+    }
+    const [, name, share] = ENDS_WITH_SHARE.exec(text) ?? [];
+    groups.push(
+      name === undefined || share === undefined
+        ? { id: group.code, name: text, share: null }
+        : { id: group.code, name, share },
+    );
+  }
+  const method = presentLine(sources.method, t);
+  if (method === null) {
+    dropped += 1;
+  }
+  if (lines.texts.length === 0 && groups.length === 0) {
+    return { props: null, dropped };
+  }
+  const receipt =
+    bind.receipt === null
+      ? null
+      : checkedLine(bind.receipt.sourceUrl, bind.receipt.checkedAt, t, ctx);
+  return {
+    props: {
+      title: t('funding:ui.sources.title'),
+      lines: lines.texts,
+      columns: { group: t('funding:ui.sources.group'), share: t('funding:ui.sources.share') },
+      groups,
+      method: { text: method, label: t('funding:ui.sources.method'), href: bind.methodHref },
+      receipt: receipt === null ? null : { text: receipt.text, url: bind.receipt?.sourceUrl ?? '' },
+      testID: bind.testID,
+    },
     dropped,
   };
 }

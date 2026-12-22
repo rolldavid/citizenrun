@@ -16,7 +16,10 @@ import { Text } from './text';
 export type SourceLinkProps = {
   /** The confidence of the source, said before its text; null draws no mark. */
   confidence: 'high' | 'medium' | 'low' | null;
-  /** The source line, already translated: the host and the date checked on a page. */
+  /**
+   * The source line, already translated: the host and the date checked on a page, or the days from
+   * the first check to the last where the row stands for facts checked on different days.
+   */
   text: string;
   /** Opens the sources sheet. */
   onPress: () => void;
@@ -77,7 +80,10 @@ function useWords(confidence: SourceLinkProps['confidence'], text: string): stri
  * C-SourceLink: the source of a figure, one tap from it. One row that is one target: the
  * confidence mark, the source line in grey meta, and a chevron. The mark and the words are one line
  * of text, so the line wraps where a word ends and never cuts the date; the words are underlined
- * under a pointer and on keyboard focus. It only calls `onPress`; it opens no address itself.
+ * under a pointer and on keyboard focus. A row that stands for several facts states the days they
+ * were checked over, and opens by saying so when one of them is out of date (D-945): its caller
+ * words both, and they are drawn as the rest of the line is, in the same role and color. It only
+ * calls `onPress`; it opens no address itself.
  */
 export function SourceLink({ confidence, text, onPress, testID }: SourceLinkProps): JSX.Element {
   const theme = useTheme();

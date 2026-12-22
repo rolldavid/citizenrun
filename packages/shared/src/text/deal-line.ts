@@ -14,6 +14,10 @@ export type DealInput = {
   // Null when the office has no issue with a relevance above 0.
   impact: { level: ImpactLevel | null; issueName: string | null } | null;
   votes: { value: number | null; about: boolean };
+  /** A statutory pay maximum, said "up to" when the pay itself is not known (D-942 O-C, D-317). */
+  payMax?: { cents: number; period: 'year' | 'month' | 'meeting' | 'day' } | null;
+  /** The President's and the Vice President's electoral votes to win (D-943). */
+  electoral?: { votesToWin: number } | null;
 };
 
 function assertNotNegative(value: number): void {
@@ -22,13 +26,40 @@ function assertNotNegative(value: number): void {
   }
 }
 
-function payLine(pay: DealInput['pay'], t: TFunction, locale: string): string {
+/** The "up to" sentence of a pay maximum: never the pay itself (D-317). */
+function payUpToLine(
+  payMax: NonNullable<DealInput['payMax']>,
+  t: TFunction,
+  locale: string,
+): string {
+  assertNotNegative(payMax.cents);
+  const amount = formatMoney(payMax.cents, locale);
+  switch (payMax.period) {
+    case 'year':
+      return t('cards:deal.payUpToYear', { amount });
+    case 'month':
+      return t('cards:deal.payUpToMonth', { amount });
+    case 'meeting':
+      return t('cards:deal.payUpToMeeting', { amount });
+    case 'day':
+      return t('cards:deal.payUpToDay', { amount });
+  }
+}
+
+function payLine(
+  pay: DealInput['pay'],
+  payMax: DealInput['payMax'],
+  t: TFunction,
+  locale: string,
+): string {
   const { amountCents, period, about } = pay;
   if (pay.kind === 'none' || amountCents === 0) {
     return t('cards:deal.payNone');
   }
   if (amountCents === null) {
-    return t('cards:deal.payUnknown');
+    return payMax === null || payMax === undefined
+      ? t('cards:deal.payUnknown')
+      : payUpToLine(payMax, t, locale);
   }
   assertNotNegative(amountCents);
   switch (period) {
@@ -97,7 +128,16 @@ function impactLine(impact: NonNullable<DealInput['impact']>, t: TFunction): str
   }
 }
 
-function votesLine(votes: DealInput['votes'], t: TFunction): string {
+function votesLine(
+  votes: DealInput['votes'],
+  electoral: DealInput['electoral'],
+  t: TFunction,
+): string {
+  if (electoral !== null && electoral !== undefined) {
+    assertNotNegative(electoral.votesToWin);
+    // An office won by electoral votes states them in place of any votes to win.
+    return t('cards:deal.electoralVotes', { count: electoral.votesToWin });
+  }
   if (votes.value === null) {
     return t('cards:deal.votesUnknown');
   }
@@ -110,14 +150,15 @@ function votesLine(votes: DealInput['votes'], t: TFunction): string {
 
 /**
  * The deal line's whole sentences, in order: pay, hours, impact (left out when `impact` is null)
- * and votes; a null value gives its not-known sentence. RangeError for a negative hours or votes
- * value, or an impact level with no issue name.
+ * and votes; a null value gives its not-known sentence. A pay not known with a maximum known reads
+ * "up to" the maximum; an office won by electoral votes states them as its votes. RangeError for
+ * a negative pay maximum, hours or votes value, or an impact level with no issue name.
  */
 export function dealLine(input: DealInput, t: TFunction, locale: string): string[] {
-  const lines = [payLine(input.pay, t, locale), hoursLine(input.hours, t)];
+  const lines = [payLine(input.pay, input.payMax, t, locale), hoursLine(input.hours, t)];
   if (input.impact !== null) {
     lines.push(impactLine(input.impact, t));
   }
-  lines.push(votesLine(input.votes, t));
+  lines.push(votesLine(input.votes, input.electoral, t));
   return lines;
 }

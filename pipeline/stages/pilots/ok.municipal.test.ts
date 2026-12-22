@@ -11,12 +11,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { okRules } from '@citizenrun/rules/states/ok';
 import { okMunicipalPart } from '@citizenrun/rules/states/ok/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -246,5 +249,229 @@ describe('Oklahoma municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from Title 11 of the Oklahoma Statutes as the Legislature
+// publishes it, or, for Tulsa's mayor, from the city's own government guide; every expected value
+// is written by hand from those texts.
+describe('Oklahoma statute pass, municipal', () => {
+  const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ok');
+  const TITLE_11 = 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf';
+  const TULSA_GUIDE =
+    'https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf';
+  const PAY_CITY = '11 O.S. § 51-102(2)';
+  const PAY_TOWN = '11 O.S. § 12-106(3)';
+
+  type PowerRow = readonly [power: string, relevance: number, citation: string];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: okRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entry of this family with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'city')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no municipal entry ${key}`);
+    }
+    return found;
+  }
+
+  /** The power rows of the merged run's office of this unit with this title, sorted by power. */
+  function powerRows(unit: string, title: string) {
+    const office = officesOf(merged, unit).find((o) => o.title === title);
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as the same rows, sorted by power. */
+  function entryRows(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const powersOf = (key: string): PowerRow[] =>
+    mergedEntry(key).powers.map((p): PowerRow => [p.power, p.relevance, p.citation]);
+
+  /**
+   * A council's six rows: zoning (11 O.S. § 43-101) and water charges (§ 37-109) at the relevance
+   * given, the building codes beside the state commission's (§ 14-107), public health (§ 22-120),
+   * street money (§ 36-114) and the employees' pay (§ 51-102 for a city, § 12-106 for a town).
+   */
+  function body(zoning: number, water: number, pay: string): PowerRow[] {
+    return [
+      ['zoning-land-use', zoning, '11 O.S. § 43-101'],
+      ['building-energy-codes', 2, '11 O.S. § 14-107(B), (C)'],
+      ['public-health-programs', 2, '11 O.S. § 22-120(A)'],
+      ['local-transport-funding', 2, '11 O.S. § 36-114'],
+      ['public-employee-bargaining', 2, pay],
+      ['water-supply-rates', water, '11 O.S. § 37-109'],
+    ];
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.government_types.flatMap((t) => t.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Oklahoma City's and Norman's mayors sit on their nine-member councils, which decide zoning
+    // and water charges; Title 11 names the mayor and the council among the officials who may set
+    // the pay of police officers and firefighters (§ 51-102(2)).
+    const memberMayor: PowerRow[] = [
+      ['zoning-land-use', 3, '11 O.S. § 43-101'],
+      ['public-employee-bargaining', 2, PAY_CITY],
+    ];
+    expect(powersOf('okc-mayor')).toEqual(memberMayor);
+    expect(powersOf('norman-mayor')).toEqual(memberMayor);
+    expect(powersOf('okc-council')).toEqual(body(3, 3, PAY_CITY));
+    expect(powersOf('norman-council')).toEqual(body(3, 3, PAY_CITY));
+    // Tulsa's mayor approves or vetoes every ordinance, so Tulsa's zoning and water charges are
+    // shared between the mayor and the council.
+    expect(powersOf('tulsa-mayor')).toEqual([
+      ['zoning-land-use', 2, 'Tulsa City Council, City of Tulsa Government Guide'],
+      ['public-employee-bargaining', 2, PAY_CITY],
+    ]);
+    expect(mergedEntry('tulsa-mayor').powers[0]?.source_url).toBe(TULSA_GUIDE);
+    expect(powersOf('tulsa-council')).toEqual(body(2, 2, PAY_CITY));
+    // Lawton's and every other city's form is not read, and an aldermanic mayor may veto (§ 9-106).
+    expect(powersOf('lawton-council')).toEqual(body(2, 2, PAY_CITY));
+    expect(powersOf('ok-muni-city-council')).toEqual(body(2, 2, PAY_CITY));
+    // All powers of a statutory town are vested in its board of trustees (§ 12-106).
+    expect(powersOf('ok-muni-town-trustees')).toEqual(body(3, 3, PAY_TOWN));
+    expect(powersOf('ok-muni-meeting-trustees')).toEqual(body(3, 3, PAY_TOWN));
+    for (const key of [
+      'okc-mayor',
+      'okc-council',
+      'tulsa-council',
+      'norman-mayor',
+      'norman-council',
+      'lawton-council',
+      'ok-muni-city-council',
+      'ok-muni-town-trustees',
+      'ok-muni-meeting-trustees',
+    ]) {
+      for (const power of mergedEntry(key).powers) {
+        expect(power.source_url, `${key} ${power.power}`).toBe(TITLE_11);
+      }
+    }
+    // The town clerks and treasurers and Tulsa's auditor are not of a core type: no rows written.
+    for (const key of [
+      'tulsa-auditor',
+      'ok-muni-town-clerk',
+      'ok-muni-town-treasurer',
+      'ok-muni-meeting-clerk',
+      'ok-muni-meeting-treasurer',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+    }
+
+    // Each office of the saved units carries its entry's rows, quote and page.
+    for (const [unit, title, key] of [
+      [OKLAHOMA_CITY, 'Oklahoma City city Mayor', 'okc-mayor'],
+      [OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 1', 'okc-council'],
+      [OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 8', 'okc-council'],
+      [TULSA, 'Tulsa city Mayor', 'tulsa-mayor'],
+      [TULSA, 'Tulsa city Council, District 9', 'tulsa-council'],
+    ] as const) {
+      const rows = powerRows(unit, title);
+      expect(rows, title).toEqual(entryRows(key));
+      expect(rows.length, title).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row[2]?.length ?? 0, `${title} ${row[0]}`).toBeGreaterThan(0);
+      }
+    }
+    expect(
+      powerRows(TULSA, 'Tulsa city Council, District 9').find((r) => r[0] === 'water-supply-rates'),
+    ).toEqual([
+      'water-supply-rates',
+      2,
+      'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.',
+      TITLE_11,
+    ]);
+    // A placeholder office takes no power row until its count is read (PIPE-expand step 2): the
+    // council of a city no source describes and every town's board of trustees.
+    expect(powerRows(MIDWEST_CITY, 'Midwest City city City Council')).toEqual([]);
+    for (const [unit, name] of [
+      [JONES, 'Jones town'],
+      [LUTHER, 'Luther town'],
+      [SPERRY, 'Sperry town'],
+    ] as const) {
+      expect(powerRows(unit, `${name} Board of Trustees`), name).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    const ids = (unit: string, title: string) => powerRows(unit, title).map((r) => r[0]);
+    const ward = ids(OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 3');
+    // Not carried: rent rules, which no municipal governing body may enact (11 O.S. § 14-101.1);
+    // the property tax, which the county excise board levies for the city's sinking fund
+    // (§ 17-209(D)); regulated utilities' rates, abatements, wage standards, the police budget by
+    // name and campaign finance rules, which no section read grants every council.
+    for (const dropped of [
+      'rent-tenant-rules',
+      'property-tax-levy',
+      'utility-rates',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'police-jail-budget',
+      'local-campaign-finance',
+    ]) {
+      expect(defaults.get('city-council')?.has(dropped), dropped).toBe(true);
+      expect(ward, dropped).not.toContain(dropped);
+    }
+    expect(defaults.get('mayor')?.has('rent-tenant-rules')).toBe(true);
+    expect(ids(OKLAHOMA_CITY, 'Oklahoma City city Mayor')).not.toContain('rent-tenant-rules');
+    expect(ids(TULSA, 'Tulsa city Mayor')).not.toContain('rent-tenant-rules');
+    // Added beyond the council's defaults: the water charges the governing body fixes.
+    expect(defaults.get('city-council')?.has('water-supply-rates')).toBe(false);
+    expect(ward).toContain('water-supply-rates');
+    // Carried at the statute's relevance: Tulsa's zoning is shared through the mayor's veto.
+    expect(defaults.get('city-council')?.get('zoning-land-use')).toBe(3);
+    const tulsaZoning = powerRows(TULSA, 'Tulsa city Council, District 1').find(
+      (r) => r[0] === 'zoning-land-use',
+    );
+    expect(tulsaZoning?.[1]).toBe(2);
+  });
+
+  it('terms start as the law says', () => {
+    // 11 O.S. § 8-102: "The term of office of an elected official shall begin at 12:00 noon on the
+    // second Monday following the general municipal election". The election is the first Tuesday
+    // in April of odd years (§ 16-103), so the start moves between the second and the third Monday
+    // of April: April 14 after the election of April 1, 2025; April 19 after that of April 6,
+    // 2027. No month-and-weekday rule gives both, so no entry of this family carries a term start;
+    // a charter city's start is its charter's.
+    const thirdMonday = {
+      month: 4,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'mon' },
+      year_offset: 0,
+    } as const;
+    expect(termStartDate(thirdMonday, 2027)).toBe('2027-04-19');
+    expect(termStartDate(thirdMonday, 2025)).toBe('2025-04-21');
+    for (const entry of fragment.template.government_types.flatMap((t) => t.offices)) {
+      expect(mergedEntry(entry.key).term_start, entry.key).toBeNull();
+    }
   });
 });

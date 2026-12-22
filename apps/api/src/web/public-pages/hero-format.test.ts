@@ -1,0 +1,226 @@
+import type { CandidacyStatus, OfficeDetail, TFunction } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import {
+  candidateFixture,
+  fixtureProof,
+  holderFixture,
+  officeDetailFixture,
+  officeRefFixture,
+  personSummaryFixture,
+} from './__fixtures__/details.ts';
+import { pageTranslator } from './context.ts';
+import { heroImg, officeFacts, personSubtitle, sourceDomain, timelineLine } from './hero-format.ts';
+
+const t = pageTranslator('Fixture App');
+// A translator that answers each key as written: proves where a word comes from.
+const echo: TFunction = (key) => key;
+
+const TERMS = [
+  'Pay',
+  'Next election',
+  'Filing deadline',
+  'Filing fee',
+  'Signatures required',
+  'Where to file',
+  'Who holds it now',
+  'Filed candidates',
+];
+
+function facts(overrides: Partial<OfficeDetail>): Map<string, string> {
+  const rows = officeFacts({ ...officeDetailFixture, ...overrides }, t);
+  return new Map(rows.map((row) => [row.term, row.definition]));
+}
+
+function fact(term: string, overrides: Partial<OfficeDetail>): string {
+  return facts(overrides).get(term) ?? '';
+}
+
+describe('the office facts', () => {
+  it('has the eight terms in order', () => {
+    expect(officeFacts(officeDetailFixture, t).map((row) => row.term)).toEqual(TERMS);
+  });
+
+  it('states the pay with the deal line', () => {
+    expect(fact('Pay', {})).toBe('Pay not known yet.');
+    expect(fact('Pay', { payKind: 'none', payAmountCents: 0, payPeriod: null })).toBe('Unpaid.');
+    expect(
+      fact('Pay', {
+        payKind: 'per_meeting',
+        payAmountCents: 7_500,
+        payPeriod: 'meeting',
+        fieldMeta: { payAmountCents: fixtureProof('low') },
+      }),
+    ).toBe('Pays about $75 per meeting.');
+    expect(fact('Pay', { payKind: 'salary', payAmountCents: 5_200_000, payPeriod: 'year' })).toBe(
+      'Pays $52,000 a year.',
+    );
+  });
+
+  it('names each election kind with a long date', () => {
+    const election = (
+      kind: 'primary' | 'primary_runoff' | 'general' | 'general_runoff' | 'special' | 'retention',
+    ) =>
+      fact('Next election', {
+        nextElection: {
+          id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f99',
+          electionDate: '2027-11-02',
+          kind,
+          party: null,
+        },
+      });
+    expect(fact('Next election', {})).toBe('No election scheduled yet.');
+    expect(election('primary')).toBe('November 2, 2027, primary');
+    expect(election('primary_runoff')).toBe('November 2, 2027, primary runoff');
+    expect(election('general')).toBe('November 2, 2027, general election');
+    expect(election('general_runoff')).toBe('November 2, 2027, general runoff');
+    expect(election('special')).toBe('November 2, 2027, special election');
+    expect(election('retention')).toBe('November 2, 2027, retention election');
+  });
+
+  it('states the deadline with its confidence and source', () => {
+    const timed = fact('Filing deadline', {
+      filingDeadline: { date: '2027-03-03', time: '12:00', timezone: 'America/Chicago' },
+      filingStatus: 'open',
+      fieldMeta: { filingDeadline: fixtureProof('medium') },
+    });
+    expect(timed).toBe(
+      'Wednesday, March 3, 2027 at 12:00 noon Central ' +
+        '<span class="os-hero__confidence">Medium confidence</span> ' +
+        '<a class="os-hero__source" href="https://www.Example.TEST/fixture-calendar" rel="nofollow noopener noreferrer">example.test</a>',
+    );
+    const untimed = fact('Filing deadline', {
+      filingDeadline: { date: '2027-03-03', time: null, timezone: 'America/Chicago' },
+      filingStatus: 'open',
+      fieldMeta: { filingDeadline: fixtureProof('high') },
+    });
+    expect(untimed).toContain(
+      'Wednesday, March 3, 2027 <span class="os-hero__confidence">High confidence</span>',
+    );
+    const low = fact('Filing deadline', {
+      filingDeadline: { date: '2027-03-03', time: null, timezone: null },
+      filingStatus: 'open',
+      fieldMeta: { filingDeadline: { ...fixtureProof('low'), sourceUrl: null, quote: null } },
+    });
+    expect(low).toBe(
+      'Wednesday, March 3, 2027 <span class="os-hero__confidence">Low confidence</span>',
+    );
+    expect(fact('Filing deadline', { filingStatus: 'closed' })).toBe('Filing closed');
+    expect(fact('Filing deadline', { filingStatus: 'no_election' })).toBe(
+      'No election scheduled yet.',
+    );
+    expect(fact('Filing deadline', { filingStatus: 'dates_not_known' })).toBe(
+      'Filing deadline not known yet',
+    );
+  });
+
+  it('states the fee and the signatures', () => {
+    expect(fact('Filing fee', {})).toBe('not known yet');
+    expect(fact('Filing fee', { filingFeeCents: 0 })).toBe('No fee');
+    expect(fact('Filing fee', { filingFeeCents: 5_000 })).toBe('$50');
+    expect(
+      fact('Filing fee', {
+        filingFeeCents: 5_000,
+        fieldMeta: { filingFeeCents: fixtureProof('low') },
+      }),
+    ).toBe('about $50');
+    expect(fact('Signatures required', {})).toBe('not known yet');
+    expect(fact('Signatures required', { signaturesRequired: 1_250 })).toBe('1,250');
+    expect(
+      fact('Signatures required', {
+        signaturesRequired: 1_250,
+        fieldMeta: { signaturesRequired: fixtureProof('low') },
+      }),
+    ).toBe('about 1,250');
+  });
+
+  it('states where to file, the holders and the candidates', () => {
+    expect(fact('Where to file', {})).toBe('not known yet');
+    expect(fact('Where to file', { whereToFile: 'Clerk & Recorder <office>' })).toBe(
+      'Clerk &amp; Recorder &lt;office&gt;',
+    );
+    expect(fact('Who holds it now', {})).toBe('None listed');
+    expect(
+      fact('Who holds it now', {
+        officeholders: [
+          holderFixture(personSummaryFixture),
+          holderFixture({ ...personSummaryFixture, name: 'Second Holder' }),
+        ],
+      }),
+    ).toBe('Fixture Person, Second Holder');
+    expect(fact('Filed candidates', {})).toBe('No one has filed yet');
+    const lines: Record<CandidacyStatus, string> = {
+      committee_registered: 'Fixture Person, registered a campaign committee',
+      filed: 'Fixture Person, filed',
+      qualified: 'Fixture Person, qualified',
+      on_ballot: 'Fixture Person, on the ballot',
+      advanced: 'Fixture Person, advanced',
+      withdrawn: 'Fixture Person, withdrew',
+      disqualified: 'Fixture Person, disqualified',
+      won: 'Fixture Person, won',
+      lost: 'Fixture Person, lost',
+    };
+    for (const [status, line] of Object.entries(lines) as [CandidacyStatus, string][]) {
+      expect(
+        fact('Filed candidates', { candidates: [candidateFixture(personSummaryFixture, status)] }),
+        status,
+      ).toBe(line);
+    }
+    expect(
+      fact('Filed candidates', {
+        candidates: [
+          candidateFixture(personSummaryFixture, 'filed'),
+          candidateFixture({ ...personSummaryFixture, name: 'Other Person' }, 'won'),
+        ],
+      }),
+    ).toBe('Fixture Person, filed, Other Person, won');
+  });
+});
+
+describe('the hero helpers', () => {
+  it('sourceDomain reads a safe link only', () => {
+    expect(sourceDomain('https://www.Example.TEST/x')).toBe('example.test');
+    expect(sourceDomain('https://sos.example.test/a?b=1')).toBe('sos.example.test');
+    expect(sourceDomain('javascript:alert(1)')).toBeNull();
+    expect(sourceDomain('/relative/path')).toBeNull();
+    expect(sourceDomain('not a url')).toBeNull();
+  });
+
+  it('heroImg escapes every value and refuses an unsafe link', () => {
+    expect(heroImg('/m/a.jpg?x=1&y="2"', 10, 20, 'A "b" <c>')).toBe(
+      '<img src="/m/a.jpg?x=1&amp;y=&quot;2&quot;" width="10" height="20" alt="A &quot;b&quot; &lt;c&gt;" fetchpriority="high" decoding="async">',
+    );
+    expect(heroImg('//evil.example.test/a.jpg', 10, 20, 'x')).toBeNull();
+    expect(heroImg('javascript:alert(1)', 10, 20, 'x')).toBeNull();
+  });
+
+  it('the timeline names each status with a medium date', () => {
+    expect(timelineLine('committee_registered', '2027-01-12', t)).toBe(
+      'Registered a campaign committee, Jan 12, 2027',
+    );
+    expect(timelineLine('on_ballot', '2027-01-12', t)).toBe('On the ballot, Jan 12, 2027');
+    expect(timelineLine('withdrawn', '2027-01-12', t)).toBe('Withdrew, Jan 12, 2027');
+    expect(timelineLine('won', '2027-01-12', t)).toBe('Won, Jan 12, 2027');
+  });
+
+  it('party words come from the catalog', () => {
+    const subtitle = (party: string | null, partisan: boolean | null, translate = t): string =>
+      personSubtitle(officeRefFixture, party, partisan, translate);
+    expect(subtitle('democratic', true)).toBe('County Clerk, Fixture County, ZZ, Democratic');
+    expect(subtitle('republican', true)).toBe('County Clerk, Fixture County, ZZ, Republican');
+    expect(subtitle('libertarian', true)).toBe('County Clerk, Fixture County, ZZ, Libertarian');
+    expect(subtitle('green', true)).toBe('County Clerk, Fixture County, ZZ, Green');
+    expect(subtitle('independent', true)).toBe('County Clerk, Fixture County, ZZ, Independent');
+    expect(subtitle('working_families', true)).toBe(
+      'County Clerk, Fixture County, ZZ, working families',
+    );
+    for (const key of ['democratic', 'republican', 'libertarian', 'green', 'independent']) {
+      expect(subtitle(key, true, echo)).toBe(
+        `County Clerk, Fixture County, ZZ, common:party.${key}`,
+      );
+    }
+    // No party word outside a partisan race, and never a guessed one.
+    expect(subtitle('democratic', false)).toBe('County Clerk, Fixture County, ZZ');
+    expect(subtitle('democratic', null)).toBe('County Clerk, Fixture County, ZZ');
+    expect(subtitle(null, true)).toBe('County Clerk, Fixture County, ZZ');
+  });
+});

@@ -49,7 +49,47 @@ statewide:
       source_url: 'https://sos.oregon.gov/elections/Documents/statecandidates.pdf'
       quote: 'Partisan offices include: US President, US Senator, US Representative, Governor, Secretary of State, State Treasurer, Attorney General, State Senator, and State Representative.'
       citation: 'Oregon State Candidate Manual, Types of Public Office'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors705.html'
+        quote: '(3) Subject to confirmation by the Senate in the manner provided in ORS 171.562 and 171.565, the Governor shall appoint the director, who shall hold office at the pleasure of the Governor. The person appointed as director shall be well qualified by training and experience to perform the functions of the office. (4) The director shall receive such salary as is provided by law or, if not so provided, as is fixed by the Governor. (5) With respect to the duties, functions and powers imposed upon the director under the insurance laws, the director may be designated by the title of Insurance Commissioner or may appoint a person under ORS 705.115 to serve under the supervision and control of the director as Insurance Commissioner.'
+        citation: 'ORS 705.105(3) to (5)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors516.html'
+        quote: '(1) The State Department of Geology and Mineral Industries shall be administered by a governing board composed of five citizens of Oregon appointed by the Governor.'
+        citation: 'ORS 516.080(1)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors293.html'
+        quote: '(1) There is created the Oregon Investment Council, consisting of five voting members and one nonvoting member. (2) The Governor shall appoint four voting members, subject to Senate confirmation in the manner provided in ORS 171.562 and 171.565.'
+        citation: 'ORS 293.706(1), (2)'
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors293.html'
+        quote: '(1) There is created the Oregon Investment Council, consisting of five voting members and one nonvoting member. (2) The Governor shall appoint four voting members, subject to Senate confirmation in the manner provided in ORS 171.562 and 171.565.'
+        citation: 'ORS 293.706(1), (2)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors326.html'
+        quote: '(1) The State Board of Education shall consist of: (a) The State Treasurer, or the designee of the State Treasurer; (b) The Secretary of State, or the designee of the Secretary of State; and (c) Nine members, appointed by the Governor for a term of four years beginning July 1 of the year of appointment, subject to confirmation by the Senate in the manner provided in ORS 171.562 and 171.565.'
+        citation: 'ORS 326.021(1)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: '(1) The Governor, Secretary of State and State Treasurer shall constitute a State Land Board for the disposition and management of lands described in section 2 of this Article, and other lands owned by this state that are placed under their jurisdiction by law.'
+        citation: 'Or. Const. art. VIII, § 5(1)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: '(1) Every bill which shall have passed the Legislative Assembly shall, before it becomes a law, be presented to the Governor; if the Governor approve, the Governor shall sign it; but if not, the Governor shall return it with written objections to that house in which it shall have originated, which house shall enter the objections at large upon the journal and proceed to reconsider it.'
+        citation: 'Or. Const. art. V, § 15b(1)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors756.html'
+        quote: '(1) There is created the Public Utility Commission of Oregon. The commission shall be composed of three members appointed by the Governor, subject to confirmation by the Senate pursuant to section 4, Article III of the Oregon Constitution.'
+        citation: 'ORS 756.014(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -123,7 +163,22 @@ statewide:
       source_url: 'https://sos.oregon.gov/elections/Documents/statecandidates.pdf'
       quote: 'Partisan offices include: US President, US Senator, US Representative, Governor, Secretary of State, State Treasurer, Attorney General, State Senator, and State Representative.'
       citation: 'Oregon State Candidate Manual, Types of Public Office'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors246.html'
+        quote: 'In carrying out the responsibility under ORS 246.110, the Secretary of State shall prepare and distribute to each county clerk detailed and comprehensive written directives, and shall assist, advise and instruct each county clerk, on registration of electors and election procedures which are under the direction and control of the county clerk.'
+        citation: 'ORS 246.120'
+      - power: 'election-rules-enforcement'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors246.html'
+        quote: 'The Secretary of State may adopt rules the secretary considers necessary to facilitate and assist in achieving and maintaining a maximum degree of correctness, impartiality and efficiency in administration of the election laws.'
+        citation: 'ORS 246.150'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: '(1) The Governor, Secretary of State and State Treasurer shall constitute a State Land Board for the disposition and management of lands described in section 2 of this Article, and other lands owned by this state that are placed under their jurisdiction by law.'
+        citation: 'Or. Const. art. VIII, § 5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -177,7 +232,22 @@ statewide:
       source_url: 'https://sos.oregon.gov/elections/Documents/statecandidates.pdf'
       quote: 'Partisan offices include: US President, US Senator, US Representative, Governor, Secretary of State, State Treasurer, Attorney General, State Senator, and State Representative.'
       citation: 'Oregon State Candidate Manual, Types of Public Office'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors293.html'
+        quote: '(1) There is created the Oregon Investment Council, consisting of five voting members and one nonvoting member. (2) The Governor shall appoint four voting members, subject to Senate confirmation in the manner provided in ORS 171.562 and 171.565. The members appointed by the Governor must be qualified by training and experience in the field of investment or finance. (3) The Governor may appoint a member of the council under subsection (2) of this section who is also a member of the Public Employees Retirement Board appointed under ORS 238.640 (4). Except as provided in this subsection, members appointed by the Governor may not hold any other public office or public employment. (4) The State Treasurer shall be a voting member.'
+        citation: 'ORS 293.706(1) to (4)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors293.html'
+        quote: '(1) Except as provided in ORS 293.741, in amounts available for investment purposes and subject to the policies formulated by the Oregon Investment Council, the investment officer shall invest and reinvest moneys in the investment funds and acquire, retain, manage, including exercise of any voting rights, and dispose of investments of the investment funds.'
+        citation: 'ORS 293.736(1)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: '(1) The Governor, Secretary of State and State Treasurer shall constitute a State Land Board for the disposition and management of lands described in section 2 of this Article, and other lands owned by this state that are placed under their jurisdiction by law.'
+        citation: 'Or. Const. art. VIII, § 5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -227,7 +297,17 @@ statewide:
       source_url: 'https://sos.oregon.gov/elections/Documents/statecandidates.pdf'
       quote: 'Partisan offices include: US President, US Senator, US Representative, Governor, Secretary of State, State Treasurer, Attorney General, State Senator, and State Representative.'
       citation: 'Oregon State Candidate Manual, Types of Public Office'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors180.html'
+        quote: '(1) The Attorney General may, when directed to do so by the Governor, take full charge of any investigation or prosecution of violation of law in which the circuit court has jurisdiction.'
+        citation: 'ORS 180.070(1)'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors652.html'
+        quote: '(b) Notwithstanding ORS chapter 180, the Attorney General may accept the assignment of claims under this subsection, bring civil actions in the name of the State of Oregon on assigned claims and recover costs as provided in this section.'
+        citation: 'ORS 652.197(3)(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -277,7 +357,12 @@ statewide:
       source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors249.html'
       quote: '(7) “Nonpartisan office” means the office of judge, Commissioner of the Bureau of Labor and Industries, any elected office of a metropolitan service district under ORS chapter 268, justice of the peace, county clerk, county assessor, county surveyor, county treasurer, county judge who exercises judicial functions, sheriff, district attorney or any office designated nonpartisan by a home rule charter.'
       citation: 'ORS 249.002(7)'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 3
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors651.html'
+        quote: 'The Commissioner of the Bureau of Labor and Industries shall cause to be enforced: (1) All laws regulating the employment of adults and minors.'
+        citation: 'ORS 651.050(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -376,16 +461,21 @@ legislature:
         quote: '(B) Has not been for one year next preceding the election an inhabitant of the district from which the Senator or Representative may be chosen.'
         citation: 'Or. Const. art. IV, § 8(1)(a)(B)'
       - kind: 'other'
+        value: 'not convicted of a felony whose sentence is not completed before the term would begin'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: '(4) A person is not eligible to be elected as a Senator or Representative if that person has been convicted of a felony and has not completed the sentence received for the conviction prior to the date that person would take office if elected.'
+        citation: 'Or. Const. art. IV, § 8(4)'
+      - kind: 'other'
         value: 'not disqualified for failing to attend ten or more floor sessions without permission or excuse in the current term'
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
         quote: "Failure to attend, without permission or excuse, ten or more legislative floor sessions called to transact business during a regular or special legislative session shall be deemed disorderly behavior and shall disqualify the member from holding office as a Senator or Representative for the term following the election after the member's current term is completed."
         citation: 'Or. Const. art. IV, § 15'
-      - kind: 'other'
-        value: 'holds no lucrative office or appointment under the United States or the state'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a lucrative office or appointment under the United States or Oregon'
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
         quote: 'No person holding a lucrative office, or appointment under the United States, or under this State, shall be eligible to a seat in the Legislative Assembly'
         citation: 'Or. Const. art. II, § 10'
-    job_restrictions: []
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -431,16 +521,21 @@ legislature:
         quote: '(B) Has not been for one year next preceding the election an inhabitant of the district from which the Senator or Representative may be chosen.'
         citation: 'Or. Const. art. IV, § 8(1)(a)(B)'
       - kind: 'other'
+        value: 'not convicted of a felony whose sentence is not completed before the term would begin'
+        source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
+        quote: '(4) A person is not eligible to be elected as a Senator or Representative if that person has been convicted of a felony and has not completed the sentence received for the conviction prior to the date that person would take office if elected.'
+        citation: 'Or. Const. art. IV, § 8(4)'
+      - kind: 'other'
         value: 'not disqualified for failing to attend ten or more floor sessions without permission or excuse in the current term'
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
         quote: "Failure to attend, without permission or excuse, ten or more legislative floor sessions called to transact business during a regular or special legislative session shall be deemed disorderly behavior and shall disqualify the member from holding office as a Senator or Representative for the term following the election after the member's current term is completed."
         citation: 'Or. Const. art. IV, § 15'
-      - kind: 'other'
-        value: 'holds no lucrative office or appointment under the United States or the state'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a lucrative office or appointment under the United States or Oregon'
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
         quote: 'No person holding a lucrative office, or appointment under the United States, or under this State, shall be eligible to a seat in the Legislative Assembly'
         citation: 'Or. Const. art. II, § 10'
-    job_restrictions: []
 federal:
   us_house:
     partisan:

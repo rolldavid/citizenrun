@@ -2,11 +2,13 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { ShareMenuViewModel } from '../data/share';
 
+import { GOVERNOR, GOVERNOR_OFFICE, SHERIFF, SHERIFF_OFFICE } from './depth-fixture-builders';
+import type { FixturePerson } from './record-fixture-builders';
 import type { PersonRecordReadyData, PersonRecordViewModel } from './person-record.types';
 import { publicPageVisitor } from './public-page-states';
 import { DANA, LEE, SENATE_SEAT } from './record-fixture-builders';
 import * as section from './record-section.fixtures';
-import type { RecordSectionData } from './record-section.types';
+import type { RecordSectionData, RecordSectionModel } from './record-section.types';
 import { reportLoggedOut } from './report-flow-states';
 import type { SectionState } from './shared.types';
 
@@ -96,3 +98,43 @@ export const recordNoRecordedVotes = ready({
   section: section.recordNoRecordedVotes,
 });
 export const recordPriorOffice = ready({ ...READY_DATA, section: section.recordPriorOffice });
+
+/** The person row of an invented officeholder whose office is the given one. */
+function rowOf(person: FixturePerson, office: { title: string }): PersonRecordReadyData['person'] {
+  return {
+    id: person.id,
+    name: person.name,
+    slug: person.slug,
+    href: `/c/${person.slug}`,
+    photo: null,
+    line: office.title,
+  };
+}
+
+/** The page around one of the section's states; the senator's row unless another is given. */
+function onPage(
+  model: RecordSectionModel,
+  person: PersonRecordReadyData['person'] = READY_DATA.person,
+): PersonRecordViewModel {
+  if (model === null) {
+    throw new RangeError('a depth fixture is a shown section');
+  }
+  return ready({ ...READY_DATA, person, section: model });
+}
+
+export const recordAttendance = onPage(section.recordAttendance);
+export const recordCommittees = onPage(section.recordCommittees);
+export const recordExecutiveGovernor = onPage(
+  section.recordExecutiveGovernor,
+  rowOf(GOVERNOR, GOVERNOR_OFFICE),
+);
+export const recordExecutive287g = onPage(
+  section.recordExecutive287g,
+  rowOf(SHERIFF, SHERIFF_OFFICE),
+);
+export const recordDocuments = onPage(section.recordDocuments);
+export const recordDocumentHeld = onPage(section.recordDocumentHeld);
+export const recordLensMine = onPage(section.recordLensMine);
+export const recordLensAll = onPage(section.recordLensAll);
+export const recordLensNoIssues = onPage(section.recordLensNoIssues);
+export const recordDepthTextScale = onPage(section.recordDepthTextScale);

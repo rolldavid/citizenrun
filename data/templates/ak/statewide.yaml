@@ -60,7 +60,42 @@ statewide:
       source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
       quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
       citation: 'AS 15.25.030(a)(5)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The governor may veto bills passed by the legislature. He may, by veto, strike or reduce items in appropriation bills.'
+        citation: 'Alaska Const. art. II, § 15'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The governor shall cause any unexpended and unappropriated balance to be invested so as to yield competitive market rates to the treasury.'
+        citation: 'Alaska Const. art. IX, § 16'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.13.020&secEnd=15.13.030'
+        quote: 'The governor shall appoint all members of the commission in the manner prescribed in (b) and (c) of this section, subject to confirmation by a majority of the legislature meeting in joint session.'
+        citation: 'AS 15.13.020(a)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=37.10.210&secEnd=37.10.220'
+        quote: '(2) seven trustees appointed by the governor who meet the eligibility requirements for an Alaska permanent fund dividend and who are professionally credentialed or have recognized competence in investment management, finance, banking, economics, accounting, pension administration, or actuarial analysis as follows:'
+        citation: 'AS 37.10.210(b)(2)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=42.04.020&secEnd=42.04.030'
+        quote: 'The commission consists of five commissioners appointed by the governor and confirmed by the legislature in joint session.'
+        citation: 'AS 42.04.020(a)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=31.05.005&secEnd=31.05.009'
+        quote: 'There is created as an independent quasi-judicial agency of the state the Alaska Oil and Gas Conservation Commission, composed of three commissioners appointed by the governor and confirmed by the legislature in joint session.'
+        citation: 'AS 31.05.005(a)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.07.085&secEnd=14.07.125'
+        quote: 'The seven members of the board, no more than four of whom shall be members of the same political party as the governor, shall be appointed by the governor, subject to confirmation by a majority of the members of the legislature in joint session.'
+        citation: 'AS 14.07.085(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -146,7 +181,17 @@ statewide:
       source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
       quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
       citation: 'AS 15.25.030(a)(5)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 3
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.10.105&secEnd=15.10.125'
+        quote: 'The lieutenant governor shall control and supervise the division of elections.'
+        citation: 'AS 15.10.105(a)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=44.19.010&secEnd=44.19.030'
+        quote: 'The lieutenant governor shall (1) administer state election laws;'
+        citation: 'AS 44.19.020(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -250,6 +295,11 @@ legislature:
         source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
         quote: 'No legislator may hold any other office or position of profit under the United States or the State.'
         citation: 'Alaska Const. art. II, § 5'
+      - kind: 'outside_employment_ban'
+        value: 'during the term and for one year after it, may not be nominated, elected or appointed to another office or position of profit created, or whose salary or emoluments were increased, while a member'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'During the term for which elected and for one year thereafter, no legislator may be nominated, elected, or appointed to any other office or position of profit which has been created, or the salary or emoluments of which have been increased, while he was a member.'
+        citation: 'Alaska Const. art. II, § 5'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -311,6 +361,11 @@ legislature:
         value: 'no other office or position of profit under the United States or the State'
         source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
         quote: 'No legislator may hold any other office or position of profit under the United States or the State.'
+        citation: 'Alaska Const. art. II, § 5'
+      - kind: 'outside_employment_ban'
+        value: 'during the term and for one year after it, may not be nominated, elected or appointed to another office or position of profit created, or whose salary or emoluments were increased, while a member'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'During the term for which elected and for one year thereafter, no legislator may be nominated, elected, or appointed to any other office or position of profit which has been created, or the salary or emoluments of which have been increased, while he was a member.'
         citation: 'Alaska Const. art. II, § 5'
 federal:
   us_house:

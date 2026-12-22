@@ -9,10 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { deRules } from '@citizenrun/rules/states/de';
 import { deSpecialDistrictsPart } from '@citizenrun/rules/states/de/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -25,6 +27,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-15';
 const NOW = new Date('2026-12-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'de', 'special-districts.yaml');
+const MERGED = join(repoRoot(), 'data', 'templates', 'de');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -278,5 +281,128 @@ describe('DE special-districts fragment', () => {
     // 255 classified (100 per cent by unit count), 0 on the placeholder, 0 uncovered.
     expect(placeholders).toBe(0);
     expect(uncovered).toBe(0);
+  });
+});
+
+const T9C7 = 'https://delcode.delaware.gov/title9/c007/';
+
+type PowerRow = readonly [string, number, string | null, string | null];
+
+function byPower(rows: readonly PowerRow[]): PowerRow[] {
+  return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/**
+ * The park commissioners' powers: the board is the district's corporate authority (9 Del. C.
+ * § 740), so the district's tax levy (§ 750(a)), staff and their pay (§ 747) and its depository
+ * (§ 771(a)) are the board's to decide.
+ */
+const PARK_POWERS: readonly PowerRow[] = byPower([
+  [
+    'property-tax-levy',
+    3,
+    `${T9C7}sc04/index.html`,
+    'Each park district shall have the power to levy and collect taxes on all the taxable property in said district for all corporate purposes.',
+  ],
+  [
+    'public-employee-bargaining',
+    3,
+    `${T9C7}sc03/index.html`,
+    'The board of any park district may employ such engineers, attorneys, clerks and other employees as may be required, and may define and prescribe their respective duties and compensation.',
+  ],
+  [
+    'public-fund-investment',
+    3,
+    `${T9C7}sc06/index.html`,
+    'Any park district, when so requested by its treasurer, shall designate a bank or banks or other depository in which the funds of the district may be deposited.',
+  ],
+]);
+
+describe('Delaware statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: deRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function parkEntry() {
+    const block = merged.template.template.special_districts.find((b) => b.key === 'park-district');
+    const [entry] = block?.offices ?? [];
+    if (entry === undefined) throw new Error('park-district has no office');
+    return entry;
+  }
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      byPower(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote]),
+      ),
+    );
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('9 Del. C. § 771(a)');
+    expect(text).toContain('9 Del. C. § 750(a)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    const entry = parkEntry();
+    expect(
+      byPower(entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote])),
+    ).toEqual(PARK_POWERS);
+    expect(entry.powers.map((p) => p.citation)).toEqual([
+      '9 Del. C. § 750(a)',
+      '9 Del. C. § 747',
+      '9 Del. C. § 771(a)',
+    ]);
+    // The office takes the entry's rows, each with its quote and source; special-district-other has
+    // no defaults to replace.
+    expect(powersOf(PARK)).toEqual([PARK_POWERS]);
+    // An appointed board's unit has no office, so no power row.
+    for (const key of [ANDREWSVILLE_DITCH, DOVER_HOUSING, DEMEC, DRBA]) {
+      expect(powersOf(key), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Chapter 7 fixes no day a commissioner's term begins: commissioners "serve until their
+    // successors are elected and qualified" (§ 719(c)) and take the oath "before entering upon the
+    // duties" (§ 740). No rule is written, so the term end reads "not known yet".
+    expect(parkEntry().term_start).toBeNull();
+    const [office] = officesOf(merged, PARK);
+    expect(office?.title).toBe('Park commissioner, Delaware City Community Park District');
+  });
+
+  it('school and district pay and ceilings', () => {
+    // § 740: "The members of such governing board shall act as such without compensation"; no
+    // statute sets a maximum.
+    expect(parkEntry().pay).toEqual({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: `${T9C7}sc03/index.html`,
+      quote: 'The members of such governing board shall act as such without compensation',
+      citation: '9 Del. C. § 740',
+    });
+    const offices = officesOf(merged, PARK);
+    expect(offices).toHaveLength(1);
+    for (const office of offices) {
+      expect([
+        office.pay_kind,
+        office.pay_amount_cents,
+        office.pay_period,
+        office.pay_max_cents,
+        office.pay_max_period,
+      ]).toEqual(['none', 0, 'year', null, null]);
+    }
   });
 });

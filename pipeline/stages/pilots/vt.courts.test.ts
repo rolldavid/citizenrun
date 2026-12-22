@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { vtRules } from '@citizenrun/rules/states/vt';
 import {
   VT_COURT_FOUR_YEAR,
   VT_COURT_JP,
@@ -367,5 +368,206 @@ describe('Vermont courts fragment', () => {
     });
     // Every county: both county entries apply to every county unit.
     expect(courtEntries('county').every((e) => e.applies_to === null)).toBe(true);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder (data/templates/vt/, every family's fragment)
+// with the registered module, over the same saved units. Vermont's voters elect no court on a union
+// of counties (each probate district is one county, 4 V.S.A. § 272(a)) and retain no judge (Vt.
+// Const. ch. II, §§ 32 to 34), so the county union and retention cases have no subject, and the
+// courts part is unchanged.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'vt');
+
+describe('Vermont statute pass, court', () => {
+  const SECTION = 'https://legislature.vermont.gov/statutes/section';
+  const CONSTITUTION =
+    'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/';
+  // 24 V.S.A. § 133(d): the assistant judges order the county tax, within the five-cent cap.
+  const COUNTY_TAX = {
+    power_id: 'property-tax-levy',
+    relevance: 3,
+    quote:
+      'the assistant judges shall review the proposed budget of the county in light of any discussion thereon at the county meeting and, if deemed expedient, make and deliver to the county treasurer a written order directing the treasurer to issue, on or before March 1 following, the statements required by 32 V.S.A. § 4965, and warrants to the several treasurers of the towns for the collection of a tax sufficient to pay such indebtedness and estimated expense, but the whole amount of such tax shall not exceed in one year five cents on a dollar of the equalized grand list of such county.',
+    source_url: `${SECTION}/24/005/00133`,
+  };
+  // 17 V.S.A. § 2538(a)(2): justices in pairs deliver the early voter absentee ballots.
+  const BALLOT_DELIVERY = {
+    power_id: 'election-administration',
+    relevance: 2,
+    quote:
+      'Not later than three days prior to the election, the board of civil authority or, upon request of the board, the town clerk, shall designate in pairs justices of the peace in numbers sufficient to deliver early voter absentee ballots to the applicants for early voter absentee ballots who have stated in their applications that they are unable to vote in person at the polling place due to illness, injury, or disability.',
+    source_url: `${SECTION}/17/051/02538`,
+  };
+  // 17 V.S.A. § 2454(a): the board of civil authority, of which a town's justices are members
+  // (§ 2103(5)), appoints the assistant election officers.
+  const ELECTION_OFFICERS = {
+    power_id: 'poll-worker-appointments',
+    relevance: 3,
+    quote:
+      'Prior to the day of the election, the board of civil authority shall appoint a sufficient number of voters from each municipality to serve as assistant election officers.',
+    source_url: `${SECTION}/17/051/02454`,
+  };
+  // 32 V.S.A. § 4404(a): the board hears appeals from the listers' grand list.
+  const GRAND_LIST_APPEALS = {
+    power_id: 'assessment-appeals',
+    relevance: 2,
+    quote:
+      'Within 14 days after the date of notice thereof, a person aggrieved by the final decision of the listers under the provisions of section 4221 of this title may appeal in writing therefrom to the board of civil authority by lodging his or her appeal with the town clerk, who shall record the same in the book containing the abstract of individual lists.',
+    source_url: `${SECTION}/32/131/04404`,
+  };
+  const FEBRUARY_FIRST = { month: 2, day: 1, nth_weekday: null, year_offset: 1 };
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: vtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(unit: string, title: string) {
+    return only(officesOf(merged, unit).filter((o) => o.title === title));
+  }
+
+  function mergedEntry(typeKey: string, key: string): OfficeEntry {
+    return only(
+      merged.template.template.government_types
+        .filter((t) => t.key === typeKey)
+        .flatMap((t) => t.offices)
+        .filter((e) => e.key === key),
+    );
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('courts of one county are county offices', () => {
+    // Vt. Const. ch. II, §§ 50, 51: the assistant judges and the probate judge are elected by the
+    // voters of their districts, which are the counties (4 V.S.A. § 272(a)).
+    const row = (unit: string, title: string) => {
+      const o = mergedOffice(unit, title);
+      return [o.title, o.jurisdiction_key, o.district_key, o.seats, o.term_years, o.partisan];
+    };
+    expect(row(CHITTENDEN, 'Chittenden County Assistant Judge')).toEqual([
+      'Chittenden County Assistant Judge',
+      CHITTENDEN,
+      'tiger:county:50007',
+      2,
+      4,
+      true,
+    ]);
+    expect(row(ESSEX, 'Essex County Probate Judge')).toEqual([
+      'Essex County Probate Judge',
+      ESSEX,
+      'tiger:county:50009',
+      1,
+      4,
+      true,
+    ]);
+    // No judge sits on the state or on a union of counties.
+    const judges = merged.expand.offices.filter(
+      (o) => o.office_type_id === 'trial-judge' || o.office_type_id === 'state-appellate-judge',
+    );
+    expect(judges.filter((o) => o.district_key.startsWith('county_union:'))).toEqual([]);
+    expect(judges.filter((o) => o.jurisdiction_key === 'state:VT')).toEqual([]);
+    expect(merged.template.template.county_sets).toEqual([]);
+  });
+
+  it('statute powers carry their quotes', () => {
+    expect(powersOf(mergedOffice(CHITTENDEN, 'Chittenden County Assistant Judge').slug)).toEqual([
+      COUNTY_TAX,
+    ]);
+    expect(powersOf(mergedOffice(ESSEX, 'Essex County Assistant Judge').slug)).toEqual([
+      COUNTY_TAX,
+    ]);
+    // A town's justices, in each population class: the ballot delivery and the board's duties
+    // (the rows by power id).
+    for (const [unit, name] of [
+      [BOLTON, 'Bolton town'],
+      [WESTFORD, 'Westford town'],
+      [UNDERHILL, 'Underhill town'],
+      [COLCHESTER, 'Colchester town'],
+    ] as const) {
+      expect(powersOf(mergedOffice(unit, jp(name)).slug), name).toEqual([
+        GRAND_LIST_APPEALS,
+        BALLOT_DELIVERY,
+        ELECTION_OFFICERS,
+      ]);
+    }
+    // A city's justices: only the ballot delivery, since a charter may constitute the city's board
+    // without them (Burlington's: the City Council with the Mayor).
+    for (const [unit, name] of [
+      [BURLINGTON, 'Burlington city'],
+      [WINOOSKI, 'Winooski city'],
+    ] as const) {
+      expect(powersOf(mergedOffice(unit, jp(name)).slug), name).toEqual([BALLOT_DELIVERY]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The quoted lists replace the type's defaults: no assistant judge sits in a criminal case
+    // (4 V.S.A. § 36(a)(3)) and the justices hold no judicial power (Vt. Const. ch. II, § 52).
+    const listed = [
+      mergedOffice(CHITTENDEN, 'Chittenden County Assistant Judge'),
+      mergedOffice(WESTFORD, jp('Westford town')),
+      mergedOffice(BURLINGTON, jp('Burlington city')),
+    ];
+    for (const office of listed) {
+      expect(
+        powersOf(office.slug).filter(
+          (p) => p.power_id === 'bail-and-sentencing' || p.power_id === 'housing-court',
+        ),
+        office.title,
+      ).toEqual([]);
+    }
+    // No power id names the probate jurisdiction (4 V.S.A. § 35), so the probate judge's entry has
+    // no list and the national defaults of the type apply, at low with no quote.
+    expect(mergedEntry('county', 'probate-judge').powers).toEqual([]);
+    const probate = mergedOffice(CHITTENDEN, 'Chittenden County Probate Judge').slug;
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === probate)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, null, null, 'low'],
+      ['housing-court', 2, null, null, 'low'],
+    ]);
+    // A town under one thousand takes the placeholder office, which carries no power at all.
+    expect(powersOf(mergedOffice(BRUNSWICK, jp('Brunswick town')).slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Vt. Const. ch. II, § 50: the assistant judges' term "shall commence on the first day of
+    // February next after their election"; § 51 the same for the probate judge; 4 V.S.A. § 491 for
+    // the justices.
+    expect(mergedEntry('county', 'assistant-judges').term_start).toEqual({
+      value: FEBRUARY_FIRST,
+      source_url: CONSTITUTION,
+      quote:
+        'The Assistant Judges shall be elected by the voters of their respective districts as established by law. Their judicial functions shall be established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.',
+      citation: 'Vt. Const. ch. II, § 50',
+    });
+    expect(mergedEntry('county', 'probate-judge').term_start?.citation).toBe(
+      'Vt. Const. ch. II, § 51',
+    );
+    expect(mergedEntry('town', 'justices-of-the-peace-town-2000').term_start?.citation).toBe(
+      '4 V.S.A. § 491',
+    );
+    // Judges elected on 3 November 2026 take office on 1 February 2027; those of 2030 on
+    // 1 February 2031.
+    expect(termStartDate(FEBRUARY_FIRST, 2026)).toBe('2027-02-01');
+    expect(termStartDate(FEBRUARY_FIRST, 2030)).toBe('2031-02-01');
   });
 });

@@ -55,7 +55,50 @@ function periodOf(state: string, period: FundingPeriodProps): FundingPeriodProps
   };
 }
 
-function scoped(state: string, option: { value: string; label: string }, periodLoading = false) {
+const WASHINGTON_SYSTEM = 'Filed with Fixture Disclosure Commission';
+
+/** A report an organization filed with the state about the person: a group of the scope. */
+function lobbyingOf(state: string): NonNullable<FundingSectionProps['lobbying']> {
+  const id = `gallery.funding-section-${state}-group-lobbying`;
+  return {
+    id: 'lobbying',
+    heading: { text: 'Reported by lobbyists to the state', sentence: false },
+    rows: [
+      'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
+      'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
+    ].map((line, index) => ({
+      line,
+      sideLine: null,
+      notes: [],
+      receipt: { label: 'Filings', accessibilityLabel: 'Filings, for this row', onPress: press },
+      underReview: false,
+      focused: false,
+      testID: `${id}-row-${String(index)}`,
+    })),
+    siteLink: null,
+    noneLine: null,
+    uncheckedLine: null,
+    topicRows: null,
+    showAll: null,
+    more: null,
+    partTestIDs: {
+      showAll: `${id}-show-all`,
+      showMore: `${id}-show-more`,
+      showFewer: `${id}-show-fewer`,
+      noneLine: `${id}-none`,
+      noneReport: `${id}-none-report`,
+      unchecked: `${id}-unchecked`,
+    },
+    testID: id,
+  };
+}
+
+function scoped(
+  state: string,
+  option: { value: string; label: string },
+  periodLoading = false,
+  system: string | null = null,
+) {
   return {
     title: 'Funding',
     method: METHOD,
@@ -63,6 +106,7 @@ function scoped(state: string, option: { value: string; label: string }, periodL
       label: 'Funding',
       options: [{ value: 'federal', label: 'Federal' }, option],
       value: option.value,
+      system,
       onChange: press,
     },
     periodLoading,
@@ -173,9 +217,20 @@ export const STATES = {
     headingLevel: 2,
     testID: 'gallery.funding-section-many-periods',
   },
-  scoped: scoped('scoped', WASHINGTON),
+  // The scope under the name sent for it, with the system it is filed with under the control.
+  scoped: scoped('scoped', WASHINGTON, false, WASHINGTON_SYSTEM),
   scopeSelect: scoped('scope-select', { value: 'DC', label: 'District of Columbia' }),
-  scopeSwitching: scoped('scope-switching', WASHINGTON, true),
+  scopeSwitching: scoped('scope-switching', WASHINGTON, true, WASHINGTON_SYSTEM),
+  // A county's scope, and the reports filed with the state about the person after the period's groups.
+  scopeLobbying: {
+    ...scoped(
+      'scope-lobbying',
+      { value: 'WA-FIXCO', label: 'Fixture County' },
+      false,
+      'Filed with Fixture County Elections Office',
+    ),
+    lobbying: lobbyingOf('scope-lobbying'),
+  },
 } satisfies Readonly<Record<string, FundingSectionProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

@@ -1,0 +1,24 @@
+{
+  "state": "KS",
+  "counties": [
+    "20191",
+    "20035"
+  ],
+  "captured_at": "2026-12-21T12:59:01.446Z",
+  "stage1_finished_at": "2026-12-14T05:01:17.353Z",
+  "stage2_finished_at": "2026-12-04T11:38:16.210Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 4,
+    "district_fallbacks": 1,
+    "geometry": 4,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 2 units chosen by PID6 in the counties 20191, 20035.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school offices read none."
+  ]
+}

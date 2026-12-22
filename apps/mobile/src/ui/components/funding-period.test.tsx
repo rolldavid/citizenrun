@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import type { JSX } from 'react';
+import { View } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -13,6 +14,7 @@ import type { FundingPeriodProps } from './funding-period';
 import { GROUND, PREVIEW, STATES } from './funding-period.fixtures';
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
+import { Text } from './text';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -45,6 +47,8 @@ const STATE_NAMES = [
   'stateAsFiledNoSummary',
   'bundled',
   'platformTotal',
+  'spending',
+  'scopeGroup',
 ] as const;
 
 const ALL: Readonly<Record<StateName, FundingPeriodProps>> = STATES;
@@ -110,7 +114,7 @@ function given(props: FundingPeriodProps): Set<string> {
     add(total.report?.label);
   }
   add(props.coverageLine);
-  for (const group of props.groups) {
+  for (const group of [...props.groups, ...(props.scopeGroups ?? [])]) {
     add(group.heading.text);
     add(group.siteLink?.label);
     add(group.siteLink?.host);
@@ -230,13 +234,19 @@ describe('FundingPeriod', () => {
             if (group.rows.length > 0) {
               const items = within(block).getAllByRole('listitem');
               expect(items, name).toHaveLength(group.rows.length);
-              // A soft rule splits two rows, inside the later row's item.
+              // A soft rule splits two rows, inside the later row's item; a row that begins a
+              // part of its group has room over it in the rule's place.
+              const parts: readonly number[] = group.parts ?? [];
               items.forEach((item, index) => {
                 const first = item.firstElementChild as HTMLElement;
                 const ruled =
                   first.getAttribute('aria-hidden') === 'true' &&
                   first.style.height === `${String(rule.hairline)}px`;
-                expect(ruled, `${name} ${String(index)}`).toBe(index > 0);
+                const begins = index > 0 && parts.includes(index);
+                expect(ruled, `${name} ${String(index)}`).toBe(index > 0 && !begins);
+                expect(item.style.marginTop, `${name} ${String(index)}`).toBe(
+                  begins ? `${String(space.x4)}px` : '',
+                );
                 if (ruled) {
                   expect(first.style.backgroundColor, name).toBe(written(color[theme].ruleSoft));
                 }
@@ -286,6 +296,82 @@ describe('FundingPeriod', () => {
     expect(GROUND).toEqual({});
   });
 
+  it('how the campaign spent: each purpose begins with its subtotal, and people are one total', () => {
+    const root = draw(STATES.spending);
+    const block = within(root).getByTestId('gallery.funding-period-spending-group-spending');
+    expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
+      'How the campaign spent, as filed',
+    );
+    const items = within(block).getAllByRole('listitem');
+    // The rows in the order given: a subtotal, its payments, the next subtotal, and the people last.
+    expect(items.map((item) => item.querySelector('[dir="auto"]')?.textContent)).toEqual(
+      onlyGroup('spending').rows.map((row) => row.line),
+    );
+    // A payment opens its filing; a subtotal and the people's total open nothing.
+    expect(items.map((item) => item.querySelector('[role="button"]') !== null)).toEqual([
+      false,
+      true,
+      true,
+      false,
+      true,
+      false,
+    ]);
+    // Every row is drawn the same: one size, one weight, one color, no mark for a purpose.
+    const lines = items.map((item) => item.querySelector<HTMLElement>('[dir="auto"]'));
+    expect(new Set(lines.map((line) => line?.style.fontFamily)).size).toBe(1);
+    expect(new Set(lines.map((line) => line?.style.fontSize)).size).toBe(1);
+    expect(new Set(lines.map((line) => line?.style.color)).size).toBe(1);
+    expect(block.querySelector('img, [role="meter"], [role="progressbar"]')).toBeNull();
+  });
+
+  it("the scope's groups follow the period's own, and stand when the period is not covered", () => {
+    const [lobbying] = STATES.scopeGroup.scopeGroups;
+    if (lobbying === undefined) {
+      throw new Error('the state has no group of the scope');
+    }
+    // Not covered: the one line, no group of the period, and the scope's group after the line.
+    const bare = draw(STATES.scopeGroup);
+    const line = within(bare).getByText('Funding for this office is not covered yet.');
+    const block = within(bare).getByTestId(lobbying.testID);
+    expect(line.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
+      'Reported by lobbyists to the state',
+    );
+    expect(within(block).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(bare).getAllByRole('heading', { level: 3 })).toHaveLength(1);
+    // Covered: after the last group of the period.
+    const covered = draw({ ...STATES.spending, scopeGroups: [lobbying] });
+    const own = within(covered).getByTestId('gallery.funding-period-spending-group-spending');
+    expect(own.compareDocumentPosition(within(covered).getByTestId(lobbying.testID))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // A period that is not covered draws none of its own groups even when it is given some.
+    const held = draw({ ...STATES.scopeGroup, groups: STATES.spending.groups });
+    expect(within(held).queryByTestId('gallery.funding-period-spending-group-spending')).toBeNull();
+  });
+
+  it('where the money comes from stands under the totals, as it is given', () => {
+    const sources = (
+      <View testID="funding.sources">
+        <Text role="body">Where the money comes from</Text>
+      </View>
+    );
+    const root = draw({ ...STATES.covered, sources });
+    const block = within(root).getByTestId('funding.sources');
+    const raised = within(root).getByTestId('gallery.funding-period-covered-raised');
+    const first = within(root).getByTestId(onlyGroup('covered').testID);
+    expect(raised.compareDocumentPosition(block)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(block.compareDocumentPosition(first)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // Nothing without it, and nothing in a period that is not covered.
+    expect(within(draw(STATES.covered)).queryByTestId('funding.sources')).toBeNull();
+    expect(
+      within(draw({ ...STATES.notCovered, sources })).queryByTestId('funding.sources'),
+    ).toBeNull();
+    expect(
+      within(draw({ ...STATES.covered, sources: null })).queryByTestId('funding.sources'),
+    ).toBeNull();
+  });
+
   it('has a label and a role', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
@@ -326,16 +412,21 @@ describe('FundingPeriod', () => {
         }
       }
       // Each receipt row is a button named in words.
-      const receipts = fixture.groups.flatMap((group) =>
+      const receipts = [...fixture.groups, ...(fixture.scopeGroups ?? [])].flatMap((group) =>
         group.rows.filter((row) => row.receipt !== null),
       );
       const longLabel = 'Filings · reports through Wednesday, September 30, 2026, for this row';
       const shortLabel = 'Filings, for this row';
+      // A row of a filed fact with no through-date carries the short name.
+      const short = receipts.filter((row) => row.receipt?.accessibilityLabel === shortLabel);
       expect(inside.queryAllByRole('button', { name: longLabel }), state).toHaveLength(
-        receipts.length - (state === 'bundled' ? 1 : 0),
+        receipts.length - short.length,
       );
       expect(inside.queryAllByRole('button', { name: shortLabel }), state).toHaveLength(
-        state === 'bundled' ? 1 : 0,
+        short.length,
+      );
+      expect(short.length > 0, state).toBe(
+        state === 'bundled' || state === 'spending' || state === 'scopeGroup',
       );
     }
   });

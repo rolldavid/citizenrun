@@ -1002,3 +1002,56 @@ export async function personDocumentsFor(
     checkedAt: instant(row.checked_at),
   }));
 }
+
+/** One year of a person's executive acts: bills signed and bills vetoed (`bill_vetoed`, `bill_pocket_veto`). */
+export type ExecutiveYearRead = { year: number; signed: number; vetoed: number };
+
+/** The count of a person's executive acts of the given scopes, and the signed and vetoed bills per year. */
+export type ExecutiveSummaryRead = { total: number; years: ExecutiveYearRead[] };
+
+/**
+ * The person's executive acts of the given scopes, counted by code (D-414 rule 2): every act, and per
+ * UTC year of `action_date` the bills signed and the bills vetoed, newest year first. A year with
+ * neither is left out. One statement.
+ */
+export async function personExecutiveSummary(
+  db: Db | Tx,
+  personId: string,
+  scopes: readonly string[],
+): Promise<ExecutiveSummaryRead> {
+  if (scopes.length === 0) {
+    return { total: 0, years: [] };
+  }
+  // index: executive_actions_person
+  const rows = await db.execute<{
+    year: number | null;
+    signed: number | string;
+    vetoed: number | string;
+    total: number | string;
+  }>(
+    sql`select extract(year from e.action_date)::int as year,
+               count(*) filter (where e.kind = 'bill_signed') as signed,
+               count(*) filter (where e.kind in ('bill_vetoed', 'bill_pocket_veto')) as vetoed,
+               count(*) as total
+        from executive_actions e
+        where e.person_id = ${personId}::uuid
+          and e.scope = any(${sql.param([...scopes])}::text[])
+        group by grouping sets ((extract(year from e.action_date)::int), ())
+        order by year desc nulls last`,
+    'objects',
+  );
+  let total = 0;
+  const years: ExecutiveYearRead[] = [];
+  for (const row of rows) {
+    if (row.year === null) {
+      total = Number(row.total);
+      continue;
+    }
+    const signed = Number(row.signed);
+    const vetoed = Number(row.vetoed);
+    if (signed + vetoed > 0) {
+      years.push({ year: row.year, signed, vetoed });
+    }
+  }
+  return { total, years };
+}

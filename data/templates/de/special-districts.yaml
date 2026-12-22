@@ -123,7 +123,24 @@ special_districts:
         schedule: de_district_park
         track_set: de_district_park
         partisan: null
-        powers: []
+        # The board is the district's corporate authority (9 Del. C. § 740), so the district's
+        # powers are the board's.
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title9/c007/sc04/index.html
+            quote: 'Each park district shall have the power to levy and collect taxes on all the taxable property in said district for all corporate purposes.'
+            citation: '9 Del. C. § 750(a)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title9/c007/sc03/index.html
+            quote: 'The board of any park district may employ such engineers, attorneys, clerks and other employees as may be required, and may define and prescribe their respective duties and compensation.'
+            citation: '9 Del. C. § 747'
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title9/c007/sc06/index.html
+            quote: 'Any park district, when so requested by its treasurer, shall designate a bank or banks or other depository in which the funds of the district may be deposited.'
+            citation: '9 Del. C. § 771(a)'
         pay:
           kind: none
           amount_cents: 0

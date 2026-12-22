@@ -14,7 +14,10 @@
 # Judges and Courts; each roster page is the court's own page, which names its judge. A judge's
 # term starts on the Wednesday after the first Monday in January (§ 45a-18(b)), a day no
 # term_start rule expresses, so term_start is left out. Pay is a share of a Superior Court judge's
-# pay by the district's band (§ 45a-95a), not a stated amount, so pay is null.
+# pay by the district's band (§ 45a-95a), not a stated amount, so pay is null. The courts' powers
+# (§ 45a-98(a): intestate estates, wills, title to trust and estate property, the construction of
+# wills and trusts, cy pres and the accounts of fiduciaries) match no power id, so every entry's
+# powers list is empty (D-319).
 schema_version: 1
 state: 'CT'
 statewide:

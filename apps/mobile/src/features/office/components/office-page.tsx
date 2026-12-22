@@ -12,6 +12,7 @@ import { OfficeBudget } from '@/features/office/components/office-budget';
 import { OfficeControls } from '@/features/office/components/office-controls';
 import { OfficeDeal } from '@/features/office/components/office-deal';
 import { OfficeEffort } from '@/features/office/components/office-effort';
+import { OfficeElectoral } from '@/features/office/components/office-electoral';
 import { OfficeFiling } from '@/features/office/components/office-filing';
 import { OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
@@ -258,6 +259,11 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
             </View>
             <OfficeDeal {...block} onOpenPanel={openPanel} />
           </Block>
+          {data.depth.electoral === null ? null : (
+            <Block id="electoral" style={SECTION} onPlace={place}>
+              <OfficeElectoral {...block} />
+            </Block>
+          )}
           <Block id="where" enter={3} style={SECTION} onPlace={place}>
             <OfficeWhere data={data} t={t} />
           </Block>
@@ -283,7 +289,7 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
           </Block>
           {office.boardControl === null ? null : (
             <Block id="board" style={SECTION} onPlace={place}>
-              <OfficeBoard data={data} t={t} />
+              <OfficeBoard {...block} />
             </Block>
           )}
           <Block id="filing" target={filing} style={SECTION} onPlace={place}>

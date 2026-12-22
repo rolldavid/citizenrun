@@ -3,10 +3,12 @@ import {
   insertJurisdiction,
   insertMeasure,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertRateCounter,
 } from '@citizenrun/db/testing';
-import { ExecutiveActionRowPageSchema, newId } from '@citizenrun/shared';
+import { ExecutiveActionRowPageSchema, PersonRecordSchema, newId } from '@citizenrun/shared';
+import type { PersonRecord } from '@citizenrun/shared';
 import type { ExecutiveActionRowPage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -19,7 +21,10 @@ import {
   viewerAuth,
 } from '../../services/funding/testing/routes.ts';
 import { resetRecordContextCache } from '../../services/records/context.ts';
-import { turnRecordSwitches } from '../../services/records/testing/record-fixture.ts';
+import {
+  insertRecordFixture,
+  turnRecordSwitches,
+} from '../../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -202,6 +207,13 @@ describe('GET /v1/people/:id/executive-actions', () => {
       measure: f.measure,
       links: [{ kind: 'source', url: SOURCE, host: 'fixture.example.gov' }],
       checkedAt: CHECKED_AT,
+      line: {
+        template: 'record.exec_signed',
+        values: {
+          identifier: 'Fixture bill_signed',
+          title: 'Fixture act exec:US:bill_signed:congress:119:hr:9001',
+        },
+      },
     });
   });
 
@@ -365,5 +377,79 @@ describe('GET /v1/people/:id/executive-actions', () => {
   it('no forbidden key', async () => {
     await on();
     await page();
+  });
+});
+
+describe("the Record section's executive block (E-REC-01)", () => {
+  async function recordOf(personId: string): Promise<PersonRecord> {
+    return PersonRecordSchema.parse(
+      await okBody(await testApp.request.get(`/v1/people/${personId}/record`)),
+    );
+  }
+
+  it('executive summary and latest actions for a governor, none for a legislator', async () => {
+    // The fixture person holds the governor's seat now: a fixed office with no recorded votes.
+    await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
+    const legislator = await insertRecordFixture(db);
+    await on({ US: 'on', NC: 'on' });
+    const record = await recordOf(f.person.id);
+    // Counted by code over the person's acts of the scopes shown: never another holder's act.
+    expect(record.executive?.total).toBe(4);
+    expect(record.executive?.summary).toEqual([
+      { template: 'record.exec_summary', values: { signed: 1, vetoed: 1, year: 2025 } },
+      { template: 'record.exec_summary', values: { signed: 0, vetoed: 1, year: 2023 } },
+    ]);
+    expect(record.executive?.latest.map((a) => a.key)).toEqual([
+      'exec:US:bill_signed:congress:119:hr:9001',
+      'exec:US:executive_order:99003',
+      'exec:US:bill_vetoed:congress:119:hr:9002',
+    ]);
+    expect(record.executive?.href).toMatch(/^\/c\/[a-z0-9-]+\/record\/actions$/);
+    // A legislator's record has no executive block.
+    expect((await recordOf(legislator.member.id)).executive).toBeNull();
+  });
+
+  it('a scope whose lists rule is off counts none of its acts', async () => {
+    await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
+    await on({ US: 'off', NC: 'on' });
+    const record = await recordOf(f.person.id);
+    expect(record.executive?.total).toBe(1);
+    expect(record.executive?.latest.map((a) => a.scope)).toEqual(['NC']);
+  });
+
+  it('a 287(g) agreement only when the list names the agency', async () => {
+    const county = await insertJurisdiction(db, { state: 'NC' });
+    const sheriff = await insertOffice(db, {
+      jurisdictionId: county.id,
+      officeTypeId: 'sheriff',
+      title: 'Fixture Sheriff',
+    });
+    const agency = "Fixture County Sheriff's Office";
+    await db.execute(
+      sql`insert into executive_actions (
+            id, source_key, kind, scope, office_id, person_id, holder_basis, holder_conflict,
+            measure_key, measure_id, identifier, title, action_date, action_text, number,
+            agreement_model, source_url, document_url, checked_at)
+          values (
+            ${newId()}::uuid, 'exec:NC:agreement_287g:fixture-county', 'agreement_287g', 'NC',
+            ${sheriff.id}::uuid, ${f.person.id}::uuid, 'term_dates', false, null, null, null,
+            ${agency}, '2025-04-01'::date, 'Fixture words', null, 'task_force', ${SOURCE}, null,
+            ${CHECKED_AT}::timestamptz)`,
+    );
+    await on({ US: 'on', NC: 'on' });
+    const items = (await page()).items;
+    const agreement = items.find((a) => a.kind === 'agreement_287g');
+    expect(agreement?.line).toEqual({
+      template: 'record.exec_287g_task_force',
+      values: { agency, signed: '2025-04-01' },
+    });
+    // An order whose number is not stored reads the source's own words, never a made-up number.
+    const order = items.find((a) => a.key === 'exec:US:executive_order:99003');
+    expect(order?.line).toEqual({
+      template: 'record.exec_action',
+      values: { action: 'Fixture words', date: '2025-03-03' },
+    });
+    const vetoed = items.find((a) => a.kind === 'bill_vetoed');
+    expect(vetoed?.line.template).toBe('record.exec_vetoed');
   });
 });

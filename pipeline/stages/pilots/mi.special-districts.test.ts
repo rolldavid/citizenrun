@@ -10,14 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { miRules } from '@citizenrun/rules/states/mi';
 import { miSpecialDistrictsPart } from '@citizenrun/rules/states/mi/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -223,5 +224,119 @@ describe('Michigan special districts', () => {
         key,
       ).toEqual([]);
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: the conservation directors' powers are quoted from Part 93 of the Natural Resources
+// and Environmental Protection Act as the Legislature publishes it; every expected value is written
+// by hand from that text.
+describe('Michigan statute pass, special-district', () => {
+  const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'mi');
+  const MCL_9307 = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307';
+  const MCL_9308 = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9308';
+  const PLANS =
+    '(j) To develop comprehensive plans for the conservation of farmland, forestland, and natural resources and for the control and prevention of soil erosion within the district or other conservation districts.';
+  const STAFF =
+    'The board may employ a secretary, technical experts, and such other officers, agents, and employees, permanent and temporary, as the board may require, and shall determine their qualifications, duties, and compensation.';
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: miRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 240_000);
+
+  /** The merged template's special-district entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no special-district entry ${key}`);
+    }
+    return found;
+  }
+
+  /** The power rows of the merged run's offices of this jurisdiction, sorted by power. */
+  function powerRows(jurisdictionKey: string): (string | number | null)[][] {
+    const slugs = new Set(officesOf(merged, jurisdictionKey).map((o) => o.slug));
+    return merged.expand.officePowers
+      .filter((p) => slugs.has(p.office_key))
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.special_districts.flatMap((b) => b.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // MCL 324.9308(1)(j): the board develops the district's conservation plans; the department
+    // approves and coordinates every district's programs (MCL 324.9304(c)), so relevance 2.
+    // MCL 324.9307(7): the board alone hires its staff and fixes their pay.
+    const entry = mergedEntry('conservation-district-directors');
+    expect(entry.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])).toEqual([
+      ['soil-water-conservation', 2, PLANS, MCL_9308],
+      ['public-employee-bargaining', 3, STAFF, MCL_9307],
+    ]);
+    expect(entry.powers.map((p) => p.citation)).toEqual(['MCL 324.9308(1)(j)', 'MCL 324.9307(7)']);
+    expect(officesOf(merged, WAYNE_CONSERVATION).map((o) => o.title)).toEqual([DIRECTORS]);
+    expect(powerRows(WAYNE_CONSERVATION)).toEqual([
+      ['public-employee-bargaining', 3, STAFF, MCL_9307],
+      ['soil-water-conservation', 2, PLANS, MCL_9308],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The type's one default is carried, now quoted, at the statute's relevance 2, not 3.
+    expect([
+      ...(defaults.get('soil-water-conservation-board') ?? new Map<string, number>()),
+    ]).toEqual([['soil-water-conservation', 3]]);
+    // A placeholder is a `special-district-other` office with no template entry and no default:
+    // no power rows. An appointed district has no office at all.
+    expect(defaults.has('special-district-other')).toBe(false);
+    for (const key of [PLYMOUTH_LIBRARY, THREE_RIVERS_HEALTH]) {
+      expect(
+        officesOf(merged, key).map((o) => o.office_type_id),
+        key,
+      ).toEqual(['special-district-other']);
+      expect(powerRows(key), key).toEqual([]);
+    }
+    for (const [block, key] of Object.entries(NO_PUBLIC_BOARD)) {
+      expect(officesOf(merged, key), block).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Part 93 fixes no day a director's term begins: a director "shall hold office until a
+    // successor has been elected and qualified" after the department certifies the annual
+    // meeting's election (MCL 324.9307(3)), within 90 days (MCL 324.9307(4)). Nothing is written.
+    for (const entry of merged.template.template.special_districts.flatMap((b) => b.offices)) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // "A director may be paid a per diem for time spent undertaking his or her duties as a
+    // director." (MCL 324.9307(5)): the board sets it, with no amount and no maximum in the part.
+    const entry = mergedEntry('conservation-district-directors');
+    expect([entry.pay, entry.pay_range]).toEqual([{ local: true }, null]);
+    const [directors] = officesOf(merged, WAYNE_CONSERVATION);
+    expect([
+      directors?.pay_kind,
+      directors?.pay_amount_cents,
+      directors?.pay_period,
+      directors?.pay_max_cents,
+      directors?.pay_max_period,
+    ]).toEqual([null, null, null, null, null]);
   });
 });

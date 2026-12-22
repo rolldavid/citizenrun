@@ -10,15 +10,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { vtRules } from '@citizenrun/rules/states/vt';
 import { vtSpecialDistrictsPart } from '@citizenrun/rules/states/vt/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -357,5 +358,179 @@ describe('VT special-districts fragment', () => {
     // 121 classified (77 per cent by unit count), 36 on the placeholder, 0 uncovered.
     expect(placeholders).toBe(36);
     expect(uncovered).toBe(0);
+  });
+});
+
+// The statute pass on the merged folder with the state's composed rules, over this family's saved
+// units (D-942): the prudential committee's levy from 20 V.S.A. § 2601 and the utility district
+// board's rates, levy and investments from its charter (24 V.S.A. App. ch. 705, § 6(a)). No
+// section read fixes a calendar day a district term begins, and none states these officers' pay.
+describe('Vermont statute pass, special-district', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'vt');
+  const CHAPTER_171 = 'https://legislature.vermont.gov/statutes/fullchapter/20/171';
+  const CHARTER_705 = 'https://legislature.vermont.gov/statutes/fullchapter/24APPENDIX/705';
+  const LEVY =
+    'The prudential committee and collector shall have the same power in assessing, levying, and collecting the tax, as town officers have in assessing and collecting town taxes, including the collection of interest on overdue taxes.';
+  const RATES =
+    'establish rates, charges, and fees for water service pursuant to 24 V.S.A. chapter 89 and for sewer service pursuant to 24 V.S.A. chapters 97 and 101';
+  const DISTRICT_LEVY =
+    'levy taxes upon its grand list and impose such assessments as allowed by law for any purpose for which it is authorized under this charter';
+  const INVESTMENTS =
+    'hold, manage, purchase, and sell real estate, deposits, accounts, contract rights, investments, reserve funds, loan funds, and loan programs as it shall acquire from the Village of Waterbury or may otherwise acquire';
+  const EFUD_POWERS = [
+    ['property-tax-levy', 2, DISTRICT_LEVY, CHARTER_705],
+    ['public-fund-investment', 2, INVESTMENTS, CHARTER_705],
+    ['water-supply-rates', 3, RATES, CHARTER_705],
+  ];
+  const EFUD_THREE_YEAR = 'Utility Commissioner (three-year term), Edward Farrar Utility District';
+  const EFUD_ONE_YEAR = 'Utility Commissioner (one-year term), Edward Farrar Utility District';
+  const FIRE_DISTRICTS: readonly (readonly [string, string])[] = [
+    [RUTLAND_FD_4, 'Rutland Fire District 4'],
+    [WESTMINSTER_FD_5, 'Westminster Fire District #5'],
+    [JERICHO_FD_1, 'Jericho Fire District 1'],
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: vtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's special-district entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no special-district entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The power rows of a unit's office with this title, sorted by power id. */
+  function powerRows(unit: string, title: string): (string | number | null)[][] {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of template.special_districts.flatMap((b) => b.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // 20 V.S.A. § 2601: the committee levies the tax the district votes, with the collector.
+    expect(
+      mergedEntry('fire-prudential-committee').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+      ]),
+    ).toEqual([['property-tax-levy', 2, '20 V.S.A. § 2601']]);
+    for (const [key, name] of FIRE_DISTRICTS) {
+      expect(powerRows(key, `Prudential Committee member, ${name}`), name).toEqual([
+        ['property-tax-levy', 2, LEVY, CHAPTER_171],
+      ]);
+    }
+    // Charter § 6(a)(2) to (4), on both commissioner entries of the one Board.
+    for (const key of ['efud-commissioners-three-year', 'efud-commissioners-one-year']) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual([
+        ['water-supply-rates', 3, '24 V.S.A. App. ch. 705, § 6(a)(2)'],
+        ['property-tax-levy', 2, '24 V.S.A. App. ch. 705, § 6(a)(3)'],
+        ['public-fund-investment', 2, '24 V.S.A. App. ch. 705, § 6(a)(4)'],
+      ]);
+    }
+    expect(powerRows(EFUD, EFUD_THREE_YEAR)).toEqual(EFUD_POWERS);
+    expect(powerRows(EFUD, EFUD_ONE_YEAR)).toEqual(EFUD_POWERS);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The water board's one default is carried at its relevance, now quoted; the fire board and
+    // the district's other officers have no default.
+    expect([...(defaults.get('water-district-board') ?? new Map<string, number>())]).toEqual([
+      ['water-supply-rates', 3],
+    ]);
+    expect(defaults.has('fire-district-board')).toBe(false);
+    expect(defaults.has('special-district-other')).toBe(false);
+    // The clerk, treasurer and collector: no section grants them a power an id names.
+    for (const key of [
+      'fire-district-clerk',
+      'fire-district-treasurer',
+      'fire-district-collector',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+    }
+    for (const [key, name] of FIRE_DISTRICTS) {
+      for (const office of ['Clerk', 'Treasurer', 'Collector of taxes']) {
+        expect(powerRows(key, `${office}, ${name}`), `${office}, ${name}`).toEqual([]);
+      }
+    }
+    // A placeholder office has no template entry and its type no default: no power rows.
+    for (const [key, name] of [
+      [MILTON_FD_1, 'Milton Fire District 1'],
+      [CHAMPLAIN_WATER, 'Champlain Water District'],
+    ] as const) {
+      expect(mergedOffice(key, name).placeholder, name).toBe(true);
+      expect(powerRows(key, name), name).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says: no district entry has a calendar start', () => {
+    // Charter § 5(c): "Commissioners' terms shall be staggered and commence upon election", which
+    // names no calendar day; § 2485 says only how long fire district officers hold office.
+    for (const entry of template.special_districts.flatMap((b) => b.offices)) {
+      expect(mergedEntry(entry.key).term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // No section read states a fire district officer's or a utility commissioner's pay or a
+    // maximum: nothing is written, so every pay column is empty.
+    for (const entry of template.special_districts.flatMap((b) => b.offices)) {
+      expect([mergedEntry(entry.key).pay, mergedEntry(entry.key).pay_range], entry.key).toEqual([
+        null,
+        null,
+      ]);
+    }
+    for (const [unit, title] of [
+      [EFUD, EFUD_THREE_YEAR],
+      [EFUD, EFUD_ONE_YEAR],
+      [RUTLAND_FD_4, 'Prudential Committee member, Rutland Fire District 4'],
+      [RUTLAND_FD_4, 'Treasurer, Rutland Fire District 4'],
+    ] as const) {
+      const office = mergedOffice(unit, title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
   });
 });

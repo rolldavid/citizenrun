@@ -58,7 +58,47 @@ government_types:
         schedule: 'ak_county_matsu'
         track_set: 'ak_county_matsu'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A first or second class borough shall provide for planning, platting, and land use regulation in accordance with AS 29.40. (b) A home rule borough shall provide for planning, platting, and land use regulation.'
+            citation: 'AS 29.35.180'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A unified municipality may levy a property tax. A borough may levy (1) an areawide property tax for areawide functions;'
+            citation: 'AS 29.45.010(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'All municipalities have the following general powers, subject to other provisions of law: (1) to establish and prescribe a salary for an elected or appointed municipal official or employee;'
+            citation: 'AS 29.35.010(1)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.060&secEnd=14.14.065'
+            quote: 'Within 30 days after receipt of the budget the assembly shall determine the total amount of money to be made available from local sources for school purposes and shall furnish the school board with a statement of the sum to be made available.'
+            citation: 'AS 14.14.060(c)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.160&secEnd=29.45.250'
+            quote: 'The governing body shall appoint one or more boards of equalization for the purpose of hearing an appeal from a determination of the assessor. An appointed board shall be composed of not less than three persons, who shall be members of the governing body, municipal residents, or a combination of members of the governing body and residents. The governing body shall by ordinance establish the qualifications for membership. The governing body may by ordinance appoint itself to sit as a board of equalization.'
+            citation: 'AS 29.45.200(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may invest money in investment pools for public entities as authorized under AS 37.23 only if that municipality has obtained the consent of its governing body through an ordinance authorizing the participation.'
+            citation: 'AS 29.35.015'
         pay:
           local: true
         pay_range: null
@@ -105,7 +145,17 @@ government_types:
         schedule: 'ak_county_matsu'
         track_set: 'ak_county_matsu'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.40.010&secEnd=29.40.200'
+            quote: 'A member shall be appointed by the borough mayor for a term of three years subject to confirmation by the assembly, except that a member from a home rule or first class city shall be selected from a list of recommendations submitted by the council.'
+            citation: 'AS 29.40.020(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'the mayor may veto an ordinance, resolution, motion, or other action of the governing body and may strike or reduce appropriation items.'
+            citation: 'AS 29.20.270(a)'
         pay:
           local: true
         pay_range: null
@@ -156,7 +206,47 @@ government_types:
           source_url: 'https://www.fnsb.gov/269/Election-Information'
           quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
           citation: 'Fairbanks North Star Borough Clerk, Election Information'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A first or second class borough shall provide for planning, platting, and land use regulation in accordance with AS 29.40. (b) A home rule borough shall provide for planning, platting, and land use regulation.'
+            citation: 'AS 29.35.180'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A unified municipality may levy a property tax. A borough may levy (1) an areawide property tax for areawide functions;'
+            citation: 'AS 29.45.010(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'All municipalities have the following general powers, subject to other provisions of law: (1) to establish and prescribe a salary for an elected or appointed municipal official or employee;'
+            citation: 'AS 29.35.010(1)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.060&secEnd=14.14.065'
+            quote: 'Within 30 days after receipt of the budget the assembly shall determine the total amount of money to be made available from local sources for school purposes and shall furnish the school board with a statement of the sum to be made available.'
+            citation: 'AS 14.14.060(c)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.160&secEnd=29.45.250'
+            quote: 'The governing body shall appoint one or more boards of equalization for the purpose of hearing an appeal from a determination of the assessor. An appointed board shall be composed of not less than three persons, who shall be members of the governing body, municipal residents, or a combination of members of the governing body and residents. The governing body shall by ordinance establish the qualifications for membership. The governing body may by ordinance appoint itself to sit as a board of equalization.'
+            citation: 'AS 29.45.200(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may invest money in investment pools for public entities as authorized under AS 37.23 only if that municipality has obtained the consent of its governing body through an ordinance authorizing the participation.'
+            citation: 'AS 29.35.015'
         pay:
           local: true
         pay_range: null
@@ -208,7 +298,17 @@ government_types:
         schedule: 'ak_county_regular'
         track_set: 'ak_county_regular'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.40.010&secEnd=29.40.200'
+            quote: 'A member shall be appointed by the borough mayor for a term of three years subject to confirmation by the assembly, except that a member from a home rule or first class city shall be selected from a list of recommendations submitted by the council.'
+            citation: 'AS 29.40.020(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'the mayor may veto an ordinance, resolution, motion, or other action of the governing body and may strike or reduce appropriation items.'
+            citation: 'AS 29.20.270(a)'
         pay:
           local: true
         pay_range: null
@@ -299,7 +399,47 @@ government_types:
         schedule: 'ak_county_anchorage'
         track_set: 'ak_county_anchorage'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A first or second class borough shall provide for planning, platting, and land use regulation in accordance with AS 29.40. (b) A home rule borough shall provide for planning, platting, and land use regulation.'
+            citation: 'AS 29.35.180'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A unified municipality may levy a property tax. A borough may levy (1) an areawide property tax for areawide functions;'
+            citation: 'AS 29.45.010(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'All municipalities have the following general powers, subject to other provisions of law: (1) to establish and prescribe a salary for an elected or appointed municipal official or employee;'
+            citation: 'AS 29.35.010(1)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.060&secEnd=14.14.065'
+            quote: 'Within 30 days after receipt of the budget the assembly shall determine the total amount of money to be made available from local sources for school purposes and shall furnish the school board with a statement of the sum to be made available.'
+            citation: 'AS 14.14.060(c)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.160&secEnd=29.45.250'
+            quote: 'The governing body shall appoint one or more boards of equalization for the purpose of hearing an appeal from a determination of the assessor. An appointed board shall be composed of not less than three persons, who shall be members of the governing body, municipal residents, or a combination of members of the governing body and residents. The governing body shall by ordinance establish the qualifications for membership. The governing body may by ordinance appoint itself to sit as a board of equalization.'
+            citation: 'AS 29.45.200(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may invest money in investment pools for public entities as authorized under AS 37.23 only if that municipality has obtained the consent of its governing body through an ordinance authorizing the participation.'
+            citation: 'AS 29.35.015'
         pay:
           local: true
         pay_range: null
@@ -364,7 +504,17 @@ government_types:
         schedule: 'ak_county_anchorage'
         track_set: 'ak_county_anchorage'
         partisan: null
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+            quote: 'The mayor has the veto power. The mayor also has line item veto power. The mayor may, by veto, strike or reduce items in a budget or appropriation measure.'
+            citation: 'Anchorage Municipal Charter, § 5.02(c)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+            quote: 'The mayor has the veto power. The mayor also has line item veto power. The mayor may, by veto, strike or reduce items in a budget or appropriation measure.'
+            citation: 'Anchorage Municipal Charter, § 5.02(c)'
         pay:
           local: true
         pay_range: null
@@ -425,7 +575,47 @@ government_types:
         schedule: 'ak_county_regular'
         track_set: 'ak_county_regular'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A first or second class borough shall provide for planning, platting, and land use regulation in accordance with AS 29.40. (b) A home rule borough shall provide for planning, platting, and land use regulation.'
+            citation: 'AS 29.35.180'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A unified municipality may levy a property tax. A borough may levy (1) an areawide property tax for areawide functions;'
+            citation: 'AS 29.45.010(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'All municipalities have the following general powers, subject to other provisions of law: (1) to establish and prescribe a salary for an elected or appointed municipal official or employee;'
+            citation: 'AS 29.35.010(1)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.060&secEnd=14.14.065'
+            quote: 'Within 30 days after receipt of the budget the assembly shall determine the total amount of money to be made available from local sources for school purposes and shall furnish the school board with a statement of the sum to be made available.'
+            citation: 'AS 14.14.060(c)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.160&secEnd=29.45.250'
+            quote: 'The governing body shall appoint one or more boards of equalization for the purpose of hearing an appeal from a determination of the assessor. An appointed board shall be composed of not less than three persons, who shall be members of the governing body, municipal residents, or a combination of members of the governing body and residents. The governing body shall by ordinance establish the qualifications for membership. The governing body may by ordinance appoint itself to sit as a board of equalization.'
+            citation: 'AS 29.45.200(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may invest money in investment pools for public entities as authorized under AS 37.23 only if that municipality has obtained the consent of its governing body through an ordinance authorizing the participation.'
+            citation: 'AS 29.35.015'
         pay:
           local: true
         pay_range: null
@@ -481,7 +671,47 @@ government_types:
         schedule: 'ak_county_regular'
         track_set: 'ak_county_regular'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A first or second class borough shall provide for planning, platting, and land use regulation in accordance with AS 29.40. (b) A home rule borough shall provide for planning, platting, and land use regulation.'
+            citation: 'AS 29.35.180'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may, by ordinance, require a sprinkler fire protection system to be included in the construction of all new single-family residential buildings, in the construction of all new residential buildings with not more than two dwelling units, or in both types of buildings.'
+            citation: 'AS 29.35.144(b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A municipality may by ordinance partially or totally exempt all or some types of economic development property from taxation for a designated period.'
+            citation: 'AS 29.45.050(m)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.010&secEnd=29.45.110'
+            quote: 'A unified municipality may levy a property tax. A borough may levy (1) an areawide property tax for areawide functions;'
+            citation: 'AS 29.45.010(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'All municipalities have the following general powers, subject to other provisions of law: (1) to establish and prescribe a salary for an elected or appointed municipal official or employee;'
+            citation: 'AS 29.35.010(1)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.060&secEnd=14.14.065'
+            quote: 'Within 30 days after receipt of the budget the assembly shall determine the total amount of money to be made available from local sources for school purposes and shall furnish the school board with a statement of the sum to be made available.'
+            citation: 'AS 14.14.060(c)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.45.160&secEnd=29.45.250'
+            quote: 'The governing body shall appoint one or more boards of equalization for the purpose of hearing an appeal from a determination of the assessor. An appointed board shall be composed of not less than three persons, who shall be members of the governing body, municipal residents, or a combination of members of the governing body and residents. The governing body shall by ordinance establish the qualifications for membership. The governing body may by ordinance appoint itself to sit as a board of equalization.'
+            citation: 'AS 29.45.200(a)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.35.010&secEnd=29.35.490'
+            quote: 'A municipality may invest money in investment pools for public entities as authorized under AS 37.23 only if that municipality has obtained the consent of its governing body through an ordinance authorizing the participation.'
+            citation: 'AS 29.35.015'
         pay:
           local: true
         pay_range: null

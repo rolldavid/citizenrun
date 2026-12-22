@@ -51,7 +51,8 @@ party_committee:
         quote: 'Each precinct committeeman must be an elector of the precinct in which the committeeman resides and must be elected for a two-year term.'
         citation: 'N.D.C.C. § 16.1-03-03'
       term_limit_terms: null
-      # O-D: chapter 16.1-03 fixes no day on which a committeeman's term begins.
+      # O-D: chapter 16.1-03 fixes no day on which a committeeman's term begins, and no other section
+      # of title 16.1 read for this office (chapters 16.1-01 and 16.1-11) does.
       term_start: null
       schedule: 'nd_party_caucus'
       track_set: 'nd_party_no_filing'
@@ -80,6 +81,22 @@ party_committee:
           source_url: 'https://ndlegis.gov/cencode/t16-1c03.pdf'
           quote: 'An individual may not vote or participate at more than one caucus in any one year.'
           citation: 'N.D.C.C. § 16.1-03-02(3)'
+        # The qualified elector that 16.1-03-02(1) requires, as 16.1-01-04(1) defines one.
+        - kind: 'min_age'
+          value: '18'
+          source_url: 'https://ndlegis.gov/cencode/t16-1c01.pdf'
+          quote: 'Eighteen years or older; and'
+          citation: 'N.D.C.C. § 16.1-01-04(1)(b)'
+        - kind: 'other'
+          value: 'a citizen of the United States'
+          source_url: 'https://ndlegis.gov/cencode/t16-1c01.pdf'
+          quote: 'To qualify as an elector of this state, an individual must be: a. A citizen of the United States;'
+          citation: 'N.D.C.C. § 16.1-01-04(1)(a)'
+        - kind: 'residency'
+          value: 'a North Dakota resident who has resided in the precinct at least thirty days immediately preceding any election'
+          source_url: 'https://ndlegis.gov/cencode/t16-1c01.pdf'
+          quote: 'A resident of this state who has resided in the precinct at least thirty days immediately preceding any election.'
+          citation: 'N.D.C.C. § 16.1-01-04(1)(c)'
       job_restrictions: []
       district: null
       wikidata_position: null

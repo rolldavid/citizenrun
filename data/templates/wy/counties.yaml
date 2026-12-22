@@ -64,7 +64,52 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) To promote the public health, safety, morals and general welfare of the county, each board of county commissioners may regulate and restrict the location and use of buildings and structures and the use, condition of use or occupancy of lands for residence, recreation, agriculture, industry, commerce, public use and other purposes in the unincorporated area of the county.'
+            citation: 'W.S. 18-5-201(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: '(i) Before a municipality or county without local enforcement authority is initially granted local enforcement authority for fire, building, existing building standards or electrical standards the state fire marshal shall determine that the local governing body has adopted minimum standards by ordinance or resolution that are equivalent to or more stringent than those applicable standards adopted by the department;'
+            citation: 'W.S. 35-9-121(a)(i)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(b) With the consent of the board of county commissioners each county sheriff may appoint one (1) or more full-time deputies who may receive an annual salary fixed by the board of county commissioners at not less than twenty percent (20%) of the sheriff's salary."
+            citation: 'W.S. 18-3-602(b)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The estimates shall be submitted in the form of a budget to the board of county commissioners and/or city governing body and the board shall provide any moneys necessary over estimated moneys from surpluses, grants and donations to cover the total cost of maintaining the department for the ensuing fiscal year.'
+            citation: 'W.S. 35-1-304(d)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) Each board of county commissioners may: (i) Make such orders concerning the property of the county as they deem expedient; (ii) Examine and settle all accounts of receipts and expenses of the county and examine, settle and allow all accounts against the county and issue county orders therefor as provided by law; (iii) Provide for the construction and maintenance of county buildings and insure them in the name of the county treasurer for the benefit of the county. If there are no county buildings they may provide suitable rooms for county purposes; (iv) Apportion and order the levying of taxes as provided by law; (v) Represent the county, including but not limited to representing the county as a cooperating agency with special expertise in matters related to the National Environmental Policy Act and in federal land planning, implementation and management actions as provided for by W.S. 18-5-208(a), care for the county property and manage the business and concerns of the county in all cases where no provision is made by law; (vi) Lay out, alter or discontinue any road running through the county and for such purpose acquire the use of lands therein either by gift, prescription, dedication, the exercise of the right of eminent domain, purchase or lease and perform such other duties respecting roads as required by law;'
+            citation: 'W.S. 18-3-504(a)(vi)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(b) There shall be annually levied and assessed upon the taxable value of property within each Wyoming county the following county taxes when applicable: (i) Not to exceed twelve (12) mills as determined by the board of county commissioners which shall include mill levies, if any, for the following purposes:'
+            citation: 'W.S. 39-13-104(b)(i)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(e) By and with the consent of the board of county commissioners of the respective counties, the county assessor, county clerk, clerk of the district court, county and prosecuting attorney and county treasurer in each county in the state may appoint one (1) or more deputies for each of the above-named offices who shall receive an annual salary of not less than twenty percent (20%) of the above named officer's salary to be established by the board of county commissioners and also appoint such other clerks, stenographers and assistants as may be necessary to properly administer the affairs of any county office."
+            citation: 'W.S. 18-3-107(e)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(c) The board of county commissioners of each county constitutes the county board of equalization. The county board shall meet at the office of the county commissioners at such times as necessary to perform its statutory duties, but no earlier than the fourth Tuesday in April to consider current year assessments. The county clerk shall act as clerk of the county board. The county assessor or his designee shall attend all meetings to explain or defend the assessments. The county board of equalization shall: (i) Repealed by Laws 2017, ch. 26, § 2. (ii) Repealed by Laws 2017, ch. 26, § 2. (iii) Approve any corrected assessment or any valuation change contained in the assessment roll; (iv) Hear and determine the complaint of any person relative to any property assessment or value as returned by the county assessor subject to W.S. 39-13-109(b)(i).'
+            citation: 'W.S. 39-13-102(c)(iv)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'When the hospital has been constructed or acquired and equipped the board of county commissioners shall annually levy a sufficient tax on all the taxable property in the county to provide for the maintenance of the hospital or wing or portion thereof.'
+            citation: 'W.S. 18-8-102(b)'
         pay:
           local: true
         pay_range: null
@@ -119,7 +164,52 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) To promote the public health, safety, morals and general welfare of the county, each board of county commissioners may regulate and restrict the location and use of buildings and structures and the use, condition of use or occupancy of lands for residence, recreation, agriculture, industry, commerce, public use and other purposes in the unincorporated area of the county.'
+            citation: 'W.S. 18-5-201(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: '(i) Before a municipality or county without local enforcement authority is initially granted local enforcement authority for fire, building, existing building standards or electrical standards the state fire marshal shall determine that the local governing body has adopted minimum standards by ordinance or resolution that are equivalent to or more stringent than those applicable standards adopted by the department;'
+            citation: 'W.S. 35-9-121(a)(i)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(b) With the consent of the board of county commissioners each county sheriff may appoint one (1) or more full-time deputies who may receive an annual salary fixed by the board of county commissioners at not less than twenty percent (20%) of the sheriff's salary."
+            citation: 'W.S. 18-3-602(b)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The estimates shall be submitted in the form of a budget to the board of county commissioners and/or city governing body and the board shall provide any moneys necessary over estimated moneys from surpluses, grants and donations to cover the total cost of maintaining the department for the ensuing fiscal year.'
+            citation: 'W.S. 35-1-304(d)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) Each board of county commissioners may: (i) Make such orders concerning the property of the county as they deem expedient; (ii) Examine and settle all accounts of receipts and expenses of the county and examine, settle and allow all accounts against the county and issue county orders therefor as provided by law; (iii) Provide for the construction and maintenance of county buildings and insure them in the name of the county treasurer for the benefit of the county. If there are no county buildings they may provide suitable rooms for county purposes; (iv) Apportion and order the levying of taxes as provided by law; (v) Represent the county, including but not limited to representing the county as a cooperating agency with special expertise in matters related to the National Environmental Policy Act and in federal land planning, implementation and management actions as provided for by W.S. 18-5-208(a), care for the county property and manage the business and concerns of the county in all cases where no provision is made by law; (vi) Lay out, alter or discontinue any road running through the county and for such purpose acquire the use of lands therein either by gift, prescription, dedication, the exercise of the right of eminent domain, purchase or lease and perform such other duties respecting roads as required by law;'
+            citation: 'W.S. 18-3-504(a)(vi)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(b) There shall be annually levied and assessed upon the taxable value of property within each Wyoming county the following county taxes when applicable: (i) Not to exceed twelve (12) mills as determined by the board of county commissioners which shall include mill levies, if any, for the following purposes:'
+            citation: 'W.S. 39-13-104(b)(i)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(e) By and with the consent of the board of county commissioners of the respective counties, the county assessor, county clerk, clerk of the district court, county and prosecuting attorney and county treasurer in each county in the state may appoint one (1) or more deputies for each of the above-named offices who shall receive an annual salary of not less than twenty percent (20%) of the above named officer's salary to be established by the board of county commissioners and also appoint such other clerks, stenographers and assistants as may be necessary to properly administer the affairs of any county office."
+            citation: 'W.S. 18-3-107(e)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(c) The board of county commissioners of each county constitutes the county board of equalization. The county board shall meet at the office of the county commissioners at such times as necessary to perform its statutory duties, but no earlier than the fourth Tuesday in April to consider current year assessments. The county clerk shall act as clerk of the county board. The county assessor or his designee shall attend all meetings to explain or defend the assessments. The county board of equalization shall: (i) Repealed by Laws 2017, ch. 26, § 2. (ii) Repealed by Laws 2017, ch. 26, § 2. (iii) Approve any corrected assessment or any valuation change contained in the assessment roll; (iv) Hear and determine the complaint of any person relative to any property assessment or value as returned by the county assessor subject to W.S. 39-13-109(b)(i).'
+            citation: 'W.S. 39-13-102(c)(iv)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'When the hospital has been constructed or acquired and equipped the board of county commissioners shall annually levy a sufficient tax on all the taxable property in the county to provide for the maintenance of the hospital or wing or portion thereof.'
+            citation: 'W.S. 18-8-102(b)'
         pay:
           local: true
         pay_range: null
@@ -179,7 +269,52 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) To promote the public health, safety, morals and general welfare of the county, each board of county commissioners may regulate and restrict the location and use of buildings and structures and the use, condition of use or occupancy of lands for residence, recreation, agriculture, industry, commerce, public use and other purposes in the unincorporated area of the county.'
+            citation: 'W.S. 18-5-201(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: '(i) Before a municipality or county without local enforcement authority is initially granted local enforcement authority for fire, building, existing building standards or electrical standards the state fire marshal shall determine that the local governing body has adopted minimum standards by ordinance or resolution that are equivalent to or more stringent than those applicable standards adopted by the department;'
+            citation: 'W.S. 35-9-121(a)(i)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(b) With the consent of the board of county commissioners each county sheriff may appoint one (1) or more full-time deputies who may receive an annual salary fixed by the board of county commissioners at not less than twenty percent (20%) of the sheriff's salary."
+            citation: 'W.S. 18-3-602(b)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The estimates shall be submitted in the form of a budget to the board of county commissioners and/or city governing body and the board shall provide any moneys necessary over estimated moneys from surpluses, grants and donations to cover the total cost of maintaining the department for the ensuing fiscal year.'
+            citation: 'W.S. 35-1-304(d)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) Each board of county commissioners may: (i) Make such orders concerning the property of the county as they deem expedient; (ii) Examine and settle all accounts of receipts and expenses of the county and examine, settle and allow all accounts against the county and issue county orders therefor as provided by law; (iii) Provide for the construction and maintenance of county buildings and insure them in the name of the county treasurer for the benefit of the county. If there are no county buildings they may provide suitable rooms for county purposes; (iv) Apportion and order the levying of taxes as provided by law; (v) Represent the county, including but not limited to representing the county as a cooperating agency with special expertise in matters related to the National Environmental Policy Act and in federal land planning, implementation and management actions as provided for by W.S. 18-5-208(a), care for the county property and manage the business and concerns of the county in all cases where no provision is made by law; (vi) Lay out, alter or discontinue any road running through the county and for such purpose acquire the use of lands therein either by gift, prescription, dedication, the exercise of the right of eminent domain, purchase or lease and perform such other duties respecting roads as required by law;'
+            citation: 'W.S. 18-3-504(a)(vi)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(b) There shall be annually levied and assessed upon the taxable value of property within each Wyoming county the following county taxes when applicable: (i) Not to exceed twelve (12) mills as determined by the board of county commissioners which shall include mill levies, if any, for the following purposes:'
+            citation: 'W.S. 39-13-104(b)(i)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(e) By and with the consent of the board of county commissioners of the respective counties, the county assessor, county clerk, clerk of the district court, county and prosecuting attorney and county treasurer in each county in the state may appoint one (1) or more deputies for each of the above-named offices who shall receive an annual salary of not less than twenty percent (20%) of the above named officer's salary to be established by the board of county commissioners and also appoint such other clerks, stenographers and assistants as may be necessary to properly administer the affairs of any county office."
+            citation: 'W.S. 18-3-107(e)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(c) The board of county commissioners of each county constitutes the county board of equalization. The county board shall meet at the office of the county commissioners at such times as necessary to perform its statutory duties, but no earlier than the fourth Tuesday in April to consider current year assessments. The county clerk shall act as clerk of the county board. The county assessor or his designee shall attend all meetings to explain or defend the assessments. The county board of equalization shall: (i) Repealed by Laws 2017, ch. 26, § 2. (ii) Repealed by Laws 2017, ch. 26, § 2. (iii) Approve any corrected assessment or any valuation change contained in the assessment roll; (iv) Hear and determine the complaint of any person relative to any property assessment or value as returned by the county assessor subject to W.S. 39-13-109(b)(i).'
+            citation: 'W.S. 39-13-102(c)(iv)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'When the hospital has been constructed or acquired and equipped the board of county commissioners shall annually levy a sufficient tax on all the taxable property in the county to provide for the maintenance of the hospital or wing or portion thereof.'
+            citation: 'W.S. 18-8-102(b)'
         pay:
           local: true
         pay_range: null
@@ -239,7 +374,52 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) To promote the public health, safety, morals and general welfare of the county, each board of county commissioners may regulate and restrict the location and use of buildings and structures and the use, condition of use or occupancy of lands for residence, recreation, agriculture, industry, commerce, public use and other purposes in the unincorporated area of the county.'
+            citation: 'W.S. 18-5-201(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: '(i) Before a municipality or county without local enforcement authority is initially granted local enforcement authority for fire, building, existing building standards or electrical standards the state fire marshal shall determine that the local governing body has adopted minimum standards by ordinance or resolution that are equivalent to or more stringent than those applicable standards adopted by the department;'
+            citation: 'W.S. 35-9-121(a)(i)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(b) With the consent of the board of county commissioners each county sheriff may appoint one (1) or more full-time deputies who may receive an annual salary fixed by the board of county commissioners at not less than twenty percent (20%) of the sheriff's salary."
+            citation: 'W.S. 18-3-602(b)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The estimates shall be submitted in the form of a budget to the board of county commissioners and/or city governing body and the board shall provide any moneys necessary over estimated moneys from surpluses, grants and donations to cover the total cost of maintaining the department for the ensuing fiscal year.'
+            citation: 'W.S. 35-1-304(d)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) Each board of county commissioners may: (i) Make such orders concerning the property of the county as they deem expedient; (ii) Examine and settle all accounts of receipts and expenses of the county and examine, settle and allow all accounts against the county and issue county orders therefor as provided by law; (iii) Provide for the construction and maintenance of county buildings and insure them in the name of the county treasurer for the benefit of the county. If there are no county buildings they may provide suitable rooms for county purposes; (iv) Apportion and order the levying of taxes as provided by law; (v) Represent the county, including but not limited to representing the county as a cooperating agency with special expertise in matters related to the National Environmental Policy Act and in federal land planning, implementation and management actions as provided for by W.S. 18-5-208(a), care for the county property and manage the business and concerns of the county in all cases where no provision is made by law; (vi) Lay out, alter or discontinue any road running through the county and for such purpose acquire the use of lands therein either by gift, prescription, dedication, the exercise of the right of eminent domain, purchase or lease and perform such other duties respecting roads as required by law;'
+            citation: 'W.S. 18-3-504(a)(vi)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(b) There shall be annually levied and assessed upon the taxable value of property within each Wyoming county the following county taxes when applicable: (i) Not to exceed twelve (12) mills as determined by the board of county commissioners which shall include mill levies, if any, for the following purposes:'
+            citation: 'W.S. 39-13-104(b)(i)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: "(e) By and with the consent of the board of county commissioners of the respective counties, the county assessor, county clerk, clerk of the district court, county and prosecuting attorney and county treasurer in each county in the state may appoint one (1) or more deputies for each of the above-named offices who shall receive an annual salary of not less than twenty percent (20%) of the above named officer's salary to be established by the board of county commissioners and also appoint such other clerks, stenographers and assistants as may be necessary to properly administer the affairs of any county office."
+            citation: 'W.S. 18-3-107(e)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: '(c) The board of county commissioners of each county constitutes the county board of equalization. The county board shall meet at the office of the county commissioners at such times as necessary to perform its statutory duties, but no earlier than the fourth Tuesday in April to consider current year assessments. The county clerk shall act as clerk of the county board. The county assessor or his designee shall attend all meetings to explain or defend the assessments. The county board of equalization shall: (i) Repealed by Laws 2017, ch. 26, § 2. (ii) Repealed by Laws 2017, ch. 26, § 2. (iii) Approve any corrected assessment or any valuation change contained in the assessment roll; (iv) Hear and determine the complaint of any person relative to any property assessment or value as returned by the county assessor subject to W.S. 39-13-109(b)(i).'
+            citation: 'W.S. 39-13-102(c)(iv)'
+          - power: 'public-hospital-governance'
+            relevance: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'When the hospital has been constructed or acquired and equipped the board of county commissioners shall annually levy a sufficient tax on all the taxable property in the county to provide for the maintenance of the hospital or wing or portion thereof.'
+            citation: 'W.S. 18-8-102(b)'
         pay:
           local: true
         pay_range: null
@@ -296,7 +476,22 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'Each county clerk is the chief election officer for the county.'
+            citation: 'W.S. 22-2-103'
+          - power: 'election-rules-enforcement'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: '(f) The appropriate filing office or the county attorney, for reports required to be filed with the county clerk, shall issue a final order imposing the civil penalty specified in this subsection against any person failing to comply with W.S. 22-25-106 twenty-one (21) days from the date the notice was sent under subsection (b) of this section.'
+            citation: 'W.S. 22-25-108(f)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: '(d) Not later than June 30, the county clerk on each general election year shall appoint judges of election and counting boards and alternates from lists submitted by the county chairmen of the major and minor political parties.'
+            citation: 'W.S. 22-8-101(d)'
         pay:
           local: true
         pay_range: null
@@ -348,7 +543,12 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+            quote: '(a) The state treasurer, or treasurer of any political subdivision, municipality or special district of this state, and the various boards of trustees and boards of directors of county hospitals, airports, fairs and other duly constituted county boards and commissions, may invest in:'
+            citation: 'W.S. 9-4-831(a)'
         pay:
           local: true
         pay_range: null
@@ -400,7 +600,12 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title39.pdf'
+            quote: 'The county assessor or his deputies shall enter the fair market value of the property for taxation on the assessment roll.'
+            citation: 'W.S. 39-13-103(b)(v)'
         pay:
           local: true
         pay_range: null
@@ -457,7 +662,12 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) Each sheriff has charge of the jail and the prisoners therein confined in his county.'
+            citation: 'W.S. 18-3-603(a)'
         pay:
           local: true
         pay_range: null
@@ -606,7 +816,12 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(b) In any county in a judicial district in which the office of district attorney has not been created, the county and prosecuting attorney shall have the jurisdiction, responsibilities, and duties of the district attorney and of the county attorney.'
+            citation: 'W.S. 18-3-302(b)'
         pay:
           local: true
         pay_range: null
@@ -661,7 +876,12 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
           citation: 'W.S. 22-6-117(a)(ix)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+            quote: '(a) In addition to other duties prescribed by law, each district attorney has exclusive jurisdiction to: (i) Act as prosecutor for the state in all felony, misdemeanor and juvenile court proceedings arising in the counties in his district, and prosecute such cases in the district courts and courts of limited jurisdiction or in other counties upon a change of venue;'
+            citation: 'W.S. 9-1-804(a)(i)'
         pay: null
         pay_range: null
         benefits: null

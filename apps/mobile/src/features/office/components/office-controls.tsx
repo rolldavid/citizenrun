@@ -82,7 +82,7 @@ function Power({ row }: { row: PowerRow }): JSX.Element {
 }
 
 /**
- * Block 6: each power of the office as a row card that opens its source. No drawing and no colour but
+ * Block 6: each power of the office as a row card that opens its footing. No drawing and no colour but
  * the issues' tiles.
  */
 export function OfficeControls({ data, t, ctx }: OfficeBlockProps): JSX.Element {

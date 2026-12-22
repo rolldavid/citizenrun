@@ -64,7 +64,17 @@ government_types:
           source_url: https://www.portland.gov/charter/3/1/105
           quote: The elective offices of City Councilors, the Mayor and the Auditor are nonpartisan.
           citation: Portland City Charter § 3-105
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.portland.gov/charter/2/4/401
+            quote: Vote on matters before the Council in case of a tie, when the Mayor casts the deciding vote.
+            citation: "Portland City Charter § 2-401(e) (land use decisions are the Council's, ORS 227.170(2))"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.portland.gov/charter/2/4/401
+            quote: 'Appoint, subject to Council confirmation, the City Attorney and the Chief of Police. The Mayor may remove the City Attorney and the Chief of Police. (h) Submit a proposed annual budget, and periodic amendments throughout the year.'
+            citation: 'Portland City Charter § 2-401(g), (h) (the Council approves the budget, § 2-128)'
         pay:
           local: true
         pay_range: null
@@ -177,7 +187,52 @@ government_types:
           source_url: https://www.portland.gov/charter/3/1/105
           quote: The elective offices of City Councilors, the Mayor and the Auditor are nonpartisan.
           citation: Portland City Charter § 3-105
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors227.html
+            quote: The city council shall prescribe one or more rules stating that all decisions made by the council on permits and zone changes will be based on factual information, including adopted comprehensive plans and land use regulations.
+            citation: ORS 227.170(2)
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.portland.gov/charter/7/1/110
+            quote: The Council shall, subject to applicable statutory provisions and at the time provided by law, levy upon all property not exempt from taxation, taxes for the coming fiscal year
+            citation: 'Portland City Charter § 7-110 (the Council is the budget committee, § 2-128)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.portland.gov/charter/2/1/128
+            quote: The Council functions as the budget committee and is responsible for approving the budget. City funds may only be expended in conformance with a budget approved by Council.
+            citation: 'Portland City Charter § 2-128 (the Mayor proposes the budget and appoints the Chief of Police, § 2-401(g), (h))'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://www.portland.gov/charter/10/1/106
+            quote: The Council shall have the power to hear and determine what are just, fair and reasonable rates, fares and charges and to fix and limit such rates, fares and charges
+            citation: 'Portland City Charter § 10-106 (a city rate is filed with the Public Utility Commission, ORS 221.420(2)(c))'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.portland.gov/charter/2/1/105
+            quote: To provide for the opening, laying out, establishing, altering, extending, widening, enlarging, vacating and closing, or for establishing and changing the grades, of streets, squares, parks or public places, and to provide for the improving and repairing of streets, squares, parks and public places
+            citation: 'Portland City Charter § 2-105(a)18 (the Council makes the appropriations, § 2-101)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.portland.gov/charter/3/3/305
+            quote: The provisions of this Article shall be implemented by ordinance to be operative not later than September 1, 2019.
+            citation: "Portland City Charter § 3-305(a) (the contribution limits are the charter's, § 3-301; the Auditor enforces them, § 3-305(c) to (h))"
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html
+            quote: An eligible business firm seeking authorization under ORS 285C.140 and the sponsor of the enterprise zone in which the firm intends to invest may enter into a written agreement to extend the period during which the qualified property is exempt from taxation under ORS 285C.175 if the firm complies with the terms of the agreement.
+            citation: 'ORS 285C.160(1) (a sponsor is the city, county or port that designated the zone, ORS 285C.050(20))'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors653.html
+            quote: 'A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3) (the state preempts every other local minimum wage, 653.017(2))'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors243.html
+            quote: '"Collective bargaining" means the performance of the mutual obligation of a public employer and the representative of its employees to meet at reasonable times and confer in good faith with respect to employment relations for the purpose of negotiations concerning mandatory subjects of bargaining'
+            citation: 'ORS 243.650(4) (a city is a public employer, 243.650(20))'
         pay:
           local: true
         pay_range: null
@@ -207,7 +262,42 @@ government_types:
           source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
           quote: County Judge who exercises judicial functions, Mayor, City Councilor, Municipal Judge
           citation: Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors227.html
+            quote: The city council shall prescribe one or more rules stating that all decisions made by the council on permits and zone changes will be based on factual information, including adopted comprehensive plans and land use regulations.
+            citation: ORS 227.170(2)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors294.html
+            quote: the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor
+            citation: 'ORS 294.456(1)(a) (the amount may not exceed what the budget committee approved, 294.456(1)(c)(C))'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors294.html
+            quote: the governing body of a municipal corporation shall enact the ordinances or resolutions necessary to adopt the budget, to make the appropriations, to determine, make and declare the ad valorem property tax amount or rate to be certified to the assessor
+            citation: 'ORS 294.456(1)(a) (the appropriations of every fund, police included)'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors221.html
+            quote: Fix by contract, prescribe by ordinance, or in any other lawful manner, the rates, charges or tolls to be paid to, or that may be collected by, any public utility or the quality and character of each kind of product or service to be furnished or rendered by any public utility furnishing any product or service within such city.
+            citation: 'ORS 221.420(2)(c) (a proposed rate is filed with the Public Utility Commission, which may object)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors285C.html
+            quote: An eligible business firm seeking authorization under ORS 285C.140 and the sponsor of the enterprise zone in which the firm intends to invest may enter into a written agreement to extend the period during which the qualified property is exempt from taxation under ORS 285C.175 if the firm complies with the terms of the agreement.
+            citation: 'ORS 285C.160(1) (a sponsor is the city, county or port that designated the zone, ORS 285C.050(20))'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors653.html
+            quote: 'A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
+            citation: 'ORS 653.017(3) (the state preempts every other local minimum wage, 653.017(2))'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors243.html
+            quote: '"Collective bargaining" means the performance of the mutual obligation of a public employer and the representative of its employees to meet at reasonable times and confer in good faith with respect to employment relations for the purpose of negotiations concerning mandatory subjects of bargaining'
+            citation: 'ORS 243.650(4) (a city is a public employer, 243.650(20))'
         pay: null
         pay_range: null
         benefits: null

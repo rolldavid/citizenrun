@@ -43,6 +43,7 @@ const STATE_NAMES = [
   'scoped',
   'scopeSelect',
   'scopeSwitching',
+  'scopeLobbying',
 ] as const;
 
 const ALL: Readonly<Record<StateName, FundingSectionProps>> = STATES;
@@ -50,8 +51,9 @@ const ALL: Readonly<Record<StateName, FundingSectionProps>> = STATES;
 const COMPACT = [390, 844] as const;
 const EXPANDED = [1440, 900] as const;
 
+// A scope's cell carries the scope's own code: a state's, or a local scope's.
 const TEST_ID =
-  /^(?:[a-z0-9-]+\.[a-z0-9-]+|gallery\.funding-section-(?:scoped|scope-switching)-scope-WA)$/;
+  /^(?:[a-z0-9-]+\.[a-z0-9-]+|gallery\.funding-section-(?:scoped|scope-switching|scope-lobbying)-scope-WA(?:-FIXCO)?)$/;
 const PRESSABLE =
   '[role="button"], [role="link"], [role="radio"], [role="combobox"], [role="option"], a, button';
 /** A transform that moves nothing, as the page writes it. */
@@ -390,6 +392,73 @@ describe('FundingSection', () => {
     expect(within(select).queryByRole('radiogroup')).toBeNull();
   });
 
+  it('the system a scope is filed with stands under the control', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const partTestIDs = { ...STATES.scopeLobbying.partTestIDs, scope: 'funding.scope' };
+      const root = draw({ ...STATES.scopeLobbying, partTestIDs }, { theme });
+      const line = within(root).getByTestId('funding.scope-system');
+      expect(line.textContent).toBe('Filed with Fixture County Elections Office');
+      // A quiet caption after the control, and no control of its own.
+      const words = within(line).getByText('Filed with Fixture County Elections Office');
+      expect(parseFloat(words.style.fontSize)).toBe(13);
+      expect(words.style.color).toBe(written(color[theme].textSecondary));
+      expect(line.querySelector(PRESSABLE)).toBeNull();
+      const control = within(root).getByRole('radiogroup', { name: 'Funding' });
+      expect(control.compareDocumentPosition(line)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      // The scope under the name it was given, a county's as a state's.
+      expect(within(control).getByRole('radio', { name: 'Fixture County', checked: true })).toBe(
+        screen.getByTestId('funding.scope-WA-FIXCO'),
+      );
+    }
+    // No system named: no line, and no room kept for one.
+    const bare = draw(STATES.scopeSelect);
+    expect(bare.querySelector('[data-testid$="-scope-system"]')).toBeNull();
+    // The line stays while another scope's periods load.
+    const loading = draw(STATES.scopeSwitching);
+    expect(
+      within(loading).getByTestId('gallery.funding-section-scope-switching-scope-system')
+        .textContent,
+    ).toBe('Filed with Fixture Disclosure Commission');
+  });
+
+  it("the scope's own group follows the period's groups, and stands alone with no period", () => {
+    const { lobbying } = STATES.scopeLobbying;
+    const root = draw(STATES.scopeLobbying);
+    const block = within(root).getByTestId(lobbying.testID);
+    expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
+      'Reported by lobbyists to the state',
+    );
+    expect(within(block).getAllByRole('listitem')).toHaveLength(lobbying.rows.length);
+    // Inside the period, after its last group, and before the footer.
+    const period = within(root).getByTestId(STATES.scopeLobbying.period.testID);
+    expect(period.contains(block)).toBe(true);
+    const groups = [...period.querySelectorAll('[data-testid*="-group-"]')].filter(
+      (part) => within(part as HTMLElement).queryByRole('heading', { level: 3 }) !== null,
+    );
+    expect(groups.at(-1)).toBe(block);
+    expect(
+      block.compareDocumentPosition(
+        within(root).getByTestId(STATES.scopeLobbying.partTestIDs.footer),
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // No period is drawn: the group still stands, between the one line and the footer.
+    const bare = draw({ ...STATES.notCovered, lobbying });
+    const alone = within(bare).getByTestId(lobbying.testID);
+    expect(
+      within(bare)
+        .getByText('Funding for this office is not covered yet.')
+        .compareDocumentPosition(alone),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(
+      alone.compareDocumentPosition(within(bare).getByTestId(STATES.notCovered.partTestIDs.footer)),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // While another scope loads, the group of the scope that was answered is not drawn.
+    const loading = draw({ ...STATES.scopeLobbying, periodLoading: true });
+    expect(within(loading).queryByTestId(lobbying.testID)).toBeNull();
+    // None given: none drawn.
+    expect(draw(STATES.scoped).querySelector('[data-testid$="-group-lobbying"]')).toBeNull();
+  });
+
   it('pressing a cell chooses its scope', () => {
     freshClock();
     const onChange = vi.fn<(value: string) => void>();
@@ -657,6 +726,7 @@ describe('FundingSection', () => {
         fixture.seatLine,
         fixture.periodsLabel,
         ...(fixture.scope?.options.map(({ label }) => label) ?? []),
+        fixture.scope?.system ?? null,
         ...fixture.periods.map((period) => period.label),
         fixture.notShown?.text ?? null,
         fixture.footer,

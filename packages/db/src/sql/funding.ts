@@ -782,6 +782,8 @@ export type SpendingLineRead = {
   totalsAgreement: string;
   through: string | null;
   sourceUrl: string;
+  /** The line's payments to individuals as one total; null when not stored or under the floor. */
+  individualPayeesCents: number | null;
 };
 
 /**
@@ -803,10 +805,14 @@ export async function spendingLinesOf(
       : sql`l.scope = ${scope} and l.state_filer_id = f.filer_id`;
   // index: money_spending_lines_fec (federal), money_spending_lines_state (a state scope)
   const rows = await db.execute<
-    Omit<SpendingLineRead, 'amountCents' | 'filerItemisedCents' | 'secondSourceCents'> & {
+    Omit<
+      SpendingLineRead,
+      'amountCents' | 'filerItemisedCents' | 'secondSourceCents' | 'individualPayeesCents'
+    > & {
       amountCents: number | string;
       filerItemisedCents: number | string;
       secondSourceCents: number | string | null;
+      individualPayeesCents: number | string | null;
     }
   >(
     sql`with f as (
@@ -819,7 +825,8 @@ export async function spendingLinesOf(
                l.filer_itemised_cents::float8 as "filerItemisedCents",
                l.second_source_cents::float8 as "secondSourceCents",
                l.totals_agreement as "totalsAgreement", l.through::text as through,
-               l.source_url as "sourceUrl"
+               l.source_url as "sourceUrl",
+               l.individual_payees_cents::float8 as "individualPayeesCents"
         from f
         join money_spending_lines l on l.cycle = f.cycle and ${reach}
         order by l.cycle, 3, l.source_key`,
@@ -830,5 +837,71 @@ export async function spendingLinesOf(
     amountCents: Number(row.amountCents),
     filerItemisedCents: Number(row.filerItemisedCents),
     secondSourceCents: num(row.secondSourceCents),
+    individualPayeesCents: num(row.individualPayeesCents),
   }));
+}
+
+/** One organisation a campaign paid, per spending line, as stored (T-money_spending_payees). */
+export type SpendingPayeeRead = {
+  key: string;
+  lineKey: string;
+  cycle: number;
+  purpose: string;
+  payeeName: string;
+  amountCents: number;
+  count: number;
+  latestDate: string;
+  sourceUrl: string;
+};
+
+/**
+ * The organisation payees of the given spending lines (D-949), by line, amount descending, then
+ * name and key. Only through a line the caller reached by its filers; never by name or by person.
+ */
+export async function spendingPayeesOf(
+  db: Db | Tx,
+  lineKeys: readonly string[],
+): Promise<SpendingPayeeRead[]> {
+  if (lineKeys.length === 0) {
+    return [];
+  }
+  // index: money_spending_payees_line
+  const rows = await db.execute<
+    Omit<SpendingPayeeRead, 'amountCents'> & { amountCents: number | string }
+  >(
+    sql`select p.source_key as key, p.line_source_key as "lineKey", p.cycle, p.purpose,
+               p.payee_name as "payeeName", p.amount_cents::float8 as "amountCents", p.count,
+               p.latest_date::text as "latestDate", p.source_url as "sourceUrl"
+        from money_spending_payees p
+        where p.line_source_key = any(${sql.param([...lineKeys])}::text[])
+        order by p.line_source_key, p.amount_cents desc, p.payee_name, p.source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({ ...row, amountCents: Number(row.amountCents) }));
+}
+
+/** The stored names of the given states (`jurisdictions` of kind `state`), by two-letter code. */
+export async function stateNamesOf(
+  db: Db | Tx,
+  codes: readonly string[],
+): Promise<Map<string, string>> {
+  if (codes.length === 0) {
+    return new Map();
+  }
+  // index: jurisdictions_state
+  const rows = await db.execute<{ state: string; name: string }>(
+    sql`select j.state, j.name
+        from jurisdictions j
+        where j.kind = 'state' and j.retired_at is null
+          and j.state = any(${sql.param([...codes])}::text[])
+        order by j.state, j.source_key`,
+    'objects',
+  );
+  const names = new Map<string, string>();
+  for (const row of rows) {
+    if (!names.has(row.state)) {
+      names.set(row.state, row.name);
+    }
+  }
+  return names;
 }

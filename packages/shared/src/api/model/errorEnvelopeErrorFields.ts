@@ -13,5 +13,7 @@ export type ErrorEnvelopeErrorFields = {
     | 'out_of_range'
     | 'invalid_format'
     | 'invalid_value'
-    | 'not_allowed';
+    | 'not_allowed'
+    | 'both_claimed'
+    | 'candidacy_collision';
 };
