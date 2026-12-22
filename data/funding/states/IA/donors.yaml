@@ -1,0 +1,629 @@
+# DATA-funding-state-donors
+state: IA
+reviewed_on: 2026-12-22
+donors:
+  - key: state:IA:adair-county-democratic-central-committee
+    name: Adair County Democratic Central Committee
+    spellings:
+      - Adair County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:adair-county-republican-central-committee
+    name: Adair County Republican Central Committee
+    spellings:
+      - Adair County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:adams-county-republican-central-committee
+    name: Adams County Republican Central Committee
+    spellings:
+      - Adams County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:allamakee-county-republican-central-committee
+    name: Allamakee County Republican Central Committee
+    spellings:
+      - Allamakee County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:associated-builders-and-contractors-of-iowa-political-action-c
+    name: Associated Builders & Contractors of Iowa Political Action C
+    spellings:
+      - Associated Builders & Contractors of Iowa Political Action C
+    decided_on: 2026-12-22
+  - key: state:IA:associated-general-contractors-of-iowa-pac
+    name: Associated General Contractors of Iowa PAC
+    spellings:
+      - Associated General Contractors of Iowa PAC
+    decided_on: 2026-12-22
+  - key: state:IA:bankers-unite-in-legislative-decisions-aka-build
+    name: "Bankers Unite in Legislative Decisions AKA: BUILD"
+    spellings:
+      - "Bankers Unite in Legislative Decisions AKA: BUILD"
+    decided_on: 2026-12-22
+  - key: state:IA:benton-county-republican-central-committee
+    name: Benton County Republican Central Committee
+    spellings:
+      - Benton County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:black-hawk-county-democratic-central-committee
+    name: Black Hawk County Democratic Central Committee
+    spellings:
+      - Black Hawk County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:black-hawk-county-republican-central-committee
+    name: Black Hawk County Republican Central Committee
+    spellings:
+      - Black Hawk County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:boone-county-republican-central-committee
+    name: Boone County Republican Central Committee
+    spellings:
+      - Boone County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:bremer-county-republican-central-committee
+    name: Bremer County Republican Central Committee
+    spellings:
+      - Bremer County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:buchanan-county-democratic-central-committee
+    name: Buchanan County Democratic Central Committee
+    spellings:
+      - Buchanan County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:buena-vista-county-republican-central-committee
+    name: Buena Vista County Republican Central Committee
+    spellings:
+      - Buena Vista County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:butler-county-democratic-central-committee
+    name: Butler County Democratic Central Committee
+    spellings:
+      - Butler County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:butler-county-republican-central-committee
+    name: Butler County Republican Central Committee
+    spellings:
+      - Butler County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:calhoun-county-republican-central-committee
+    name: Calhoun County Republican Central Committee
+    spellings:
+      - Calhoun County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:cass-county-democratic-central-committee
+    name: Cass County Democratic Central Committee
+    spellings:
+      - Cass County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:cedar-county-republican-central-committee
+    name: Cedar County Republican Central Committee
+    spellings:
+      - Cedar County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:cedar-rapids-development-group-pac
+    name: Cedar Rapids Development Group PAC
+    spellings:
+      - Cedar Rapids Development Group PAC
+    decided_on: 2026-12-22
+  - key: state:IA:cerro-gordo-county-republican-central-committee
+    name: Cerro Gordo County Republican Central Committee
+    spellings:
+      - Cerro Gordo County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:cherokee-county-democratic-central-committee
+    name: Cherokee County Democratic Central Committee
+    spellings:
+      - Cherokee County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:chickasaw-county-republican-central-committee
+    name: Chickasaw County Republican Central Committee
+    spellings:
+      - Chickasaw County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:clarke-county-republican-central-committee
+    name: Clarke County Republican Central Committee
+    spellings:
+      - Clarke County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:clayton-county-democratic-central-committee
+    name: Clayton County Democratic Central Committee
+    spellings:
+      - Clayton County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:clayton-county-republican-central-committee
+    name: Clayton County Republican Central Committee
+    spellings:
+      - Clayton County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:clinton-county-democratic-central-committee
+    name: Clinton County Democratic Central Committee
+    spellings:
+      - Clinton County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:clinton-county-republican-central-committee
+    name: Clinton County Republican Central Committee
+    spellings:
+      - Clinton County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:crawford-county-republican-central-committee
+    name: Crawford County Republican Central Committee
+    spellings:
+      - Crawford County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:credit-union-pac
+    name: Credit Union PAC
+    spellings:
+      - Credit Union PAC
+    decided_on: 2026-12-22
+  - key: state:IA:dallas-county-democratic-central-committee
+    name: Dallas County Democratic Central Committee
+    spellings:
+      - Dallas County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:dallas-county-republican-central-committee
+    name: Dallas County Republican Central Committee
+    spellings:
+      - Dallas County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:davis-county-republican-central-committee
+    name: Davis County Republican Central Committee
+    spellings:
+      - Davis County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:delaware-county-republican-central-committee
+    name: Delaware County Republican Central Committee
+    spellings:
+      - Delaware County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:des-moines-county-republican-central-committee
+    name: Des Moines County Republican Central Committee
+    spellings:
+      - Des Moines County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:dickinson-county-democratic-central-committee
+    name: Dickinson County Democratic Central Committee
+    spellings:
+      - Dickinson County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:dickinson-county-republican-central-committee
+    name: Dickinson County Republican Central Committee
+    spellings:
+      - Dickinson County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:dubuque-county-democratic-central-committee
+    name: Dubuque County Democratic Central Committee
+    spellings:
+      - Dubuque County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:dubuque-county-republican-central-committee
+    name: Dubuque County Republican Central Committee
+    spellings:
+      - Dubuque County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:elite-pac
+    name: Elite PAC
+    spellings:
+      - Elite PAC
+    decided_on: 2026-12-22
+  - key: state:IA:emmet-county-republican-central-committee
+    name: Emmet County Republican Central Committee
+    spellings:
+      - Emmet County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:fayette-county-republican-central-committee
+    name: Fayette County Republican Central Committee
+    spellings:
+      - Fayette County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:floyd-county-republican-central-committee
+    name: Floyd County Republican Central Committee
+    spellings:
+      - Floyd County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:franklin-county-republican-central-committee
+    name: Franklin County Republican Central Committee
+    spellings:
+      - Franklin County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:greene-county-republican-central-committee
+    name: Greene County Republican Central Committee
+    spellings:
+      - Greene County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:grundy-county-republican-central-committee
+    name: Grundy County Republican Central Committee
+    spellings:
+      - Grundy County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:guthrie-county-republican-central-committee
+    name: Guthrie County Republican Central Committee
+    spellings:
+      - Guthrie County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:hamilton-county-republican-central-committee
+    name: Hamilton County Republican Central Committee
+    spellings:
+      - Hamilton County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:hancock-county-republican-central-committee
+    name: Hancock County Republican Central Committee
+    spellings:
+      - Hancock County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:harrison-county-republican-central-committee
+    name: Harrison County Republican Central Committee
+    spellings:
+      - Harrison County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:heavy-highway-political-action-committee
+    name: Heavy Highway Political Action Committee
+    spellings:
+      - Heavy Highway Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:IA:henry-county-democratic-central-committee
+    name: Henry County Democratic Central Committee
+    spellings:
+      - Henry County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:henry-county-republican-central-committee
+    name: Henry County Republican Central Committee
+    spellings:
+      - Henry County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:humboldt-county-republican-central-committee
+    name: Humboldt County Republican Central Committee
+    spellings:
+      - Humboldt County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:hy-vee-inc-employees-political-action-committee
+    name: Hy-Vee, Inc. Employees' Political Action Committee
+    spellings:
+      - Hy-Vee, Inc. Employees' Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:IA:ida-county-republican-central-committee
+    name: Ida County Republican Central Committee
+    spellings:
+      - Ida County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:iha-pac
+    name: IHA PAC
+    spellings:
+      - IHA PAC
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-bev-pac-6098
+    name: "Iowa BEV PAC #6098"
+    spellings:
+      - "Iowa BEV PAC #6098"
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-county-republican-central-committee
+    name: Iowa County Republican Central Committee
+    spellings:
+      - Iowa County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-democratic-party
+    name: Iowa Democratic Party
+    spellings:
+      - Iowa Democratic Party
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-dental-political-action-committee
+    name: Iowa Dental Political Action Committee
+    spellings:
+      - Iowa Dental Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-farm-bureau-federation-political-action-committee
+    name: Iowa Farm Bureau Federation Political Action Committee
+    spellings:
+      - Iowa Farm Bureau Federation Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-friends-of-rural-electrification-iaec-pac
+    name: Iowa Friends of Rural Electrification-IAEC PAC
+    spellings:
+      - Iowa Friends of Rural Electrification-IAEC PAC
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-health-pac
+    name: Iowa Health PAC
+    spellings:
+      - Iowa Health PAC
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-industry-political-action-committee-or-iipac
+    name: Iowa Industry Political Action Committee or IIPAC
+    spellings:
+      - Iowa Industry Political Action Committee or IIPAC
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-lawpac
+    name: Iowa Lawpac
+    spellings:
+      - Iowa Lawpac
+    decided_on: 2026-12-22
+  - key: state:IA:iowa-state-education-assn-pac-or-isea-pac
+    name: Iowa State Education Assn. PAC or ISEA PAC
+    spellings:
+      - Iowa State Education Assn. PAC or ISEA PAC
+    decided_on: 2026-12-22
+  - key: state:IA:jackson-county-democratic-central-committee
+    name: Jackson County Democratic Central Committee
+    spellings:
+      - Jackson County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:jackson-county-republican-central-committee
+    name: Jackson County Republican Central Committee
+    spellings:
+      - Jackson County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:jasper-county-republican-central-committee
+    name: Jasper County Republican Central Committee
+    spellings:
+      - Jasper County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:jefferson-county-republican-central-committee
+    name: Jefferson County Republican Central Committee
+    spellings:
+      - Jefferson County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:johnson-county-democratic-central-committee
+    name: Johnson County Democratic Central Committee
+    spellings:
+      - Johnson County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:johnson-county-republican-central-committee
+    name: Johnson County Republican Central Committee
+    spellings:
+      - Johnson County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:jones-county-democratic-central-committee
+    name: Jones County Democratic Central Committee
+    spellings:
+      - Jones County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:jones-county-republican-central-committee
+    name: Jones County Republican Central Committee
+    spellings:
+      - Jones County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:justice-for-all-political-action-committee
+    name: Justice For All Political Action Committee
+    spellings:
+      - Justice For All Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:IA:keokuk-county-republican-central-committee
+    name: Keokuk County Republican Central Committee
+    spellings:
+      - Keokuk County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:kossuth-county-republican-central-committee
+    name: Kossuth County Republican Central Committee
+    spellings:
+      - Kossuth County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:lee-county-republican-central-committee
+    name: Lee County Republican Central Committee
+    spellings:
+      - Lee County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:linn-county-democratic-central-committee
+    name: Linn County Democratic Central Committee
+    spellings:
+      - Linn County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:linn-county-republican-central-committee
+    name: Linn County Republican Central Committee
+    spellings:
+      - Linn County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:louisa-county-republican-central-committee
+    name: Louisa County Republican Central Committee
+    spellings:
+      - Louisa County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:lyon-county-republican-central-committee
+    name: Lyon County Republican Central Committee
+    spellings:
+      - Lyon County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:manufactured-housing-political-action-committee-6096
+    name: "Manufactured Housing Political Action Committee #6096"
+    spellings:
+      - "Manufactured Housing Political Action Committee #6096"
+    decided_on: 2026-12-22
+  - key: state:IA:marion-county-republican-central-committee
+    name: Marion County Republican Central Committee
+    spellings:
+      - Marion County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:marshall-county-republican-central-committee
+    name: Marshall County Republican Central Committee
+    spellings:
+      - Marshall County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:master-builders-of-iowa-p-a-c
+    name: Master Builders of Iowa P.A.C.
+    spellings:
+      - Master Builders of Iowa P.A.C.
+    decided_on: 2026-12-22
+  - key: state:IA:midamerican-energy-company-pac
+    name: MidAmerican Energy Company PAC
+    spellings:
+      - MidAmerican Energy Company PAC
+    decided_on: 2026-12-22
+  - key: state:IA:mills-county-democratic-central-committee
+    name: Mills County Democratic Central Committee
+    spellings:
+      - Mills County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:mills-county-republican-central-committee
+    name: Mills County Republican Central Committee
+    spellings:
+      - Mills County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:mitchell-county-republican-central-committee
+    name: Mitchell County Republican Central Committee
+    spellings:
+      - Mitchell County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:monona-county-republican-central-committee
+    name: Monona County Republican Central Committee
+    spellings:
+      - Monona County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:munipac
+    name: MuniPAC
+    spellings:
+      - MuniPAC
+    decided_on: 2026-12-22
+  - key: state:IA:muscatine-county-democratic-central-committee
+    name: Muscatine County Democratic Central Committee
+    spellings:
+      - Muscatine County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:muscatine-county-republican-central-committee
+    name: Muscatine County Republican Central Committee
+    spellings:
+      - Muscatine County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:osceola-county-republican-central-committee
+    name: Osceola County Republican Central Committee
+    spellings:
+      - Osceola County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:palo-alto-county-republican-central-committee
+    name: Palo Alto County Republican Central Committee
+    spellings:
+      - Palo Alto County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:plymouth-county-republican-central-committee
+    name: Plymouth County Republican Central Committee
+    spellings:
+      - Plymouth County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:pocahontas-county-democratic-central-committee
+    name: Pocahontas County Democratic Central Committee
+    spellings:
+      - Pocahontas County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:polk-county-republican-central-committee
+    name: Polk County Republican Central Committee
+    spellings:
+      - Polk County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:pottawattamie-cnty-democratic-central-committee
+    name: Pottawattamie Cnty. Democratic Central Committee
+    spellings:
+      - Pottawattamie Cnty. Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:pottawattamie-cnty-republican-central-committee
+    name: Pottawattamie Cnty. Republican Central Committee
+    spellings:
+      - Pottawattamie Cnty. Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:republican-party-of-iowa
+    name: Republican Party of Iowa
+    spellings:
+      - Republican Party of Iowa
+    decided_on: 2026-12-22
+  - key: state:IA:rpac-iowa-realtors-political-action-committee
+    name: RPAC Iowa - REALTORS Political Action Committee
+    spellings:
+      - RPAC Iowa - REALTORS Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:IA:sac-county-republican-central-committee
+    name: Sac County Republican Central Committee
+    spellings:
+      - Sac County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:scott-county-democratic-central-committee
+    name: Scott County Democratic Central Committee
+    spellings:
+      - Scott County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:scott-county-republican-central-committee
+    name: Scott County Republican Central Committee
+    spellings:
+      - Scott County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:sioux-county-republican-central-committee
+    name: Sioux County Republican Central Committee
+    spellings:
+      - Sioux County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:story-county-democratic-central-committee
+    name: Story County Democratic Central Committee
+    spellings:
+      - Story County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:story-county-republican-central-committee
+    name: Story County Republican Central Committee
+    spellings:
+      - Story County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:tama-county-republican-central-committee
+    name: Tama County Republican Central Committee
+    spellings:
+      - Tama County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:the-pac-for-america-s-future-fec
+    name: The PAC for America's Future - FEC
+    spellings:
+      - The PAC for America's Future - FEC
+    decided_on: 2026-12-22
+  - key: state:IA:union-county-republican-central-committee
+    name: Union County Republican Central Committee
+    spellings:
+      - Union County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:van-buren-county-republican-central-committee
+    name: Van Buren County Republican Central Committee
+    spellings:
+      - Van Buren County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:wapello-county-republican-central-committee
+    name: Wapello County Republican Central Committee
+    spellings:
+      - Wapello County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:warren-county-democratic-central-committee
+    name: Warren County Democratic Central Committee
+    spellings:
+      - Warren County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:warren-county-republican-central-committee
+    name: Warren County Republican Central Committee
+    spellings:
+      - Warren County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:washington-county-republican-central-committee
+    name: Washington County Republican Central Committee
+    spellings:
+      - Washington County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:webster-county-democratic-central-committee
+    name: Webster County Democratic Central Committee
+    spellings:
+      - Webster County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:webster-county-republican-central-committee
+    name: Webster County Republican Central Committee
+    spellings:
+      - Webster County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:winnebago-county-republican-central-committee
+    name: Winnebago County Republican Central Committee
+    spellings:
+      - Winnebago County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:winneshiek-county-republican-central-committee
+    name: Winneshiek County Republican Central Committee
+    spellings:
+      - Winneshiek County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:woodbury-county-democratic-central-committee
+    name: Woodbury County Democratic Central Committee
+    spellings:
+      - Woodbury County Democratic Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:woodbury-county-republican-central-committee
+    name: Woodbury County Republican Central Committee
+    spellings:
+      - Woodbury County Republican Central Committee
+    decided_on: 2026-12-22
+  - key: state:IA:wright-county-republican-central-committee
+    name: Wright County Republican Central Committee
+    spellings:
+      - Wright County Republican Central Committee
+    decided_on: 2026-12-22
