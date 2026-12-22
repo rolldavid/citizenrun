@@ -175,7 +175,7 @@ describe('KS special-district rules', () => {
     );
     expect(track2027?.whereToFile?.value).toBe('the county election officer');
     expect(track2027?.fee).toBeNull();
-    expect(track2027?.signatures).toBeNull();
+    expect(track2027?.signatures?.value).toEqual({ kind: 'none' });
     expect(track2027?.alternatives).toEqual([]);
     expect(weekdayOf('2031-06-01')).toBe(SUNDAY);
     const [track2031] = tracks(waterOne(), general('2031-11-04'));

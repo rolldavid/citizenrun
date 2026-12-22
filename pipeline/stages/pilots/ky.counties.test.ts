@@ -420,7 +420,7 @@ describe('Kentucky counties fragment', () => {
         t.petition_due,
         t.fee_cents,
       ]),
-    ).toEqual([['independent', '2026-04-01', '2025-11-05', '2026-06-02', null]]);
+    ).toEqual([['independent', '2026-04-01', '2025-11-05', '2026-06-02', 5000]]);
   });
 
   it('county pay gives no amount', () => {

@@ -236,6 +236,7 @@ function declaration(
     kind === 'incumbent'
       ? dueDay(daysBefore(deadline, INCUMBENT_DAYS_EARLIER), INCUMBENT_DEADLINE, holidays)
       : dueDay(deadline, WINDOW, holidays);
+  const fee = feeOf(office);
   return {
     track: kind,
     opensOn: computed(daysBefore(primary, OPENS_DAYS_BEFORE), WINDOW),
@@ -243,8 +244,8 @@ function declaration(
     closesTime: computed('17:00', DUE_AT_FIVE),
     petitionOpens: null,
     petitionDue: null,
-    fee: feeOf(office),
-    signatures: null,
+    fee,
+    signatures: fee === null ? null : computed({ kind: 'none' }, fee.citation),
     alternatives: [],
     whereToFile: computed(SECRETARY_OF_STATE, WITH_SECRETARY),
     withdrawalDeadline: dueDay(daysBefore(primary, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL, holidays),

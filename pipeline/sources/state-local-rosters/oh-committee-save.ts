@@ -42,7 +42,7 @@ type Projection = z.infer<typeof format>;
 const limit = 1_000_000;
 export const folder = 'oh-committee';
 const filename = (board: Board, checked: string) =>
-  board.county.toLowerCase() + '-' + checked.slice(0, 10) + '.json';
+  board.county.toLowerCase().replace(/\s+/gu, '-') + '-' + checked.slice(0, 10) + '.json';
 
 // Feed exact original text back through the public report parser. Empty
 // elements stand in for the excluded columns. Reject any unrecognised content.
@@ -98,7 +98,7 @@ export function projectOhioReport(board: Board, bytes: Uint8Array, captured: Dat
   const html = new TextDecoder().decode(bytes),
     $ = load(html);
   if (
-    words($('title').text()).replace(/\s*,\s*Ohio$/u, '') !==
+    words($('title').text()).replace(/\s*,\s*Ohio,?$/u, '') !==
       'Elected Officials - ' + board.county ||
     $('a')
       .toArray()
@@ -139,7 +139,7 @@ export async function savedOhioReports(ctx: RunContext, refused: ReadonlySet<str
   if (!index || Date.parse(index.generated_at) > ctx.now.getTime()) return reports;
   for (const board of ohioCommitteeSources) {
     if (!refused.has(board.key)) continue;
-    const prefix = board.county.toLowerCase() + '-';
+    const prefix = board.county.toLowerCase().replace(/\s+/gu, '-') + '-';
     const eligible = index.saves
       .filter(
         (save) =>

@@ -9,6 +9,7 @@ import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   TUESDAY,
   addDays,
+  daysBefore,
   isBusinessDay,
   nthWeekdayOfMonth,
   roll,
@@ -65,6 +66,13 @@ const FROM_2016 = '2016-01-01';
 const BEFORE_ACT_2021_157 = '2021-12-31';
 /** Act 2021-157, Section 2: effective January 1, 2022. */
 const ACT_2021_157_IN_FORCE = '2022-01-01';
+
+const MUNICIPAL_WITHDRAWAL = cite(
+  'Ala. Code § 11-46-25(j)',
+  MANUAL,
+  'Any candidate may withdraw as a candidate by giving written notice to the mayor, at any time, prior to the date of the election.',
+  FROM_2016,
+);
 
 const JUNE = 6;
 const JULY = 7;
@@ -322,10 +330,10 @@ function nonpartisanTrack(contest: ContestRef, holidays: StateHolidays): TrackOu
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, regime.closes),
     alternatives: [],
     whereToFile: computed(regime.where.value, regime.where.citation),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(contest.date, 1), MUNICIPAL_WITHDRAWAL),
   };
 }
 

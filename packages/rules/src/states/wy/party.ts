@@ -182,7 +182,7 @@ function applicationTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WINDOW),
     alternatives: [],
     whereToFile: computed('the county clerk', WHERE_TO_FILE),
     // 22-5-220 lets a candidate withdraw before the primary and fixes no day of its own.

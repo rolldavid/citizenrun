@@ -304,7 +304,7 @@ describe('Oklahoma municipal family', () => {
       t?.closesTime?.value,
       t?.withdrawalDeadline?.value,
       t?.fee?.value,
-      t?.signatures,
+      t?.signatures?.value,
       t?.whereToFile?.value,
     ]).toEqual([
       '2029-02-05',
@@ -312,7 +312,7 @@ describe('Oklahoma municipal family', () => {
       '17:00',
       '2029-02-09',
       { kind: 'none' },
-      null,
+      { kind: 'none' },
       "the county election board of the county where the municipality's central offices are",
     ]);
     expect(t?.closesOn.citation.citation).toBe('11 O.S. § 16-110');

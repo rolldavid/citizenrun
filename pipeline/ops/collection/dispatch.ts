@@ -319,6 +319,7 @@ export type BudgetedDispatch = {
   readonly reservedUsed: number;
   readonly untriedAllocated: number;
   readonly recoveryProbeAllocated: number;
+  readonly coolingDownDeferredUnits: number;
   readonly items: readonly AllocatedRoute[];
   readonly deferred: readonly DispatchDemand[];
   readonly byLane: Readonly<Record<string, number>>;
@@ -345,8 +346,12 @@ export type DispatchBudgetOptions = {
   readonly blockedLanes?: ReadonlySet<string>;
   /** Methods temporarily blocked by rate/terms/refusal controls. */
   readonly blockedMethods?: ReadonlySet<string>;
-  /** `(state|method)` or `method` keys currently in demotion cooldown; excluded from recovery probes and deprioritized in general backlog. */
+  /** `(state|method)` or `method` keys currently in demotion cooldown; excluded from allocation until cooldown expires or parser upgrades land. */
   readonly coolingDownMethods?: ReadonlySet<string>;
+  /** `(state|method)` or `method` keys flagged `repair_needed` (`yield_drop`); steady-state re-crawls are throttled while untried units stay boosted. */
+  readonly repairNeededMethods?: ReadonlySet<string>;
+  /** Maximum steady-state units granted per `repair_needed` `(state, method)` while healthy or untried demand waits (default 5). */
+  readonly maxRepairNeededPerRoute?: number;
 };
 
 const DEFAULT_PROTECTED_LANES: ReadonlySet<string> = new Set(['pipeline-local']);
@@ -367,6 +372,7 @@ export type DispatchBudgetSummary = {
   readonly starvedAllocated: number;
   readonly untriedAllocated: number;
   readonly recoveryProbeAllocated: number;
+  readonly coolingDownDeferredUnits: number;
   readonly deferredDemands: number;
   readonly deferredUnits: number;
   readonly byLane: Readonly<Record<string, number>>;
@@ -512,6 +518,8 @@ export function allocateDispatchBudget(
   const maxSharePerLane = Math.min(1, Math.max(0.1, opts.maxSharePerLane ?? 0.7));
   const protectedLanes = opts.protectedLanes ?? DEFAULT_PROTECTED_LANES;
   const coolingDown = opts.coolingDownMethods;
+  const repairNeeded = opts.repairNeededMethods;
+  const maxRepairNeededPerRoute = Math.max(0, Math.floor(opts.maxRepairNeededPerRoute ?? 5));
   const dayMs = Date.parse(`${opts.day}T00:00:00Z`);
 
   type Entry = {
@@ -520,11 +528,13 @@ export function allocateDispatchBudget(
     untriedRemaining: number;
     recoveryProbeRemaining: number;
     allocated: number;
+    steadyAllocated: number;
     reason: AllocatedRoute['reason'] | null;
     ageDays: number;
     isProtected: boolean;
     isStarved: boolean;
     isCoolingDown: boolean;
+    isRepairNeeded: boolean;
   };
 
   // Coalesce duplicate route demands and enforce no-reader/refusal/terms exclusions.
@@ -604,17 +614,22 @@ export function allocateDispatchBudget(
       const isCoolingDown = Boolean(
         coolingDown?.has(`${d.state}|${d.method}`) || coolingDown?.has(d.method),
       );
+      const isRepairNeeded =
+        !isCoolingDown &&
+        Boolean(repairNeeded?.has(`${d.state}|${d.method}`) || repairNeeded?.has(d.method));
       return {
         demand: d,
         remaining: d.unitsDue,
         untriedRemaining: untriedUnits,
         recoveryProbeRemaining: recoveryProbeUnits,
         allocated: 0,
+        steadyAllocated: 0,
         reason: null,
         ageDays,
         isProtected,
         isStarved,
         isCoolingDown,
+        isRepairNeeded,
       };
     },
   );
@@ -636,6 +651,8 @@ export function allocateDispatchBudget(
     } else if (reason === 'parser-recovery') {
       entry.recoveryProbeRemaining = Math.max(0, entry.recoveryProbeRemaining - actual);
       recoveryProbeAllocated += actual;
+    } else {
+      entry.steadyAllocated += actual;
     }
     entry.untriedRemaining = Math.min(entry.untriedRemaining, entry.remaining);
     entry.recoveryProbeRemaining = Math.min(entry.recoveryProbeRemaining, entry.remaining);
@@ -655,9 +672,28 @@ export function allocateDispatchBudget(
     compareLexical(a.demand, b.demand);
 
   // Pass 1: Reserved starvation-protection slice for oldest-missed & overdue protected scopes.
+  // Actively cooling-down demoted methods are strictly excluded so zero budget is wasted on them.
+  const steadyUsedByRepairStateMethod = new Map<string, number>();
+  const repairRoom = (entry: Entry): number => {
+    if (!entry.isRepairNeeded) return entry.remaining;
+    const smKey = `${entry.demand.state}|${entry.demand.method}`;
+    const used = steadyUsedByRepairStateMethod.get(smKey) ?? 0;
+    return Math.max(0, maxRepairNeededPerRoute - used);
+  };
+  const noteRepairSteady = (entry: Entry, gave: number): void => {
+    if (!entry.isRepairNeeded || gave <= 0) return;
+    const smKey = `${entry.demand.state}|${entry.demand.method}`;
+    steadyUsedByRepairStateMethod.set(
+      smKey,
+      (steadyUsedByRepairStateMethod.get(smKey) ?? 0) + gave,
+    );
+  };
+
   const pass1 = entries
-    .filter((e) => e.isStarved || (e.demand.overdue > 0 && e.isProtected))
-    .sort(sortOldestProtected);
+    .filter((e) => !e.isCoolingDown && (e.isStarved || (e.demand.overdue > 0 && e.isProtected)))
+    .sort(
+      (a, b) => Number(a.isRepairNeeded) - Number(b.isRepairNeeded) || sortOldestProtected(a, b),
+    );
   if (remainingBudget > 0 && pass1.length > 0) {
     let reserve = Math.min(remainingBudget, Math.max(1, Math.ceil(budget * reserveShare)));
     // Round-robin 1 unit per eligible route first so no single route monopolizes the reserve.
@@ -666,9 +702,10 @@ export function allocateDispatchBudget(
       progressed = false;
       for (const entry of pass1) {
         if (reserve <= 0) break;
-        if (entry.remaining <= 0) continue;
+        if (entry.remaining <= 0 || repairRoom(entry) <= 0) continue;
         const gave = grant(entry, 1, entry.isStarved ? 'starved-oldest' : 'underserved-lane');
         if (gave > 0) {
+          noteRepairSteady(entry, gave);
           reserve -= gave;
           reservedUsed += gave;
           progressed = true;
@@ -682,18 +719,25 @@ export function allocateDispatchBudget(
     const unserved = entries
       .filter(
         (e) =>
+          !e.isCoolingDown &&
           e.remaining > 0 &&
           ((laneAllocated.get(e.demand.lane) ?? 0) === 0 || (e.isProtected && e.allocated === 0)),
       )
-      .sort(sortOldestProtected);
+      .sort(
+        (a, b) => Number(a.isRepairNeeded) - Number(b.isRepairNeeded) || sortOldestProtected(a, b),
+      );
     const touchedLanes = new Set<string>();
     for (const entry of unserved) {
       if (remainingBudget <= 0) break;
+      if (repairRoom(entry) <= 0) continue;
       const laneZero = (laneAllocated.get(entry.demand.lane) ?? 0) === 0;
       if (!laneZero && !(entry.isProtected && entry.allocated === 0)) continue;
       if (laneZero && touchedLanes.has(entry.demand.lane) && !entry.isProtected) continue;
       const gave = grant(entry, 1, 'underserved-lane');
-      if (gave > 0) touchedLanes.add(entry.demand.lane);
+      if (gave > 0) {
+        noteRepairSteady(entry, gave);
+        touchedLanes.add(entry.demand.lane);
+      }
     }
   }
 
@@ -762,8 +806,10 @@ export function allocateDispatchBudget(
   }
 
   // Pass 3: General priority backlog with fair-share lane cap, then work-conserving fill.
+  // Actively cooling-down demoted cohorts stay deferred (0 budget wasted); repair_needed routes
+  // stay capped while non-degraded routes wait, redirecting budget to healthy & untried work.
   const sortBacklog = (a: Entry, b: Entry) =>
-    Number(a.isCoolingDown) - Number(b.isCoolingDown) ||
+    Number(a.isRepairNeeded) - Number(b.isRepairNeeded) ||
     (b.demand.loss ?? 0) - (a.demand.loss ?? 0) ||
     Number(b.untriedRemaining > 0) - Number(a.untriedRemaining > 0) ||
     a.demand.oldest.localeCompare(b.demand.oldest) ||
@@ -772,25 +818,38 @@ export function allocateDispatchBudget(
     compareLexical(a.demand, b.demand);
 
   if (remainingBudget > 0) {
-    const activeLanes = new Set(entries.filter((e) => e.remaining > 0).map((e) => e.demand.lane));
+    const activeLanes = new Set(
+      entries.filter((e) => !e.isCoolingDown && e.remaining > 0).map((e) => e.demand.lane),
+    );
     const laneCap =
       activeLanes.size > 1 && budget >= 2
         ? Math.max(1, Math.floor(budget * maxSharePerLane))
         : budget;
-    const backlog = entries.filter((e) => e.remaining > 0).sort(sortBacklog);
+    const backlog = entries.filter((e) => !e.isCoolingDown && e.remaining > 0).sort(sortBacklog);
     for (const entry of backlog) {
       if (remainingBudget <= 0) break;
       const used = laneAllocated.get(entry.demand.lane) ?? 0;
-      const room = Math.max(0, laneCap - used);
+      const room = Math.min(Math.max(0, laneCap - used), repairRoom(entry));
       if (room <= 0) continue;
-      grant(entry, room, 'priority-backlog');
+      const gave = grant(entry, room, 'priority-backlog');
+      noteRepairSteady(entry, gave);
     }
-    // Work-conserving spill: never leave unused budget if eligible demand remains.
+    // Work-conserving spill for healthy routes first, then throttled repair_needed routes if idle.
     if (remainingBudget > 0) {
       for (const entry of backlog) {
         if (remainingBudget <= 0) break;
-        if (entry.remaining <= 0) continue;
+        if (entry.remaining <= 0 || entry.isRepairNeeded) continue;
         grant(entry, entry.remaining, 'priority-backlog');
+      }
+    }
+    if (remainingBudget > 0) {
+      for (const entry of backlog) {
+        if (remainingBudget <= 0) break;
+        if (entry.remaining <= 0 || !entry.isRepairNeeded) continue;
+        const room = repairRoom(entry);
+        if (room <= 0) continue;
+        const gave = grant(entry, room, 'priority-backlog');
+        noteRepairSteady(entry, gave);
       }
     }
   }
@@ -835,6 +894,10 @@ export function allocateDispatchBudget(
     if (n !== undefined && n > 0) byLane[lane] = n;
   }
 
+  const coolingDownDeferredUnits = entries
+    .filter((e) => e.isCoolingDown)
+    .reduce((sum, e) => sum + e.remaining, 0);
+
   return {
     day: opts.day,
     budget,
@@ -842,6 +905,7 @@ export function allocateDispatchBudget(
     reservedUsed,
     untriedAllocated,
     recoveryProbeAllocated,
+    coolingDownDeferredUnits,
     items,
     deferred,
     byLane,
@@ -873,6 +937,7 @@ export function summarizeBudgetedDispatch(
     starvedAllocated,
     untriedAllocated: schedule.untriedAllocated,
     recoveryProbeAllocated: schedule.recoveryProbeAllocated,
+    coolingDownDeferredUnits: schedule.coolingDownDeferredUnits,
     deferredDemands: schedule.deferred.length,
     deferredUnits,
     byLane: schedule.byLane,

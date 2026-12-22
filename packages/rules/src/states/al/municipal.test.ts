@@ -264,11 +264,11 @@ describe('Alabama municipal family', () => {
     ]);
     expect([
       qualifying?.fee,
-      qualifying?.signatures,
+      qualifying?.signatures?.value,
       qualifying?.petitionDue,
-      qualifying?.withdrawalDeadline,
+      qualifying?.withdrawalDeadline?.value,
       qualifying?.alternatives,
-    ]).toEqual([null, null, null, null, []]);
+    ]).toEqual([null, { kind: 'none' }, null, '2025-08-25', []]);
     // Hand-worked: June 2029 has its second Tuesday on 12 June and its fourth on 26 June.
     expect([qualifyingOpens(2029, familyHolidays), qualifyingCloses(2029)]).toEqual([
       '2029-06-12',

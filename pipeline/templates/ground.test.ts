@@ -10,7 +10,8 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
-import { LARGE_DOCUMENT_MAX_BYTES, groundCited } from './ground.ts';
+import { AL_GRAPHQL_URL } from './al-law.ts';
+import { LARGE_DOCUMENT_MAX_BYTES, TEMPLATE_PDF_MAX_BYTES, groundCited } from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
 
 // Hand-written statute section fixtures in the ZZ world, an HTML page and its PDF form (D-876).
@@ -289,6 +290,76 @@ describe('groundCited', () => {
   it('a plain-text page is read as UTF-8', async () => {
     const { ctx } = setup({
       [CODE_URL]: { body: `Filing: ${CODE_QUOTE}.`, contentType: 'text/plain' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
+    expect(marks['a']?.reason).toBe('grounded');
+  });
+
+  it('allows larger bodies for cited PDF URLs while keeping the default limit on HTML pages', async () => {
+    const pdfUrl = 'https://example.test/zz/charter/2025_Charter.pdf';
+    const { ctx, fetcher } = setup({
+      [pdfUrl]: { body: pdf, contentType: 'application/pdf' },
+    });
+    const marks = await groundCited(ctx, [item('a', CODE_QUOTE, pdfUrl)], {
+      state: 'CT',
+      previous: null,
+    });
+    expect(marks['a']?.reason).toBe('grounded');
+    expect(fetcher.requests).toEqual([
+      {
+        url: pdfUrl,
+        class: 'crawl',
+        method: 'GET',
+        maxBytes: TEMPLATE_PDF_MAX_BYTES,
+        state: 'CT',
+      },
+    ]);
+  });
+
+  it('grounds Code of Alabama section citations via the Legislature GraphQL endpoint', async () => {
+    const sectionUrl = 'https://alison.legislature.state.al.us/code-of-alabama?section=11-3-10';
+    const quote =
+      'The county commission shall possess authority in relation to the establishment, change, or discontinuance of roads';
+    const payload = JSON.stringify({
+      data: {
+        codesOfAlabama: {
+          data: [
+            {
+              displayId: '11-3-10',
+              title: 'Section 11-3-10 Authority as to Roads.',
+              content: `<p>${quote}, bridges, causeways, and ferries within the county.</p>`,
+              history: '(Code 1940, T. 12, &sect;11.)',
+            },
+          ],
+        },
+      },
+    });
+    const { ctx, fetcher } = setup({
+      [AL_GRAPHQL_URL]: { body: payload, contentType: 'application/json; charset=utf-8' },
+    });
+    const marks = await groundCited(ctx, [item('rule.a', quote, sectionUrl)], {
+      state: 'AL',
+      previous: null,
+      rulePaths: new Set(['rule.a']),
+    });
+    expect(marks['rule.a']).toMatchObject({ grounded: true, reason: 'grounded' });
+    expect(fetcher.requests).toHaveLength(1);
+    expect(fetcher.requests[0]).toMatchObject({
+      url: AL_GRAPHQL_URL,
+      class: 'api',
+      method: 'POST',
+      state: 'AL',
+      headers: {
+        'content-type': 'application/json',
+        'x-requested-with': 'XMLHttpRequest',
+      },
+    });
+  });
+
+  it('an RTF document grounds the quote', async () => {
+    const rtf = `{\\rtf1\\ansi{\\fonttbl{\\f0 Times;}}\\pard Filing: ${CODE_QUOTE}.\\par}`;
+    const { ctx } = setup({
+      [CODE_URL]: { body: rtf, contentType: 'application/rtf' },
     });
     const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });
     expect(marks['a']?.reason).toBe('grounded');

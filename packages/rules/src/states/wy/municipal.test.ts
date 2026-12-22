@@ -181,7 +181,7 @@ describe('Wyoming municipal family', () => {
       track?.closesTime,
       track?.fee?.value,
       track?.whereToFile?.value,
-      track?.signatures,
+      track?.signatures?.value,
     ]).toEqual([
       'nonpartisan',
       '2028-05-18',
@@ -189,7 +189,7 @@ describe('Wyoming municipal family', () => {
       null,
       { kind: 'fixed', cents: 2_500 },
       'the municipal clerk',
-      null,
+      { kind: 'none' },
     ]);
     expect(track?.closesOn.citation.citation).toBe('W.S. 22-23-302');
   });

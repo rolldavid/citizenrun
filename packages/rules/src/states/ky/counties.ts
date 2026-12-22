@@ -330,7 +330,12 @@ function independentTrack(office: OfficeRef, year: number, holidays: StateHolida
     closesTime: computed('16:00', STATEMENT_HOUR),
     petitionOpens: computed(opens, PETITION_WINDOW),
     petitionDue: petitionDue(year, holidays),
-    fee: null,
+    fee: isCommonwealthsAttorney(office)
+      ? computed(
+          { kind: 'fixed', cents: COMMONWEALTHS_ATTORNEY_FEE_CENTS },
+          FEE_COMMONWEALTHS_ATTORNEY,
+        )
+      : computed({ kind: 'fixed', cents: COUNTY_CLERK_FEE_CENTS }, FEE_COUNTY_CLERK),
     whereToFile: isCommonwealthsAttorney(office)
       ? computed('The Secretary of State', PETITION_WINDOW)
       : computed('The county clerk of the county', STATEMENT_WHERE),

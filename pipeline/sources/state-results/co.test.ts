@@ -353,7 +353,7 @@ describe('co contest map', () => {
     );
   });
 
-  it('strips Clarity primary party suffixes and resolves District Attorneys, County Commissioners, and municipalities', () => {
+  it('strips Clarity primary party suffixes and resolves District Attorneys, County Commissioners, municipalities, and school boards', () => {
     const extended: ParseContext = {
       ...PARSE,
       jurisdictions: [
@@ -362,6 +362,13 @@ describe('co contest map', () => {
         { key: 'census:08003', name: 'Alamosa County', kind: 'county', parentKey: 'state:CO' },
         { key: 'census:0820000', name: 'Denver city', kind: 'city', parentKey: 'state:CO' },
         { key: 'census:0804000', name: 'Aurora city', kind: 'city', parentKey: 'state:CO' },
+        { key: 'census:08099', name: 'Erie town', kind: 'city', parentKey: 'state:CO' },
+        {
+          key: 'census:08501',
+          name: 'Boulder Valley School District RE-2',
+          kind: 'school_district',
+          parentKey: 'state:CO',
+        },
       ],
       offices: [
         ...PARSE.offices,
@@ -402,11 +409,38 @@ describe('co contest map', () => {
           placeholder: false,
         },
         {
+          slug: 'co-denver-clerk',
+          title: 'Denver Clerk and Recorder',
+          jurisdictionKey: 'census:0820000',
+          districtKey: 'tiger:place:0820000',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+        {
           slug: 'co-aurora-ward-iii',
           title: 'Aurora city Council, Ward III',
           jurisdictionKey: 'census:0804000',
           districtKey: 'parent_fallback:census:0804000:ward-iii',
           officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-erie-council-2',
+          title: 'Erie town Council, District 2',
+          jurisdictionKey: 'census:08099',
+          districtKey: 'parent_fallback:census:08099:district-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-bvsd-director-a',
+          title: 'Boulder Valley School District RE-2 Board of Education, District A',
+          jurisdictionKey: 'census:08501',
+          districtKey: 'parent_fallback:census:08501:district-a',
+          officeTypeId: 'school-board',
           seats: 1,
           placeholder: false,
         },
@@ -441,6 +475,12 @@ describe('co contest map', () => {
     ).toBe('co-adams-comm-2');
     expect(
       resolveOffice(
+        row('Adams County Commissioner - District 2 - Democratic Party', '2024-06-25'),
+        extended,
+      ),
+    ).toBe('co-adams-comm-2');
+    expect(
+      resolveOffice(
         { ...row('Alamosa County Commissioner - At Large'), jurisdiction_text: 'Alamosa' },
         extended,
       ),
@@ -452,11 +492,21 @@ describe('co contest map', () => {
         extended,
       ),
     ).toBeNull();
-    // Municipal mayor and ward council.
+    // Municipal mayor, clerk, ward/district councils, and school board directors.
     expect(resolveOffice(row('Mayor - City of Denver'), extended)).toBe('co-denver-mayor');
+    expect(resolveOffice(row('Denver Clerk and Recorder'), extended)).toBe('co-denver-clerk');
     expect(resolveOffice(row('City of Aurora Council Member - Ward III'), extended)).toBe(
       'co-aurora-ward-iii',
     );
+    expect(resolveOffice(row('Town of Erie Council Member - District 2'), extended)).toBe(
+      'co-erie-council-2',
+    );
+    expect(
+      resolveOffice(
+        row('Boulder Valley School District RE-2 Director - District A', '2025-11-04'),
+        extended,
+      ),
+    ).toBe('co-bvsd-director-a');
   });
 
   it('a contest no rule rewrites gets null', () => {
