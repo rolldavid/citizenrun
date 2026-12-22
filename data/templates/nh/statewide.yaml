@@ -94,7 +94,7 @@ statewide:
       amount_cents: 16502700
       period: 'year'
       source_url: 'https://gc.nh.gov/rsa/html/VI/94/94-1-a.htm'
-      quote: 'MM 0 0 0 0 0 0 165,027'
+      quote: 'LL 0 0 0 0 0 0 159,630 MM 0 0 0 0 0 0 165,027'
       citation: 'RSA 94:1-a, I(a) (grade MM, the grade of the governor under I(b))'
     pay_range: null
     benefits: null
@@ -290,13 +290,13 @@ legislature:
         count:
           value: 6
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
-          quote: 'District No. 13 Hudson 6'
+          quote: 'District No. 13 Hudson 6 District No. 14 Litchfield 2'
           citation: 'RSA 662:5, VI (Hillsborough County, District No. 13)'
       - districts: ['502', '716']
         count:
           value: 7
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
-          quote: 'District No. 2 Bedford 7'
+          quote: 'District No. 2 Bedford 7 District No. 3 Nashua Ward 4 3'
           citation: 'RSA 662:5, VI (Hillsborough County, District No. 2)'
       - districts: ['512']
         count:
@@ -308,13 +308,13 @@ legislature:
         count:
           value: 9
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
-          quote: 'District No. 25 Salem 9'
+          quote: 'District No. 25 Salem 9 District No. 26 Portsmouth Ward 3 1'
           citation: 'RSA 662:5, VIII (Rockingham County, District No. 25)'
       - districts: ['713']
         count:
           value: 10
           source_url: 'https://gc.nh.gov/rsa/html/LXIII/662/662-mrg.htm'
-          quote: 'District No. 13 Derry 10'
+          quote: 'District No. 13 Derry 10 District No. 14 E. Kingston'
           citation: 'RSA 662:5, VIII (Rockingham County, District No. 13)'
     district_groups:
       - group: 'A'
