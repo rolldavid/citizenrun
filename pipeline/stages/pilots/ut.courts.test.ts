@@ -385,9 +385,17 @@ describe('Utah statute pass, court', () => {
       { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
       { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
     ]);
-    // The appellate type has no default and no statute power an id covers: no rows.
-    expect(powersOf('Justice of the Utah Supreme Court')).toEqual([]);
-    expect(powersOf('Judge of the Utah Court of Appeals')).toEqual([]);
+    // Both appellate courts carry statutory appellate jurisdiction under Utah Code §§ 78A-3-102
+    // and 78A-4-103.
+    expect(
+      powersOf('Justice of the Utah Supreme Court').map((p) => [p.power_id, p.relevance]),
+    ).toEqual([
+      ['bail-and-sentencing', 2],
+      ['election-rules-enforcement', 2],
+    ]);
+    expect(
+      powersOf('Judge of the Utah Court of Appeals').map((p) => [p.power_id, p.relevance]),
+    ).toEqual([['bail-and-sentencing', 2]]);
   });
 
   it('trial courts sit on their county unions', () => {

@@ -807,7 +807,17 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=35.27.240'
+            quote: 'The department of police in a town shall be under the direction and control of the marshal subject to the direction of the mayor.'
+            citation: 'RCW 35.27.240'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=35.27.070'
+            quote: 'All appointive officers and employees shall hold office at the pleasure of the mayor, subject to any applicable law, rule, or regulation relating to civil service, and shall not be subject to confirmation by the town council.'
+            citation: 'RCW 35.27.070'
         pay:
           local: true
         pay_range: null
@@ -858,7 +868,12 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=35.27.170'
+            quote: 'The town treasurer shall receive and safely keep all money which comes into his or her hands as treasurer, for all of which he or she shall give duplicate receipts, one of which shall be filed with the clerk.'
+            citation: 'RCW 35.27.170'
         pay:
           local: true
         pay_range: null
@@ -5111,8 +5126,19 @@ special_districts:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.69.140'
+            quote: 'A park and recreation district shall have the power to levy excess levies upon the property included within the district, in the manner prescribed by Article VII, section 2, of the Constitution and by RCW 84.52.052 for operating funds, capital outlay funds, and cumulative reserve funds.'
+            citation: 'RCW 36.69.140(1)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.69.110'
+          quote: 'The park and recreation commissioners shall receive no compensation for their services but shall receive necessary expenses in attending meetings of the board or when otherwise engaged on district business.'
+          citation: 'RCW 36.69.110'
         pay_range: null
         benefits: null
         eligibility:

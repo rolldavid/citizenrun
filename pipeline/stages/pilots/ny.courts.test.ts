@@ -475,17 +475,24 @@ describe('New York statute pass, court', () => {
       ['bail-and-sentencing', 3],
       ['housing-court', 2],
     ]);
-    // The surrogates and Orange's Family Court decide matters no power id names (estates; abuse,
-    // neglect, support and custody), so their lists stay empty and the type's defaults apply,
-    // unquoted.
+    // The surrogates decide estates, which no power id names, so their lists stay empty and the
+    // type's defaults apply unquoted; Orange's Family Court carries art. VI, § 13(b)(1)'s juvenile
+    // delinquency jurisdiction.
     for (const key of [
       'surrogate-separate-office',
-      'family-court-orange',
       'surrogate-new-york-county',
       'surrogate-kings-county',
     ]) {
       expect(merged(key).powers, key).toEqual([]);
     }
+    expect(
+      merged('family-court-orange').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+        p.source_url,
+      ]),
+    ).toEqual([['bail-and-sentencing', 2, 'N.Y. Const. art. VI, § 13(b)(1)', `${LAWS}CNSA6S13/`]]);
     expect(powers(courts, CHAUTAUQUA, 'Chautauqua County Surrogate')).toEqual([
       ['bail-and-sentencing', 3, null, 'unquoted'],
       ['housing-court', 2, null, 'unquoted'],

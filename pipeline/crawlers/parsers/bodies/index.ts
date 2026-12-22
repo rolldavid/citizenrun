@@ -77,10 +77,15 @@ export function readBodyPage(page: {
   const numberedGeneric =
     page.schoolBoard?.districtNumber &&
     (list.family === 'table' || list.family === 'council_roster');
+  const incompleteGeneric =
+    page.schoolBoard !== undefined &&
+    list.members.length > 0 &&
+    list.members.length < page.schoolBoard.seats &&
+    (list.family === 'table' || list.family === 'council_roster');
   const candidates =
     page.schoolBoard &&
     !list.tooMany &&
-    (!list.members.length || numberedGeneric) &&
+    (!list.members.length || numberedGeneric || incompleteGeneric) &&
     (page.role === 'members' || page.role === 'home')
       ? schoolList(text, keys, page.schoolBoard.seats, page.today, page.html)
       : [];
@@ -95,6 +100,15 @@ export function readBodyPage(page: {
           m.termStart === null &&
           m.name.full === candidates[i]?.name.full &&
           m.termEnd === candidates[i].termEnd,
+      )) ||
+    (incompleteGeneric &&
+      candidates.length === page.schoolBoard.seats &&
+      list.members.every(
+        (m) =>
+          m.role === 'member' &&
+          m.seat === null &&
+          m.memberPage === null &&
+          candidates.some((c) => c.name.full === m.name.full && c.termEnd === m.termEnd),
       ))
       ? candidates
       : [];

@@ -1066,7 +1066,8 @@ government_types:
             source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
             quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
             citation: 'NMSA 1978, § 1-22-3.2(D)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1164,7 +1165,8 @@ government_types:
             source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
             quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
             citation: 'NMSA 1978, § 1-22-3.2(D)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1262,7 +1264,8 @@ government_types:
             source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
             quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
             citation: 'NMSA 1978, § 1-22-3.2(D)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

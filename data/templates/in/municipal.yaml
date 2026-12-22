@@ -301,7 +301,17 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf'
+            quote: 'Notwithstanding subsection (b), the city clerk may, with the approval of the legislative body, fix the salaries of deputies and employees appointed under IC 36-4-11-4.'
+            citation: 'Indiana State Board of Accounts, Salary Ordinances (IC 36-4-7-3)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/cities/'
+            quote: 'Per Statute, the Fiscal Officer (Controller/Clerk-Treasurer) is responsible for submitting the AFR not later than sixty days after the close of the fiscal year.'
+            citation: 'Indiana State Board of Accounts, Cities (IC 36-4-10-4.5)'
         pay:
           local: true
         pay_range: null

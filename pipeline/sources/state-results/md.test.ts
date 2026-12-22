@@ -373,6 +373,24 @@ function mdContext(): ParseContext {
       cumberland('md-cumberland-mayor-fixture', 'Cumberland city Mayor', 'mayor'),
       cumberland('md-cumberland-council-fixture', 'Cumberland city Council', 'city-council'),
       {
+        slug: 'md-baltimore-city-mayor-fixture',
+        title: 'Baltimore city Mayor',
+        jurisdictionKey: 'census:208246',
+        districtKey: 'tiger:place:2404000',
+        officeTypeId: 'mayor',
+        seats: 1,
+        placeholder: false,
+      },
+      {
+        slug: 'md-baltimore-comptroller-fixture',
+        title: 'Baltimore city Comptroller',
+        jurisdictionKey: 'census:208246',
+        districtKey: 'tiger:place:2404000',
+        officeTypeId: 'city-officer',
+        seats: 1,
+        placeholder: false,
+      },
+      {
         slug: 'md-fixture-us-senate',
         title: 'Fixture U.S. Senator from Maryland',
         jurisdictionKey: 'state:MD',
@@ -504,6 +522,26 @@ const CASES: readonly { rule: string; texts: [string, string, string | null]; sl
     rule: 'municipal-council',
     texts: ['Cumberland Council', '', 'Allegany County'],
     slug: 'md-cumberland-council-fixture',
+  },
+  {
+    rule: 'baltimore-mayor',
+    texts: ['Mayor', '', 'Baltimore City'],
+    slug: 'md-baltimore-city-mayor-fixture',
+  },
+  {
+    rule: 'baltimore-council-president',
+    texts: ['Pres City Council', '', 'Baltimore City'],
+    slug: 'md-baltimore-city-city-council-president',
+  },
+  {
+    rule: 'baltimore-council',
+    texts: ['City Council', '001', 'Baltimore City'],
+    slug: 'md-baltimore-city-city-council-member-district-1',
+  },
+  {
+    rule: 'baltimore-comptroller',
+    texts: ['City Comptroller', '', 'Baltimore City'],
+    slug: 'md-baltimore-comptroller-fixture',
   },
 ];
 
@@ -654,5 +692,37 @@ describe('the Maryland results contest map', () => {
     };
     expect(place('Governor / Lt. Governor', null)).toBe('md-governor-of-maryland');
     expect(place('Mayor of Cumberland', 'Allegany County')).toBe('md-cumberland-mayor-fixture');
+  });
+
+  it('places Baltimore City Mayor and expanded Maryland county/judicial title phrasings', () => {
+    const ctx = mdContext();
+    const resolve = (
+      office_text: string,
+      district_text: string | null,
+      jurisdiction_text: string | null,
+    ) =>
+      resolveOffice(
+        fixtureFilingRow({
+          office_text,
+          district_text,
+          jurisdiction_text,
+          election_date: '2024-11-05',
+        }),
+        ctx,
+      );
+    expect(resolve('Mayor', null, 'Baltimore City')).toBe('md-baltimore-city-mayor-fixture');
+    expect(resolve('Mayor', null, 'Allegany County')).toBeNull();
+    expect(
+      resolve('Judge of the Circuit Court', 'Carroll County Circuit Court 05', 'Carroll County'),
+    ).toBe('md-judge-of-the-circuit-court-for-carroll-county');
+    expect(resolve('Clerk of the Circuit Court', null, 'Harford County')).toBe(
+      'md-clerk-of-the-circuit-court-for-harford-county',
+    );
+    expect(resolve('Board of Education At-Large', null, 'Baltimore City')).toBe(
+      'md-baltimore-city-public-schools-board-of-school-commissioners',
+    );
+    expect(resolve('County Council President', null, 'Harford County')).toBe(
+      'md-president-of-the-harford-county-council',
+    );
   });
 });

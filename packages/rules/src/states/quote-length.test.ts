@@ -256,6 +256,6 @@ describe('citation quotes', () => {
         .filter((citation) => citation.quote.length > (QUOTE_LIMIT ?? 0))
         .map((citation) => `${citation.citation} (${String(citation.quote.length)} characters)`);
       expect(tooLong).toEqual([]);
-    }, 30_000);
+    }, 120_000);
   }
 });

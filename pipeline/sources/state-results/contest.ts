@@ -25,22 +25,36 @@ import type { LocalContestRule } from '../../stages/contests/rules.ts';
 import { resolveOffice as resolveAk } from './contest-maps/ak.ts';
 import { resolveOffice as resolveAl } from './contest-maps/al.ts';
 import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
+import { resolveOffice as resolveAz } from './contest-maps/az.ts';
 import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
+import { resolveOffice as resolveDc } from './contest-maps/dc.ts';
 import { resolveOffice as resolveDe } from './contest-maps/de.ts';
+import { resolveOffice as resolveHi } from './contest-maps/hi.ts';
 import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
 import { resolveOffice as resolveLa } from './contest-maps/la.ts';
+import { resolveOffice as resolveMe } from './contest-maps/me.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
+import { resolveOffice as resolveMn } from './contest-maps/mn.ts';
+import { resolveOffice as resolveMo } from './contest-maps/mo.ts';
+import { resolveOffice as resolveMt } from './contest-maps/mt.ts';
 import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
+import { resolveOffice as resolveNe } from './contest-maps/ne.ts';
+import { resolveOffice as resolveNh } from './contest-maps/nh.ts';
 import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
+import { resolveOffice as resolveNv } from './contest-maps/nv.ts';
+import { resolveOffice as resolveNy } from './contest-maps/ny.ts';
+import { resolveOffice as resolveOh } from './contest-maps/oh.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
+import { resolveOffice as resolveTn } from './contest-maps/tn.ts';
 import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
 import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
+import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
@@ -52,6 +66,7 @@ import { resolveVaGeneral } from './contest-maps/va.ts';
 import { resolveNdMayor } from './whole-place.ts';
 import { resolveCtGeneral } from './ct-map.ts';
 import { resolveOffice as resolveRi, resolveRiGeneral } from './contest-maps/ri.ts';
+import { hiElectionOf } from './hi.ts';
 import { resolveLegislativeContest } from './legislative-contest.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
@@ -88,29 +103,59 @@ const CONTEST_MAPS: Readonly<
   AK: resolveAk,
   AL: resolveAl,
   AR: resolveAr,
+  AZ: resolveAz,
   CA: resolveCa,
   CO: resolveCo,
+  DC: resolveDc,
   DE: resolveDe,
+  HI: resolveHi,
   IA: resolveIa,
   ID: resolveId,
   KS: resolveKs,
   LA: resolveLa,
   MD: resolveMd,
+  ME: resolveMe,
+  MN: resolveMn,
+  MO: resolveMo,
+  MT: resolveMt,
   NC: resolveNc,
   ND: resolveNd,
+  NE: resolveNe,
+  NH: resolveNh,
   NM: resolveNm,
+  NV: resolveNv,
+  NY: resolveNy,
+  OH: resolveOh,
   RI: resolveRi,
   SC: resolveSc,
+  TN: resolveTn,
   TX: resolveTx,
   VA: resolveVa,
   VT: resolveVt,
   WA: resolveWa,
+  WI: resolveWi,
   WY: resolveWy,
 };
 
+const HI_PARTY_CODES: Readonly<Record<string, string | null>> = {
+  D: 'democratic',
+  R: 'republican',
+  L: 'libertarian',
+  G: 'green',
+  N: null,
+};
+
+function contestPartyOf(state: ResultsState, partyText: string | null): string | null {
+  if (state === 'HI' && partyText !== null) {
+    const code = partyText.trim().toUpperCase();
+    if (code in HI_PARTY_CODES) return HI_PARTY_CODES[code] ?? null;
+  }
+  return filingParty(partyText);
+}
+
 /** The AllowedFilingRow a state's contest map reads, built from a tally: office_text = contestName, district_text = districtText, jurisdiction_text = jurisdictionText, party = filingParty(partyText), name = the tally's first non-write-in candidate, status = 'filed' (any valid value; the maps never read it), election_date = the date, source_url = the export's URL, filed_on and name parts null. Only the office, district and jurisdiction fields are read by the maps. */
 export function contestRow(
-  _state: ResultsState,
+  state: ResultsState,
   tally: ContestTally,
   electionDate: string,
   sourceUrl: string,
@@ -125,7 +170,7 @@ export function contestRow(
     office_text: tally.contestName,
     district_text: tally.districtText,
     jurisdiction_text: tally.jurisdictionText,
-    party: filingParty(tally.partyText),
+    party: contestPartyOf(state, tally.partyText),
     filed_on: null,
     status: 'filed',
     election_date: electionDate,
@@ -162,7 +207,7 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
  * `Acts 2026, No. 7`). Only consulted when `parse.elections` yields no unique office election and
  * `resolveLaElection` finds no single shared kind on the date.
  */
-function laStatutoryKind(electionDate: string): ElectionKind | null {
+function laStatutoryKind(electionDate: string, hasParty: boolean): ElectionKind | null {
   const year = Number(electionDate.slice(0, 4));
   const month = electionDate.slice(5, 7);
   if (!Number.isInteger(year)) return null;
@@ -179,8 +224,14 @@ function laStatutoryKind(electionDate: string): ElectionKind | null {
     if (month === '05' || month === '06') return 'general';
     return null;
   }
-  if (year === 2026 && electionDate === novemberElectionDay(2026)) return 'primary';
+  if (electionDate === '2026-05-16') return 'primary';
+  if (electionDate === '2026-06-27') return hasParty ? 'primary_runoff' : 'general';
+  if (year % 2 === 0 && electionDate === novemberElectionDay(year)) return 'primary';
   if (year % 2 === 0 && month === '12') return 'general';
+  if (year % 2 === 1 && month === '10') return 'primary';
+  if (year % 2 === 1 && (month === '11' || month === '12')) return 'general';
+  if (month === '03' || month === '04') return 'primary';
+  if (month === '05' || month === '06') return 'general';
   return null;
 }
 
@@ -217,7 +268,12 @@ export function kindFromSource(
       null,
       parse,
     );
-    return resolved?.kind ?? laStatutoryKind(electionDate);
+    return resolved?.kind ?? laStatutoryKind(electionDate, tally.partyText !== null);
+  }
+  if (state === 'HI') {
+    const labelled = kindFromLabel(tally.electionLabel);
+    if (labelled !== null || tally.electionLabel !== null) return labelled;
+    return hiElectionOf(electionDate);
   }
   // Virginia and every other source name the election, or the kind is not known.
   return kindFromLabel(tally.electionLabel);
@@ -374,11 +430,14 @@ export function resolveResultContest(
     const result = resolveVaGeneral(tally, electionDate, parse, source);
     if (result !== undefined) return result;
   }
-  if (source?.id === 'nd-results' && tally.contestName === 'Mayor') {
+  if (
+    (source?.id === 'nd-results' || source?.id === 'nd-enr-results') &&
+    tally.contestName === 'Mayor'
+  ) {
     return state === 'ND' &&
       source.severalPerDate !== true &&
       (source.resolver ?? 'filing_map') === 'filing_map'
-      ? resolveNdMayor(tally, electionDate, parse)
+      ? resolveNdMayor(tally, electionDate, parse, source.id)
       : null;
   }
   if (source?.id === 'ny-nyc-boe-results') {
@@ -439,7 +498,7 @@ export function resolveResultContest(
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;
   }
-  const party = filingParty(tally.partyText);
+  const party = contestPartyOf(state, tally.partyText);
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );

@@ -424,14 +424,21 @@ describe('Nebraska statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The separate juvenile court's entry has no powers: no id covers the Juvenile Code's
-    // jurisdiction (43-2,113), so the trial judge's national defaults stand, unquoted.
+    // The separate juvenile court carries Neb. Rev. Stat. § 43-247(1)-(2)'s juvenile delinquency
+    // jurisdiction, replacing the trial-judge national defaults.
     expect(powersOf('Judge of the Separate Juvenile Court of Sarpy County')).toEqual([
-      { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
-      { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+      {
+        power_id: 'bail-and-sentencing',
+        relevance: 2,
+        quote:
+          'The juvenile court in each county shall have jurisdiction of: (1) Any juvenile who has committed an act other than a traffic offense which would constitute a misdemeanor or an infraction under the laws of this state, or violation of a city or village ordinance, and who was eleven years of age or older at the time the act was committed; (2) Any juvenile who has committed an act which would constitute a felony under the laws of this state and who was eleven years of age or older at the time the act was committed;',
+        source_url: `${LEG}/statutes.php?statute=43-247`,
+      },
     ]);
-    // The appellate type has no default and no statute power an id covers: no rows.
-    expect(powersOf('Chief Justice of the Nebraska Supreme Court')).toEqual([]);
+    // The Supreme Court carries appellate review under Neb. Rev. Stat. § 24-204.
+    expect(
+      powersOf('Chief Justice of the Nebraska Supreme Court').map((p) => [p.power_id, p.relevance]),
+    ).toEqual([['bail-and-sentencing', 2]]);
   });
 
   it('trial courts sit on their county unions', () => {

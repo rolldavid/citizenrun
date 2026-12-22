@@ -496,9 +496,8 @@ describe('Arizona statute pass, special-district', () => {
         key,
       ).toEqual(['none', 0, 'year', 0, null, null]);
     }
-    // 48-5505: special health care directors serve without compensation but may draw a meeting per
-    // diem up to the cap of 32-1604; the amount each board pays is not in the statute, and the
-    // template holds no maximum, so no pay column is set.
+    // 48-5505: special health care directors serve without compensation (reimbursement/per diem
+    // aside), so the office records unpaid compensation with no maximum.
     for (const key of [MARICOPA_HEALTH, APACHE_HEALTH]) {
       const office = onlyOffice(key);
       expect(
@@ -511,7 +510,19 @@ describe('Arizona statute pass, special-district', () => {
           office.pay_max_period,
         ],
         key,
-      ).toEqual([null, null, null, null, null, null]);
+      ).toEqual(['none', 0, 'year', 0, null, null]);
+    }
+    for (const key of [
+      'maricopa-special-health-care-district-directors',
+      'special-health-care-district-directors',
+    ]) {
+      expect(entry(key).pay, key).toMatchObject({
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        source_url: `${ARS}48/05505.htm`,
+        citation: 'A.R.S. § 48-5505',
+      });
     }
   });
 });

@@ -72,7 +72,7 @@ const GOVERNING_BOARD_FAMILIES: readonly ReadonlySet<string>[] = [
     'fire-district-board',
     'special-district-other',
   ]),
-  new Set(['school-board', 'community-college-board']),
+  new Set(['school-board', 'community-college-board', 'state-education-board']),
   new Set(['city-council', 'township-board', 'county-commission']),
 ];
 
@@ -81,10 +81,12 @@ const GOVERNING_BOARD_FAMILIES: readonly ReadonlySet<string>[] = [
  * else the unit's governing-board offices when every requested type belongs to one board family
  * and the unit holds offices of exactly one type in that same family.
  */
-export function resolveBodyOffices(
+export function resolveBodyOffices<
+  T extends { readonly slug: string; readonly officeTypeId: string },
+>(
   body: Pick<GoverningBodyRow, 'office_type_ids'>,
-  unitOffices: readonly BodyOffice[],
-): { readonly offices: readonly BodyOffice[]; readonly resolved: boolean } {
+  unitOffices: readonly T[],
+): { readonly offices: readonly T[]; readonly resolved: boolean } {
   const types = new Set(body.office_type_ids);
   const exact = unitOffices
     .filter((o) => types.has(o.officeTypeId))
@@ -326,12 +328,17 @@ export function placeMember(
 // ---------------------------------------------------------------------------------------------
 // Links to the body's page and its contact page
 
-/** A URL as links are compared: no fragment, no trailing slash on a path. */
+/** A URL as links are compared: https, no www prefix, no fragment, no default index or trailing slash. */
 function linkIdentity(url: string): string | null {
   try {
     const parsed = new URL(url);
     parsed.hash = '';
     if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+    parsed.hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    parsed.pathname = parsed.pathname.replace(
+      /\/(?:index\.(?:html?|php)|default\.(?:aspx?|html?))$/i,
+      '/',
+    );
     if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\/+$/, '');
     return parsed.href;
   } catch {
@@ -340,9 +347,15 @@ function linkIdentity(url: string): string | null {
 }
 
 const LINK_TEXT_MAX = 300;
+const HEADING_EXCLUDED = 'nav, footer, [hidden], [aria-hidden="true"]';
 
 function oneLine(s: string): string {
   return s.replace(/\s+/g, ' ').trim();
+}
+
+function cleanLinkQuote(raw: string): string | null {
+  const label = oneLine(raw);
+  return label === '' || label.length > LINK_TEXT_MAX || looksPersonal(label) ? null : label;
 }
 
 /** The text of the first link on the page to `target`, or null. */
@@ -350,6 +363,7 @@ export function linkTextTo(page: StoredBodyPage, target: string): string | null 
   const want = linkIdentity(target);
   if (want === null) return null;
   const $ = load(page.html);
+  $('script, style, noscript, template').remove();
   let found: string | null = null;
   $('a[href]').each((_, el) => {
     if (found !== null) return;
@@ -363,19 +377,43 @@ export function linkTextTo(page: StoredBodyPage, target: string): string | null 
       return;
     }
     if (linkIdentity(absolute) !== want) return;
-    const label = oneLine($(el).text()) || oneLine($(el).attr('title') ?? '');
-    if (label !== '' && label.length <= LINK_TEXT_MAX && !looksPersonal(label)) found = label;
+    const node = $(el);
+    const label =
+      cleanLinkQuote(node.text()) ??
+      cleanLinkQuote(node.attr('aria-label') ?? '') ??
+      cleanLinkQuote(node.attr('title') ?? '') ??
+      cleanLinkQuote(node.find('img[alt]').first().attr('alt') ?? '');
+    if (label !== null) found = label;
   });
   return found;
 }
 
-/** The page's own heading, else its title: the name it gives itself. */
+/** The page's own heading, else its title or main subheading: the name it gives itself. */
 function headingOf(page: StoredBodyPage): string | null {
   const $ = load(page.html);
-  const heading = oneLine($('main h1, h1').first().text()) || oneLine($('title').first().text());
-  return heading === '' || heading.length > LINK_TEXT_MAX || looksPersonal(heading)
-    ? null
-    : heading;
+  $('script, style, noscript, template').remove();
+  const selectors = [
+    'main h1, [role="main"] h1',
+    'h1',
+    'title',
+    'main h2, [role="main"] h2, article h2',
+    'h2',
+  ] as const;
+  for (const selector of selectors) {
+    const nodes = $(selector).toArray();
+    for (const node of nodes) {
+      if (selector !== 'title' && $(node).closest(HEADING_EXCLUDED).length > 0) continue;
+      const quote = cleanLinkQuote($(node).text());
+      if (quote !== null) return quote;
+    }
+    if (selector === 'title') {
+      for (const metaSelector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+        const quote = cleanLinkQuote($(metaSelector).first().attr('content') ?? '');
+        if (quote !== null) return quote;
+      }
+    }
+  }
+  return null;
 }
 
 type LinkProof = {
@@ -387,7 +425,7 @@ type LinkProof = {
 };
 
 /**
- * The proof of a link to `target` (B2): the first other page of the body, then the site's home
+ * The proof of a link to `target`: the first other page of the body, then the site's home
  * page, then the target itself, that links to it, with the link text as quote. When none does, the
  * target's own heading on the target page.
  */
@@ -396,9 +434,12 @@ export function linkProof(
   candidates: readonly StoredBodyPage[],
   targetPage: StoredBodyPage | undefined,
 ): LinkProof | null {
+  const want = linkIdentity(target);
+  const isTarget = (page: StoredBodyPage): boolean =>
+    page.url === target || (want !== null && linkIdentity(page.url) === want);
   const ordered = [
-    ...candidates.filter((p) => p.url !== target),
-    ...candidates.filter((p) => p.url === target),
+    ...candidates.filter((p) => !isTarget(p)),
+    ...candidates.filter((p) => isTarget(p)),
   ];
   for (const page of ordered) {
     const quote = linkTextTo(page, target);
@@ -406,14 +447,15 @@ export function linkProof(
       return { sourceUrl: page.url, quote, checkedAt: page.checkedAt, fromHeading: false };
     }
   }
-  if (targetPage === undefined) return null;
-  const heading = headingOf(targetPage);
+  const resolvedTarget = targetPage ?? candidates.find((p) => isTarget(p));
+  if (resolvedTarget === undefined) return null;
+  const heading = headingOf(resolvedTarget);
   return heading === null
     ? null
     : {
-        sourceUrl: targetPage.url,
+        sourceUrl: resolvedTarget.url,
         quote: heading,
-        checkedAt: targetPage.checkedAt,
+        checkedAt: resolvedTarget.checkedAt,
         fromHeading: true,
       };
 }
@@ -527,6 +569,17 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
     list.push(office);
     officesByUnit.set(office.jurisdictionKey, list);
   }
+  const pagesByIdentity = new Map<string, StoredBodyPage>();
+  for (const [url, page] of input.pages) {
+    const id = linkIdentity(url);
+    if (id !== null && !pagesByIdentity.has(id)) pagesByIdentity.set(id, page);
+  }
+  const storedPage = (url: string): StoredBodyPage | undefined => {
+    const exact = input.pages.get(url);
+    if (exact !== undefined) return exact;
+    const id = linkIdentity(url);
+    return id === null ? undefined : pagesByIdentity.get(id);
+  };
 
   for (const body of [...input.bodies].sort((a, b) => byString(a.unit_key, b.unit_key))) {
     bump('bodies');
@@ -542,7 +595,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
     );
     const reads: { read: BodyPageRead; stored: StoredBodyPage; role: GoverningBodyRole }[] = [];
     for (const page of pages) {
-      const stored = input.pages.get(page.url);
+      const stored = storedPage(page.url);
       if (stored === undefined) {
         bump('pages_not_fetched');
         continue;
@@ -585,7 +638,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         input.today < '2027-04-01' &&
         new URL(page.url).host.replace(/^www\./, '') ===
           new URL(body.site).host.replace(/^www\./, '') &&
-        !/(?:archive|minutes|agenda|candidate|former|election|past|histor|foundation|alumni|pta|pto|booster|student|committee|\b20\d{2}\b)/i.test(
+        !/(?:archive|minutes|agenda|candidate|former|election|past|histor|foundation|alumni|pta|pto|booster|student|(?<!school[-_/ ])committee|\b20\d{2}\b)/i.test(
           new URL(page.url).pathname + new URL(page.url).search,
         )
           ? {
@@ -725,12 +778,28 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
       }
     }
 
-    // Stated facts.
+    // Stated facts. When no governing-board office exists on the unit yet (already counted under
+    // `bodies_no_offices`), a placed mayor or county executive from this body's own roster may
+    // still receive `meeting_times`, while unmodeled board findings are not double-counted.
+    const placedExecutives = unitOffices.filter(
+      (o) =>
+        (o.officeTypeId === ROLE_OFFICE_TYPES.mayor ||
+          o.officeTypeId === ROLE_OFFICE_TYPES.executive) &&
+        placed.has(o.slug),
+    );
+    const meetingOffices = bodyOffices.length > 0 ? bodyOffices : placedExecutives;
     for (const { read, stored } of reads) {
-      addFindings(sink, read.findings, stored, { members: bodyOffices, mayor: mayorOffices }, bump);
+      addFindings(
+        sink,
+        read.findings,
+        stored,
+        { members: bodyOffices, mayor: mayorOffices, meetings: meetingOffices },
+        bodyOffices.length > 0,
+        bump,
+      );
     }
 
-    // The body's page and its contact page (B2).
+    // The body's page and its contact page.
     const storedPages = reads.map((r) => r.stored);
     let latestPageChecked: string | null = null;
     for (const stored of storedPages) {
@@ -738,18 +807,32 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         latestPageChecked = stored.checkedAt;
       }
     }
-    const site = input.pages.get(body.site);
+    const site = storedPage(body.site);
     const candidates = site === undefined ? storedPages : [...storedPages, site];
-    const homePage =
-      body.pages.find((p) => p.role === 'home') ?? body.pages.find((p) => p.role === 'members');
-    const contactPage = body.pages.find((p) => p.role === 'contact');
-    for (const [column, page] of [
-      ['body_page_url', homePage],
-      ['contact_url', contactPage],
+    const homePages = [
+      ...body.pages.filter((p) => p.role === 'home' && storedPage(p.url) !== undefined),
+      ...body.pages.filter((p) => p.role === 'members' && storedPage(p.url) !== undefined),
+      ...body.pages.filter((p) => p.role === 'home' && storedPage(p.url) === undefined),
+      ...body.pages.filter((p) => p.role === 'members' && storedPage(p.url) === undefined),
+    ];
+    const contactPages = [
+      ...body.pages.filter((p) => p.role === 'contact' && storedPage(p.url) !== undefined),
+      ...body.pages.filter((p) => p.role === 'contact' && storedPage(p.url) === undefined),
+    ];
+    for (const [column, targets] of [
+      ['body_page_url', homePages],
+      ['contact_url', contactPages],
     ] as const) {
-      if (page === undefined || bodyOffices.length === 0) continue;
-      const proof = linkProof(page.url, candidates, input.pages.get(page.url));
-      if (proof === null) {
+      if (targets.length === 0 || bodyOffices.length === 0 || candidates.length === 0) continue;
+      let matchedPage: { readonly url: string; readonly proof: LinkProof } | null = null;
+      for (const page of targets) {
+        const proof = linkProof(page.url, candidates, storedPage(page.url));
+        if (proof !== null) {
+          matchedPage = { url: page.url, proof };
+          break;
+        }
+      }
+      if (matchedPage === null) {
         bump(`${column}_no_proof`);
         if (latestPageChecked !== null) {
           const field = column === 'body_page_url' ? 'bodyPage' : 'contact';
@@ -764,13 +847,13 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         }
         continue;
       }
-      if (proof.fromHeading) bump(`${column}_heading_quote`);
+      if (matchedPage.proof.fromHeading) bump(`${column}_heading_quote`);
       bump(column);
       for (const office of bodyOffices) {
-        sink.add(office.slug, column, page.url, {
-          source_url: proof.sourceUrl,
-          quote: proof.quote,
-          checked_at: proof.checkedAt,
+        sink.add(office.slug, column, matchedPage.url, {
+          source_url: matchedPage.proof.sourceUrl,
+          quote: matchedPage.proof.quote,
+          checked_at: matchedPage.proof.checkedAt,
         });
       }
     }
@@ -810,20 +893,30 @@ function listedRow(
   });
 }
 
-/** The page's grounded findings as office facts, after the plausibility checks (PIPE-plausibility). */
+/** The page's grounded findings as office facts, after the plausibility checks. */
 function addFindings(
   sink: FactSink,
   findings: readonly BodyFinding[],
   stored: StoredBodyPage,
-  targets: { readonly members: readonly BodyOffice[]; readonly mayor: readonly BodyOffice[] },
+  targets: {
+    readonly members: readonly BodyOffice[];
+    readonly mayor: readonly BodyOffice[];
+    readonly meetings: readonly BodyOffice[];
+  },
+  bodyHasOffices: boolean,
   bump: (name: string, by?: number) => void,
 ): void {
   const proof = { source_url: stored.url, checked_at: stored.checkedAt };
   const groups = new Map<number, BodyFinding[]>();
   for (const finding of findings) {
-    const offices = targets[finding.target];
+    const offices =
+      finding.field === 'meeting_times' && finding.target === 'members'
+        ? targets.meetings
+        : targets[finding.target];
     if (offices.length === 0) {
-      bump(`${finding.field}_no_office`);
+      if (finding.target !== 'members' || bodyHasOffices) {
+        bump(`${finding.field}_no_office`);
+      }
       continue;
     }
     if (finding.group !== null) {
@@ -942,8 +1035,18 @@ export async function readBodyPages(
       if (body.office_type_ids.includes('school-board')) schoolPages.add(page.url);
     }
   }
+  const indexByIdentity = new Map<
+    string,
+    typeof index extends ReadonlyMap<string, infer V> ? V : never
+  >();
+  for (const row of index.values()) {
+    if (row.kind !== 'html' || row.raw_sha256 === null || row.checked_at === null) continue;
+    const id = linkIdentity(row.url);
+    if (id !== null && !indexByIdentity.has(id)) indexByIdentity.set(id, row);
+  }
   const pages = [...urls].sort(byString).flatMap((url) => {
-    const row = index.get(url);
+    const id = linkIdentity(url);
+    const row = index.get(url) ?? (id === null ? undefined : indexByIdentity.get(id));
     if (
       row === undefined ||
       row.kind !== 'html' ||

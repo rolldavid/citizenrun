@@ -1766,7 +1766,17 @@ government_types:
           source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
           quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 2
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'civil or criminal duty that would otherwise be performed by the City Attorney.'
+            citation: 'Sparks City Charter § 3.055'
+          - power: public-fund-investment
+            relevance: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'Approve any contract made by and any bond or security given to the City endorsing his or her approval in writing on the document.'
+            citation: 'Sparks City Charter § 3.050(1)(e)'
         pay:
           local: true
         pay_range: null
@@ -1935,7 +1945,13 @@ government_types:
             source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
             quote: 'The Board shall annually, at the time prescribed by law for levying taxes for State and County purposes, levy taxes at the appropriate rates upon the assessed value of all real and personal property within Carson City.'
             citation: 'Carson City Charter § 8.010(1)'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 5070000
+          period: year
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+          quote: 'The Mayor is entitled to an annual salary of 130 percent of the amount as determined pursuant to NRS 245.043.'
+          citation: 'Carson City Charter § 3.010(2); NRS 245.043(6)(c)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -1990,7 +2006,8 @@ government_types:
             source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
             quote: 'The Board shall annually, at the time prescribed by law for levying taxes for State and County purposes, levy taxes at the appropriate rates upon the assessed value of all real and personal property within Carson City.'
             citation: 'Carson City Charter § 8.010(1)'
-        pay: null
+        pay:
+          rule: county_pay
         pay_range: null
         benefits: null
         eligibility: []
@@ -2925,7 +2942,8 @@ government_types:
             source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
             quote: 'The city council shall annually, at the time prescribed by law for levying taxes for state and county purposes, levy a tax not exceeding 3 percent upon the assessed value of all real estate and personal property within the city made taxable by law'
             citation: 'NRS 266.605(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

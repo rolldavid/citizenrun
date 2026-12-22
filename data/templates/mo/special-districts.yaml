@@ -293,7 +293,13 @@ special_districts:
             citation: 'RSMo 233.190.2'
         # The three kinds pay differently (233.060: none; 233.280.3: up to one hundred dollars a
         # month; 233.420.3: none) and the listing cannot tell them apart: not known yet.
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=233.060
+          quote: 'Said board shall serve without compensation, but actual, necessary expenses, actually paid, shall be repaid to them.'
+          citation: 'RSMo § 233.060'
         pay_range: null
         benefits: null
         eligibility:

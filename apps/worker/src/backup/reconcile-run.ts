@@ -1,0 +1,515 @@
+import type { Logger } from '@citizenrun/shared';
+import { keyedHashCandidates } from '@citizenrun/shared/crypto';
+import type { KeyRing } from '@citizenrun/shared/crypto';
+import { mediaTrashDatePrefix } from '../lib/media-delete.ts';
+import { DeletionReplayEntrySchema, ModerationReplayEntrySchema } from '../lib/replay.ts';
+import type { DeletionReplayEntry, ModerationReplayEntry } from '../lib/replay.ts';
+
+// OPS-restore-reconcile: the five steps that bring a restored database level with the buckets and
+// the replay log. Every write is behind `apply`; without it each step reads and decides the same
+// way and changes nothing. Nothing logged or reported names a user, a post, a comment or a key.
+
+export type ReconcileTarget = 'live' | 'scratch';
+export type ReconcileOptions = { since: Date; target: ReconcileTarget; apply: boolean };
+export const RECONCILE_USAGE =
+  'usage: reconcile.js --since <ISO instant> [--target live|scratch] [--apply]';
+export const REPLAY_KEEP_DAYS = 35; // OPS-replay-log
+export const NIL_ADMIN_ID = '00000000-0000-0000-0000-000000000000'; // PC-69
+
+/** Users hashed per page of the users scan. */
+export const USER_SCAN_PAGE = 1000;
+/** post_media rows per page of the media scan. */
+export const MEDIA_SCAN_PAGE = 500;
+/** Object checks in flight at once. */
+export const MEDIA_CHECK_CONCURRENCY = 16;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SINCE_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const SCRATCH_URL_PATTERN = /^postgres(ql)?:\/\/\S+$/;
+
+type ArgsResult = { ok: true; options: ReconcileOptions } | { ok: false; message: string };
+
+// Static messages: an argument is never echoed (it could be a pasted credential).
+const MESSAGES = {
+  unknown: 'An argument is not one this command takes.',
+  repeated: 'A flag is given more than once.',
+  missingValue: 'A flag is missing its value.',
+  sinceRequired: 'The restore point (--since) is required.',
+  sinceShape: 'The restore point is not an ISO 8601 instant with a zone.',
+  sinceFuture: 'The restore point is in the future.',
+  sinceOld: 'The restore point is older than the replay log keeps (35 days).',
+  target: 'The target is live or scratch.',
+} as const;
+
+function fail(message: string): ArgsResult {
+  return { ok: false, message };
+}
+
+/** Parses `--since <ISO> [--target live|scratch] [--apply]`; messages never echo an argument. */
+export function parseReconcileArgs(argv: readonly string[], now: Date): ArgsResult {
+  let since: string | null = null;
+  let target: ReconcileTarget | null = null;
+  let apply = false;
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === '--apply') {
+      if (apply) {
+        return fail(MESSAGES.repeated);
+      }
+      apply = true;
+    } else if (arg === '--since' || arg === '--target') {
+      const value = argv[index + 1];
+      if (value === undefined || value.startsWith('--')) {
+        return fail(MESSAGES.missingValue);
+      }
+      index += 1;
+      if (arg === '--since') {
+        if (since !== null) {
+          return fail(MESSAGES.repeated);
+        }
+        since = value;
+      } else {
+        if (target !== null) {
+          return fail(MESSAGES.repeated);
+        }
+        if (value !== 'live' && value !== 'scratch') {
+          return fail(MESSAGES.target);
+        }
+        target = value;
+      }
+    } else {
+      return fail(MESSAGES.unknown);
+    }
+  }
+  if (since === null) {
+    return fail(MESSAGES.sinceRequired);
+  }
+  const at = Date.parse(since);
+  if (!SINCE_PATTERN.test(since) || Number.isNaN(at)) {
+    return fail(MESSAGES.sinceShape);
+  }
+  if (at > now.getTime()) {
+    return fail(MESSAGES.sinceFuture);
+  }
+  if (at < now.getTime() - REPLAY_KEEP_DAYS * DAY_MS) {
+    return fail(MESSAGES.sinceOld);
+  }
+  return { ok: true, options: { since: new Date(at), target: target ?? 'live', apply } };
+}
+
+/** The first line of standard input, trimmed, when it is a postgres:// or postgresql:// URL; otherwise null. */
+export function parseScratchUrl(text: string): string | null {
+  const first = (text.split('\n')[0] ?? '').trim();
+  if (!SCRATCH_URL_PATTERN.test(first)) {
+    return null;
+  }
+  try {
+    new URL(first);
+  } catch {
+    return null;
+  }
+  return first;
+}
+
+export type NotifyJob = { name: 'notify.push' | 'notify.email'; id: string };
+export type DeletionOutcome = 'applied' | 'already_deleting' | 'user_missing';
+export type ModerationOutcome = 'applied' | 'unchanged' | 'target_missing';
+
+export interface ReconcileStore {
+  findNotifyJobs(before: Date): Promise<NotifyJob[]>;
+  cancelJobs(jobs: readonly NotifyJob[]): Promise<void>;
+  /** users.id in id order after `after`, at most `limit` (keyset on the primary key). */
+  scanUserIds(after: string | null, limit: number): Promise<string[]>;
+  applyDeletion(userId: string, at: Date, apply: boolean): Promise<DeletionOutcome>;
+  applyModeration(
+    entry: ModerationReplayEntry,
+    userId: string | null,
+    apply: boolean,
+  ): Promise<ModerationOutcome>;
+  /** post_media rows of posts with status live or held, in id order after `after`. */
+  scanLiveMedia(
+    after: string | null,
+    limit: number,
+  ): Promise<{ mediaId: string; postId: string; keys: string[] }[]>;
+  removePostForMissingMedia(postId: string, apply: boolean): Promise<boolean>;
+}
+
+export type ReplayListPrefix = 'replay/deletions/' | 'replay/moderation/';
+
+export interface ReconcileObjects {
+  listReplayKeys(prefix: ReplayListPrefix): AsyncIterable<string>; // backups bucket
+  readReplayObject(key: string): Promise<unknown>; // parsed JSON
+  mediaExists(key: string): Promise<boolean>; // HeadObject on media
+  listTrashDates(): Promise<string[]>; // YYYY-MM-DD, newest first
+  copyFromTrash(trashKey: string, key: string): Promise<void>; // CopyObject inside media
+}
+
+export type ReconcileDeps = {
+  store: ReconcileStore;
+  objects: ReconcileObjects;
+  keys: KeyRing;
+  log: Logger;
+  now: () => Date;
+};
+
+export type ReconcileReport = {
+  since: string;
+  target: ReconcileTarget;
+  apply: boolean;
+  notifyJobs: { push: number; email: number };
+  deletions: { entries: number; applied: number; alreadyDeleting: number; userMissing: number };
+  moderation: { entries: number; applied: number; unchanged: number; targetMissing: number };
+  media: {
+    rows: number;
+    objects: number;
+    missing: number;
+    copiedBack: number;
+    copyBackSkipped: number;
+    postsRemoved: number;
+  };
+  invalidEntries: number;
+};
+
+/** A step threw; carries the step number and the error's class only, never its message. */
+export class ReconcileStepError extends Error {
+  override readonly name = 'ReconcileStepError';
+  readonly step: number;
+  readonly errorClass: string;
+
+  constructor(step: number, errorClass: string) {
+    super('A reconciliation step failed.');
+    this.step = step;
+    this.errorClass = errorClass;
+  }
+}
+
+function errorClassOf(error: unknown): string {
+  if (typeof error === 'object' && error !== null && 'name' in error) {
+    const name = error.name;
+    if (typeof name === 'string' && /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(name)) {
+      return name;
+    }
+  }
+  return 'Error';
+}
+
+type Kept<E> = { key: string; at: number; entry: E };
+
+const USER_KINDS: ReadonlySet<ModerationReplayEntry['kind']> = new Set([
+  'user_suspended',
+  'user_restored',
+]);
+
+function targetTypeOf(kind: ModerationReplayEntry['kind']): 'post' | 'comment' | 'user' {
+  if (kind === 'post_removed' || kind === 'post_restored') {
+    return 'post';
+  }
+  if (kind === 'comment_removed' || kind === 'comment_restored') {
+    return 'comment';
+  }
+  return 'user';
+}
+
+// A moderation entry whose target fields fit its kind: a user kind names a hash, the others an id.
+function fitsKind(entry: ModerationReplayEntry): boolean {
+  const type = targetTypeOf(entry.kind);
+  if (entry.targetType !== type) {
+    return false;
+  }
+  return type === 'user' ? entry.userHash !== null : entry.targetId !== null;
+}
+
+function byTimeThenKey<E>(a: Kept<E>, b: Kept<E>): number {
+  if (a.at !== b.at) {
+    return a.at - b.at;
+  }
+  return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+}
+
+// Reads every object under the prefix, whatever its folder; keeps the entries at or after since,
+// sorted by time, then key. An object that fails its shape is counted and skipped.
+async function readEntries<E extends { at: string }>(
+  objects: ReconcileObjects,
+  prefix: ReplayListPrefix,
+  parse: (value: unknown) => E | null,
+  since: Date,
+): Promise<{ kept: Kept<E>[]; invalid: number }> {
+  const kept: Kept<E>[] = [];
+  let invalid = 0;
+  for await (const key of objects.listReplayKeys(prefix)) {
+    const entry = parse(await objects.readReplayObject(key));
+    if (entry === null) {
+      invalid += 1;
+      continue;
+    }
+    const at = Date.parse(entry.at);
+    if (at >= since.getTime()) {
+      kept.push({ key, at, entry });
+    }
+  }
+  kept.sort(byTimeThenKey);
+  return { kept, invalid };
+}
+
+function parseDeletion(value: unknown): DeletionReplayEntry | null {
+  const parsed = DeletionReplayEntrySchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+function parseModeration(value: unknown): ModerationReplayEntry | null {
+  const parsed = ModerationReplayEntrySchema.safeParse(value);
+  return parsed.success && fitsKind(parsed.data) ? parsed.data : null;
+}
+
+// The users whose keyed id hash (current key, then previous) is one of `wanted`: one walk of the
+// users table, hashing each id once.
+async function usersByHash(
+  store: ReconcileStore,
+  keys: KeyRing,
+  wanted: ReadonlySet<string>,
+): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  if (wanted.size === 0) {
+    return found;
+  }
+  let after: string | null = null;
+  for (;;) {
+    const ids = await store.scanUserIds(after, USER_SCAN_PAGE);
+    for (const id of ids) {
+      for (const hash of keyedHashCandidates(keys, { kind: 'user', userId: id })) {
+        if (wanted.has(hash)) {
+          found.set(hash, id);
+        }
+      }
+    }
+    const last = ids.at(-1);
+    if (last === undefined || ids.length < USER_SCAN_PAGE) {
+      return found;
+    }
+    after = last;
+  }
+}
+
+// Runs `task` over `items` with at most `limit` in flight; the first error is thrown after the
+// tasks in flight settle.
+async function eachLimited<T>(
+  items: readonly T[],
+  limit: number,
+  task: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const errors: unknown[] = [];
+  const worker = async (): Promise<void> => {
+    while (errors.length === 0 && next < items.length) {
+      const item = items[next] as T;
+      next += 1;
+      try {
+        await task(item);
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
+  if (errors.length > 0) {
+    throw errors[0];
+  }
+}
+
+function emptyReport(options: ReconcileOptions): ReconcileReport {
+  return {
+    since: options.since.toISOString(),
+    target: options.target,
+    apply: options.apply,
+    notifyJobs: { push: 0, email: 0 },
+    deletions: { entries: 0, applied: 0, alreadyDeleting: 0, userMissing: 0 },
+    moderation: { entries: 0, applied: 0, unchanged: 0, targetMissing: 0 },
+    media: {
+      rows: 0,
+      objects: 0,
+      missing: 0,
+      copiedBack: 0,
+      copyBackSkipped: 0,
+      postsRemoved: 0,
+    },
+    invalidEntries: 0,
+  };
+}
+
+// The notice counts under names the logger keeps: it drops any field named `email` (CTL-38).
+function noticeCounts(report: ReconcileReport): { pushJobs: number; emailJobs: number } {
+  return { pushJobs: report.notifyJobs.push, emailJobs: report.notifyJobs.email };
+}
+
+// Step 1 (PC9-40): queued push and email jobs from before the restore point.
+async function cancelNotices(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+): Promise<void> {
+  const jobs = await deps.store.findNotifyJobs(options.since);
+  if (options.apply && jobs.length > 0) {
+    await deps.store.cancelJobs(jobs);
+  }
+  report.notifyJobs.push = jobs.filter((job) => job.name === 'notify.push').length;
+  report.notifyJobs.email = jobs.filter((job) => job.name === 'notify.email').length;
+  deps.log.info('reconcile.step', { step: 1, ...noticeCounts(report) });
+}
+
+// Steps 2 and 3: the deletions, then the moderation entries, each in `at` order.
+async function replayLog(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+  setStep: (step: number) => void,
+): Promise<void> {
+  const deletions = await readEntries(
+    deps.objects,
+    'replay/deletions/',
+    parseDeletion,
+    options.since,
+  );
+  const moderation = await readEntries(
+    deps.objects,
+    'replay/moderation/',
+    parseModeration,
+    options.since,
+  );
+  report.invalidEntries = deletions.invalid + moderation.invalid;
+
+  const wanted = new Set<string>();
+  for (const { entry } of deletions.kept) {
+    wanted.add(entry.userHash);
+  }
+  for (const { entry } of moderation.kept) {
+    if (USER_KINDS.has(entry.kind) && entry.userHash !== null) {
+      wanted.add(entry.userHash);
+    }
+  }
+  const users = await usersByHash(deps.store, deps.keys, wanted);
+
+  const counts = report.deletions;
+  counts.entries = deletions.kept.length;
+  for (const { at, entry } of deletions.kept) {
+    const userId = users.get(entry.userHash);
+    if (userId === undefined) {
+      counts.userMissing += 1;
+      continue;
+    }
+    const outcome = await deps.store.applyDeletion(userId, new Date(at), options.apply);
+    if (outcome === 'applied') counts.applied += 1;
+    else if (outcome === 'already_deleting') counts.alreadyDeleting += 1;
+    else counts.userMissing += 1;
+  }
+  deps.log.info('reconcile.step', { step: 2, ...counts, invalid: deletions.invalid });
+
+  setStep(3);
+  const moderated = report.moderation;
+  moderated.entries = moderation.kept.length;
+  for (const { entry } of moderation.kept) {
+    let userId: string | null = null;
+    if (USER_KINDS.has(entry.kind)) {
+      userId = entry.userHash === null ? null : (users.get(entry.userHash) ?? null);
+      if (userId === null) {
+        moderated.targetMissing += 1;
+        continue;
+      }
+    }
+    const outcome = await deps.store.applyModeration(entry, userId, options.apply);
+    if (outcome === 'applied') moderated.applied += 1;
+    else if (outcome === 'unchanged') moderated.unchanged += 1;
+    else moderated.targetMissing += 1;
+  }
+  deps.log.info('reconcile.step', { step: 3, ...moderated, invalid: moderation.invalid });
+}
+
+// Step 4: every object a live or held post needs; put back from the trash (live target only) or
+// the post removed.
+async function checkMedia(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+  report: ReconcileReport,
+): Promise<void> {
+  const trashPrefixes = [...(await deps.objects.listTrashDates())]
+    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+    .flatMap((date) => {
+      try {
+        return [mediaTrashDatePrefix(date)];
+      } catch {
+        return [];
+      }
+    });
+  const counts = report.media;
+  const handled = new Set<string>();
+  let after: string | null = null;
+  for (;;) {
+    const rows = await deps.store.scanLiveMedia(after, MEDIA_SCAN_PAGE);
+    counts.rows += rows.length;
+    const checks = rows.flatMap((row) => row.keys.map((key) => ({ postId: row.postId, key })));
+    const lost = new Set<string>();
+    await eachLimited(checks, MEDIA_CHECK_CONCURRENCY, async ({ postId, key }) => {
+      counts.objects += 1;
+      if (await deps.objects.mediaExists(key)) {
+        return;
+      }
+      counts.missing += 1;
+      for (const prefix of trashPrefixes) {
+        const trashKey = prefix + key;
+        if (await deps.objects.mediaExists(trashKey)) {
+          if (options.target === 'scratch') {
+            counts.copyBackSkipped += 1;
+          } else {
+            if (options.apply) {
+              await deps.objects.copyFromTrash(trashKey, key);
+            }
+            counts.copiedBack += 1;
+          }
+          return;
+        }
+      }
+      lost.add(postId);
+    });
+    // In row order, so the removals run in a stable order.
+    for (const row of rows) {
+      if (!lost.has(row.postId) || handled.has(row.postId)) {
+        continue;
+      }
+      handled.add(row.postId);
+      if (await deps.store.removePostForMissingMedia(row.postId, options.apply)) {
+        counts.postsRemoved += 1;
+      }
+    }
+    const last = rows.at(-1);
+    if (last === undefined || rows.length < MEDIA_SCAN_PAGE) {
+      break;
+    }
+    after = last.mediaId;
+  }
+  deps.log.info('reconcile.step', { step: 4, ...counts });
+}
+
+/**
+ * Runs the steps of OPS-restore-reconcile in order and returns the counts, which name nobody. A
+ * step that throws ends the run with ReconcileStepError (its step and error class).
+ */
+export async function runReconcile(
+  deps: ReconcileDeps,
+  options: ReconcileOptions,
+): Promise<ReconcileReport> {
+  const report = emptyReport(options);
+  let step = 1;
+  const setStep = (next: number): void => {
+    step = next;
+  };
+  try {
+    await cancelNotices(deps, options, report);
+    setStep(2);
+    await replayLog(deps, options, report, setStep);
+    setStep(4);
+    await checkMedia(deps, options, report);
+  } catch (error) {
+    throw new ReconcileStepError(step, errorClassOf(error));
+  }
+  deps.log.info('reconcile.done', { ...report, notifyJobs: noticeCounts(report) });
+  return report;
+}

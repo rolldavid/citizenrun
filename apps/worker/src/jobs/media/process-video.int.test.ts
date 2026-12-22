@@ -325,6 +325,9 @@ describe('J-media.process for a post video, before any tool runs', () => {
       resolution: 'removed',
     });
     expect(flag?.resolvedAt).not.toBeNull();
+    // A block-list refusal's original leaves no trash copy (D-491, D-757).
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(events('media.deleted').map((line) => line['reason'])).toEqual(['restricted']);
   });
 
   it('an object over its limit is refused after the head', async () => {

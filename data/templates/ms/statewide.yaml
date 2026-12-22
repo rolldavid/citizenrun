@@ -420,7 +420,12 @@ statewide:
       source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: public-fund-investment
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1010IN.htm
+        quote: 'To identify and define for all public offices of the state and its subdivisions generally accepted accounting principles or other accounting principles as promulgated by nationally recognized professional organizations and to consult with the State Fiscal Officer in the prescription and implementation of accounting rules and regulations;'
+        citation: 'Miss. Code Ann. § 7-7-211(a)'
     pay:
       kind: 'salary'
       amount_cents: 15000000
@@ -542,7 +547,12 @@ statewide:
       source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 3
+        source_url: 'https://www.mid.ms.gov/mississippi-insurance-department/healthcare/rate-filing-information/the-rate-review-process-heres-how-it-works/'
+        quote: 'If the rate increase is not approved as requested, then the insurer has the right to petition the Commissioner of Insurance for a hearing.'
+        citation: 'Mississippi Insurance Department, The Rate Review Process (Miss. Code Ann. § 83-2-11)'
     pay:
       kind: 'salary'
       amount_cents: 15000000
@@ -800,7 +810,12 @@ statewide:
       source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
       quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
       citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
-    powers: []
+    powers:
+      - power: local-transport-funding
+        relevance: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1049PS.htm
+        quote: 'The Mississippi Transportation Commission shall have the following general powers, duties and responsibilities: (a) To coordinate and develop a comprehensive, balanced transportation policy for the State of Mississippi;'
+        citation: 'Miss. Code Ann. § 65-1-8(1)(a)'
     pay:
       kind: 'salary'
       amount_cents: 9500000
@@ -852,7 +867,12 @@ statewide:
       source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
       quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
       citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
-    powers: []
+    powers:
+      - power: local-transport-funding
+        relevance: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1049PS.htm
+        quote: 'The Mississippi Transportation Commission shall have the following general powers, duties and responsibilities: (a) To coordinate and develop a comprehensive, balanced transportation policy for the State of Mississippi;'
+        citation: 'Miss. Code Ann. § 65-1-8(1)(a)'
     pay:
       kind: 'salary'
       amount_cents: 9500000
@@ -904,7 +924,12 @@ statewide:
       source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
       quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
       citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
-    powers: []
+    powers:
+      - power: local-transport-funding
+        relevance: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1000-1099/HB1049PS.htm
+        quote: 'The Mississippi Transportation Commission shall have the following general powers, duties and responsibilities: (a) To coordinate and develop a comprehensive, balanced transportation policy for the State of Mississippi;'
+        citation: 'Miss. Code Ann. § 65-1-8(1)(a)'
     pay:
       kind: 'salary'
       amount_cents: 9500000
@@ -958,7 +983,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1500-1599/HB1590CS.htm'
         quote: '(4) Subject to the above terms, conditions, limitations and restrictions, the board shall have power to sell, assign, transfer and dispose of any of the securities and investments of the system, provided that said sale, assignment or transfer has the majority approval of the entire board.'
         citation: 'Miss. Code Ann. 25-11-121(4)'
-    pay: null
+    pay:
+      kind: 'stipend'
+      amount_cents: 30000
+      period: 'month'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1500-1599/HB1590CS.htm'
+      quote: 'Each member of the board shall receive as compensation for his or her services Three Hundred Dollars ($300.00) per month.'
+      citation: 'Miss. Code Ann. § 25-11-15(10)'
     pay_range: null
     benefits: null
     eligibility: []

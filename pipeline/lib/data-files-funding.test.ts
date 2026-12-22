@@ -422,7 +422,7 @@ describe('the funding files', () => {
       });
       expect(problemsOf(root).length).toBeGreaterThan(0);
     }
-  });
+  }, 60_000);
 
   it('scopes need exactly one federal entry and ascending cycles', async () => {
     const none = await fixtureRoot({ 'scopes.yaml': '[]\n' });

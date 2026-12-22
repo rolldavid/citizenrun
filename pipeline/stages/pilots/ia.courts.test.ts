@@ -258,18 +258,19 @@ describe('Iowa statute pass, court', () => {
   }
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No id covers appellate review (602.4102(1), 602.5103(1)) or rule-making (602.4201(1)), and
-    // the appellate type has no national default: no rows, and no entry lists a power.
+    // Both appellate courts carry appellate review under Iowa Code §§ 602.4102 and 602.5103.
     for (const title of APPELLATE) {
       const slug = office(title).slug;
       expect(
-        merged.expand.officePowers.filter((p) => p.office_key === slug),
+        merged.expand.officePowers
+          .filter((p) => p.office_key === slug)
+          .map((p) => [p.power_id, p.relevance]),
         title,
-      ).toEqual([]);
+      ).toEqual([['bail-and-sentencing', 2]]);
     }
-    expect(courtEntries().map((e) => [e.key, e.powers])).toEqual([
-      ['supreme-court-justice', []],
-      ['court-of-appeals-judge', []],
+    expect(courtEntries().map((e) => [e.key, e.powers.map((p) => p.power)])).toEqual([
+      ['supreme-court-justice', ['bail-and-sentencing']],
+      ['court-of-appeals-judge', ['bail-and-sentencing']],
     ]);
   });
 

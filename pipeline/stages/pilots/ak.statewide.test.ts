@@ -503,10 +503,19 @@ describe('Alaska statute pass, statewide', () => {
     expect(powerRows('governor').find((r) => r[0] === 'state-legislation')?.[3]).toBe(
       'The governor may veto bills passed by the legislature. He may, by veto, strike or reduce items in appropriation bills.',
     );
-    // The chambers write no powers, so they keep their type's national defaults: article II grants
-    // them no power an id names beyond lawmaking (impeachment, § 20, and confirmation in joint
-    // session, art. III, §§ 25, 26, have none).
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
     for (const type of ['state-senate', 'state-house']) {
       expect([...(defaults.get(type) ?? [])], type).toEqual([
         ['state-legislation', 2],

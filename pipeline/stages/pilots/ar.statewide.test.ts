@@ -437,11 +437,15 @@ describe('Arkansas statute pass, statewide', () => {
     expect(powerRows('Secretary of State of Arkansas').map((r) => r[0])).toEqual([
       'election-administration',
     ]);
-    // The Governor, the Attorney General and the elected pension trustees have no `powers` of
-    // their own, so they keep their types' national defaults, with no quote; the Lieutenant
-    // Governor's type has none.
-    expect(mergedEntry('governor').powers).toEqual([]);
-    expect(powerRows('Governor of Arkansas')).toEqual([['state-legislation', 2, null, null]]);
+    // The Governor carries state-legislation grounded in the veto clause (art. 6, § 15); the
+    // Attorney General and elected pension trustees keep their types' national defaults with no
+    // quote; the Lieutenant Governor's type has none.
+    expect(mergedEntry('governor').powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['state-legislation', 2, 'Ark. Const. art. 6, § 15'],
+    ]);
+    expect(powerRows('Governor of Arkansas').map((r) => [r[0], r[1]])).toEqual([
+      ['state-legislation', 2],
+    ]);
     expect(powerRows('Attorney General of Arkansas')).toEqual([
       ['labor-law-enforcement', 2, null, null],
     ]);
@@ -449,8 +453,19 @@ describe('Arkansas statute pass, statewide', () => {
     expect(
       powerRows('Arkansas Teacher Retirement System Board of Trustees, elected members'),
     ).toEqual([['pension-investment', 3, null, null]]);
-    // The chambers keep their national defaults.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in art. 5, § 1.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

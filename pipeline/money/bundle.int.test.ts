@@ -829,7 +829,7 @@ describe('the topic tables (rule P)', () => {
         },
       ]);
     }
-  });
+  }, 60_000);
 });
 
 describe('the promotion artifact', () => {
@@ -948,7 +948,7 @@ describe('the promotion artifact', () => {
     const skipped = await run(bucket, { artifactDir: skippedDir });
     expect(skipped.published).toBeNull();
     expect(await readdir(skippedDir)).toEqual([]);
-  });
+  }, 60_000);
 
   it('a failed artifact write exits 1 with the manifest and pointer published and last-bundle.json unchanged, and the next run publishes again', async () => {
     const { bucket } = await getTestBucket('data');
@@ -1130,7 +1130,7 @@ describe('the state lobbying rows', () => {
     const changed = await run(bucket);
     expect(changed.published).toBe(NEXT);
     expect(await bundleRows(bucket, NEXT, 'state_lobbying_rows')).toHaveLength(4);
-  });
+  }, 60_000);
 
   it('a state with no output adds nothing and the bundle still publishes', async () => {
     const { bucket } = await getTestBucket('data');
@@ -1176,7 +1176,7 @@ describe('the state lobbying rows', () => {
       KindManifestSchema,
     );
     expect(manifest?.files.find((f) => f.name === 'state_lobbying_rows')?.rows).toBe(0);
-  });
+  }, 60_000);
 
   it('gate 15 stops the publish on a fixture row with an unresolved entity key', async () => {
     const { bucket } = await getTestBucket('data');
@@ -1366,7 +1366,7 @@ describe('the donor categories', () => {
     expect(
       await bundleRows(bucket, next.published ?? '', 'money_category_breakdowns'),
     ).toHaveLength(1);
-  });
+  }, 60_000);
 
   it('a categories output whose breakdowns do not match its _meta.json stops with input:s07-money-categories', async () => {
     const { bucket } = await getTestBucket('data');

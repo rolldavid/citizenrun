@@ -1,0 +1,525 @@
+import { adminActions, comments, createEnqueue, posts, sessions, users } from '@citizenrun/db';
+import {
+  captureLogs,
+  createTestBoss,
+  getTestBucket,
+  getTestDb,
+  insertComment,
+  insertPost,
+  insertPostMedia,
+  insertRepost,
+  insertSessionRow,
+  insertUser,
+  listTestKeys,
+  putTestObject,
+  resetStorage,
+} from '@citizenrun/db/testing';
+import { createLogger, newId } from '@citizenrun/shared';
+import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
+import type { PgBoss } from 'pg-boss';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { headObject } from '../lib/bucket-ops.ts';
+import { writeReplayEntry } from '../lib/replay.ts';
+import type { ModerationReplayEntry } from '../lib/replay.ts';
+import { peekQueue } from '../testing/job.ts';
+import { NIL_ADMIN_ID, runReconcile } from './reconcile-run.ts';
+import type { ReconcileOptions, ReconcileReport } from './reconcile-run.ts';
+import { createReconcileObjects, createReconcileStore } from './reconcile-store.ts';
+
+// OPS-restore-reconcile on the compose stack: the real store on a database clone and the real
+// buckets, built as reconcile.ts builds them.
+
+const RING = loadKeyRing('0'.repeat(64), null);
+const MINUTE_MS = 60 * 1000;
+const TRASH_DATE = '2027-03-08';
+const PHOTO = new TextEncoder().encode('fixture photo');
+
+type Fixture = {
+  since: Date;
+  a: string;
+  b: string;
+  c: string;
+  aEmail: string;
+  p1: string;
+  p2: string;
+  p3: string;
+  k: string;
+  r: string;
+  p1Keys: string[];
+  p2Missing: string;
+  p3Missing: string;
+  jobs: { earlyPush: string; earlyEmail: string; latePush: string; score: string };
+};
+
+let bossInstance: PgBoss | null = null;
+
+async function boss(): Promise<PgBoss> {
+  bossInstance ??= await createTestBoss();
+  return bossInstance;
+}
+
+async function putPhoto(key: string): Promise<void> {
+  await putTestObject('media', key, PHOTO, 'image/jpeg');
+}
+
+async function sendJob(name: string): Promise<string> {
+  const id = await (await boss()).send(name, {});
+  if (id === null) {
+    throw new Error('The fixture job was not sent.');
+  }
+  return id;
+}
+
+async function clock(): Promise<Date> {
+  const rows = await getTestDb().execute<{ ms: number }>(
+    sql`select (extract(epoch from clock_timestamp()) * 1000)::float8 as ms`,
+    'objects',
+  );
+  return new Date(Math.ceil(rows[0]?.ms ?? 0));
+}
+
+async function buildFixture(): Promise<Fixture> {
+  const db = getTestDb();
+  const a = await insertUser(db);
+  const b = await insertUser(db);
+  const c = await insertUser(db);
+  await insertSessionRow(db, { userId: a.id });
+  await insertSessionRow(db, { userId: c.id });
+
+  const p1 = await insertPost(db, { authorId: b.id });
+  const k = await insertComment(db, { postId: p1.id });
+  const r = await insertRepost(db, { original: p1.id });
+  const p1Media = await insertPostMedia(db, { postId: p1.id });
+  const p1Keys = [p1Media.objectKey, p1Media.thumbKey ?? ''];
+  for (const key of p1Keys) {
+    await putPhoto(key);
+  }
+
+  const p2 = await insertPost(db);
+  const p2Media = await insertPostMedia(db, { postId: p2.id });
+  await putPhoto(p2Media.thumbKey ?? '');
+  await putPhoto(`trash/${TRASH_DATE}/${p2Media.objectKey}`);
+
+  const p3 = await insertPost(db);
+  const p3Media = await insertPostMedia(db, { postId: p3.id });
+  await putPhoto(p3Media.thumbKey ?? '');
+
+  const earlyPush = await sendJob('notify.push');
+  const earlyEmail = await sendJob('notify.email');
+  const score = await sendJob('score.offices');
+  const since = await clock();
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  const latePush = await sendJob('notify.push');
+
+  return {
+    since,
+    a: a.id,
+    b: b.id,
+    c: c.id,
+    aEmail: a.email ?? '',
+    p1: p1.id,
+    p2: p2.id,
+    p3: p3.id,
+    k: k.id,
+    r: r.id,
+    p1Keys,
+    p2Missing: p2Media.objectKey,
+    p3Missing: p3Media.objectKey,
+    jobs: { earlyPush, earlyEmail, latePush, score },
+  };
+}
+
+function atAfter(fixture: Fixture, minutes: number): string {
+  return new Date(fixture.since.getTime() + minutes * MINUTE_MS).toISOString();
+}
+
+function hashOf(userId: string): string {
+  return keyedHash(RING, { kind: 'user', userId });
+}
+
+async function writeDeletion(userId: string, at: string): Promise<void> {
+  await writeReplayEntry(await getTestBucket('backups'), 'replay/deletions', newId(), {
+    v: 1,
+    kind: 'account_deleted',
+    userHash: hashOf(userId),
+    at,
+  });
+}
+
+async function writeModeration(entry: Omit<ModerationReplayEntry, 'v'>): Promise<void> {
+  await writeReplayEntry(await getTestBucket('backups'), 'replay/moderation', newId(), {
+    v: 1,
+    ...entry,
+  });
+}
+
+function contentEntry(
+  kind: 'post_removed' | 'comment_removed',
+  targetId: string,
+  at: string,
+): Omit<ModerationReplayEntry, 'v'> {
+  return {
+    kind,
+    targetType: kind === 'post_removed' ? 'post' : 'comment',
+    targetId,
+    userHash: null,
+    reason: null,
+    at,
+  };
+}
+
+function suspension(
+  userId: string,
+  reason: 'spam' | 'under_18',
+  at: string,
+): Omit<ModerationReplayEntry, 'v'> {
+  return {
+    kind: 'user_suspended',
+    targetType: 'user',
+    targetId: null,
+    userHash: hashOf(userId),
+    reason,
+    at,
+  };
+}
+
+async function reconcile(
+  fixture: Fixture,
+  options: Partial<ReconcileOptions> = {},
+): Promise<ReconcileReport> {
+  const testBoss = await boss();
+  return runReconcile(
+    {
+      store: createReconcileStore({
+        db: getTestDb(),
+        boss: testBoss,
+        enqueue: createEnqueue(testBoss),
+      }),
+      objects: createReconcileObjects({
+        backups: await getTestBucket('backups'),
+        media: await getTestBucket('media'),
+      }),
+      keys: RING,
+      log: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
+      now: () => new Date(),
+    },
+    { since: fixture.since, target: 'live', apply: true, ...options },
+  );
+}
+
+async function userRow(id: string) {
+  const [row] = await getTestDb()
+    .select({
+      status: users.status,
+      deletionRequestedAt: users.deletionRequestedAt,
+      suspendedAt: users.suspendedAt,
+      suspendedReason: users.suspendedReason,
+    })
+    .from(users)
+    .where(eq(users.id, id));
+  return row;
+}
+
+async function postRow(id: string) {
+  const [row] = await getTestDb()
+    .select({
+      status: posts.status,
+      removedAt: posts.removedAt,
+      commentCount: posts.commentCount,
+      rankedCommentCount: posts.rankedCommentCount,
+      repostCount: posts.repostCount,
+      rankedRepostCount: posts.rankedRepostCount,
+    })
+    .from(posts)
+    .where(eq(posts.id, id));
+  return row;
+}
+
+async function jobState(id: string): Promise<string | undefined> {
+  const rows = await getTestDb().execute<{ state: string }>(
+    sql`select state::text as state from pgboss.job where id = ${id}`,
+    'objects',
+  );
+  return rows[0]?.state;
+}
+
+async function auditRows() {
+  return getTestDb()
+    .select({ adminId: adminActions.adminId, target: adminActions.target })
+    .from(adminActions)
+    .where(eq(adminActions.action, 'restore.reconcile'))
+    .orderBy(asc(adminActions.id));
+}
+
+async function sessionCount(userId: string): Promise<number> {
+  const rows = await getTestDb()
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(eq(sessions.userId, userId));
+  return rows.length;
+}
+
+// Everything a run could change: rows, jobs and objects.
+async function snapshot(fixture: Fixture): Promise<unknown> {
+  const db = getTestDb();
+  const userIds = [fixture.a, fixture.b, fixture.c];
+  const postIds = [fixture.p1, fixture.p2, fixture.p3, fixture.r];
+  return {
+    users: await db.select().from(users).where(inArray(users.id, userIds)).orderBy(asc(users.id)),
+    posts: await db.select().from(posts).where(inArray(posts.id, postIds)).orderBy(asc(posts.id)),
+    comments: await db.select().from(comments).orderBy(asc(comments.id)),
+    sessions: await db.select({ id: sessions.id }).from(sessions).orderBy(asc(sessions.id)),
+    audit: await auditRows(),
+    jobs: await db.execute(
+      sql`select id::text as id, name, state::text as state from pgboss.job order by id`,
+      'objects',
+    ),
+    media: await listTestKeys('media', ''),
+  };
+}
+
+async function writeAllEntries(fixture: Fixture): Promise<void> {
+  await writeDeletion(fixture.a, atAfter(fixture, 1));
+  await writeModeration(contentEntry('comment_removed', fixture.k, atAfter(fixture, 2)));
+  await writeModeration(contentEntry('post_removed', fixture.r, atAfter(fixture, 3)));
+  await writeModeration(suspension(fixture.b, 'spam', atAfter(fixture, 4)));
+  await writeModeration(suspension(fixture.a, 'spam', atAfter(fixture, 5)));
+  await writeModeration(suspension(fixture.c, 'under_18', atAfter(fixture, 6)));
+}
+
+beforeEach(async () => {
+  await resetStorage();
+});
+
+describe('restore reconciliation', () => {
+  it('cancels queued notices from before the restore point only', async () => {
+    const fixture = await buildFixture();
+
+    const report = await reconcile(fixture);
+
+    expect(report.notifyJobs).toEqual({ push: 1, email: 1 });
+    expect(await jobState(fixture.jobs.earlyPush)).toBe('cancelled');
+    expect(await jobState(fixture.jobs.earlyEmail)).toBe('cancelled');
+    expect(await jobState(fixture.jobs.latePush)).toBe('created');
+    expect(await jobState(fixture.jobs.score)).toBe('created');
+  });
+
+  it('replays a deletion', async () => {
+    const fixture = await buildFixture();
+    const at = atAfter(fixture, 1);
+    await writeDeletion(fixture.a, at);
+
+    const report = await reconcile(fixture);
+
+    expect(report.deletions).toEqual({
+      entries: 1,
+      applied: 1,
+      alreadyDeleting: 0,
+      userMissing: 0,
+    });
+    const a = await userRow(fixture.a);
+    expect(a?.status).toBe('deleting');
+    expect(a?.deletionRequestedAt?.toISOString()).toBe(at);
+    expect(await sessionCount(fixture.a)).toBe(0);
+    expect(await sessionCount(fixture.c)).toBe(1);
+    const queued = await peekQueue('account.delete');
+    expect(queued.map((job) => job.data)).toEqual([{ userId: fixture.a, skipDeferral: false }]);
+    expect(await auditRows()).toEqual([
+      { adminId: NIL_ADMIN_ID, target: { type: 'user', id: fixture.a } },
+    ]);
+  });
+
+  it('skips a deletion for a user who no longer exists', async () => {
+    const fixture = await buildFixture();
+    await writeDeletion(newId(), atAfter(fixture, 1));
+    const before = await snapshot(fixture);
+
+    const report = await reconcile(fixture, { target: 'scratch' });
+
+    expect(report.deletions.userMissing).toBe(1);
+    expect(report.deletions.applied).toBe(0);
+    const after = (await snapshot(fixture)) as { users: unknown; audit: unknown[] };
+    expect(after.users).toEqual((before as { users: unknown }).users);
+    expect(after.audit).toEqual([]);
+  });
+
+  it('replays moderation with its counters', async () => {
+    const fixture = await buildFixture();
+    const kAt = atAfter(fixture, 2);
+    const rAt = atAfter(fixture, 3);
+    const bAt = atAfter(fixture, 4);
+    await writeModeration(contentEntry('comment_removed', fixture.k, kAt));
+    await writeModeration(contentEntry('post_removed', fixture.r, rAt));
+    await writeModeration(suspension(fixture.b, 'spam', bAt));
+    const before = await postRow(fixture.p1);
+
+    const report = await reconcile(fixture);
+
+    expect(report.moderation).toEqual({ entries: 3, applied: 3, unchanged: 0, targetMissing: 0 });
+    const [k] = await getTestDb()
+      .select({ status: comments.status, removedAt: comments.removedAt })
+      .from(comments)
+      .where(eq(comments.id, fixture.k));
+    expect(k?.status).toBe('removed');
+    expect(k?.removedAt?.toISOString()).toBe(kAt);
+    const r = await postRow(fixture.r);
+    expect(r?.status).toBe('removed');
+    expect(r?.removedAt?.toISOString()).toBe(rAt);
+    expect(before).toMatchObject({
+      commentCount: 1,
+      rankedCommentCount: 1,
+      repostCount: 1,
+      rankedRepostCount: 1,
+    });
+    expect(await postRow(fixture.p1)).toMatchObject({
+      status: 'live',
+      commentCount: 0,
+      rankedCommentCount: 0,
+      repostCount: 0,
+      rankedRepostCount: 0,
+    });
+    const b = await userRow(fixture.b);
+    expect(b).toMatchObject({ status: 'suspended', suspendedReason: 'spam' });
+    expect(b?.suspendedAt?.toISOString()).toBe(bAt);
+    expect(await auditRows()).toEqual([
+      { adminId: NIL_ADMIN_ID, target: { type: 'comment', id: fixture.k } },
+      { adminId: NIL_ADMIN_ID, target: { type: 'post', id: fixture.r } },
+      { adminId: NIL_ADMIN_ID, target: { type: 'user', id: fixture.b } },
+    ]);
+  });
+
+  it('keeps a deleting user deleting', async () => {
+    const fixture = await buildFixture();
+    await writeDeletion(fixture.a, atAfter(fixture, 1));
+    const suspendedAt = atAfter(fixture, 2);
+    await writeModeration(suspension(fixture.a, 'spam', suspendedAt));
+
+    await reconcile(fixture);
+
+    const a = await userRow(fixture.a);
+    expect(a).toMatchObject({ status: 'deleting', suspendedReason: 'spam' });
+    expect(a?.suspendedAt?.toISOString()).toBe(suspendedAt);
+    expect(await peekQueue('account.delete')).toHaveLength(1);
+  });
+
+  it('an under-18 suspension also deletes', async () => {
+    const fixture = await buildFixture();
+    const at = atAfter(fixture, 1);
+    await writeModeration(suspension(fixture.c, 'under_18', at));
+
+    const report = await reconcile(fixture);
+
+    expect(report.moderation.applied).toBe(1);
+    const c = await userRow(fixture.c);
+    expect(c).toMatchObject({ status: 'deleting', suspendedReason: 'under_18' });
+    expect(c?.deletionRequestedAt?.toISOString()).toBe(at);
+    expect(c?.suspendedAt?.toISOString()).toBe(at);
+    expect(await sessionCount(fixture.c)).toBe(0);
+    const queued = await peekQueue('account.delete');
+    expect(queued.map((job) => job.data)).toEqual([{ userId: fixture.c, skipDeferral: false }]);
+    expect(await auditRows()).toHaveLength(1);
+  });
+
+  it('copies a missing object back and removes a post whose object is gone', async () => {
+    const fixture = await buildFixture();
+    const media = await getTestBucket('media');
+    const p1Before = await postRow(fixture.p1);
+
+    const report = await reconcile(fixture, { target: 'live' });
+
+    expect(report.media).toEqual({
+      rows: 3,
+      objects: 6,
+      missing: 2,
+      copiedBack: 1,
+      copyBackSkipped: 0,
+      postsRemoved: 1,
+    });
+    expect(await headObject(media, fixture.p2Missing)).not.toBeNull();
+    expect((await postRow(fixture.p2))?.status).toBe('live');
+    const p3 = await postRow(fixture.p3);
+    expect(p3?.status).toBe('removed');
+    expect(p3?.removedAt).not.toBeNull();
+    expect(await postRow(fixture.p1)).toEqual(p1Before);
+    // Step 4 writes no audit row.
+    expect(await auditRows()).toEqual([]);
+  });
+
+  it('report-only changes nothing', async () => {
+    const fixture = await buildFixture();
+    await writeAllEntries(fixture);
+    const before = await snapshot(fixture);
+
+    const dry = await reconcile(fixture, { apply: false });
+
+    expect(await snapshot(fixture)).toEqual(before);
+    const wet = await reconcile(fixture, { apply: true });
+    expect({ ...dry, apply: true }).toEqual(wet);
+    expect(wet.deletions.applied).toBe(1);
+    expect(wet.moderation.applied).toBe(5);
+    expect(wet.media).toMatchObject({ copiedBack: 1, postsRemoved: 1 });
+  });
+
+  it('a second run changes nothing', async () => {
+    const fixture = await buildFixture();
+    await writeAllEntries(fixture);
+
+    await reconcile(fixture, { apply: true });
+    const afterFirst = await snapshot(fixture);
+    const second = await reconcile(fixture, { apply: true });
+
+    expect(second.deletions.applied).toBe(0);
+    expect(second.deletions.alreadyDeleting).toBe(1);
+    expect(second.moderation.applied).toBe(0);
+    expect(second.media.copiedBack).toBe(0);
+    expect(second.media.postsRemoved).toBe(0);
+    expect(await snapshot(fixture)).toEqual(afterFirst);
+    const queued = await peekQueue('account.delete');
+    expect(
+      queued.filter((job) => (job.data as { userId: string }).userId === fixture.a),
+    ).toHaveLength(1);
+  });
+
+  it('a scratch target copies nothing into the bucket', async () => {
+    const fixture = await buildFixture();
+    const media = await getTestBucket('media');
+
+    const report = await reconcile(fixture, { target: 'scratch', apply: true });
+
+    expect(report.media).toMatchObject({ copiedBack: 0, copyBackSkipped: 1, postsRemoved: 1 });
+    expect(await headObject(media, fixture.p2Missing)).toBeNull();
+    expect((await postRow(fixture.p3))?.status).toBe('removed');
+  });
+
+  it('the output names nobody', async () => {
+    const fixture = await buildFixture();
+    await writeAllEntries(fixture);
+
+    await reconcile(fixture, { apply: true });
+
+    const lines = captureLogs().lines.map((line) => line.raw);
+    expect(lines.some((line) => line.includes('reconcile.done'))).toBe(true);
+    const markers = [
+      fixture.a,
+      fixture.b,
+      fixture.c,
+      fixture.aEmail,
+      fixture.p1,
+      fixture.p2,
+      fixture.p3,
+      fixture.k,
+      fixture.r,
+      ...fixture.p1Keys,
+      fixture.p2Missing,
+      fixture.p3Missing,
+    ];
+    for (const marker of markers) {
+      expect(marker).not.toBe('');
+      expect(
+        lines.some((line) => line.includes(marker)),
+        marker,
+      ).toBe(false);
+    }
+  });
+});

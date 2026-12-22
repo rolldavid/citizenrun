@@ -53,7 +53,12 @@ statewide:
       source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
       quote: 'If the declaration of candidacy is timely filed, then only the name of the candidate, without party designation, shall be submitted to the qualified voters of the state in the regular August election.'
       citation: 'Tenn. Code Ann. 17-4-106(b)(1), Tennessee Code Annotated release 76 (2021)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'The court may recommit offenders in state cases, when it may appear necessary, and remand them to the inferior court from which their cases were brought to the supreme court, taking recognizances from the defendants, when the offense charged is bailable, with the security that the court judges proper.'
+        citation: 'Tenn. Code Ann. 16-3-203, Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -116,7 +121,12 @@ statewide:
       source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
       quote: 'If the declaration of candidacy is timely filed, then only the name of the candidate, without party designation, shall be submitted to the qualified voters of the state in the regular August election.'
       citation: 'Tenn. Code Ann. 17-4-106(b)(1), Tennessee Code Annotated release 76 (2021)'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: "The jurisdiction of the court of appeals is appellate only, and extends to all civil cases except workers' compensation cases and appeals pursuant to § 37-10-304(g)."
+        citation: 'Tenn. Code Ann. § 16-4-108 (UniCourt TN Code r76)'
     pay: null
     pay_range: null
     benefits: null
@@ -184,7 +194,12 @@ statewide:
       source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
       quote: 'If the declaration of candidacy is timely filed, then only the name of the candidate, without party designation, shall be submitted to the qualified voters of the state in the regular August election.'
       citation: 'Tenn. Code Ann. 17-4-106(b)(1), Tennessee Code Annotated release 76 (2021)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'The jurisdiction of the court of criminal appeals shall be appellate only, and shall extend to review of the final judgments of trial courts in: Criminal cases, both felony and misdemeanor; Habeas corpus and Post-Conviction Procedure Act proceedings attacking the validity of a final judgment of conviction or the sentence in a criminal case'
+        citation: 'Tenn. Code Ann. 16-5-108, Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -2985,7 +3000,12 @@ government_types:
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.37.html'
+            quote: 'The juvenile court has exclusive original jurisdiction of the following proceedings, which are governed by this part: Proceedings in which a child is alleged to be delinquent, unruly or dependent and neglected, or to have committed a juvenile traffic offense as defined in § 37-1-146;'
+            citation: 'Tenn. Code Ann. § 37-1-103 (UniCourt TN Code r76)'
         pay: null
         pay_range: null
         benefits: null

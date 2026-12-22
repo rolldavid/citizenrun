@@ -2,7 +2,7 @@ import { uploads } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys } from '../bucket-ops.ts';
+import { deleteMediaObjects } from '../media-delete.ts';
 
 // A person photo's keys and its pass (J-media.process "Person photo" step 3; CTL-60, CTL-63):
 // the upload's 320-wide output becomes the person's photo with its `overrides` entries, the
@@ -145,7 +145,12 @@ export async function finishPersonPhotoPass(
   ctx: JobContext,
   upload: { id: string; key: string; consumedAt: Date | null },
 ): Promise<void> {
-  await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+  // OPS-media-trash: a passed original goes through the trash.
+  await deleteMediaObjects(ctx.storage.media, [upload.key], 'cleanup', {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
   await ctx.db
     .update(uploads)
     .set({ objectDeletedAt: ctx.now() })

@@ -59,7 +59,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/003/00046
             quote: 'In the event that any ordinance, bylaw, resolution, or vote of the City Council shall contain more than one appropriation, or establish more than one salary, the Mayor shall have the power to veto with respect to each such appropriation or salary, and no item of appropriation or salary so vetoed shall be effective unless adopted by the City Council upon reconsideration by two-thirds vote of the whole number as hereinabove provided.'
             citation: '24 V.S.A. App. ch. 3, § 46'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -130,7 +131,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
             quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
             citation: '21 V.S.A. § 1725(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -171,7 +173,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *burlington-council-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -234,7 +237,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
             quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
             citation: '21 V.S.A. § 1725(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -292,7 +296,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/24APPENDIX/009/00011.03
             quote: 'The Mayor shall annually before each November 1 prepare and submit to the Board of Aldermen a proposed budget predicated as necessary to operate all branches of City government. The Board of Aldermen may reduce the proposed budget but may not increase it.'
             citation: '24 V.S.A. App. ch. 9, § 11.3'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -333,7 +338,8 @@ government_types:
         track_set: vt_muni_rutland
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -374,7 +380,8 @@ government_types:
         track_set: vt_muni_rutland
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -440,7 +447,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
             quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
             citation: '21 V.S.A. § 1725(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -481,7 +489,8 @@ government_types:
         track_set: vt_muni_rutland
         partisan: null
         powers: *rutland-aldermen-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -539,7 +548,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/21/022/01725
             quote: 'The municipal employer shall be represented in the bargaining by its legislative body or its designated representative or representatives.'
             citation: '21 V.S.A. § 1725(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -571,7 +581,8 @@ government_types:
         track_set: vt_muni_local
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -603,7 +614,8 @@ government_types:
         track_set: vt_muni_local
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -635,7 +647,8 @@ government_types:
         track_set: vt_muni_local
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -667,7 +680,8 @@ government_types:
         track_set: vt_muni_local
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -693,7 +707,8 @@ government_types:
         track_set: vt_muni_local
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -761,7 +776,8 @@ government_types:
             source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
             quote: 'When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.'
             citation: '24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -809,7 +825,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -857,7 +874,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -905,7 +923,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -953,7 +972,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1001,7 +1021,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1049,7 +1070,8 @@ government_types:
         track_set: vt_muni_australian
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1097,7 +1119,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1145,7 +1168,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1193,7 +1217,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1241,7 +1266,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1289,7 +1315,8 @@ government_types:
         track_set: vt_muni_floor
         partisan: null
         powers: *vt-town-selectboard-powers
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

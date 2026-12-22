@@ -716,13 +716,12 @@ describe('Missouri statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The auditor takes the county-clerk type by its alias; no power id covers an auditor's
-    // duties, so its entry writes none and keeps the type's national defaults, unquoted.
-    expect(entry('auditor').powers).toEqual([]);
-    expect(powersOf(lawRun, BOONE, 'Boone County Auditor')).toEqual([
-      ['election-administration', 3, null, null],
-      ['election-rules-enforcement', 3, null, null],
+    // The auditor keeps accounts of all county appropriations and expenditures under RSMo
+    // § 55.030, replacing the county-clerk type's unquoted national election defaults.
+    expect(entry('auditor').powers.map((p) => [p.power, p.relevance, p.source_url])).toEqual([
+      ['public-fund-investment', 2, RSMO('55.030')],
     ]);
+    expect(powersOf(lawRun, BOONE, 'Boone County Auditor')).toEqual(entryRows('auditor'));
     // A county row office of no core type has no defaults and no statute powers.
     expect(powersOf(lawRun, ADAIR, 'Adair County Circuit Clerk')).toEqual([]);
     expect(powersOf(lawRun, ADAIR, 'Adair County Public Administrator')).toEqual([]);

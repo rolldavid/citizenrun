@@ -55,12 +55,12 @@ describe('Delaware and Vermont inventory mapping', () => {
       ['New Castle County Executive', 'DE|census:101811|county-executive|all'],
       ['Kent County Register of Wills', 'DE|census:124143|county-row-other|all'],
       ['City of Wilmington Mayor', 'DE|census:161529|mayor|all'],
+      ['Wilmington City Council at Large', 'DE|census:161529|city-council|all'],
     ] as const)
       expect(de(title)).toMatchObject({ key });
     for (const title of [
       'Wilm City Council District 9',
       'Levy Court District 4',
-      'Wilmington City Council at Large',
       'NC County Council District 1',
       'New Castle County Council District 13',
       'SC Sheriff Deputy',

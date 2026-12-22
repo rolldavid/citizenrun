@@ -143,16 +143,34 @@ describe('Ohio public central committee report', () => {
 
 describe('county-specific committee headings', () => {
   const headings = [
+    ['39001', 'CENTRAL COMMITTEE DEM EXAMPLE A', 'CENTRAL COMMITTEE REP EXAMPLE A'],
     ['39009', 'EXAMPLE A DEM CENTRAL COMM', 'EXAMPLE A REP CENTRAL COMM'],
+    [
+      '39015',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE - DEMOCRATIC - EXAMPLE A',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE-REPUBLICAN-EXAMPLE A',
+    ],
     ['39029', 'DEM CENT COMM EXAMPLE A', 'REP CENT COMM EXAMPLE A'],
     ['39077', 'CENTRAL COMMITTEE DEM - EXAMPLE A', 'CENTRAL COMMITTEE REP - EXAMPLE A'],
+    [
+      '39081',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE, DEMOCRATIC, EXAMPLE A',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE, REPUBLICAN, EXAMPLE A',
+    ],
     ['39083', 'EXAMPLE A DEM CENTRAL COMM.', 'EXAMPLE A REP CENTRAL COMM'],
+    ['39087', 'EXAMPLE A - DEM CENTRAL COMMITTEE', 'EXAMPLE A - REP CENTRAL COMMITTEE'],
+    ['39101', 'EXAMPLE A DEM CC', 'EXAMPLE A REP CC'],
     [
       '39109',
       'DEM MEMBER OF COUNTY CENTRAL COMMITTEE EXAMPLE A',
       'REP MEMBER OF COUNTY CENTRAL COMMITTEE EXAMPLE A',
     ],
     ['39145', 'DEM CC EXAMPLE A', 'REP CC EXAMPLE A'],
+    [
+      '39153',
+      'MEMBER COUNTY CENTRAL COMMITTEE - DEMOCRAT - EXAMPLE A',
+      'MEMBER OF COUNTY CENTRAL COMMITTEE - REPUBLICAN - EXAMPLE A',
+    ],
   ] as const;
   for (const [fips, dem, rep] of headings) {
     it('requires an explicit matching party, single seat and original proof in ' + fips, () => {

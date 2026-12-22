@@ -433,7 +433,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.osa.nm.gov/'
+        quote: "As the state's independent and nonpartisan oversight agency, our office is responsible for holding local and state government and elected officials accountable in the use of public funds."
+        citation: 'New Mexico Office of the State Auditor'
     pay:
       kind: 'salary'
       amount_cents: 14471400

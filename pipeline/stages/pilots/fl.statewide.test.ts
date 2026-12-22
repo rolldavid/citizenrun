@@ -586,9 +586,19 @@ describe('Florida statute pass, statewide', () => {
     ]);
     // The Governor's default is carried, now quoted from Art. III, s. 8(a).
     expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
-    // The chambers write no powers, so they keep their type's national defaults: the
-    // Constitution grants them no power an id names beyond lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
     expect([...(defaults.get('state-house') ?? [])]).toEqual([
       ['state-legislation', 2],
       ['state-health-law', 2],

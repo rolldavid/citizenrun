@@ -131,16 +131,26 @@ export function resolveNdMayor(
   tally: ContestTally,
   date: string,
   parse: ParseContext,
+  sourceId: 'nd-results' | 'nd-enr-results' = 'nd-results',
 ): ResolvedResultContest | null {
   const place = tally.jurisdictionText;
+  const validDate = sourceId === 'nd-enr-results' ? date === '2026-06-09' : mayorDates.has(date);
+  const validMagnitude =
+    sourceId === 'nd-enr-results'
+      ? tally.magnitude === null || tally.magnitude === 1
+      : tally.magnitude === 1;
+  const validCandidates =
+    sourceId === 'nd-enr-results'
+      ? tally.candidates.every((c) => !c.writeIn && (c.partyText === null || c.partyText === 'NON'))
+      : !tally.candidates.some((c) => c.partyText !== 'NON' || c.writeIn);
   if (
     !place ||
     tally.contestName !== 'Mayor' ||
-    !mayorDates.has(date) ||
+    !validDate ||
     tally.electionLabel !== 'Primary' ||
     tally.districtText !== null ||
-    tally.magnitude !== 1 ||
-    tally.candidates.some((c) => c.partyText !== 'NON' || c.writeIn)
+    !validMagnitude ||
+    !validCandidates
   )
     return null;
   return bindWholePlace(tally, date, parse, {
