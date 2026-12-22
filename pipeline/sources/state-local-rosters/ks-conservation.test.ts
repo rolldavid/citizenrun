@@ -96,6 +96,38 @@ describe('Kansas Conservation Districts hand-saved projection', () => {
     ]);
   });
 
+  it('parses official uppercase headings, role-first rows with middle initials, and strips right-hand Staff column', () => {
+    const sideBySideStaffPage: PdfItem[] = [
+      cell(146, 736, 'Kansas Conservation Districts Directory'),
+      cell(176, 714, 'MCPHERSON COUNTY CONSERVATION DISTRICT'),
+      cell(162, 705, '100 Main Road ,Oakridge , KS, 66001-1234, Phone:(620) 555-0100'),
+      cell(429, 693, 'staff@example.test'),
+      cell(79, 673, 'Board Of Supervisors:'),
+      cell(401, 673, 'Staff'),
+      cell(34, 659, 'CHAIRPERSON'),
+      cell(130, 659, 'Alex Rivera,Oakridge'),
+      cell(322, 656, 'DISTRICT MANAGER'),
+      cell(436, 656, 'Pat Admin'),
+      cell(34, 647, 'VICE CHAIRPERSON'),
+      cell(130, 647, 'Morgan Lee, W,Oakridge'),
+      cell(322, 645, 'DISTRICT TECHNICIAN'),
+      cell(436, 645, 'Robin Clerk'),
+      cell(34, 636, 'BOARD MEMBER'),
+      cell(130, 636, 'Casey Patel, Jr.,Millbrook'),
+    ];
+    const rows = parseKsConservationLines(ksConservationPageLines(sideBySideStaffPage));
+    expect(rows).toEqual([
+      ['McPherson County Conservation District', 'Alex Rivera', 'CHAIRPERSON'],
+      ['McPherson County Conservation District', 'Morgan Lee', 'VICE CHAIRPERSON'],
+      ['McPherson County Conservation District', 'Casey Patel Jr.', 'BOARD MEMBER'],
+    ]);
+    const serialized = JSON.stringify(rows);
+    expect(serialized).not.toContain('Pat Admin');
+    expect(serialized).not.toContain('Robin Clerk');
+    expect(serialized).not.toContain('Oakridge');
+    expect(serialized).not.toContain('Millbrook');
+  });
+
   it('enforces capture recency and rejects future or stale dates', () => {
     expect(currentKsConservation('2026-12-20T14:00:00.000Z', '2026-12-22', now)).toBe(true);
     expect(currentKsConservation('2026-01-15T12:00:00.000Z', '2026-12-22', now)).toBe(true);

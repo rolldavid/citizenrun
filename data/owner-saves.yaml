@@ -1620,4 +1620,4 @@
   seed:
     kind: none
   consumer: null
-  closed: false
+  closed: true

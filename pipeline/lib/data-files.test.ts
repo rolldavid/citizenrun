@@ -2386,7 +2386,11 @@ describe('the state, local and lobbying reference files', () => {
     expect(funding.ldaRegistrants).toEqual([]);
     expect(funding.form3lThresholds.length).toBeGreaterThan(0);
     expect([...funding.stateDonors.keys()].sort()).toEqual([
+      'AZ',
       'CA',
+      'CA-LAC',
+      'CA-SF',
+      'DC',
       'IA',
       'KS',
       'MA',

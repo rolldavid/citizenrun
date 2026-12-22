@@ -86,8 +86,14 @@ const SECTION_END =
 const PAGE_FURNITURE =
   /^(?:Page\s+\d+(?:\s+of\s+\d+)?|\d+|Kansas\s+Department\s+of\s+Agriculture|Division\s+of\s+Conservation|Conservation\s+Districts?\s+Directory(?:\s+\d{4})?)$/iu;
 
-const SUPERVISOR_ENTRY =
+const SUPERVISOR_ROLE_FIRST =
+  /^(VICE\s+CHAIRPERSON|CHAIRPERSON|TREASURER|BOARD\s+MEMBER|SECRETARY)\s+(.+?)\s*$/iu;
+const SUPERVISOR_ROLE_LAST =
   /^(.+),\s+([A-Za-z][A-Za-z.' -]{1,40}?)\s+(VICE\s+CHAIRPERSON|CHAIRPERSON|TREASURER|BOARD\s+MEMBER|SECRETARY)\s*$/iu;
+const STAFF_COLUMN_MARKER =
+  /^(?:Staff|DISTRICT\s+MANAGER|DISTRICT\s+TECHNICIAN|DISTRICT\s+SECRETARY|DISTRICT\s+CLERK|CONSERVATIONIST|OTHER)$/iu;
+const GENERATION_SUFFIX = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu;
+const MIDDLE_TOKEN = /^[A-Za-z][A-Za-z.]{0,19}$/u;
 
 const SAME_LINE_TOLERANCE = 3;
 const COLUMN_SPLIT_GAP = 140;
@@ -96,10 +102,21 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function titleCaseCounty(raw: string): string {
+  const trimmed = words(raw);
+  if (!/[a-z]/u.test(trimmed)) {
+    return trimmed
+      .toLowerCase()
+      .replace(/\b([a-z])/gu, (_, ch: string) => ch.toUpperCase())
+      .replace(/\bMc([a-z])/gu, (_, ch: string) => `Mc${ch.toUpperCase()}`);
+  }
+  return trimmed;
+}
+
 function normalizeDistrictHeading(raw: string): string | null {
   const match = DISTRICT_HEADING.exec(words(raw));
   if (!match) return null;
-  const county = words(match[1] ?? '');
+  const county = titleCaseCounty(match[1] ?? '');
   if (county === '' || looksPersonal(county) || /\d/u.test(county)) return null;
   const normalized = `${county} County Conservation District`;
   return DistrictNameSchema.safeParse(normalized).success ? normalized : null;
@@ -176,7 +193,24 @@ function groupColumnLines(items: readonly PdfItem[]): string[] {
  */
 export function ksConservationPageLines(items: readonly PdfItem[]): string[] {
   if (items.length === 0) return [];
-  const headingXs = items
+  const boardHeaderXs = items
+    .filter((item) => /^Board\s+Of\s+Supervisors\s*:?$/iu.test(words(item.str)))
+    .map((item) => item.x);
+  const staffXs = items
+    .filter((item) => STAFF_COLUMN_MARKER.test(words(item.str)))
+    .map((item) => item.x);
+  const minBoardX = boardHeaderXs.length > 0 ? Math.min(...boardHeaderXs) : null;
+  const rightStaffXs =
+    minBoardX === null ? [] : staffXs.filter((x) => x >= minBoardX + COLUMN_SPLIT_GAP);
+  const filtered =
+    rightStaffXs.length > 0
+      ? items.filter(
+          (item) =>
+            DISTRICT_HEADING.test(words(item.str)) || item.x < Math.min(...rightStaffXs) - 5,
+        )
+      : items;
+
+  const headingXs = filtered
     .filter((item) => DISTRICT_HEADING.test(words(item.str)))
     .map((item) => item.x);
   if (headingXs.length >= 2) {
@@ -184,18 +218,40 @@ export function ksConservationPageLines(items: readonly PdfItem[]): string[] {
     const maxX = Math.max(...headingXs);
     if (maxX - minX >= COLUMN_SPLIT_GAP) {
       const splitX = Math.floor((minX + maxX) / 2);
-      const left = items.filter((item) => item.x < splitX);
-      const right = items.filter((item) => item.x >= splitX);
+      const left = filtered.filter((item) => item.x < splitX);
+      const right = filtered.filter((item) => item.x >= splitX);
       return [...groupColumnLines(left), ...groupColumnLines(right)];
     }
   }
-  return groupColumnLines(items);
+  return groupColumnLines(filtered);
 }
 
 function parseSupervisorLine(
   line: string,
 ): { readonly name: string; readonly role: KsConservationRole } | null {
-  const match = SUPERVISOR_ENTRY.exec(words(line));
+  const cleanedLine = words(line);
+  const roleFirst = SUPERVISOR_ROLE_FIRST.exec(cleanedLine);
+  if (roleFirst) {
+    const role = normalizeRole(roleFirst[1] ?? '');
+    const rest = words(roleFirst[2] ?? '');
+    const parts = rest.split(',').map((part) => words(part));
+    if (!role || parts.length < 2 || parts.length > 3) return null;
+    const rawCity = parts.at(-1) ?? '';
+    if (rawCity === '' || /\d|@/u.test(rawCity) || looksPersonal(rawCity)) return null;
+    let rawName = parts[0] ?? '';
+    if (parts.length === 3) {
+      const mid = parts[1] ?? '';
+      if (GENERATION_SUFFIX.test(mid)) {
+        rawName = `${rawName} ${mid}`;
+      } else if (mid !== '' && !MIDDLE_TOKEN.test(mid)) {
+        return null;
+      }
+    }
+    const name = validSupervisorName(rawName);
+    return name ? { name, role } : null;
+  }
+
+  const match = SUPERVISOR_ROLE_LAST.exec(cleanedLine);
   if (!match) return null;
   const rawName = words(match[1] ?? '');
   const rawCity = words(match[2] ?? '');
