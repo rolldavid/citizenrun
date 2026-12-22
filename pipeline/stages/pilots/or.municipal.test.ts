@@ -233,7 +233,7 @@ describe('Oregon municipal family', () => {
       null,
       OR_MUNI_GENERAL,
       OR_MUNI_NONPARTISAN,
-      null,
+      { local: true },
     ]);
   });
 

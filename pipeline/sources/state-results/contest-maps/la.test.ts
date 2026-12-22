@@ -504,6 +504,25 @@ describe('Louisiana results contest map', () => {
     ).toBe('la-zachary-school');
     // Strips closed-primary party tails cleanly.
     expect(laContestText(row('PSC', 'District 1 - Democratic Party', null))).toBe('psc district 1');
+    // Multi-part judicial qualifiers, parishwide PEC, home-rule parish council, and unexpired terms.
+    expect(
+      resolveOffice(
+        row('District Judge', '19th Judicial District Court, ES 2, Subd. 1, Div. B', null),
+        laContext,
+      ),
+    ).toBe('la-jdc-19-div-b');
+    expect(resolveOffice(row('DPEC Member', 'Parishwide', 'Acadia'), laContext)).toBe(
+      'la-acadia-dpec-at-large',
+    );
+    expect(resolveOffice(row('Councilman', 'District 3', 'Acadia'), laContext)).toBe(
+      'la-acadia-pj-3',
+    );
+    expect(resolveOffice(row('Sheriff (Unexpired Term)', null, 'Jackson'), laContext)).toBe(
+      'la-jackson-sheriff',
+    );
+    expect(
+      resolveOffice(row('Member, School Board', 'Ward 1, District 5', 'Acadia'), laContext),
+    ).toBe('la-acadia-school-5');
   });
 
   it('rejects placeholders, propositions, millages, bonds, presidential tickets, and other states', () => {

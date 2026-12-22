@@ -55,8 +55,14 @@ special_districts:
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-508'
             quote: '(11) To employ and compensate such personnel as necessary to carry out the general fire protection and rescue program of the district;'
             citation: 'Neb. Rev. Stat. 35-508(11)'
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 60000
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=35-506
+          quote: '(3) The members of the board of directors of a rural or suburban fire protection district may receive up to fifty dollars for each meeting of the board, but not to exceed twelve meetings in any calendar year, and reimbursement for any actual expenses necessarily incurred as a direct result of their responsibilities and duties as members of the board engaged upon the business of the district.'
+          citation: 'Neb. Rev. Stat. § 35-506(3)'
         benefits: null
         eligibility:
           - kind: 'residency'

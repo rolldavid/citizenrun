@@ -22,6 +22,7 @@ import {
   parsePeople,
   parsePositions,
   placeJudges,
+  seatLabelFromJobTitle,
   seatedByOf,
   systemBunzip2,
 } from './courtlistener.ts';
@@ -715,6 +716,196 @@ describe('placing a judge by court and seat', () => {
         twice,
       ),
     ).toEqual({ unmatched: 'court_ambiguous', candidates: ['a', 'b'] });
+  });
+
+  it('extracts judicial seat labels from CourtListener job_title and matches MO, TX, WI, OH, SD and MD seats', () => {
+    expect(seatLabelFromJobTitle('Judge, Eastern District')).toBe('Eastern District');
+    expect(seatLabelFromJobTitle('Circuit Judge, Division 4')).toBe('Division 4');
+    expect(seatLabelFromJobTitle('Judge, District 1, Office 2')).toBe('District 1, Office 2');
+    expect(seatLabelFromJobTitle('Justice, Seat A')).toBe('Seat A');
+    expect(seatLabelFromJobTitle('Judge, District II')).toBe('District II');
+    expect(seatLabelFromJobTitle('Judge, At-Large')).toBe('At Large');
+    expect(seatLabelFromJobTitle('District of Columbia')).toBeNull();
+    expect(seatLabelFromJobTitle('District 1 and District 2')).toBeNull();
+    expect(seatLabelFromJobTitle('Judge (555-0199)')).toBeNull();
+
+    // Missouri Circuit Court without "Court" in office title, plus numbered division seats.
+    const moOffices: readonly JudicialOffice[] = [
+      {
+        slug: 'mo-circuit-1-judge',
+        officeTypeId: 'trial-judge',
+        title: 'Circuit Judge, Circuit 1',
+        label: null,
+      },
+      {
+        slug: 'mo-circuit-5-div-1',
+        officeTypeId: 'trial-judge',
+        title: 'Circuit Judge, Circuit 5, Division 1',
+        label: 'Division 1',
+      },
+      {
+        slug: 'mo-circuit-5-div-2',
+        officeTypeId: 'trial-judge',
+        title: 'Circuit Judge, Circuit 5, Division 2',
+        label: 'Division 2',
+      },
+      {
+        slug: 'mo-coa-eastern',
+        officeTypeId: 'state-appellate-judge',
+        title: 'Judge, Missouri Court of Appeals, Eastern District',
+        label: null,
+      },
+      {
+        slug: 'mo-coa-western',
+        officeTypeId: 'state-appellate-judge',
+        title: 'Judge, Missouri Court of Appeals, Western District',
+        label: null,
+      },
+    ];
+    expect(
+      matchJudge(
+        judge({
+          state: 'MO',
+          officeTypeId: 'trial-judge',
+          court: 'Missouri Circuit Court, 1st Judicial Circuit',
+          role: 'Judge',
+        }),
+        moOffices,
+      ),
+    ).toEqual({ slug: 'mo-circuit-1-judge', seatLabel: null });
+    expect(
+      matchJudge(
+        judge({
+          state: 'MO',
+          officeTypeId: 'trial-judge',
+          court: 'Missouri Circuit Court, 5th Judicial Circuit',
+          role: 'Judge',
+          seatLabel: 'Div. 2',
+        }),
+        moOffices,
+      ),
+    ).toEqual({ slug: 'mo-circuit-5-div-2', seatLabel: 'Div. 2' });
+    expect(
+      matchJudge(
+        judge({
+          state: 'MO',
+          officeTypeId: 'state-appellate-judge',
+          court: 'Missouri Court of Appeals',
+          role: 'Judge',
+          seatLabel: seatLabelFromJobTitle('Judge, Eastern District'),
+        }),
+        moOffices,
+      ),
+    ).toEqual({ slug: 'mo-coa-eastern', seatLabel: 'Eastern District' });
+
+    // Texas trial court omitting "Court" in office title.
+    const txOffices: readonly JudicialOffice[] = [
+      {
+        slug: 'tx-district-100',
+        officeTypeId: 'trial-judge',
+        title: 'District Judge, 100th Judicial District',
+        label: null,
+      },
+    ];
+    expect(
+      matchJudge(
+        judge({
+          state: 'TX',
+          officeTypeId: 'trial-judge',
+          court: 'Texas 100th Judicial District Court',
+          role: 'Judge',
+        }),
+        txOffices,
+      ),
+    ).toEqual({ slug: 'tx-district-100', seatLabel: null });
+
+    // Wisconsin Roman numeral districts.
+    const wiOffices: readonly JudicialOffice[] = ['I', 'II', 'III', 'IV'].map((roman, i) => ({
+      slug: `wi-coa-${String(i + 1)}`,
+      officeTypeId: 'state-appellate-judge',
+      title: `Judge of the Wisconsin Court of Appeals, District ${roman}`,
+      label: null,
+    }));
+    expect(
+      matchJudge(
+        judge({
+          state: 'WI',
+          officeTypeId: 'state-appellate-judge',
+          court: 'Wisconsin Court of Appeals',
+          role: 'Judge',
+          seatLabel: '2nd District',
+        }),
+        wiOffices,
+      ),
+    ).toEqual({ slug: 'wi-coa-2', seatLabel: '2nd District' });
+    // Lettered Seat I stays distinct from numeric #1.
+    expect(courtTokens('Justice of the Nevada Supreme Court, Seat I', 'Nevada')).toEqual([
+      'court',
+      'i',
+      'seat',
+      'supreme',
+    ]);
+
+    // Ohio Supreme Court Chief vs Associate bench disambiguation.
+    const ohOffices: readonly JudicialOffice[] = [
+      {
+        slug: 'oh-chief',
+        officeTypeId: 'state-appellate-judge',
+        title: 'Chief Justice of the Supreme Court of Ohio',
+        label: null,
+      },
+      {
+        slug: 'oh-justice',
+        officeTypeId: 'state-appellate-judge',
+        title: 'Justice of the Supreme Court of Ohio',
+        label: null,
+      },
+    ];
+    expect(
+      matchJudge(
+        judge({ state: 'OH', court: 'Supreme Court of Ohio', role: 'Associate Justice' }),
+        ohOffices,
+      ),
+    ).toEqual({ slug: 'oh-justice', seatLabel: null });
+    expect(
+      matchJudge(
+        judge({ state: 'OH', court: 'Supreme Court of Ohio', role: 'Chief Justice' }),
+        ohOffices,
+      ),
+    ).toEqual({ slug: 'oh-chief', seatLabel: null });
+    expect(
+      matchJudge(judge({ state: 'OH', court: 'Supreme Court of Ohio', role: null }), ohOffices),
+    ).toMatchObject({ unmatched: 'court_ambiguous' });
+
+    // South Dakota retention-labeled seats match when no non-retention twin exists.
+    const sdOffices: readonly JudicialOffice[] = [
+      {
+        slug: 'sd-sc-1',
+        officeTypeId: 'state-appellate-judge',
+        title: 'South Dakota Supreme Court Justice, First District (retention)',
+        label: null,
+      },
+    ];
+    expect(
+      matchJudge(
+        judge({ state: 'SD', court: 'South Dakota Supreme Court, 1st District', role: 'Justice' }),
+        sdOffices,
+      ),
+    ).toEqual({ slug: 'sd-sc-1', seatLabel: null });
+
+    // Normalized office.label comparison (`District 2` vs `Dist. 2` / `District II`).
+    const neOffices: readonly JudicialOffice[] = [1, 2].map((n) => ({
+      slug: `ne-supreme-${String(n)}`,
+      officeTypeId: 'state-appellate-judge',
+      title: `Judge of the Nebraska Supreme Court, Judicial District ${String(n)}`,
+      label: `District ${String(n)}`,
+    }));
+    expect(
+      matchJudge(
+        judge({ state: 'NE', court: 'Nebraska Supreme Court', seatLabel: 'Dist. II' }),
+        neOffices,
+      ),
+    ).toEqual({ slug: 'ne-supreme-2', seatLabel: 'Dist. II' });
   });
 
   it('counts a state with no offices without listing its judges', () => {

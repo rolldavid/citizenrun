@@ -72,8 +72,17 @@ function boardLabel(title: string, fips: string): { party: string; precinct: str
   let prefix: RegExpExecArray | null = null;
   let suffix: RegExpExecArray | null = null;
   switch (fips) {
+    case '39001':
+      prefix = /^CENTRAL COMMITTEE (DEM|REP) (.+)$/u.exec(title);
+      break;
     case '39009':
       suffix = /^(.+) (DEM|REP) CENTRAL COMM$/u.exec(title);
+      break;
+    case '39015':
+      prefix =
+        /^MEMBER OF COUNTY CENTRAL COMMITTEE\s*-\s*(DEMOCRATIC|REPUBLICAN)\s*-\s*(.+)$/u.exec(
+          title,
+        );
       break;
     case '39029':
       prefix = /^(DEM|REP) CENT COMM (.+)$/u.exec(title);
@@ -81,14 +90,28 @@ function boardLabel(title: string, fips: string): { party: string; precinct: str
     case '39077':
       prefix = /^CENTRAL COMMITTEE (DEM|REP) - (.+)$/u.exec(title);
       break;
+    case '39081':
+      prefix = /^MEMBER OF COUNTY CENTRAL COMMITTEE, (DEMOCRATIC|REPUBLICAN), (.+)$/u.exec(title);
+      break;
     case '39083':
       suffix = /^(.+) (DEM|REP) CENTRAL COMM\.?$/u.exec(title);
+      break;
+    case '39087':
+      suffix = /^(.+) - (DEM|REP) CENTRAL COMMITTEE$/u.exec(title);
+      break;
+    case '39101':
+      suffix = /^(.+) (DEM|REP) CC$/u.exec(title);
       break;
     case '39109':
       prefix = /^(DEM|REP) MEMBER OF COUNTY CENTRAL COMMITTEE (.+)$/u.exec(title);
       break;
     case '39145':
       prefix = /^(DEM|REP) CC (.+)$/u.exec(title);
+      break;
+    case '39153':
+      prefix = /^MEMBER (?:OF )?COUNTY CENTRAL COMMITTEE - (DEMOCRAT|REPUBLICAN) - (.+)$/u.exec(
+        title,
+      );
       break;
     default:
       return null;

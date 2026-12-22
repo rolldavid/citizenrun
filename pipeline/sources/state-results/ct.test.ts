@@ -181,7 +181,7 @@ describe('ct-sots-results search page and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 1,
+      parserVersion: 2,
     });
   });
 

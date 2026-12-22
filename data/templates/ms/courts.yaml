@@ -2612,7 +2612,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -2684,7 +2689,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -2756,7 +2766,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -2828,7 +2843,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -2900,7 +2920,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -2972,7 +2997,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3044,7 +3074,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3116,7 +3151,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3188,7 +3228,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3260,7 +3305,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3332,7 +3382,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3404,7 +3459,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3476,7 +3536,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3548,7 +3613,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3620,7 +3690,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3692,7 +3767,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3764,7 +3844,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3836,7 +3921,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3908,7 +3998,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -3980,7 +4075,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -4052,7 +4152,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -4124,7 +4229,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -4196,7 +4306,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -4268,7 +4383,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -4340,7 +4460,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: housing-court
+        relevance: 2
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'And in addition to the jurisdiction heretofore exercised by the chancery court in suits to try title and to cancel deeds and other clouds upon title to real estate, it shall have jurisdiction in such cases to decree possession, and to displace possession; to decree rents and compensation for improvements and taxes;'
+        citation: 'Miss. Const. art. 6, § 160'
     pay:
       kind: salary
       amount_cents: 15800000
@@ -5049,7 +5174,12 @@ government_types:
           source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
           quote: The board of supervisors shall establish single member election districts in the county for the nonpartisan election of each of the justice court judges
           citation: Miss. Code Ann. § 9-11-2(2)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+            quote: 'The justice court shall have jurisdiction concurrent with the circuit court over all crimes whereof the punishment prescribed does not extend beyond a fine and imprisonment in the county jail;'
+            citation: 'Miss. Const. art. 6, § 171'
         pay: null
         pay_range: null
         benefits: null
@@ -5124,8 +5254,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5202,8 +5338,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5280,8 +5422,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5358,8 +5506,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5436,8 +5590,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5514,8 +5674,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5592,8 +5758,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5670,8 +5842,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5748,8 +5926,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age
@@ -5826,8 +6010,14 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
             quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
             citation: Miss. Code Ann. § 9-9-21(1)
-        pay: null
-        pay_range: null
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 15700000
+          source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1752SG.htm
+          quote: 'the county court judge shall receive an annual salary payable monthly out of the county treasury in an amount not to exceed One Thousand Dollars ($1,000.00) less than the salary which is now or shall hereafter be provided for circuit and chancery judges of this state, in the discretion of the board of supervisors of said county;'
+          citation: 'Miss. Code Ann. § 9-9-11(1); § 25-3-35(3)'
         benefits: null
         eligibility:
           - kind: min_age

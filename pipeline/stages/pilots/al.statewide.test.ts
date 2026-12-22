@@ -547,9 +547,19 @@ describe('Alabama statute pass, statewide', () => {
     expect(powerRows('State Treasurer of Alabama').map((r) => r[0])).toEqual([
       'public-fund-investment',
     ]);
-    // The chambers keep their national defaults: the Constitution gives them no power an id names
-    // beyond lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

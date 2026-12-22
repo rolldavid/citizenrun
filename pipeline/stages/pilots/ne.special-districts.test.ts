@@ -463,9 +463,9 @@ describe('Nebraska statute pass, special-district', () => {
     expect(pay(LINCOLN_AIRPORT)).toEqual(['none', 0, 'year', 0]);
     // 39-1606(3): five dollars a meeting.
     expect(pay(HIDDEN_VALLEY_ROAD)).toEqual(['per_meeting', 500, 'meeting', null]);
-    // 35-506(3) gives fire directors only a ceiling ("up to fifty dollars for each meeting"), so
-    // the template writes no pay; the maximum belongs to the state's statute pay file (O-C).
-    expect(entry('fire-protection-directors').pay).toBeNull();
+    // 35-506(3) gives fire directors a local pay ceiling ("up to fifty dollars for each meeting"),
+    // so the entry marks pay as locally set while the expanded office carries no fixed rate.
+    expect(entry('fire-protection-directors').pay).toEqual({ local: true });
     expect(pay(GOTHENBURG_FIRE)).toEqual([null, null, null, null]);
   });
 });

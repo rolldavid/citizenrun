@@ -223,8 +223,8 @@ describe('CT statewide family', () => {
       ],
       ['Treasurer of Connecticut', 'state-treasurer', STATE_DISTRICT, 1],
     ]);
-    // Pay is tied to judges' salaries the template does not hold: no value.
-    expect(stateOffice('Governor of Connecticut').pay_annual_cents).toBeNull();
+    // CGS § 3-2(a) & § 51-47(a)(1)(A): Governor receives the Chief Justice rate in effect Jan. 4, 2023.
+    expect(stateOffice('Governor of Connecticut').pay_annual_cents).toBe(22671100);
     // Stage 2's offices: one per SLDU and SLDL district, five House seats and two Senate seats.
     const count = (type: string) =>
       units.knownRefs.filter((ref) => ref.office_type_id === type).length;

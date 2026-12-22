@@ -63,6 +63,8 @@ export const AZ_SEARCH_PAGE = 'https://seethemoney.az.gov/Reporting/AdvancedSear
 export const AZ_EXPORT_URL = 'https://seethemoney.az.gov/Reporting/ExportReport/';
 /** The income export of every office measured 27 to 47 MB a cycle on 2026-12-21. */
 export const AZ_MAX_BYTES = 200_000_000;
+/** Extended pre-answer headers timeout for slow server-side CSV exports on seethemoney.az.gov. */
+export const AZ_EXPORT_HEADERS_TIMEOUT_MS = 120_000;
 /** Default daily request budget per run to stay within the host's 2,000-a-day cap. */
 export const AZ_DAILY_REQUEST_CAP = 2_000;
 /** Retries for a timeout before the server begins answering (zero bytes read). */
@@ -908,6 +910,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
     ctx: RunContext,
     url: string,
     consume: (body: Readable) => Promise<void>,
+    headersTimeoutMs?: number,
   ): Promise<void> => {
     const state = { answered: false };
     let result: StreamResult | null = null;
@@ -917,7 +920,13 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
       }
       requests += 1;
       result = await ctx.fetcher.stream(
-        { url, class: 'dataset', state: AZ_STATE, maxBytes: AZ_MAX_BYTES },
+        {
+          url,
+          class: 'dataset',
+          state: AZ_STATE,
+          maxBytes: AZ_MAX_BYTES,
+          ...(headersTimeoutMs === undefined ? {} : { headersTimeoutMs }),
+        },
         async (body) => {
           state.answered = true;
           await consume(body);
@@ -1056,6 +1065,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
               throw new AzFieldsChanged(AZ_DATASET_ID, missing);
             }
           },
+          AZ_EXPORT_HEADERS_TIMEOUT_MS,
         );
         let rows = 0;
         for (const office of offices) {
@@ -1158,6 +1168,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
                 throw new AzFieldsChanged(AZ_DATASET_ID, missing);
               }
             },
+            AZ_EXPORT_HEADERS_TIMEOUT_MS,
           );
         }
         bump(cycleDropped, 'malformed_line', cycleCounts.malformed);

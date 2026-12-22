@@ -1187,7 +1187,8 @@ government_types:
         track_set: ri_muni_unresolved
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -4836,7 +4837,8 @@ government_types:
         track_set: ri_muni_unresolved
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

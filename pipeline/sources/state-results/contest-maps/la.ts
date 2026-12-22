@@ -90,13 +90,18 @@ function group(m: RegExpExecArray, name: string): string {
   return m.groups?.[name] ?? '';
 }
 
-/** Normalised contest text combining office and district text, with closed-primary party tails removed. */
+/** Trailing unexpired/term/special modifiers on Louisiana contest titles. */
+const TERM_MODIFIER =
+  /(?:\s*\((?:unexpired|partial|special|\d+[- ]year)(?:\s+term)?\)|\s+(?:unexpired|partial)\s+(?:\d+[- ]year\s+)?term)$/u;
+
+/** Normalised contest text combining office and district text, with closed-primary party and term tails removed. */
 export function laContestText(row: AllowedFilingRow): string {
   const combined =
     row.district_text === null ? row.office_text : `${row.office_text} ${row.district_text}`;
   return normaliseOfficeText(combined)
     .replace(PARTY_SUFFIX, '')
     .replace(PARTY_PAREN_OR_CODE, '')
+    .replace(TERM_MODIFIER, '')
     .trim();
 }
 
@@ -445,7 +450,7 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
   {
     id: 'district-court-judge',
     test: rx(
-      String.raw`(?:district (?:court )?judge|judge,? district court),?\s+(?:(?<jd>\d{1,2}(?:st|nd|rd|th)|[a-z-]+) (?:judicial district(?: court)?|jdc)|(?:judicial district(?: court)?|jdc) (?<jd2>\d{1,2}))(?:(?:,?\s+(?:es|election section|subdistrict|subd\.?)\s+[a-z0-9-]+)?(?:,?\s+(?:div(?:ision|\.)?)\s+(?<div>[a-z0-9]+))?)?`,
+      String.raw`(?:district (?:court )?judge|judge,? district court),?\s+(?:(?<jd>\d{1,2}(?:st|nd|rd|th)|[a-z-]+) (?:judicial district(?: court)?|jdc)|(?:judicial district(?: court)?|jdc) (?<jd2>\d{1,2}))(?:(?:,?\s+(?:es|election section)\s+[a-z0-9-]+)?(?:,?\s+(?:subdistrict|subd\.?)\s+[a-z0-9-]+)?(?:,?\s+(?:div(?:ision|\.)?|sec(?:tion|\.)?)\s+(?<div>[a-z0-9]+))?)?`,
     ),
     resolve: (m, row, parse) => {
       const num = judicialDistrictNumber(group(m, 'jd') || group(m, 'jd2'));
@@ -554,7 +559,7 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
   {
     id: 'parish-council',
     test: rx(
-      String.raw`(?:(?<parish>.+?) (?:parish )?)?(?:(?:parish council|police jury)(?: member|man|woman)?|police juror|parish council(?:man|woman|member))(?:,? (?:at[- ]large|(?<kind>district|dist\.?|ward) 0*(?<seat>[a-z0-9]+)))?`,
+      String.raw`(?!.*\b(?:city|town|village) of\b)(?:(?<parish>.+?) (?:parish )?)?(?:(?:parish council|police jury)(?: member|man|woman)?|police juror|parish council(?:man|men|woman|women| ?members?)|(?:council ?members?|council(?:man|men|woman|women)|commissioners?))(?:,? (?:at[- ]large|(?<kind>district|dist\.?|ward|division|div\.?) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?:parish of .+?))?`,
     ),
     resolve: (m, row, parse) => {
       const candidates = officesIn(
@@ -564,7 +569,12 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
       );
       const seat = group(m, 'seat');
       if (seat !== '') {
-        const label = group(m, 'kind').startsWith('ward') ? 'ward' : 'district';
+        const kind = group(m, 'kind');
+        const label = kind.startsWith('ward')
+          ? 'ward'
+          : kind.startsWith('div')
+            ? 'division'
+            : 'district';
         const suffix = `${label} ${/^\d+$/u.test(seat) ? String(Number(seat)) : seat.toLowerCase()}`;
         return pickOne(
           candidates.filter((office) => normaliseOfficeText(office.title).endsWith(suffix)),
@@ -592,10 +602,10 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
   {
     id: 'parish-executive-committee',
     test: rx(
-      String.raw`(?:member,? )?(?<party>dpec|rpec|(?:democratic|republican) parish executive committee)(?: member)?,?\s+(?:member )?at[- ]large`,
+      String.raw`(?:member,? )?(?<party>dpec|rpec|(?:democratic|republican) parish executive committee)(?: member)?,?\s+(?:(?:member )?at[- ]large|parishwide)(?:,? (?:parish of )?(?<parish>.+?)(?: parish)?)?`,
     ),
     resolve: (m, row, parse) => {
-      const wantedParish = parishKey(row.jurisdiction_text ?? '');
+      const wantedParish = parishKey(group(m, 'parish') || (row.jurisdiction_text ?? ''));
       if (wantedParish === '') return null;
       const partyWord = group(m, 'party').startsWith('d') ? 'democratic' : 'republican';
       return pickOne(
@@ -614,7 +624,7 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
   {
     id: 'school-board',
     test: rx(
-      String.raw`(?:(?<parish>.+?) parish )?(?:member,? )?school board(?: member)?(?:,? (?:at[- ]large|(?<kind>district|dist\.?|ward) 0*(?<seat>[a-z0-9]+)))?(?:,? (?:city|town) of (?<city>.+))?`,
+      String.raw`(?:(?<parish>.+?) parish )?(?:member,? )?school board(?: member)?(?:,? (?:at[- ]large|(?:ward \d{1,2},?\s+)?(?<kind>district|dist\.?|ward|subdistrict|subd\.?) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?:city|town) of (?<city>.+))?`,
     ),
     resolve: (m, row, parse) => {
       const city = group(m, 'city');
@@ -687,7 +697,7 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
   {
     id: 'municipal',
     test: rx(
-      String.raw`(?<role>mayor(?:-president)?|chief of police|council ?members?|council(?:man|men|woman|women)|alder(?:man|men|woman|women))(?:,? (?:(?<atlarge>at[- ]large)|(?<kind>district|dist\.?|ward|division|div\.?) 0*(?<seat>[a-z0-9]+)))?(?:,? (?<place>(?:city|town|village) of .+))?`,
+      String.raw`(?<role>mayor(?:-president)?|chief of police|council ?members?|council(?:man|men|woman|women)|alder(?:man|men|woman|women))(?:,? (?:(?<atlarge>at[- ]large)(?:,? (?:division|div\.?) (?<atdiv>[a-z0-9]+))?|(?:single member )?(?<kind>district|dist\.?|ward|division|div\.?|subdistrict|subd\.?|seat) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?<place>(?:city|town|village) of .+))?`,
     ),
     resolve: (m, row, parse) => {
       const role = group(m, 'role');

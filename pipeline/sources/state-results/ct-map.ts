@@ -1,5 +1,6 @@
 // Connecticut ElectionStats reports district numbers separately. A district contained
 // in one town can also carry that town's name in the reporting-place field.
+import { novemberElectionDay } from '@citizenrun/rules';
 import type { ElectionKind } from '@citizenrun/shared';
 import type { ParseContext } from '../../filings/types.ts';
 import type { ResolvedResultContest } from './contest.ts';
@@ -32,11 +33,27 @@ const districts = new Map([
 const statewide = new Map<string, readonly [string, string]>([
   ['Governor', ['governor', 'Governor of Connecticut']],
   ['Governor and Lieutenant Governor', ['governor', 'Governor of Connecticut']],
+  ['Lieutenant Governor', ['statewide-executive-other', 'Lieutenant Governor of Connecticut']],
   ['Secretary of the State', ['secretary-of-state', 'Secretary of the State of Connecticut']],
   ['Treasurer', ['state-treasurer', 'Treasurer of Connecticut']],
   ['Comptroller', ['state-treasurer', 'Comptroller of Connecticut']],
   ['Attorney General', ['attorney-general', 'Attorney General of Connecticut']],
 ]);
+
+// Reviewed Connecticut statewide primary dates (CGS § 9-423).
+const primaryDates = new Set([
+  '2018-08-14',
+  '2020-08-11',
+  '2022-08-09',
+  '2024-08-13',
+  '2026-08-11',
+]);
+
+function ctParty(label: string | null): 'democratic' | 'republican' | null {
+  if (label === 'Democratic') return 'democratic';
+  if (label === 'Republican') return 'republican';
+  return null;
+}
 
 // The Secretary's November municipal election calendars (CGS §§ 9-164, 9-173).
 // ElectionStats calls the 2023 municipal ballot General. Do not accept a
@@ -133,10 +150,10 @@ const probateDistricts = new Map<number, ProbateSpec>([
 ]);
 
 const BAA_CONTEST =
-  /^Board of Assessment Appeals(?: (?:Full Term|(To Fill Vacancy(?: for (?:Two|Four) Years)?)))?$/u;
+  /^Board of Assessment Appeals(?: (?:(?:Full )?(?:(?:Two|Four) Year )?Term(?: (?:Two|Four) Years)?|(To Fill Vacancy(?: for (?:Two|Four) Years)?)))?$/u;
 const SELECTMAN_CONTEST =
-  /^(?:Board of Selectmen|Selectman(?: (?:Board of Selectman|Select Board|(?:Full )?(?:Two|Four) Year Term))?)$/u;
-const REGISTRAR_CONTEST = /^Registrar of Voters(?: (To Fill Vacancy.*))?$/u;
+  /^(?:Board of Selectmen|Select(?:m[ae]n|wom[ae]n)(?: (?:Board of Selectm[ae]n|Select Board|(?:Full )?(?:Two|Four) Year Term|(To Fill Vacancy.*)))?)$/u;
+const REGISTRAR_CONTEST = /^Registrars? of Voters(?: (To Fill Vacancy.*))?$/u;
 const PROBATE_CONTEST = /^Judge of Probate(?: (To Fill Vacancy.*))?$/u;
 
 function hasNamedVotes(tally: ContestTally): boolean {
@@ -153,10 +170,20 @@ function bindCtElection(
   electionDate: string,
   kind: ElectionKind,
   parse: ParseContext,
+  party: 'democratic' | 'republican' | null = null,
 ): ResolvedResultContest | null {
   const calendar = parse.elections.filter(
     (e) => e.officeSlug === officeSlug && e.date === electionDate,
   );
+  if (party !== null) {
+    const same = calendar.filter((e) => e.kind === kind && e.party === party);
+    if (
+      calendar.length &&
+      (same.length !== 1 || !same[0]?.key || calendar.some((e) => e.kind !== kind || !e.party))
+    )
+      return null;
+    return { officeSlug, kind, party, electionKey: same[0]?.key ?? null };
+  }
   const [election] = calendar;
   if (
     calendar.length > 1 ||
@@ -193,19 +220,26 @@ function bindCtMultiSeat(
     parse.state !== 'CT' ||
     !parse.today ||
     electionDate > parse.today ||
-    tally.partyText !== null ||
     !tally.electionLabel ||
     !hasNamedVotes(tally)
   )
     return null;
 
-  // Judge of Probate: 54 statutory districts on even-year generals and odd-year vacancies.
+  const primaryParty = tally.electionLabel === 'Primary' ? ctParty(tally.partyText) : null;
+  if (tally.electionLabel === 'Primary' && primaryParty === null) return null;
+  if (tally.electionLabel !== 'Primary' && tally.partyText !== null) return null;
+
+  // Judge of Probate: 54 statutory districts on even-year generals, primaries, and odd-year vacancies.
   const probateMatch = PROBATE_CONTEST.exec(tally.contestName);
   if (probateMatch) {
     const isVacancy = probateMatch[1] !== undefined;
+    const isPrimary = primaryParty !== null && primaryDates.has(electionDate) && !isVacancy;
     const validLabel =
+      isPrimary ||
       tally.electionLabel === 'General' ||
-      (isVacancy && municipalDates.get(electionDate) === tally.electionLabel);
+      (isVacancy &&
+        (tally.electionLabel === 'Special' ||
+          municipalDates.get(electionDate) === tally.electionLabel));
     if (!validLabel || !tally.districtText || !singleSeatVotes(tally)) return null;
     const distMatch = /^0*([1-9]|[1-4]\d|5[0-4])$/u.exec(tally.districtText.trim());
     const num = distMatch?.[1] === undefined ? null : Number(distMatch[1]);
@@ -235,7 +269,13 @@ function bindCtMultiSeat(
     }
     const [office] = matches;
     if (!office || matches.length !== 1) return null;
-    return bindCtElection(office.slug, electionDate, isVacancy ? 'special' : 'general', parse);
+    return bindCtElection(
+      office.slug,
+      electionDate,
+      isPrimary ? 'primary' : isVacancy ? 'special' : 'general',
+      parse,
+      isPrimary ? primaryParty : null,
+    );
   }
 
   const place = tally.jurisdictionText;
@@ -245,8 +285,11 @@ function bindCtMultiSeat(
   const regMatch = REGISTRAR_CONTEST.exec(tally.contestName);
   if (regMatch) {
     const isVacancy = regMatch[1] !== undefined;
+    const isPrimary = primaryParty !== null && primaryDates.has(electionDate) && !isVacancy;
     const validLabel =
-      tally.electionLabel === 'General' || municipalDates.get(electionDate) === tally.electionLabel;
+      isPrimary ||
+      tally.electionLabel === 'General' ||
+      municipalDates.get(electionDate) === tally.electionLabel;
     if (!validLabel || tally.districtText !== place) return null;
     const unit = findCtPlace(parse, place, null);
     if (!unit) return null;
@@ -261,11 +304,18 @@ function bindCtMultiSeat(
     );
     const [office] = matches;
     if (!office || matches.length !== 1) return null;
-    return bindCtElection(office.slug, electionDate, isVacancy ? 'special' : 'general', parse);
+    return bindCtElection(
+      office.slug,
+      electionDate,
+      isPrimary ? 'primary' : isVacancy ? 'special' : 'general',
+      parse,
+      isPrimary ? primaryParty : null,
+    );
   }
 
   // Remaining offices below are regular November municipal elections (odd years).
-  if (municipalDates.get(electionDate) !== tally.electionLabel) return null;
+  if (primaryParty !== null || municipalDates.get(electionDate) !== tally.electionLabel)
+    return null;
 
   // Board of Assessment Appeals (towns, CGS § 9-199; excludes Alternates).
   const baaMatch = BAA_CONTEST.exec(tally.contestName);
@@ -287,7 +337,8 @@ function bindCtMultiSeat(
   }
 
   // Selectman / Board of Selectmen (towns under 10,000 pop, CGS § 9-188).
-  if (SELECTMAN_CONTEST.test(tally.contestName) && tally.districtText === place) {
+  const selectmanMatch = SELECTMAN_CONTEST.exec(tally.contestName);
+  if (selectmanMatch && tally.districtText === place) {
     const unit = findCtPlace(parse, place, 'township');
     if (!unit || unit.name !== place + ' town') return null;
     const title = 'Selectman, ' + unit.name;
@@ -300,7 +351,8 @@ function bindCtMultiSeat(
     );
     const [office] = matches;
     if (!office || matches.length !== 1) return null;
-    return bindCtElection(office.slug, electionDate, 'general', parse);
+    const kind: ElectionKind = selectmanMatch[1] !== undefined ? 'special' : 'general';
+    return bindCtElection(office.slug, electionDate, kind, parse);
   }
 
   // Hartford and Waterbury verified charter offices (non-placeholder in ct/municipal.yaml & ct/schools.yaml).
@@ -397,6 +449,27 @@ function bindCtMultiSeat(
         ? bindCtElection(office.slug, electionDate, 'general', parse)
         : null;
     }
+    if (
+      (tally.contestName === 'Town Clerk' || tally.contestName === 'City Clerk') &&
+      tally.districtText === 'Waterbury' &&
+      singleSeatVotes(tally)
+    ) {
+      const title =
+        tally.contestName === 'Town Clerk'
+          ? 'Town clerk, Waterbury city'
+          : 'City clerk, Waterbury city';
+      const matches = parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'city-officer' &&
+          o.title === title &&
+          !o.placeholder,
+      );
+      const [office] = matches;
+      return office && matches.length === 1
+        ? bindCtElection(office.slug, electionDate, 'general', parse)
+        : null;
+    }
   }
 
   return null;
@@ -484,51 +557,71 @@ export function resolveCtGeneral(
   if (multi) return multi;
   if (
     parse.state === 'CT' &&
-    tally.electionLabel === 'General' &&
-    tally.partyText === null &&
     tally.districtText === null &&
     tally.jurisdictionText === null &&
     (tally.magnitude === null || tally.magnitude === 1)
   ) {
-    if (tally.contestName === 'United States Senator') {
-      const cls = senateClassOfYear(Number(electionDate.slice(0, 4)));
-      if (cls === null) return null;
-      const matches = parse.offices.filter(
-        (o) =>
-          o.jurisdictionKey === 'state:CT' &&
-          o.officeTypeId === 'us-senate' &&
-          o.title === `U.S. Senator, Class ${String(cls)}` &&
-          o.seats === 1 &&
-          !o.placeholder,
-      );
-      const [office] = matches;
-      return office && matches.length === 1 ? bindGeneral(office.slug, electionDate, parse) : null;
-    }
-    const sw = statewide.get(tally.contestName);
-    if (sw !== undefined) {
-      const [type, title] = sw;
-      const matches = parse.offices.filter(
-        (o) =>
-          o.jurisdictionKey === 'state:CT' &&
-          o.officeTypeId === type &&
-          o.title === title &&
-          o.seats === 1 &&
-          !o.placeholder,
-      );
-      const [office] = matches;
-      return office && matches.length === 1 ? bindGeneral(office.slug, electionDate, parse) : null;
+    const isGeneral = tally.electionLabel === 'General' && tally.partyText === null;
+    const primaryParty =
+      tally.electionLabel === 'Primary' && primaryDates.has(electionDate)
+        ? ctParty(tally.partyText)
+        : null;
+    if (isGeneral || (primaryParty !== null && singleSeatVotes(tally))) {
+      if (tally.contestName === 'United States Senator') {
+        const cls = senateClassOfYear(Number(electionDate.slice(0, 4)));
+        if (cls === null) return null;
+        const matches = parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === 'state:CT' &&
+            o.officeTypeId === 'us-senate' &&
+            o.title === `U.S. Senator, Class ${String(cls)}` &&
+            o.seats === 1 &&
+            !o.placeholder,
+        );
+        const [office] = matches;
+        if (!office || matches.length !== 1) return null;
+        return isGeneral
+          ? bindGeneral(office.slug, electionDate, parse)
+          : bindCtElection(office.slug, electionDate, 'primary', parse, primaryParty);
+      }
+      const sw = statewide.get(tally.contestName);
+      if (sw !== undefined) {
+        const [type, title] = sw;
+        const matches = parse.offices.filter(
+          (o) =>
+            o.jurisdictionKey === 'state:CT' &&
+            o.officeTypeId === type &&
+            o.title === title &&
+            o.seats === 1 &&
+            !o.placeholder,
+        );
+        const [office] = matches;
+        if (!office || matches.length !== 1) return null;
+        return isGeneral
+          ? bindGeneral(office.slug, electionDate, parse)
+          : bindCtElection(office.slug, electionDate, 'primary', parse, primaryParty);
+      }
     }
   }
   const race = districts.get(tally.contestName);
   const number = tally.districtText;
+  const year = Number(electionDate.slice(0, 4));
+  const isRegularEvenGeneral =
+    Number.isInteger(year) && year % 2 === 0 && electionDate === novemberElectionDay(year);
+  const isSpecial =
+    tally.electionLabel === 'Special' &&
+    !isRegularEvenGeneral &&
+    (race?.type === 'state-house' || race?.type === 'state-senate') &&
+    electionDate >= '2022-03-01' &&
+    electionDate <= parse.today &&
+    singleSeatVotes(tally);
   if (
     parse.state !== 'CT' ||
-    electionDate < '2022-11-08' ||
-    tally.electionLabel !== 'General' ||
+    (!isSpecial && (electionDate < '2022-11-08' || tally.electionLabel !== 'General')) ||
     tally.partyText !== null ||
     (tally.magnitude !== null && tally.magnitude !== 1) ||
     !race ||
-    (race.type !== 'state-house' && tally.jurisdictionText !== null) ||
+    (race.type !== 'state-house' && !isSpecial && tally.jurisdictionText !== null) ||
     !number ||
     !/^[1-9]\d{0,2}$/u.test(number) ||
     Number(number) > race.last
@@ -547,8 +640,11 @@ export function resolveCtGeneral(
     matches.length !== 1 ||
     !office ||
     office.seats !== 1 ||
+    office.placeholder ||
     office.title !== race.title + ' ' + number
   )
     return null;
-  return bindGeneral(office.slug, electionDate, parse);
+  return isSpecial
+    ? bindCtElection(office.slug, electionDate, 'special', parse)
+    : bindGeneral(office.slug, electionDate, parse);
 }

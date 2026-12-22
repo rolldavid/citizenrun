@@ -637,9 +637,19 @@ describe('North Dakota statute pass, statewide', () => {
     );
     // The retirement board shares the fund's investment with the State Investment Board.
     expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);
-    // The chambers write no powers, so they keep their type's national defaults: the
-    // Constitution grants them no power an id names beyond lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
     expect([...(defaults.get('state-senate') ?? [])]).toEqual([
       ['state-legislation', 2],
       ['state-health-law', 2],

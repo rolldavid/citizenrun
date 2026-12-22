@@ -81,7 +81,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
             quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
             citation: "RSA 41:9, VII, the selectmen's duty the district commissioners hold by RSA 52:8"
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -130,7 +131,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
             quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
             citation: 'RSA 670:11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -179,7 +181,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
             quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
             citation: 'RSA 670:11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -228,7 +231,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
             quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
             citation: "RSA 41:29, IV, the town treasurer's duty the district treasurer holds by RSA 52:8"
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -311,7 +315,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
             quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
             citation: "RSA 41:9, VII, the selectmen's duty the district commissioners hold by RSA 52:8"
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -360,7 +365,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
             quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
             citation: 'RSA 670:11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -409,7 +415,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
             quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
             citation: 'RSA 670:11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -458,7 +465,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
             quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
             citation: "RSA 41:29, IV, the town treasurer's duty the district treasurer holds by RSA 52:8"
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -558,7 +566,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
             quote: 'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.'
             citation: "RSA 41:9, VII, the selectmen's duty the district commissioners hold by RSA 52:8"
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -607,7 +616,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
             quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
             citation: 'RSA 670:11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -656,7 +666,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm'
             quote: 'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.'
             citation: 'RSA 670:11'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -705,7 +716,8 @@ special_districts:
             source_url: 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm'
             quote: 'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.'
             citation: "RSA 41:29, IV, the town treasurer's duty the district treasurer holds by RSA 52:8"
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

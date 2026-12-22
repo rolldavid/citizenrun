@@ -1060,7 +1060,13 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
             quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
             citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
-        pay: null
+        pay:
+          kind: 'stipend'
+          amount_cents: 360000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-04&enactments=false'
+          quote: '(a) Each nonstudent member of the Harford County Board is entitled to receive $3,600 annually for travel and other expenses related to the performance of duties as a member of the board.'
+          citation: 'Md. Code, Educ. § 3-6A-04(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -1361,7 +1367,13 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
             quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
             citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 2500000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-902&enactments=false'
+          quote: '(1) An elected member of the county board is entitled to receive: (i) $25,000 annually as compensation; or (ii) An annual salary set through legislation based on the recommendations of the Montgomery County Board of Education Compensation Commission in accordance with Title 28, Subtitle 1A of the Local Government Article.'
+          citation: 'Md. Code, Educ. § 3-902(b)(1)'
         pay_range: null
         benefits: null
         eligibility:

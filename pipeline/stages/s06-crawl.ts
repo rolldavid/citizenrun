@@ -44,7 +44,7 @@ import { SCHOOL_ASSETS } from '../lib/fetch/school-page.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { prioritizeBodies, readPriorities } from '../ops/office-priority.ts';
-import { loadStateBodies } from './local/bodies.ts';
+import { loadStateBodies, resolveBodyOffices } from './local/bodies.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 
 /** Inside the job's 360-minute limit, leaving time to write the outputs. */
@@ -453,10 +453,10 @@ class CrawlRun {
   /** The kept-page values of a body's page: the body's offices of its unit as refs. */
   bodyKept(entry: BodyPageEntry): Omit<KeptPage, 'rawSha256' | 'kind' | 'url'> {
     const unit = entry.body.unit_key;
-    const types = new Set(entry.body.office_type_ids);
-    const slugs = this.inputs.offices
-      .filter((office) => office.jurisdiction_key === unit && types.has(office.office_type_id))
-      .map((office) => office.slug);
+    const unitOffices = this.inputs.offices
+      .filter((office) => office.jurisdiction_key === unit)
+      .map((office) => ({ slug: office.slug, officeTypeId: office.office_type_id }));
+    const slugs = resolveBodyOffices(entry.body, unitOffices).offices.map((office) => office.slug);
     return {
       state: this.state,
       jurisdictionKey: unit,
@@ -729,7 +729,10 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         ...rosterUrls,
       ]);
       const refs = new Map(inputs.officeRefs.map((ref) => [ref.slug, ref]));
-      const types = new Set<string>();
+      const activeOfficesByUnit = new Map<
+        string,
+        { readonly slug: string; readonly officeTypeId: string }[]
+      >();
       for (const office of inputs.offices) {
         const ref = refs.get(office.slug);
         if (
@@ -740,11 +743,15 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           ref.office_type_id !== office.office_type_id
         )
           continue;
-        types.add(office.jurisdiction_key + '|' + office.office_type_id);
+        const list = activeOfficesByUnit.get(office.jurisdiction_key) ?? [];
+        list.push({ slug: office.slug, officeTypeId: office.office_type_id });
+        activeOfficesByUnit.set(office.jurisdiction_key, list);
       }
       const eligible = new Set(
-        bodies.filter((body) =>
-          body.office_type_ids.some((type) => types.has(body.unit_key + '|' + type)),
+        bodies.filter(
+          (body) =>
+            resolveBodyOffices(body, activeOfficesByUnit.get(body.unit_key) ?? []).offices.length >
+            0,
         ),
       );
       const first = new Map<GoverningBodyRow, { url: string; role: number; checked: string }>();

@@ -387,10 +387,14 @@ describe('the Texas pilot expansion', () => {
     for (const ref of statewide) {
       const office = run.expand.offices.find((o) => o.slug === ref.slug);
       expect(office, ref.slug).toBeDefined();
+      const expected =
+        ref.slug === 'tx-texas-lieutenant-governor'
+          ? ['salary', 720000, 720000]
+          : [null, null, null];
       expect(
         [office?.pay_kind, office?.pay_amount_cents, office?.pay_annual_cents],
         ref.slug,
-      ).toEqual([null, null, null]);
+      ).toEqual(expected);
     }
   });
 

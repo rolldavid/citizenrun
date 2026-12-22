@@ -1,14 +1,20 @@
 // Only counties whose current committee report, form and supported precinct labels were checked.
 export const ohioCommitteeCounties = new Map([
+  ['39001', 'Adams'],
   ['39009', 'Athens'],
+  ['39015', 'Brown'],
   ['39023', 'Clark'],
   ['39029', 'Columbiana'],
   ['39041', 'Delaware'],
   ['39045', 'Fairfield'],
   ['39077', 'Huron'],
+  ['39081', 'Jefferson'],
   ['39083', 'Knox'],
+  ['39087', 'Lawrence'],
   ['39089', 'Licking'],
+  ['39101', 'Marion'],
   ['39109', 'Miami'],
   ['39129', 'Pickaway'],
   ['39145', 'Scioto'],
+  ['39153', 'Summit'],
 ]);
