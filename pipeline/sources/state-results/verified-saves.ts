@@ -12,11 +12,14 @@ import type { ResultsSourceId, StateResultsSource, StoredExport } from './types.
 
 const ITEMS = {
   AK: 'ak-doe-results-precinct',
-  MI: 'mi-sos-results-files',
-  OK: 'ok-sos-results-exports',
-  LA: 'la-sos-results-workbooks',
+  FL: 'fl-dos-results-files',
   HI: 'hi-election-results-media',
+  LA: 'la-sos-results-workbooks',
   MD: 'md-sbe-results-files',
+  MI: 'mi-sos-results-files',
+  MN: 'mn-sos-results-files',
+  NE: 'ne-sos-results-exports',
+  OK: 'ok-sos-results-exports',
 } as const;
 
 type Reviewed = {
@@ -102,10 +105,14 @@ export const REVIEWED_EXPORTS: readonly Reviewed[] = [...SAMPLED_EXPORTS, ...REV
 export function canReadStored(source: StateResultsSource): boolean {
   return (
     source.status === 'export' ||
-    (source.status === 'terms' && source.state === 'HI' && source.id === 'hi-oe-results') ||
+    (source.status === 'terms' &&
+      ((source.state === 'HI' && source.id === 'hi-oe-results') ||
+        (source.state === 'FL' && source.id === 'fl-dos-results') ||
+        (source.state === 'NE' && source.id === 'ne-sos-results'))) ||
     (source.status === 'robots' &&
       ((source.state === 'OK' && source.id === 'ok-sos-results') ||
-        (source.state === 'MI' && source.id === 'mi-sos-results')))
+        (source.state === 'MI' && source.id === 'mi-sos-results') ||
+        (source.state === 'MN' && source.id === 'mn-sos-results')))
   );
 }
 
@@ -158,7 +165,10 @@ export async function withVerifiedSaves(
     state !== 'MD' &&
     state !== 'MI' &&
     state !== 'OK' &&
-    state !== 'AK'
+    state !== 'AK' &&
+    state !== 'FL' &&
+    state !== 'MN' &&
+    state !== 'NE'
   )
     return native;
   if (!REVIEWED_EXPORTS.some((e) => e.source === id && e.state === state)) return native;
