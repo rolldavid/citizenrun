@@ -98,6 +98,19 @@ describe('viewState', () => {
     }
   });
 
+  it('V-01 with the help gate holding cannot send', () => {
+    for (const viewerIsRequester of [true, false]) {
+      const view = viewState({ ...VIEW, status: 'active', viewerIsRequester, helpGate: true });
+      expect(view.visible && view.send).toBe('no');
+      // The gate changes nothing else of the view.
+      expect(view).toMatchObject({ visible: true, state: 'active', countedIn: 'messages' });
+    }
+    // The gate is read only for an active conversation.
+    expect(
+      viewState({ ...VIEW, status: 'request', viewerIsRequester: true, helpGate: true }),
+    ).toEqual(viewState({ ...VIEW, status: 'request', viewerIsRequester: true, helpGate: false }));
+  });
+
   it('V-02 the requester of a request', () => {
     expect(viewState({ ...VIEW, status: 'request', viewerIsRequester: true })).toEqual({
       visible: true,

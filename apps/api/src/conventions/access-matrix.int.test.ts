@@ -129,6 +129,33 @@ const RECORD_PUBLIC_ROUTES = [
   'GET /v1/rubric',
 ];
 
+// The level and policy of each candidate and help route (E-PPL-03 to E-PPL-07, E-RUN-06,
+// E-HELP-01 to E-HELP-03): operation id, x-route.auth and x-route.rateLimit. None is public and
+// none is exempt from the request-forgery check.
+const CANDIDATE_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
+  ['followPerson', 'onboarded', 'people_write'],
+  ['unfollowPerson', 'user', 'people_write'],
+  ['claimPerson', 'onboarded', 'claim'],
+  ['updatePersonLinks', 'user', 'links'],
+  ['setPersonPhoto', 'onboarded', 'people_write'],
+  ['answerFiledSurvey', 'user', 'survey'],
+  ['offerHelp', 'onboarded', 'help.write'],
+  ['withdrawHelp', 'user', 'help.write'],
+  ['listHelpOffers', 'user', 'social.list'],
+];
+// Each candidate and help route as `"<METHOD> <path>"`, its path parameters filled by the matrix.
+const CANDIDATE_ROUTE_KEYS = [
+  'DELETE /v1/people/:id/follow',
+  'DELETE /v1/users/:id/help',
+  'GET /v1/me/help-offers',
+  'PATCH /v1/people/:id/links',
+  'POST /v1/people/:id/claims',
+  'POST /v1/people/:id/follow',
+  'POST /v1/surveys/filed-using-app',
+  'POST /v1/users/:id/help',
+  'PUT /v1/people/:id/photo',
+];
+
 // The per-address rule each logged-out civic read holds, as the contracts write it.
 const CIVIC_IP_RULE: RateLimitRule = {
   subject: 'ip',
@@ -324,6 +351,10 @@ describe('the access matrix', () => {
     expect(answered).toContain('createRecordReport');
     expect(answered).toContain('putPersonReply');
     expect(answered).toContain('deletePersonReply');
+    // The candidate and help routes, each reached with its path parameters filled.
+    for (const [operationId] of CANDIDATE_ROUTES) {
+      expect(answered).toContain(operationId);
+    }
     for (const operationId of [
       'listNotifications',
       'markNotificationsRead',
@@ -463,6 +494,29 @@ describe('the access matrix', () => {
     for (const entry of PUBLIC_ROUTES) {
       expect(entry.split(' ')[1]?.startsWith('/v1/admin'), entry).toBe(false);
       expect(byKey.get(entry)?.route['auth'], entry).not.toBe('admin');
+    }
+  });
+
+  it('candidate and help routes declare their levels and policies', () => {
+    const operations = documentOperations();
+    const byId = new Map(operations.map((operation) => [operation.operationId, operation]));
+    const declared = CANDIDATE_ROUTES.map(([operationId]) => {
+      const route = byId.get(operationId)?.route;
+      return [operationId, route?.['auth'], route?.['rateLimit']];
+    });
+    expect(declared).toEqual(CANDIDATE_ROUTES);
+    const keys = CANDIDATE_ROUTES.map(([operationId]) => {
+      const operation = byId.get(operationId);
+      return operation === undefined ? operationId : routeKey(operation);
+    }).sort();
+    expect(keys).toEqual(CANDIDATE_ROUTE_KEYS);
+    const listed: ReadonlySet<string> = new Set(PUBLIC_ROUTES);
+    for (const key of CANDIDATE_ROUTE_KEYS) {
+      expect(listed.has(key), key).toBe(false);
+    }
+    for (const [operationId] of CANDIDATE_ROUTES) {
+      expect(byId.get(operationId)?.route['originCheck'], operationId).not.toBe('exempt');
+      expect(byId.get(operationId)?.route['public'], operationId).not.toBe(true);
     }
   });
 

@@ -11,6 +11,7 @@ import {
   ConcurrentRepeatError,
   assertNotWrittenMeanwhile,
   checkMessageId,
+  existingHelpGate,
   findRepeat,
   messageViewFor,
   normaliseMessageInput,
@@ -24,7 +25,7 @@ import type { SendPlan } from './send.ts';
 // E-MSG-02: the first message to a user, into a new conversation or the pair's existing one. Nothing
 // here logs: never the body, the upload key, the keyword result or the shared item's id.
 
-type PairRow = {
+export type PairRow = {
   id: string;
   status: 'active' | 'request' | 'declined';
   requestedBy: string;
@@ -44,7 +45,7 @@ async function pairConversationId(deps: Deps, viewerId: string, userId: string) 
 }
 
 /** The pair row, locked for this transaction, or null. */
-async function lockPair(tx: Tx, viewerId: string, userId: string): Promise<PairRow | null> {
+export async function lockPair(tx: Tx, viewerId: string, userId: string): Promise<PairRow | null> {
   // index: conversations_pair_key
   const [row] = await tx.execute<{
     id: string;
@@ -70,8 +71,8 @@ async function lockPair(tx: Tx, viewerId: string, userId: string): Promise<PairR
   };
 }
 
-/** A new pair row with both member rows; null when the other user's start won the pair. */
-async function insertPair(
+/** A new pair row with both member rows, requested by `viewerId`; null when the other user's start won the pair. */
+export async function insertPair(
   tx: Tx,
   args: { viewerId: string; userId: string; status: 'active' | 'request' },
 ): Promise<string | null> {
@@ -203,6 +204,11 @@ export async function startConversation(
           await assertNotWrittenMeanwhile(tx, message.id);
           const counted =
             pair.status === 'active' ? 0 : ((await requestCounts(tx, [pair.id])).get(pair.id) ?? 0);
+          const helpGate = await existingHelpGate(tx, viewerId, {
+            conversationId: pair.id,
+            otherId: recipientId,
+            status: pair.status,
+          });
           const decided = decideExisting({
             dmsOpen: true,
             visible: true,
@@ -212,8 +218,7 @@ export async function startConversation(
             now,
             requesterMessagesSinceStart: counted,
             startModeForViewer: facts.mode,
-            // L-help-thread
-            helpGate: false,
+            helpGate,
             viaStart: true,
           });
           if (!decided.ok) {

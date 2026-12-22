@@ -211,6 +211,7 @@ export const GroupedPushTypeSchema = z.enum([
   'repost',
   'follow',
   'tag',
+  'help_offer',
   'public_declaration',
   'new_filing',
   'new_registration',
@@ -263,6 +264,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
     })
     .strict(),
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
+  z.object({ event: z.literal('help_offer'), userId: Id, candidateUserId: Id }).strict(),
   z
     .object({ event: z.literal('new_candidacy'), candidacyId: Id, bundleId: Id.nullable() })
     .strict(),
@@ -282,6 +284,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       changes: z.array(DeadlineChangeSchema).min(1).max(20),
     })
     .strict(),
+  z.object({ event: z.literal('claim_decided'), claimId: Id }).strict(),
   z.object({ event: z.literal('report_decided'), reportId: Id }).strict(),
   z
     .object({
@@ -403,12 +406,12 @@ export const ReplayLogPayloadSchema = z
   })
   .strict();
 
-// The item a `media.process.image` job re-encodes. Message photos and person photos arrive with
-// their paths.
+// The item a `media.process.image` job re-encodes.
 const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
   z.object({ target: z.literal('message'), messageId: Id }).strict(),
+  z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
 ]);
 
 export const JOB_PAYLOADS = {
@@ -435,6 +438,7 @@ export const JOB_PAYLOADS = {
   'uploads.cleanup': z.discriminatedUnion('scope', [
     z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+    z.object({ scope: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
     z.object({ scope: z.literal('upload'), uploadId: Id }).strict(),
   ]),
   'media.process.image': MediaTargetSchema,

@@ -1,13 +1,16 @@
 import type { Db } from '@citizenrun/db';
 import {
   insertCandidacy,
+  insertDeclaration,
   insertDistrict,
   insertElection,
   insertFollow,
   insertJurisdiction,
   insertOffice,
+  insertPerson,
   insertPost,
   insertPostTag,
+  insertReport,
   insertResult,
   insertSuggestion,
   insertUser,
@@ -20,7 +23,9 @@ import {
   FEED_CONSTANTS,
   ITEM_KEY_PATTERN,
   SET_LOCATION_ITEM_KEY,
+  candidacyItemKey,
   localDateTimeIn,
+  postItemKey,
 } from '@citizenrun/shared';
 import type { CardType, FeedCandidate, FeedSourceId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -316,5 +321,183 @@ describe('gatherFeedCandidates', () => {
     expect(candidates.filter((candidate) => candidate.cardType === 'results')).toEqual([]);
     expect(candidates.at(-1)?.key).toBe(SET_LOCATION_ITEM_KEY);
     expect(candidates.filter((candidate) => candidate.source === 'notice')).toHaveLength(1);
+  });
+});
+
+/** A viewer with one district of the fixture state, and an office of that district with an upcoming election. */
+async function districtViewer(): Promise<{
+  viewerId: string;
+  districtId: string;
+  officeId: string;
+  electionId: string;
+}> {
+  const jurisdiction = await insertJurisdiction(db, { state: 'ZZ', timezone: ZONE });
+  const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+  const viewer = await insertUser(db);
+  await setUserDistricts(db, viewer.id, [district.id]);
+  const office = await insertOffice(db, {
+    jurisdictionId: jurisdiction.id,
+    districtId: district.id,
+  });
+  const election = await insertElection(db, { officeId: office.id });
+  return {
+    viewerId: viewer.id,
+    districtId: district.id,
+    officeId: office.id,
+    electionId: election.id,
+  };
+}
+
+function filingCards(candidates: readonly FeedCandidate[]): FeedCandidate[] {
+  return candidates.filter((candidate) => candidate.source === 'new_filing_cards');
+}
+
+describe('new filings (S6) and candidates in the post sources', () => {
+  it("a candidacy from the last 7 days in the user's districts is a new-filing candidate with R 0.7", async () => {
+    const now = new Date();
+    const home = await districtViewer();
+    const candidacy = await insertCandidacy(db, {
+      electionId: home.electionId,
+      createdAt: ago(6 * DAY_MS),
+    });
+    const cards = filingCards(await gather(home.viewerId, now));
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({
+      key: candidacyItemKey(candidacy.id),
+      cardType: 'new_filing',
+      r: R.district,
+      officeId: home.officeId,
+      candidacyId: candidacy.id,
+      reasonRefs: { follow: null, district: home.districtId, state: null },
+    });
+    expect(R.district).toBe(0.7);
+  });
+
+  it('a followed or declared office gives R 0.8', async () => {
+    const now = new Date();
+    const home = await districtViewer();
+    const followed = await insertOffice(db);
+    const declared = await insertOffice(db);
+    await insertFollow(db, {
+      followerId: home.viewerId,
+      targetType: 'office',
+      targetId: followed.id,
+    });
+    await insertDeclaration(db, { userId: home.viewerId, officeId: declared.id });
+    const onFollowed = await insertCandidacy(db, {
+      electionId: (await insertElection(db, { officeId: followed.id })).id,
+      createdAt: ago(DAY_MS),
+    });
+    const onDeclared = await insertCandidacy(db, {
+      electionId: (await insertElection(db, { officeId: declared.id })).id,
+      createdAt: ago(DAY_MS),
+    });
+    const byKey = new Map(
+      filingCards(await gather(home.viewerId, now)).map((card) => [card.key, card]),
+    );
+    expect(R.followedOffice).toBe(0.8);
+    expect(byKey.get(candidacyItemKey(onFollowed.id))).toMatchObject({
+      r: R.followedOffice,
+      reasonRefs: { follow: { type: 'office', id: followed.id }, district: null },
+    });
+    expect(byKey.get(candidacyItemKey(onDeclared.id))).toMatchObject({
+      r: R.followedOffice,
+      reasonRefs: { follow: { type: 'office', id: declared.id }, district: null },
+    });
+  });
+
+  it('committee_registered, withdrawn and disqualified candidacies give no card', async () => {
+    const now = new Date();
+    const home = await districtViewer();
+    for (const status of ['committee_registered', 'withdrawn', 'disqualified']) {
+      await insertCandidacy(db, { electionId: home.electionId, status, createdAt: ago(DAY_MS) });
+    }
+    const shown = await insertCandidacy(db, {
+      electionId: home.electionId,
+      status: 'on_ballot',
+      createdAt: ago(DAY_MS),
+    });
+    expect(filingCards(await gather(home.viewerId, now)).map((card) => card.key)).toEqual([
+      candidacyItemKey(shown.id),
+    ]);
+  });
+
+  it('a candidacy 8 days old gives no card', async () => {
+    const now = new Date();
+    const home = await districtViewer();
+    await insertCandidacy(db, { electionId: home.electionId, createdAt: ago(8 * DAY_MS) });
+    expect(filingCards(await gather(home.viewerId, now))).toEqual([]);
+  });
+
+  it('an open candidacy report removes the card', async () => {
+    const now = new Date();
+    const home = await districtViewer();
+    const candidacy = await insertCandidacy(db, {
+      electionId: home.electionId,
+      createdAt: ago(DAY_MS),
+    });
+    expect(filingCards(await gather(home.viewerId, now))).toHaveLength(1);
+    await insertReport(db, { targetType: 'candidacy', targetId: candidacy.id, status: 'open' });
+    expect(filingCards(await gather(home.viewerId, now))).toEqual([]);
+  });
+
+  it('at most 30 cards', async () => {
+    const now = new Date();
+    const home = await districtViewer();
+    for (let n = 0; n < 31; n += 1) {
+      await insertCandidacy(db, { electionId: home.electionId, createdAt: ago((n + 1) * HOUR_MS) });
+    }
+    expect(filingCards(await gather(home.viewerId, now))).toHaveLength(30);
+  });
+
+  it("a claimed owner's post reaches a follower of the person through S1", async () => {
+    const now = new Date();
+    const viewer = await insertUser(db);
+    const owner = await insertUser(db, { createdAt: ago(30 * DAY_MS) });
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    await insertFollow(db, { followerId: viewer.id, targetType: 'person', targetId: person.id });
+    const post = await insertPost(db, { authorId: owner.id, createdAt: ago(HOUR_MS) });
+    const fromS1 = (await gather(viewer.id, now)).filter(
+      (candidate) => candidate.source === 'follow_posts',
+    );
+    expect(fromS1).toHaveLength(1);
+    expect(fromS1[0]).toMatchObject({
+      key: postItemKey(post.id),
+      postId: post.id,
+      r: R.followedAccount,
+      reasonRefs: { follow: { type: 'person', id: person.id }, district: null, state: null },
+    });
+  });
+
+  it("a district candidate's post reaches S2 (b) with R 0.7", async () => {
+    const now = new Date();
+    const home = await districtViewer();
+    // An account under 7 days old: S2 (b) reaches the post through its author, not a tag.
+    const owner = await insertUser(db, { createdAt: ago(2 * DAY_MS) });
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    await insertCandidacy(db, {
+      electionId: home.electionId,
+      personId: person.id,
+      status: 'committee_registered',
+      createdAt: ago(30 * DAY_MS),
+    });
+    const post = await insertPost(db, { authorId: owner.id, createdAt: ago(HOUR_MS) });
+    // A candidate of an office outside the viewer's districts reaches nobody here.
+    const elsewhereOwner = await insertUser(db, { createdAt: ago(30 * DAY_MS) });
+    const elsewhere = await insertPerson(db, { claimedBy: elsewhereOwner.id });
+    await insertCandidacy(db, {
+      electionId: (await insertElection(db, { officeId: (await insertOffice(db)).id })).id,
+      personId: elsewhere.id,
+    });
+    await insertPost(db, { authorId: elsewhereOwner.id, createdAt: ago(HOUR_MS) });
+    const fromS2 = (await gather(home.viewerId, now)).filter(
+      (candidate) => candidate.source === 'tagged_posts',
+    );
+    expect(fromS2).toHaveLength(1);
+    expect(fromS2[0]).toMatchObject({
+      key: postItemKey(post.id),
+      r: R.district,
+      reasonRefs: { follow: null, district: home.districtId, state: null },
+    });
   });
 });

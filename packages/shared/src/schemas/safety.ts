@@ -33,6 +33,7 @@ export const REPORT_INPUT_TARGET_TYPES = [
   'conversation',
   'person',
   'declaration',
+  'candidacy',
 ] as const;
 
 /** The body of `POST /v1/reports` (E-SAFE-01). */

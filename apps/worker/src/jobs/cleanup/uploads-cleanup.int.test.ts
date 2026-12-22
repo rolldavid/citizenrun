@@ -1,4 +1,4 @@
-import { markAccountDeleting } from '@citizenrun/db';
+import { markAccountDeleting, people } from '@citizenrun/db';
 import type { PostRow, UploadRow } from '@citizenrun/db';
 import {
   captureLogs,
@@ -19,7 +19,7 @@ import {
 import { newId } from '@citizenrun/shared';
 import { avatarUploadPrefix, postMediaKeys, postPrefix } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
 import {
@@ -28,6 +28,9 @@ import {
   uploadRow,
 } from '../../lib/media/testing/avatar-upload.ts';
 import type { AvatarFixture } from '../../lib/media/testing/avatar-upload.ts';
+import { personPhotoKey } from '../../lib/media/person-photo.ts';
+import { personPhotoUpload } from '../../lib/media/testing/person-photo-upload.ts';
+import type { PersonPhotoFixture } from '../../lib/media/testing/person-photo-upload.ts';
 import { runJob } from '../../testing/job.ts';
 import { uploadsCleanup } from './uploads-cleanup.ts';
 
@@ -486,5 +489,85 @@ describe('J-uploads.cleanup for posts and uploads', () => {
 
     expect(result.outcome).toBe('failed');
     await expectKept(fixture);
+  });
+});
+
+// Scope `person_photo`: one upload's objects under `people/<person id>/<upload id>/` and its
+// original.
+describe('J-uploads.cleanup for person photos', () => {
+  // Two processed photos of one person, A older than B, each with its output and its original; the
+  // person's photo is B and nothing is pending.
+  async function twoPhotos(
+    clock: FakeClock,
+  ): Promise<{ a: PersonPhotoFixture; b: PersonPhotoFixture }> {
+    const a = await personPhotoUpload(clock, await solidJpeg(60, 60), {
+      createdAt: new Date(clock.now().getTime() - 2 * HOUR_MS),
+    });
+    const b = await personPhotoUpload(clock, await solidJpeg(80, 60), {
+      uploader: a.uploader,
+      existing: a.person,
+    });
+    for (const fixture of [a, b]) {
+      await putTestObject('media', fixture.key, await solidJpeg(40, 40), 'image/jpeg');
+    }
+    await getTestDb()
+      .update(people)
+      .set({ photoKey: b.key, photoPendingKey: null })
+      .where(eq(people.id, a.person.id));
+    return { a, b };
+  }
+
+  function cleanup(fixture: PersonPhotoFixture, clock: FakeClock) {
+    return runJob(
+      uploadsCleanup,
+      { scope: 'person_photo', personId: fixture.person.id, uploadId: fixture.upload.id },
+      { clock },
+    );
+  }
+
+  it("an old person photo's objects and original are deleted", async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoPhotos(clock);
+
+    expect((await cleanup(a, clock)).outcome).toBe('completed');
+
+    expect(await getTestObject('media', a.key)).toBeNull();
+    expect(await getTestObject('media', a.upload.key)).toBeNull();
+    expect((await uploadRow(a.upload.id)).objectDeletedAt?.getTime()).toBe(clock.now().getTime());
+    // B is the current photo.
+    expect(await getTestObject('media', b.key)).not.toBeNull();
+    expect(await getTestObject('media', b.upload.key)).not.toBeNull();
+    expect((await cleanup(a, clock)).outcome).toBe('completed');
+  });
+
+  it('the current and the pending photo are never deleted', async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoPhotos(clock);
+    expect((await cleanup(b, clock)).outcome).toBe('completed');
+    expect(await getTestObject('media', b.key)).not.toBeNull();
+    expect((await uploadRow(b.upload.id)).objectDeletedAt).toBeNull();
+
+    await getTestDb()
+      .update(people)
+      .set({ photoPendingKey: personPhotoKey(a.person.id, a.upload.id) })
+      .where(eq(people.id, a.person.id));
+    expect((await cleanup(a, clock)).outcome).toBe('completed');
+    expect(await getTestObject('media', a.key)).not.toBeNull();
+    expect(await getTestObject('media', a.upload.key)).not.toBeNull();
+  });
+
+  it("an active legal hold on the uploader's content keeps them", async () => {
+    const clock = new FakeClock();
+    const { a } = await twoPhotos(clock);
+    await insertLegalHold(getTestDb(), {
+      targetType: 'user',
+      targetId: a.uploader.id,
+      userId: a.uploader.id,
+    });
+
+    expect((await cleanup(a, clock)).outcome).toBe('completed');
+
+    expect(await getTestObject('media', a.key)).not.toBeNull();
+    expect(await getTestObject('media', a.upload.key)).not.toBeNull();
   });
 });

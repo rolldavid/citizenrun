@@ -5,6 +5,7 @@ import {
   idAt,
   insertConversation,
   insertFollow,
+  insertHelpOffer,
   insertMessage,
   insertPost,
   insertPostTag,
@@ -1422,4 +1423,57 @@ describe('the pair after the unblock', () => {
       expect(restored, direction).toEqual([]);
     }
   });
+});
+
+describe('help offer lists hide each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w, blocker, blocked } = await blockedWorld(direction);
+      const { db } = testApp.deps;
+      // Offers with C both ways, and offers between the pair written after the block's clean-up,
+      // so the list's own visibility test is what keeps them out.
+      for (const [from, to] of [
+        [w.a, w.c],
+        [w.b, w.c],
+        [w.c, w.a],
+        [w.c, w.b],
+        [w.a, w.b],
+        [w.b, w.a],
+      ] as const) {
+        await insertHelpOffer(db, { userId: from.id, candidateUserId: to.id });
+      }
+      const listsOf = (user: WorldUser) =>
+        Promise.all(
+          (['received', 'made'] as const).map(async (d) => ({
+            d,
+            seen: await get('/v1/me/help-offers', user.auth, { direction: d }),
+          })),
+        );
+      for (const [viewer, about] of [
+        [w.a, w.b],
+        [w.b, w.a],
+      ] as const) {
+        for (const { d, seen } of await listsOf(viewer)) {
+          const label = `${direction}: ${viewer.handle}'s ${d} list`;
+          expect(seen.status, label).toBe(200);
+          expectNone(seen.body, [about.id, about.handle], label);
+          expectAll(seen.body, [w.c.id], label);
+        }
+      }
+      for (const { d, seen } of await listsOf(w.c)) {
+        expect(seen.status).toBe(200);
+        expectAll(seen.body, [w.a.id, w.b.id], `${direction}: C's ${d} list`);
+      }
+      expect((await get('/v1/me/help-offers', null)).status).toBe(401);
+      await unblockBetween(testApp, blocker, blocked);
+      for (const [viewer, about] of [
+        [w.a, w.b],
+        [w.b, w.a],
+      ] as const) {
+        for (const { d, seen } of await listsOf(viewer)) {
+          expectAll(seen.body, [about.id], `${direction} lifted: ${viewer.handle}'s ${d} list`);
+        }
+      }
+    });
+  }
 });

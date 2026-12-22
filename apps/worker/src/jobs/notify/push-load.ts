@@ -32,7 +32,14 @@ type Parsed =
       postId: string;
       groupKey: string;
     }
-  | { type: 'follow'; id: string; actorId: string; groupKey: string }
+  | { type: 'follow' | 'help_offer'; id: string; actorId: string; groupKey: string }
+  | {
+      type: 'claim_decision';
+      id: string;
+      claimId: string;
+      personId: string;
+      decision: 'approved' | 'rejected' | 'revoked';
+    }
   | { type: 'report_outcome'; id: string; reportId: string; outcome: 'actioned' | 'dismissed' }
   | { type: 'public_declaration'; id: string; officeId: string; actorId: string }
   | {
@@ -69,11 +76,13 @@ type Parsed =
       id: string;
       notice: PushedNotice;
       subjectType: NoticeSubjectType;
+      /** The subject person of a links notice, whose name and slug the push reads. */
+      personId: string | null;
     };
 
 type OpenDeclaration = { isPublic: boolean; nameInAlerts: boolean };
 
-// The notices pushed so far; the two links notices need their person and are not pushed yet.
+// The notices that are pushed.
 const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
   'export_ready',
   'suspended',
@@ -81,14 +90,21 @@ const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
   'content_removed',
   'post_failed',
   'profile_reset',
+  'links_approved',
+  'links_rejected',
 ]);
+
+// The two notices that name their subject person.
+function isLinksNotice(notice: PushedNotice): boolean {
+  return notice === 'links_approved' || notice === 'links_rejected';
+}
 
 function isPushedNotice(notice: string): notice is PushedNotice {
   return PUSHED_NOTICES.has(notice);
 }
 
 // The row's target read with its type's one schema (D-432); null when it fails, or when the row
-// cannot be pushed in this milestone (an actor or a group missing, a links notice).
+// cannot be pushed (an actor or a group missing, a links notice whose subject is not a person).
 function parseRow(row: StoredNotification): Parsed | null {
   switch (row.type) {
     case 'like':
@@ -130,10 +146,23 @@ function parseRow(row: StoredNotification): Parsed | null {
           }
         : null;
     }
-    case 'follow': {
-      const target = targetSchemaFor('follow').safeParse(row.target);
+    case 'follow':
+    case 'help_offer': {
+      const target = targetSchemaFor(row.type).safeParse(row.target);
       return target.success && row.actorId !== null && row.groupKey !== null
-        ? { type: 'follow', id: row.id, actorId: row.actorId, groupKey: row.groupKey }
+        ? { type: row.type, id: row.id, actorId: row.actorId, groupKey: row.groupKey }
+        : null;
+    }
+    case 'claim_decision': {
+      const target = targetSchemaFor('claim_decision').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'claim_decision',
+            id: row.id,
+            claimId: target.data.id,
+            personId: target.data.person_id,
+            decision: target.data.decision,
+          }
         : null;
     }
     case 'report_outcome': {
@@ -235,14 +264,16 @@ function parseRow(row: StoredNotification): Parsed | null {
     }
     case 'account_notice': {
       const target = targetSchemaFor('account_notice').safeParse(row.target);
-      return target.success && isPushedNotice(target.data.notice)
-        ? {
-            type: 'account_notice',
-            id: row.id,
-            notice: target.data.notice,
-            subjectType: target.data.subject_type,
-          }
-        : null;
+      if (!target.success || !isPushedNotice(target.data.notice)) {
+        return null;
+      }
+      const { notice, subject_type: subjectType, subject_id: subjectId } = target.data;
+      if (isLinksNotice(notice)) {
+        return subjectType === 'person'
+          ? { type: 'account_notice', id: row.id, notice, subjectType, personId: subjectId }
+          : null;
+      }
+      return { type: 'account_notice', id: row.id, notice, subjectType, personId: null };
     }
     default:
       return null;
@@ -504,7 +535,9 @@ export async function loadPushRows(
     (row) => row.type === 'account_notice' && row.notice === 'suspended',
   );
   const personIds = [
-    ...new Set(parsed.flatMap((row) => ('personId' in row ? [row.personId] : []))),
+    ...new Set(
+      parsed.flatMap((row) => ('personId' in row && row.personId !== null ? [row.personId] : [])),
+    ),
   ];
   const [offices, handles, declared, suspendedReason, people, votes, totals] = await Promise.all([
     loadOffices(db, officeIds),
@@ -525,7 +558,8 @@ export async function loadPushRows(
       case 'reply':
       case 'repost':
       case 'tag':
-      case 'follow': {
+      case 'follow':
+      case 'help_offer': {
         const actorHandle = handles.get(row.actorId);
         if (actorHandle !== undefined) {
           out.push({ ...row, actorHandle });
@@ -535,16 +569,39 @@ export async function loadPushRows(
       case 'report_outcome':
         out.push(row);
         continue;
-      case 'account_notice':
+      case 'claim_decision': {
+        // A person gone since the row was written leaves the row unpushed.
+        const person = people.get(row.personId);
+        if (person !== undefined) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            claimId: row.claimId,
+            decision: row.decision,
+            person,
+          });
+        }
+        continue;
+      }
+      case 'account_notice': {
         if (row.notice === 'suspended' && supportEmail === null) {
           log.info('notify.push.skipped', { reason: 'no_support_email' });
           continue;
         }
+        const person = row.personId === null ? null : (people.get(row.personId) ?? null);
+        if (row.personId !== null && person === null) {
+          continue;
+        }
         out.push({
-          ...row,
+          type: row.type,
+          id: row.id,
+          notice: row.notice,
+          subjectType: row.subjectType,
           suspendedReason: row.notice === 'suspended' ? suspendedReason : null,
+          person,
         });
         continue;
+      }
       case 'public_declaration':
       case 'deadline_reminder':
       case 'deadline_changed':

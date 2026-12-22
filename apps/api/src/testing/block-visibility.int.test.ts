@@ -1,14 +1,25 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { helpOffers, users } from '@citizenrun/db';
+import { insertCandidacy, insertElection, insertPerson } from '@citizenrun/db/testing';
+import { ListHelpOffersResponseSchema, PersonDetailSchema } from '@citizenrun/shared';
+import type { PersonDetail } from '@citizenrun/shared';
+import { and, eq, or } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
+import { createTestApp } from './app.ts';
+import type { TestApp } from './app.ts';
+import { blockBetween, buildBlockWorld, unblockBetween } from './block-world.ts';
+import type { BlockWorld, WorldUser } from './block-world.ts';
+import type { TestAuth } from './request.ts';
 
 // TEST-block-visibility's matrix: every list and read of user content and the case that proves a
 // blocked pair sees nothing of each other there. The meta-test reads the document's schemas, so a
 // later list of user content fails here until its row is added (D-236).
 
-type MatrixRow = { route: string; file: string; caseName: string; milestone: 5 | 6 | 7 };
+type MatrixRow = { route: string; file: string; caseName: string; milestone: 5 | 6 | 7 | 8 };
 
 const PAIRS = 'apps/api/src/routes/users/block-pairs.int.test.ts';
+const THIS_FILE = 'apps/api/src/testing/block-visibility.int.test.ts';
 
 const BLOCK_MATRIX: ReadonlyArray<MatrixRow> = [
   {
@@ -186,6 +197,42 @@ const BLOCK_MATRIX: ReadonlyArray<MatrixRow> = [
     milestone: 7,
   },
   {
+    route: 'GET /v1/me/help-offers',
+    file: THIS_FILE,
+    caseName: 'help offer lists hide each from the other',
+    milestone: 8,
+  },
+  {
+    route: 'POST /v1/users/{id}/help',
+    file: THIS_FILE,
+    caseName: 'help offers between the pair are refused both ways',
+    milestone: 8,
+  },
+  {
+    route: 'GET /v1/people/{idOrSlug}',
+    file: THIS_FILE,
+    caseName: 'a person whose owner is blocked shows the public record only',
+    milestone: 8,
+  },
+  {
+    route: 'GET /v1/people/{id}/posts?kind=own',
+    file: THIS_FILE,
+    caseName: 'own posts of a claimed person hide each from the other',
+    milestone: 8,
+  },
+  {
+    route: 'help offers made before a block',
+    file: THIS_FILE,
+    caseName: 'a block deletes help offers both ways and the unblock allows them again',
+    milestone: 8,
+  },
+  {
+    route: 'help offers and owners of a suspended or deleting user',
+    file: THIS_FILE,
+    caseName: 'a suspended or deleting owner and offerer are hidden from everyone',
+    milestone: 8,
+  },
+  {
     route: 'notification fan-out',
     file: 'apps/worker/src/jobs/notify/event.int.test.ts',
     caseName: 'no notification reaches a user about a blocked actor',
@@ -340,4 +387,173 @@ describe('TEST-block-visibility matrix', () => {
     }
     expect(new Set(BLOCK_MATRIX.map((row) => row.route)).size).toBe(BLOCK_MATRIX.length);
   });
+});
+
+// The candidate rows (rules 1 to 5): B owns a claimed person with a candidacy and declares in
+// public, as A does; A blocks B; C sees both.
+
+type CandidateWorld = BlockWorld & { claimedId: string };
+
+let testApp: TestApp;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+});
+
+async function candidateWorld(): Promise<CandidateWorld> {
+  const { db, clock } = testApp.deps;
+  const w = await buildBlockWorld(testApp, db, { now: clock.now() });
+  const election = await insertElection(db, { officeId: w.officeId });
+  const claimed = await insertPerson(db, { claimedBy: w.b.id });
+  await insertCandidacy(db, { personId: claimed.id, electionId: election.id });
+  return { ...w, claimedId: claimed.id };
+}
+
+function offer(from: WorldUser, to: WorldUser) {
+  return testApp.request.post(`/v1/users/${to.id}/help`, { auth: from.auth });
+}
+
+async function offerRows(a: string, b: string) {
+  return testApp.deps.db
+    .select()
+    .from(helpOffers)
+    .where(
+      or(
+        and(eq(helpOffers.userId, a), eq(helpOffers.candidateUserId, b)),
+        and(eq(helpOffers.userId, b), eq(helpOffers.candidateUserId, a)),
+      ),
+    );
+}
+
+/** The user ids of one page of the viewer's help offers, received or made. */
+async function listedOffers(auth: TestAuth, direction: 'received' | 'made'): Promise<string[]> {
+  const response = await testApp.request.get(`/v1/me/help-offers?direction=${direction}`, { auth });
+  const text = await response.text();
+  expect(response.status, text).toBe(200);
+  return ListHelpOffersResponseSchema.parse(JSON.parse(text)).items.map((item) => item.user.id);
+}
+
+async function personAs(id: string, auth: TestAuth | null): Promise<PersonDetail> {
+  const response = await testApp.request.get(`/v1/people/${id}`, { auth });
+  const text = await response.text();
+  expect(response.status, text).toBe(200);
+  return PersonDetailSchema.parse(JSON.parse(text));
+}
+
+async function ownPostsAs(id: string, auth: TestAuth | null): Promise<string[]> {
+  const response = await testApp.request.get(`/v1/people/${id}/posts?kind=own`, { auth });
+  const text = await response.text();
+  expect(response.status, text).toBe(200);
+  const body = JSON.parse(text) as { items: { id: string }[] }; // a page of PostView
+  return body.items.map((item) => item.id);
+}
+
+describe('TEST-block-visibility candidate rows', () => {
+  it('help offers between the pair are refused both ways', async () => {
+    const w = await candidateWorld();
+    await blockBetween(testApp, w.a, w.b);
+    // Both declare in public, so either could receive an offer but for the block.
+    for (const [from, to] of [
+      [w.a, w.b],
+      [w.b, w.a],
+    ] as const) {
+      const response = await offer(from, to);
+      expect(response.status).toBe(404);
+      expect(await response.json()).toMatchObject({ error: { code: 'not_found' } });
+    }
+    expect(await offerRows(w.a.id, w.b.id)).toEqual([]);
+    // C may offer to either.
+    expect((await offer(w.c, w.b)).status).toBe(200);
+    expect((await offer(w.c, w.a)).status).toBe(200);
+  });
+
+  it('help offer lists hide each from the other', async () => {
+    const w = await candidateWorld();
+    expect((await offer(w.c, w.b)).status).toBe(200);
+    await blockBetween(testApp, w.a, w.b);
+    // A row the block's clean-up would have removed: the lists still leave it out (in SQL).
+    const at = testApp.deps.clock.now();
+    await testApp.deps.db.insert(helpOffers).values([
+      { userId: w.a.id, candidateUserId: w.b.id, createdAt: at },
+      { userId: w.b.id, candidateUserId: w.a.id, createdAt: at },
+    ]);
+    expect(await listedOffers(w.b.auth, 'received')).toEqual([w.c.id]);
+    expect(await listedOffers(w.b.auth, 'made')).toEqual([]);
+    expect(await listedOffers(w.a.auth, 'received')).toEqual([]);
+    expect(await listedOffers(w.a.auth, 'made')).toEqual([]);
+    // C, the third user, sees its own offer.
+    expect(await listedOffers(w.c.auth, 'made')).toEqual([w.b.id]);
+  });
+
+  it('a person whose owner is blocked shows the public record only', async () => {
+    const w = await candidateWorld();
+    await blockBetween(testApp, w.a, w.b);
+    const asA = await personAs(w.claimedId, w.a.auth);
+    expect(asA.id).toBe(w.claimedId);
+    expect(asA.claimedBy).toBeNull();
+    expect(asA.help).toBeNull();
+    const asC = await personAs(w.claimedId, w.c.auth);
+    expect(asC.claimedBy?.id).toBe(w.b.id);
+    expect(asC.help).toEqual({ available: true, offered: false });
+    const loggedOut = await personAs(w.claimedId, null);
+    expect(loggedOut.claimedBy?.id).toBe(w.b.id);
+    // B, blocked by A, sees the person it owns as its owner.
+    expect((await personAs(w.claimedId, w.b.auth)).viewer.isOwner).toBe(true);
+    await unblockBetween(testApp, w.a, w.b);
+    expect((await personAs(w.claimedId, w.a.auth)).claimedBy?.id).toBe(w.b.id);
+  });
+
+  it('own posts of a claimed person hide each from the other', async () => {
+    const w = await candidateWorld();
+    await blockBetween(testApp, w.a, w.b);
+    expect(await ownPostsAs(w.claimedId, w.a.auth)).toEqual([]);
+    expect(await ownPostsAs(w.claimedId, w.c.auth)).toEqual([w.posts.b]);
+    expect(await ownPostsAs(w.claimedId, null)).toEqual([w.posts.b]);
+    await unblockBetween(testApp, w.a, w.b);
+    expect(await ownPostsAs(w.claimedId, w.a.auth)).toEqual([w.posts.b]);
+  });
+
+  it('a block deletes help offers both ways and the unblock allows them again', async () => {
+    const w = await candidateWorld();
+    expect((await offer(w.a, w.b)).status).toBe(200);
+    expect((await offer(w.b, w.a)).status).toBe(200);
+    expect((await offer(w.c, w.b)).status).toBe(200);
+    expect(await offerRows(w.a.id, w.b.id)).toHaveLength(2);
+    await blockBetween(testApp, w.b, w.a);
+    expect(await offerRows(w.a.id, w.b.id)).toEqual([]);
+    // The third user's offer stays.
+    expect(await offerRows(w.c.id, w.b.id)).toHaveLength(1);
+    await unblockBetween(testApp, w.b, w.a);
+    expect((await offer(w.a, w.b)).status).toBe(200);
+    expect(await listedOffers(w.b.auth, 'received')).toEqual(expect.arrayContaining([w.a.id]));
+  });
+});
+
+describe('a suspended or deleting owner and offerer are hidden from everyone', () => {
+  for (const status of ['suspended', 'deleting'] as const) {
+    it(status, async () => {
+      const w = await candidateWorld();
+      expect((await offer(w.c, w.b)).status).toBe(200);
+      expect((await offer(w.b, w.a)).status).toBe(200);
+      await testApp.deps.db
+        .update(users)
+        .set(
+          status === 'suspended'
+            ? { status, suspendedAt: testApp.deps.clock.now(), suspendedReason: 'other' }
+            : { status },
+        )
+        .where(eq(users.id, w.b.id));
+      for (const [who, auth] of [
+        ['A', w.a.auth],
+        ['C', w.c.auth],
+        ['logged out', null],
+      ] as const) {
+        const label = `${status}: ${who}`;
+        expect((await personAs(w.claimedId, auth)).claimedBy, label).toBeNull();
+        expect(await ownPostsAs(w.claimedId, auth), label).toEqual([]);
+      }
+      expect(await listedOffers(w.c.auth, 'made'), status).toEqual([]);
+      expect(await listedOffers(w.a.auth, 'received'), status).toEqual([]);
+    });
+  }
 });

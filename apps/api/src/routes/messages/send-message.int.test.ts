@@ -14,6 +14,7 @@ import {
   insertConversation,
   insertConversationMember,
   insertFollow,
+  insertHelpOffer,
   insertMessage,
   insertOffice,
   insertPerson,
@@ -938,5 +939,52 @@ describe('events, jobs and read state', () => {
     ).toBe(200);
     await expectSent(await send(id, a.auth, before), 200);
     expect(await messageCount(id)).toBe(1);
+  });
+});
+
+describe('help threads', () => {
+  /** An offerer, a candidate and their active help thread holding the offerer's fixed message. */
+  async function helpThread(options: { withdrawn?: boolean } = {}) {
+    const offerer = await member();
+    const candidate = await member();
+    await insertHelpOffer(testApp.deps.db, {
+      userId: offerer.id,
+      candidateUserId: candidate.id,
+      withdrawnAt: options.withdrawn === true ? ago(2 * MINUTE_MS) : null,
+    });
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [offerer.id, candidate.id],
+      requestedBy: offerer.id,
+    });
+    await insertMessage(testApp.deps.db, {
+      conversationId: conversation.id,
+      senderId: offerer.id,
+      createdAt: ago(5 * MINUTE_MS),
+    });
+    return { offerer, candidate, id: conversation.id };
+  }
+
+  it('the offerer cannot send a second message before a reply', async () => {
+    const { offerer, candidate, id } = await helpThread();
+    await expectEnvelope(await send(id, offerer.auth, text()), 'awaiting_reply');
+    await expectSent(await send(id, candidate.auth, text()), 201);
+    await expectSent(await send(id, offerer.auth, text()), 201);
+  });
+
+  it('the gate ignores a withdrawn offer', async () => {
+    const { offerer, id } = await helpThread({ withdrawn: true });
+    await expectEnvelope(await send(id, offerer.auth, text()), 'awaiting_reply');
+  });
+
+  it('a candidate whose only message is a blocked photo has not replied', async () => {
+    const { offerer, candidate, id } = await helpThread();
+    await insertMessage(testApp.deps.db, {
+      conversationId: id,
+      senderId: candidate.id,
+      status: 'blocked',
+      photo: true,
+      createdAt: ago(MINUTE_MS),
+    });
+    await expectEnvelope(await send(id, offerer.auth, text()), 'awaiting_reply');
   });
 });

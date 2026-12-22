@@ -1,9 +1,10 @@
-import { comments, follows, likes, posts, reports } from '@citizenrun/db';
+import { comments, follows, helpOffers, likes, posts, reports } from '@citizenrun/db';
 import {
   insertPost,
   insertUser,
   makeComment,
   makeFollow,
+  makeHelpOffer,
   makeLike,
   makePost,
   makeReport,
@@ -152,6 +153,23 @@ async function insertRows(kind: SocialKind, userId: string, times: readonly Date
           ),
         );
       return;
+    case 'helpOffers': {
+      // One candidate per offer: a user offers help to a candidate once.
+      const candidates: string[] = [];
+      for (let index = 0; index < times.length; index += 1) {
+        candidates.push((await insertUser(db)).id);
+      }
+      await db.insert(helpOffers).values(
+        times.map((createdAt, index) =>
+          makeHelpOffer({
+            userId,
+            candidateUserId: candidates[index] ?? newId(),
+            createdAt,
+          }),
+        ),
+      );
+      return;
+    }
   }
 }
 
@@ -170,6 +188,7 @@ const SOCIAL_LIMITS: readonly (readonly [SocialKind, number, number])[] = [
   ['comments', 30, 200],
   ['likes', 1_000, 1_000],
   ['reports', 20, 20],
+  ['helpOffers', 20, 20],
 ];
 const ACCOUNTS = [
   ['a new account', 2 * DAY_MS],

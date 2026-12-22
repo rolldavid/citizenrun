@@ -63,4 +63,5 @@ export interface Me {
   flags: KillSwitches;
   personalize: boolean;
   dmPolicy: DmPolicy;
+  acceptsHelp: boolean;
 }

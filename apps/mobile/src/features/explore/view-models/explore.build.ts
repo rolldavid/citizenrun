@@ -88,6 +88,9 @@ export function cellsOf(
         cells.push({ kind: 'post', post: item.post, href: `/p/${item.post.id}` });
         break;
       }
+      case 'candidate':
+        // This build draws no candidate cell yet, so the item is dropped.
+        break;
     }
   }
   return cells;

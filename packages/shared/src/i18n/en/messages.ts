@@ -86,6 +86,7 @@ export const messages = {
     body: 'It is removed for you only. The other person keeps their copy.',
     confirm: 'Delete',
   },
+  helpOffer: { firstMessage: "I'd like to help with your campaign" },
   remove: {
     title: 'Remove this message?',
     body: 'It is removed for both of you. A report filed within 14 days can still include it.',

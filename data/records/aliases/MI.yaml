@@ -1,0 +1,5 @@
+# DATA-records-aliases
+- source_name: Alexander
+  person: openstates:ocd-person/c7709821-d704-4407-bd55-c8f9e2c3b7fb
+- source_name: "O\u0092Neal"
+  person: openstates:ocd-person/5f160dff-1ce1-4606-a469-fdd08125beb4

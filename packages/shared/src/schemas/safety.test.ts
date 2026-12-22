@@ -47,10 +47,11 @@ describe('ReportInputSchema', () => {
       'conversation',
       'person',
       'declaration',
+      'candidacy',
     ]) {
       expect(ReportInputSchema.safeParse({ ...REPORT, targetType }).success, targetType).toBe(true);
     }
-    for (const targetType of ['candidacy', 'office']) {
+    for (const targetType of ['office', 'election']) {
       expect(ReportInputSchema.safeParse({ ...REPORT, targetType }).success, targetType).toBe(
         false,
       );
@@ -67,6 +68,7 @@ describe('ReportInputSchema', () => {
       'conversation',
       'person',
       'declaration',
+      'candidacy',
     ]);
     for (const targetType of ['message', 'conversation'] as const) {
       const body = { targetType, targetId: TARGET_ID, reason: 'harassment' } as const;
@@ -79,10 +81,15 @@ describe('ReportInputSchema', () => {
     ).toBe(false);
   });
 
-  it('candidacy is still refused', () => {
-    const parsed = ReportInputSchema.safeParse({ ...REPORT, targetType: 'candidacy' });
-    expect(parsed.success).toBe(false);
-    expect(parsed.error?.issues.map((issue) => issue.path)).toEqual([['targetType']]);
+  it('a candidacy target parses', () => {
+    const body = {
+      targetType: 'candidacy',
+      targetId: TARGET_ID,
+      reason: 'voting_misinfo',
+    } as const;
+    expect(ReportInputSchema.parse(body)).toEqual(body);
+    const unknown = ReportInputSchema.safeParse({ ...REPORT, targetType: 'office' });
+    expect(unknown.error?.issues.map((issue) => issue.path)).toEqual([['targetType']]);
   });
 
   it('report note', () => {

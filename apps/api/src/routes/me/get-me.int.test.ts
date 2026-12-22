@@ -637,3 +637,12 @@ describe('GET /v1/me notifications', () => {
     });
   });
 });
+
+describe('GET /v1/me, acceptsHelp', () => {
+  it('GET /v1/me returns acceptsHelp, true by default', async () => {
+    const { auth } = await newUser();
+    expect((await readMe(auth)).acceptsHelp).toBe(true);
+    const off = await newUser({ acceptsHelp: false });
+    expect((await readMe(off.auth)).acceptsHelp).toBe(false);
+  });
+});

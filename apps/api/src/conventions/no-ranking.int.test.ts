@@ -1000,7 +1000,11 @@ describe('the ranking paths with the state, Form 3L, earlier-office and local ro
       expect(response.status).toBe(200);
       const result = SearchResultSchema.parse(await response.json());
       return result.items.map((item) =>
-        item.kind === 'office' ? `office:${item.office.id}` : `user:${item.user.id}`,
+        item.kind === 'office'
+          ? `office:${item.office.id}`
+          : item.kind === 'person'
+            ? `person:${item.person.id}`
+            : `user:${item.user.id}`,
       );
     };
     const before = await ids();

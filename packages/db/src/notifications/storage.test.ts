@@ -9,11 +9,13 @@ import {
   TARGET_SCHEMAS,
   accountNoticeRow,
   adminAlertRow,
+  claimDecisionRow,
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
   deadlineReminderRow,
   followRow,
+  helpOfferRow,
   likeRow,
   repostRow,
   newFilingRow,
@@ -566,11 +568,13 @@ describe('social notification builders', () => {
       [
         'account_notice',
         'admin_alert',
+        'claim_decision',
         'claim_prompt',
         'comment',
         'deadline_changed',
         'deadline_reminder',
         'follow',
+        'help_offer',
         'like',
         'new_filing',
         'new_money',
@@ -650,5 +654,37 @@ describe('social notification builders', () => {
     expect(newMoneyRow({ ...input, scope: 'NC' }).target).toMatchObject({ scope: 'NC' });
     expect(() => newMoneyRow({ ...input, scope: 'nc' })).toThrow();
     expect(() => newMoneyRow({ ...input, cycle: 1900 })).toThrow();
+  });
+});
+
+describe('candidate notification builders', () => {
+  it('a help offer names the offerer, in the one help_offer group of the day', () => {
+    expect(helpOfferRow({ offererId: ACTOR, utcDate: DAY })).toEqual({
+      type: 'help_offer',
+      actorId: ACTOR,
+      target: { type: 'user', id: ACTOR },
+      groupKey: 'help_offer',
+      dedupeKey: `help_offer:${ACTOR}:${DAY}`,
+      pinned: false,
+    });
+    expect(() => helpOfferRow({ offererId: ACTOR, utcDate: 'today' })).toThrow();
+  });
+
+  it('a claim decision names the claim, its person and the decision, ungrouped', () => {
+    for (const decision of ['approved', 'rejected', 'revoked'] as const) {
+      const row = claimDecisionRow({ claimId: REPORT, personId: SUBJECT, decision });
+      expect(row).toEqual({
+        type: 'claim_decision',
+        actorId: null,
+        target: { type: 'claim', id: REPORT, person_id: SUBJECT, decision },
+        groupKey: null,
+        dedupeKey: `claim_decision:${REPORT}:${decision}`,
+        pinned: false,
+      });
+      expect(targetSchemaFor('claim_decision').safeParse(row.target).success).toBe(true);
+    }
+    expect(() =>
+      claimDecisionRow({ claimId: 'c', personId: SUBJECT, decision: 'approved' }),
+    ).toThrow();
   });
 });

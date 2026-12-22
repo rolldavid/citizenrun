@@ -235,6 +235,7 @@ describe('renderPush', () => {
           notice: 'export_ready',
           subjectType: 'export',
           suspendedReason: null,
+          person: null,
         },
       ],
       ctx,
@@ -336,7 +337,14 @@ function notice(
   subjectType: Extract<PushRow, { type: 'account_notice' }>['subjectType'] = 'user',
   suspendedReason: Extract<PushRow, { type: 'account_notice' }>['suspendedReason'] = null,
 ): Extract<PushRow, { type: 'account_notice' }> {
-  return { type: 'account_notice', id: rowId(), notice: kind, subjectType, suspendedReason };
+  return {
+    type: 'account_notice',
+    id: rowId(),
+    notice: kind,
+    subjectType,
+    suspendedReason,
+    person: null,
+  };
 }
 
 const SOCIAL_DELIVERY = {
@@ -892,5 +900,120 @@ describe('renderPush, registrations, votes and money', () => {
       ctx,
     );
     expect(titled.body).toContain('"An Act for Fixture Bridges"');
+  });
+});
+
+const CANDIDATE = { slug: 'fixture-candidate', name: 'Fixture Candidate' };
+const CLAIM_ID = '0190a000-0000-7000-8000-0000000000c9';
+
+function helpOffer(actor: 'a' | 'b' | 'c'): Extract<PushRow, { type: 'help_offer' }> {
+  const actorId = { a: ACTOR_A, b: ACTOR_B, c: ACTOR_C }[actor];
+  return {
+    type: 'help_offer',
+    id: rowId(),
+    actorId,
+    actorHandle: `test_${actor}`,
+    groupKey: 'help_offer',
+  };
+}
+
+function claimDecision(
+  decision: 'approved' | 'rejected' | 'revoked',
+): Extract<PushRow, { type: 'claim_decision' }> {
+  return { type: 'claim_decision', id: rowId(), claimId: CLAIM_ID, decision, person: CANDIDATE };
+}
+
+function linksNotice(
+  kind: 'links_approved' | 'links_rejected',
+): Extract<PushRow, { type: 'account_notice' }> {
+  return {
+    type: 'account_notice',
+    id: rowId(),
+    notice: kind,
+    subjectType: 'person',
+    suspendedReason: null,
+    person: CANDIDATE,
+  };
+}
+
+describe('renderPush, candidates', () => {
+  it('one help offer names the offerer and opens the profile', () => {
+    const row = helpOffer('a');
+    expect(renderPush([row], ctx)).toEqual({
+      ...SOCIAL_DELIVERY,
+      body: '@test_a offered to help your campaign.',
+      data: { url: '/profile', nid: row.id, t: 'help_offer' },
+      collapseId: 'n:help_offer',
+    });
+  });
+
+  it('several help offers are grouped by the distinct other offerers', () => {
+    expect(renderPush([helpOffer('c'), helpOffer('b')], ctx).body).toBe(
+      '@test_c and 1 other person offered to help your campaign.',
+    );
+    expect(renderPush([helpOffer('c'), helpOffer('b'), helpOffer('a')], ctx).body).toBe(
+      '@test_c and 2 other people offered to help your campaign.',
+    );
+  });
+
+  it('a claim decision names the person, opens the person page and uses the account channel', () => {
+    const sentences = {
+      approved: 'Your claim to the profile of Fixture Candidate was approved.',
+      rejected: 'Your claim to the profile of Fixture Candidate was not approved.',
+      revoked: 'Your claim to the profile of Fixture Candidate was withdrawn by an admin.',
+    } as const;
+    for (const decision of ['approved', 'rejected', 'revoked'] as const) {
+      const row = claimDecision(decision);
+      expect(renderPush([row], ctx)).toEqual({
+        title: null,
+        body: sentences[decision],
+        data: { url: '/c/fixture-candidate', nid: row.id, t: 'claim_decision' },
+        ttl: 86_400,
+        priority: 'normal',
+        collapseId: `n:claim:${CLAIM_ID}`,
+        channelId: 'account',
+        sound: 'default',
+      });
+    }
+  });
+
+  it('claim decisions are never batched', () => {
+    expect(() => renderPush([claimDecision('approved'), claimDecision('rejected')], ctx)).toThrow(
+      RangeError,
+    );
+  });
+
+  it('a links notice names the person and opens the person page', () => {
+    const approved = linksNotice('links_approved');
+    expect(renderPush([approved], ctx)).toEqual({
+      title: null,
+      body: 'The new links for Fixture Candidate are now on the profile.',
+      data: { url: '/c/fixture-candidate', nid: approved.id, t: 'account_notice' },
+      ttl: 86_400,
+      priority: 'normal',
+      collapseId: 'n:account:links_approved',
+      channelId: 'account',
+      sound: 'default',
+    });
+    expect(renderPush([linksNotice('links_rejected')], ctx).body).toBe(
+      'The links you sent for Fixture Candidate were not approved. The earlier links stay on the profile.',
+    );
+  });
+
+  it('a links notice without its person is never rendered', () => {
+    expect(() => renderPush([{ ...linksNotice('links_approved'), person: null }], ctx)).toThrow(
+      RangeError,
+    );
+  });
+
+  it('push data holds url, nid and t only', () => {
+    for (const push of [
+      renderPush([helpOffer('a')], ctx),
+      renderPush([claimDecision('approved')], ctx),
+      renderPush([linksNotice('links_rejected')], ctx),
+    ]) {
+      expect(Object.keys(push.data).sort()).toEqual(['nid', 't', 'url']);
+      expect(push.title).toBeNull();
+    }
   });
 });

@@ -43,6 +43,7 @@ const APPLE_VARIABLES = [
 ] as const;
 // Owner inputs a deployed service may run without (D-557), in report order.
 const OPTIONAL_OWNER_INPUTS = [
+  { variable: 'CLAIMS_EMAIL', ownerInput: 'OI-admin-emails' },
   { variable: 'REVIEW_SIGNIN_EMAILS', ownerInput: 'OI-store-submission' },
   { variable: 'REVIEW_SIGNIN_CODE', ownerInput: 'OI-store-submission' },
   { variable: 'APPLE_TEAM_ID', ownerInput: 'OI-apple-identifiers' },
@@ -164,7 +165,8 @@ describe('loadEnv', () => {
   });
 
   it('starts in local with no owner input', () => {
-    // The local values of the API's .env.example without its one owner value, ADMIN_EMAILS.
+    // The local values of the API's .env.example without its owner values, ADMIN_EMAILS and
+    // CLAIMS_EMAIL.
     const env = load({
       NODE_ENV: 'development',
       APP_ENV: 'local',
@@ -967,6 +969,67 @@ describe('map hosts', () => {
     expect(load(infra('ci')).mapUrlsFromRequestOrigin).toBe(false);
     expect(load(deployed('staging')).mapUrlsFromRequestOrigin).toBe(false);
     expect(load(deployed('production')).mapUrlsFromRequestOrigin).toBe(false);
+  });
+});
+
+describe('claims address', () => {
+  it('CLAIMS_EMAIL is optional and lower-cased', () => {
+    for (const source of [
+      infra('local'),
+      infra('ci'),
+      deployed('staging'),
+      deployed('production'),
+    ]) {
+      const env = load(source);
+      expect(env.CLAIMS_EMAIL, String(source.APP_ENV)).toBeNull();
+      const log = captured();
+      logMissingOwnerInputs(env, log.logger);
+      expect(
+        log.lines.filter((line) => line.variable === 'CLAIMS_EMAIL'),
+        String(source.APP_ENV),
+      ).toEqual([
+        expect.objectContaining({
+          level: 'warn',
+          event: 'env.input_missing',
+          variable: 'CLAIMS_EMAIL',
+          ownerInput: 'OI-admin-emails',
+        }),
+      ]);
+      for (const line of log.lines) {
+        expect(Object.keys(line).sort()).toEqual([...LOGGER_KEYS, 'ownerInput', 'variable'].sort());
+      }
+    }
+
+    for (const source of [
+      infra('local', { CLAIMS_EMAIL: ' Claims@Example.Test ' }),
+      deployed('staging', { CLAIMS_EMAIL: ' Claims@Example.Test ' }),
+    ]) {
+      const env = load(source);
+      expect(env.CLAIMS_EMAIL, String(source.APP_ENV)).toBe('claims@example.test');
+      expect(missingOwnerInputs(env).map((row) => row.variable)).not.toContain('CLAIMS_EMAIL');
+      expect(env.ownerInputReport.invalid).toEqual([]);
+    }
+
+    const value = 'not-an-address';
+    for (const appEnv of ['staging', 'production'] as const) {
+      const error = refusal(deployed(appEnv, { CLAIMS_EMAIL: value }));
+      expect(error.variables, appEnv).toEqual(['CLAIMS_EMAIL']);
+      expect(error.message, appEnv).toContain('CLAIMS_EMAIL');
+      expect(String(error), appEnv).not.toContain(value);
+      expect(JSON.stringify(error), appEnv).not.toContain(value);
+    }
+    // In local and ci a malformed value is treated as unset and reported by name only.
+    const local = load(infra('local', { CLAIMS_EMAIL: value }));
+    expect(local.CLAIMS_EMAIL).toBeNull();
+    expect(local.ownerInputReport.invalid).toEqual([
+      { variable: 'CLAIMS_EMAIL', ownerInput: 'OI-admin-emails' },
+    ]);
+    const log = captured();
+    logMissingOwnerInputs(local, log.logger);
+    expect(log.raw.join('\n')).not.toContain(value);
+    // An address longer than 254 characters is malformed.
+    const long = `${'a'.repeat(250)}@example.test`;
+    expect(load(infra('local', { CLAIMS_EMAIL: long })).CLAIMS_EMAIL).toBeNull();
   });
 });
 

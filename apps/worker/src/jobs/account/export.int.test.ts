@@ -1,11 +1,19 @@
 import { HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { dataExports, markAccountDeleting, posts, pushTickets, users } from '@citizenrun/db';
+import {
+  claims,
+  dataExports,
+  markAccountDeleting,
+  posts,
+  pushTickets,
+  users,
+} from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
   getTestDb,
   getTestObject,
   insertBannedIdentity,
+  insertClaim,
   insertConversation,
   insertConversationMember,
   insertDataExport,
@@ -104,6 +112,8 @@ describe('J-account.export', () => {
       'affinities',
       'blocks',
       'bookmarks',
+      'claimedPerson',
+      'claims',
       'comments',
       'consents',
       'conversations',
@@ -115,6 +125,7 @@ describe('J-account.export', () => {
       'follows',
       'formatVersion',
       'generatedAt',
+      'helpOffersMade',
       'issues',
       'likes',
       'posts',
@@ -884,5 +895,83 @@ describe('J-account.export', () => {
     expect(await getTestDb().select().from(dataExports)).toEqual(before);
     expect((await exportRow(exportId))?.status).toBe('queued');
     expect(lines('account.exported')).toHaveLength(0);
+  });
+
+  it('holds the claims, the claimed person and the help offers made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const [approved] = await getTestDb()
+      .select()
+      .from(claims)
+      .where(eq(claims.id, kind.candidate.approvedClaimId));
+    const [pending] = await getTestDb()
+      .select()
+      .from(claims)
+      .where(eq(claims.id, kind.candidate.pendingClaimId));
+
+    const { file } = await exportedFile(kind.user.id, clock);
+
+    // A claim's website, sender address and code are the user's own (D-798).
+    const exported = (row: typeof approved) => ({
+      personId: row?.personId,
+      evidence: row?.evidence,
+      website: row?.website,
+      senderEmail: row?.senderEmail,
+      code: row?.code,
+      status: row?.status,
+      createdAt: row?.createdAt.toISOString(),
+      decidedAt: row?.decidedAt === null ? null : row?.decidedAt.toISOString(),
+    });
+    expect(file.claims).toEqual(
+      [approved, pending]
+        .sort((a, b) => ((a?.id ?? '') < (b?.id ?? '') ? -1 : 1))
+        .map((row) => exported(row)),
+    );
+    expect(file.claims.find((claim) => claim.status === 'approved')).toMatchObject({
+      website: kind.candidate.ownerWebsite,
+      code: approved?.code,
+      senderEmail: approved?.senderEmail,
+    });
+    // Only the help offers the user made, by the candidate's handle.
+    expect(file.helpOffersMade).toEqual([
+      {
+        candidateHandle: kind.candidate.helpedHandle,
+        createdAt: expect.any(String) as string,
+        withdrawnAt: null,
+      },
+    ]);
+  });
+
+  it('claimedPerson lists only the links the user set', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+
+    const { file, text } = await exportedFile(kind.user.id, clock);
+
+    expect(file.claimedPerson).toEqual({
+      slug: kind.candidate.personSlug,
+      website: kind.candidate.ownerWebsite,
+      donateUrl: kind.candidate.ownerDonateUrl,
+      // An admin set the Volunteer link.
+      volunteerUrl: null,
+    });
+    expect(text).not.toContain(kind.candidate.adminVolunteerUrl);
+    // The other user owns no person.
+    expect((await exportedFile(kind.other.id, clock)).file.claimedPerson).toBeNull();
+  });
+
+  it("another user's claim evidence never appears", async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const theirs = await insertClaim(getTestDb(), {
+      userId: kind.other.id,
+      evidence: `Their evidence ${newId()}`,
+      senderEmail: `their.${newId()}@campaign.example.test`,
+    });
+
+    const { text } = await exportedFile(kind.user.id, clock);
+
+    expect(text).not.toContain(theirs.evidence ?? '');
+    expect(text).not.toContain(theirs.senderEmail);
   });
 });

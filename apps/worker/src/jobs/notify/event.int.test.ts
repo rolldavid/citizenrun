@@ -1,11 +1,13 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  claimDecisionRow,
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
   declarations,
   followRow,
+  helpOfferRow,
   likeRow,
   likes,
   newFilingRow,
@@ -34,6 +36,7 @@ import {
   insertDeclaration,
   insertElection,
   insertFollow,
+  insertHelpOffer,
   insertIssueFamily,
   insertJurisdiction,
   insertLegalHold,
@@ -720,59 +723,6 @@ describe('J-notify.event account_notice', () => {
       expect.objectContaining({ reason: 'recipient_inactive' }),
     ]);
   });
-
-  it('the links notices are left for their milestone', async () => {
-    const db = getTestDb();
-    const user = await insertUser(db);
-    const person = await insertPerson(db, { claimedBy: user.id });
-    for (const kind of ['links_approved', 'links_rejected'] as const) {
-      captureLogs().clear();
-      await run({
-        event: 'account_notice',
-        userId: user.id,
-        kind,
-        subjectType: 'person',
-        subjectId: person.id,
-      });
-      expect(logLines('notify.event.unsupported')).toEqual([
-        expect.objectContaining({ level: 'warn', notifyEvent: 'account_notice', kind }),
-      ]);
-      const [line] = captureLogs().lines.filter(
-        (entry) => entry.parsed.event === 'notify.event.unsupported',
-      );
-      expect(line?.raw).not.toContain(user.id);
-    }
-    expect(await rows()).toEqual([]);
-    expect(await peekQueue('notify.push')).toEqual([]);
-    expect(await peekQueue('notify.email')).toEqual([]);
-  });
-});
-
-describe('J-notify.event later events', () => {
-  it('a follow of a person is left for its milestone', async () => {
-    const db = getTestDb();
-    const actor = await insertUser(db);
-    const person = await insertPerson(db);
-    // Reposts are written by the `J-notify.event repost` cases.
-    const events: NotifyEvent[] = [
-      { event: 'follow', followerId: actor.id, targetType: 'person', targetId: person.id },
-    ];
-    for (const event of events) {
-      captureLogs().clear();
-      await run(event);
-      expect(await rows(), event.event).toEqual([]);
-      expect(logLines('notify.event.unsupported'), event.event).toEqual([
-        expect.objectContaining({
-          level: 'warn',
-          event: 'notify.event.unsupported',
-          notifyEvent: event.event,
-        }),
-      ]);
-      expect(logLines('notify.event.done'), event.event).toEqual([]);
-    }
-    expect(await peekQueue('notify.push')).toEqual([]);
-    expect(await peekQueue('notify.email')).toEqual([]);
-  });
 });
 
 describe('J-notify.event storage', () => {
@@ -1415,22 +1365,6 @@ describe('J-notify.event follow', () => {
       targetId: followed.id,
     });
     expect(await rows()).toEqual([]);
-  });
-
-  it('a follow event for a person is left for its milestone', async () => {
-    const db = getTestDb();
-    const follower = await insertUser(db);
-    const person = await insertPerson(db, { claimedBy: (await insertUser(db)).id });
-    await run({
-      event: 'follow',
-      followerId: follower.id,
-      targetType: 'person',
-      targetId: person.id,
-    });
-    expect(await rows()).toEqual([]);
-    expect(logLines('notify.event.unsupported')).toEqual([
-      expect.objectContaining({ notifyEvent: 'follow', targetType: 'person' }),
-    ]);
   });
 });
 
@@ -2914,5 +2848,304 @@ describe('J-notify.event deadline_changed live event', () => {
     await run(event);
     await live.flush();
     expect(live.events).toEqual([]);
+  });
+});
+
+// TEST-notify-rules `decisions and notices` for claims and links, and `tags and help offers` for
+// help offers: the rows of 03c section 4.4, their pushes and the block rule.
+describe('J-notify.event candidates', () => {
+  async function claimed() {
+    const db = getTestDb();
+    const owner = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    return { owner, person };
+  }
+
+  async function notificationIdsOf(userId: string): Promise<string[]> {
+    const found = await getTestDb()
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(eq(notifications.userId, userId));
+    return found.map((row) => row.id);
+  }
+
+  it('a claim decision writes one claim_decision row to the claimant with the target and key, for approved, rejected and revoked', async () => {
+    const db = getTestDb();
+    for (const decision of ['approved', 'rejected', 'revoked'] as const) {
+      const claimant = await insertUser(db);
+      const claim = await insertClaim(db, {
+        userId: claimant.id,
+        status: decision,
+        decidedAt: new Date(NOW),
+      });
+      await run({ event: 'claim_decided', claimId: claim.id });
+      expect(await rows(claimant.id)).toEqual([
+        stored(
+          claimDecisionRow({ claimId: claim.id, personId: claim.personId, decision }),
+          claimant.id,
+        ),
+      ]);
+      const [id] = await notificationIdsOf(claimant.id);
+      expect(await pushJobs()).toContainEqual({
+        data: { kind: 'notification', notificationId: id, sessionIds: null },
+        singletonKey: null,
+      });
+    }
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it("a pending claim's event writes nothing", async () => {
+    const claim = await insertClaim(getTestDb());
+    await run({ event: 'claim_decided', claimId: claim.id });
+    expect(await rows()).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'claim_decided', reason: 'undecided' }),
+    ]);
+  });
+
+  it('help_offer writes one row with the offerer as actor and the help_offer group', async () => {
+    const db = getTestDb();
+    const offerer = await insertUser(db);
+    const candidate = await insertUser(db);
+    await insertHelpOffer(db, { userId: offerer.id, candidateUserId: candidate.id });
+    await run({ event: 'help_offer', userId: offerer.id, candidateUserId: candidate.id });
+    expect(await rows()).toEqual([
+      stored(helpOfferRow({ offererId: offerer.id, utcDate: TODAY }), candidate.id),
+    ]);
+    expect(await pushJobs()).toEqual([
+      {
+        data: { kind: 'group', userId: candidate.id, type: 'help_offer', sessionIds: null },
+        singletonKey: `${candidate.id}:help_offer`,
+      },
+    ]);
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it("a withdrawn offer's event writes nothing", async () => {
+    const db = getTestDb();
+    const offer = await insertHelpOffer(db, { withdrawnAt: new Date(NOW) });
+    await run({
+      event: 'help_offer',
+      userId: offer.userId,
+      candidateUserId: offer.candidateUserId,
+    });
+    expect(await rows()).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+  });
+
+  it('two offers from two users in one day form one Activity group', async () => {
+    const db = getTestDb();
+    const candidate = await insertUser(db);
+    for (const at of ['2027-03-02T09:00:00.000Z', '2027-03-02T20:00:00.000Z']) {
+      const offerer = await insertUser(db);
+      await insertHelpOffer(db, { userId: offerer.id, candidateUserId: candidate.id });
+      await run({ event: 'help_offer', userId: offerer.id, candidateUserId: candidate.id }, at);
+    }
+    const written = await rows(candidate.id);
+    expect(written).toHaveLength(2);
+    expect(new Set(written.map((row) => row.groupKey))).toEqual(new Set(['help_offer']));
+    expect(new Set(written.map((row) => row.actorId)).size).toBe(2);
+  });
+
+  it('a person follow notifies the claimed_by user, and a follow of both the person and the user on one day writes one row', async () => {
+    const db = getTestDb();
+    const { owner, person } = await claimed();
+    const follower = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'person', targetId: person.id });
+    await insertFollow(db, { followerId: follower.id, targetType: 'user', targetId: owner.id });
+    await run({
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'person',
+      targetId: person.id,
+    });
+    await run({ event: 'follow', followerId: follower.id, targetType: 'user', targetId: owner.id });
+    expect(await rows()).toEqual([
+      stored(followRow({ recipientId: owner.id, actorId: follower.id, utcDate: TODAY }), owner.id),
+    ]);
+    expect(await pushJobs()).toEqual([
+      {
+        data: { kind: 'group', userId: owner.id, type: 'follow', sessionIds: null },
+        singletonKey: `${owner.id}:follow`,
+      },
+    ]);
+  });
+
+  it("an unclaimed person's follow writes nothing", async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const follower = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'person', targetId: person.id });
+    await run({
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'person',
+      targetId: person.id,
+    });
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'follow', reason: 'unclaimed' }),
+    ]);
+  });
+
+  it("links_approved and links_rejected reach the person's claimed_by user with subject_type person and a dated key", async () => {
+    const db = getTestDb();
+    const { owner, person } = await claimed();
+    // The event's user is not the recipient: the person's owner is (04 section 4.2).
+    const admin = await insertUser(db);
+    for (const kind of ['links_approved', 'links_rejected'] as const) {
+      await run({
+        event: 'account_notice',
+        userId: admin.id,
+        kind,
+        subjectType: 'person',
+        subjectId: person.id,
+      });
+    }
+    const expected = (['links_approved', 'links_rejected'] as const).map((kind) =>
+      stored(
+        accountNoticeRow({
+          recipientId: owner.id,
+          kind,
+          subjectType: 'person',
+          subjectId: person.id,
+          utcDate: TODAY,
+        }),
+        owner.id,
+      ),
+    );
+    const written = await rows(owner.id);
+    expect(written).toHaveLength(2);
+    expect(written).toEqual(expect.arrayContaining(expected));
+    for (const row of written) {
+      expect(row.dedupeKey).toMatch(
+        new RegExp(`^account_notice:links_[a-z]+:${person.id}:${TODAY}$`),
+      );
+    }
+    expect(await rows(admin.id)).toEqual([]);
+    const ids = await notificationIdsOf(owner.id);
+    expect((await pushJobs()).map((job) => job.data)).toEqual(
+      expect.arrayContaining(
+        ids.map((notificationId) => ({ kind: 'notification', notificationId, sessionIds: null })),
+      ),
+    );
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it('a links notice about an unclaimed person writes nothing', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const user = await insertUser(db);
+    await run({
+      event: 'account_notice',
+      userId: user.id,
+      kind: 'links_approved',
+      subjectType: 'person',
+      subjectId: person.id,
+    });
+    expect(await rows()).toEqual([]);
+  });
+
+  it('a blocked pair gets nothing for each new type', async () => {
+    const db = getTestDb();
+    const offerer = await insertUser(db);
+    const candidate = await insertUser(db);
+    await insertHelpOffer(db, { userId: offerer.id, candidateUserId: candidate.id });
+    await insertBlock(db, { blockerId: candidate.id, blockedId: offerer.id });
+    await run({ event: 'help_offer', userId: offerer.id, candidateUserId: candidate.id });
+
+    const { owner, person } = await claimed();
+    const follower = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'person', targetId: person.id });
+    await insertBlock(db, { blockerId: follower.id, blockedId: owner.id });
+    await run({
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'person',
+      targetId: person.id,
+    });
+
+    // A suspended offerer tells nobody either.
+    const suspended = await insertUser(db, SUSPENDED);
+    await insertHelpOffer(db, { userId: suspended.id, candidateUserId: candidate.id });
+    await run({ event: 'help_offer', userId: suspended.id, candidateUserId: candidate.id });
+    expect(await rows()).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+  });
+
+  it('a second run inserts nothing and enqueues nothing', async () => {
+    const db = getTestDb();
+    const offer = await insertHelpOffer(db);
+    const { owner, person } = await claimed();
+    const follower = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'person', targetId: person.id });
+    const claim = await insertClaim(db, { status: 'approved', decidedAt: new Date(NOW) });
+    const events: NotifyEvent[] = [
+      { event: 'help_offer', userId: offer.userId, candidateUserId: offer.candidateUserId },
+      { event: 'follow', followerId: follower.id, targetType: 'person', targetId: person.id },
+      { event: 'claim_decided', claimId: claim.id },
+      {
+        event: 'account_notice',
+        userId: owner.id,
+        kind: 'links_approved',
+        subjectType: 'person',
+        subjectId: person.id,
+      },
+    ];
+    for (const event of events) {
+      await run(event);
+    }
+    const first = { rows: await rows(), pushes: await pushJobs() };
+    expect(first.rows).toHaveLength(4);
+    for (const event of events) {
+      await run(event);
+    }
+    expect({ rows: await rows(), pushes: await pushJobs() }).toEqual(first);
+  });
+
+  it('each new row parses with the target schema E-NOTIF-01 hydrates it with', async () => {
+    const db = getTestDb();
+    const offer = await insertHelpOffer(db);
+    const { owner, person } = await claimed();
+    const claim = await insertClaim(db, { status: 'revoked', decidedAt: new Date(NOW) });
+    await run({
+      event: 'help_offer',
+      userId: offer.userId,
+      candidateUserId: offer.candidateUserId,
+    });
+    await run({ event: 'claim_decided', claimId: claim.id });
+    await run({
+      event: 'account_notice',
+      userId: owner.id,
+      kind: 'links_rejected',
+      subjectType: 'person',
+      subjectId: person.id,
+    });
+    const written = await rows();
+    expect(written.map((row) => row.type).sort()).toEqual(
+      ['account_notice', 'claim_decision', 'help_offer'].sort(),
+    );
+    for (const row of written) {
+      if (
+        row.type === 'help_offer' ||
+        row.type === 'claim_decision' ||
+        row.type === 'account_notice'
+      ) {
+        expect(targetSchemaFor(row.type).safeParse(row.target).success, row.type).toBe(true);
+      }
+    }
+  });
+
+  it('the push setting off for help_offer writes the row and enqueues no push', async () => {
+    const db = getTestDb();
+    const offerer = await insertUser(db);
+    const candidate = await insertUser(db, {
+      notificationSettings: { help_offer: { push: false, email: null } },
+    });
+    await insertHelpOffer(db, { userId: offerer.id, candidateUserId: candidate.id });
+    await run({ event: 'help_offer', userId: offerer.id, candidateUserId: candidate.id });
+    expect((await rows(candidate.id)).map((row) => row.type)).toEqual(['help_offer']);
+    expect(await pushJobs()).toEqual([]);
   });
 });

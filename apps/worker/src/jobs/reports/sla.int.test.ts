@@ -1,6 +1,7 @@
 import { notifications } from '@citizenrun/db';
 import {
   getTestDb,
+  insertClaim,
   insertLegalHold,
   insertModerationFlag,
   insertPost,
@@ -366,5 +367,18 @@ describe('J-reports.sla digest counts', () => {
       ].sort(),
     );
     expect(JSON.stringify(data)).not.toContain(marker());
+  });
+
+  it("the digest's claims counts pending claims", async () => {
+    const db = getTestDb();
+    await insertClaim(db);
+    await insertClaim(db);
+    await insertClaim(db, { status: 'approved', decidedAt: NOW });
+    await insertClaim(db, { status: 'rejected', decidedAt: NOW });
+    await run('digest');
+    const alerts = await peekQueue('ops.alert');
+    expect(alerts).toHaveLength(1);
+    const data = alerts[0]?.data as { kind: string; values: Record<string, unknown> }; // peekQueue hands back the stored payload untyped
+    expect(data.values).toMatchObject({ claims: 2 });
   });
 });

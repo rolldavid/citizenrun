@@ -1,4 +1,4 @@
-import { comments, follows, likes, posts, reports } from '@citizenrun/db';
+import { comments, follows, helpOffers, likes, posts, reports } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { LIMITS, isNewAccount, uuidFloor } from '@citizenrun/shared';
 import { and, eq, gt, gte, sql } from 'drizzle-orm';
@@ -7,7 +7,7 @@ import { and, eq, gt, gte, sql } from 'drizzle-orm';
 // before `now` (D-240, D-472). The numbers are LIMITS' (D-475).
 
 /** The kinds of row a daily limit counts. */
-export type DailyLimitKind = 'follows' | 'posts' | 'comments' | 'likes' | 'reports'; // L-social-limits
+export type DailyLimitKind = 'follows' | 'posts' | 'comments' | 'likes' | 'reports' | 'helpOffers'; // L-social-limits
 
 /** Whether one more row may be added, or the seconds until the oldest counted row leaves the window. */
 export type DailyLimitResult = { ok: true } | { ok: false; retryAfterSeconds: number };
@@ -29,6 +29,7 @@ const LIMIT_OF: Record<DailyLimitKind, (isNew: boolean) => number> = {
   // One value for every account age.
   likes: () => LIMITS.likesPerDay,
   reports: () => LIMITS.reportsPerDay,
+  helpOffers: () => LIMITS.helpOffersPerDay,
 };
 
 async function countFollows(tx: Db | Tx, userId: string, window: Window): Promise<Counted> {
@@ -91,6 +92,18 @@ async function countReports(tx: Db | Tx, userId: string, window: Window): Promis
   return { n: row?.n ?? 0, oldest: row?.oldest ?? null };
 }
 
+async function countHelpOffers(tx: Db | Tx, userId: string, window: Window): Promise<Counted> {
+  // index: help_offers_user
+  const [row] = await tx
+    .select({
+      n: sql<number>`count(*)::int`,
+      oldest: sql<Date | null>`min(${helpOffers.createdAt})`.mapWith(helpOffers.createdAt),
+    })
+    .from(helpOffers)
+    .where(and(eq(helpOffers.userId, userId), gt(helpOffers.createdAt, window.since)));
+  return { n: row?.n ?? 0, oldest: row?.oldest ?? null };
+}
+
 const COUNT_OF: Record<
   DailyLimitKind,
   (tx: Db | Tx, userId: string, window: Window) => Promise<Counted>
@@ -103,6 +116,8 @@ const COUNT_OF: Record<
   comments: countComments,
   likes: countLikes,
   reports: countReports,
+  // A re-offer that clears a withdrawal adds no row, so it is not counted again (PC3C-27).
+  helpOffers: countHelpOffers,
 };
 
 /** Whether the viewer may add one more row of `kind` in the 24 hours before `now`. */

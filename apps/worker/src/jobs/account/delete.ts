@@ -26,7 +26,7 @@ import {
 } from '@citizenrun/shared/storage';
 import { and, asc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys, deletePrefix } from '../../lib/bucket-ops.ts';
+import { deleteKeys, deletePrefix, listKeys } from '../../lib/bucket-ops.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
 import type { EmailContacts, NotificationsT } from '../../lib/email/render.ts';
 import { writeReplayEntry } from '../../lib/replay.ts';
@@ -37,7 +37,7 @@ import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** An open report defers a deletion until the request is this many days old (R-134). */
+/** An open report defers a deletion until the request is this many days old. */
 export const DELETION_DEFER_MAX_DAYS = 30; // J-account.delete step 2
 /** A deferred deletion runs again this many seconds later. */
 export const DELETION_DEFER_SECONDS = 86_400; // J-account.delete step 2
@@ -188,7 +188,7 @@ async function revokeApple(
   return { appleRevoked, appleNotPossible };
 }
 
-// Step 2 (R-134, D-407): true while a report on the user, one of their posts, comments or
+// Step 2 (D-407): true while a report on the user, one of their posts, comments or
 // declarations, or a message of a conversation they are in, is open and the request is less than
 // DELETION_DEFER_MAX_DAYS old. A message or conversation report names a message, so both
 // reach the conversation through `messages`. Material under a legal hold is already in `legal` and
@@ -228,7 +228,7 @@ async function hasOpenReport(
   return row?.open === true;
 }
 
-// Step 3 (T:426, R-108): lowers other people's counters for the rows about to cascade; each
+// Step 3: lowers other people's counters for the rows about to cascade; each
 // ranked twin drops by the age test of the account that made the row. The caller runs it in the
 // transaction that deletes the user, so a retry never lowers a counter twice.
 async function lowerCounters(
@@ -286,6 +286,7 @@ type UnreferencedRows = {
   postTagsOfUser: number;
   moderationFlags: number;
   sharedCardsCleared: number;
+  personMergesCleared: number;
 };
 
 // Step 4: the rows no foreign key reaches, in one transaction.
@@ -337,6 +338,15 @@ async function deleteUnreferencedRows(
     // index: messages_shared_user. Other people's messages that share the user's profile read as
     // removed; the members see it on their next read, so nothing is emitted.
     const sharedCardsCleared = await clearSharedUserMessages(tx, userId);
+    // A scan: the table holds a few hundred rows (02 section 10.1). `jsonb_exists` stands for the
+    // `?` operator, which a driver could read as a placeholder.
+    const merges = await tx.execute<never>(
+      sql`update person_merges
+          set moved = jsonb_set(moved, '{follower_ids}',
+                coalesce((select jsonb_agg(x) from jsonb_array_elements(moved -> 'follower_ids') as x
+                          where x <> to_jsonb(${userId}::text)), '[]'::jsonb))
+          where jsonb_exists(moved -> 'follower_ids', ${userId}::text)`,
+    );
     return {
       emailCodes: codes?.rowCount ?? 0,
       appEvents: events.rowCount ?? 0,
@@ -348,8 +358,102 @@ async function deleteUnreferencedRows(
       postTagsOfUser: tags.rowCount ?? 0,
       moderationFlags: flags.rowCount ?? 0,
       sharedCardsCleared,
+      personMergesCleared: merges.rowCount ?? 0,
     };
   });
+}
+
+/** The user's claimed person as step 5 read it before clearing it. */
+export type ClaimedProfile = {
+  personId: string;
+  photoKey: string | null;
+  photoRole: string | null;
+};
+
+/**
+ * Step 5 (02 section 10.1, D-456): clears what the owner set on the person the user claimed, in
+ * one statement that reads the row as it was: the pending links and photo, Donate and Volunteer
+ * unless an admin set them, the website and the photo with its five companion columns when the
+ * owner set them, and every `owner` entry of `overrides`. The admin's values and entries stay;
+ * `claimed_by` goes with the user row (step 9). Returns the row as read, or null when the user owns
+ * no person.
+ */
+export async function clearClaimedProfile(
+  ctx: JobContext,
+  userId: string,
+): Promise<ClaimedProfile | null> {
+  // index: people_one_owner
+  const [person] = await ctx.db.execute<{
+    id: string;
+    photo_key: string | null;
+    photo_role: string | null;
+  }>(
+    sql`select id, photo_key, overrides -> 'photo_key' ->> 'role' as photo_role
+        from people where claimed_by = ${userId}::uuid`,
+    'objects',
+  );
+  if (person === undefined) {
+    return null;
+  }
+  const ownerPhoto = sql`overrides -> 'photo_key' ->> 'role' = 'owner'`;
+  // index: people_pkey
+  await ctx.db.execute(
+    sql`update people set
+          pending_links = null,
+          photo_pending_key = null,
+          donate_url = case when overrides -> 'donate_url' ->> 'role' = 'admin'
+                            then donate_url else null end,
+          volunteer_url = case when overrides -> 'volunteer_url' ->> 'role' = 'admin'
+                               then volunteer_url else null end,
+          website = case when overrides -> 'website' ->> 'role' = 'owner' then null else website end,
+          photo_key = case when ${ownerPhoto} then null else photo_key end,
+          photo_width = case when ${ownerPhoto} then null else photo_width end,
+          photo_height = case when ${ownerPhoto} then null else photo_height end,
+          photo_credit = case when ${ownerPhoto} then null else photo_credit end,
+          photo_license = case when ${ownerPhoto} then null else photo_license end,
+          photo_source_url = case when ${ownerPhoto} then null else photo_source_url end,
+          overrides = coalesce((select jsonb_object_agg(k, v) from jsonb_each(overrides) as e(k, v)
+                                where v ->> 'role' is distinct from 'owner'), '{}'::jsonb)
+        where id = ${person.id}::uuid`,
+  );
+  return { personId: person.id, photoKey: person.photo_key, photoRole: person.photo_role };
+}
+
+// `people/<person id>/<upload id>/` of a stored person photo key, or null for any other key.
+function personPhotoPrefixOf(key: string | null): string | null {
+  const match = key === null ? null : /^(people\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/)/.exec(key);
+  return match?.[1] ?? null;
+}
+
+// Step 6, the claimed person's photo objects: the owner-set photo's prefix read in step 5, from the
+// stored key and never from `uploads` rows. When step 5 found no owner-set photo (an admin's, none,
+// or a retry after step 5 already cleared it), every object under `people/<person id>/` outside the
+// current photo's prefix goes, so a run stopped between steps 5 and 6 still deletes the photo.
+async function deletePersonObjects(
+  ctx: JobContext,
+  profile: ClaimedProfile | null,
+): Promise<number> {
+  if (profile === null) {
+    return 0;
+  }
+  const options = { signal: ctx.signal, afterBatch: () => ctx.touch() };
+  const ownerPrefix = profile.photoRole === 'owner' ? personPhotoPrefixOf(profile.photoKey) : null;
+  if (ownerPrefix !== null) {
+    return deletePrefix(ctx.storage.media, ownerPrefix, options);
+  }
+  // index: people_pkey
+  const [current] = await ctx.db.execute<{ photo_key: string | null }>(
+    sql`select photo_key from people where id = ${profile.personId}::uuid`,
+    'objects',
+  );
+  const keep = personPhotoPrefixOf(current?.photo_key ?? null);
+  const stale: string[] = [];
+  for await (const item of listKeys(ctx.storage.media, `people/${profile.personId}/`, ctx.signal)) {
+    if (keep === null || !item.key.startsWith(keep)) {
+      stale.push(item.key);
+    }
+  }
+  return stale.length === 0 ? 0 : deleteKeys(ctx.storage.media, stale, options);
 }
 
 // Step 6: every object under the user's prefixes in `media`, and under each of their posts' two
@@ -449,7 +553,7 @@ function isIdentityProvider(provider: string): provider is 'email' | 'apple' | '
   return provider === 'email' || provider === 'apple' || provider === 'google';
 }
 
-// Step 7 (R-134): a suspended account leaves the keyed hashes of each sign-in identity and of its
+// Step 7: a suspended account leaves the keyed hashes of each sign-in identity and of its
 // email, so neither can sign up again; nothing is stored in clear.
 async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser): Promise<number> {
   if (user.suspendedAt === null) {
@@ -563,8 +667,12 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     const rows = await deleteUnreferencedRows(ctx, userId, user.email);
     await checkpoint(ctx);
 
+    const profile = await clearClaimedProfile(ctx, userId);
+    await checkpoint(ctx);
+
     const objects = await deleteObjects(ctx, userId);
     const conversationObjectsDeleted = await deleteConversationObjects(ctx, userId);
+    const personObjectsDeleted = await deletePersonObjects(ctx, profile);
     await checkpoint(ctx);
 
     const handleReserved = await reserveHandle(ctx, user.handle);
@@ -601,8 +709,11 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       postTagsOfUser: rows.postTagsOfUser,
       moderationFlags: rows.moderationFlags,
       sharedCardsCleared: rows.sharedCardsCleared,
+      personMergesCleared: rows.personMergesCleared,
+      claimedProfileCleared: profile === null ? 0 : 1,
       objects,
       conversationObjectsDeleted,
+      personObjectsDeleted,
       handleReserved,
       banned,
       likesCounted: counted.likes,

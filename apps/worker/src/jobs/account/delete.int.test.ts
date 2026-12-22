@@ -7,16 +7,20 @@ import {
   authIdentities,
   bannedIdentities,
   bookmarks,
+  claims,
   createEnqueue,
   declarations,
   emailCodes,
   fieldReports,
   follows,
+  helpOffers,
   legalHolds,
   markAccountDeleting,
   modelVersions,
   moderationFlags,
   notifications,
+  people,
+  personMerges,
   postTags,
   posts,
   pushTickets,
@@ -63,6 +67,7 @@ import {
   DELETION_DEFER_MAX_DAYS,
   DELETION_DEFER_SECONDS,
   accountDelete,
+  clearClaimedProfile,
   conversationMediaPrefix,
   postMediaPrefixes,
   userMediaPrefixes,
@@ -127,6 +132,10 @@ const COVERED: readonly string[] = [
   'user_affinities',
   'suggestions',
   'model_versions',
+  // The claimed profile's owner values are cleared (step 5), and the user leaves the merges'
+  // moved followers (step 4).
+  'people',
+  'person_merges',
   // Deleted with the user row by their foreign keys.
   'claims',
   'help_offers',
@@ -158,7 +167,6 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   elector_contests: 'civic data loaded from public records',
   finance_report_deadlines: 'civic data loaded from public records',
   campaign_links: 'civic data loaded from public records',
-  people: "civic people from public records; a claim's owner column is cleared by its foreign key",
   person_aliases: 'civic data loaded from public records',
   given_name_aliases: 'civic data loaded from public records',
   parties: 'civic data loaded from public records',
@@ -233,7 +241,6 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   media_hash_blocklist: 'hashes of removed images; no user id',
   ai_spend: 'screening spend with no user id',
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
-  person_merges: 'civic merge history; the admin column is cleared by its foreign key',
   survey_counts: 'monthly tallies with no user id',
 };
 
@@ -666,6 +673,30 @@ describe('J-account.delete', () => {
     );
     // Only a suspended account leaves a ban.
     expect(await bansStored()).toEqual([]);
+    // The user's claims and help offers, made and received, went with the user row; the merge
+    // keeps its other moved follower.
+    expect(await getTestDb().select().from(claims).where(eq(claims.userId, kind.user.id))).toEqual(
+      [],
+    );
+    expect(
+      await getTestDb().select().from(helpOffers).where(eq(helpOffers.userId, kind.user.id)),
+    ).toEqual([]);
+    expect(
+      await getTestDb()
+        .select()
+        .from(helpOffers)
+        .where(eq(helpOffers.candidateUserId, kind.user.id)),
+    ).toEqual([]);
+    const [merge] = await getTestDb()
+      .select({ moved: personMerges.moved })
+      .from(personMerges)
+      .where(eq(personMerges.id, kind.candidate.mergeId));
+    expect((merge?.moved as { follower_ids?: unknown } | undefined)?.follower_ids).toEqual([
+      kind.candidate.mergeOtherFollowerId,
+    ]);
+    expect(lines('account.deleted')).toEqual([
+      expect.objectContaining({ personMergesCleared: 1, claimedProfileCleared: 1 }),
+    ]);
     // No line of the job names the user, the address, the handle, a district or an office.
     expect(anyLineHolds(kind.user.id)).toBe(false);
     for (const id of [...kind.civic.districtIds, kind.civic.officeId]) {
@@ -1796,5 +1827,112 @@ describe('J-account.delete', () => {
       expect(reason.trim().length).toBeGreaterThan(0);
       expect(reason.startsWith('pending:'), reason).toBe(false);
     }
+  });
+
+  it('the claimed profile', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const { personId } = kind.candidate;
+    expect(await listTestKeys('media', `people/${personId}/`)).toEqual(kind.candidate.photoKeys);
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      {
+        clock,
+      },
+    );
+
+    expect(result.outcome).toBe('completed');
+    const [person] = await getTestDb().select().from(people).where(eq(people.id, personId));
+    // The owner-set links and photo with its five companion columns are cleared; the admin-set
+    // Volunteer link and its entry stay; no owner entry remains.
+    expect(person).toMatchObject({
+      claimedBy: null,
+      website: null,
+      donateUrl: null,
+      volunteerUrl: kind.candidate.adminVolunteerUrl,
+      photoKey: null,
+      photoWidth: null,
+      photoHeight: null,
+      photoCredit: null,
+      photoLicense: null,
+      photoSourceUrl: null,
+      photoPendingKey: null,
+      pendingLinks: null,
+    });
+    expect(Object.keys(person?.overrides ?? {})).toEqual(['volunteer_url']);
+    expect(person?.overrides).toMatchObject({
+      volunteer_url: { value: kind.candidate.adminVolunteerUrl, role: 'admin' },
+    });
+    expect(await listTestKeys('media', `people/${personId}/`)).toEqual([]);
+    expect(lines('account.deleted')).toEqual([
+      expect.objectContaining({ personObjectsDeleted: 1 }),
+    ]);
+    expect(anyLineHolds(personId)).toBe(false);
+  });
+
+  it('a run stopped between steps 5 and 6 still deletes the photo objects on the retry', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const { personId } = kind.candidate;
+    await markDeleting(kind.user.id);
+    const payload = { userId: kind.user.id, skipDeferral: false };
+    // Step 5 alone, as a run that stopped before its bucket calls.
+    const stepFive = {
+      ...accountDelete,
+      async handle(job: typeof payload, ctx: Parameters<typeof accountDelete.handle>[1]) {
+        await clearClaimedProfile(ctx, job.userId);
+      },
+    };
+    expect((await runJob(stepFive, payload, { clock })).outcome).toBe('completed');
+    const [cleared] = await getTestDb()
+      .select({ photoKey: people.photoKey, overrides: people.overrides })
+      .from(people)
+      .where(eq(people.id, personId));
+    expect(cleared?.photoKey).toBeNull();
+    expect(Object.keys(cleared?.overrides ?? {})).toEqual(['volunteer_url']);
+    expect(await listTestKeys('media', `people/${personId}/`)).toEqual(kind.candidate.photoKeys);
+
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+
+    expect(await listTestKeys('media', `people/${personId}/`)).toEqual([]);
+    expect(await userCount(kind.user.id)).toBe(0);
+  });
+
+  it('an admin-set photo and its objects stay', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const { personId } = kind.candidate;
+    const adminUpload = newId();
+    const adminKey = `people/${personId}/${adminUpload}/320.jpg`;
+    await putTestObject('media', adminKey, new Uint8Array([0xff, 0xd8, 0xff]), 'image/jpeg');
+    const at = clock.now().toISOString();
+    const entry = (value: string | number) => ({
+      value,
+      suppressed: false,
+      by: newId(),
+      role: 'admin',
+      at,
+    });
+    await getTestDb().execute(
+      sql`update people set photo_key = ${adminKey}, photo_credit = 'Fixture credit',
+            overrides = overrides || ${JSON.stringify({
+              photo_key: entry(adminKey),
+              photo_width: entry(320),
+              photo_height: entry(400),
+              photo_credit: entry('Fixture credit'),
+            })}::jsonb
+          where id = ${personId}::uuid`,
+    );
+    await markDeleting(kind.user.id);
+
+    await runJob(accountDelete, { userId: kind.user.id, skipDeferral: false }, { clock });
+
+    const [person] = await getTestDb().select().from(people).where(eq(people.id, personId));
+    expect(person).toMatchObject({ photoKey: adminKey, photoCredit: 'Fixture credit' });
+    // The owner's earlier photo objects go; the admin's photo stays.
+    expect(await listTestKeys('media', `people/${personId}/`)).toEqual([adminKey]);
   });
 });

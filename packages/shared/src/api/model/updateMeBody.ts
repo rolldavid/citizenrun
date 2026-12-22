@@ -31,4 +31,5 @@ export interface UpdateMeBody {
   tagPolicy?: TagPolicy;
   personalize?: boolean;
   dmPolicy?: DmPolicy;
+  acceptsHelp?: boolean;
 }

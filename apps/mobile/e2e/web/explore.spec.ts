@@ -169,12 +169,14 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     expect(answer.ok(), 'GET /v1/explore answers').toBe(true);
     const { items } = ExploreKindsSchema.parse(await answer.json());
     expect(items.length, 'the grid has items').toBeGreaterThan(0);
-    // The grid mixes posts in among the offices (L-explore-mix).
+    // The grid mixes posts and candidates in among the offices (L-explore-mix).
     expect(
       items
-        .filter((item) => item.kind !== 'office' && item.kind !== 'post')
+        .filter(
+          (item) => item.kind !== 'office' && item.kind !== 'post' && item.kind !== 'candidate',
+        )
         .map((item) => item.kind),
-      'the grid holds offices and posts only',
+      'the grid holds offices, posts and candidates only',
     ).toEqual([]);
     expect(
       items.some((item) => item.kind === 'office'),

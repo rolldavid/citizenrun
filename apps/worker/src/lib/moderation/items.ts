@@ -14,9 +14,9 @@ import type { PostStatus } from '../media/post-status.ts';
 
 /** A flag's target: a caption, a comment or a bio, or for the photo second look a medium or an avatar. */
 export type FlagTarget = {
-  targetType: 'post' | 'post_media' | 'comment' | 'user';
+  targetType: 'post' | 'post_media' | 'comment' | 'user' | 'person';
   targetId: string;
-  field: 'caption' | 'bio' | 'avatar' | null;
+  field: 'caption' | 'bio' | 'avatar' | 'photo' | null;
 };
 export type CommentStatus = 'pending' | 'live' | 'held' | 'removed';
 export type ScreenItem =
