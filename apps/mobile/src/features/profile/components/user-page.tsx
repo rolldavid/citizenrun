@@ -21,6 +21,7 @@ import { space } from '@/ui/tokens';
 import type { UserProfileViewModel } from '../view-models/user-profile.types';
 
 import { FollowListSheet } from './follow-list-sheet';
+import { HelpNotice } from './help-button';
 import { MenuAnchor } from './menu-anchor';
 import { PostGrid } from './post-grid';
 import { useUserT } from './use-user-t';
@@ -41,6 +42,8 @@ const OVER_POSTS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x4 };
 const SECTION: ViewStyle = { paddingTop: space.x6 };
 // The offices run for, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };
+// Why an offer of help did not go in, a step under the header.
+const UNDER_HEADER: ViewStyle = { paddingTop: space.x4 };
 
 /** One public run as a row: the office as every list words it, then whether the run is filed. */
 function RunningRow({
@@ -148,6 +151,11 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
   const top = (
     <View style={OVER_POSTS}>
       {header}
+      {data.help === null || data.help.errorCode === null ? null : (
+        <View style={UNDER_HEADER}>
+          <HelpNotice code={data.help.errorCode} t={t} />
+        </View>
+      )}
       {data.running.length === 0 ? null : (
         <View style={SECTION}>
           <SectionHeader label={t('profile:user.running')} />

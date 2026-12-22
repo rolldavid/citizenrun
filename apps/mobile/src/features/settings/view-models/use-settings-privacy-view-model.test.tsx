@@ -1,3 +1,4 @@
+import type { UserProfile } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -5,7 +6,9 @@ import { readMeFromCache, writeMeToCache } from '@/features/system';
 import { resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence } from '@/lib/session-state';
 import type { ViewState } from '@/lib/view-state';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
@@ -73,14 +76,17 @@ describe('useSettingsPrivacyViewModel', () => {
   it('offers no AI-screening choice and records no consent', () => {
     const hook = mount();
     const data = dataOf(hook.result.current);
-    // The person, the tag policy's control, the personalization switch and who can message (D-900).
+    // The person, the tag policy's control, the personalization switch, who can message and the
+    // help switch (D-900).
     expect(Object.keys(data).sort()).toEqual([
       'errorCode',
       'me',
+      'onSetAcceptsHelp',
       'onSetDmPolicy',
       'onSetPersonalize',
       'onSetTagPolicy',
       'saving',
+      'showAcceptsHelp',
     ]);
     expect(data.me.consents).not.toHaveProperty('aiScreening');
     expect(stub.requests.filter((request) => request.path === '/v1/me/consents')).toEqual([]);
@@ -352,6 +358,82 @@ describe('useSettingsPrivacyViewModel', () => {
       expect(dataOf(hook.result.current).errorCode).toBeNull();
       await waitFor(() => {
         expect(dataOf(hook.result.current).me.dmPolicy).toBe('none');
+      });
+    });
+  });
+
+  describe('offers of help', () => {
+    function answerOwnProfile(profile: UserProfile): void {
+      stub.use([
+        { method: 'GET', path: `/v1/users/${ME.handle ?? ''}`, reply: json(200, profile) },
+      ]);
+    }
+
+    it('the switch is drawn once the own profile shows a public declaration', async () => {
+      answerOwnProfile(
+        fixtureUserProfile({
+          id: ME.id,
+          handle: ME.handle ?? '',
+          isSelf: true,
+          running: [
+            {
+              declarationId: '01890000-0000-7000-8000-0000000000f2',
+              office: fixtureOfficeSummary(),
+              filed: false,
+            },
+          ],
+        }),
+      );
+      const hook = mount();
+      expect(dataOf(hook.result.current).showAcceptsHelp).toBe(false);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).showAcceptsHelp).toBe(true);
+      });
+    });
+
+    it('no switch without a claimed profile or a public declaration', async () => {
+      answerOwnProfile(
+        fixtureUserProfile({ id: ME.id, handle: ME.handle ?? '', isSelf: true, running: [] }),
+      );
+      const hook = mount();
+      await waitFor(() => {
+        expect(
+          stub.requests.some((request) => request.path === `/v1/users/${ME.handle ?? ''}`),
+        ).toBe(true);
+      });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(dataOf(hook.result.current).showAcceptsHelp).toBe(false);
+    });
+
+    it('turning help on sends PATCH /v1/me { acceptsHelp: true }, not optimistic', async () => {
+      answerPatch(json(200, fixtureMe({ acceptsHelp: true })));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetAcceptsHelp(true);
+      });
+      expect(dataOf(hook.result.current).saving).toBe('acceptsHelp');
+      expect(dataOf(hook.result.current).me.acceptsHelp).toBe(false);
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).saving).toBeNull();
+      });
+      expect(patches()).toEqual([['PATCH', '/v1/me', { acceptsHelp: true }]]);
+      expect(dataOf(hook.result.current).me.acceptsHelp).toBe(true);
+    });
+
+    it('a refusal leaves acceptsHelp as it was', async () => {
+      answerPatch(apiError(429, 'rate_limited'));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetAcceptsHelp(true);
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).saving).toBeNull();
+      });
+      expect(dataOf(hook.result.current)).toMatchObject({
+        me: { acceptsHelp: false },
+        errorCode: 'rate_limited',
       });
     });
   });

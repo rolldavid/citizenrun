@@ -16,11 +16,20 @@ import { mediaCorsRules } from './lib/cors.ts';
 import { repoRoot } from './lib/repo-root.ts';
 import {
   createPrompt,
+  DATA_COPY_ENVIRONMENTS,
+  deletesDefaultEnvironment,
   fillRoleMarkers,
   firebaseSecretReport,
+  generatedSecretsPath,
+  mediaCorsOrigins,
+  missingInputs,
   OWNER_VALUE_TARGETS,
   parseInputsFile,
   planReleaseTagRule,
+  PRODUCTION_INPUTS,
+  projectTokenSecret,
+  readyVariable,
+  reusedStagingValues,
   runBootstrap,
   scramKeys,
   scramVerifier,
@@ -52,6 +61,13 @@ vi.mock('@citizenrun/shared', async (importOriginal) => {
   const { variants } = real.BRAND;
   return {
     ...real,
+    // The one sending host follows the fixture domain and throws like the real one without it.
+    mailHost: () => {
+      if (hosts.domain === null) {
+        throw new Error('brand.json: domain is not set (OI-domain)');
+      }
+      return `mail.${hosts.domain}`;
+    },
     BRAND: {
       ...real.BRAND,
       get domain() {
@@ -118,6 +134,12 @@ const DATA_CREDENTIALS = {
   ACCESS_KEY_ID: DATA_KEY_ID,
   SECRET_ACCESS_KEY: DATA_SECRET,
 };
+// Production's own fixture values, each unique so the output can be scanned for it.
+const PRODUCTION_RESEND_KEY = 're_fixture_production_resend';
+const PRODUCTION_EXPO_TOKEN = 'fixture-production-expo-token';
+const PRODUCTION_SCREENING_KEY = 'fixture-production-screening-key';
+const PRODUCTION_ADMINS = ['admin-one@example.test', 'admin-two@example.test'];
+const PRODUCTION_PROJECT_TOKEN = 'fixture-production-project-token';
 const ROLES_SQL = readFileSync(join(repoRoot(), 'packages', 'db', 'sql', 'roles.sql'), 'utf8');
 const PSQL = ['psql', '-U', 'citizenrun', '-d', 'citizenrun', '-v', 'ON_ERROR_STOP=1', '-X', '-q'];
 const SUCCESS = '[{"status":"SUCCESS","createdAt":"2026-11-01T00:00:00Z"}]';
@@ -313,6 +335,10 @@ type CaseOptions = {
   home?: string;
   /** What `https://<host>/readyz` answers; by default 200 with db ok. */
   readyz?: { status: number; body: string };
+  /** A production case's `.env.railway.staging`: overrides of the staging defaults; absent writes none. */
+  stagingInputs?: Readonly<Record<string, string | null>>;
+  /** The whole fake CLI script, in place of the defaults: any other command exits 97. */
+  onlyRules?: { railway: FakeRule[]; gh: FakeRule[] };
 };
 
 type CaseResult = {
@@ -327,13 +353,27 @@ type CaseResult = {
   prompts: { question: string; hidden: boolean }[];
 };
 
-function inputsFile(overrides: Readonly<Record<string, string | null>> = {}): string {
+function inputsFile(
+  overrides: Readonly<Record<string, string | null>> = {},
+  env: Env = 'staging',
+): string {
+  // Production is never created without its own Resend key, push token and screening key (D-557).
+  const production: Record<string, string> =
+    env === 'production'
+      ? {
+          ADMIN_EMAILS: PRODUCTION_ADMINS.join(','),
+          RESEND_API_KEY: PRODUCTION_RESEND_KEY,
+          EXPO_ACCESS_TOKEN: PRODUCTION_EXPO_TOKEN,
+          ANTHROPIC_SCREENING_API_KEY: PRODUCTION_SCREENING_KEY,
+        }
+      : {};
   const values: Record<string, string | null> = {
     RAILWAY_PROJECT_ID: PROJECT_ID,
     MAIL_HOST,
     ADMIN_EMAILS: ADMIN_ADDRESS,
     RESEND_API_KEY: RESEND_KEY,
     BACKUP_PUBLIC_KEY_FILE: publicKey4096,
+    ...production,
     ...overrides,
   };
   return Object.entries(values)
@@ -550,7 +590,7 @@ function secretNameLines(list: string): string {
 
 async function runCase(argv: readonly string[], options: CaseOptions = {}): Promise<CaseResult> {
   const env = options.env ?? (argv.includes('production') ? 'production' : 'staging');
-  const fake: FakeCli = await createFakeCli(defaultRules(env, options));
+  const fake: FakeCli = await createFakeCli(options.onlyRules ?? defaultRules(env, options));
   cleanups.push(() => fake.cleanup());
   const root = await tempFolder('bootstrap-root-');
   await mkdir(join(root, 'packages', 'db', 'sql'), { recursive: true });
@@ -558,7 +598,16 @@ async function runCase(argv: readonly string[], options: CaseOptions = {}): Prom
     join(repoRoot(), 'packages', 'db', 'sql', 'roles.sql'),
     join(root, 'packages', 'db', 'sql', 'roles.sql'),
   );
-  await writeFile(join(root, `.env.railway.${env}`), inputsFile(options.inputs));
+  await writeFile(join(root, `.env.railway.${env}`), inputsFile(options.inputs, env));
+  if (env === 'production' && options.stagingInputs !== undefined) {
+    // Staging's own values by default: another key file, Resend key and push token.
+    const staging = {
+      BACKUP_PUBLIC_KEY_FILE: publicKey2048,
+      EXPO_ACCESS_TOKEN: EXPO_TOKEN,
+      ...options.stagingInputs,
+    };
+    await writeFile(join(root, '.env.railway.staging'), inputsFile(staging, 'staging'));
+  }
   const home = options.home ?? (await tempFolder('bootstrap-home-'));
   const lines: string[] = [];
   const s3Credentials: BucketCredentials[] = [];
@@ -1197,7 +1246,21 @@ describe('a full run', { timeout: 60_000 }, () => {
     expect(existsSync(join(result.home, '.config'))).toBe(false);
     expect(result.corsPuts).toEqual([]);
     expect(result.fetched).toEqual([]);
-    expect(result.prompts).toEqual([]);
+    // Only the project token is asked for, so a rehearsal shows step 12's command; the owner's
+    // dashboard steps are left as owner checks.
+    expect(result.prompts).toEqual([
+      {
+        question:
+          'Create a project token named github-actions-staging scoped to staging (Project settings, Tokens) and paste it (empty to leave it for later):',
+        hidden: true,
+      },
+    ]);
+    // A dry run runs only the reads that return no value; every other read is printed.
+    for (const call of result.calls) {
+      expect(joined(call)).toMatch(
+        /^(railway (--version|whoami|link --project \S+( --environment staging)?|environment list --json)|gh auth status)$/,
+      );
+    }
     for (const step of [
       'preflight',
       'environment',
@@ -2975,25 +3038,29 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
     expect(result.output).not.toContain('AI_LABELS_BUDGET_USD');
   });
 
-  it('production gets no data copies in this version', async () => {
+  it('production copies only its own data values', async () => {
     const result = await runCase(['--env', 'production', '--only', 'tokens'], {
       inputs: { FEC_API_KEY: DATAGOV_KEY },
     });
     expect(result.code).toBe(0);
-    expect(result.lines).toContain(
-      'tokens skip data bucket copies on production (not copied for this environment yet)',
+    expect(result.calls.map(joined)).toContain(
+      'railway bucket credentials -b data -e production --json',
     );
     expect(
-      result.calls.some(
-        (call) =>
-          call.args[0] === 'bucket' &&
-          call.args.includes('credentials') &&
-          call.args.includes('data'),
-      ),
-    ).toBe(false);
-    expect(
-      result.calls.some((call) => call.tool === 'gh' && call.args[2]?.startsWith('DATA_')),
-    ).toBe(false);
+      result.calls.filter((call) => call.tool === 'gh' && call.args[1] === 'set').map(joined),
+    ).toEqual([
+      'gh variable set DATA_BUCKET --env production',
+      'gh variable set DATA_ENDPOINT --env production',
+      'gh variable set DATA_REGION --env production',
+      'gh secret set DATA_ACCESS_KEY_ID --env production',
+      'gh secret set DATA_SECRET_ACCESS_KEY --env production',
+    ]);
+    expect(ghCalls(result.calls, 'secret', 'DATA_SECRET_ACCESS_KEY')[0]?.stdin).toBe(DATA_SECRET);
+    expect(result.lines).toContain(
+      'tokens ok DATA_BUCKET, DATA_ENDPOINT, DATA_REGION, DATA_ACCESS_KEY_ID, DATA_SECRET_ACCESS_KEY set in the GitHub Environment production',
+    );
+    expect(result.output).not.toContain('skip data bucket copies');
+    expect(result.output).not.toContain(DATA_SECRET);
     expect(ghCalls(result.calls, 'secret', 'FEC_API_KEY')).toEqual([]);
   });
 });
@@ -3210,8 +3277,10 @@ describe('the staging release-tag rule and the Firebase secret', { timeout: 30_0
     expect(result.lines).toContain(`dry-run ${post}`);
     expect(result.lines).toContain('tokens skip dry-run: tag rule v*.*.* not added');
     expect(result.calls.some((call) => call.args.includes('POST'))).toBe(false);
-    // The reads still run, so the dry run shows what a real run would do.
-    expect(ghApi(result.calls)).toEqual([read, list]);
+    // A dry run reads nothing from GitHub: the reads are printed with the rule a real run adds.
+    expect(ghApi(result.calls)).toEqual([]);
+    expect(result.lines).toContain(`dry-run ${read}`);
+    expect(result.lines).toContain(`dry-run ${list}`);
   });
 
   it('the Firebase secret is reported, never set', async () => {
@@ -3233,9 +3302,14 @@ describe('the staging release-tag rule and the Firebase secret', { timeout: 30_0
     expect(present.code).toBe(0);
     expect(present.output).not.toContain('GOOGLE_SERVICES_JSON');
 
+    // A dry run prints the listing instead of reading it, and reports nothing it did not read.
     const dryRun = await runCase(['--env', 'staging', '--dry-run']);
     expect(dryRun.code).toBe(0);
-    expect(dryRun.lines).toContain(line);
+    expect(dryRun.lines).toContain(
+      'dry-run gh secret list --env staging --json name --jq .[].name',
+    );
+    expect(dryRun.lines).toContain('tokens skip dry-run: GOOGLE_SERVICES_JSON not checked');
+    expect(dryRun.lines).not.toContain(line);
 
     const planned = [
       ...planReleaseTagRule(repo, CUSTOM_POLICY, []).calls,
@@ -3251,7 +3325,7 @@ describe('the staging release-tag rule and the Firebase secret', { timeout: 30_0
         run.calls
           .filter((call) => call.tool === 'gh' && call.args.includes('.[].name'))
           .map(joined),
-      ).toEqual(['gh secret list --env staging --json name --jq .[].name']);
+      ).toEqual(run === dryRun ? [] : ['gh secret list --env staging --json name --jq .[].name']);
     }
   });
 });
@@ -3367,9 +3441,15 @@ describe('the pipeline key and the perf values', { timeout: 60_000 }, () => {
       inputs: { ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY },
     });
     expect(result.code).toBe(0);
+    // One line says they are staging's; no line of a production run names them.
+    expect(result.lines).toContain(
+      'tokens skip the pipeline key, the AI budget and the perf values: staging only',
+    );
     for (const name of FOUR) {
-      expect(result.lines).toContain(`tokens skip ${name}: staging only`);
       expect(result.calls.some((call) => call.args.includes(name))).toBe(false);
+    }
+    for (const name of ['AI_BUDGET_USD', 'PERF_REVIEW_CODE', 'PERF_BASE_URL']) {
+      expect(result.output).not.toContain(name);
     }
     expect(result.calls.some((call) => call.tool === 'gh' && call.args[1] === 'list')).toBe(false);
     expect(result.output).not.toContain(PIPELINE_KEY);
@@ -3615,6 +3695,520 @@ describe('the screening key', { timeout: 60_000 }, () => {
         expect(call.args.join(' '), joined(call)).not.toContain(value);
         expect(call.stdin, joined(call)).not.toBe(value);
       }
+    }
+  });
+});
+
+const PREFLIGHT_CALLS = ['railway --version', 'railway whoami', 'gh auth status'];
+
+/**
+ * The whole fake CLI of a production case: preflight's three reads, the link and the environment
+ * list. Any other command exits 97, so a case proves that nothing else ran.
+ */
+function productionRules(present: 'staging' | 'staging and production'): {
+  railway: FakeRule[];
+  gh: FakeRule[];
+} {
+  const names = present === 'staging' ? ['staging'] : ['staging', 'production'];
+  return {
+    railway: [
+      { args: ['--version'], stdout: 'railway 5.74.0\n' },
+      { args: ['whoami'], stdout: 'Logged in as fixture-operator@example.test\n' },
+      // The link by name answers once production exists; before that the plain link does (D-819).
+      {
+        args: ['link', '--project', PROJECT_ID, '--environment', 'production'],
+        exitCode: present === 'staging' ? 1 : 0,
+      },
+      { args: ['link', '--project', PROJECT_ID] },
+      {
+        args: ['environment', 'list', '--json'],
+        stdout: JSON.stringify(names.map((name) => ({ name }))),
+      },
+    ],
+    gh: [{ args: ['auth', 'status'] }],
+  };
+}
+
+/** A production run on the production fake CLI; a dry run is given no workspace token. */
+function runProduction(
+  argv: readonly string[],
+  options: CaseOptions & { present?: 'staging' | 'staging and production' } = {},
+): Promise<CaseResult> {
+  const dryRun = argv.includes('--dry-run');
+  return runCase(['--env', 'production', ...argv], {
+    onlyRules: productionRules(options.present ?? 'staging'),
+    ...(dryRun ? { ioEnv: { PATH: process.env.PATH } } : {}),
+    prompt: () => Promise.resolve(PRODUCTION_PROJECT_TOKEN),
+    ...options,
+  });
+}
+
+function failLines(result: CaseResult): string[] {
+  return result.lines.filter((line) => line.startsWith('preflight fail '));
+}
+
+describe('production preflight', { timeout: 60_000 }, () => {
+  it('production preflight lists every missing production input', async () => {
+    const result = await runProduction([], {
+      inputs: { EXPO_ACCESS_TOKEN: null, ANTHROPIC_SCREENING_API_KEY: null },
+    });
+    expect(result.code).toBe(1);
+    expect(result.lines).toContain(
+      'preflight fail EXPO_ACCESS_TOKEN missing from .env.railway.production (OI-expo-push)',
+    );
+    expect(result.lines).toContain(
+      'preflight fail ANTHROPIC_SCREENING_API_KEY missing from .env.railway.production (OI-anthropic-workspaces)',
+    );
+    expect(failLines(result)).toHaveLength(2);
+    expect(result.calls.map(joined)).toEqual(PREFLIGHT_CALLS);
+  });
+
+  it('production never creates a project', async () => {
+    const result = await runProduction([], { inputs: { RAILWAY_PROJECT_ID: null } });
+    expect(result.code).toBe(1);
+    expect(result.lines).toContain(
+      'preflight fail RAILWAY_PROJECT_ID missing from .env.railway.production (OI-railway)',
+    );
+    expect(result.calls.some((call) => joined(call).startsWith('railway init'))).toBe(false);
+    expect(result.calls.map(joined)).toEqual(PREFLIGHT_CALLS);
+  });
+
+  it('staging still runs without the push token and the screening key', async () => {
+    const result = await runCase(['--env', 'staging', '--dry-run'], {
+      environments: '[{"name":"staging"}]',
+    });
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('owner-values skip EXPO_ACCESS_TOKEN (OI-expo-push)');
+    expect(result.lines).toContain('owner-values skip ANTHROPIC_API_KEY (OI-anthropic-workspaces)');
+    expect(result.output).not.toContain('missing from .env.railway');
+  });
+
+  it('production preflight refuses a missing production host', async () => {
+    hosts.productionHost = null;
+    const result = await runProduction([]);
+    expect(result.code).toBe(1);
+    expect(
+      failLines(result).some(
+        (line) => line.includes('variants.production.host') && line.includes('OI-domain'),
+      ),
+    ).toBe(true);
+    expect(result.calls.map(joined)).toEqual(PREFLIGHT_CALLS);
+  });
+
+  it('production preflight refuses another mail host', async () => {
+    const result = await runProduction([], { inputs: { MAIL_HOST: 'mail.other.test' } });
+    expect(result.code).toBe(1);
+    expect(result.lines).toContain(
+      'preflight fail MAIL_HOST is not mailHost() of brand.json (PC9-11)',
+    );
+    expect(result.output).not.toContain('mail.other.test');
+
+    // Without the domain there is no sending host to compare with.
+    hosts.domain = null;
+    const noDomain = await runProduction([]);
+    expect(noDomain.code).toBe(1);
+    expect(noDomain.lines).toContain('preflight fail brand.json: domain is not set (OI-domain)');
+  });
+
+  it("production refuses staging's resend key", async () => {
+    const shared = 're_fixture_shared_resend';
+    const result = await runProduction([], {
+      inputs: { RESEND_API_KEY: shared },
+      stagingInputs: { RESEND_API_KEY: shared },
+    });
+    expect(result.code).toBe(1);
+    expect(failLines(result)).toEqual([
+      "preflight fail RESEND_API_KEY equals staging's value; production needs its own (PC9-37)",
+    ]);
+    expect(result.output).not.toContain(shared);
+  });
+
+  it("production refuses staging's expo token", async () => {
+    const shared = 'fixture-shared-expo-token';
+    const result = await runProduction([], {
+      inputs: { EXPO_ACCESS_TOKEN: shared },
+      stagingInputs: { EXPO_ACCESS_TOKEN: shared },
+    });
+    expect(result.code).toBe(1);
+    expect(failLines(result)).toEqual([
+      "preflight fail EXPO_ACCESS_TOKEN equals staging's value; production needs its own (PC9-37)",
+    ]);
+    expect(result.output).not.toContain(shared);
+  });
+
+  it("production refuses staging's backup key", async () => {
+    const copy = join(await tempFolder('bootstrap-staging-key-'), 'backup-staging.pub.pem');
+    await writeFile(copy, `${readFileSync(publicKey4096, 'utf8')}\n`);
+    const result = await runProduction([], { stagingInputs: { BACKUP_PUBLIC_KEY_FILE: copy } });
+    expect(result.code).toBe(1);
+    expect(failLines(result)).toEqual([
+      "preflight fail BACKUP_PUBLIC_KEY_FILE equals staging's value; production needs its own (PC9-04)",
+    ]);
+  });
+
+  it('the reuse check is skipped without staging inputs', async () => {
+    const result = await runProduction(['--only', 'preflight', '--dry-run']);
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('preflight skip reuse check skipped, no .env.railway.staging');
+    expect(result.lines).toContain('preflight ok ready for production (dry run)');
+
+    // With staging's own values beside it, the check runs and passes.
+    const separate = await runProduction(['--only', 'preflight', '--dry-run'], {
+      stagingInputs: {},
+    });
+    expect(separate.code).toBe(0);
+    expect(separate.output).not.toContain('reuse check skipped');
+  });
+});
+
+describe('a production dry run', { timeout: 60_000 }, () => {
+  /** Every command a production dry run runs; everything else is printed. */
+  const allowed = (present: 'staging' | 'staging and production'): string[] => [
+    ...PREFLIGHT_CALLS,
+    `railway link --project ${PROJECT_ID} --environment production`,
+    ...(present === 'staging' ? [`railway link --project ${PROJECT_ID}`] : []),
+    'railway environment list --json',
+  ];
+
+  it('a production dry run creates a missing environment', async () => {
+    const result = await runProduction(['--dry-run']);
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('dry-run railway environment new production');
+    expect(result.output).toContain('production created');
+    for (const text of [result.output, ...result.calls.map(joined)]) {
+      expect(text).not.toContain('railway init');
+      expect(text).not.toContain('environment delete');
+    }
+    expect(result.calls.map(joined)).toEqual(allowed('staging'));
+    expect(result.calls.every((call) => call.matched)).toBe(true);
+  });
+
+  it('a production dry run reuses an empty production environment', async () => {
+    const result = await runProduction(['--dry-run'], { present: 'staging and production' });
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('environment ok production exists, reused');
+    expect(result.output).not.toContain('environment new');
+    expect(result.calls.map(joined)).toEqual(allowed('staging and production'));
+  });
+
+  it('the production dry run checks its own apply', async () => {
+    const result = await runProduction(['--dry-run']);
+    expect(result.code).toBe(0);
+    const apply = result.lines.indexOf(
+      'dry-run railway config apply --environment production --yes',
+    );
+    const plan = result.lines.indexOf(
+      'dry-run railway config plan --environment production --detailed-exit-code',
+    );
+    expect(apply).toBeGreaterThan(-1);
+    expect(plan).toBeGreaterThan(apply);
+    expect(result.output).not.toContain('--confirm-destructive');
+  });
+
+  it('the production dry run opens the bucket to the production origin only', async () => {
+    const result = await runProduction(['--dry-run']);
+    expect(result.code).toBe(0);
+    const prefix = 'bucket-cors skip dry-run: origins ';
+    const origins = result.lines.filter((line) => line.startsWith(prefix));
+    expect(origins).toHaveLength(1);
+    expect(JSON.parse((origins[0] ?? '').slice(prefix.length))).toEqual([
+      'https://example.test',
+      'https://admin.example.test',
+    ]);
+    expect(result.lines).toContain(
+      'dry-run railway bucket credentials -b media -e production --json',
+    );
+    expect(result.output).not.toContain('localhost:8081');
+    expect(result.output).not.toContain('staging.example.test');
+  });
+
+  it('the production dry run writes only production values to GitHub', async () => {
+    const result = await runProduction(['--dry-run']);
+    expect(result.code).toBe(0);
+    const credentials = result.lines.indexOf(
+      'dry-run railway bucket credentials -b data -e production --json',
+    );
+    expect(credentials).toBeGreaterThan(-1);
+    expect(result.lines).toContain(
+      'dry-run gh secret set RAILWAY_TOKEN_PRODUCTION --env production (stdin <redacted>)',
+    );
+    for (const command of [
+      'gh variable set DATA_BUCKET --env production',
+      'gh variable set DATA_ENDPOINT --env production',
+      'gh variable set DATA_REGION --env production',
+      'gh secret set DATA_ACCESS_KEY_ID --env production',
+      'gh secret set DATA_SECRET_ACCESS_KEY --env production',
+    ]) {
+      expect(
+        result.lines.indexOf(`dry-run ${command} (stdin <redacted>)`),
+        command,
+      ).toBeGreaterThan(credentials);
+    }
+    const written = result.lines.filter((line) => /^dry-run gh (secret|variable) set /.test(line));
+    expect(written).toEqual([
+      'dry-run gh secret set RAILWAY_TOKEN_PRODUCTION --env production (stdin <redacted>)',
+      'dry-run gh variable set DATA_BUCKET --env production (stdin <redacted>)',
+      'dry-run gh variable set DATA_ENDPOINT --env production (stdin <redacted>)',
+      'dry-run gh variable set DATA_REGION --env production (stdin <redacted>)',
+      'dry-run gh secret set DATA_ACCESS_KEY_ID --env production (stdin <redacted>)',
+      'dry-run gh secret set DATA_SECRET_ACCESS_KEY --env production (stdin <redacted>)',
+      'dry-run gh variable set RAILWAY_PRODUCTION_READY --body true',
+    ]);
+    for (const forbidden of [
+      '--env staging',
+      'RAILWAY_TOKEN_STAGING',
+      'gh secret set FEC_API_KEY',
+      'gh secret set ANTHROPIC_API_KEY',
+      'AI_BUDGET_USD',
+      'AI_LABELS_BUDGET_USD',
+      'PERF_REVIEW_CODE',
+      'PERF_BASE_URL',
+      'skip data bucket copies',
+    ]) {
+      expect(result.output).not.toContain(forbidden);
+    }
+  });
+
+  it('the data copy covers both environments', () => {
+    expect(DATA_COPY_ENVIRONMENTS).toEqual(['staging', 'production']);
+  });
+
+  it('the production dry run gives the admin service its values', async () => {
+    const result = await runProduction(['--dry-run']);
+    expect(result.code).toBe(0);
+    const recorded = result.lines.filter((line) => line.startsWith('dry-run write '));
+    expect(recorded).toHaveLength(1);
+    expect(recorded[0]).toContain(
+      join(result.home, '.config', BRAND.slug, 'secrets-production.json'),
+    );
+    expect(recorded[0]).toContain('ADMIN_DB_PASSWORD');
+    expect(result.lines).toContain('generate-secrets ok generated ADMIN_DB_PASSWORD on postgres');
+    expect(existsSync(join(result.home, '.config'))).toBe(false);
+    for (const key of ['APP_SECRET', 'RESEND_API_KEY', 'EMAIL_FROM', 'ADMIN_EMAILS']) {
+      expect(result.lines).toContain(
+        `dry-run railway variable set ${key} --stdin --service admin --environment production --skip-deploys (stdin <redacted>)`,
+      );
+    }
+    expect(result.lines.filter((line) => /redeploy/.test(line) && /admin/.test(line))).toEqual([]);
+    expect(result.lines).toContain(
+      'dry-run railway redeploy --service api --environment production --yes',
+    );
+    for (const address of PRODUCTION_ADMINS) {
+      expect(result.output).not.toContain(address);
+    }
+  });
+
+  it('the production dry run arms its own switch last', async () => {
+    const result = await runProduction(['--dry-run']);
+    expect(result.code).toBe(0);
+    const sets = result.lines
+      .map((line, index) => ({ line, index }))
+      .filter(({ line }) => line.includes('gh variable set'));
+    const last = sets.at(-1);
+    expect(last?.line).toBe('dry-run gh variable set RAILWAY_PRODUCTION_READY --body true');
+    const readyz = result.lines.findIndex((line) => line.includes('https://example.test/readyz'));
+    expect(readyz).toBeGreaterThan(-1);
+    expect(last?.index).toBeGreaterThan(readyz);
+    expect(result.lines).toContain('dry-run curl -fsS https://example.test/readyz');
+    expect(result.output).not.toContain('RAILWAY_STAGING_READY');
+
+    // Without the project token, the switch waits for it.
+    const noToken = await runProduction(['--dry-run'], { prompt: () => Promise.resolve(null) });
+    expect(noToken.code).toBe(0);
+    expect(noToken.output).not.toContain('gh variable set RAILWAY_PRODUCTION_READY');
+    expect(noToken.lines).toContain(
+      'redeploy owner-check RAILWAY_PRODUCTION_READY waits for the project token',
+    );
+  });
+
+  it('the production dry run prints no value and fetches no credential', async () => {
+    const result = await runProduction(['--dry-run']);
+    expect(result.code).toBe(0);
+    const keyBody = readFileSync(publicKey4096, 'utf8')
+      .split('\n')
+      .filter((line) => line !== '' && !line.startsWith('-----'))
+      .join('')
+      .slice(0, 40);
+    expect(keyBody).toHaveLength(40);
+    for (const value of [
+      PRODUCTION_RESEND_KEY,
+      PRODUCTION_EXPO_TOKEN,
+      PRODUCTION_SCREENING_KEY,
+      ...PRODUCTION_ADMINS,
+      PRODUCTION_PROJECT_TOKEN,
+      keyBody,
+    ]) {
+      expect(result.output).not.toContain(value);
+    }
+    for (const call of result.calls.map(joined)) {
+      for (const command of [
+        'bucket credentials',
+        'variable list',
+        'variable set',
+        'secret set',
+        'config apply',
+      ]) {
+        expect(call).not.toContain(command);
+      }
+    }
+    expect(result.s3Credentials).toEqual([]);
+    expect(result.fetched).toEqual([]);
+  });
+
+  it("a staging run copies only staging's data values", async () => {
+    const result = await runCase(['--env', 'staging', '--dry-run'], {
+      environments: '[{"name":"staging"}]',
+    });
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('dry-run railway bucket credentials -b data -e staging --json');
+    for (const command of [
+      'gh variable set DATA_BUCKET --env staging',
+      'gh variable set DATA_ENDPOINT --env staging',
+      'gh variable set DATA_REGION --env staging',
+      'gh secret set DATA_ACCESS_KEY_ID --env staging',
+      'gh secret set DATA_SECRET_ACCESS_KEY --env staging',
+    ]) {
+      expect(result.lines).toContain(`dry-run ${command} (stdin <redacted>)`);
+    }
+    expect(result.output).not.toContain('-e production');
+    expect(result.output).not.toContain('--env production');
+  });
+});
+
+describe('production helpers', () => {
+  it('production generated secrets go to their own file', () => {
+    expect(generatedSecretsPath('production', 'fixture-home', 'citizenrun')).toBe(
+      join('fixture-home', '.config', 'citizenrun', 'secrets-production.json'),
+    );
+    expect(generatedSecretsPath('staging', 'fixture-home', 'citizenrun')).toBe(
+      join('fixture-home', '.config', 'citizenrun', 'secrets-staging.json'),
+    );
+  });
+
+  it('cors origins per environment', () => {
+    expect(
+      mediaCorsOrigins('staging', 'staging.example.test', 'admin.staging.example.test'),
+    ).toEqual([
+      'https://staging.example.test',
+      'https://admin.staging.example.test',
+      'http://localhost:8081',
+    ]);
+    expect(mediaCorsOrigins('production', 'example.test', 'admin.example.test')).toEqual([
+      'https://example.test',
+      'https://admin.example.test',
+    ]);
+    expect(() => mediaCorsOrigins('production', null, 'admin.example.test')).toThrow(
+      'variants.production.host',
+    );
+  });
+
+  it('required inputs per environment', () => {
+    const all: Record<string, string> = {
+      RAILWAY_PROJECT_ID: PROJECT_ID,
+      MAIL_HOST,
+      ADMIN_EMAILS: PRODUCTION_ADMINS.join(','),
+      RESEND_API_KEY: PRODUCTION_RESEND_KEY,
+      BACKUP_PUBLIC_KEY_FILE: 'fixture-backup.pub.pem',
+      EXPO_ACCESS_TOKEN: PRODUCTION_EXPO_TOKEN,
+      ANTHROPIC_SCREENING_API_KEY: PRODUCTION_SCREENING_KEY,
+    };
+    expect(missingInputs('production', all)).toEqual([]);
+    const owners: Record<string, string> = {
+      RAILWAY_PROJECT_ID: 'OI-railway',
+      MAIL_HOST: 'OI-domain',
+      ADMIN_EMAILS: 'OI-admin-emails',
+      RESEND_API_KEY: 'OI-resend',
+      BACKUP_PUBLIC_KEY_FILE: 'OI-backup-key',
+      EXPO_ACCESS_TOKEN: 'OI-expo-push',
+      ANTHROPIC_SCREENING_API_KEY: 'OI-anthropic-workspaces',
+    };
+    expect(PRODUCTION_INPUTS.map((input) => input.key)).toEqual(Object.keys(owners));
+    for (const key of Object.keys(all)) {
+      const absent = { ...all, [key]: undefined };
+      expect(missingInputs('production', absent)).toEqual([{ key, ownerInput: owners[key] }]);
+      expect(missingInputs('production', { ...all, [key]: '' })).toEqual([
+        { key, ownerInput: owners[key] },
+      ]);
+    }
+    const staging = {
+      MAIL_HOST,
+      ADMIN_EMAILS: ADMIN_ADDRESS,
+      RESEND_API_KEY: RESEND_KEY,
+      BACKUP_PUBLIC_KEY_FILE: 'fixture-backup.pub.pem',
+    };
+    expect(missingInputs('staging', staging)).toEqual([]);
+    expect(missingInputs('staging', { ...staging, RESEND_API_KEY: undefined })).toEqual([
+      { key: 'RESEND_API_KEY', ownerInput: 'OI-resend' },
+    ]);
+  });
+
+  it('ready variable and token per environment', () => {
+    expect(readyVariable('staging')).toBe('RAILWAY_STAGING_READY');
+    expect(projectTokenSecret('staging')).toBe('RAILWAY_TOKEN_STAGING');
+    expect(readyVariable('production')).toBe('RAILWAY_PRODUCTION_READY');
+    expect(projectTokenSecret('production')).toBe('RAILWAY_TOKEN_PRODUCTION');
+  });
+
+  it('reused values are found by content', () => {
+    const files: Record<string, string> = {
+      'production.pub.pem': 'fixture public key',
+      'staging.pub.pem': 'fixture public key\n',
+      'other.pub.pem': 'another fixture public key',
+    };
+    const readText = (path: string): string => {
+      const text = files[path];
+      if (text === undefined) {
+        throw new Error('no such file');
+      }
+      return text;
+    };
+    expect(
+      reusedStagingValues(
+        { RESEND_API_KEY: 're_fixture_same' },
+        { RESEND_API_KEY: 're_fixture_same' },
+        readText,
+      ),
+    ).toEqual(['RESEND_API_KEY']);
+    expect(
+      reusedStagingValues(
+        { BACKUP_PUBLIC_KEY_FILE: 'production.pub.pem' },
+        { BACKUP_PUBLIC_KEY_FILE: 'staging.pub.pem' },
+        readText,
+      ),
+    ).toEqual(['BACKUP_PUBLIC_KEY_FILE']);
+    expect(
+      reusedStagingValues(
+        {
+          RESEND_API_KEY: 're_fixture_production',
+          EXPO_ACCESS_TOKEN: 'fixture-production-expo',
+          BACKUP_PUBLIC_KEY_FILE: 'production.pub.pem',
+        },
+        {
+          RESEND_API_KEY: 're_fixture_staging',
+          EXPO_ACCESS_TOKEN: 'fixture-staging-expo',
+          BACKUP_PUBLIC_KEY_FILE: 'other.pub.pem',
+        },
+        readText,
+      ),
+    ).toEqual([]);
+    expect(reusedStagingValues({ RESEND_API_KEY: 're_fixture_same' }, null, readText)).toEqual([]);
+  });
+
+  it('the default environment is deleted only when staging is first created', () => {
+    expect(
+      deletesDefaultEnvironment({
+        env: 'staging',
+        createdStagingThisRun: true,
+        productionHoldsService: false,
+      }),
+    ).toBe(true);
+    for (const state of [
+      { env: 'staging', createdStagingThisRun: false, productionHoldsService: false },
+      { env: 'staging', createdStagingThisRun: true, productionHoldsService: true },
+      { env: 'staging', createdStagingThisRun: true, productionHoldsService: null },
+      { env: 'production', createdStagingThisRun: true, productionHoldsService: false },
+    ] as const) {
+      expect(deletesDefaultEnvironment(state)).toBe(false);
     }
   });
 });

@@ -4429,11 +4429,13 @@ describe('the jobs that run the GitHub CLI', () => {
       missing.push(...found.missing);
     }
     expect(missing).toEqual([]);
-    // The money chain's hand-off and the Railway config jobs, each on the runner.
+    // The money chain's hand-off and the Railway config jobs of both environments, each on the runner.
     expect(calls).toEqual([
       'pipeline-money.yml hand-off',
       'railway-config.yml plan-staging',
+      'railway-config.yml plan-production',
       'railway-config.yml apply-staging',
+      'railway-config.yml apply-production',
     ]);
   });
 

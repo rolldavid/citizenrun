@@ -7,6 +7,7 @@ import { ProfileHeader } from '@/ui/components/profile-header';
 
 import type { UserProfileViewModel } from '../view-models/user-profile.types';
 
+import { HelpButton } from './help-button';
 import { MessageButton } from './message-button';
 import { presentUserHeader } from './present-user-header';
 
@@ -25,7 +26,7 @@ const AT = '@';
 /**
  * The actions of the header, in order: Unblock alone on an account the viewer has just blocked;
  * otherwise the way into editing on the viewer's own page or Follow on anyone else's, then Message
- * wherever the view-model holds its link. A visitor is offered none.
+ * wherever the view-model holds its link, then "I'll help" for an account that takes offers.
  */
 function actionsOf({ data, stale, t }: UserHeaderProps): ReactElement[] {
   const { profile } = data;
@@ -76,6 +77,9 @@ function actionsOf({ data, stale, t }: UserHeaderProps): ReactElement[] {
   }
   if (data.messageHref !== null) {
     actions.push(<MessageButton key="message" href={data.messageHref} t={t} />);
+  }
+  if (data.help !== null) {
+    actions.push(<HelpButton key="help" help={data.help} stale={stale} t={t} />);
   }
   return actions;
 }

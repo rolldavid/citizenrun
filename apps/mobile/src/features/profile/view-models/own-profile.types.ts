@@ -1,11 +1,12 @@
-import type { DeclarationView, Me, UserProfile } from '@citizenrun/shared';
+import type { CandidacyStatus, DeclarationView, Me, UserProfile } from '@citizenrun/shared';
+import type { HelpOfferView } from '@citizenrun/shared/api';
 
 import type { Href, OfficeEntry, Paged } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 import type { FollowListViewModel, PostCell } from './user-profile.types';
 
-// SCR-profile: supporters and claimed arrive with the candidate tools
+// SCR-profile
 
 export type RunningEntry = {
   declaration: DeclarationView; // open declarations only
@@ -14,6 +15,9 @@ export type RunningEntry = {
 
 export type OwnProfileTab = 'posts' | 'running' | 'bookmarks';
 
+/** A row of "People who offered to help". */
+export type SupporterRow = { offer: HelpOfferView; profileHref: Href; messageHref: Href | null };
+
 export type OwnProfileViewModel = ViewState<{
   me: Me;
   profile: UserProfile | null; // E-USR-01 for the viewer's own handle: the counts
@@ -21,6 +25,8 @@ export type OwnProfileViewModel = ViewState<{
   tab: OwnProfileTab; // default: 'running' when the viewer has an open declaration, else 'posts'
   posts: Paged<PostCell> | null; // E-USR-02; null while another tab is open
   running: Paged<RunningEntry>;
+  supporters: readonly SupporterRow[] | null; // one row per offer of E-HELP-03's first page (50), newest first; null when none
+  claimed: { href: Href; currentStatus: CandidacyStatus | null } | null; // SCR-profile: '/c/<slug>' and the newest candidacy's status, null until E-PPL-01 answers
   bookmarks: Paged<OfficeEntry>;
   followList: FollowListViewModel | null; // not null while a list is open
   editHref: Href; // '/settings/profile'

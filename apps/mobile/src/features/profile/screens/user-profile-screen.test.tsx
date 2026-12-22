@@ -250,7 +250,7 @@ beforeAll(async () => {
 
 describe('UserProfileScreenView', () => {
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(26);
+    expect(Object.keys(FIXTURES)).toHaveLength(29);
   });
 
   // One case a theme and a width, so each stays short on a slow machine.
@@ -750,5 +750,80 @@ describe('UserProfileScreen', () => {
     expect(headFake.title()).toMatch(/^@test_bell · .+$/);
     expect(hook.handles.every((handle) => handle === 'test_bell')).toBe(true);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bell Fixture');
+  });
+});
+
+describe("I'll help on an account's page", () => {
+  it("shows I'll help for a user who accepts offers", () => {
+    draw(fixtures.userHelp);
+    const help = screen.getByTestId('person.help-button');
+    expect(help.textContent).toBe("I'll help");
+    expect(help.querySelector('svg')).toBeNull();
+    // Last among the header's actions: after Follow and Message.
+    const header = screen.getByTestId('profile.header');
+    expect(header.contains(help)).toBe(true);
+    expect(before(screen.getByTestId('profile.follow'), help)).toBe(true);
+    expect(screen.queryByTestId('person.help-notice')).toBeNull();
+
+    draw(fixtures.userHelpOffered);
+    const offered = screen.getByTestId('person.help-button');
+    expect(offered.textContent).toBe('You offered to help');
+    expect(offered.querySelector('svg')).not.toBeNull();
+
+    draw(fixtures.userHelpError);
+    const notice = screen.getByTestId('person.help-notice');
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain("This person isn't taking offers of help right now.");
+    // Under the header, over the offices the account runs for.
+    expect(before(screen.getByTestId('profile.header'), notice)).toBe(true);
+    expect(
+      before(notice, screen.getAllByTestId('profile.user-running-row')[0] as HTMLElement),
+    ).toBe(true);
+  });
+
+  it("shows no I'll help without the object", () => {
+    for (const vm of [fixtures.userDefault, fixtures.userOwn]) {
+      draw(vm);
+      expect(screen.queryByTestId('person.help-button')).toBeNull();
+      expect(screen.queryByTestId('person.help-notice')).toBeNull();
+      expect(screen.queryByText("I'll help")).toBeNull();
+    }
+  });
+
+  it('a press makes the offer through the view-model, and waits while it is sent', () => {
+    const onToggle = vi.fn<() => void>();
+    draw(
+      withData(fixtures.userHelp, {
+        help: { offered: false, sending: false, errorCode: null, onToggle },
+      }),
+    );
+    fireEvent.click(screen.getByTestId('person.help-button'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    draw(
+      withData(fixtures.userHelp, {
+        help: { offered: false, sending: true, errorCode: null, onToggle },
+      }),
+    );
+    const busy = screen.getByTestId('person.help-button');
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    fireEvent.click(busy);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    // With no connection the button says so and takes no press.
+    draw({
+      ...withData(fixtures.userHelp, {
+        help: { offered: false, sending: false, errorCode: null, onToggle },
+      }),
+      stale: true,
+    });
+    const waiting = screen.getByTestId('person.help-button');
+    expect(waiting.textContent).toBe('Needs a connection');
+    fireEvent.click(waiting);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('an account the viewer has just blocked is offered no help button', () => {
+    draw(withData(fixtures.userHelp, { blockedByViewer: true }));
+    expect(screen.getByTestId('profile.unblock')).toBeTruthy();
+    expect(screen.queryByTestId('person.help-button')).toBeNull();
   });
 });

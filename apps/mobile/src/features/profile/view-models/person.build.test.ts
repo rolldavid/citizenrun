@@ -1,10 +1,24 @@
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
-import type { PersonDetail } from '@citizenrun/shared';
+import type { PersonDetail, UserProfile, UserSummary } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { RecordSectionModel } from '@/features/record';
 
-import { buildPerson, recordSectionInput } from './person.build';
+import { fixtureUserProfile } from '@/lib/view-models/__fixtures__/social';
+
+import {
+  buildPerson,
+  claimInputCheck,
+  claimPendingFor,
+  claimStateFor,
+  claimedProfileFor,
+  helpTargetFor,
+  messageHrefFor,
+  outsideLinksFor,
+  personFollowEvent,
+  recordSectionInput,
+  signInHrefFor,
+} from './person.build';
 import { personOfficeholder } from './person.fixtures';
 
 function fixturePerson(): PersonDetail {
@@ -225,5 +239,189 @@ describe('seat district', () => {
     expect(where.map.district).toEqual(office.district);
     where.map.onOpen?.();
     expect(open).toHaveBeenCalledWith(office.slug);
+  });
+});
+
+const OWNER_ID = '01890000-0000-7000-8000-0000000000e1';
+const OWNER: UserSummary = {
+  id: OWNER_ID,
+  handle: 'test_dana',
+  name: 'Dana Okafor',
+  avatar: null,
+  claimedPerson: { id: CAROL.id, slug: CAROL.slug },
+  viewer: { following: false },
+};
+
+function person(
+  over: Partial<PersonDetail> & { viewerOver?: Partial<PersonDetail['viewer']> } = {},
+): PersonDetail {
+  const { viewerOver, ...rest } = over;
+  return { ...CAROL, ...rest, viewer: { ...CAROL.viewer, ...viewerOver } };
+}
+
+function ownerProfile(canMessage: boolean): UserProfile {
+  return fixtureUserProfile({ id: OWNER_ID, handle: 'test_dana', canMessage });
+}
+
+const CLAIMS_ON = { claims: true, links: false, help: false };
+
+describe('the person page decisions', () => {
+  it('personFollowEvent reports follow only when it turns following on', () => {
+    expect(personFollowEvent(person({ viewerOver: { following: false } }))).toBe('follow');
+    expect(personFollowEvent(person({ viewerOver: { following: true } }))).toBeNull();
+    expect(personFollowEvent(person({ viewerOver: { isOwner: true } }))).toBeNull();
+  });
+
+  it('claimStateFor returns null when tools.claims is false', () => {
+    expect(
+      claimStateFor(
+        person({ tools: { ...CLAIMS_ON, claims: false }, viewerOver: { claimStatus: null } }),
+      ),
+    ).toBeNull();
+  });
+
+  it('claimStateFor returns null for the owner', () => {
+    expect(claimStateFor(person({ tools: CLAIMS_ON, viewerOver: { isOwner: true } }))).toBeNull();
+  });
+
+  it('claimStateFor returns none when the viewer has no claim', () => {
+    expect(claimStateFor(person({ tools: CLAIMS_ON, viewerOver: { claimStatus: null } }))).toEqual({
+      status: 'none',
+    });
+  });
+
+  it('claimStateFor passes pending, rejected and revoked through', () => {
+    expect(
+      claimStateFor(person({ tools: CLAIMS_ON, viewerOver: { claimStatus: 'pending' } })),
+    ).toEqual({ status: 'pending' });
+    expect(
+      claimStateFor(person({ tools: CLAIMS_ON, viewerOver: { claimStatus: 'rejected' } })),
+    ).toEqual({ status: 'rejected' });
+    expect(
+      claimStateFor(person({ tools: CLAIMS_ON, viewerOver: { claimStatus: 'revoked' } })),
+    ).toEqual({ status: 'revoked' });
+  });
+
+  it("claimPendingFor reads the viewer's pending claim", () => {
+    const pending = {
+      code: 'K7QM-2XRP',
+      senderEmail: 'press@campaign.example.test',
+      sendTo: 'claims@example.test',
+    };
+    expect(claimPendingFor(person({ viewerOver: { pendingClaim: pending } }))).toEqual(pending);
+    expect(claimPendingFor(person({ viewerOver: { pendingClaim: null } }))).toBeNull();
+  });
+
+  it('claimInputCheck refuses before sending', () => {
+    expect(
+      claimInputCheck({
+        website: 'http://campaign.example.test',
+        senderEmail: 'press@campaign.example.test',
+      }),
+    ).toEqual({ field: 'website', code: 'link_invalid' });
+    expect(
+      claimInputCheck({ website: 'https://campaign.example.test', senderEmail: 'press' }),
+    ).toEqual({ field: 'senderEmail', code: 'invalid_request' });
+    expect(
+      claimInputCheck({
+        website: 'https://www.campaign.example.test',
+        senderEmail: 'press@other.example.test',
+      }),
+    ).toEqual({ field: 'senderEmail', code: 'claim_email_domain_mismatch' });
+    expect(
+      claimInputCheck({
+        website: 'https://www.campaign.example.test',
+        senderEmail: 'press@campaign.example.test',
+      }),
+    ).toBeNull();
+    expect(
+      claimInputCheck({
+        website: 'https://www.campaign.example.test',
+        senderEmail: 'team@mail.campaign.example.test',
+      }),
+    ).toBeNull();
+  });
+
+  it('helpTargetFor returns null when help is null', () => {
+    expect(helpTargetFor(person({ help: null, claimedBy: OWNER }))).toBeNull();
+  });
+
+  it('helpTargetFor returns null when claimedBy is null', () => {
+    expect(
+      helpTargetFor(person({ help: { available: true, offered: false }, claimedBy: null })),
+    ).toBeNull();
+  });
+
+  it("helpTargetFor returns the owner's user id and the offer state", () => {
+    expect(
+      helpTargetFor(
+        person({ help: { available: true, offered: true }, claimedBy: { ...OWNER, id: 'u1' } }),
+      ),
+    ).toEqual({ candidateUserId: 'u1', offered: true });
+  });
+
+  it('outsideLinksFor keeps each url and each null', () => {
+    expect(
+      outsideLinksFor(
+        person({
+          website: 'https://example.test/okafor',
+          donateUrl: null,
+          volunteerUrl: 'https://example.test/okafor/volunteer',
+        }),
+      ),
+    ).toEqual({
+      website: 'https://example.test/okafor',
+      donate: null,
+      volunteer: 'https://example.test/okafor/volunteer',
+    });
+  });
+
+  it('claimedProfileFor maps bio, link and linkDomain', () => {
+    expect(
+      claimedProfileFor(
+        fixtureUserProfile({
+          bio: 'Fixture bio.',
+          link: 'https://example.test/dana',
+          linkDomain: 'example.test',
+        }),
+      ),
+    ).toEqual({
+      bio: 'Fixture bio.',
+      link: 'https://example.test/dana',
+      linkDomain: 'example.test',
+    });
+  });
+
+  it('claimedProfileFor returns null for null', () => {
+    expect(claimedProfileFor(null)).toBeNull();
+  });
+
+  it("messageHref follows the owner's message setting", () => {
+    const claimed = person({ claimed: true, claimedBy: { ...OWNER, id: 'u1' } });
+    expect(messageHrefFor(claimed, ownerProfile(true))).toBe('/messages/to-u1');
+    expect(messageHrefFor(claimed, ownerProfile(false))).toBeNull();
+    expect(messageHrefFor(claimed, null)).toBeNull();
+  });
+
+  it("no Message on the owner's own view", () => {
+    expect(
+      messageHrefFor(
+        person({ claimed: true, claimedBy: OWNER, viewerOver: { isOwner: true } }),
+        ownerProfile(true),
+      ),
+    ).toBeNull();
+  });
+
+  it('no Message without a shown owner', () => {
+    expect(
+      messageHrefFor(person({ claimed: false, claimedBy: null }), ownerProfile(true)),
+    ).toBeNull();
+    expect(
+      messageHrefFor(person({ claimed: true, claimedBy: null }), ownerProfile(true)),
+    ).toBeNull();
+  });
+
+  it('signInHrefFor encodes the path', () => {
+    expect(signInHrefFor('/c/dana-okafor')).toBe('/sign-in?next=%2Fc%2Fdana-okafor');
   });
 });

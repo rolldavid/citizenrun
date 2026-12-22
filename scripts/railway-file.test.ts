@@ -62,6 +62,7 @@ type Variable =
 type Node = {
   type: string;
   name: string;
+  kind?: string;
   source?: unknown;
   deploy?: Record<string, unknown>;
   variables?: Record<string, Variable>;
@@ -244,6 +245,8 @@ describe('.railway/railway.ts', () => {
       'REVIEW_SIGNIN_EMAILS',
       'REVIEW_SIGNIN_CODE',
       'GEO_API_KEY',
+      'GEO_DAILY_CAP',
+      'GEO_MONTHLY_CAP',
       'RESEND_WEBHOOK_SECRET',
     ]);
   });
@@ -340,6 +343,7 @@ describe('.railway/railway.ts', () => {
         'EMAIL_MONTHLY_QUOTA',
         'EMAIL_DAILY_QUOTA',
         ...DATA,
+        ...(env === 'staging' ? ['GEO_DAILY_CAP', 'GEO_MONTHLY_CAP'] : []),
         'EXPO_ACCESS_TOKEN',
         'ANTHROPIC_API_KEY',
         'AI_BUDGET_USD',
@@ -383,8 +387,16 @@ describe('.railway/railway.ts', () => {
         );
         expect(other, `${env} ${service}`).toEqual([]);
       }
-      // The caps take their defaults; staging's lower daily cap is a later change.
-      for (const service of ['api', 'worker']) {
+      // Production takes the defaults; staging's own caps are checked in their case below.
+      if (env === 'production') {
+        for (const service of ['api', 'worker']) {
+          const variables = await envOf(service, env);
+          expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_DAILY_CAP');
+          expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_MONTHLY_CAP');
+        }
+      }
+      // The caps are never on the admin or backup service.
+      for (const service of ['admin', 'backup', 'postgres']) {
         const variables = await envOf(service, env);
         expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_DAILY_CAP');
         expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_MONTHLY_CAP');
@@ -445,7 +457,7 @@ describe('.railway/railway.ts', () => {
         'SECRET_ACCESS_KEY',
       ]);
       expect(worker.ANTHROPIC_API_KEY, env).toEqual(PRESERVE);
-      expect(worker.AI_BUDGET_USD, env).toEqual(literal('8'));
+      expect(worker.AI_BUDGET_USD, env).toEqual(literal(env === 'staging' ? '1' : '8'));
       // Not set on Railway: the binaries take their defaults.
       expect(worker, env).not.toHaveProperty('FFMPEG_PATH');
       expect(worker, env).not.toHaveProperty('FFPROBE_PATH');
@@ -514,8 +526,10 @@ describe('.railway/railway.ts', () => {
 
   it('production carries the same names', async () => {
     for (const service of ['api', 'worker', 'admin']) {
+      // Staging alone holds the dev routes and the caps of the shared provider accounts.
+      const stagingOnly = ['ENABLE_DEV_ROUTES', 'GEO_DAILY_CAP', 'GEO_MONTHLY_CAP'];
       const staging = Object.keys(await envOf(service, 'staging')).filter(
-        (key) => key !== 'ENABLE_DEV_ROUTES',
+        (key) => !stagingOnly.includes(key),
       );
       const production = Object.keys(await envOf(service, 'production'));
       expect(production.sort(), service).toEqual(staging.sort());
@@ -533,5 +547,292 @@ describe('.railway/railway.ts', () => {
   it('throws while the brand has no admin host', async () => {
     fixture.variants.staging.adminHost = null;
     await expect(nodes('staging')).rejects.toThrow('variants.staging.adminHost is not set');
+  });
+
+  it('staging carries the staging caps on api and worker', async () => {
+    const api = await envOf('api', 'staging');
+    expect(api.GEO_DAILY_CAP).toEqual(literal('200'));
+    expect(api.GEO_MONTHLY_CAP).toEqual(literal('5000'));
+    const worker = await envOf('worker', 'staging');
+    // The worker's projection uses the caps its own api enforces.
+    expect(worker.GEO_DAILY_CAP).toEqual(literal('200'));
+    expect(worker.GEO_MONTHLY_CAP).toEqual(literal('5000'));
+    expect(worker.AI_BUDGET_USD).toEqual(literal('1'));
+  });
+
+  it('production has no staging cap and keeps the screening budget', async () => {
+    for (const service of ['api', 'worker']) {
+      const variables = await envOf(service, 'production');
+      expect('GEO_DAILY_CAP' in variables, service).toBe(false);
+      expect('GEO_MONTHLY_CAP' in variables, service).toBe(false);
+    }
+    expect((await envOf('worker', 'production')).AI_BUDGET_USD).toEqual(literal('8'));
+  });
+
+  it('each environment deploys from its own branch with Wait for CI', async () => {
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      for (const name of ['api', 'worker', 'backup']) {
+        const node = serviceNode(list, name);
+        expect(node.kind, `${env} ${name}`).toBe('github');
+        expect(node.source, `${env} ${name}`).toEqual({
+          type: 'github',
+          repo: 'fixture/repo',
+          branch: env,
+          checkSuites: true,
+        });
+      }
+      // The admin service is deployed with `railway up` from its own repository (D-801).
+      const admin = serviceNode(list, 'admin');
+      expect(admin.source, env).toBeUndefined();
+      expect(admin.kind, env).not.toBe('github');
+    }
+  });
+
+  it('production runs one api replica and one worker', async () => {
+    const list = await nodes('production');
+    for (const name of ['api', 'worker']) {
+      expect(serviceNode(list, name).deploy?.multiRegionConfig, name).toEqual({
+        'us-east4-eqdc4a': { numReplicas: 1 },
+      });
+    }
+  });
+
+  it('dev routes exist on staging only', async () => {
+    expect((await envOf('api', 'staging')).ENABLE_DEV_ROUTES).toEqual(literal('true'));
+    expect('ENABLE_DEV_ROUTES' in (await envOf('api', 'production'))).toBe(false);
+    for (const env of ENVIRONMENTS) {
+      for (const service of ['worker', 'backup', 'admin', 'postgres']) {
+        expect(await envOf(service, env), `${env} ${service}`).not.toHaveProperty(
+          'ENABLE_DEV_ROUTES',
+        );
+      }
+    }
+  });
+
+  it('the legal keys are on the worker only', async () => {
+    const keys = [
+      'LEGAL_BUCKET',
+      'LEGAL_ENDPOINT',
+      'LEGAL_REGION',
+      'LEGAL_ACCESS_KEY_ID',
+      'LEGAL_SECRET_ACCESS_KEY',
+    ];
+    for (const env of ENVIRONMENTS) {
+      const worker = await envOf('worker', env);
+      for (const key of keys) {
+        expect(worker[key], `${env} ${key}`).toEqual({
+          type: 'reference',
+          resource: 'bucket.legal',
+          output: key.slice('LEGAL_'.length),
+        });
+      }
+      for (const service of ['api', 'backup', 'admin', 'postgres']) {
+        const legal = Object.keys(await envOf(service, env)).filter((key) =>
+          key.startsWith('LEGAL_'),
+        );
+        expect(legal, `${env} ${service}`).toEqual([]);
+      }
+    }
+  });
+
+  it('the backups keys are on the worker and the backup service only', async () => {
+    const keys = [
+      'BACKUPS_BUCKET',
+      'BACKUPS_ENDPOINT',
+      'BACKUPS_REGION',
+      'BACKUPS_ACCESS_KEY_ID',
+      'BACKUPS_SECRET_ACCESS_KEY',
+    ];
+    for (const env of ENVIRONMENTS) {
+      for (const service of ['worker', 'backup']) {
+        const variables = await envOf(service, env);
+        for (const key of keys) {
+          expect(variables[key], `${env} ${service} ${key}`).toEqual({
+            type: 'reference',
+            resource: 'bucket.backups',
+            output: key.slice('BACKUPS_'.length),
+          });
+        }
+      }
+      for (const service of ['api', 'admin', 'postgres']) {
+        const backups = Object.keys(await envOf(service, env)).filter((key) =>
+          key.startsWith('BACKUPS_'),
+        );
+        expect(backups, `${env} ${service}`).toEqual([]);
+      }
+    }
+  });
+
+  // The custom domains themselves, the apex and its go host, are added by the bootstrap, never
+  // by this file (D-849); the file's part is the public URL and no domain line.
+  it('production serves the apex and its go host', async () => {
+    const list = await nodes('production');
+    for (const service of ['api', 'worker', 'admin']) {
+      const node = serviceNode(list, service);
+      expect(node.variables?.PUBLIC_URL, service).toEqual(literal('https://example.test'));
+      expect(node.networking?.customDomains, service).toBeUndefined();
+    }
+  });
+
+  it('staging serves its own host', async () => {
+    const list = await nodes('staging');
+    for (const service of ['api', 'worker', 'admin']) {
+      const node = serviceNode(list, service);
+      expect(node.variables?.PUBLIC_URL, service).toEqual(literal('https://staging.example.test'));
+      expect(node.networking?.customDomains, service).toBeUndefined();
+    }
+  });
+
+  it('the admin service serves the admin host', async () => {
+    const hosts = { staging: 'admin.staging.example.test', production: 'admin.example.test' };
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      const admin = serviceNode(list, 'admin');
+      expect(admin.variables?.ADMIN_URL, env).toEqual(literal(`https://${hosts[env]}`));
+      expect(admin.deploy?.multiRegionConfig, env).toEqual({
+        'us-east4-eqdc4a': { numReplicas: 1 },
+      });
+      // The api never names the admin host.
+      const api = serviceNode(list, 'api');
+      expect(api.networking?.customDomains, env).toBeUndefined();
+      const adminValues = Object.values(api.variables ?? {}).filter(
+        (variable) => variable.type === 'literal' && variable.value.includes(hosts[env]),
+      );
+      expect(adminValues, env).toEqual([]);
+    }
+  });
+
+  it('a null production host stops production and leaves staging alone', async () => {
+    fixture.variants.production.host = null;
+    fixture.variants.production.adminHost = null;
+    await expect(nodes('production')).rejects.toThrow(
+      'brand.json: variants.production.host is not set',
+    );
+    const staging = await nodes('staging');
+    expect(serviceNode(staging, 'api').variables?.PUBLIC_URL).toEqual(
+      literal('https://staging.example.test'),
+    );
+    expect(serviceNode(staging, 'admin').variables?.ADMIN_URL).toEqual(
+      literal('https://admin.staging.example.test'),
+    );
+  });
+
+  it('an unknown environment is refused', async () => {
+    await expect(
+      (async () => program(createRailwayContext({ environment: 'preview' }), project))(),
+    ).rejects.toThrow('unknown environment preview');
+  });
+
+  it('every secret is preserved, never written', async () => {
+    const sealed = {
+      postgres: [
+        'POSTGRES_PASSWORD',
+        'API_DB_PASSWORD',
+        'WORKER_DB_PASSWORD',
+        'BACKUP_DB_PASSWORD',
+        'ADMIN_DB_PASSWORD',
+      ],
+      api: [
+        'APP_SECRET',
+        'RESEND_API_KEY',
+        'APPLE_PRIVATE_KEY',
+        'APP_SECRET_PREVIOUS',
+        'REVIEW_SIGNIN_CODE',
+        'GEO_API_KEY',
+        'RESEND_WEBHOOK_SECRET',
+      ],
+      worker: [
+        'APP_SECRET',
+        'RESEND_API_KEY',
+        'APPLE_PRIVATE_KEY',
+        'APP_SECRET_PREVIOUS',
+        'EXPO_ACCESS_TOKEN',
+        'ANTHROPIC_API_KEY',
+      ],
+      admin: ['APP_SECRET', 'RESEND_API_KEY', 'APP_SECRET_PREVIOUS'],
+    };
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      for (const [service, keys] of Object.entries(sealed)) {
+        const variables = serviceNode(list, service).variables ?? {};
+        for (const key of keys) {
+          expect(variables[key], `${env} ${service} ${key}`).toEqual(PRESERVE);
+        }
+      }
+    }
+  });
+
+  it('the database urls are references, never literals with a password', async () => {
+    const urls = {
+      api: 'API_DATABASE_URL',
+      worker: 'WORKER_DATABASE_URL',
+      backup: 'BACKUP_DATABASE_URL',
+      admin: 'ADMIN_DATABASE_URL',
+    };
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      for (const [service, output] of Object.entries(urls)) {
+        expect(serviceNode(list, service).variables?.DATABASE_URL, `${env} ${service}`).toEqual({
+          type: 'reference',
+          resource: 'service.postgres',
+          output,
+        });
+      }
+      // A connection string names its password only through a variable reference.
+      for (const node of list.filter((item) => item.type === 'service')) {
+        for (const [key, variable] of Object.entries(node.variables ?? {})) {
+          if (variable.type !== 'literal') continue;
+          expect(variable.value, `${env} ${node.name} ${key}`).not.toMatch(
+            /postgresql:\/\/app_[a-z]+:(?!\$\{\{)/,
+          );
+        }
+      }
+    }
+  });
+
+  it('both environments declare the same resources', async () => {
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      expect(
+        list.map((item) => item.name),
+        env,
+      ).toEqual([
+        'postgres',
+        'media',
+        'data',
+        'backups',
+        'legal',
+        'api',
+        'worker',
+        'backup',
+        'admin',
+      ]);
+      for (const bucket of list.filter((item) => item.type === 'bucket')) {
+        expect(bucket.config, `${env} ${bucket.name}`).toEqual({ region: 'iad' });
+      }
+      expect(
+        serviceNode(list, 'postgres').volumeAttachments?.pgdata?.volumeConfig?.sizeMB,
+        env,
+      ).toBe(50000);
+    }
+  });
+
+  it('the CDN stays off', async () => {
+    for (const env of ENVIRONMENTS) {
+      for (const node of (await nodes(env)).filter((item) => item.type === 'service')) {
+        expect(node, `${env} ${node.name}`).not.toHaveProperty('cdn');
+        expect(node.deploy ?? {}, `${env} ${node.name}`).not.toHaveProperty('cdn');
+      }
+    }
+  });
+
+  it('no minimum client versions before launch', async () => {
+    for (const node of (await nodes('production')).filter((item) => item.type === 'service')) {
+      const keys = Object.keys(node.variables ?? {}).filter((key) =>
+        key.startsWith('MIN_CLIENT_VERSION_'),
+      );
+      expect(keys, node.name).toEqual([]);
+    }
   });
 });

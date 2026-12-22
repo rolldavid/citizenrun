@@ -12,7 +12,7 @@ import {
 } from '@/lib/view-models/__fixtures__/social';
 import type { BlockFlow, ReportFlow } from '@/lib/view-models/common.types';
 
-import { buildUserProfile, userFollowEvent } from './user-profile.build';
+import { buildUserProfile, redirectFor, userFollowEvent } from './user-profile.build';
 import type { UserProfileHandlers } from './user-profile.build';
 
 const VIEWER_ID = '01890000-0000-7000-8000-000000000001';
@@ -48,6 +48,7 @@ function build(input: {
     viewerId: input.viewerId === undefined ? VIEWER_ID : input.viewerId,
     blockedByViewer: false,
     messageHref: input.messageHref ?? null,
+    help: null,
     handlers: input.handlers ?? handlers(),
   });
 }
@@ -174,5 +175,20 @@ describe('userFollowEvent', () => {
   it('passes the Message link through as given', () => {
     expect(build({}).messageHref).toBeNull();
     expect(build({ messageHref: '/messages/c1' }).messageHref).toBe('/messages/c1');
+  });
+});
+
+describe('redirectFor', () => {
+  it('redirectFor returns the person page of a claimed user', () => {
+    expect(
+      redirectFor({
+        ...PROFILE,
+        claimedPerson: { id: '01890000-0000-7000-8000-0000000000f1', slug: 'dana-okafor' },
+      }),
+    ).toBe('/c/dana-okafor');
+  });
+
+  it('redirectFor returns null for an unclaimed user', () => {
+    expect(redirectFor({ ...PROFILE, claimedPerson: null })).toBeNull();
   });
 });

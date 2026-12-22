@@ -39,6 +39,8 @@ export type ProfileHeaderProps = {
   note?: string | null;
   /** The ids a screen names for its counts that are targets, by stat id (D-522). */
   statPartTestIDs?: Partial<Record<string, string>>;
+  /** The ids a screen names for the tag, a line (by its place) and the link (D-522). */
+  partTestIDs?: { tag?: string; lines?: readonly (string | null)[]; link?: string };
   testID: string;
 };
 
@@ -55,12 +57,16 @@ const NAME_LINE: ViewStyle = {
   flexWrap: 'wrap',
   alignItems: 'center',
   columnGap: space.x2,
-  rowGap: space.x1,
+  rowGap: space.x2,
 };
 const NAME: ViewStyle = { flexShrink: 1 };
+// The tag's holder stands where the tag itself would.
+const TAG_PART: ViewStyle = { alignSelf: 'flex-start' };
+// Each action keeps its own height and width: one with a line under it never stretches the others.
 const ACTIONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
+  alignItems: 'flex-start',
   gap: space.x2,
   marginTop: space.x3,
 };
@@ -90,10 +96,12 @@ export function ProfileHeader({
   notice,
   note = null,
   statPartTestIDs,
+  partTestIDs,
   testID,
 }: ProfileHeaderProps): JSX.Element {
   const blocked = notice !== null;
-  const credited = photoCredit !== null && !blocked;
+  // A credit belongs to a photo: the initials have none.
+  const credited = photoCredit !== null && image !== null && !blocked;
   const creditWords = credited ? wordsOf(photoCredit) : [];
   const [wordWidths, setWordWidths] = useState<Readonly<Partial<Record<string, number>>>>({});
   // The words are measured once the page has laid the column out.
@@ -140,7 +148,14 @@ export function ProfileHeader({
                 {name ?? handle ?? ''}
               </Text>
             </View>
-            {tag}
+            {/* C-ProfileHeader partTestIDs, D-522 */}
+            {tag === null || partTestIDs?.tag === undefined ? (
+              tag
+            ) : (
+              <View style={TAG_PART} testID={partTestIDs.tag}>
+                {tag}
+              </View>
+            )}
           </View>
           {name === null || handle === null ? null : (
             <Text role="meta" tone="secondary">
@@ -153,11 +168,19 @@ export function ProfileHeader({
             <>
               {lines.length === 0 ? null : (
                 <View>
-                  {lines.map((line) => (
-                    <Text key={line} role="caption" tone="secondary">
-                      {line}
-                    </Text>
-                  ))}
+                  {lines.map((line, index) => {
+                    const lineTestID = partTestIDs?.lines?.[index] ?? null;
+                    return (
+                      <Text
+                        key={line}
+                        role="caption"
+                        tone="secondary"
+                        {...(lineTestID === null ? {} : { testID: lineTestID })}
+                      >
+                        {line}
+                      </Text>
+                    );
+                  })}
                 </View>
               )}
               {bio === null ? null : (
@@ -174,7 +197,7 @@ export function ProfileHeader({
                   external={true}
                   userContent={true}
                   label={link.domain}
-                  testID={`${testID}-link`}
+                  testID={partTestIDs?.link ?? `${testID}-link`}
                 >
                   <Text role="caption">{link.domain}</Text>
                 </Link>

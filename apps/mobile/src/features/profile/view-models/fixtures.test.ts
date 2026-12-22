@@ -48,6 +48,9 @@ describe("a user's profile fixtures", () => {
         'userOffline',
         'userStale',
         'userLongText',
+        'userHelp',
+        'userHelpOffered',
+        'userHelpError',
       ].sort(),
     );
   });
@@ -227,6 +230,25 @@ describe("a person's page fixtures", () => {
         'personReportSheet',
         'personShareMenu',
         'personMessage',
+        'personUnclaimed',
+        'personClaimed',
+        'personClaimedOffered',
+        'personHelpError',
+        'personOwn',
+        'personOwnPhotoPending',
+        'personOwnPhotoUploading',
+        'personOwnPhotoFailed',
+        'personOwnLinksSaving',
+        'personOwnLinksError',
+        'personClaimForm',
+        'personClaimSending',
+        'personClaimMismatch',
+        'personClaimSent',
+        'personClaimError',
+        'personClaimPending',
+        'personClaimRejected',
+        'personCommitteeOnly',
+        'personToolsOff',
       ].sort(),
     );
   });
@@ -268,13 +290,22 @@ describe("a person's page fixtures", () => {
     });
   });
 
-  it('the Message slot is set only in personMessage', () => {
+  it('the Message slot is set only in personMessage and where a claimed owner may be messaged', () => {
     const message = personData(personFixtures.personMessage);
     expect(message.messageHref).toMatch(/^\/messages\/to-[0-9a-f-]{36}$/);
     expect(message.person).toEqual(personData(personFixtures.personOfficeholder).person);
+    const toOwner = ['personClaimed', 'personClaimedOffered', 'personHelpError', 'personToolsOff'];
     for (const [name, vm] of Object.entries(PERSON_STATES)) {
       if (vm.status !== 'ready' || name === 'personMessage') continue;
-      expect(vm.data.messageHref, name).toBeNull();
+      if (toOwner.includes(name)) {
+        // A claimed profile's owner, never the viewer's own profile.
+        expect(vm.data.person.viewer.isOwner, name).toBe(false);
+        expect(vm.data.messageHref, name).toBe(
+          `/messages/to-${vm.data.person.claimedBy?.id ?? ''}`,
+        );
+      } else {
+        expect(vm.data.messageHref, name).toBeNull();
+      }
     }
   });
 });

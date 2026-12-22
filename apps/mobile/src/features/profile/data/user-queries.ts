@@ -56,13 +56,15 @@ export function usePagedControls(
 
 /**
  * E-USR-01 by handle. `notFound`: the read failed with `not_found` (no such user, not active, or a
- * block either way). An empty handle asks nothing.
+ * block either way). A null or empty handle asks nothing.
  */
 export function useUserProfileQuery(
-  handle: string,
+  handle: string | null,
 ): QuerySource & { data: UserProfile | undefined; notFound: boolean } {
   // The data is typed as the shared UserProfile, the response's schema.
-  const query = useGetUser<UserProfile, Error>(handle, { query: { enabled: handle !== '' } });
+  const query = useGetUser<UserProfile, Error>(handle ?? '', {
+    query: { enabled: handle !== null && handle !== '' },
+  });
   const notFound = query.error !== null && failureCode(readApiFailure(query.error)) === 'not_found';
   return { ...querySource(query), data: query.data, notFound };
 }

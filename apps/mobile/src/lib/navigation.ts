@@ -427,6 +427,23 @@ export function takeSearchFocusRequest(): boolean {
   return requested;
 }
 
+// The person page's claim dialog, asked for from another screen (D-798). Memory only.
+let claimDialogPersonId: string | null = null;
+
+/** Asks the person page of this person to open its claim dialog when it next draws. Memory only. */
+export function requestClaimDialog(personId: string): void {
+  claimDialogPersonId = personId;
+}
+
+/** True once when the kept request names this person, which clears it; false otherwise. */
+export function takeClaimDialogRequest(personId: string): boolean {
+  if (claimDialogPersonId === null || claimDialogPersonId !== personId) {
+    return false;
+  }
+  claimDialogPersonId = null;
+  return true;
+}
+
 /** Whether the screen it is called in is the one in front. False until the first focus effect. */
 export function useScreenFocused(): boolean {
   const [focused, setFocused] = useState(false);

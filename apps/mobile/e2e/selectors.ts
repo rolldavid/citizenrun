@@ -413,6 +413,12 @@ export const SELECTORS = {
     postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
     // "Message" on another user's profile.
     messageButton: 'profile.message-button',
+    // The viewer's own profile once they own a person: the way to the public page.
+    claimedLink: 'profile.claimed-link',
+    // "People who offered to help", in the Running tab.
+    supporters: 'profile.supporters',
+    supporterRow: 'profile.supporter-row',
+    supporterMessage: 'profile.supporter-message',
   },
   person: {
     miniMap: 'person.mini-map',
@@ -426,6 +432,46 @@ export const SELECTORS = {
     // The fixed row that opens the person's Funding where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',
+    // The header's parts: the status tag, "Created from public filings" and the campaign's website.
+    badge: 'person.badge',
+    unclaimedNote: 'person.unclaimed-note',
+    website: 'person.website',
+    // The actions of a person's page. "I'll help" is the same button on an account's page.
+    follow: 'person.follow',
+    helpButton: 'person.help-button',
+    donate: 'person.donate',
+    donateDomain: 'person.donate-domain',
+    volunteer: 'person.volunteer',
+    volunteerDomain: 'person.volunteer-domain',
+    claim: 'person.claim',
+    // The owner's own controls.
+    editProfile: 'person.edit-profile',
+    editLinks: 'person.edit-links',
+    changePhoto: 'person.change-photo',
+    // The notices under the header.
+    claimNotice: 'person.claim-notice',
+    helpNotice: 'person.help-notice',
+    photoNotice: 'person.photo-notice',
+    photoRetry: 'person.photo-retry',
+    // "Is this you?": the form, then the instruction with its code.
+    claimDialog: 'person.claim-dialog',
+    claimWebsite: 'person.claim-website',
+    claimEmail: 'person.claim-email',
+    claimCancel: 'person.claim-cancel',
+    claimConfirm: 'person.claim-confirm',
+    claimCode: 'person.claim-code',
+    claimDone: 'person.claim-done',
+    // The owner's links sheet.
+    linksSheet: 'person.links-sheet',
+    linksWebsite: 'person.links-website',
+    linksDonate: 'person.links-donate',
+    linksVolunteer: 'person.links-volunteer',
+    linksSave: 'person.links-save',
+    // The filing timeline: a candidacy's menu, its one action's menu and the list's own page.
+    timeline: 'person.timeline',
+    candidacyMenu: 'person.candidacy-menu',
+    matchMenu: 'person.match-menu',
+    timelineSource: 'person.timeline-source',
   },
   settings: {
     rowProfile: 'settings.row-profile',
@@ -531,6 +577,8 @@ export const SELECTORS = {
     logoutAllConfirm: 'settings.logout-all-confirm',
     // "Who can message me" on the privacy screen.
     dmPolicy: 'settings.dm-policy',
+    // "Let people offer to help my campaign" on the privacy screen.
+    privacyHelp: 'settings.privacy-help',
   },
   shell: {
     // A screen's back button in the app bar.
