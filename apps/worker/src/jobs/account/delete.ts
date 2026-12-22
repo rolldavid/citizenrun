@@ -26,9 +26,10 @@ import {
 } from '@citizenrun/shared/storage';
 import { and, asc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys, deletePrefix, listKeys } from '../../lib/bucket-ops.ts';
+import { listKeys } from '../../lib/bucket-ops.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
 import type { EmailContacts, NotificationsT } from '../../lib/email/render.ts';
+import { MEDIA_DELETE_BATCH, deleteMediaObjects } from '../../lib/media-delete.ts';
 import { writeReplayEntry } from '../../lib/replay.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts';
@@ -419,6 +420,45 @@ export async function clearClaimedProfile(
   return { personId: person.id, photoKey: person.photo_key, photoRole: person.photo_role };
 }
 
+// Step 6 (T:429): every media delete of the job is at once, with no trash copy, in calls of at most
+// MEDIA_DELETE_BATCH keys and a heartbeat after each. Returns the number of keys sent.
+async function deleteAccountKeys(ctx: JobContext, keys: readonly string[]): Promise<number> {
+  let deleted = 0;
+  for (let start = 0; start < keys.length; start += MEDIA_DELETE_BATCH) {
+    const result = await deleteMediaObjects(
+      ctx.storage.media,
+      keys.slice(start, start + MEDIA_DELETE_BATCH),
+      'account_deletion',
+      { now: ctx.now(), log: ctx.log, signal: ctx.signal },
+    );
+    deleted += result.deleted;
+    await ctx.touch();
+  }
+  return deleted;
+}
+
+// Lists the prefix and deletes every key under it with deleteAccountKeys, one listed page at a
+// time. Refuses an empty prefix or one not ending in '/' before any call, so a bug can never empty
+// the bucket.
+async function deleteAccountPrefix(ctx: JobContext, prefix: string): Promise<number> {
+  if (prefix === '' || !prefix.endsWith('/')) {
+    throw new RangeError('unsafe prefix');
+  }
+  let deleted = 0;
+  let page: string[] = [];
+  for await (const item of listKeys(ctx.storage.media, prefix, ctx.signal)) {
+    page.push(item.key);
+    if (page.length >= MEDIA_DELETE_BATCH) {
+      deleted += await deleteAccountKeys(ctx, page);
+      page = [];
+    }
+  }
+  if (page.length > 0) {
+    deleted += await deleteAccountKeys(ctx, page);
+  }
+  return deleted;
+}
+
 // `people/<person id>/<upload id>/` of a stored person photo key, or null for any other key.
 function personPhotoPrefixOf(key: string | null): string | null {
   const match = key === null ? null : /^(people\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/)/.exec(key);
@@ -436,10 +476,9 @@ async function deletePersonObjects(
   if (profile === null) {
     return 0;
   }
-  const options = { signal: ctx.signal, afterBatch: () => ctx.touch() };
   const ownerPrefix = profile.photoRole === 'owner' ? personPhotoPrefixOf(profile.photoKey) : null;
   if (ownerPrefix !== null) {
-    return deletePrefix(ctx.storage.media, ownerPrefix, options);
+    return deleteAccountPrefix(ctx, ownerPrefix);
   }
   // index: people_pkey
   const [current] = await ctx.db.execute<{ photo_key: string | null }>(
@@ -453,7 +492,7 @@ async function deletePersonObjects(
       stale.push(item.key);
     }
   }
-  return stale.length === 0 ? 0 : deleteKeys(ctx.storage.media, stale, options);
+  return deleteAccountKeys(ctx, stale);
 }
 
 // Step 6: every object under the user's prefixes in `media`, and under each of their posts' two
@@ -471,10 +510,7 @@ async function deleteObjects(ctx: JobContext, userId: string): Promise<number> {
   }
   let objects = 0;
   for (const prefix of prefixes) {
-    objects += await deletePrefix(ctx.storage.media, prefix, {
-      signal: ctx.signal,
-      afterBatch: () => ctx.touch(),
-    });
+    objects += await deleteAccountPrefix(ctx, prefix);
   }
   return objects;
 }
@@ -498,10 +534,7 @@ async function deleteConversationObjects(ctx: JobContext, userId: string): Promi
   }
   let objects = 0;
   for (const conversationId of conversationIds) {
-    objects += await deletePrefix(ctx.storage.media, conversationMediaPrefix(conversationId), {
-      signal: ctx.signal,
-      afterBatch: () => ctx.touch(),
-    });
+    objects += await deleteAccountPrefix(ctx, conversationMediaPrefix(conversationId));
   }
   // index: messages_thread
   const originals = await ctx.db.execute<{ id: string; key: string }>(
@@ -517,10 +550,9 @@ async function deleteConversationObjects(ctx: JobContext, userId: string): Promi
   }
   // A key already gone (an earlier attempt, or the user's own `incoming/` prefix above) deletes
   // without error.
-  objects += await deleteKeys(
-    ctx.storage.media,
+  objects += await deleteAccountKeys(
+    ctx,
     originals.map((row) => row.key),
-    { signal: ctx.signal, afterBatch: () => ctx.touch() },
   );
   const ids = originals.map((row) => row.id);
   await ctx.db.transaction(async (tx) => {

@@ -833,6 +833,40 @@ describe('J-account.delete', () => {
     expect(await objectsOf(kind.other.id)).toEqual([...kind.objectKeys.other].sort());
   });
 
+  it('account deletion leaves nothing in the trash', async () => {
+    // T:429 and OPS-media-trash: every media delete of the job is at once, with no trash copy.
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const conversations = [kind.social.activeConversationId, kind.social.requestConversationId];
+    const { personId } = kind.candidate;
+    await markDeleting(kind.user.id);
+    captureLogs().clear();
+
+    expect(
+      (await runJob(accountDelete, { userId: kind.user.id, skipDeferral: false }, { clock }))
+        .outcome,
+    ).toBe('completed');
+
+    for (const prefix of userMediaPrefixes(kind.user.id)) {
+      expect(await listTestKeys('media', prefix), prefix).toEqual([]);
+    }
+    expect(await postObjectsOf(kind.social.postIds)).toEqual([]);
+    expect(await conversationObjectsOf(conversations)).toEqual([]);
+    expect(await listTestKeys('media', `people/${personId}/`)).toEqual([]);
+    expect(await getTestObject('media', kind.social.otherBlockedOriginalKey)).toBeNull();
+    const trash = await listTestKeys('media', 'trash/');
+    for (const id of [kind.user.id, personId, ...kind.social.postIds, ...conversations]) {
+      expect(
+        trash.filter((key) => key.includes(id)),
+        id,
+      ).toEqual([]);
+    }
+    expect(trash).toEqual([]);
+    const reasons = lines('media.deleted').map((line) => line['reason']);
+    expect(reasons.length).toBeGreaterThan(0);
+    expect(reasons).toEqual(reasons.map(() => 'account_deletion'));
+  });
+
   it("keeps the other user's data", async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);

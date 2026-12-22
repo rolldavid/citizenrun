@@ -10,7 +10,8 @@ import type { ExportFile } from '@citizenrun/shared';
 import { exportKey } from '@citizenrun/shared/storage';
 import { and, asc, eq } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
-import { deleteKeys, putObject } from '../../lib/bucket-ops.ts';
+import { putObject } from '../../lib/bucket-ops.ts';
+import { deleteMediaObjects } from '../../lib/media-delete.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
@@ -118,10 +119,15 @@ async function markFailed(ctx: JobContext, exportId: string): Promise<void> {
     .where(and(eq(dataExports.id, exportId), eq(dataExports.status, 'queued')));
 }
 
-// The export of an account being deleted, or gone: its file goes, if one was written, and the row
-// ends `failed`. The file goes first, so a retry after a failed delete still finds the row queued.
+// The export of an account being deleted, or gone: its file goes at once with no trash copy, as
+// J-account.delete removes the rest of the account's objects, and the row ends `failed`. The file
+// goes first, so a retry after a failed delete still finds the row queued.
 async function discard(ctx: JobContext, userId: string, exportId: string): Promise<void> {
-  await deleteKeys(ctx.storage.media, [exportKey(userId, exportId)], { signal: ctx.signal });
+  await deleteMediaObjects(ctx.storage.media, [exportKey(userId, exportId)], 'account_deletion', {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
   await markFailed(ctx, exportId);
 }
 

@@ -23,6 +23,7 @@ import {
   insertPostMedia,
   insertRecordReport,
   insertUser,
+  listTestKeys,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/shared';
@@ -836,6 +837,8 @@ describe('J-account.export', () => {
       },
     });
 
+    captureLogs().clear();
+
     const result = await runJob(
       accountExport,
       { exportId },
@@ -846,6 +849,9 @@ describe('J-account.export', () => {
     expect((await exportRow(exportId))?.status).toBe('failed');
     expect(await getTestObject('media', exportKey(kind.user.id, exportId))).toBeNull();
     expect(lines('account.exported')).toHaveLength(0);
+    // The file of an account being deleted leaves no trash copy (T:429, OPS-media-trash).
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(lines('media.deleted').map((line) => line['reason'])).toEqual(['account_deletion']);
   });
 
   it('marks the row failed on the last attempt', async () => {
