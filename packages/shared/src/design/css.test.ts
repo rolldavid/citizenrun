@@ -115,6 +115,7 @@ const PUBLIC_HERO_RULE_LINES = [
   '.os-hero__confidence,.os-hero__source{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary);text-align:right}',
   '.os-hero__note{padding-top:12px;font:600 14px/18px var(--font-sans)}',
   'body{margin:0}',
+  '@media (scripting:none){body{overflow:auto}}',
   '#os-hero{position:relative;z-index:1}',
   '#os-hero~#root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0}',
 ];
@@ -405,7 +406,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
-    expect(PUBLIC_HERO_RULE_LINES.length).toBe(32);
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(33);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
     expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));
@@ -474,6 +475,8 @@ describe('server CSS from tokens', () => {
     expect(declarationValue(root ?? '', 'height')).toBe('100%');
     expect(Number(declarationValue(root ?? '', 'z-index'))).toBeLessThan(1);
     expect(rules).toContain('body{margin:0}');
+    // With scripting off nothing removes the hero, so the page scrolls to show all of it.
+    expect(rules).toContain('@media (scripting:none){body{overflow:auto}}');
   });
 
   it('the hero band is the bar plus the app bar', () => {

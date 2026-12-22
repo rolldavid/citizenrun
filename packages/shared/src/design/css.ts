@@ -371,8 +371,11 @@ function publicHeroRules(): string[] {
     // it as a plain page, and it is drawn over the app's root, which is set in the one box it keeps
     // once the hero is removed: the viewport's, from its top left corner. Removing the hero then
     // moves nothing of the app's. The body's margin is the one react-native-web clears when the
-    // app starts; cleared here, the hero does not move when that happens.
+    // app starts; cleared here, the hero does not move when that happens. The shell stops the
+    // page from scrolling, since the app scrolls inside itself; with scripting off the page
+    // scrolls, so the whole hero can be read.
     'body{margin:0}',
+    '@media (scripting:none){body{overflow:auto}}',
     '#os-hero{position:relative;z-index:1}',
     '#os-hero~#root{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0}',
   ];
