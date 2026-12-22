@@ -1563,6 +1563,8 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
       <div class="board-member"><p>Reese Calloway</p><p>Director</p></div>
     </main>`;
     expect(page(foundationHtml).members).toEqual([]);
+  });
+
   it('recovers CivicPlus multiline directory cells, delimited list items, Elementor/Revize wrapped cards, and headerless tables with zero false positives', () => {
     const page = (html: string, url = 'https://www.fixturecity.example.gov/council') =>
       readBodyPage({ url, html, role: 'members', today: TODAY });
