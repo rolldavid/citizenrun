@@ -1197,3 +1197,76 @@ describe('stages and layouts the history files write', () => {
     expect(rows[0]?.precinctKey).toBe('99001|99001|01 01');
   });
 });
+
+describe('Dataverse catalog bucket cache and outage fallback', () => {
+  it('reuses a fresh cached catalog across runs without re-querying Dataverse', async () => {
+    const body = await savedText('medsl-2022-ut-local-excerpt.csv');
+    const md5 = createHash('md5').update(body).digest('hex');
+    const meta = await savedMetadata(2022);
+    for (const { dataFile } of meta.data.latestVersion.files) {
+      if (dataFile.filename === '2022-nd-local-precinct-general.tab') dataFile.md5 = md5;
+    }
+    const doi = RELEASE_DOIS[2022];
+    const first = scriptedRun((url) => {
+      if (url === DATAVERSE_SEARCH_URL) {
+        return json({
+          status: 'OK',
+          data: {
+            items: [{ name: 'Precinct-Level Returns 2022 by Individual State', global_id: doi }],
+          },
+        });
+      }
+      if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${doi}`) {
+        return json({ status: 'OK', ...meta });
+      }
+      return url.startsWith(`${DATAVERSE}/api/access/datafile/`)
+        ? { kind: 'body', contentType: 'text/csv', body }
+        : undefined;
+    });
+    expect((await loadMedslYear(first.ctx, 2022, 'ND')).status).toBe('ok');
+
+    const second = scriptedRun(() => ({ kind: 'error', status: 504, reason: 'http_status' }));
+    // Share the bucket state written by the first run into a fresh RunContext.
+    const secondCtx = { ...second.ctx, bucket: first.bucket };
+    const reused = await loadMedslYear(secondCtx, 2022, 'ND');
+    expect(reused.status).toBe('ok');
+    expect(second.fetcher.requests).toEqual([]);
+  });
+
+  it('falls back to a stale cached catalog when Dataverse returns 504', async () => {
+    const body = await savedText('medsl-2022-ut-local-excerpt.csv');
+    const md5 = createHash('md5').update(body).digest('hex');
+    const meta = await savedMetadata(2022);
+    for (const { dataFile } of meta.data.latestVersion.files) {
+      if (dataFile.filename === '2022-nd-local-precinct-general.tab') dataFile.md5 = md5;
+    }
+    const doi = RELEASE_DOIS[2022];
+    const first = scriptedRun((url) => {
+      if (url === DATAVERSE_SEARCH_URL) {
+        return json({
+          status: 'OK',
+          data: {
+            items: [{ name: 'Precinct-Level Returns 2022 by Individual State', global_id: doi }],
+          },
+        });
+      }
+      if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${doi}`) {
+        return json({ status: 'OK', ...meta });
+      }
+      return url.startsWith(`${DATAVERSE}/api/access/datafile/`)
+        ? { kind: 'body', contentType: 'text/csv', body }
+        : undefined;
+    });
+    expect((await loadMedslYear(first.ctx, 2022, 'ND')).status).toBe('ok');
+
+    const stale = scriptedRun(() => ({ kind: 'error', status: 504, reason: 'http_status' }));
+    const laterCtx = {
+      ...stale.ctx,
+      bucket: first.bucket,
+      now: new Date(first.ctx.now.getTime() + 48 * 60 * 60 * 1000),
+    };
+    const recovered = await loadMedslYear(laterCtx, 2022, 'ND');
+    expect(recovered.status).toBe('ok');
+    expect(stale.fetcher.requests.map((r) => r.url)).toEqual([DATAVERSE_SEARCH_URL]);
+  });
+});
