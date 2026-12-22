@@ -340,7 +340,7 @@ function qualifying(
       citation: FL_PETITION_DUE_SECTION,
     },
     fee: fee(percent),
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: FL_FEE_SECTION },
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -365,7 +365,7 @@ function writeIn(q: Period): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: { value: { kind: 'none' }, citation: WRITE_IN_FEE },
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: FL_WRITE_IN_SECTION },
     alternatives: [],
     whereToFile: { value: 'Department of State', citation: FL_QUALIFYING_SECTION },
     withdrawalDeadline: null,

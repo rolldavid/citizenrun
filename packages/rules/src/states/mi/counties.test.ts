@@ -166,7 +166,7 @@ describe('MI counties part', () => {
       // MCL 168.193(2): $100 in lieu of the petition; MCL 168.544f: 2,000 to 4,000 signatures for a
       // county of 1,000,000 to 1,999,999 people (Wayne County has 1,771,063).
       expect(petition?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
-      expect(petition?.signatures).toBeNull();
+      expect(petition?.signatures?.value).toEqual({ kind: 'none' });
       expect(petition?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
         ['petition_in_lieu_of_fee', { kind: 'range', min: 2_000, max: 4_000 }],
       ]);

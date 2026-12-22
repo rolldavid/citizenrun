@@ -171,7 +171,11 @@ describe('Arkansas party part', () => {
       );
       expect(track?.whereToFile?.citation.citation).toBe('Ark. Code §§ 7-7-203(c)(2), 7-7-301(a)');
       // The county committee sets the fee (§ 7-7-301(a)); no petition is filed.
-      expect([track?.fee, track?.signatures, track?.petitionDue]).toEqual([null, null, null]);
+      expect([track?.fee, track?.signatures?.value, track?.petitionDue]).toEqual([
+        null,
+        { kind: 'none' },
+        null,
+      ]);
     }
     // 2028 by hand: the first Monday in November 2027 is the 1st; the eighth day after, Tuesday 9
     // November, is no holiday.

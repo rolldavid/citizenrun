@@ -192,7 +192,7 @@ describe('MI school and education part', () => {
     });
     // MCL 168.303(8): $100 in place of the petition; (1)(a): 6 to 20 signatures under 10,000.
     expect(track?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
       ['petition_in_lieu_of_fee', { kind: 'range', min: 6, max: 20 }],
     ]);

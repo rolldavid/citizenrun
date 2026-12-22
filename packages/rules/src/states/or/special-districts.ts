@@ -75,6 +75,11 @@ const GENERAL_DATE = cite(
   'ORS 254.056(1)',
   '(1) The general election shall be held on the first Tuesday after the first Monday in November of each even-numbered year.',
 );
+const BY_FIVE = cite(
+  246,
+  'ORS 246.021(1)',
+  'an election document and an accompanying payment of fees required to be filed with the Secretary of State, county clerk or other filing officer must be delivered to and actually received at the office of the designated officer not later than 5 p.m. of the day the document or fee is due or, if the day due is a Saturday, Sunday or holiday, on the next business day.',
+);
 const WINDOW = cite(
   255,
   'ORS 255.235(2)(a)',
@@ -143,11 +148,11 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
   const opens = computed(daysBefore(closes, OPENS_DAYS_BEFORE_CLOSE), WINDOW);
   const base = {
     opensOn: opens,
-    closesTime: null,
+    closesTime: computed('17:00', BY_FIVE),
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: FEE_CENTS } as const, FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, FEE),
     alternatives: [],
     whereToFile: computed(
       'the county clerk of the county in which the administrative office of the district is located',
