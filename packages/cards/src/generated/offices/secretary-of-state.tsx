@@ -5,19 +5,23 @@ import type { OfficeArtRoles } from '../types.ts';
 export function SecretaryOfState(props: OfficeArtRoles) {
   return (
     <G>
+      <Path fill={props.tone} d="M35 6h26a4 4 0 0 1 4 4v30H31V10a4 4 0 0 1 4-4" />
       <Path
-        fill={props.ink}
-        d="M46.5 8a3 3 0 0 1 3 0L85 29.5a2 2 0 0 1-1 3.5H12a2 2 0 0 1-1-3.5Z"
-      />
-      <Path
-        fill={props.tone}
-        d="M47.5 16a1.5 1.5 0 0 1 1 0l20 11a1 1 0 0 1-.5 2H28a1 1 0 0 1-.5-2Z"
+        fill={props.paper}
+        d="M39 13h18a2 2 0 0 1 2 2 2 2 0 0 1-2 2H39a2 2 0 0 1-2-2 2 2 0 0 1 2-2m0 8h10a2 2 0 0 1 2 2 2 2 0 0 1-2 2H39a2 2 0 0 1-2-2 2 2 0 0 1 2-2"
       />
       <Path
         fill={props.ink}
-        d="M11 35h74a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2m5 9h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m30 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2M11 74h74a2 2 0 0 1 2 2v5H9v-5a2 2 0 0 1 2-2m-5 7h84a2 2 0 0 1 2 2v5H4v-5a2 2 0 0 1 2-2"
+        d="M11 36h74a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5v-2a5 5 0 0 1 5-5m0 10h74v34a8 8 0 0 1-8 8H19a8 8 0 0 1-8-8z"
       />
-      <Path fill={props.spot} d="M42 72V57a6 6 0 0 1 12 0v15z" />
+      <Path
+        fill={props.paper}
+        d="M47 44h2a7 7 0 0 1 7 7v10a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7V51a7 7 0 0 1 7-7"
+      />
+      <Path
+        fill={props.spot}
+        d="M47 46h2a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V51a5 5 0 0 1 5-5"
+      />
     </G>
   );
 }
