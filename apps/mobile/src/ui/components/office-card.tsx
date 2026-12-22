@@ -40,8 +40,12 @@ export type OfficeCardProps = {
   impact: Omit<MeterProps, 'form' | 'testID'> | null;
   /** The closing line, with the caution sentence. */
   closingLine: string;
-  /** How the last general election went, in words; null leaves the row out. */
-  resultLine: string | null;
+  /**
+   * What winning took and takes, as one line of clauses (D-943, D-948): the last result, the votes
+   * to win, the holder's money and record where they are sent, and the way onto the ballot. Null
+   * leaves the row out.
+   */
+  winLine: string | null;
   /** Null when neither the fee nor the cost is known and nothing can be said. */
   costLine: string | null;
   source: Omit<SourceLinkProps, 'testID'>;
@@ -90,20 +94,20 @@ export type OfficeMetaProps = Pick<
   OfficeCardProps,
   'ease' | 'impact' | 'closingLine' | 'costLine' | 'source' | 'itemKey' | 'testID'
 > & {
-  /** How the last general election went, in words; left out, or null, draws no row. */
-  resultLine?: string | null;
+  /** The win line; left out, or null, draws no row. */
+  winLine?: string | null;
 };
 
 /**
  * The meta rows of an office, wherever a card shows one: the two meters side by side, the closing
- * line, the last result where one is known, the cost line and the source row, which is always
+ * line, the win line where there is one, the cost line and the source row, which is always
  * there. For the cards alone: it is not in `@/ui`.
  */
 export function OfficeMeta({
   ease,
   impact,
   closingLine,
-  resultLine = null,
+  winLine = null,
   costLine,
   source,
   itemKey,
@@ -133,10 +137,11 @@ export function OfficeMeta({
         </View>
       )}
       <DeadlineLine variant="card" text={closingLine} testID={`${testID}-closing`} />
-      {resultLine === null ? null : (
-        // A fact line in the cost line's role: no tag, no color of its own.
-        <Text role="caption" testID={`${testID}-result`}>
-          {resultLine}
+      {winLine === null ? null : (
+        // A fact line in the cost line's role: no tag, no color of its own. It wraps, so a figure
+        // is never cut with an ellipsis.
+        <Text role="caption" testID={`${testID}-win`}>
+          {winLine}
         </Text>
       )}
       {costLine === null ? null : (
@@ -166,7 +171,7 @@ export function OfficeCard({
   ease,
   impact,
   closingLine,
-  resultLine,
+  winLine,
   costLine,
   source,
   repost,
@@ -209,7 +214,7 @@ export function OfficeCard({
             ease={ease}
             impact={impact}
             closingLine={closingLine}
-            resultLine={resultLine}
+            winLine={winLine}
             costLine={costLine}
             source={source}
             itemKey={itemKey}

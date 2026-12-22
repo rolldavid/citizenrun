@@ -3,7 +3,7 @@
 // memory into committee pair sums, organisation pairs, the five-contributor flags and the
 // recipient sets of the conduits. No name, address, employer, occupation, memo text or
 // transaction id of a line leaves `foldIndivLine`, and the contributor hashes and the sets are
-// dropped by `finishIndivState` (INV-75). From milestone 16 a covered campaign's 15E rows coded to a
+// dropped by `finishIndivState` (INV-75). A covered campaign's 15E rows coded to a
 // listed payment platform are folded into PIPE-money-platforms' sums by campaign and platform, with
 // nothing of the line but those ids, the amount and the date, which the match reads and drops. Log
 // lines carry counts only. An optional `onIndividual` hook (D-946) receives an individual's

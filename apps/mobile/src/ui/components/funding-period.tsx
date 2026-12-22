@@ -282,7 +282,8 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
             external={true}
             variant="inline"
             href={siteLink.url}
-            label={siteLink.label}
+            // Named by every word it shows: the label, then the site it opens.
+            label={`${siteLink.label} ${siteLink.host}`}
             testID={siteLink.testID}
           >
             <View style={{ minHeight: size.target, justifyContent: 'center', gap: space.x1 }}>

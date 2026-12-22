@@ -6,8 +6,15 @@ import {
   insertOfficeholder,
   insertPerson,
   insertRateCounter,
+  insertRecordOverride,
+  insertUser,
 } from '@citizenrun/db/testing';
-import { ExecutiveActionRowPageSchema, PersonRecordSchema, newId } from '@citizenrun/shared';
+import {
+  ExecutiveActionRowPageSchema,
+  PersonRecordSchema,
+  RecordReportCreatedSchema,
+  newId,
+} from '@citizenrun/shared';
 import type { PersonRecord } from '@citizenrun/shared';
 import type { ExecutiveActionRowPage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -25,9 +32,10 @@ import {
   insertRecordFixture,
   turnRecordSwitches,
 } from '../../services/records/testing/record-fixture.ts';
+import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
+import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 import { listPersonExecutiveActionsRoute } from './list-person-executive-actions.ts';
 
 // E-REC-12: TEST-api-REC for GET /v1/people/:id/executive-actions. Made-up rows named "Fixture":
@@ -213,6 +221,11 @@ describe('GET /v1/people/:id/executive-actions', () => {
           identifier: 'Fixture bill_signed',
           title: 'Fixture act exec:US:bill_signed:congress:119:hr:9001',
         },
+      },
+      underReview: false,
+      reportTarget: {
+        targetType: 'executive_action',
+        targetKey: 'exec:US:bill_signed:congress:119:hr:9001',
       },
     });
   });
@@ -409,6 +422,52 @@ describe("the Record section's executive block (E-REC-01)", () => {
     expect((await recordOf(legislator.member.id)).executive).toBeNull();
   });
 
+  /** An active override withdrawing the fixture person's act `key`. */
+  async function withdrawAct(key: string): Promise<void> {
+    const [row] = await db.execute<{ id: string }>(
+      sql`select id from executive_actions where source_key = ${key}`,
+      'objects',
+    );
+    if (row === undefined) throw new Error('no fixture act');
+    await insertRecordOverride(db, {
+      targetType: 'executive_action',
+      targetKey: key,
+      targetId: row.id,
+      personId: f.person.id,
+      action: 'withdraw',
+      value: { target_type: 'executive_action', action: 'withdraw' },
+    });
+  }
+
+  it('a withdrawn act is neither counted nor among the latest, and the next act takes its place', async () => {
+    await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
+    await withdrawAct('exec:US:bill_signed:congress:119:hr:9001');
+    await on({ US: 'on', NC: 'on' });
+    const record = await recordOf(f.person.id);
+    expect(record.executive?.total).toBe(3);
+    expect(record.executive?.summary).toEqual([
+      { template: 'record.exec_summary', values: { signed: 0, vetoed: 1, year: 2025 } },
+      { template: 'record.exec_summary', values: { signed: 0, vetoed: 1, year: 2023 } },
+    ]);
+    expect(record.executive?.latest.map((a) => a.key)).toEqual([
+      'exec:US:executive_order:99003',
+      'exec:US:bill_vetoed:congress:119:hr:9002',
+      'exec:NC:bill_vetoed:openstates:ocd-bill/fixture-1',
+    ]);
+    // A page of the list is read without it too, so the page is full.
+    expect((await page('?limit=2')).items.map((a) => a.key)).toEqual([
+      'exec:US:executive_order:99003',
+      'exec:US:bill_vetoed:congress:119:hr:9002',
+    ]);
+  });
+
+  it('a person whose only act shown is withdrawn has no executive block', async () => {
+    await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
+    await withdrawAct('exec:NC:bill_vetoed:openstates:ocd-bill/fixture-1');
+    await on({ US: 'off', NC: 'on' });
+    expect((await recordOf(f.person.id)).executive).toBeNull();
+  });
+
   it('a scope whose lists rule is off counts none of its acts', async () => {
     await insertOfficeholder(db, { personId: f.person.id, officeId: f.governor.id });
     await on({ US: 'off', NC: 'on' });
@@ -451,5 +510,85 @@ describe("the Record section's executive block (E-REC-01)", () => {
     });
     const vetoed = items.find((a) => a.kind === 'bill_vetoed');
     expect(vetoed?.line.template).toBe('record.exec_vetoed');
+  });
+});
+
+describe('a dispute on an executive act (E-REC-05)', () => {
+  const DAY_MS = 24 * 60 * MINUTE_MS;
+  const ORDER = 'exec:US:executive_order:99003';
+
+  /** A finished user a month old, signed in by bearer. */
+  async function reporter(): Promise<TestAuth> {
+    const createdAt = new Date(testApp.deps.clock.now().getTime() - 30 * DAY_MS);
+    const row = await insertUser(db, { createdAt, onboardedAt: createdAt });
+    return signIn(db, row, 'bearer');
+  }
+
+  async function dispute(sourceUrl: string, reason = 'wrong_person'): Promise<TestResponse> {
+    return testApp.request.post('/v1/record-reports', {
+      auth: await reporter(),
+      body: { targetType: 'executive_action', targetKey: ORDER, reason, sourceUrl },
+    });
+  }
+
+  async function idOf(key: string): Promise<string> {
+    const [row] = await db.execute<{ id: string }>(
+      sql`select id from executive_actions where source_key = ${key}`,
+      'objects',
+    );
+    if (row === undefined) throw new Error('no fixture act');
+    return row.id;
+  }
+
+  it('each act is sent with its own report target, not under review', async () => {
+    await on();
+    for (const item of (await page()).items) {
+      expect(item.reportTarget).toEqual({ targetType: 'executive_action', targetKey: item.key });
+      expect(item.underReview).toBe(false);
+    }
+  });
+
+  it("a report from the act's own pages holds the act at once", async () => {
+    await on();
+    const response = await dispute('https://fixture.example.gov/orders/99003.pdf');
+    const text = await response.text();
+    expect(response.status, text).toBe(201);
+    expect(RecordReportCreatedSchema.parse(JSON.parse(text)).held).toBe(true);
+    const holds = await db.execute<{ target_id: string; person_id: string; status: string }>(
+      sql`select target_id, person_id, status from record_holds
+          where target_type = 'executive_action' and target_key = ${ORDER}`,
+      'objects',
+    );
+    expect(holds).toEqual([
+      { target_id: await idOf(ORDER), person_id: f.person.id, status: 'active' },
+    ]);
+    // The list and the Record section's latest acts send it as the under-review line.
+    const items = (await page()).items;
+    expect(items.find((a) => a.key === ORDER)).toMatchObject({
+      underReview: true,
+      line: { template: 'record.under_review', values: {} },
+    });
+    expect(items.filter((a) => a.key !== ORDER).every((a) => !a.underReview)).toBe(true);
+  });
+
+  it("a link off the act's own hosts is 422 source_not_official", async () => {
+    await on();
+    await expectEnvelope(
+      await dispute('https://news.example.org/fixture-story'),
+      'source_not_official',
+    );
+  });
+
+  it('a withdraw override leaves the act out', async () => {
+    await insertRecordOverride(db, {
+      targetType: 'executive_action',
+      targetKey: ORDER,
+      targetId: await idOf(ORDER),
+      personId: f.person.id,
+      action: 'withdraw',
+      value: { target_type: 'executive_action', action: 'withdraw' },
+    });
+    await on();
+    expect((await page()).items.map((a) => a.key)).not.toContain(ORDER);
   });
 });

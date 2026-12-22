@@ -1638,6 +1638,12 @@
           },
           "line": {
             "$ref": "#/components/schemas/RenderedLine"
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
           }
         },
         "required": [
@@ -1654,7 +1660,9 @@
           "sources",
           "conflict",
           "checkedAt",
-          "line"
+          "line",
+          "underReview",
+          "reportTarget"
         ],
         "additionalProperties": false
       },
@@ -3144,7 +3152,24 @@
                   "suppress_invalid",
                   "hold_destroyed",
                   "not_expired",
-                  "flag_not_editable"
+                  "flag_not_editable",
+                  "person_unavailable",
+                  "claimant_not_active",
+                  "person_already_claimed",
+                  "user_already_claims",
+                  "candidacy_required",
+                  "candidacy_invalid",
+                  "not_approved",
+                  "nothing_pending",
+                  "not_claimed",
+                  "merge_conflict",
+                  "split_pair",
+                  "split_invalid",
+                  "split_moves_everything",
+                  "election_not_found",
+                  "election_ambiguous",
+                  "candidacy_closed",
+                  "alias_invalid"
                 ]
               },
               "message": {
@@ -3165,7 +3190,9 @@
                     "out_of_range",
                     "invalid_format",
                     "invalid_value",
-                    "not_allowed"
+                    "not_allowed",
+                    "both_claimed",
+                    "candidacy_collision"
                   ]
                 }
               }
@@ -3338,6 +3365,12 @@
           },
           "line": {
             "$ref": "#/components/schemas/RenderedLine"
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
           }
         },
         "required": [
@@ -3357,7 +3390,9 @@
           "measure",
           "links",
           "checkedAt",
-          "line"
+          "line",
+          "underReview",
+          "reportTarget"
         ]
       },
       "ExecutiveActionRowPage": {
@@ -15349,7 +15384,9 @@
           "entity_link",
           "entity_platform",
           "finance_link",
-          "person_document"
+          "person_document",
+          "committee_assignment",
+          "executive_action"
         ]
       },
       "RecordTier": {

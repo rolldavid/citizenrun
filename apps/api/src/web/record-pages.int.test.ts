@@ -8,7 +8,7 @@ import {
   insertRecordHold,
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
-import { RecordPageDataSchema, brandVariant } from '@citizenrun/shared';
+import { RecordPageDataSchema, brandVariant, newId } from '@citizenrun/shared';
 import type { RecordPageData } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -23,7 +23,7 @@ import { testPublicUrl } from '../testing/env.ts';
 import type { TestApp } from '../testing/app.ts';
 import type { TestResponse } from '../testing/request.ts';
 
-// TEST-api-RWEB: the record pages (E-RWEB-01 to E-RWEB-07) on the money surface fixture and the
+// TEST-api-RWEB: the record pages (E-RWEB-01 to E-RWEB-08) on the money surface fixture and the
 // shared record fixture, logged out.
 
 const SECOND_MS = 1000;
@@ -473,6 +473,80 @@ describe('GET /c/:slug/record, /c/:slug/record/:issueId and /measures/:slug', ()
     const page = await get(`/c/${upper}/record?vote=x&family=y`);
     expect(page.status).toBe(301);
     expect(page.headers.get('location')).toBe(`/c/${f.member.slug}/record`);
+  });
+});
+
+describe('GET /c/:slug/record/actions', () => {
+  let f: RecordFixture;
+
+  beforeEach(async () => {
+    f = await insertRecordFixture(app.deps.db);
+    // One made-up act of the member in the fixture's office.
+    await app.deps.db.execute(
+      sql`insert into executive_actions (
+            id, source_key, kind, scope, office_id, person_id, holder_basis, holder_conflict,
+            measure_key, measure_id, identifier, title, action_date, action_text, number,
+            agreement_model, source_url, document_url, checked_at)
+          values (
+            ${newId()}::uuid, 'exec:US:executive_order:fixture-1', 'executive_order', 'US',
+            ${f.officeId}::uuid, ${f.member.id}::uuid, 'term_dates', false, null, null,
+            null, 'Fixture act', '2025-03-03'::date, 'Fixture words', '99001', null,
+            'https://fixture.example.gov/actions/', null, '2026-12-01T12:00:00Z'::timestamptz)`,
+    );
+    resetRecordContextCache();
+  });
+
+  function actionsPath(slug = f.member.slug): string {
+    return `/c/${slug}/record/actions`;
+  }
+
+  async function recordsOn(): Promise<void> {
+    await turnRecordSwitches(app.deps.db, app.deps.clock, { records: true, lists: { US: 'on' } });
+  }
+
+  it('records off is 404', async () => {
+    await notFoundPage(await get(actionsPath()));
+  });
+
+  it('answers 200 with noindex and the first page of the logged-out read as its data block', async () => {
+    await recordsOn();
+    const html = await okPage(await get(actionsPath()));
+    expect(headOf(html)).toContain('<meta name="robots" content="noindex">');
+    expect(headOf(html)).toContain(
+      `<link rel="canonical" href="${new URL(testPublicUrl(undefined)).origin}${actionsPath()}">`,
+    );
+    const data = pageData(html);
+    expect(data.route).toBe('person_record_actions');
+    expect(data.params).toEqual({ slug: f.member.slug });
+    expect(data.data).toEqual(await logOut(`/v1/people/${f.member.id}/executive-actions?limit=20`));
+    expect(data.route === 'person_record_actions' ? data.data.items : []).toHaveLength(1);
+  });
+
+  it('a production app still answers it noindex', async () => {
+    await recordsOn();
+    const html = await productionPage(actionsPath());
+    expect(headOf(html)).toContain('<meta name="robots" content="noindex">');
+  });
+
+  it('an upper-case slug and a merged person 301 to the actions page', async () => {
+    await recordsOn();
+    const upper = await get(actionsPath(f.member.slug.toUpperCase()));
+    expect(upper.status).toBe(301);
+    expect(upper.headers.get('location')).toBe(actionsPath());
+    expect(upper.headers.get('cache-control')).toBe('no-store');
+    await insertPerson(app.deps.db, { slug: 'fixture-merged-away', mergedInto: f.member.id });
+    const merged = await get(actionsPath('fixture-merged-away'));
+    expect(merged.status).toBe(301);
+    expect(merged.headers.get('location')).toBe(actionsPath());
+  });
+
+  it('an unknown person, a roster-only person and a scope whose lists is off are 404', async () => {
+    await recordsOn();
+    await notFoundPage(await get(actionsPath('no-such-fixture-person')));
+    await insertPerson(app.deps.db, { slug: 'fixture-roster-only', rosterOnly: true });
+    await notFoundPage(await get(actionsPath('fixture-roster-only')));
+    await turnRecordSwitches(app.deps.db, app.deps.clock, { lists: { US: 'off' } });
+    await notFoundPage(await get(actionsPath()));
   });
 });
 

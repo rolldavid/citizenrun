@@ -28,6 +28,7 @@ import {
   buildSearchSections,
   cellsOf,
   exploreParams,
+  filtersForSortChip,
   gridSourceOf,
   highlightOf,
   initialLevel,
@@ -36,6 +37,7 @@ import {
   officeListParams,
   pagedStatusOf,
   sheetPlaceOf,
+  sortChipOf,
   toExploreCell,
   usersOf,
 } from './explore.build';
@@ -553,5 +555,34 @@ describe('the fixture offices', () => {
         'utility-commission',
       ]),
     );
+  });
+});
+
+describe('the sort chips', () => {
+  it('the selected chip sorts', () => {
+    const filters = filtersForSortChip(DEFAULT_EXPLORE_FILTERS, 'ease');
+    expect(filters).toEqual({ ...DEFAULT_EXPLORE_FILTERS, sort: 'ease' });
+    expect(sortChipOf(filters)).toBe('ease');
+    // A sort other than the default leaves the mixed grid for the office list, sorted by it.
+    expect(gridSourceOf(filters)).toBe('offices');
+    expect(officeListParams(filters, null, [], 20).sort).toBe('ease');
+    // Another chip replaces it: one sort at a time.
+    expect(filtersForSortChip(filters, 'pay').sort).toBe('pay');
+  });
+
+  it('pressing it again returns to the default', () => {
+    const chosen = filtersForSortChip({ ...DEFAULT_EXPLORE_FILTERS, minEase: 34 }, 'impact');
+    const back = filtersForSortChip(chosen, 'impact');
+    expect(back).toEqual({ ...DEFAULT_EXPLORE_FILTERS, minEase: 34 });
+    expect(sortChipOf(back)).toBeNull();
+  });
+
+  it("the filter sheet's sort and the chip agree", () => {
+    for (const sort of ['ease', 'impact', 'pay'] as const) {
+      expect(sortChipOf({ ...DEFAULT_EXPLORE_FILTERS, sort })).toBe(sort);
+    }
+    // The sheet's other sorts light no chip.
+    expect(sortChipOf({ ...DEFAULT_EXPLORE_FILTERS, sort: 'deadline' })).toBeNull();
+    expect(sortChipOf(DEFAULT_EXPLORE_FILTERS)).toBeNull();
   });
 });

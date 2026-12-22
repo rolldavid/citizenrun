@@ -1,11 +1,15 @@
 import type {
+  CampaignLinkView,
   DeclarationDetail,
   FieldMeta,
+  FinanceReportView,
   OfficeLastResult,
   OfficeSummary,
   OfficeWinLine,
+  PersonPosition,
   PersonSummary,
   WinPath,
+  WinRecordTopic,
 } from '@citizenrun/shared';
 
 // An invented office for the screens that list offices: the County Treasurer of Fixture County in
@@ -461,3 +465,450 @@ export const officeSummaryPresident: OfficeSummary = fixtureOfficeSummary({
     ),
   },
 });
+
+// The win line, positions and campaign links of invented people (D-943, D-948). Every page is on
+// example.test; no real person, campaign, vote or donation page appears here.
+
+const WIN_CHECKED_AT = '2026-11-09T12:00:00.000Z';
+const DANA_ID = '01890000-0000-7000-8000-000000000351';
+
+/** The civic clauses of a card line: unopposed in 2024, turnout, votes to win and the ballot. */
+export const fixtureWinLineCivic: OfficeWinLine = {
+  result: { kind: 'unopposed', year: 2024, certified: true },
+  turnout: { rateBp: 3100, baseKind: 'registered' },
+  votes: { votesToWin: 2100, estimated: true },
+  ballot: {
+    deadline: { date: '2026-11-27', time: '17:00', timezone: 'America/New_York' },
+    feeCents: 5000,
+    signatures: 0,
+  },
+  // Switched off or held: absent, not unknown.
+  money: null,
+  record: null,
+  notKnown: [],
+};
+
+const MONEY_CLAUSE: NonNullable<OfficeWinLine['money']> = {
+  personId: DANA_ID,
+  name: 'Dana Okafor',
+  cycle: 2026,
+  totalReceiptsCents: 15_200_000,
+  largestKind: 'individuals',
+  benchmarkCents: 9_800_000,
+  proof: { sourceUrl: 'https://example.test/fixture-campaign-finance', checkedAt: WIN_CHECKED_AT },
+};
+
+const RECORD_CLAUSE: NonNullable<OfficeWinLine['record']> = {
+  personId: DANA_ID,
+  name: 'Dana Okafor',
+  issueId: 'rent-housing',
+  topicName: 'Housing costs',
+  listedCount: 7,
+  latest: {
+    kind: 'vote',
+    identifier: 'Fixture Ord. 2026-14',
+    option: 'yes',
+    date: '2026-01-08',
+    itemUrl: 'https://example.test/fixture-roll-call-2026-14',
+  },
+  proof: { sourceUrl: 'https://example.test/fixture-roll-call-2026-14', checkedAt: WIN_CHECKED_AT },
+};
+
+/** The card line with the holder's money and record clauses as the API sends them (D-948). */
+export const fixtureWinLineMoneyRecord: OfficeWinLine = {
+  ...fixtureWinLineCivic,
+  money: MONEY_CLAUSE,
+  record: RECORD_CLAUSE,
+};
+
+/** Every clause, long names included: wraps to three lines at 360 wide and leaves out the ballot clause last. */
+export const fixtureWinLineLong: OfficeWinLine = {
+  result: {
+    kind: 'margin',
+    year: 2024,
+    marginVotes: 3402,
+    marginPoints: 12.4,
+    seats: 1,
+    certified: true,
+  },
+  turnout: { rateBp: 3100, baseKind: 'registered' },
+  votes: { votesToWin: 12_100, estimated: false },
+  ballot: {
+    deadline: { date: '2026-11-27', time: '17:00', timezone: 'America/New_York' },
+    feeCents: 125_000,
+    signatures: 1500,
+  },
+  money: {
+    ...MONEY_CLAUSE,
+    name: 'Carolina Wynn-Abernathy Featherstonehaugh',
+    totalReceiptsCents: 115_200_000,
+    benchmarkCents: 98_000_000,
+  },
+  record: {
+    ...RECORD_CLAUSE,
+    name: 'Carolina Wynn-Abernathy Featherstonehaugh',
+    topicName: 'Property taxes and fair assessment',
+  },
+  notKnown: [],
+};
+
+/** The treasurer with the civic clauses of its card line only. */
+export const officeSummaryWinLine: OfficeSummary = fixtureOfficeSummary({
+  winLine: fixtureWinLineCivic,
+});
+
+/** The treasurer with the money and record clauses as well. */
+export const officeSummaryWinLineMoneyRecord: OfficeSummary = fixtureOfficeSummary({
+  winLine: fixtureWinLineMoneyRecord,
+});
+
+/** The treasurer with every clause at its longest. */
+export const officeSummaryWinLineLong: OfficeSummary = fixtureOfficeSummary({
+  winLine: fixtureWinLineLong,
+});
+
+const POSITION_GENERATED_AT = '2026-11-10T08:00:00.000Z';
+
+/** The invented basis of a position: how many votes, bills and statements it rests on. */
+export type FixtureBasis = PersonPosition['basis'];
+
+/**
+ * A model-written position of `slug`'s person on one issue: one sentence with its cite and the
+ * quote it rests on, made by the lowest-cost tier (D-943, D-948).
+ */
+export function fixturePositionModel(input: {
+  slug: string;
+  issueId: string;
+  topicName: string;
+  sentence: string;
+  quote: string | null;
+  basis: FixtureBasis;
+}): PersonPosition {
+  const itemUrl = `/c/${input.slug}/record/${input.issueId}?vote=fixture-roll-call`;
+  const quoteUrl = `https://example.test/fixture-words/${input.slug}`;
+  return {
+    issueId: input.issueId,
+    topicName: input.topicName,
+    method: 'model',
+    summary: {
+      sentences: [{ text: input.sentence, cites: [{ itemUrl, label: 'Fixture Ord. 2026-14' }] }],
+      tier: 3,
+      modelTier: 'haiku',
+      generatedAt: POSITION_GENERATED_AT,
+      quotes: input.quote === null ? [] : [{ quote: input.quote, sourceUrl: quoteUrl }],
+    },
+    facts: templateFacts(input.slug, input.issueId, input.quote, input.basis),
+    basis: input.basis,
+    recordHref: `/c/${input.slug}/record/${input.issueId}`,
+  };
+}
+
+function templateFacts(
+  slug: string,
+  issueId: string,
+  quote: string | null,
+  basis: FixtureBasis,
+): PersonPosition['facts'] {
+  return {
+    listedCount: basis.votes + basis.bills,
+    latest:
+      basis.votes === 0
+        ? null
+        : {
+            kind: 'vote',
+            identifier: 'Fixture Ord. 2026-14',
+            title: 'A fixture ordinance',
+            option: 'yes',
+            date: '2026-01-08',
+            itemUrl: `/c/${slug}/record/${issueId}?vote=fixture-roll-call`,
+          },
+    ownWords:
+      quote === null
+        ? null
+        : {
+            quote,
+            sourceUrl: `https://example.test/fixture-words/${slug}`,
+            sourceDomain: 'example.test',
+            pageDate: '2026-10-01',
+          },
+  };
+}
+
+/** The same position written from the record by a fixed rule: the facts and no summary. */
+export function fixturePositionTemplate(input: {
+  slug: string;
+  issueId: string;
+  topicName: string;
+  quote: string | null;
+  basis: FixtureBasis;
+}): PersonPosition {
+  return {
+    issueId: input.issueId,
+    topicName: input.topicName,
+    method: 'template',
+    summary: null,
+    facts: templateFacts(input.slug, input.issueId, input.quote, input.basis),
+    basis: input.basis,
+    recordHref: `/c/${input.slug}/record/${input.issueId}`,
+  };
+}
+
+/** A campaign's own links as a state finance filing lists them, on example.test. */
+export function fixtureCampaignLinks(
+  slug: string,
+  kinds: readonly CampaignLinkView['kind'][],
+): CampaignLinkView[] {
+  const site = `https://example.test/fixture-campaign/${slug}`;
+  const urlOf: Readonly<Record<CampaignLinkView['kind'], string>> = {
+    website: site,
+    donate: `${site}/donate`,
+    volunteer: `${site}/volunteer`,
+  };
+  return kinds.map((kind) => ({
+    kind,
+    url: urlOf[kind],
+    sourceKind: 'state_finance',
+    sourceUrl: `https://example.test/fixture-state-finance/${slug}`,
+    reachable: true,
+    checkedAt: WIN_CHECKED_AT,
+  }));
+}
+
+// "What it takes to win" for the County Treasurer of Fixture Wren County, ZZ (D-943, D-948): its
+// holder Carol Wynn, every amount, vote and page invented.
+
+const CAROL_ID = '01890000-0000-7000-8000-000000000111';
+
+/** The 2024 general: 34,505 votes of 111,300 registered voters, won by 1,903 votes (5.5 points). */
+const WIN_RESULT_2024: OfficeLastResult = {
+  resultId: '01890000-0000-7000-8000-000000000131',
+  electionDate: '2024-11-05',
+  totalVotes: 34505,
+  winnerVotes: 18204,
+  marginVotes: 1903,
+  marginPoints: 5.5,
+  contested: true,
+  certified: true,
+  sourceUrl: 'https://example.test/fixture-results-2024',
+  checkedAt: WIN_CHECKED_AT,
+  turnoutRate: 31,
+  turnoutBasis: 'registered',
+  turnoutDenominator: 111300,
+  turnoutAsOf: '2024-10-15',
+  turnoutPopulationYear: null,
+  turnoutSourceUrl: 'https://example.test/fixture-registration-2024',
+  turnoutConflict: null,
+};
+
+const MONEY_SOURCE = 'https://example.test/fixture-state-finance/carol-wynn';
+const ROLL_CALLS = 'https://wrencounty.example/board/roll-calls';
+const MINUTES_SOURCE = 'https://wrencounty.example/board/minutes';
+const FINANCE_CALENDAR = 'https://wrencounty.example/elections/finance-calendar';
+
+function winProof(sourceUrl: string): { sourceUrl: string; checkedAt: string } {
+  return { sourceUrl, checkedAt: WIN_CHECKED_AT };
+}
+
+/** The holder's record on one issue: its newest board vote with the roll call's page. */
+function recordTopic(
+  issueId: string,
+  topicName: string,
+  identifier: string,
+  listedCount: number,
+): WinRecordTopic {
+  const url = `${ROLL_CALLS}/${identifier.toLowerCase().replaceAll(' ', '-')}`;
+  return {
+    issueId,
+    topicName,
+    stage: 'listed',
+    counts: [],
+    latest: [
+      {
+        kind: 'local_vote',
+        date: '2026-09-15',
+        identifier,
+        title: 'A fixture board resolution',
+        option: 'yes',
+        links: [{ kind: 'roll_call', url, host: 'wrencounty.example' }],
+        itemUrl: url,
+      },
+    ],
+    listedCount,
+    ownWords: null,
+    votesHref: `/c/carol-wynn/record/${issueId}`,
+    positionSummary: null,
+  };
+}
+
+/** Every part known: the 2024 result and turnout, votes to win, her money, her votes, the ballot. */
+export const fixtureWinPathAllKnown: WinPath = {
+  result: {
+    status: 'known',
+    general: WIN_RESULT_2024,
+    retention: null,
+    turnout: {
+      ballots: 34505,
+      base: 111300,
+      baseKind: 'registered',
+      rateBp: 3100,
+      baseProof: winProof('https://example.test/fixture-registration-2024'),
+    },
+    conflict: false,
+    checkUrl: null,
+  },
+  votes: {
+    status: 'known',
+    votesToWin: 2100,
+    votesLow: 1050,
+    votesHigh: 3150,
+    estimated: true,
+    basis: 'estimate',
+    ease: 64,
+    easeConfidence: 'medium',
+    decidedIn: 'general',
+    openSeat: null,
+    electionDate: '2027-04-06',
+    electionKind: 'general',
+    proof: winProof('https://example.test/fixture-results-2024'),
+    checkUrl: null,
+  },
+  money: {
+    status: 'known',
+    holders: [
+      {
+        personId: CAROL_ID,
+        name: 'Carol Wynn',
+        scope: 'ZZ',
+        cycle: 2026,
+        through: '2026-09-30',
+        coverage: 'covered',
+        kinds: {
+          totalReceiptsCents: 15_200_000,
+          smallDonorsCents: 2_100_000,
+          itemisedIndividualsCents: 9_800_000,
+          committees: [{ fecKind: 'Q', cents: 1_500_000 }],
+          partyCents: 500_000,
+          candidateContributionsCents: 0,
+          candidateLoansCents: 1_300_000,
+          outside: [],
+          industries: {
+            top: [
+              { code: 'zz-fixture-real-estate', kind: 'industry', shareBp: 1800 },
+              { code: 'zz-fixture-public-employees', kind: 'interest_group', shareBp: 900 },
+            ],
+            classifiedShareBp: 6200,
+            proof: winProof(MONEY_SOURCE),
+          },
+        },
+        cashOnHandCents: 1_250_000,
+        cashAsOf: '2026-10-01',
+        fundingHref: '/c/carol-wynn/funding',
+        proof: winProof(MONEY_SOURCE),
+      },
+    ],
+    benchmark: {
+      medianReceiptsCents: 9_800_000,
+      sample: 23,
+      cycles: [2022, 2018],
+      groupLevel: 'state',
+      checkedAt: WIN_CHECKED_AT,
+    },
+    checkUrl: null,
+  },
+  record: {
+    status: 'known',
+    personId: CAROL_ID,
+    name: 'Carol Wynn',
+    topics: [
+      recordTopic('property-taxes', 'Property taxes', 'Res. 2026-31', 7),
+      recordTopic('rent-housing', 'Housing costs', 'Res. 2026-18', 3),
+      recordTopic('corporate-subsidies', 'Tax breaks', 'Res. 2026-07', 2),
+    ],
+    recordHref: '/c/carol-wynn/record',
+    checkUrl: null,
+  },
+  ballot: {
+    status: 'known',
+    electionDate: '2027-04-06',
+    electionKind: 'general',
+    deadline: { date: '2026-11-27', time: '17:00', timezone: 'America/New_York' },
+    filingStatus: 'open',
+    feeCents: 5000,
+    signatures: 25,
+    whereToFile: 'File in person at the county clerk.',
+    conflict: false,
+    proof: winProof('https://wrencounty.example/elections/filing'),
+    runPlanHref: '/office/county-treasurer-wren/run',
+    obligations: [],
+    support: [],
+    checkUrl: null,
+  },
+};
+
+/** Money and record not known, each with the page we look at. */
+export const fixtureWinPathSomeUnknown: WinPath = {
+  ...fixtureWinPathAllKnown,
+  money: {
+    status: 'not_known',
+    holders: [],
+    benchmark: null,
+    checkUrl: 'https://example.test/fixture-state-finance/search',
+  },
+  record: {
+    status: 'not_known',
+    personId: CAROL_ID,
+    name: 'Carol Wynn',
+    topics: [],
+    recordHref: null,
+    checkUrl: MINUTES_SOURCE,
+  },
+};
+
+/** Money and record switched off or held (D-577): the API sends them not shown. */
+export const fixtureWinPathSwitchedOff: WinPath = {
+  ...fixtureWinPathAllKnown,
+  money: { status: 'not_shown', holders: [], benchmark: null, checkUrl: null },
+  record: {
+    status: 'not_shown',
+    personId: null,
+    name: null,
+    topics: [],
+    recordHref: null,
+    checkUrl: null,
+  },
+};
+
+/** Two reports due after filing, in due order; the first agrees with the agency's calendar. */
+export const fixtureFinanceReports: FinanceReportView[] = [
+  {
+    name: 'Campaign finance report',
+    dueOn: '2027-01-31',
+    periodStart: '2026-07-01',
+    periodEnd: '2026-12-31',
+    filedWith: 'local_filing_officer',
+    agencyName: 'Fixture Wren County Clerk',
+    citation: 'Fixture Code 10-40',
+    sourceUrl: FINANCE_CALENDAR,
+    quote: 'A semiannual report is due January 31.',
+    calendarSourceUrl: `${FINANCE_CALENDAR}-2027`,
+    calendarAgrees: true,
+    checkedAt: WIN_CHECKED_AT,
+    confidence: 'high',
+  },
+  {
+    name: 'Pre-election campaign finance report',
+    dueOn: '2027-03-29',
+    periodStart: '2027-01-01',
+    periodEnd: '2027-03-22',
+    filedWith: 'local_filing_officer',
+    agencyName: 'Fixture Wren County Clerk',
+    citation: 'Fixture Code 10-41',
+    sourceUrl: FINANCE_CALENDAR,
+    quote: 'A pre-election report is due eight days before the election.',
+    calendarSourceUrl: null,
+    calendarAgrees: null,
+    checkedAt: WIN_CHECKED_AT,
+    confidence: 'high',
+  },
+];
+

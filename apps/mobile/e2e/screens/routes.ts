@@ -6849,6 +6849,22 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/c-slug/personPresident',
     auth: 'none',
   },
+  // On your issues and the campaign's own links.
+  {
+    id: 'c-slug-person-positions',
+    path: '/dev/screens/c-slug/personPositions',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-positions-none',
+    path: '/dev/screens/c-slug/personPositionsNone',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-support-links',
+    path: '/dev/screens/c-slug/personSupportLinks',
+    auth: 'none',
+  },
   // "I'll help" on a user's profile.
   { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
   { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },
@@ -6984,6 +7000,27 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/explore/exploreSearchPeopleOnly',
     auth: 'none',
   },
+  // The three sorts under the issue chips.
+  {
+    id: 'explore-explore-sort-easiest',
+    path: '/dev/screens/explore/exploreSortEasiest',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-impact',
+    path: '/dev/screens/explore/exploreSortImpact',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-pay',
+    path: '/dev/screens/explore/exploreSortPay',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-sort-impact-no-issues',
+    path: '/dev/screens/explore/exploreSortImpactNoIssues',
+    auth: 'none',
+  },
   { id: 'activity-activity-social', path: '/dev/screens/activity/activitySocial', auth: 'none' },
   {
     id: 'activity-activity-follow-back',
@@ -7090,6 +7127,57 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-depth-text-scale',
     path: '/dev/screens/office-slug/officeDepthTextScale',
+    auth: 'none',
+  },
+  // What it takes to win, the listed people's positions and links, and how to run.
+  {
+    id: 'office-slug-office-win-all-known',
+    path: '/dev/screens/office-slug/officeWinAllKnown',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-some-unknown',
+    path: '/dev/screens/office-slug/officeWinSomeUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-switched-off',
+    path: '/dev/screens/office-slug/officeWinSwitchedOff',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-stale',
+    path: '/dev/screens/office-slug/officeWinStale',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-positions-model',
+    path: '/dev/screens/office-slug/officePositionsModel',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-positions-template',
+    path: '/dev/screens/office-slug/officePositionsTemplate',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-run-steps',
+    path: '/dev/screens/office-slug/officeRunSteps',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-run-no-obligations',
+    path: '/dev/screens/office-slug/officeRunNoObligations',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-support-links',
+    path: '/dev/screens/office-slug/officeSupportLinks',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-win-text-scale',
+    path: '/dev/screens/office-slug/officeWinTextScale',
     auth: 'none',
   },
   {

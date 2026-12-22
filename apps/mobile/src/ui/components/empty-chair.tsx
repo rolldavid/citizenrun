@@ -1,4 +1,4 @@
-import { EmptyChairSvg } from '@citizenrun/cards';
+import { EmptyChairSvg } from '@citizenrun/cards/shell';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 

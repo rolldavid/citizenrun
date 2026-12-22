@@ -176,7 +176,7 @@ describe('DeadlineCard', () => {
       header: { illustration: 'county-treasurer', reason: REASON, match: MATCH },
       closingLine: CLOSING,
       costLine: '$50 to file.',
-      resultLine: null,
+      winLine: null,
       actions: { run: { state: 'idle' }, following: false, bookmarked: false },
       source: { confidence: 'medium' },
     });

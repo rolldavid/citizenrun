@@ -237,7 +237,7 @@ describe('the indiv stream fold', () => {
       expect(rest).toEqual(without);
       expect(platformRows).toBeDefined();
     }
-    // The milestone 14 sums of the synthetic excerpt, as before.
+    // The pre-platform sums of the synthetic excerpt, as before.
     expect((await fold(SYNTHETIC)).pairs15e).toEqual([
       { recipient: SESSIONS_CAMPAIGN, conduit: CONDUIT, cents: 100_000, rows: 1 },
       { recipient: CORNYN_CAMPAIGN, conduit: CONDUIT, cents: 75_000, rows: 2 },
@@ -305,7 +305,7 @@ describe('the indiv stream fold', () => {
 });
 
 describe('the contributor classifier hook (PIPE-money-categories)', () => {
-  // Synthetic rows in the 21 fields of the fec-indiv entry (12b section 9).
+  // Synthetic rows in the 21 fields of the fec-indiv entry.
   const row = (n: number, opts: { entity?: string; memo?: boolean; amount?: string } = {}) =>
     [
       SUPER_PAC,

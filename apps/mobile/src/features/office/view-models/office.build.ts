@@ -1,6 +1,13 @@
 import { districtMapModel } from '@/lib/view-models/district-map';
 import { officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth } from '@/lib/view-models/depth.types';
+import { positionsOf, runDepthOf, supportLinksOf, winFactsOf } from '@/lib/view-models/win';
+import type {
+  PositionView,
+  SupportLinks,
+  ViewerIssue,
+  WinPartKey,
+} from '@/lib/view-models/win.types';
 import type {
   DealInput,
   MapMeta,
@@ -28,6 +35,8 @@ export type OfficeBuildInput = {
   signedIn: boolean;
   allCandidates: readonly OfficeCandidateView[] | null; // every E-OFF-02 item once "Show all" ran and the last page arrived, else null
   fieldReport: FieldReportState;
+  /** The win part and the person row the viewer has open. */
+  open?: OfficeOpenState;
   /** The declared runners as useOfficeDeclarations answers them. */
   declaredRunners: {
     entries: readonly PublicDeclarationView[];
@@ -44,8 +53,70 @@ export type OfficeBuildInput = {
     onOpenSource: (url: string) => void;
     onRefresh: () => void;
     onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
+    onTogglePart?: (key: WinPartKey) => void; // block 3c: opens a part, or closes the open one
+    onTogglePerson?: (personId: string) => void; // blocks 10 and 15: opens a row, or closes the open one
   };
 };
+
+/** The win part and the person row open on the page; both closed at first. */
+export type OfficeOpenState = { part: WinPartKey | null; person: string | null };
+
+const ALL_CLOSED: OfficeOpenState = { part: null, person: null };
+
+const noop = (): void => undefined;
+
+/** The viewer's issues as the office reads them, with their stars (impactInputs). */
+export function officeViewerIssues(office: Pick<OfficeDetail, 'impactInputs'>): ViewerIssue[] {
+  return office.impactInputs.issues.map((issue) => ({
+    issueId: issue.issueId,
+    starred: issue.starred,
+  }));
+}
+
+/**
+ * The win block, the positions of each listed person, how to run and each campaign's links, as
+ * raw values (D-943, D-945, D-948). `candidates` is the candidacies the page lists.
+ */
+export function officeWinOf(input: {
+  office: OfficeDetail;
+  issues: readonly Issue[];
+  candidates: readonly OfficeCandidateView[];
+  open: OfficeOpenState;
+  onTogglePart: (key: WinPartKey) => void;
+  onTogglePerson: (personId: string) => void;
+}): Pick<OfficeReadyData, 'win' | 'positions' | 'run' | 'support' | 'openPerson'> {
+  const { office, issues, candidates, open } = input;
+  const viewer = officeViewerIssues(office);
+  const positions: Record<string, readonly PositionView[]> = {};
+  const listed = [
+    ...office.officeholders.map((holder) => ({ id: holder.person.id, list: holder.positions })),
+    ...candidates.map((candidacy) => ({ id: candidacy.person.id, list: candidacy.positions })),
+  ];
+  for (const { id, list } of listed) {
+    // A holder who is also a candidate is listed with the positions sent first.
+    if (positions[id] !== undefined) {
+      continue;
+    }
+    const views = positionsOf(list, viewer, issues);
+    if (views !== null && views.length > 0) {
+      positions[id] = views;
+    }
+  }
+  const support: Record<string, SupportLinks> = {};
+  for (const candidacy of candidates) {
+    const links = supportLinksOf(candidacy);
+    if (links !== null) {
+      support[candidacy.id] = links;
+    }
+  }
+  return {
+    win: { ...winFactsOf(office), openPart: open.part, onTogglePart: input.onTogglePart },
+    positions,
+    run: runDepthOf(office),
+    support,
+    openPerson: { id: open.person, onToggle: input.onTogglePerson },
+  };
+}
 
 /** The feed event an office action reports when the page was opened from a feed item; null when it reports none. */
 export function officeActionEvent(
@@ -149,9 +220,24 @@ export function dealDepthOf(depth: OfficeDepth): Required<Pick<DealInput, 'payMa
  */
 export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, OfficeSocialKey> {
   const { office, callbacks, fieldReport, signedIn } = input;
+  const candidates = buildCandidates({
+    office,
+    allPages: input.allCandidates,
+    signedIn,
+    onToggleFollowPerson: callbacks.onToggleFollowPerson,
+    onShowAll: callbacks.onShowAll,
+  });
   return {
     office,
     depth: officeDepthOf(office),
+    ...officeWinOf({
+      office,
+      issues: input.issues,
+      candidates: candidates.entries.map((entry) => entry.candidacy),
+      open: input.open ?? ALL_CLOSED,
+      onTogglePart: callbacks.onTogglePart ?? noop,
+      onTogglePerson: callbacks.onTogglePerson ?? noop,
+    }),
     actions: {
       ...runStateFor(office, true),
       following: office.viewer.following,
@@ -166,13 +252,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       office.impactMode === 'single_issue'
         ? { issueId: office.impactIssueId, onSelect: callbacks.onSelectIssue }
         : null,
-    candidates: buildCandidates({
-      office,
-      allPages: input.allCandidates,
-      signedIn,
-      onToggleFollowPerson: callbacks.onToggleFollowPerson,
-      onShowAll: callbacks.onShowAll,
-    }),
+    candidates,
     declaredRunners: {
       entries: input.declaredRunners.entries.map(declaredRunnerEntry),
       total: input.declaredRunners.total,

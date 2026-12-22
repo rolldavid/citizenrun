@@ -9,6 +9,7 @@ import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-m
 import { personDepthOf } from '@/lib/view-models/depth';
 import type { SeatOfficeFacts } from '@/lib/view-models/depth';
 import type { Proof } from '@/lib/view-models/depth.types';
+import type { SupportLink } from '@/lib/view-models/win.types';
 import { OfficeTile } from '@/ui/components/office-tile';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
 
@@ -19,9 +20,11 @@ import {
   presentPersonFacts,
   presentPersonHeader,
   presentPersonPartyProof,
+  presentPersonPositions,
+  presentPersonSupport,
   presentSeat,
 } from './present-person';
-import type { PresentCtx } from './present-person';
+import type { PositionsBind, PresentCtx } from './present-person';
 import { errorSentence } from './use-person-t';
 
 // The presenters name the office tile they hand to the row, and never draw it. The part that draws
@@ -770,6 +773,226 @@ describe('presentPersonFacts', () => {
     expect(candidate.person.candidacies.length).toBeGreaterThan(0);
     const facts = presentPersonFacts(candidate, t, CTX, BIND, false);
     expect(facts.map((fact) => [fact.id, fact.value.text])).toEqual([['party', 'Democratic']]);
+  });
+});
+
+/** A field the fixture is known to hold. */
+function held(value: string | null): string {
+  if (value === null) {
+    throw new Error('the fixture holds the value');
+  }
+  return value;
+}
+
+describe('presentPersonPositions', () => {
+  const POSITIONS = dataOf(fixtures.personPositions);
+  const CLOSED: PositionsBind = {
+    open: new Set<string>(),
+    onToggle: () => undefined,
+    onOpenLink: () => undefined,
+  };
+
+  it("positions on the viewer's issues", () => {
+    const onToggle = vi.fn<(issueId: string) => void>();
+    const shown = presentPersonPositions(POSITIONS, t, CTX, {
+      ...CLOSED,
+      open: new Set(['rent-housing', 'property-taxes']),
+      onToggle,
+    });
+    if (shown?.kind !== 'summaries') {
+      throw new Error('the fixture has summaries');
+    }
+    // The starred issue first, then the viewer's others in their order, each by its neutral name.
+    expect(
+      shown.summaries.map((each) => [each.testID, each.issue.name, each.issue.tile.issueId]),
+    ).toEqual([
+      ['person.position-property-taxes', 'Property taxes', 'property-taxes'],
+      ['person.position-rent-housing', 'Housing costs', 'rent-housing'],
+      ['person.position-corporate-subsidies', 'Tax breaks', 'corporate-subsidies'],
+    ]);
+    const [taxes, housing, breaks] = shown.summaries;
+    if (taxes === undefined || housing === undefined || breaks === undefined) {
+      throw new Error('the fixture has three summaries');
+    }
+    // A model's sentence is drawn as sent, with what it is based on and the words it quotes.
+    expect(housing.text).toBe('Voted for each of the 3 fixture resolutions on this issue.');
+    expect(housing.basis).toBe('Based on 3 votes and 1 statement.');
+    expect(housing.provenance).toBe(
+      'Summarized by an AI model from the record. Medium confidence.',
+    );
+    expect(housing.quotes).toEqual([
+      {
+        text: 'Fixture words on keeping assessments fair for renters.',
+        meta: 'Statement, Oct 1, 2026',
+        url: 'https://example.test/fixture-words/carol-wynn',
+        host: 'example.test',
+      },
+    ]);
+    // A fixed rule's sentences are written from the record, of the person by name.
+    expect(taxes.text).toContain('Carol Wynn');
+    expect(taxes.text).toContain('Fixture Ord. 2026-14');
+    expect(taxes.text).not.toContain('office:');
+    expect(taxes.basis).toBe('Based on 7 votes.');
+    expect(taxes.provenance).toBe('Written from the record by a fixed rule.');
+    expect(taxes.quotes).toEqual([]);
+    // The two are the same props: who wrote a summary changes no part of its frame.
+    expect(Object.keys(taxes).sort()).toEqual(Object.keys(housing).sort());
+    // Quotes open by issue, and only where there are quotes to open.
+    expect(shown.summaries.map((each) => each.open)).toEqual([false, true, false]);
+    breaks.onToggle();
+    expect(onToggle.mock.calls).toEqual([['corporate-subsidies']]);
+  });
+
+  it('none sentence for an empty list', () => {
+    const none = dataOf(fixtures.personPositionsNone);
+    expect(none.positions).toEqual([]);
+    expect(presentPersonPositions(none, t, CTX, CLOSED)).toEqual({
+      kind: 'none',
+      text: 'No summary yet: there are no votes, bills or statements on your issues to summarize.',
+    });
+  });
+
+  it('nothing for a null list', () => {
+    expect(OFFICEHOLDER.positions).toBeNull();
+    expect(presentPersonPositions(OFFICEHOLDER, t, CTX, CLOSED)).toBeNull();
+    // A retired profile draws none of what the record holds.
+    const retired = withPerson(POSITIONS, { retiredAt: '2027-01-05T00:00:00.000Z' });
+    expect(presentPersonPositions(retired, t, CTX, CLOSED)).toBeNull();
+  });
+});
+
+describe('presentPersonSupport', () => {
+  const SUPPORT = dataOf(fixtures.personSupportLinks);
+  const CAMPAIGN = 'https://example.test/fixture-campaign/carol-wynn';
+
+  /** A link read on the campaign's own site, which is its own source. */
+  function onSite(url: string, over: Partial<SupportLink> = {}): SupportLink {
+    return {
+      url,
+      host: 'example.test',
+      sourceKind: 'campaign_site',
+      sourceUrl: url,
+      checkedAt: '2026-11-09T12:00:00.000Z',
+      reachable: true,
+      ...over,
+    };
+  }
+
+  it('campaign links with their source', () => {
+    // The three pages in one order, each with the site it opens, then where they were read.
+    expect(presentPersonSupport(SUPPORT, t, CTX)).toEqual({
+      links: [
+        {
+          id: 'site',
+          label: 'Campaign site',
+          href: CAMPAIGN,
+          host: 'example.test',
+          testID: 'person.support-site',
+        },
+        {
+          id: 'donate',
+          label: "Donate on the campaign's site",
+          href: `${CAMPAIGN}/donate`,
+          host: 'example.test',
+          testID: 'person.support-donate',
+        },
+        {
+          id: 'volunteer',
+          label: 'Volunteer with the campaign',
+          href: `${CAMPAIGN}/volunteer`,
+          host: 'example.test',
+          testID: 'person.support-volunteer',
+        },
+      ],
+      source: {
+        text: 'Links from public records, checked Nov 9, 2026.',
+        pages: [
+          {
+            href: 'https://example.test/fixture-state-finance/carol-wynn',
+            label: 'Source: example.test',
+            testID: 'person.support-source-1',
+          },
+        ],
+      },
+    });
+    // Read on the campaign's own site: the sentence says so, and the site is not named again.
+    const site = onSite(CAMPAIGN);
+    const own = presentPersonSupport(
+      { ...SUPPORT, support: { site, donate: null, volunteer: null } },
+      t,
+      CTX,
+    );
+    expect(own?.links.map((link) => link.id)).toEqual(['site']);
+    expect(own?.source).toEqual({
+      text: "Links from the campaign's own site, checked Nov 9, 2026.",
+      pages: [],
+    });
+    // Read in both places: one sentence for both, with the oldest check among the links.
+    const filed = onSite(`${CAMPAIGN}/donate`, {
+      sourceKind: 'fec_form1',
+      sourceUrl: 'https://example.test/fixture-form-1',
+      checkedAt: '2026-10-02T23:30:00.000Z',
+    });
+    const both = presentPersonSupport(
+      { ...SUPPORT, support: { site, donate: filed, volunteer: null } },
+      t,
+      CTX,
+    );
+    expect(both?.source).toEqual({
+      text: "Links from the campaign's own site and from public records, checked Oct 2, 2026.",
+      pages: [
+        {
+          href: 'https://example.test/fixture-form-1',
+          label: 'Source: example.test',
+          testID: 'person.support-source-1',
+        },
+      ],
+    });
+    // No links, and a retired profile: nothing.
+    expect(OFFICEHOLDER.support).toBeNull();
+    expect(presentPersonSupport(OFFICEHOLDER, t, CTX)).toBeNull();
+    const retired = withPerson(SUPPORT, { retiredAt: '2027-01-05T00:00:00.000Z' });
+    expect(presentPersonSupport(retired, t, CTX)).toBeNull();
+  });
+
+  it("no duplicate of a claimed owner's link", () => {
+    const website = held(CLAIMED.person.website);
+    const donateUrl = held(CLAIMED.person.donateUrl);
+    const volunteerUrl = held(CLAIMED.person.volunteerUrl);
+    expect(CLAIMED.links.donate).not.toBeNull();
+    expect(CLAIMED.links.volunteer).not.toBeNull();
+    // The same three pages, one written with a slash at its end: the header offers each already.
+    const same = {
+      site: onSite(website),
+      donate: onSite(`${donateUrl}/`),
+      volunteer: onSite(volunteerUrl),
+    };
+    expect(presentPersonSupport({ ...CLAIMED, support: same }, t, CTX)).toBeNull();
+    // A page the header does not offer stands, alone.
+    const give = onSite(`${website}/give`);
+    const other = presentPersonSupport({ ...CLAIMED, support: { ...same, donate: give } }, t, CTX);
+    expect(other?.links.map((link) => [link.id, link.href])).toEqual([['donate', give.url]]);
+    // Where the page draws no Donate button, the campaign's donation page is no repeat.
+    const unoffered = presentPersonSupport(
+      { ...CLAIMED, links: { ...CLAIMED.links, donate: null }, support: same },
+      t,
+      CTX,
+    );
+    expect(unoffered?.links.map((link) => link.id)).toEqual(['donate']);
+    // The owner's own view has no Donate and no Volunteer button; its header link stays the site.
+    const owner = presentPersonSupport(
+      {
+        ...OWN,
+        support: {
+          site: onSite(held(OWN.person.website)),
+          donate: onSite(held(OWN.person.donateUrl)),
+          volunteer: onSite(held(OWN.person.volunteerUrl)),
+        },
+      },
+      t,
+      CTX,
+    );
+    expect(owner?.links.map((link) => link.id)).toEqual(['donate', 'volunteer']);
   });
 });
 

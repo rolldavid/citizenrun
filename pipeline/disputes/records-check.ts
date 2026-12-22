@@ -261,7 +261,10 @@ export async function checkRecordReport(
       // The money bundle's targets: never checked here.
       return result('not_supported');
     case 'person_document':
-      // A person document's report waits for the owner's review: no check reads its page yet.
+    case 'committee_assignment':
+    case 'executive_action':
+      // A document's, a committee seat's or an executive act's report waits for the owner's
+      // review: no check reads its page yet.
       return result('not_supported');
   }
 }

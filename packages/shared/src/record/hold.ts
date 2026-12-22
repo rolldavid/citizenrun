@@ -22,6 +22,8 @@ const REASONS: Readonly<Record<RecordTargetType, readonly RecordReportReason[]>>
   finance_link: ['wrong_person'],
   funding_none: ['missing'],
   person_document: ['wrong_person', 'wrong_value'],
+  committee_assignment: ['wrong_value', 'wrong_person', 'not_theirs', 'missing'],
+  executive_action: ['wrong_value', 'wrong_person', 'not_theirs', 'missing'],
 };
 
 /** The reasons a target type accepts, in the order the report sheet lists them. */
