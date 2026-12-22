@@ -4,15 +4,23 @@ import { expect, test } from '@playwright/test';
 import { z } from 'zod';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { apiHeaders } from './helpers/api.ts';
+import { apiDelete, apiHeaders } from './helpers/api.ts';
 import { freezeClock } from './helpers/clock.ts';
 import {
+  asideFollowId,
+  asideRowId,
   findInSnapshot,
+  followButtonLabels,
+  mixedSuggestionsTitle,
   nextFeedPage,
+  nextSuggestions,
+  officeSuggestionText,
   reasonSentence,
   repostHeaderText,
   scrollFeedUntilVisible,
 } from './helpers/feed.ts';
+import type { OfficeSuggestion } from './helpers/feed.ts';
+import { memberFor } from './helpers/messages.ts';
 import { signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -29,7 +37,17 @@ test.use({
   },
 });
 
-test('the feed pages, likes, hides and explains', async ({ page }, info) => {
+/** `text` with every character a regular expression gives a meaning escaped. */
+function escaped(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** A regular expression that matches `text` in any letter case: an eyebrow may draw it in capitals. */
+function anyCase(text: string): RegExp {
+  return new RegExp(escaped(text), 'i');
+}
+
+test('the feed pages, likes, hides and explains', async ({ page, browser }, info) => {
   await freezeClock(page);
   const reload = async () => {
     // A mutation can refetch the outgoing document's feed just before reload.
@@ -178,13 +196,20 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
     const deadlines = page.waitForResponse(
       (r) => r.url().includes('/v1/offices?') && r.url().includes('deadlineWithin=45'),
     );
-    const people = page.waitForResponse((r) => r.url().includes('/v1/suggestions'));
+    const people = nextSuggestions(page);
     await page.reload();
     await expect(page.getByTestId(feed.rightColumn)).toBeVisible();
     const answer = await deadlines;
     expect(answer.ok()).toBe(true);
-    expect((await people).ok()).toBe(true);
-    await expect(page.getByTestId(feed.asidePeople)).toBeVisible();
+    // A row is drawn for a user, an office, or a person who is not only on a roster.
+    const drawsRow = (await people).items.some(
+      (s) => s.targetType !== 'person' || !s.person.rosterOnly,
+    );
+    if (drawsRow) {
+      await expect(page.getByTestId(feed.asidePeople)).toBeVisible();
+    } else {
+      await expect(page.getByTestId(feed.asidePeople)).toHaveCount(0);
+    }
     // The seeded calendar can have no filings in the next 45 days.
     const { items } = OfficeListPageSchema.parse(await answer.json());
     const ledger = page.getByTestId(feed.asideDeadlines);
@@ -195,6 +220,83 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
       for (const office of items) await expect(ledger).toContainText(office.title);
     }
     await expectNoA11yViolations(page);
+
+    // The seed gives seed_user_42 an office suggestion among its first three.
+    const m = await memberFor(browser, 'seed_user_42');
+    await m.page.setViewportSize({ width: 1440, height: 900 });
+    await m.page.emulateMedia({
+      colorScheme: info.project.name.endsWith('dark') ? 'dark' : 'light',
+      reducedMotion: 'reduce',
+    });
+    await freezeClock(m.page);
+    const opened = nextSuggestions(m.page);
+    await m.page.goto('/');
+    const list = await opened;
+    const office = list.items.find((s): s is OfficeSuggestion => s.targetType === 'office');
+    if (office === undefined) {
+      await m.context.close();
+      throw new Error('seed_user_42 has no office among its first three suggestions');
+    }
+    const officeId = office.office.id;
+    const labels = followButtonLabels();
+    try {
+      expect(office.reason).toBe('similar_office');
+      expect(office.reasonLabelKey).toBe('feed:suggestion.similarOffice');
+      const text = officeSuggestionText(office);
+      await expect(m.page.getByTestId(feed.rightColumn)).toBeVisible();
+      const aside = m.page.getByTestId(feed.asidePeople);
+      await expect(aside).toBeVisible();
+      await expect(aside).toContainText(anyCase(mixedSuggestionsTitle()));
+      const row = m.page.getByTestId(asideRowId(officeId));
+      await expect(row).toBeVisible();
+      await expect(row).toContainText(text.name);
+      await expect(row).toContainText(text.line);
+      await expect(row).toHaveAttribute(
+        'href',
+        new RegExp(`/office/${escaped(office.office.slug)}$`),
+      );
+      const button = m.page.getByTestId(asideFollowId(officeId));
+      await expect(button).toBeVisible();
+      await expect(button).toHaveText(labels.idle);
+      await expectNoA11yViolations(m.page);
+      await shot(m.page, 'feed-right-column-office');
+
+      const followPath = `**/v1/offices/${officeId}/follow`;
+      let releaseFollow: () => void = () => undefined;
+      const heldFollow = new Promise<void>((resolve) => {
+        releaseFollow = resolve;
+      });
+      await m.page.route(followPath, async (route) => {
+        if (route.request().method() === 'POST') await heldFollow;
+        await route.continue();
+      });
+      const followed = m.page.waitForResponse(
+        (r) =>
+          r.url().endsWith(`/v1/offices/${officeId}/follow`) && r.request().method() === 'POST',
+      );
+      try {
+        await button.click();
+        // Optimistic: the done state shows while the request is held.
+        await expect(button).toHaveText(labels.done);
+      } finally {
+        releaseFollow();
+      }
+      expect((await followed).status()).toBe(200);
+      await m.page.unroute(followPath);
+      await expectNoA11yViolations(m.page);
+      const again = nextSuggestions(m.page);
+      await m.page.reload();
+      const after = await again;
+      expect(after.items.some((s) => s.targetType === 'office' && s.office.id === officeId)).toBe(
+        false,
+      );
+      await expect(m.page.getByTestId(asideRowId(officeId))).toHaveCount(0);
+      await expectNoA11yViolations(m.page);
+    } finally {
+      // E-OFF-05 puts the seeded state back; a missing follow also answers 200.
+      await apiDelete(m.page, `/v1/offices/${officeId}/follow`);
+      await m.context.close();
+    }
   }
 
   // Step 7: the three seeded reposts of seed account 08's post 8, by accounts the viewer follows,
