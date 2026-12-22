@@ -1234,6 +1234,7 @@ export async function runState(
       return {
         pid6: unit.row.pid6,
         name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
+        kind: unit.kind,
         feature: owned ? { layer: ref.layer, geoid: ref.geoid } : null,
         listed: webAddress !== null || site !== null,
         webAddress,
@@ -1974,6 +1975,7 @@ export async function refreshWebsites(
     units.push({
       pid6: row.census_id,
       name: row.name,
+      kind: row.kind as UnitKind,
       feature: features.get(row.source_key) ?? null,
       listed: webAddress !== null || site !== null,
       webAddress,
