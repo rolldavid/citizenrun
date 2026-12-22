@@ -532,3 +532,198 @@ describe('Alaska, the merged template', () => {
     }
   });
 });
+
+describe('Alaska statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed (statewide, counties,
+  // municipal, schools, courts and party; the special-districts fragment did not change), each
+  // reading on the merged expansion over that family's saved units the rows the family wrote,
+  // worked by hand from its fragment and the section it quotes. An entry with a `powers` list
+  // replaces its type's defaults; an entry with none keeps them, unquoted (PIPE-data-relevance).
+  const AS = (first: string, last: string) =>
+    `https://www.akleg.gov/basis/statutes.asp?media=print&secStart=${first}&secEnd=${last}`;
+  const CONSTITUTION = 'https://ltgov.alaska.gov/information/alaskas-constitution/';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Capture, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Lieutenant Governor runs the elections, the Governor appoints and vetoes', () => {
+    // AS 15.10.105(a) at 3 and AS 44.19.020(1) at 2.
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Alaska')).toEqual([
+      [
+        'election-administration',
+        3,
+        'The lieutenant governor shall control and supervise the division of elections.',
+        AS('15.10.105', '15.10.125'),
+      ],
+      [
+        'election-rules-enforcement',
+        2,
+        'The lieutenant governor shall (1) administer state election laws;',
+        AS('44.19.010', '44.19.030'),
+      ],
+    ]);
+    // The veto (art. II, § 15) and the treasury's investment (art. IX, § 16) at 2; five boards and
+    // commissions the Governor appoints at 1.
+    expect(cited('statewide', STATE, 'Governor of Alaska')).toEqual([
+      ['election-rules-enforcement', 1, AS('15.13.020', '15.13.030')],
+      ['oil-gas-permits', 1, AS('31.05.005', '31.05.009')],
+      ['pension-investment', 1, AS('37.10.210', '37.10.220')],
+      ['public-fund-investment', 2, CONSTITUTION],
+      ['state-education-policy', 1, AS('14.07.085', '14.07.125')],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, AS('42.04.020', '42.04.030')],
+    ]);
+  });
+
+  it("counties: the assembly's eight rows, the mayor's veto, Juneau's mayor sits in the Assembly", () => {
+    // AS 29.35.180, 29.35.144(b), 29.45.050(m), 29.45.010(a), 29.35.010(1), 14.14.060(c),
+    // 29.45.200(a), 29.35.015; the defaults with no grant read are not carried.
+    const assembly = [
+      ['assessment-appeals', 2, AS('29.45.160', '29.45.250')],
+      ['building-energy-codes', 2, AS('29.35.010', '29.35.490')],
+      ['property-tax-levy', 2, AS('29.45.010', '29.45.110')],
+      ['public-employee-bargaining', 2, AS('29.35.010', '29.35.490')],
+      ['public-fund-investment', 2, AS('29.35.010', '29.35.490')],
+      ['school-governance', 1, AS('14.14.060', '14.14.065')],
+      ['tax-abatements', 2, AS('29.45.010', '29.45.110')],
+      ['zoning-land-use', 3, AS('29.35.010', '29.35.490')],
+    ];
+    expect(
+      cited('counties/boroughs', MATSU, 'Matanuska-Susitna Borough Assembly Member, District 1'),
+    ).toEqual(assembly);
+    // The mayor names the planning commission (29.40.020(a)) and vetoes the levy (29.20.270(a)).
+    expect(powersOf('counties/boroughs', MATSU, 'Matanuska-Susitna Borough Mayor')).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'the mayor may veto an ordinance, resolution, motion, or other action of the governing body and may strike or reduce appropriation items.',
+        AS('29.20.010', '29.20.640'),
+      ],
+      [
+        'zoning-land-use',
+        1,
+        'A member shall be appointed by the borough mayor for a term of three years subject to confirmation by the assembly, except that a member from a home rule or first class city shall be selected from a list of recommendations submitted by the council.',
+        AS('29.40.010', '29.40.200'),
+      ],
+    ]);
+    // The Haines assembly placeholder takes no power row (PIPE-expand step 2).
+    const haines = officeByTitle(
+      capture('counties/boroughs'),
+      HAINES_BOROUGH,
+      'Haines Borough Assembly',
+    );
+    expect(
+      capture('counties/boroughs').expand.officePowers.filter((p) => p.office_key === haines.slug),
+    ).toEqual([]);
+    // The Mayor of Juneau is a member of the Assembly: the Assembly's rows, the same quotes.
+    expect(cited('counties/unified', JUNEAU, 'Mayor of Juneau')).toEqual(assembly);
+  });
+
+  it("municipal: a first class council's eight rows, a second class city levies by referendum", () => {
+    // AS 29.40.010(b), 29.45.010(b), 29.45.050(m), 29.35.144(b), 29.35.100(a), 29.35.070(a),
+    // 23.40.255(a), 15.13.010(c), each 2.
+    expect(cited('municipal', NOME, 'Nome city City Council')).toEqual([
+      ['building-energy-codes', 2, AS('29.35.010', '29.35.490')],
+      ['local-campaign-finance', 2, AS('15.13.010', '15.13.012')],
+      ['police-jail-budget', 2, AS('29.35.010', '29.35.490')],
+      ['property-tax-levy', 2, AS('29.45.010', '29.45.710')],
+      ['public-employee-bargaining', 2, AS('23.40.070', '23.40.260')],
+      ['tax-abatements', 2, AS('29.45.010', '29.45.710')],
+      ['utility-rates', 2, AS('29.35.010', '29.35.490')],
+      ['zoning-land-use', 2, AS('29.40.010', '29.40.200')],
+    ]);
+    // The first class mayor's veto (AS 29.20.270(a)) reaches the budget and the levy.
+    expect(cited('municipal', NOME, 'Nome city Mayor')).toEqual([
+      ['police-jail-budget', 2, AS('29.20.010', '29.20.640')],
+      ['property-tax-levy', 2, AS('29.20.010', '29.20.640')],
+    ]);
+    // AS 29.45.590.
+    const levy = powersOf('municipal', SAVOONGA, 'Savoonga city City Council').find(
+      (r) => r[0] === 'property-tax-levy',
+    );
+    expect(levy).toEqual([
+      'property-tax-levy',
+      2,
+      'A second class city may by referendum levy property taxes as provided for first class cities.',
+      AS('29.45.010', '29.45.710'),
+    ]);
+    // Fairbanks's charter was not read: its mayor keeps the `mayor` defaults, unquoted.
+    expect(powersOf('municipal', FAIRBANKS_CITY, 'Fairbanks city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+  });
+
+  it('schools: a regional board governs its schools and controls its employees', () => {
+    // AS 14.08.041(a) and 14.08.101(4), each 3; the levy and abatement defaults are not carried.
+    expect(
+      powersOf('schools', LOWER_KUSKOKWIM, 'Lower Kuskokwim School District Regional School Board'),
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        3,
+        'appoint, compensate, and otherwise control all school employees in accordance with this title; these employees are not subject to AS 39.25 (State Personnel Act)',
+        AS('14.08.011', '14.08.171'),
+      ],
+      [
+        'school-governance',
+        3,
+        'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.',
+        AS('14.08.011', '14.08.171'),
+      ],
+    ]);
+  });
+
+  it('courts: the Court of Appeals reviews sentences, every justice and judge retires at seventy', () => {
+    // AS 22.07.020(b) at 2; the Supreme Court's powers match no id and its type has no default.
+    expect(cited('courts', STATE, 'Judge of the Alaska Court of Appeals')).toEqual([
+      ['bail-and-sentencing', 2, AS('22.07.010', '22.07.100')],
+    ]);
+    expect(powersOf('courts', STATE, 'Justice of the Alaska Supreme Court')).toEqual([]);
+    // Alaska Const. art. IV, § 11.
+    for (const title of [
+      'Justice of the Alaska Supreme Court',
+      'Judge of the Alaska Court of Appeals',
+    ]) {
+      const office = officeByTitle(capture('courts'), STATE, title);
+      expect(
+        (office.eligibility ?? [])
+          .filter((item) => item.source_url === CONSTITUTION)
+          .map((item) => [item.kind, item.value, item.quote]),
+        title,
+      ).toEqual([
+        [
+          'other',
+          'retires at the age of seventy',
+          'Justices and judges shall be retired at the age of seventy except as provided in this article.',
+        ],
+      ]);
+    }
+  });
+
+  it('party: no committee entry has a term start, and no party office is made', () => {
+    // Title 15 fixes no day a committee member's term begins; the selection stays `none`.
+    const run = capture('party');
+    const committee = run.template.template.party_committee;
+    expect(committee.selection.value).toBe('none');
+    expect(committee.offices.map((o) => [o.key, o.term_start])).toEqual([
+      ['precinct-party-committee-member', null],
+      ['party-district-committee-member', null],
+    ]);
+    expect(run.expand.jurisdictions.filter((j) => j.kind === 'party')).toEqual([]);
+  });
+});
