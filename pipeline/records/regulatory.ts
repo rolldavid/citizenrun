@@ -17,6 +17,7 @@ import { load } from 'cheerio';
 import { IsoDateSchema, StateCodeSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { tightKey } from '../extract/grounding.ts';
+import { appendAll } from '../lib/arrays.ts';
 import { loadSources, sourceHosts } from '../lib/data-files.ts';
 import type { LegistarClientsFile, SourceEntry } from '../lib/data-files.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
@@ -658,7 +659,7 @@ export async function readFeed(
     const parsed = parseFeedPage(feed, body, result.finalUrl);
     const verified = verifyPage(feed, page, parsed, window);
     for (const [name, count] of Object.entries(verified.dropped)) bump(name, count);
-    acts.push(...verified.acts);
+    appendAll(acts, verified.acts);
     if (feed.paged && verified.inWindow === 0) break;
   }
   return { feed, acts, dropped: done(), pages, stop };
