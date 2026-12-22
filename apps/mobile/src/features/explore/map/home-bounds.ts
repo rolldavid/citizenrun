@@ -4,6 +4,7 @@ import { REGIONS, mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { MapArea } from '@citizenrun/shared';
 
 import type { LngLatBounds, MapPadding } from '@/platform/map';
+import { motion } from '@/ui/motion';
 
 import { unionBounds } from './camera';
 import { AUTO_MAX_ZOOM } from './map-constants';
@@ -83,6 +84,20 @@ export function boundsAtMaxZoom(
     longitudeOf(cx + wideX / 2),
     latitudeOf(cy - wideY / 2),
   ];
+}
+
+export type FirstOpenFlight = {
+  bounds: LngLatBounds;
+  opts: { durationMs: number; padding: MapPadding; maxZoom: number };
+};
+
+/** The automatic camera move of the first open: fit the home area, never above AUTO_MAX_ZOOM (INV-48). */
+export function firstOpenFlight(home: LngLatBounds, padding: MapPadding): FirstOpenFlight {
+  // INV-48
+  return {
+    bounds: home,
+    opts: { durationMs: motion.duration.cameraFly, padding, maxZoom: AUTO_MAX_ZOOM },
+  };
 }
 
 /** MAP-first-open: Surface.initialBounds. An automatic camera never goes past AUTO_MAX_ZOOM (INV-48). */
