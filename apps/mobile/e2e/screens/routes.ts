@@ -4535,6 +4535,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-about-about-m9',
+    path: '/dev/screens/settings-about/aboutM9',
+    auth: 'none',
+  },
+  {
     id: 'settings-location-location-idle',
     path: '/dev/screens/settings-location/locationIdle',
     auth: 'none',

@@ -17,6 +17,7 @@ function readyWith(overrides: Partial<SettingsData> = {}): Ready {
         terms: 'https://example.test/terms',
         privacyPolicy: 'https://example.test/privacy',
         contentPolicy: 'https://example.test/content-policy',
+        support: '/support',
       },
       supportEmail: null,
       logoutStatus: 'idle',
