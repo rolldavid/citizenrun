@@ -15,7 +15,12 @@ import {
 } from '../testing/index.ts';
 import { fixtureFiling, zzElection } from './match.fixtures.ts';
 import type { ZzElection } from './match.fixtures.ts';
-import { filingName, loadNicknamePairs, poolCandidates } from './match-person.ts';
+import {
+  filingName,
+  filingNameFromRaw,
+  loadNicknamePairs,
+  poolCandidates,
+} from './match-person.ts';
 
 // TEST-filing-matcher, database part: name keys, the pool of L-filing-match-pool and the
 // candidates it gives, over the name-pair fixture (D-291).
@@ -249,5 +254,167 @@ describe('poolCandidates', () => {
     expect((await candidatesFor(zz, same))[0]?.partyMatch).toBe(true);
     expect((await candidatesFor(zz, other))[0]?.partyMatch).toBe(false);
     expect((await candidatesFor(zz, none))[0]?.partyMatch).toBeNull();
+  });
+});
+
+describe('poolCandidates with extra people', () => {
+  async function withExtras(
+    zz: ZzElection,
+    filing: ReturnType<typeof fixtureFiling>,
+    extraPersonIds?: readonly string[],
+  ) {
+    const name = await filingName(db, filing);
+    const pairs = await loadNicknamePairs(db);
+    return poolCandidates(db, {
+      officeId: zz.officeId,
+      name,
+      pairs,
+      ...(extraPersonIds === undefined ? {} : { extraPersonIds }),
+    });
+  }
+
+  it('an extra person outside the pool gets sameOffice and sameJurisdiction false', async () => {
+    const zz = await zzElection(db, { today: TODAY });
+    const elsewhere = await zzElection(db, { today: TODAY, window: 'none' });
+    const outsider = await personNamed('Jane Outsider');
+    await insertCandidacy(db, { personId: outsider, electionId: elsewhere.electionId });
+    await insertPersonAlias(db, { personId: outsider, alias: 'Outsider, Jane' });
+    const nobody = await personNamed('Jane Nobody');
+    expect(await withExtras(zz, filingOf('Jane Outsider'))).toEqual([]);
+    const candidates = await withExtras(zz, filingOf('Jane Outsider'), [outsider, nobody]);
+    const byId = new Map(candidates.map((c) => [c.personId, c]));
+    expect([...byId.keys()].sort()).toEqual([outsider, nobody].sort());
+    expect(byId.get(outsider)).toEqual({
+      personId: outsider,
+      sameOffice: false,
+      sameJurisdiction: false,
+      nameSim: 1,
+      lastSim: 1,
+      firstSim: 1,
+      sameLast: true,
+      sameFirstInitial: true,
+      nicknameHit: false,
+      suffixConflict: false,
+      middleConflict: false,
+      aliasHit: true,
+      partyMatch: null,
+      notSamePerson: false,
+    });
+    expect(byId.get(nobody)).toMatchObject({
+      sameOffice: false,
+      sameJurisdiction: false,
+      sameLast: false,
+      aliasHit: false,
+    });
+    expect(byId.get(nobody)?.nameSim).toBeLessThan(1);
+    // An id with no person row adds nothing.
+    expect(await withExtras(zz, filingOf('Jane Outsider'), [newId()])).toEqual([]);
+  });
+
+  it('an extra person with a seat on the office gets sameOffice true', async () => {
+    const zz = await zzElection(db, { today: TODAY });
+    const sibling = await otherOffice(zz);
+    const holder = await personNamed('Jane Holder');
+    await insertOfficeholder(db, { officeId: zz.officeId, personId: holder });
+    // Retired and merged people keep their seats and candidacies but are outside the pool.
+    const retired = await personNamed('Jane Holder');
+    await insertOfficeholder(db, { officeId: zz.officeId, personId: retired });
+    await db.execute(sql`update people set retired_at = now() where id = ${retired}::uuid`);
+    const runner = await personNamed('Jane Holder');
+    await insertCandidacy(db, { personId: runner, electionId: zz.electionId });
+    await db.execute(sql`update people set retired_at = now() where id = ${runner}::uuid`);
+    const merged = await personNamed('Jane Holder');
+    await insertCandidacy(db, { personId: merged, electionId: sibling.electionId });
+    await db.execute(
+      sql`update people set merged_into = ${holder}::uuid, retired_at = now() where id = ${merged}::uuid`,
+    );
+    const filing = filingOf('Jane Holder');
+    const poolOnly = await withExtras(zz, filing);
+    expect(poolOnly.map((c) => c.personId)).toEqual([holder]);
+    const candidates = await withExtras(zz, filing, [retired, runner, merged, holder, retired]);
+    const byId = new Map(candidates.map((c) => [c.personId, c]));
+    expect(candidates).toHaveLength(4);
+    expect(byId.get(retired)).toMatchObject({
+      sameOffice: true,
+      sameJurisdiction: true,
+      nameSim: 1,
+    });
+    expect(byId.get(runner)).toMatchObject({ sameOffice: true, sameJurisdiction: true });
+    expect(byId.get(merged)).toMatchObject({ sameOffice: false, sameJurisdiction: true });
+    // A person already in the pool keeps the pool's candidate.
+    expect(byId.get(holder)).toEqual(poolOnly[0]);
+    // The candidates come in person id order, as the pool's do.
+    const ids = candidates.map((c) => c.personId);
+    expect(ids).toEqual([...ids].sort());
+  });
+
+  it('without extra ids the pool is unchanged', async () => {
+    const zz = await zzElection(db, { today: TODAY });
+    const sibling = await otherOffice(zz);
+    const a = await personNamed('John Smith');
+    await insertOfficeholder(db, { officeId: zz.officeId, personId: a });
+    const b = await personNamed('Jon Smith');
+    await insertCandidacy(db, { personId: b, electionId: sibling.electionId });
+    const c = await personNamed('Joan Smyth');
+    await insertOfficeholder(db, { officeId: sibling.officeId, personId: c });
+    const filing = filingOf('John Smith');
+    const omitted = await withExtras(zz, filing);
+    expect(omitted.map((x) => x.personId)).toEqual([a, b, c].sort());
+    expect(omitted.every((x) => x.sameJurisdiction)).toBe(true);
+    expect(omitted.find((x) => x.personId === a)).toMatchObject({ sameOffice: true, nameSim: 1 });
+    expect(omitted.find((x) => x.personId === b)?.sameOffice).toBe(false);
+    expect(await withExtras(zz, filing, [])).toEqual(omitted);
+    expect(await withExtras(zz, filing, [a, b, c])).toEqual(omitted);
+  });
+
+  it('filingNameFromRaw equals filingName for the same row', async () => {
+    const rows = [
+      fixtureFiling({
+        raw: {
+          name: 'Robert "Bob" Smith III',
+          first_name: 'Robert',
+          middle_name: 'Allen',
+          last_name: 'Smith',
+          suffix: 'iii',
+          party: 'democratic',
+        },
+      }),
+      fixtureFiling({
+        raw: { name: 'Smith', first_name: null, last_name: 'Smith', suffix: 'esq' },
+      }),
+      fixtureFiling({ raw: { name: 'José García', first_name: 'José', last_name: null } }),
+    ];
+    for (const row of rows) {
+      const fromRaw = await filingNameFromRaw(db, {
+        name: row.raw.name,
+        first_name: row.raw.first_name,
+        middle_name: row.raw.middle_name,
+        last_name: row.raw.last_name,
+        suffix: row.raw.suffix,
+        party: row.raw.party,
+      });
+      expect(fromRaw).toEqual(await filingName(db, row));
+    }
+    expect(
+      await filingNameFromRaw(db, {
+        name: 'Robert "Bob" Smith III',
+        first_name: 'Robert',
+        middle_name: 'Allen',
+        last_name: 'Smith',
+        suffix: 'iii',
+        party: 'democratic',
+      }),
+    ).toEqual({
+      key: 'robert smith',
+      lastKey: 'smith',
+      firstKey: 'robert',
+      first: 'Robert',
+      middle: 'Allen',
+      last: 'Smith',
+      suffix: 'iii',
+      nickname: 'Bob',
+      rawName: 'Robert "Bob" Smith III',
+      party: 'democratic',
+    });
   });
 });
