@@ -1104,6 +1104,14 @@ describe('the promotion of a published bundle (PIPE-promote)', () => {
     });
   }
 
+  it('no run step of pipeline-crawl.yml interpolates an expression', () => {
+    for (const [id, entry] of Object.entries(crawl.jobs)) {
+      for (const step of entry.steps) {
+        expect(step.run ?? '', id).not.toContain('${{');
+      }
+    }
+  });
+
   it('the promote_all input is a boolean, off by default, and asks for the complete artifact', () => {
     expect(bundle.on.workflow_dispatch.inputs.promote_all).toMatchObject({
       type: 'boolean',
@@ -1348,6 +1356,9 @@ const SUBMIT_HOURLY_CRON = '47 0-12,14-23 * * *';
 const SUBMIT_DAILY_IF = `${READY} && ${trigger(SUBMIT_DAILY_CRON, 'ai-submit')}`;
 /** The crawl matrix job, which also runs the forms change guard after the crawl (PIPE-forms). */
 const CRAWL_JOB = 'pipeline-crawl.yml crawl';
+/** The jobs that hand production's field-report exports to the correction loop (PIPE-promote). */
+const PULL_JOB = 'pipeline-crawl.yml field-reports-pull';
+const LOOP_JOB = 'pipeline-crawl.yml field-reports';
 /** The daily crawl's schedule, or a dispatch of the crawl command. */
 const CRAWL_TRIGGER = trigger('11 6 * * *', 'crawl');
 /** The weekly browser collection's schedule (PIPE-collect). */
@@ -1471,6 +1482,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(crawl.jobs)).toEqual([
       'plan',
       'crawl',
+      'field-reports-pull',
       'field-reports',
       'forms',
       'browser-probe',
@@ -1490,6 +1502,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
+    expect(job(crawl, 'field-reports-pull')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'field-reports')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'forms')['timeout-minutes']).toBe(120);
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
@@ -1510,7 +1523,6 @@ describe('the stage 6 workflows', () => {
       'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope "$CRAWL_SCOPE"',
       'pnpm run pipeline forms --state "$STATE" --weekly',
     ]);
-    expect(runs(crawl, 'field-reports')).toEqual(['pnpm run pipeline field-reports']);
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
@@ -1531,9 +1543,10 @@ describe('the stage 6 workflows', () => {
     expect(runs(collect, 'ai-collect')).toEqual(['pnpm run pipeline ai-collect']);
   });
 
-  it('every job runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
+  it('every job but the field-report pull runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
     for (const [label, entry] of stage6Jobs()) {
       expect(entry['runs-on'], label).toBe('ubuntu-24.04');
+      if (label === PULL_JOB || label === LOOP_JOB) continue;
       expect(entry.environment, label).toBe('staging');
       expect(entry.if.startsWith(READY), label).toBe(true);
     }
@@ -1544,9 +1557,12 @@ describe('the stage 6 workflows', () => {
       `${READY} && ${CRAWL_TRIGGER} && needs.plan.outputs.states != '[]'`,
     );
     expect(job(crawl, 'crawl').needs).toBe('plan');
-    // The correction loop runs after the crawl matrix, on the condition alone (D-561).
-    expect(job(crawl, 'field-reports').if).toBe(READY);
-    expect(job(crawl, 'field-reports').needs).toEqual(['crawl']);
+    // The correction loop runs after a crawl matrix that succeeded, whatever the pull's result.
+    expect(job(crawl, 'field-reports').environment).toBe('staging');
+    expect(job(crawl, 'field-reports').if).toBe(
+      `\${{ !cancelled() && ${READY} && needs.crawl.result == 'success' }}`,
+    );
+    expect(job(crawl, 'field-reports').needs).toEqual(['crawl', 'field-reports-pull']);
   });
 
   it('every job sets timeout-minutes of at most 360', () => {
@@ -1562,7 +1578,9 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
       // submits the labels queue, then the minutes passes, the donor queue and the position
-      // summaries after the pages; the crawl job runs the forms change guard.
+      // summaries after the pages; the crawl job runs the forms change guard. The field-report
+      // jobs' artifact steps have their own case.
+      if (label === PULL_JOB || label === LOOP_JOB) continue;
       expect(entry.steps.length, label).toBe(
         label === SUBMIT_JOB ? 8 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
       );
@@ -1770,18 +1788,70 @@ describe('the stage 6 workflows', () => {
     }
   });
 
-  it('no job but phrases-draft uploads an artifact', () => {
-    for (const file of ['pipeline-crawl.yml', 'pipeline-ai-collect.yml']) {
-      expect(text(file), file).not.toMatch(/upload-artifact|actions\/\w*artifact/);
-    }
+  it('no job but phrases-draft and the field-report pull uploads an artifact', () => {
+    expect(text('pipeline-ai-collect.yml')).not.toMatch(/upload-artifact|actions\/\w*artifact/);
     for (const [label, entry] of stage6Jobs()) {
-      if (label === PHRASES_JOB) {
+      if (label === PHRASES_JOB || label === PULL_JOB || label === LOOP_JOB) {
         continue;
       }
       for (const step of entry.steps) {
         expect(step.uses ?? '', label).not.toMatch(/artifact/);
       }
     }
+  });
+
+  it('pipeline-crawl.yml pulls field reports from production', () => {
+    const pull = job(crawl, 'field-reports-pull');
+    expect(pull.environment).toBe('production');
+    expect(pull.if).toBe("vars.RAILWAY_PRODUCTION_READY == 'true'");
+    expect(pull.needs).toBeUndefined();
+    expect(pull.env).toEqual({ PIPELINE_HOST_DAILY_CAP: '0' });
+    // The step's env is the promote job's production block.
+    const data = {
+      DATA_BUCKET: DATA_ENV.DATA_BUCKET,
+      DATA_ENDPOINT: DATA_ENV.DATA_ENDPOINT,
+      DATA_REGION: DATA_ENV.DATA_REGION,
+      DATA_ACCESS_KEY_ID: DATA_ENV.DATA_ACCESS_KEY_ID,
+      DATA_SECRET_ACCESS_KEY: DATA_ENV.DATA_SECRET_ACCESS_KEY,
+      PIPELINE_RUN_ID: DATA_ENV.PIPELINE_RUN_ID,
+    };
+    expect(pull.steps).toEqual([
+      { uses: CHECKOUT },
+      { uses: './.github/actions/setup' },
+      {
+        run: 'pnpm run pipeline field-reports pull --since-days 2 --out "$RUNNER_TEMP/field-reports-production"',
+        env: data,
+      },
+      {
+        uses: UPLOAD_ARTIFACT,
+        with: {
+          name: 'field-reports-${{ github.run_id }}',
+          path: '${{ runner.temp }}/field-reports-production',
+          'retention-days': 1,
+          'if-no-files-found': 'error',
+        },
+      },
+    ]);
+    // The condition is on that job and nowhere else.
+    expect(text('pipeline-crawl.yml').split('RAILWAY_PRODUCTION_READY')).toHaveLength(2);
+
+    // The loop downloads the folder only when the pull succeeded, and reads it only when it exists.
+    const steps = job(crawl, 'field-reports').steps;
+    expect(steps).toHaveLength(4);
+    expect(steps[0]?.uses).toBe(CHECKOUT);
+    expect(steps[1]?.uses).toBe('./.github/actions/setup');
+    expect(steps[2]).toEqual({
+      if: "needs.field-reports-pull.result == 'success'",
+      uses: DOWNLOAD_ARTIFACT,
+      with: {
+        name: 'field-reports-${{ github.run_id }}',
+        path: '${{ runner.temp }}/field-reports-production',
+      },
+    });
+    const home = ['run', 'pipeline', 'field-reports'];
+    expect(runFieldReportsStep(false).args).toEqual(home);
+    const pulled = runFieldReportsStep(true);
+    expect(pulled.args).toEqual([...home, '--from', join(pulled.dir, 'field-reports-production')]);
   });
 
   it('no run script interpolates an input directly', () => {
@@ -1960,6 +2030,31 @@ describe('the stage 6 workflows', () => {
 });
 
 /**
+ * Runs the field-reports step's script in bash with a stub `pnpm` that records its arguments, with
+ * or without the folder of a pull.
+ */
+function runFieldReportsStep(withFolder: boolean) {
+  const dir = mkdtempSync(join(tmpdir(), 'field-reports-step-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  if (withFolder) mkdirSync(join(dir, 'field-reports-production'));
+  const calls = join(dir, 'calls.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    ['#!/usr/bin/env bash', 'printf "%s\\n" "$@" >> "$STUB_CALLS"', ''].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  const run = job(crawl, 'field-reports').steps.at(-1)?.run;
+  if (run === undefined) {
+    throw new Error('no field-reports step');
+  }
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', run], {
+    env: { PATH: `${bin}:/usr/bin:/bin`, RUNNER_TEMP: dir, STUB_CALLS: calls },
+  });
+  return { dir, args: readFileSync(calls, 'utf8').split('\n').slice(0, -1) };
+}
+
+/**
  * Runs the browser-probe step's script in bash as the runner would, with `pnpm` replaced by a stub
  * that records its arguments.
  */
@@ -2020,7 +2115,7 @@ describe('the browser-probe job of pipeline-crawl.yml', () => {
     ]);
     expect(steps[2]?.env).toEqual({ HOSTS: '${{ inputs.hosts }}' });
     expect(steps[2]?.run).not.toContain('${{');
-    expect(text('pipeline-crawl.yml')).not.toMatch(/upload-artifact/);
+    expect(JSON.stringify(steps)).not.toMatch(/artifact/);
   });
 
   it('probes the given hosts, else the register, and an input carrying shell syntax stays one argument', () => {

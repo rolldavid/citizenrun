@@ -91,9 +91,11 @@ import { forecastReport, runForecast } from './extract/forecast.ts';
 import {
   FIELD_REPORT_STATUSES,
   FieldReportStateError,
+  FieldReportsFromError,
   runFieldReports,
 } from './extract/field-reports.ts';
 import type { FieldReportRunResult } from './extract/field-reports.ts';
+import { PullSourceError, pullFieldReports } from './extract/field-reports-pull.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -3091,7 +3093,7 @@ const secondPassCommand: Command = {
   },
 };
 
-const FIELD_REPORTS_USAGE = 'field-reports [--dry-run]';
+const FIELD_REPORTS_USAGE = 'field-reports [--from <dir>] [--dry-run]';
 
 /** What `field-reports` prints: one line per status with its count, in the statuses' order. */
 function fieldReportsLines(result: FieldReportRunResult): string[] {
@@ -3101,15 +3103,16 @@ function fieldReportsLines(result: FieldReportRunResult): string[] {
 /**
  * `field-reports` (PIPE-field-report-loop): reads the worker's new exports, applies the host rule,
  * fetches admitted links through PIPE-fetch, queues their pass A entries and turns findings into
- * evidence. Prints the counts per status; exit 1 when the state file is invalid or the bucket
- * fails, 2 on a usage error.
+ * evidence. `--from` also reads the exports a `field-reports pull` wrote to a folder. Prints the
+ * counts per status; exit 1 when the state file is invalid or the bucket fails, 2 on a usage error
+ * or a folder no pull wrote.
  */
 const fieldReportsCommand: Command = {
   name: 'field-reports',
   usage: FIELD_REPORTS_USAGE,
   needsFetcher: () => true,
   beforeEnv(args) {
-    if (args.flags.size > 0 || args.states !== null) {
+    if (args.states !== null || [...args.flags.keys()].some((flag) => flag !== 'from')) {
       console.error(`usage: pnpm run pipeline ${FIELD_REPORTS_USAGE}`);
       return Promise.resolve(2);
     }
@@ -3118,8 +3121,15 @@ const fieldReportsCommand: Command = {
   async run(ctx, args) {
     let result: FieldReportRunResult;
     try {
-      result = await runFieldReports(ctx, { dryRun: args.dryRun });
+      result = await runFieldReports(ctx, {
+        dryRun: args.dryRun,
+        fromDir: folderFlag(args, 'from') ?? null,
+      });
     } catch (error) {
+      if (error instanceof FieldReportsFromError) {
+        console.error(`field-reports: ${error.name}, --from holds no pull.json of a pull`);
+        return 2;
+      }
       if (
         error instanceof FieldReportStateError ||
         error instanceof BucketJsonError ||
@@ -3137,6 +3147,62 @@ const fieldReportsCommand: Command = {
       console.log(line);
     }
     return 0;
+  },
+};
+
+const FIELD_REPORTS_PULL_USAGE = 'field-reports pull --since-days <1..7> --out <dir> [--dry-run]';
+
+/**
+ * `field-reports pull` (PIPE-promote): the valid rows of a deployed environment's field-report
+ * exports of the last days, written to `--out` for `field-reports --from`. Its bucket is never the
+ * pipeline's home, so it leaves no run record in it. Prints one summary line; exit 2 on a usage
+ * error or when the bucket is the home.
+ */
+const fieldReportsPullCommand: Command = {
+  name: 'field-reports pull',
+  usage: FIELD_REPORTS_PULL_USAGE,
+  needsFetcher: () => false,
+  leavesNoRecord: () => true,
+  beforeEnv(args) {
+    const usageError = (message: string): Promise<number> => {
+      console.error(message);
+      console.error(`usage: pnpm run pipeline ${FIELD_REPORTS_PULL_USAGE}`);
+      return Promise.resolve(2);
+    };
+    const known = ['since-days', 'out'];
+    if (args.states !== null || [...args.flags.keys()].some((flag) => !known.includes(flag))) {
+      return usageError('field-reports pull takes --since-days, --out and --dry-run only');
+    }
+    if (!/^[1-7]$/.test(args.flags.get('since-days') ?? '')) {
+      return usageError('field-reports pull needs --since-days with a number from 1 to 7');
+    }
+    if (typeof folderFlag(args, 'out') !== 'string') {
+      return usageError('field-reports pull needs --out <dir>');
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const out = folderFlag(args, 'out');
+    if (typeof out !== 'string') {
+      return 2;
+    }
+    try {
+      const result = await pullFieldReports(ctx, {
+        sinceDays: Number(args.flags.get('since-days')),
+        out,
+        dryRun: args.dryRun,
+      });
+      console.log(
+        `field-reports pull: ${String(result.exports)} exports, ${String(result.rows)} rows, ${String(result.invalidRows)} invalid`,
+      );
+      return 0;
+    } catch (error) {
+      if (error instanceof PullSourceError) {
+        console.error(`field-reports pull: ${error.name}, the bucket is the pipeline's home`);
+        return 2;
+      }
+      throw error;
+    }
   },
 };
 
@@ -6278,6 +6344,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     localCyclesCommand,
     secondPassCommand,
     fieldReportsCommand,
+    fieldReportsPullCommand,
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
     ownerSavesListCommand,
