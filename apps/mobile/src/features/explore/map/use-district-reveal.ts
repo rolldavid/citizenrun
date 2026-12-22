@@ -107,9 +107,9 @@ export function DistrictRevealPin(props: { shown: number; children: ReactNode })
 /**
  * MAP-district-reveal-sequence. Without `sequence`, every district at once. With it, nothing until
  * `ready`, then one district every motion.duration.revealStep, smallest first. A map that is not
- * ready within motion.duration.cameraFly, and a `sequence` that turns false after having been
- * true, give every district at once for the rest of the hook's life: a sequence never starts twice.
- * The interval alone paces the steps; no step waits for the camera.
+ * ready within motion.duration.cameraFly, and a `sequence` that is or turns false, give every
+ * district at once for the rest of the hook's life: what has been drawn is never taken back, and a
+ * sequence never starts after it. The interval alone paces the steps; no step waits for the camera.
  */
 export function useDistrictReveal(
   districts: readonly MapViewerDistrict[],
@@ -119,20 +119,19 @@ export function useDistrictReveal(
   const pin = useContext(DistrictRevealPinContext);
   const order = useMemo(() => revealOrder(districts), [districts]);
   const total = order.length;
-  // A sequence is asked for: there is something to draw and no fixture holds the step.
-  const wanted = pin === null && sequence && total > 0;
-  const [began, setBegan] = useState(false);
+  // The reveal is the hook's to pace: there is something to draw and no fixture holds the step.
+  const live = pin === null && total > 0;
+  /** True once every district has been drawn at once: for good. */
   const [fallen, setFallen] = useState(false);
   const [started, setStarted] = useState(false);
   /** How many steps the interval has counted since the first district was drawn. */
   const [steps, setSteps] = useState(0);
 
   // State that follows the arguments is set while rendering, so no frame shows the step before.
-  if (wanted && !began) setBegan(true);
-  if (!wanted && began && !fallen) setFallen(true);
-  const waiting = wanted && !fallen && !started;
+  if (live && !sequence && !fallen) setFallen(true);
+  const waiting = live && sequence && !fallen && !started;
   if (waiting && ready) setStarted(true);
-  const running = wanted && !fallen && started;
+  const running = live && sequence && !fallen && started;
 
   // The ready deadline: counted from the first run that waits, and cleared when the wait ends.
   useEffect(() => {

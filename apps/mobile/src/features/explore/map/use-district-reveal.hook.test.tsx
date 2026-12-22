@@ -186,6 +186,19 @@ describe('useDistrictReveal', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('a reveal that began with every district drawn never starts a sequence', () => {
+    const { result, rerender } = reveal(FOURTEEN, { sequence: false, ready: false });
+    expect(stateOf(result.current)).toEqual(ALL_AT_ONCE);
+    // What has been drawn is not taken back to be drawn again.
+    rerender({ sequence: true, ready: false });
+    expect(stateOf(result.current)).toEqual(ALL_AT_ONCE);
+    expect(vi.getTimerCount()).toBe(0);
+    rerender({ sequence: true, ready: true });
+    pass(5000);
+    expect(stateOf(result.current)).toEqual(ALL_AT_ONCE);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('a pin freezes the reveal', () => {
     function pinnedAt(shown: number) {
       function Pinned({ children }: { children: ReactNode }): JSX.Element {
