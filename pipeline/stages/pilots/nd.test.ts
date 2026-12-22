@@ -587,3 +587,193 @@ describe('North Dakota, the merged template', () => {
     }
   });
 });
+
+describe('North Dakota statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units the rows the family wrote, worked by hand from its
+  // fragment and the section it quotes. An entry with no list keeps no row; a placeholder entry's
+  // office takes no powers (PIPE-expand step 2).
+  const CODE = (chapter: string) => `https://ndlegis.gov/cencode/${chapter}.pdf`;
+  const ARTICLE = (n: string) => `https://ndlegis.gov/constit/a${n}.pdf`;
+  const DEPOSITORIES =
+    'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Capture, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Public Service Commission sets utility rates and sites power plants', () => {
+    // N.D.C.C. 49-02-03 and 49-22-08(6), each 3; the type's large-load default is not carried.
+    const commission = powersOf('statewide', STATE, 'Public Service Commissioner of North Dakota');
+    expect(commission.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['utility-rates', 3, CODE('t49c02')],
+      ['utility-resource-plans', 3, CODE('t49c22')],
+    ]);
+    expect(commission[0]?.[2]).toBe(
+      'The commission shall supervise the rates of all public utilities. It shall have the power, after notice and hearing, to originate, establish, modify, adjust, promulgate, and enforce tariffs, rates, joint rates, and charges of all public utilities.',
+    );
+    // 54-12-02; the Industrial Commission (38-08-05(1), 6-09-02, members 54-17-02); the Board of
+    // University and School Lands (art. IX, § 3). The type's labor-law default is not carried.
+    expect(cited('statewide', STATE, 'Attorney General of North Dakota')).toEqual([
+      ['charging-decisions', 2, CODE('t54c12')],
+      ['oil-gas-permits', 2, CODE('t38c08')],
+      ['public-fund-investment', 2, CODE('t06c09')],
+      ['state-land-leasing', 2, ARTICLE('09')],
+    ]);
+  });
+
+  it('counties: the board zones and levies, the treasurer deposits, a placeholder board has none', () => {
+    // 11-11-14(3), (7), (29), 11-33-01, 54-21.3-03(6), 40-57.1-03(1), 23-35-11, 24-05-01(1),
+    // 11-10-11.
+    expect(cited('counties', BURLEIGH_COUNTY, 'Burleigh County Board of Commissioners')).toEqual([
+      ['assessment-appeals', 2, CODE('t11c11')],
+      ['building-energy-codes', 2, CODE('t54c21-3')],
+      ['local-transport-funding', 2, CODE('t24c05')],
+      ['police-jail-budget', 2, CODE('t11c11')],
+      ['property-tax-levy', 2, CODE('t11c11')],
+      ['public-employee-bargaining', 2, CODE('t11c10')],
+      ['public-health-programs', 2, CODE('t23c35')],
+      ['tax-abatements', 3, CODE('t40c57-1')],
+      ['zoning-land-use', 2, CODE('t11c33')],
+    ]);
+    expect(powersOf('counties', SLOPE_COUNTY, 'Slope County Treasurer')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'The treasurer of a public corporation and every other person legally charged with the custody of public funds, which, according to the provisions of this chapter, must be deposited in the Bank of North Dakota or in a depository duly designated as provided in this chapter, promptly upon receipt of such funds, shall deposit the same in such depository.',
+        CODE('t21c04'),
+      ],
+    ]);
+    expect(powersOf('counties', SLOPE_COUNTY, 'Slope County Board of Commissioners')).toEqual([]);
+  });
+
+  it('municipal: a township board zones and levies, its assessor assesses, its clerk has none', () => {
+    // 58-03-11 at 3; 58-06-01(9), 24-06-19, 57-09-04, 58-04-01 and 21-04-05, each 2.
+    expect(cited('municipal', MENOKEN_TOWNSHIP, 'Menoken township Board of Supervisors')).toEqual([
+      ['assessment-appeals', 2, CODE('t57c09')],
+      ['election-administration', 2, CODE('t58c04')],
+      ['local-transport-funding', 2, CODE('t24c06')],
+      ['property-tax-levy', 2, CODE('t58c06')],
+      ['public-fund-investment', 2, CODE('t21c04')],
+      ['zoning-land-use', 3, CODE('t58c03')],
+    ]);
+    expect(cited('municipal', MENOKEN_TOWNSHIP, 'Menoken township Assessor')).toEqual([
+      ['property-assessment', 2, CODE('t57c02')],
+    ]);
+    expect(powersOf('municipal', MENOKEN_TOWNSHIP, 'Menoken township Clerk')).toEqual([]);
+    // A commission city's board zones its own territory (40-47-01) at 3.
+    const fargo = powersOf('municipal', FARGO, 'Fargo city Board of City Commissioners');
+    expect(fargo.find((r) => r[0] === 'zoning-land-use')?.slice(0, 2)).toEqual([
+      'zoning-land-use',
+      3,
+    ]);
+    expect(powersOf('municipal', MAPLETON, 'Mapleton city Governing Body')).toEqual([]);
+  });
+
+  it('schools: a board designates its depositories, the Superintendent sits on two boards', () => {
+    // 15.1-09-33(1), (31), (20); 40-57.1-03(7) at 1 (a nonvoting member); 21-04-15 at 3.
+    const minot = powersOf('schools', MINOT_SCHOOLS, 'Minot Public School District 1 School Board');
+    expect(minot.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 2, CODE('t15-1c09')],
+      ['public-employee-bargaining', 2, CODE('t15-1c09')],
+      ['public-fund-investment', 3, CODE('t21c04')],
+      ['school-governance', 3, CODE('t15-1c09')],
+      ['school-tax-abatements', 1, CODE('t40c57-1')],
+    ]);
+    expect(minot[2]?.[2]).toBe(DEPOSITORIES);
+    // A board on the placeholder entry takes no powers.
+    expect(
+      powersOf('schools', NEDROSE_SCHOOLS, 'Nedrose Public School District 4 School Board'),
+    ).toEqual([]);
+    // 15.1-02-04(1) at 3; art. IX, § 3, 15-03-04 and 15-39.1-05.2(2), each as one member, 2.
+    expect(cited('schools', STATE, 'North Dakota Superintendent of Public Instruction')).toEqual([
+      ['pension-investment', 2, CODE('t15c39-1')],
+      ['public-fund-investment', 2, CODE('t15c03')],
+      ['state-education-policy', 3, CODE('t15-1c02')],
+      ['state-land-leasing', 2, ARTICLE('09')],
+    ]);
+  });
+
+  it('special districts: the water authority, soil supervisors and park commissioners', () => {
+    // 61-24.5-09(9) at 2 (the state water commission sets the project's water payments,
+    // 61-24.3-11); 61-24.5-09(7) and 61-24.5-10 at 3.
+    expect(
+      cited(
+        'special-districts',
+        SOUTHWEST_WATER,
+        'Southwest Water Authority Director, Adams County',
+      ),
+    ).toEqual([
+      ['public-employee-bargaining', 3, CODE('t61c24-5')],
+      ['public-fund-investment', 3, CODE('t61c24-5')],
+      ['water-supply-rates', 2, CODE('t61c24-5')],
+    ]);
+    // 4.1-20-24(1)(c), (q)(1) and 4.1-20-20, each 3.
+    const soil = powersOf(
+      'special-districts',
+      CASS_SOIL,
+      'Cass County Soil Conservation District Supervisor',
+    );
+    expect(soil.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 3, CODE('t04-1c20')],
+      ['public-employee-bargaining', 3, CODE('t04-1c20')],
+      ['soil-water-conservation', 3, CODE('t04-1c20')],
+    ]);
+    expect(soil[0]?.[2]).toBe(
+      'The supervisors may make a general fund tax levy, not exceeding two and one-half mills, for the payment of the expenses of the district',
+    );
+    // 40-49-12(7) and (5), each 3.
+    expect(cited('special-districts', FARGO_PARK, 'Fargo Park District Commissioner')).toEqual([
+      ['property-tax-levy', 3, CODE('t40c49')],
+      ['public-employee-bargaining', 3, CODE('t40c49')],
+    ]);
+  });
+
+  it('courts: a district judge tries every cause and evictions, the Supreme Court sets bail', () => {
+    // Art. VI, § 8 and 47-32-01, each 3.
+    const judgeship = powersOf('courts', STATE, judge('East Central', 7));
+    expect(judgeship.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['bail-and-sentencing', 3, ARTICLE('06')],
+      ['housing-court', 3, CODE('t47c32')],
+    ]);
+    expect(judgeship[1]?.[2]).toBe(
+      'An action of eviction to recover the possession of real estate is maintainable in the proper district court when:',
+    );
+    // 29-08-03.1(1) at 2: the uniform bail schedule.
+    expect(cited('courts', STATE, JUSTICE)).toEqual([['bail-and-sentencing', 2, CODE('t29c08')]]);
+  });
+
+  it('party: a precinct committeeman is a qualified elector of eighteen', () => {
+    // 16.1-03-02(1) requires a qualified elector under 16.1-01-04, whose subsection 1(b) is the
+    // age; the expansion orders rows by kind, so the age row comes first.
+    const offices = officesOf(capture('party'), BURLEIGH_REPUBLICANS);
+    expect(offices.map((o) => o.office_type_id)).toEqual(['party-precinct-committee']);
+    expect(offices[0]?.eligibility?.[0]).toEqual({
+      kind: 'min_age',
+      value: '18',
+      quote: 'Eighteen years or older; and',
+      source_url: CODE('t16-1c01'),
+      confidence: 'low',
+    });
+    expect(offices[0]?.eligibility?.map((row) => row.kind)).toEqual([
+      'min_age',
+      'residency',
+      'residency',
+      'other',
+      'other',
+      'other',
+    ]);
+  });
+});
