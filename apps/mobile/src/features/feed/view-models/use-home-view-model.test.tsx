@@ -12,11 +12,16 @@ import {
   fixtureFeedOffice,
   fixtureFeedData,
   fixtureFeedPage,
+  fixtureFeedPerson,
   fixtureFeedPost,
   fixtureFeedUuid,
   issueSpotlightItem,
+  newFilingItem,
+  personSuggestion,
   postItem,
+  runAgainstItem,
   setLocationItem,
+  suggestedFollowsItem,
 } from '@/lib/optimistic-feed.fixtures';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -26,6 +31,7 @@ import { locationFake } from '@/test/platform/location';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import type * as BreakpointModuleNs from '@/ui/shells/use-breakpoint';
 
 import type { HomeViewModel } from './home.types';
 import { useHomeViewModel } from './use-home-view-model';
@@ -46,6 +52,19 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const tracker = vi.hoisted(() => ({ record: vi.fn(), visibleChanged: vi.fn() }));
 vi.mock('../data/feed-events', () => ({ useFeedEventTracker: () => tracker }));
+// The right column shows at expanded only; a test widens the layout by this switch.
+const layout = vi.hoisted(() => ({ wide: false }));
+type BreakpointModule = typeof BreakpointModuleNs;
+vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
+  const real = await importOriginal<BreakpointModule>();
+  return {
+    ...real,
+    useBreakpoint: () => {
+      const actual = real.useBreakpoint();
+      return layout.wide ? { ...actual, showsRightColumn: true } : actual;
+    },
+  };
+});
 const post = fixtureFeedPost(2);
 const page = fixtureFeedPage([
   postItem(0, post),
@@ -61,6 +80,7 @@ beforeEach(() => {
   writeMeToCache(queryClient.get(), fixtureMe());
 });
 afterEach(() => {
+  layout.wide = false;
   vi.restoreAllMocks();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -77,6 +97,102 @@ function mount(initial: FeedPage = page) {
   return { ...hook, data: () => ready(hook.result.current) };
 }
 const reads = () => stub.requests.filter((r) => r.path === '/v1/feed');
+
+const candidate = fixtureFeedPerson(80);
+const followPath = `/v1/people/${candidate.id}/follow`;
+
+/** The person entry of the feed's suggestions module. */
+function moduleEntry(data: ReturnType<ReturnType<typeof mount>['data']>) {
+  const row = data.items.find((item) => item.kind === 'suggestions');
+  if (row?.kind !== 'suggestions') throw new Error('missing module');
+  const entry = row.people.find((each) => each.kind === 'person');
+  if (entry?.kind !== 'person') throw new Error('missing person');
+  return { row, entry: entry.entry };
+}
+
+it('a person follow from the feed module records one event', async () => {
+  stub.use([
+    { method: 'POST', path: followPath, reply: json(200, {}) },
+    { method: 'DELETE', path: followPath, reply: json(200, {}) },
+  ]);
+  const hook = mount(fixtureFeedPage([suggestedFollowsItem(0, [personSuggestion(candidate)])]));
+  const { row, entry } = moduleEntry(hook.data());
+  act(() => {
+    entry.onToggleFollow?.();
+  });
+  expect(tracker.record).toHaveBeenCalledExactlyOnceWith({
+    snapshotId: row.item.snapshotId,
+    position: row.item.position,
+    itemKey: row.item.key,
+    event: 'follow',
+    value: null,
+  });
+  await waitFor(() => {
+    expect(stub.requests.filter((r) => r.path === followPath).map((r) => r.method)).toEqual([
+      'POST',
+    ]);
+  });
+  await waitFor(() => {
+    expect(hook.client.isMutating()).toBe(0);
+  });
+
+  // Now followed: the press unfollows and reports nothing.
+  tracker.record.mockClear();
+  const followed = moduleEntry(hook.data()).entry;
+  expect(followed.person.viewer.following).toBe(true);
+  act(() => {
+    followed.onToggleFollow?.();
+  });
+  expect(tracker.record).not.toHaveBeenCalled();
+  await waitFor(() => {
+    expect(stub.requests.filter((r) => r.path === followPath).map((r) => r.method)).toEqual([
+      'POST',
+      'DELETE',
+    ]);
+  });
+});
+
+it('a person follow from the right column records nothing', async () => {
+  layout.wide = true;
+  stub.use([
+    {
+      method: 'GET',
+      path: '/v1/suggestions',
+      reply: json(200, { items: [personSuggestion(candidate)], nextCursor: null }),
+    },
+    { method: 'GET', path: '/v1/offices', reply: json(200, { items: [], nextCursor: null }) },
+    { method: 'POST', path: followPath, reply: json(200, {}) },
+  ]);
+  const hook = mount();
+  await waitFor(() => {
+    expect(Array.isArray(hook.data().aside?.suggestions)).toBe(true);
+  });
+  const suggestions = hook.data().aside?.suggestions;
+  const entry = Array.isArray(suggestions) ? suggestions[0] : undefined;
+  if (entry?.kind !== 'person') throw new Error('missing person');
+  act(() => {
+    entry.entry.onToggleFollow?.();
+  });
+  await waitFor(() => {
+    expect(stub.requests.filter((r) => r.path === followPath)).toHaveLength(1);
+  });
+  expect(tracker.record).not.toHaveBeenCalled();
+});
+
+it("a new filing's Report opens the candidacy", () => {
+  const filing = newFilingItem(0, fixtureFeedOffice(81), candidate);
+  const hook = mount(fixtureFeedPage([filing, runAgainstItem(1, fixtureFeedOffice(82))]));
+  const rows = hook.data().items;
+  const filingRow = rows.find((row) => row.item.type === 'new_filing');
+  const officeRow = rows.find((row) => row.item.type === 'run_against');
+  if (filingRow?.kind !== 'office' || officeRow?.kind !== 'office') throw new Error('missing');
+  expect(officeRow.menu.onReport).toBeNull();
+  expect(hook.data().report.target).toBeNull();
+  act(() => {
+    filingRow.menu.onReport?.();
+  });
+  expect(hook.data().report.target).toEqual({ type: 'candidacy', id: filing.candidacy.id });
+});
 
 it('ignores a successful run from a previous session', async () => {
   const hook = mount();

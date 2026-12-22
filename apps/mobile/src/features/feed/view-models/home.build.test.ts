@@ -64,6 +64,7 @@ const BINDERS = createHomeBinders({
     toggleOfficeBookmark: noop,
     toggleLike: noop,
     toggleUserFollow: noop,
+    togglePersonFollow: noop,
     markRunning: noop,
   },
   record: noop,
@@ -391,13 +392,20 @@ describe('home.build', () => {
         sendInMessage: { type: 'office', office: O1 },
       });
     }
-    expect(
-      menuTargetsFor(newFilingItem(0, O1, fixtureFeedPerson(41)), VIEWER_ID).report,
-    ).toBeNull();
     expect(menuTargetsFor(CAROUSEL, VIEWER_ID)).toEqual(none);
     expect(menuTargetsFor(nationwideStoryItem(0, [O1, O2, O3]), VIEWER_ID)).toEqual(none);
     const share = officeShareItem(0, postBy(31, { kind: 'office_share', sharedOffice: O2 }));
     expect(menuTargetsFor(share, VIEWER_ID).share).toEqual({ kind: 'office', office: O2 });
+  });
+
+  it('menu targets of a new filing', () => {
+    const item = newFilingItem(0, O1, fixtureFeedPerson(41));
+    const targets = menuTargetsFor(item, VIEWER_ID);
+    expect(targets.share).toEqual({ kind: 'office', office: O1 });
+    expect(targets.report).toEqual({ type: 'candidacy', id: item.candidacy.id });
+    expect(targets.block).toBeNull();
+    expect(targets.removeTag).toBeNull();
+    expect(targets.delete).toBeNull();
   });
 
   it('blocked authors leave the list', () => {
@@ -439,6 +447,31 @@ describe('home.build', () => {
     ]);
     expect(entries[0]?.kind === 'user' && entries[0].entry.user).toBe(user);
     expect(entries[1]?.kind === 'person' && entries[1].entry.person).toBe(person);
+
+    // The binders receive the module item, or null for the right column.
+    const bound: [string, FeedItem | null][] = [];
+    const bind = {
+      user: (summary: typeof user, item: FeedItem | null) => {
+        bound.push(['user', item]);
+        return BINDERS.user(summary, item);
+      },
+      person: (summary: typeof person, item: FeedItem | null) => {
+        bound.push(['person', item]);
+        return BINDERS.person(summary, item);
+      },
+    };
+    const module = suggestedFollowsItem(3, [userSuggestion(user), personSuggestion(person)]);
+    suggestionEntriesFor(module.suggestions, NO_BLOCKS, bind, module);
+    expect(bound).toEqual([
+      ['user', module],
+      ['person', module],
+    ]);
+    bound.length = 0;
+    suggestionEntriesFor(module.suggestions, NO_BLOCKS, bind, null);
+    expect(bound).toEqual([
+      ['user', null],
+      ['person', null],
+    ]);
   });
 
   it('one event per press, only when turning on', () => {

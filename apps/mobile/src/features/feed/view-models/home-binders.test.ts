@@ -7,9 +7,12 @@ import {
   fixtureFeedPost,
   fixtureFeedUser,
   issueSpotlightItem,
+  newFilingItem,
+  personSuggestion,
   postItem,
   repostItem,
   runAgainstItem,
+  suggestedFollowsItem,
 } from '@/lib/optimistic-feed.fixtures';
 import { fixtureBlockFlow, fixtureReportFlow } from '@/lib/view-models/__fixtures__/social';
 
@@ -44,6 +47,7 @@ function recording(): { input: HomeBinderInput; log: Call[] } {
       toggleOfficeBookmark: spy('toggleOfficeBookmark'),
       toggleLike: spy('toggleLike'),
       toggleUserFollow: spy('toggleUserFollow'),
+      togglePersonFollow: spy('togglePersonFollow'),
       markRunning: spy('markRunning'),
     },
     record: spy('record'),
@@ -373,10 +377,6 @@ describe('createHomeBinders', () => {
     const viewer = fixtureFeedUser(999);
     expect(viewer.id).toBe(VIEWER_ID);
     expect(binders.user(viewer, item).onToggleFollow).toBeNull();
-    const person = fixtureFeedPerson(41);
-    expect(binders.person(person).onToggleFollow).toBeNull();
-    expect(binders.person(person).href).toBe(`/c/${person.slug}`);
-    expect(binders.person({ ...person, rosterOnly: true }).href).toBeNull();
     const other = fixtureFeedUser(22);
     binders.user(other, null).onToggleFollow?.();
     expect(log).toEqual([['toggleUserFollow', other]]);
@@ -386,6 +386,54 @@ describe('createHomeBinders', () => {
       ['record', item, null, 'follow'],
       ['toggleUserFollow', other],
     ]);
+  });
+
+  it('a suggested person is followed, with one event from the feed only', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const person = fixtureFeedPerson(41);
+    const module = suggestedFollowsItem(3, [personSuggestion(person)]);
+    expect(binders.person(person, module).href).toBe(`/c/${person.slug}`);
+    expect(binders.person({ ...person, rosterOnly: true }, module).href).toBeNull();
+
+    binders.person(person, module).onToggleFollow?.();
+    expect(log).toEqual([
+      ['record', module, null, 'follow'],
+      ['togglePersonFollow', person],
+    ]);
+    log.length = 0;
+
+    // Turning a follow off reports nothing.
+    const followed = { ...person, viewer: { following: true } };
+    binders.person(followed, module).onToggleFollow?.();
+    expect(log).toEqual([['togglePersonFollow', followed]]);
+    log.length = 0;
+
+    // The right column has no origin and reports nothing.
+    binders.person(person, null).onToggleFollow?.();
+    expect(log).toEqual([['togglePersonFollow', person]]);
+  });
+
+  it('a new filing reports its candidacy', () => {
+    const { input, log } = recording();
+    const binders = createHomeBinders(input);
+    const item = newFilingItem(2, fixtureFeedOffice(43), fixtureFeedPerson(44));
+    const target = { type: 'candidacy' as const, id: item.candidacy.id };
+    const menu = binders.menu(item, {
+      share: { kind: 'office', office: item.office },
+      report: target,
+      block: null,
+      removeTag: null,
+      delete: null,
+      repost: null,
+      shareToFollowers: null,
+      sendInMessage: null,
+    });
+    expect(menu.onBlock).toBeNull();
+    expect(menu.onRemoveTag).toBeNull();
+    expect(menu.onDelete).toBeNull();
+    menu.onReport?.();
+    expect(log).toEqual([['report', target]]);
   });
 
   it('the prompt keeps the device and leads to the address form', () => {
