@@ -7,23 +7,15 @@ export function StateTreasurer(props: OfficeArtRoles) {
     <G>
       <Path
         fill={props.ink}
-        d="M24 12h48a12 12 0 0 1 12 12v42a12 12 0 0 1-12 12H24a12 12 0 0 1-12-12V24a12 12 0 0 1 12-12m-2 66h12v6a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4zm40 0h12v6a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z"
+        d="M9 47a41 41 0 1 1 82 0 41 41 0 1 1-82 0M6 29h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3m0 25h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3m18 26h52v5a3 3 0 0 1-3 3H27a3 3 0 0 1-3-3z"
       />
+      <Circle cx={50} cy={47} r={31} fill={props.tone} />
       <Path
-        fill={props.tone}
-        d="M27 20h42a7 7 0 0 1 7 7v36a7 7 0 0 1-7 7H27a7 7 0 0 1-7-7V27a7 7 0 0 1 7-7"
+        fill={props.ink}
+        d="M35 47a15 15 0 1 1 30 0 15 15 0 1 1-30 0m12-24a3 3 0 0 1 6 0v48a3 3 0 0 1-6 0ZM27.5 37.5a3 3 0 0 1 3-5l42 24a3 3 0 0 1-3 5Zm3 24a3 3 0 0 1-3-5l42-24a3 3 0 0 1 3 5Z"
       />
-      <Circle cx={41} cy={45} r={13} fill={props.paper} />
-      <Circle cx={41} cy={45} r={8.5} fill={props.ink} />
-      <Circle cx={41} cy={45} r={3} fill={props.paper} />
-      <Path
-        fill={props.paper}
-        d="M65 31a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6 6 6 0 0 1-6-6V37a6 6 0 0 1 6-6"
-      />
-      <Path
-        fill={props.spot}
-        d="M65 33.5a3.5 3.5 0 0 1 3.5 3.5v16a3.5 3.5 0 0 1-3.5 3.5 3.5 3.5 0 0 1-3.5-3.5V37a3.5 3.5 0 0 1 3.5-3.5"
-      />
+      <Circle cx={50} cy={47} r={10} fill={props.paper} />
+      <Circle cx={50} cy={47} r={7} fill={props.spot} />
     </G>
   );
 }

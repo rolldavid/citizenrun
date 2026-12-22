@@ -705,7 +705,17 @@ legislature:
     pay: null
     schedule: 'ky_legislature'
     track_set: 'ky_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=33'
+        quote: 'The legislative power shall be vested in a House of Representatives and a Senate, which, together, shall be styled the "General Assembly of the Commonwealth of Kentucky."'
+        citation: 'Ky. Const. § 29'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=33'
+        quote: 'The legislative power shall be vested in a House of Representatives and a Senate, which, together, shall be styled the "General Assembly of the Commonwealth of Kentucky."'
+        citation: 'Ky. Const. § 29'
     eligibility:
       - kind: 'min_age'
         value: '30'
@@ -784,7 +794,17 @@ legislature:
     pay: null
     schedule: 'ky_legislature'
     track_set: 'ky_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=33'
+        quote: 'The legislative power shall be vested in a House of Representatives and a Senate, which, together, shall be styled the "General Assembly of the Commonwealth of Kentucky."'
+        citation: 'Ky. Const. § 29'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=33'
+        quote: 'The legislative power shall be vested in a House of Representatives and a Senate, which, together, shall be styled the "General Assembly of the Commonwealth of Kentucky."'
+        citation: 'Ky. Const. § 29'
     eligibility:
       - kind: 'min_age'
         value: '24'

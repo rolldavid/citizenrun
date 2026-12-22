@@ -103,4 +103,20 @@ describe('North Dakota nonpartisan mayoral elections', () => {
       resolve(ballot, { ...parse, jurisdictions: [{ ...unit, kind: 'township' }] }),
     ).toBeNull();
   });
+
+  it('places 2026 nd-enr-results nonpartisan city mayoral elections while keeping earlier dates rejected', () => {
+    const enrBallot: ContestTally = {
+      ...ballot,
+      magnitude: null,
+      candidates: ballot.candidates.map((c) => ({ ...c, partyText: null })),
+    };
+    expect(
+      resolveResultContest('ND', enrBallot, '2026-06-09', url, parse, { id: 'nd-enr-results' }),
+    ).toEqual({
+      officeSlug: mayor.slug,
+      party: null,
+      electionKey: null,
+      kind: 'general',
+    });
+  });
 });

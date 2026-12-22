@@ -303,9 +303,35 @@ describe('Indiana statute pass, statewide', () => {
         p.quote !== null,
       ]),
     ).toEqual([['public-fund-investment', 3, true]]);
+    // The Comptroller sits on the State Board of Finance (IC 4-9.1-1-1 through 9) and the
+    // Lieutenant Governor presides over the Senate with a casting vote (Ind. Const. art. 5,
+    // sec. 21).
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
-    expect(powersOf('Indiana State Comptroller')).toEqual([]);
-    expect(powersOf('Lieutenant Governor of Indiana')).toEqual([]);
+    expect(
+      powersOf('Indiana State Comptroller').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote !== null,
+      ]),
+    ).toEqual([
+      ['public-fund-investment', 2, 'https://www.in.gov/comptroller/state-board-of-finance/', true],
+    ]);
+    expect(
+      powersOf('Lieutenant Governor of Indiana').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote !== null,
+      ]),
+    ).toEqual([
+      [
+        'state-legislation',
+        1,
+        'https://www.in.gov/history/about-indiana-history-and-trivia/explore-indiana-history-by-topic/indiana-documents-leading-to-statehood/constitution-of-1851-as-originally-written/article-5-executive',
+        true,
+      ],
+    ]);
     // Each legislative chamber carries Ind. Const. art. 4, sec. 1.
     for (const chamber of merged.template.template.legislature) {
       expect(

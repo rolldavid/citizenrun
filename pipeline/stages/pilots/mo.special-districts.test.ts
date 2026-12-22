@@ -443,9 +443,15 @@ describe('Missouri statute pass, special-district', () => {
     expect(entry('ambulance-district-directors').pay).toEqual({ local: true });
     expect(pay(CLAY_WATER_8)).toEqual([null, null, null, null]);
     expect(pay(EASTERN_CLAY_AMBULANCE)).toEqual([null, null, null, null]);
-    // The three kinds of special road district pay differently (233.060, 233.280.3, 233.420.3)
-    // and the listing cannot tell them apart: not known yet.
-    expect(entry('special-road-district-commissioners').pay).toBeNull();
-    expect(pay(LIBERTY_SPECIAL_ROAD_5)).toEqual([null, null, null, null]);
+    // RSMo § 233.060: special road district commissioners serve without compensation, with
+    // actual necessary expenses reimbursed.
+    expect(entry('special-road-district-commissioners').pay).toMatchObject({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.060',
+      citation: 'RSMo § 233.060',
+    });
+    expect(pay(LIBERTY_SPECIAL_ROAD_5)).toEqual(['none', 0, 'year', 0]);
   });
 });

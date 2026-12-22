@@ -565,6 +565,73 @@ describe('governing-board office type resolution', () => {
       offices: [townOffices[0]],
       resolved: true,
     });
+
+    const stateEdUnit = 'census:990207';
+    const stateEdOffices = [
+      office(
+        'zz-state-ed',
+        stateEdUnit,
+        'state-education-board',
+        'Fixture State Board of Education',
+        9,
+      ),
+    ];
+    expect(resolveBodyOffices({ office_type_ids: ['school-board'] }, stateEdOffices)).toEqual({
+      offices: stateEdOffices,
+      resolved: true,
+    });
+  });
+
+  it('routes meeting_times to a placed executive when board offices are unmodeled and avoids double-counting bodies_no_offices', () => {
+    const unmodeledCounty = 'census:990208';
+    const sheriffOnly = [
+      office('zz-va-sheriff', unmodeledCounty, 'sheriff', 'Fixture County Sheriff'),
+    ];
+    const countyUrl = 'https://www.fixturecounty-va.example.gov/supervisors';
+    const countyPage = stored(
+      countyUrl,
+      '<main><h1>Board of Supervisors</h1><p>Regular meetings are held on the first Tuesday of each month at 7:00 PM.</p></main>',
+    );
+    const countyOut = bodyFacts({
+      bodies: [
+        body(
+          unmodeledCounty,
+          ['county-commission'],
+          'Board of Supervisors',
+          'https://www.fixturecounty-va.example.gov/',
+          [{ url: countyUrl, role: 'home' }],
+        ),
+      ],
+      offices: sheriffOnly,
+      pages: new Map([[countyUrl, countyPage]]),
+      today: TODAY,
+    });
+    expect(countyOut.counts['bodies_no_offices']).toBe(1);
+    expect(countyOut.counts['meeting_times_no_office']).toBeUndefined();
+    expect(countyOut.facts).toEqual([]);
+
+    const mayorCity = 'census:990209';
+    const mayorOnly = [office('zz-mayor-only', mayorCity, 'mayor', 'Fixture City Mayor')];
+    const cityUrl = 'https://www.fixturemayor.example.gov/council';
+    const cityPage = stored(
+      cityUrl,
+      '<main><h1>City Council</h1><p>Regular meetings are held every second Monday at 6:30 PM.</p><table><tr><th>Name</th><th>Title</th></tr><tr><td>Avery Quill</td><td>Mayor</td></tr></table></main>',
+    );
+    const cityOut = bodyFacts({
+      bodies: [
+        body(mayorCity, ['city-council'], 'City Council', 'https://www.fixturemayor.example.gov/', [
+          { url: cityUrl, role: 'members' },
+        ]),
+      ],
+      offices: mayorOnly,
+      pages: new Map([[cityUrl, cityPage]]),
+      today: TODAY,
+    });
+    expect(cityOut.members.map((m) => [m.office_key, m.name])).toEqual([
+      ['zz-mayor-only', 'Avery Quill'],
+    ]);
+    expect(factsOf(cityOut.facts, 'zz-mayor-only')).toEqual({ meeting_times: ['evenings'] });
+    expect(cityOut.counts['meeting_times_no_office']).toBeUndefined();
   });
 
   it('refuses ambiguous multi-type units and never crosses board families or hits non-governing offices', () => {
@@ -647,6 +714,79 @@ describe('link proof', () => {
       fromHeading: true,
     });
     expect(linkProof(TOWN_HOME, [], undefined)).toBeNull();
+  });
+
+  it('matches www/index variants, aria-label links, and falls back past personal-data headings', () => {
+    const targetUrl = 'https://www.fixtureny.example.gov/town-board';
+    const bareLinkPage = stored(
+      'https://fixtureny.example.gov/',
+      '<main><a href="https://fixtureny.example.gov/town-board/index.html" aria-label="Town Board Home"></a></main>',
+    );
+    expect(linkProof(targetUrl, [bareLinkPage], undefined)).toEqual({
+      sourceUrl: bareLinkPage.url,
+      quote: 'Town Board Home',
+      checkedAt: CHECKED,
+      fromHeading: false,
+    });
+
+    const noisyHeadingPage = stored(
+      targetUrl,
+      '<html><head><title>Town Board - Town of Fixture</title></head><body><main><h1>Town Hall - 123 Main St (518) 555-0199</h1><h2>Board of Trustees</h2></main></body></html>',
+    );
+    expect(linkProof(targetUrl, [noisyHeadingPage], noisyHeadingPage)).toEqual({
+      sourceUrl: targetUrl,
+      quote: 'Town Board - Town of Fixture',
+      checkedAt: CHECKED,
+      fromHeading: true,
+    });
+
+    const h2OnlyPage = stored(
+      targetUrl,
+      '<html><head><title>Contact 518-555-0199</title></head><body><main><h2>Village Board of Trustees</h2></main></body></html>',
+    );
+    expect(linkProof(targetUrl, [h2OnlyPage], h2OnlyPage)).toEqual({
+      sourceUrl: targetUrl,
+      quote: 'Village Board of Trustees',
+      checkedAt: CHECKED,
+      fromHeading: true,
+    });
+  });
+
+  it('falls back from an unfetched home page to a fetched members page and skips unfetched bodies', () => {
+    const unit = 'census:990210';
+    const board = office('zz-ny-board', unit, 'township-board', 'Fixture Town Board', 5);
+    const homeUrl = 'https://www.fixtureny2.example.gov/board';
+    const membersUrl = 'https://www.fixtureny2.example.gov/board/members';
+    const membersPage = stored(membersUrl, '<main><h1>Town Board Members</h1></main>');
+
+    const fallbackOut = bodyFacts({
+      bodies: [
+        body(unit, ['township-board'], 'Town Board', 'https://www.fixtureny2.example.gov/', [
+          { url: homeUrl, role: 'home' },
+          { url: membersUrl, role: 'members' },
+        ]),
+      ],
+      offices: [board],
+      pages: new Map([[membersUrl, membersPage]]),
+      today: TODAY,
+    });
+    expect(fallbackOut.counts['body_page_url_no_proof']).toBeUndefined();
+    expect(factsOf(fallbackOut.facts, 'zz-ny-board')).toMatchObject({
+      body_page_url: membersUrl,
+    });
+
+    const unfetchedOut = bodyFacts({
+      bodies: [
+        body(unit, ['township-board'], 'Town Board', 'https://www.fixtureny2.example.gov/', [
+          { url: homeUrl, role: 'home' },
+        ]),
+      ],
+      offices: [board],
+      pages: new Map(),
+      today: TODAY,
+    });
+    expect(unfetchedOut.counts['pages_not_fetched']).toBe(1);
+    expect(unfetchedOut.counts['body_page_url_no_proof']).toBeUndefined();
   });
 });
 

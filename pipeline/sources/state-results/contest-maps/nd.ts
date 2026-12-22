@@ -144,7 +144,7 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'district-court-judge',
-    test: /^(?:judge of the district court(?:,? judgeship)?|district(?: court)? judge)(?: no\.?| #) [1-9]\d?$/u,
+    test: /^(?:judge of the district court(?:(?:,? | - )?judgeship)?|district(?: court)? judge(?:(?:,? | - )?judgeship)?)(?:,? | - )?(?:no\.?|#) ?[1-9]\d?$/u,
     officeTypeId: 'trial-judge',
     title: null,
     place: 'judicial_district',
@@ -179,15 +179,15 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'county-auditor-treasurer',
-    test: new RegExp(`^(?:county )?auditor${SEP}treasurer$`, 'u'),
+    test: new RegExp(`^(?:county )?(?:auditor${SEP}treasurer|treasurer${SEP}auditor)$`, 'u'),
     officeTypeId: null,
-    title: /\bauditor\b.*\btreasurer\b/iu,
+    title: /(?:\bauditor\b.*\btreasurer\b|\btreasurer\b.*\bauditor\b)/iu,
     place: 'county',
   },
   {
     id: 'county-treasurer-recorder-clerk',
     test: new RegExp(
-      `^(?:county )?treasurer${SEP}recorder${SEP}clerk of (?:the )?district court$`,
+      `^(?:county )?treasurer${SEP}recorder${SEP}clerk of (?:the )?(?:district )?court$`,
       'u',
     ),
     officeTypeId: null,
@@ -196,16 +196,19 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'county-treasurer-recorder',
-    test: new RegExp(`^(?:county )?treasurer${SEP}recorder$`, 'u'),
+    test: new RegExp(`^(?:county )?(?:treasurer${SEP}recorder|recorder${SEP}treasurer)$`, 'u'),
     officeTypeId: null,
-    title: /\btreasurer\b.*\brecorder\b/iu,
+    title: /(?:\btreasurer\b.*\brecorder\b|\brecorder\b.*\btreasurer\b)/iu,
     place: 'county',
   },
   {
     id: 'county-recorder-clerk',
-    test: new RegExp(`^(?:county )?recorder${SEP}clerk of (?:the )?district court$`, 'u'),
+    test: new RegExp(
+      `^(?:county )?(?:recorder${SEP}clerk of (?:the )?(?:district )?court|clerk of (?:the )?(?:district )?court${SEP}recorder)$`,
+      'u',
+    ),
     officeTypeId: null,
-    title: /\brecorder\b.*\bclerk\b/iu,
+    title: /(?:\brecorder\b.*\bclerk\b|\bclerk\b.*\brecorder\b)/iu,
     place: 'county',
   },
   {
@@ -224,14 +227,14 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'county-recorder',
-    test: /^(?:county )?recorder$/u,
+    test: /^(?:county )?(?:recorder|register of deeds)$/u,
     officeTypeId: null,
     title: /\brecorder\b/iu,
     place: 'county',
   },
   {
     id: 'county-clerk-of-district-court',
-    test: /^(?:county )?clerk of (?:the )?district court$/u,
+    test: /^(?:county )?clerk of (?:the )?(?:district )?court$/u,
     officeTypeId: null,
     title: /\bclerk of (?:the )?district court\b/iu,
     place: 'county',
@@ -242,6 +245,13 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
     officeTypeId: 'county-commission',
     title: null,
     place: 'county_seat',
+  },
+  {
+    id: 'city-mayor',
+    test: /^(?:president(?:,? | of (?:the )?)?(?:board of )?city commissions?(?:ers)?|city commission president)$/u,
+    officeTypeId: 'mayor',
+    title: null,
+    place: 'city',
   },
   {
     id: 'city-council',
@@ -287,14 +297,14 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'park-commissioner',
-    test: /^(?:park (?:district |board )?(?:commissioner|board(?: member)?|member)|(?:commissioner|member)(?:,?\s*|\s*-\s*)park (?:district|board))$/u,
+    test: /^(?:(?:board of )?park (?:district |board )?(?:commissioners?|board(?: members?)?|members?)|(?:commissioners?|members?)(?:,?\s*|\s*-\s*)park (?:district|board))$/u,
     officeTypeId: 'special-district-other',
-    title: /\bcommissioner\b/iu,
+    title: /\b(?:commissioner|park)\b/iu,
     place: 'special_district',
   },
   {
     id: 'school-board',
-    test: /^(?:(?:member(?:,?\s*|\s*-\s*))?(?:public )?school (?:board|district board)(?: member| director)?|school (?:board )?director|board of education(?: member)?)(?:(?:,? | - )?(?:at[- ]large|rural|city|area \d+|district \d+))?$/u,
+    test: /^(?:(?:member(?:,?\s*|\s*-\s*))?(?:public )?school (?:board|district board)(?: members?| directors?)?|school (?:board )?directors?|(?:rural|city|at[- ]large) school board(?: members?)?|board of education(?: members?)?)(?:(?:,? | - )?(?:at[- ]large|rural|city|area \d+|district \d+))?$/u,
     officeTypeId: 'school-board',
     title: null,
     place: 'school_district',
@@ -309,14 +319,17 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
 ];
 
 /** The contest name a rule reads: normalised, less unexpired, term-length, and nonpartisan tails. */
+const ND_TRAILING_MODIFIER =
+  /(?:\s*-\s*|\s+)(?:nonpartisan|\(nonpartisan\)|full term|\(full term\)|unexpired \d+[- ]year(?: term)?|\d+[- ]year unexpired(?: term)?|unexpired(?: term)?|\(unexpired(?: \d+[- ]year)?(?: term)?\)|\d+[- ]year term|\(\d+[- ]year term\)|short term|\(short term\))$/u;
+
 export function ndContestText(officeText: string): string {
-  return normaliseOfficeText(officeText)
-    .replace(/(?:\s*-\s*|\s+)(?:nonpartisan|\(nonpartisan\))$/u, '')
-    .replace(
-      /(?:\s*-\s*|\s+)(?:unexpired \d+[- ]year term|\d+[- ]year unexpired term|unexpired term|\(unexpired(?: \d+[- ]year)? term\)|\d+[- ]year term|\(\d+[- ]year term\)|short term|\(short term\))$/u,
-      '',
-    )
-    .trim();
+  let text = normaliseOfficeText(officeText);
+  for (let i = 0; i < 3; i += 1) {
+    const next = text.replace(ND_TRAILING_MODIFIER, '').trim();
+    if (next === text) break;
+    text = next;
+  }
+  return text;
 }
 
 /** The district a district text names (`District 9A` as `9A`); null when it names none. */

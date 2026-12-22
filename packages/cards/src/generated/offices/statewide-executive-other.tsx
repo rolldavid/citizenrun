@@ -7,17 +7,17 @@ export function StatewideExecutiveOther(props: OfficeArtRoles) {
     <G>
       <Path
         fill={props.ink}
-        d="M46.5 8a3 3 0 0 1 3 0L85 29.5a2 2 0 0 1-1 3.5H12a2 2 0 0 1-1-3.5Z"
+        d="M12 66h76a2 2 0 0 1 2 2v20H6V72a6 6 0 0 1 6-6m-2-44h62a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H10a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6"
       />
       <Path
         fill={props.tone}
-        d="M47.5 16a1.5 1.5 0 0 1 1 0l20 11a1 1 0 0 1-.5 2H28a1 1 0 0 1-.5-2Z"
+        d="M18 44h68a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H18a6 6 0 0 1-6-6V50a6 6 0 0 1 6-6"
       />
       <Path
-        fill={props.ink}
-        d="M11 35h74a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2m5 9h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m30 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2m15 0h4a2 2 0 0 1 2 2v28h-8V46a2 2 0 0 1 2-2M11 74h74a2 2 0 0 1 2 2v5H9v-5a2 2 0 0 1 2-2m-5 7h84a2 2 0 0 1 2 2v5H4v-5a2 2 0 0 1 2-2"
+        fill={props.paper}
+        d="M22 71h70v12H22a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4m6-22h62v12H28a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4m-8-22h56v12H20a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4"
       />
-      <Path fill={props.spot} d="M42 72V57a6 6 0 0 1 12 0v15z" />
+      <Path fill={props.spot} d="M78 26a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v16l-4-4-4 4Z" />
     </G>
   );
 }

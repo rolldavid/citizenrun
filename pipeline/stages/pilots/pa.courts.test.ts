@@ -555,8 +555,15 @@ describe('Pennsylvania statute pass, court', () => {
       ['zoning-land-use', 2, '42 Pa.C.S. § 762(a)(4)(i)', TITLE_42(7)],
       ['election-rules-enforcement', 2, '42 Pa.C.S. § 762(a)(4)(i)(C)', TITLE_42(7)],
     ]);
-    // A placeholder entry's offices carry no powers (PIPE-expand), so none is written on it.
-    expect(entry('magisterial-district-judge').powers).toEqual([]);
+    // The magisterial district judge placeholder entry carries 42 Pa.C.S. § 1515's summary-offense
+    // and landlord-tenant powers, while its expanded placeholder offices carry no power rows.
+    const MDJ_STATUTE = 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.015.015.000..HTM';
+    expect(powersOf(entry('magisterial-district-judge'))).toEqual([
+      ['bail-and-sentencing', 3, '42 Pa.C.S. § 1515(a)(1)', MDJ_STATUTE],
+      ['housing-court', 3, '42 Pa.C.S. § 1515(a)(2)', MDJ_STATUTE],
+    ]);
+    const alleghenyMdj = office(ALLEGHENY, 'Allegheny County Magisterial District Judge').slug;
+    expect(statute.expand.officePowers.filter((p) => p.office_key === alleghenyMdj)).toEqual([]);
 
     // The expansion writes each entry's rows with its quote and source, in place of the defaults.
     for (const [title, key] of [

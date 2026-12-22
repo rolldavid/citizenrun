@@ -817,9 +817,12 @@ describe('Pennsylvania statute pass, county', () => {
         'low',
       ]),
     );
-    // Northampton's governing body, set by its charter, is a placeholder office: no statute power
-    // is written for it and the expansion gives it no power rows, defaults included.
-    expect(entry('county', 'home-rule-county-governing-body').powers).toEqual([]);
+    // Northampton's governing body, set by its charter, is a placeholder office: its template entry
+    // carries the county commissioners' statute powers while the expanded placeholder office gets
+    // no power rows, defaults included.
+    expect(
+      entry('county', 'home-rule-county-governing-body').powers.map((p) => [p.power, p.relevance]),
+    ).toEqual(COMMISSION);
     const body = mergedOffice(merged, NORTHAMPTON, 'Northampton County Governing Body');
     expect(body.placeholder).toBe(true);
     expect(powersOf(merged, body.slug)).toEqual([]);

@@ -345,7 +345,8 @@ government_types:
           quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
           citation: 'W.S. 22-23-102'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

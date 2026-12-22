@@ -85,7 +85,7 @@ describe('North Carolina ENRS board primary suffixes', () => {
         contestName: 'FIXTURE COUNTY BOARD OF EDUCATION (REP)',
         districtText: null,
         partyText: 'REP',
-        candidates: [{ name: 'Alex Fixture', partyText: 'REP', writeIn: false, votes: 10 }],
+        candidates: [{ name: 'Fixture Candidate', partyText: 'REP', writeIn: false, votes: 10 }],
       }),
     ).toEqual({
       officeSlug: education.slug,
@@ -93,15 +93,16 @@ describe('North Carolina ENRS board primary suffixes', () => {
       party: 'republican',
       electionKey: null,
     });
-    const city = {
-      key: 'census:999997',
-      kind: 'city',
-      name: 'Fixture city',
-      parentKey: county.key,
-    };
+    expect(resolve({}, {}, '2014-05-06')).toEqual({
+      officeSlug: board.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    const city = { key: 'census:999997', kind: 'city', name: 'Fixtureville city', parentKey: null };
     const council = {
-      slug: 'fixture-city-council-001',
-      title: 'Fixture city Council, 001',
+      slug: 'fixture-city-council-1',
+      title: 'Fixtureville city Council, 001',
       jurisdictionKey: city.key,
       districtKey: 'parent_fallback:census:999997:001',
       officeTypeId: 'city-council',
@@ -111,16 +112,15 @@ describe('North Carolina ENRS board primary suffixes', () => {
     expect(
       resolve(
         {
-          contestName: 'CITY OF FIXTURE CITY COUNCIL DISTRICT 01 (DEM)',
+          contestName: 'CITY OF FIXTUREVILLE CITY COUNCIL DISTRICT 01 (DEM)',
           districtText: 'DISTRICT 01',
-          partyText: 'DEM',
-          candidates: [{ name: 'Blair Fixture', partyText: 'DEM', writeIn: false, votes: 12 }],
+          jurisdictionText: 'FIXTURE',
         },
         {
           jurisdictions: [...parse.jurisdictions, city],
           districts: [
             ...parse.districts,
-            { key: council.districtKey, jurisdictionKey: city.key, name: 'Fixture city 001' },
+            { key: council.districtKey, jurisdictionKey: city.key, name: 'Fixtureville city 001' },
           ],
           offices: [...parse.offices, council],
         },

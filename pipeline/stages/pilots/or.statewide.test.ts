@@ -283,8 +283,19 @@ describe('OR statewide family', () => {
         'holds no office under the United States or the state, and is no member of Congress',
       ],
     ]);
-    // No statute read fixes an elected officer's present salary (ORS 292.930).
-    expect(fragment.template.statewide.every((e) => e.pay === null)).toBe(true);
+    // ORS 292.311 fixes the annual salaries of the five statewide executive officers.
+    expect(
+      fragment.template.statewide.map((e) => [
+        e.key,
+        e.pay && 'amount_cents' in e.pay ? e.pay.amount_cents : null,
+      ]),
+    ).toEqual([
+      ['governor', 9860000],
+      ['secretary-of-state', 7700000],
+      ['state-treasurer', 7700000],
+      ['attorney-general', 8220000],
+      ['labor-commissioner', 7700000],
+    ]);
   });
 
   it('the Senate is elected in two classes', () => {
@@ -609,9 +620,19 @@ describe('Oregon statute pass, statewide', () => {
     expect(
       powerRows('Oregon Secretary of State').find((r) => r[0] === 'election-administration')?.[1],
     ).toBe(2);
-    // The chambers keep their national defaults: the constitution gives them no power an id names
-    // beyond lawmaking.
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {
