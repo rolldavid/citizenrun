@@ -20,6 +20,7 @@ import { ctRules } from '@citizenrun/rules/states/ct';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import { appliesTo } from '../expand/offices.ts';
@@ -582,5 +583,184 @@ describe('Connecticut, the full-state check', () => {
     });
     const uncovered = units.filter((unit) => coverage(unit) === 'uncovered');
     expect(uncovered.map((unit) => unit.name)).toEqual([]);
+  });
+});
+
+describe('Connecticut statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed (statewide, municipal,
+  // schools, party, and courts, whose change is a comment only; the counties and special-districts
+  // fragments did not change), each reading on the merged expansion over that family's saved units
+  // the rows the family wrote, worked by hand from its fragment and the section it quotes. An entry
+  // with a `powers` list replaces its type's defaults; an entry with none keeps them, unquoted
+  // (PIPE-data-relevance).
+  const CHAP = (n: string) => `https://www.cga.ct.gov/current/pub/chap_${n}.htm`;
+  const CONSTITUTION = 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf';
+  const HARTFORD_CHARTER =
+    'https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf';
+  const ANDOVER = 'census:161508';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Family, key: string, title: string): PowerRow[] {
+    const run = family(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Family, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Governor appoints the regulators, the Secretary of the State rules on elections', () => {
+    // Art. V, § 2; §§ 38a-7, 31-1, 10-1(b); art. IV, § 15; § 16-2(a).
+    expect(cited('statewide', STATE, 'Governor of Connecticut')).toEqual([
+      ['bail-and-sentencing', 1, CONSTITUTION],
+      ['insurance-rate-review', 1, CHAP('697')],
+      ['labor-law-enforcement', 1, CHAP('556')],
+      ['state-education-policy', 1, CHAP('163')],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, CHAP('277')],
+    ]);
+    // § 9-3(a) twice, both defaults at 2, not 3: the registrars and clerks run the polls, and
+    // chapters 155 to 158 are the Elections Enforcement Commission's.
+    const secretary = powersOf('statewide', STATE, 'Secretary of the State of Connecticut');
+    expect(secretary.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['election-administration', 2, CHAP('141')],
+      ['election-rules-enforcement', 2, CHAP('141')],
+    ]);
+    expect(secretary[1]?.[2]).toBe(
+      "the Secretary's regulations, declaratory rulings, instructions and opinions, if in written form, and any order issued under subsection (b) of this section, shall be presumed as correctly interpreting and effectuating the administration of elections and primaries under this title, except for chapters 155 to 158, inclusive",
+    );
+    // The Comptroller canvasses (art. III, § 7); the type's investment defaults are the
+    // Treasurer's (§§ 3-13d(a), 3-31a), not carried.
+    expect(cited('statewide', STATE, 'Comptroller of Connecticut')).toEqual([
+      ['election-administration', 2, CONSTITUTION],
+    ]);
+    expect(cited('statewide', STATE, 'Treasurer of Connecticut')).toEqual([
+      ['election-administration', 2, CONSTITUTION],
+      ['pension-investment', 2, CHAP('032')],
+      ['public-fund-investment', 3, CHAP('032')],
+    ]);
+    // The Teachers' Retirement Board seats write no list: the type's default stands, unquoted.
+    expect(
+      powersOf(
+        'statewide',
+        STATE,
+        "Teachers' Retirement Board, two active teachers elected by all the members of the system",
+      ),
+    ).toEqual([['pension-investment', 3, null, null]]);
+    // § 10-183l(a)(2): the seats elected in 2029 begin on 1 July 2029.
+    const rule = template.statewide.find(
+      (o) => o.key === 'teachers-retirement-board-active-teachers',
+    )?.term_start?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2029)).toBe('2029-07-01');
+  });
+
+  it('municipal: the registrars appoint the moderators, the clerk prints the absentee ballots', () => {
+    // §§ 9-35(a) and 9-229(a) on every town's registrars.
+    expect(powersOf('municipal', ANDOVER, 'Registrar of voters, Andover town')).toEqual([
+      [
+        'election-administration',
+        2,
+        'The registrars, on the Tuesday of the fifth week before each regular election, shall be in session for the purpose of completing a correct list of all electors who will be entitled to vote at such election.',
+        CHAP('143'),
+      ],
+      [
+        'poll-worker-appointments',
+        3,
+        'The registrars of voters in the several towns and, in towns where there are different registrars for different voting districts, the registrars of voters in such districts shall appoint the moderators of regular and special state and municipal elections in their respective towns or districts.',
+        CHAP('146'),
+      ],
+    ]);
+    // § 9-135b(a); the collector's duty matches no id, and the type has no default.
+    expect(cited('municipal', ANDOVER, 'Town clerk, Andover town')).toEqual([
+      ['election-administration', 2, CHAP('145')],
+    ]);
+    expect(powersOf('municipal', ANDOVER, 'Collector of taxes, Andover town')).toEqual([]);
+    // The Court of Common Council: six rows replace the twelve council defaults.
+    expect(cited('municipal', HARTFORD, 'Court of Common Council member, Hartford city')).toEqual([
+      ['police-jail-budget', 2, HARTFORD_CHARTER],
+      ['property-tax-levy', 2, HARTFORD_CHARTER],
+      ['public-employee-bargaining', 2, HARTFORD_CHARTER],
+      ['rent-tenant-rules', 1, CHAP('098')],
+      ['tax-abatements', 2, CHAP('203')],
+      ['zoning-land-use', 2, HARTFORD_CHARTER],
+    ]);
+    // A constable's entry writes no list: the city-officer default stands, unquoted.
+    expect(powersOf('municipal', HARTFORD, 'Constable, Hartford city')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    // § 9-187a(3): a town clerk elected on 2 November 2027 begins on Monday 3 January 2028.
+    const town = template.government_types.find((t) => t.kind === 'township');
+    const clerk = town?.offices.find((o) => o.key === 'town-clerk')?.term_start?.value;
+    expect(clerk === undefined ? null : termStartDate(clerk, 2027)).toBe('2028-01-03');
+  });
+
+  it('schools: the board bargains and serves without pay', () => {
+    // § 10-220(a) (the wave's) and § 10-153d(b) at 2; no levy and no abatement row.
+    const board = 'Waterbury Board of Education';
+    expect(cited('schools', WATERBURY_SCHOOLS, board)).toEqual([
+      ['public-employee-bargaining', 2, CHAP('166')],
+      ['school-governance', 3, CHAP('170')],
+    ]);
+    // § 10-225: no compensation.
+    const office = officeByTitle(family('schools'), WATERBURY_SCHOOLS, board);
+    expect([
+      office.pay_kind,
+      office.pay_amount_cents,
+      office.pay_period,
+      office.pay_annual_cents,
+      office.pay_max_cents,
+    ]).toEqual(['none', 0, 'year', 0, null]);
+    // Waterbury Charter § 2B-2(b)(3): the members elected in 2027 begin on 1 December 2027.
+    const district = template.government_types.find((t) => t.kind === 'school_district');
+    const rule = district?.offices.find((o) => o.key === 'waterbury-board-of-education')?.term_start
+      ?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2027)).toBe('2027-12-01');
+    // A placeholder board carries no power row (PIPE-expand step 2).
+    expect(
+      powersOf('schools', ANDOVER_SCHOOLS, 'Board of Education, Andover School District'),
+    ).toEqual([]);
+  });
+
+  it('party: a town committee member is a qualified elector on the enrollment list', () => {
+    // § 9-54 in place of the state's common elector row; § 9-406 kept.
+    const office = officeByTitle(
+      family('party'),
+      'party:CT:09170:democratic',
+      'South Central Connecticut Planning Region Democratic Party Town Committee Member',
+    );
+    expect(office.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['min_age', CONSTITUTION],
+      ['registered_voter', CHAP('143')],
+      ['party_member', CHAP('153')],
+    ]);
+    expect(office.eligibility?.[1]?.quote).toBe(
+      'The registrars of voters shall compile separate lists of all qualified electors making application for enrollment according to the declared political preference of such electors.',
+    );
+    // § 9-392's first Monday after the primary is no rule the schema states.
+    expect(template.party_committee.offices[0]?.term_start).toBeNull();
+  });
+
+  it('courts: the judges of probate keep the trial-judge defaults, unquoted', () => {
+    // § 45a-98(a)'s jurisdiction matches no id, so no entry writes a list and the defaults stand.
+    const defaults: PowerRow[] = [
+      ['bail-and-sentencing', 3, null, null],
+      ['housing-court', 2, null, null],
+    ];
+    expect(powersOf('courts', STATE, 'Judge of probate, Tobacco Valley Probate District')).toEqual(
+      defaults,
+    );
+    expect(powersOf('courts', WEST_HARTFORD, 'Judge of probate, West Hartford town')).toEqual(
+      defaults,
+    );
+    // § 45a-18(b)'s Wednesday after the first Monday is no rule the schema states.
+    expect(
+      template.statewide.find((o) => o.key === 'probate-tobacco-valley')?.term_start,
+    ).toBeNull();
   });
 });
