@@ -327,6 +327,34 @@ import {
   missouriManualDue,
   readMissouriManual,
 } from '../sources/state-local-rosters/mo.ts';
+import {
+  AL_COUNTY_OFFICERS,
+  alabamaOfficerTitle,
+  readAlabamaCountyOfficers,
+} from '../sources/state-local-rosters/al-officers.ts';
+import {
+  MT_DISTRICT_CLERKS,
+  montanaDistrictClerkTitle,
+  readMontanaDistrictClerks,
+} from '../sources/state-local-rosters/mt-clerks.ts';
+import {
+  NC_COUNTY_WEBSITES,
+  readNorthCarolinaCountyWebsites,
+} from '../sources/state-local-rosters/nc-websites.ts';
+import {
+  NM_COUNTY_CLERKS,
+  newMexicoClerkTitle,
+  readNewMexicoCountyClerks,
+} from '../sources/state-local-rosters/nm-clerks.ts';
+import {
+  UT_COUNTY_WEBSITES,
+  readUtahCountyWebsites,
+} from '../sources/state-local-rosters/ut-websites.ts';
+import {
+  WY_COUNTY_CLERKS,
+  readWyomingCountyClerks,
+  wyomingClerkTitle,
+} from '../sources/state-local-rosters/wy-clerks.ts';
 import { NC_SOG_FORMS, readNorthCarolinaForms } from '../sources/state-local-rosters/nc.ts';
 import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../sources/state-local-rosters/ny.ts';
 import {
@@ -1531,6 +1559,10 @@ const exactTitles = new Map<
   ...txChairs.map((s) => [s.key, txChairTitle] as const),
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
+  [AL_COUNTY_OFFICERS.key, alabamaOfficerTitle],
+  [MT_DISTRICT_CLERKS.key, montanaDistrictClerkTitle],
+  [NM_COUNTY_CLERKS.key, newMexicoClerkTitle],
+  [WY_COUNTY_CLERKS.key, wyomingClerkTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -4617,6 +4649,7 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   AK: [[AK_COUNCILS.key, readAkCouncils]],
+  AL: [[AL_COUNTY_OFFICERS.key, (ctx) => readAlabamaCountyOfficers(ctx)]],
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
@@ -4655,12 +4688,17 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   MO: [[MO_MANUAL.key, readMissouriManual]],
   MS: [[MS_DIRECTORY.key, readMississippi]],
+  MT: [[MT_DISTRICT_CLERKS.key, (ctx) => readMontanaDistrictClerks(ctx)]],
   KS: ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
   ND: [
     ...ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
     [ND_CITY_WEBSITES.key, (ctx) => readNorthDakotaCityWebsites(ctx)],
   ],
-  NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
+  NC: [
+    [NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)],
+    [NC_COUNTY_WEBSITES.key, (ctx) => readNorthCarolinaCountyWebsites(ctx)],
+  ],
+  NM: [[NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
     [NY_LOCALITY_WEBSITES.key, (ctx) => readNewYorkLocalityWebsites(ctx)],
@@ -4743,6 +4781,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],
   ],
+  UT: [[UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)]],
   VA: [
     [VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)],
     [VA_CIRCUIT.key, readVaCircuit],
@@ -4769,6 +4808,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
     ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
   ],
+  WY: [[WY_COUNTY_CLERKS.key, (ctx) => readWyomingCountyClerks(ctx)]],
 };
 
 /** The class of an error, for a log line: its name only, never its message. */
