@@ -1,6 +1,5 @@
 import { decideFilingMatch, newId, parseName } from '@citizenrun/shared';
 import { NAME_PAIR_NICKNAMES, NAME_PAIRS } from '@citizenrun/shared/testing';
-import type { NamePairFixture } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
@@ -13,7 +12,7 @@ import {
   insertPersonAlias,
   insertPersonMerge,
 } from '../testing/index.ts';
-import { fixtureFiling, zzElection } from './match.fixtures.ts';
+import { fixtureFiling, namePairFiling, namePairWorld, zzElection } from './match.fixtures.ts';
 import type { ZzElection } from './match.fixtures.ts';
 import {
   filingName,
@@ -65,7 +64,7 @@ async function otherOffice(zz: ZzElection): Promise<ZzElection> {
   return zzElection(db, { today: TODAY, jurisdictionId: zz.jurisdictionId, window: 'none' });
 }
 
-async function candidatesFor(zz: ZzElection, filing: ReturnType<typeof fixtureFiling>) {
+async function candidatesFor(zz: { officeId: string }, filing: ReturnType<typeof fixtureFiling>) {
   const name = await filingName(db, filing);
   const pairs = await loadNicknamePairs(db);
   return poolCandidates(db, { officeId: zz.officeId, name, pairs });
@@ -138,42 +137,15 @@ describe('poolCandidates', () => {
   });
 
   describe('every fixture pair against the database', () => {
-    async function poolFor(fixture: NamePairFixture): Promise<ZzElection> {
-      const zz = await zzElection(db, { today: TODAY });
-      if (fixture.person === null) {
-        return zz;
-      }
-      const seat = fixture.sameOffice ? zz : await otherOffice(zz);
-      const count = fixture.twoPeople ? 2 : 1;
-      for (let i = 0; i < count; i += 1) {
-        const personId = await personNamed(fixture.person);
-        await insertOfficeholder(db, { officeId: seat.officeId, personId });
-        if (fixture.notSamePerson) {
-          await insertPersonMerge(db, {
-            kind: 'split',
-            fromPersonId: personId,
-            moved: {
-              candidacy_ids: [],
-              officeholder_ids: [],
-              aliases: [fixture.filing],
-              follower_ids: [],
-              tag_post_ids: [],
-              claim_id: null,
-            },
-          });
-        }
-      }
-      return zz;
-    }
-
     for (const fixture of NAME_PAIRS) {
       it(`row ${String(fixture.id)}: ${fixture.filing} is ${fixture.expected}`, async () => {
         for (const pair of NAME_PAIR_NICKNAMES) {
           const [canonical = '', alias = ''] = pair.split('|');
           await insertGivenNameAlias(db, { canonical, alias, source: 'nicknames' });
         }
-        const zz = await poolFor(fixture);
-        const decision = decideFilingMatch(await candidatesFor(zz, filingOf(fixture.filing)));
+        const world = await namePairWorld(db, fixture);
+        const candidates = await candidatesFor(world, namePairFiling(world, fixture));
+        const decision = decideFilingMatch(candidates);
         expect(decision.decision).toBe(fixture.expected);
         if (decision.decision === 'queue') {
           for (const suggestion of decision.suggested) {

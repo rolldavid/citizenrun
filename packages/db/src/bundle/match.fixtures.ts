@@ -1,5 +1,16 @@
-import { civicId, filingKey } from '@citizenrun/shared';
-import type { AllowedFilingRow, BFiling } from '@citizenrun/shared';
+import {
+  civicId,
+  filingKey,
+  MATCHER_FEATURES,
+  MATCHER_MODEL_NAME,
+  parseName,
+} from '@citizenrun/shared';
+import type {
+  AllowedFilingRow,
+  BFiling,
+  LinearModelFile,
+  MatcherFeature,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
 import type { PgBoss } from 'pg-boss';
@@ -11,12 +22,17 @@ import {
   insertElection,
   insertFilingTrack,
   insertJurisdiction,
+  insertModelVersion,
   insertOffice,
+  insertOfficeholder,
+  insertPerson,
+  insertPersonMerge,
 } from '../testing/index.ts';
 import type { FilingSourceEntry } from './match-staged.ts';
 
 // Test helpers of the match core: staged rows written exactly as the loader writes them
-// (PIPE-loader), fixture filing rows of the state ZZ, and a ZZ office with an election.
+// (PIPE-loader), fixture filing rows of the state ZZ, a ZZ office with an election, the world of
+// one name pair, and filing matcher models.
 
 const DAY_MS = 86_400_000;
 
@@ -191,6 +207,144 @@ export async function zzElection(db: Db, opts: ZzElectionOptions): Promise<ZzEle
     });
   }
   return { jurisdictionId, districtId, officeId, officeSlug, electionId: election.id };
+}
+
+const NAME_PAIR_TODAY = '2027-01-15';
+const NAME_PAIR_ELECTION_DATE = '2027-11-02';
+
+/** The fields of a name-pair fixture row that place its people and stage its filing. */
+export type NamePairRow = {
+  readonly filing: string;
+  readonly person: string | null;
+  readonly sameOffice: boolean;
+  readonly notSamePerson: boolean;
+  readonly twoPeople: boolean;
+};
+
+export type NamePairWorld = {
+  officeId: string;
+  officeSlug: string;
+  electionId: string;
+  electionDate: string;
+  personIds: readonly string[];
+};
+
+/** A fresh ZZ jurisdiction, office, election and track (zzElection) with the row's people placed as the fixture says. */
+export async function namePairWorld(db: Db, row: NamePairRow): Promise<NamePairWorld> {
+  const zz = await zzElection(db, {
+    today: NAME_PAIR_TODAY,
+    electionDate: NAME_PAIR_ELECTION_DATE,
+  });
+  const personIds: string[] = [];
+  if (row.person !== null) {
+    const seat = row.sameOffice
+      ? zz
+      : await zzElection(db, {
+          today: NAME_PAIR_TODAY,
+          jurisdictionId: zz.jurisdictionId,
+          window: 'none',
+        });
+    const parts = parseName(row.person);
+    for (let i = 0; i < (row.twoPeople ? 2 : 1); i += 1) {
+      const person = await insertPerson(db, {
+        name: row.person,
+        firstName: parts.first,
+        middleName: parts.middle,
+        lastName: parts.last,
+        suffix: parts.suffix,
+      });
+      personIds.push(person.id);
+      await insertOfficeholder(db, { officeId: seat.officeId, personId: person.id });
+      if (row.notSamePerson) {
+        await insertPersonMerge(db, {
+          kind: 'split',
+          fromPersonId: person.id,
+          moved: {
+            candidacy_ids: [],
+            officeholder_ids: [],
+            aliases: [row.filing],
+            follower_ids: [],
+            tag_post_ids: [],
+            claim_id: null,
+          },
+        });
+      }
+    }
+  }
+  return {
+    officeId: zz.officeId,
+    officeSlug: zz.officeSlug,
+    electionId: zz.electionId,
+    electionDate: NAME_PAIR_ELECTION_DATE,
+    personIds,
+  };
+}
+
+/** The staged filing of the row's filing text for that world: office_hint the office's slug, raw.election_date the election's. */
+export function namePairFiling(world: NamePairWorld, row: NamePairRow): BFiling {
+  const parts = parseName(row.filing);
+  return fixtureFiling({
+    // Several rows hold the same name: a source per office keeps their filing keys apart.
+    source: `zz-${world.officeSlug}`,
+    office_hint: world.officeSlug,
+    raw: {
+      name: row.filing,
+      first_name: parts.first,
+      middle_name: parts.middle,
+      last_name: parts.last,
+      suffix: parts.suffix,
+      election_date: world.electionDate,
+    },
+  });
+}
+
+const TEST_MATCHER_VERSION = '20270401-abcdef0';
+
+/** A filing_matcher linear-v1 file for tests: every mean 0, scale 1, sign 0; intercept -5 and name_sim 10 unless given. */
+export function testMatcherModel(
+  input: {
+    intercept?: number;
+    coefs?: Partial<Record<MatcherFeature, number>>;
+    version?: string;
+  } = {},
+): LinearModelFile {
+  const coefs: Partial<Record<MatcherFeature, number>> = { name_sim: 10, ...input.coefs };
+  return {
+    format: 'linear-v1',
+    name: MATCHER_MODEL_NAME,
+    version: input.version ?? TEST_MATCHER_VERSION,
+    link: 'logit',
+    intercept: input.intercept ?? -5,
+    features: MATCHER_FEATURES.map((name) => ({
+      name,
+      coef: coefs[name] ?? 0,
+      mean: 0,
+      scale: 1,
+      sign: 0,
+    })),
+    metrics: {},
+  };
+}
+
+/** Inserts a filing_matcher model_versions row through insertModelVersion. */
+export async function insertTestMatcher(
+  db: Db,
+  model: unknown,
+  input: { version?: string; status?: 'candidate' | 'active' | 'retired' } = {},
+): Promise<{ id: string }> {
+  const version = input.version ?? TEST_MATCHER_VERSION;
+  const status = input.status ?? 'active';
+  const row = await insertModelVersion(db, {
+    name: MATCHER_MODEL_NAME,
+    version,
+    objectKey: `models/${MATCHER_MODEL_NAME}/${version}/model.json`,
+    // Any JSON, so a test can store a malformed model.
+    model: model as Record<string, unknown> | null,
+    metrics: {},
+    status,
+    ...(status === 'active' ? { activatedAt: new Date() } : {}),
+  });
+  return { id: row.id };
 }
 
 let noticeBoss: Promise<PgBoss> | null = null;

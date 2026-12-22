@@ -4,7 +4,13 @@ import {
   decideFilingMatch,
   localDateTimeIn,
 } from '@citizenrun/shared';
-import type { CandidacyStatus, JobPayload, Logger, NicknamePairs } from '@citizenrun/shared';
+import type {
+  CandidacyStatus,
+  JobPayload,
+  LinearModelFile,
+  Logger,
+  NicknamePairs,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
@@ -18,6 +24,8 @@ import {
 } from './match-candidacy.ts';
 import { changeRecorderFor } from './match-changes.ts';
 import type { ChangeRecorder } from './match-changes.ts';
+import { readActiveMatcher } from './match-model.ts';
+import type { ActiveMatcher } from './match-model.ts';
 import { resolveElection, resolveOffice } from './match-office.ts';
 import type { OfficeResolution } from './match-office.ts';
 import { filingName, loadNicknamePairs, poolCandidates } from './match-person.ts';
@@ -51,6 +59,12 @@ export type MatchResult = {
   readonly holds: readonly string[];
   readonly failedGates: readonly string[];
   readonly match: MatchCounts;
+  /** The filing matcher the run found: anything but active leaves D-291's rules (L-matcher-model). */
+  readonly matcher: {
+    readonly status: 'none' | 'active' | 'unusable';
+    readonly version: string | null;
+    readonly reason: 'model_missing' | 'bad_model' | null;
+  };
 };
 
 const DATE_ZONE = 'Pacific/Pago_Pago'; // T-candidacy_filings
@@ -76,6 +90,7 @@ type RunContext = {
   readonly enqueue: Enqueue;
   readonly log: Logger | undefined;
   readonly pairs: NicknamePairs;
+  readonly matcher: LinearModelFile | null;
 };
 
 type StateCounts = Omit<MatchCounts, 'results_closed'>;
@@ -391,7 +406,7 @@ async function matchNewKey(
     name,
     pairs: ctx.pairs,
   });
-  const decision = decideFilingMatch(candidates);
+  const decision = decideFilingMatch(candidates, ctx.matcher);
   if (decision.decision === 'queue') {
     const suggested = decision.suggested.map((s) => ({
       person_id: s.personId,
@@ -746,6 +761,14 @@ function byCode(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function matcherOutcome(active: ActiveMatcher): MatchResult['matcher'] {
+  return {
+    status: active.status,
+    version: active.status === 'none' ? null : active.version,
+    reason: active.status === 'unusable' ? active.reason : null,
+  };
+}
+
 /** Applies a loaded bundle's staged filings and certified results (PIPE-filing-match); idempotent by key. */
 export async function matchFilings(
   db: Db,
@@ -754,6 +777,9 @@ export async function matchFilings(
 ): Promise<MatchResult> {
   const today = localDateTimeIn(DATE_ZONE, opts.now).date;
   const { rows, sources } = await readStagedFilings(db, bundleId);
+  const pairs = await loadNicknamePairs(db);
+  // Once per run and outside the state transactions: every state decides with the same matcher.
+  const active = await readActiveMatcher(db);
   const ctx: RunContext = {
     bundleId,
     now: opts.now,
@@ -761,7 +787,8 @@ export async function matchFilings(
     approved: opts.approved,
     enqueue: opts.enqueue,
     log: opts.log,
-    pairs: await loadNicknamePairs(db),
+    pairs,
+    matcher: active.status === 'active' ? active.model : null,
   };
   const fullByState = new Map<string, string[]>();
   for (const s of sources) {
@@ -826,6 +853,7 @@ export async function matchFilings(
     holds,
     failedGates,
     match: totals,
+    matcher: matcherOutcome(active),
   };
 }
 
