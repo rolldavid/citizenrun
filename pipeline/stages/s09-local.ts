@@ -819,6 +819,7 @@ import {
   CO_DENVER_COUNCIL,
   readDenverCouncil,
 } from '../sources/state-local-rosters/co-denver-council.ts';
+import {
   MO_MAPA_PROSECUTORS,
   moMapaProsecutorTitle,
   readMoMapaProsecutors,
@@ -849,6 +850,44 @@ import {
   okOkcTitle,
   readOkcCouncil,
 } from '../sources/state-local-rosters/ok-okc-council.ts';
+import {
+  CA_BOE_OFFICERS,
+  caBoeOfficerTitle,
+  readCaBoeOfficers,
+} from '../sources/state-local-rosters/ca-boe-officers.ts';
+import {
+  FL_DOR_WEBSITES,
+  readFlDorWebsites,
+} from '../sources/state-local-rosters/fl-dor-websites.ts';
+import {
+  SC_SEC_WEBSITES,
+  readScSecWebsites,
+} from '../sources/state-local-rosters/sc-sec-websites.ts';
+import {
+  NM_MUNICIPAL_WEBSITES,
+  readNmMunicipalWebsites,
+} from '../sources/state-local-rosters/nm-municipal-websites.ts';
+import {
+  TX_HARRIS_OFFICIALS,
+  readTxHarrisOfficials,
+  txHarrisOfficialTitle,
+} from '../sources/state-local-rosters/tx-harris-officials.ts';
+import {
+  PA_PHILADELPHIA_COUNCIL,
+  readPaPhiladelphiaCouncil,
+} from '../sources/state-local-rosters/pa-philadelphia-council.ts';
+import {
+  OH_COLUMBUS_COUNCIL,
+  readOhColumbusCouncil,
+} from '../sources/state-local-rosters/oh-columbus-council.ts';
+import {
+  WA_SEATTLE_COUNCIL,
+  readWaSeattleCouncil,
+} from '../sources/state-local-rosters/wa-seattle-council.ts';
+import {
+  LA_NEW_ORLEANS_COUNCIL,
+  readLaNewOrleansCouncil,
+} from '../sources/state-local-rosters/la-new-orleans-council.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -1894,6 +1933,8 @@ const exactTitles = new Map<
   [MO_MAPA_PROSECUTORS.key, moMapaProsecutorTitle],
   [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
   [OK_OKC_COUNCIL.key, okOkcTitle],
+  [CA_BOE_OFFICERS.key, caBoeOfficerTitle],
+  [TX_HARRIS_OFFICIALS.key, txHarrisOfficialTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -5101,6 +5142,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     [CA_COUNTY_ELECTIONS.key, (ctx) => readCaCountyElections(ctx)],
+    [CA_BOE_OFFICERS.key, readCaBoeOfficers],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
     [CA_SF_OFFICIALS.key, readSfOfficials],
     [CA_LA_OFFICIALS.key, readLaCityOfficials],
@@ -5128,6 +5170,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   FL: [
     [FL_DOS.key, () => Promise.resolve(readFloridaDos())],
     [FL_JACKSONVILLE_COUNCIL.key, readJacksonvilleCouncil],
+    [FL_DOR_WEBSITES.key, readFlDorWebsites],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -5145,6 +5188,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
     [LA_MUNICIPAL_MAYORS.key, (ctx) => readLouisianaMunicipalMayors(ctx)],
     [LA_LOCAL_OFFICIALS.key, (ctx) => readLaLocalOfficials(ctx)],
+    [LA_NEW_ORLEANS_COUNCIL.key, readLaNewOrleansCouncil],
   ],
   MD: [
     [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
@@ -5177,7 +5221,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NC_COUNTY_WEBSITES.key, (ctx) => readNorthCarolinaCountyWebsites(ctx)],
     [NC_CHARLOTTE_COUNCIL.key, readCharlotteCouncil],
   ],
-  NM: [[NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)]],
+  NM: [
+    [NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)],
+    [NM_MUNICIPAL_WEBSITES.key, readNmMunicipalWebsites],
+  ],
   NV: [[NV_CLARK_COMMISSION.key, readClarkCommission]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
@@ -5208,6 +5255,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [OH_COURTS.key, readOhCourts],
     [OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)],
     [OH_AG_SHERIFFS.key, readOhAgSheriffs],
+    [OH_COLUMBUS_COUNCIL.key, readOhColumbusCouncil],
     ...ohioCommitteeSources.map((s): DirectoryReader => [
       s.key,
       (ctx) => readOhioCommittee(ctx, s),
@@ -5245,6 +5293,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
           : readPennsylvaniaOfficials(ctx, { session: browser }),
     ],
     [PA_COUNTY_WEBSITES.key, (ctx) => readPennsylvaniaCountyWebsites(ctx)],
+    [PA_PHILADELPHIA_COUNCIL.key, readPaPhiladelphiaCouncil],
   ],
   IL: [
     ...illinoisTownships.map((s): DirectoryReader => [
@@ -5263,6 +5312,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],
     [SC_DNR.key, readScDnr],
+    [SC_SEC_WEBSITES.key, readScSecWebsites],
   ],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [
@@ -5283,6 +5333,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_SOS_COUNTY_WEBSITES.key, readTxCountyWebsites],
     [TX_OCA_ATTORNEYS.key, readTxOcaAttorneys],
     [TX_HOUSTON_COUNCIL.key, readHoustonCouncil],
+    [TX_HARRIS_OFFICIALS.key, readTxHarrisOfficials],
   ],
   UT: [[UT_COUNTY_WEBSITES.key, (ctx) => readUtahCountyWebsites(ctx)]],
   VA: [
@@ -5300,6 +5351,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_DOR_COUNTY_WEBSITES.key, readWaDorCountyWebsites],
     [WA_PDC_OFFICIALS.key, (ctx) => readWaPdcOfficials(ctx)],
+    [WA_SEATTLE_COUNCIL.key, readWaSeattleCouncil],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
     [CLALLAM_PCOS.key, readClallam],
     [CLARK_PCOS.key, readClark],

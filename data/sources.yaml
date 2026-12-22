@@ -41958,3 +41958,237 @@
   notes: 'Verified 2026-12-22: GET /robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Covers 13 Ohio county boards (Ashland, Champaign, Darke, Defiance, Gallia, Geauga, Harrison, Jackson, Medina, Montgomery, Preble, Richland, Shelby) via cmbDistrictCat=21 public screen posts. Maps only reviewed one-to-one 2020 voting districts, withholds split wards/townships and multi-precinct cards, requires fresh report timestamps and active single-seat terms, and drops all address, phone and email fields at parse.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-boe-auditors-tax-collectors
+  kind: crawl_host
+  name: 'California BOE Listing of County Auditors and Tax Collectors'
+  publisher: 'California State Board of Equalization'
+  url: https://www.boe.ca.gov/proptaxes/countycontacts.htm
+  terms_url: https://www.boe.ca.gov/info/conditofuse.htm
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of California county officers published by the California State Board of Equalization. Conditions of Use contain standard privacy and liability notices with no restriction on reading or reusing public officer listings.'
+  licence_spdx: null
+  attribution: 'California State Board of Equalization'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.boe.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.boe.ca.gov/proptaxes/countycontacts.htm',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.boe.ca.gov answered 404 (every path allowed). Reads sitting elected County Auditors (Auditor-Controllers) and County Tax Collectors (Cal. Gov. Code § 24009(a)) plus validated county root websites, strictly excluding appointed charter officers, Director of Finance footnotes (#note8), and Acting entries (#note11). Phone numbers are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dor-county-websites
+  kind: crawl_host
+  name: 'Florida Department of Revenue County Officials Websites Directory'
+  publisher: 'Florida Department of Revenue'
+  url: "https://floridarevenue.com/property/_api/web/lists/GetByTitle('Counties')/items?$SELECT=Title,PALink,TCLink,VABLink&$orderby=Title&$top=100"
+  terms_url: https://floridarevenue.com/Pages/privacy.aspx
+  terms_read_on: 2026-12-22
+  basis: "Official public directory of all 67 Florida counties' Property Appraiser, Tax Collector, and Value Adjustment Board websites published by the Florida Department of Revenue. Privacy Notice explicitly affirms public access under Florida's Government-in-the-Sunshine and Open Government Laws with no scraping or reuse restriction."
+  licence_spdx: null
+  attribution: 'Florida Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [floridarevenue.com]
+  robots_decisions:
+    - {
+        url: "https://floridarevenue.com/property/_api/web/lists/GetByTitle('Counties')/items?$SELECT=Title,PALink,TCLink,VABLink&$orderby=Title&$top=100",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on floridarevenue.com answered 200 and allows /property/_api/web/lists/ (case-sensitive Disallow: */Lists/* does not match lowercase lists). Returns all 67 Florida counties in one JSON request; third-party appraisal aggregator hosts (qpublic.net, novusagenda.com) are excluded.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-sec-county-websites
+  kind: crawl_host
+  name: 'South Carolina State Election Commission County Websites Directory'
+  publisher: 'South Carolina State Election Commission'
+  url: https://scvotes.gov/contact/county-voter-registration-election-offices/
+  terms_url: https://scvotes.gov/about-the-sec/sec-website-privacy-statement/
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of South Carolina county election offices published by the South Carolina State Election Commission. Website Privacy Statement notes public-records status and states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'South Carolina State Election Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SC
+  hosts: [scvotes.gov]
+  robots_decisions:
+    - {
+        url: 'https://scvotes.gov/contact/county-voter-registration-election-offices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on scvotes.gov answered 200 and allows /contact/county-voter-registration-election-offices/. Reads only county headings and validated official county root websites; street addresses, phones, faxes, emails, and appointed director names are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-sos-municipal-websites
+  kind: crawl_host
+  name: 'New Mexico Secretary of State Municipal Websites Directory'
+  publisher: 'New Mexico Secretary of State'
+  url: https://www.sos.nm.gov/voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of New Mexico municipalities published by the New Mexico Secretary of State. Disclaimer states no restriction on automated access, copying, or reuse.'
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NM
+  hosts: [www.sos.nm.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nm.gov/voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.sos.nm.gov allows /voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/. Reads only municipality name, county, and validated municipal root website; appointed clerk names, addresses, phones, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-harris-elected-officials
+  kind: crawl_host
+  name: 'Harris County Elected Officials Directory'
+  publisher: 'Harris County, Texas'
+  url: https://www.harriscountytx.gov/County-Judge-and-Commissioners/Harris-County-Elected-Officials
+  terms_url: https://www.harriscountytx.gov/About/Privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting elected Harris County officials published by Harris County, Texas. Privacy Policy cites the Texas Public Information Act (Tex. Gov. Code ch. 552) with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Harris County, Texas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.harriscountytx.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.harriscountytx.gov/County-Judge-and-Commissioners/Harris-County-Elected-Officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.harriscountytx.gov answered 200 and allows /County-Judge-and-Commissioners/Harris-County-Elected-Officials. Reads all 20 sitting elected executive, commission, row, and precinct constable offices in one request with no personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-philadelphia-council
+  kind: crawl_host
+  name: 'Philadelphia City Council Members Directory'
+  publisher: 'Philadelphia City Council'
+  url: https://phlcouncil.com/council-members/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting Philadelphia City Council members published by the Philadelphia City Council. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Philadelphia City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [phlcouncil.com]
+  robots_decisions:
+    - {
+        url: 'https://phlcouncil.com/council-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on phlcouncil.com answered 200 (Crawl-delay: 10; empty Disallow). Reads only front-face member names, district/at-large seats, and council leadership roles across all 17 sitting members; card-back office addresses, phones, and faxes are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-columbus-council
+  kind: crawl_host
+  name: 'Columbus City Council Directory'
+  publisher: 'City of Columbus, Ohio'
+  url: https://www.columbus.gov/Government/City-Council/Directory
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting Columbus City Council members published by the City of Columbus, Ohio. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'City of Columbus, Ohio'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.columbus.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.columbus.gov/Government/City-Council/Directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.columbus.gov answered 200 and allows /Government/City-Council/Directory. Reads only the 9 sitting councilmembers linked to /Government/City-Council/Councilmembers/ with District 1-9 labels; staff, phones, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-seattle-council
+  kind: crawl_host
+  name: 'Seattle City Council Members Directory'
+  publisher: 'City of Seattle'
+  url: https://www.seattle.gov/council/meet-the-council
+  terms_url: https://www.seattle.gov/terms-of-use
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting Seattle City Council members published by the City of Seattle. Terms of Use cover interactive forums and translations with no restriction on reading or reusing public official listings.'
+  licence_spdx: null
+  attribution: 'City of Seattle'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [www.seattle.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.seattle.gov/council/meet-the-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.seattle.gov answered 200 (Allow: /). Reads only member names and District 1-7 / Position 8-9 titles across all 9 sitting councilmembers; phones and emails inside bio panels are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-new-orleans-council
+  kind: crawl_host
+  name: 'New Orleans City Council Members Directory'
+  publisher: 'New Orleans City Council'
+  url: https://council.nola.gov/councilmembers/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting New Orleans City Council members published by the New Orleans City Council. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'New Orleans City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [council.nola.gov]
+  robots_decisions:
+    - {
+        url: 'https://council.nola.gov/councilmembers/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on council.nola.gov answered 404 (every path allowed). Reads only seat and name headings across all 7 sitting councilmembers (2 At-Large and Districts A-E); emails, phones, faxes, and room addresses are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
