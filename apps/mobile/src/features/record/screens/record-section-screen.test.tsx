@@ -1107,6 +1107,12 @@ describe('RecordSectionScreenView', () => {
     const [signed, vetoed] = rows.map((row) => words(row)[0]);
     expect(signed?.style.cssText).toBe(vetoed?.style.cssText);
     expect(block.querySelectorAll('svg:not([aria-hidden="true"] svg)')).toHaveLength(0);
+    // Each act carries the report control on its own target.
+    executive.latest.forEach((_row, n) => {
+      expect(screen.getByTestId(`record.executive-row-${String(n)}-report`).textContent).toBe(
+        'Report a problem',
+      );
+    });
     // The way to the whole list carries the count the server sent.
     const all = screen.getByTestId('record.executive-all');
     expect(all.textContent).toContain('See all 548 actions');
@@ -1161,6 +1167,12 @@ describe('RecordSectionScreenView', () => {
       'Co-chair, Fixture Subcommittee on Rail.',
     ]);
     expect(service.committees).toHaveLength(3);
+    // Each seat carries the report control on its own target.
+    service.committees.forEach((_seat, n) => {
+      expect(
+        screen.getByTestId(`record.body-0-committees-seat-${String(n)}-report`).textContent,
+      ).toBe('Report a problem');
+    });
     // Both stand in the body's own group, after its as-of line and before the first topic.
     expect(follows(screen.getByTestId('record.as-of'), attendance)).toBe(true);
     expect(follows(committees, screen.getByTestId('record.topic-0'))).toBe(true);

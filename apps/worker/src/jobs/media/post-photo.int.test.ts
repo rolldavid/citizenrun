@@ -1133,3 +1133,56 @@ describe('J-media.process for a post photo', () => {
     expect((await postRow(post.id)).status).toBe('processing');
   });
 });
+
+// OPS-media-trash: a passed or failed photo's original passes through the media trash; a
+// block-list refusal's original leaves nothing there (D-491, D-757).
+describe('J-media.process for a post photo and the media trash', () => {
+  function trashed(key: string, clock: FakeClock): string {
+    return `trash/${clock.now().toISOString().slice(0, 10)}/${key}`;
+  }
+
+  function reasons(): unknown[] {
+    return events('media.deleted').map((line) => line['reason']);
+  }
+
+  it("a passed photo's original moves to the trash", async () => {
+    const clock = new FakeClock();
+    const fixture = await postPhoto(clock, await solidJpeg(1200, 900));
+
+    expect((await run(fixture, { clock })).outcome).toBe('completed');
+
+    expect(fixture.upload.key.startsWith(`incoming/${fixture.author.id}/`)).toBe(true);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(fixture.upload.key, clock)]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it("a failed photo's original moves to the trash", async () => {
+    const clock = new FakeClock();
+    const fixture = await postPhoto(clock, truncated(await solidJpeg(1200, 900)));
+
+    expect((await run(fixture, { clock })).outcome).toBe('completed');
+
+    expect((await postRow(fixture.post.id)).status).toBe('failed');
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(fixture.upload.key, clock)]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(reasons()).toEqual(['cleanup']);
+  });
+
+  it("a block-listed photo's original is deleted at once", async () => {
+    const clock = new FakeClock();
+    const bytes = await solidJpeg(700, 500, { r: 200, g: 30, b: 10 });
+    await insertMediaHashBlock(getTestDb(), { sha256: sha256Of(bytes) });
+    const fixture = await postPhoto(clock, bytes);
+
+    expect((await run(fixture, { clock })).outcome).toBe('completed');
+
+    expect((await postRow(fixture.post.id)).status).toBe('failed');
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(reasons()).toEqual(['restricted']);
+  });
+});

@@ -1,4 +1,8 @@
+import type { NudgeId, PublicPageData } from '@citizenrun/shared';
+
 import type {
+  AppTarget,
+  BeaconTarget,
   Links,
   OpenOutcome,
   PageFontFace,
@@ -15,7 +19,13 @@ export type LinksFakeCall =
   | { op: 'openStoreListing' }
   | { op: 'reloadOnce'; reason: ReloadReason }
   | { op: 'subscribeKeyDown' }
-  | { op: 'fontsReady'; faces: readonly PageFontFace[] };
+  | { op: 'fontsReady'; faces: readonly PageFontFace[] }
+  | { op: 'followAppTarget'; href: string }
+  | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
+  | { op: 'removePublicHero' };
+
+/** A scripted app target: one answer for every path, or a function of the path the code passed. */
+export type ScriptedAppTarget = AppTarget | null | ((path: string) => AppTarget | null);
 
 type KeyListener = (event: PageKeyEvent) => void;
 
@@ -26,15 +36,21 @@ const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
   appSettingsSupported: boolean;
   storeListingSupported: boolean;
+  appPromotionSupported: boolean;
   open: OpenOutcome;
   issuedUrl: OpenOutcome;
   fontsReady: boolean;
+  appTarget: ScriptedAppTarget;
+  publicPageData: PublicPageData | null;
 } = {
   appSettingsSupported: true,
   storeListingSupported: false,
+  appPromotionSupported: false,
   open: 'opened',
   issuedUrl: 'opened',
   fontsReady: true,
+  appTarget: null,
+  publicPageData: null,
 };
 
 export const links: Links = {
@@ -83,6 +99,21 @@ export const links: Links = {
     calls.push({ op: 'fontsReady', faces: [...faces] });
     return Promise.resolve(state.fontsReady);
   },
+  get appPromotionSupported() {
+    return state.appPromotionSupported;
+  },
+  appTarget: (path) =>
+    typeof state.appTarget === 'function' ? state.appTarget(path) : state.appTarget,
+  followAppTarget: (target) => {
+    calls.push({ op: 'followAppTarget', href: target.href });
+  },
+  readPublicPageData: () => state.publicPageData,
+  removePublicHero: () => {
+    calls.push({ op: 'removePublicHero' });
+  },
+  sendBeacon: (nudgeId, target) => {
+    calls.push({ op: 'sendBeacon', nudgeId, target });
+  },
 };
 
 export const linksFake = {
@@ -98,6 +129,27 @@ export const linksFake = {
   },
   setStoreListingSupported: (value: boolean): void => {
     state.storeListingSupported = value;
+  },
+  /** False by default (the phone apps); a test of a web path sets it to true. */
+  get appPromotionSupported(): boolean {
+    return state.appPromotionSupported;
+  },
+  set appPromotionSupported(value: boolean) {
+    state.appPromotionSupported = value;
+  },
+  get storeListingSupported(): boolean {
+    return state.storeListingSupported;
+  },
+  set storeListingSupported(value: boolean) {
+    state.storeListingSupported = value;
+  },
+  /** The answer of appTarget (default null); the function form gets the path the code passed. */
+  scriptAppTarget: (answer: ScriptedAppTarget): void => {
+    state.appTarget = answer;
+  },
+  /** The answer of readPublicPageData (default null), given on every call. */
+  scriptPublicPageData: (answer: PublicPageData | null): void => {
+    state.publicPageData = answer;
   },
   /** The next answers of reloadOnce(reason), in order; the default rule applies once they are used. */
   scriptReloadOnce: (reason: ReloadReason, answers: readonly boolean[]): void => {
@@ -121,8 +173,11 @@ export const linksFake = {
     scriptedReloads.clear();
     state.appSettingsSupported = true;
     state.storeListingSupported = false;
+    state.appPromotionSupported = false;
     state.open = 'opened';
     state.issuedUrl = 'opened';
     state.fontsReady = true;
+    state.appTarget = null;
+    state.publicPageData = null;
   },
 };

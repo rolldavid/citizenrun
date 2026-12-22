@@ -1,5 +1,6 @@
 import { moderationFlags } from '@citizenrun/db';
 import {
+  captureLogs,
   getTestDb,
   getTestObject,
   insertMediaHashBlock,
@@ -292,4 +293,50 @@ describe('J-media.process for a person photo', () => {
     // Turned upright: the 1600 by 1200 original stored a quarter turn reads 1200 by 1600.
     expect([meta.width, meta.height]).toEqual([320, 427]);
   }, 30_000);
+});
+
+// OPS-media-trash: a passed person photo's original passes through the media trash; a block-list
+// refusal's original leaves nothing there (D-491, D-757).
+describe('J-media.process for a person photo and the media trash', () => {
+  function trashed(key: string, clock: FakeClock): string {
+    return `trash/${clock.now().toISOString().slice(0, 10)}/${key}`;
+  }
+
+  function reasons(): unknown[] {
+    return captureLogs()
+      .lines.filter((line) => line.parsed.event === 'media.deleted')
+      .map((line) => line.parsed['reason']);
+  }
+
+  beforeEach(() => {
+    captureLogs().clear();
+  });
+
+  it("a block-listed person photo's original is deleted at once", async () => {
+    const clock = new FakeClock();
+    const bytes = await solidJpeg(900, 600, { r: 30, g: 120, b: 60 });
+    await insertMediaHashBlock(getTestDb(), { sha256: sha256Of(bytes) });
+    const fixture = await personPhotoUpload(clock, bytes);
+
+    expect((await runJob(mediaProcessImage, fixture.payload, { clock })).outcome).toBe('completed');
+
+    expect(await listTestKeys('media', `people/${fixture.person.id}/`)).toEqual([]);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    expect(reasons()).toEqual(['restricted']);
+  });
+
+  it("a passed person photo's original moves to the trash", async () => {
+    const clock = new FakeClock();
+    const fixture = await personPhotoUpload(clock, await solidJpeg(1200, 900));
+
+    expect((await runJob(mediaProcessImage, fixture.payload, { clock })).outcome).toBe('completed');
+
+    expect((await personRow(fixture.person.id)).photoKey).toBe(fixture.key);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(fixture.upload.key, clock)]);
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(reasons()).toEqual(['cleanup']);
+  });
 });

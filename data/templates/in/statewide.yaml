@@ -340,7 +340,12 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'In 2026, major party candidates for statewide office – Secretary of State, State Comptroller, and Treasurer of State – are nominated at their party’s convention and will not appear on the primary election ballot held in May.'
       citation: 'IC 3-8-4-2'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://www.in.gov/tos/'
+        quote: 'The Treasurer of State upholds fiduciary responsibilities while investing and safeguarding public funds, overseeing the management of the state’s financial assets, and providing accurate and timely funding to state and local stakeholders.'
+        citation: 'Office of the Indiana Treasurer of State, IC 4-8.1-2-1'
     pay: null
     pay_range: null
     benefits: null

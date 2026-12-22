@@ -585,7 +585,7 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         input.today < '2027-04-01' &&
         new URL(page.url).host.replace(/^www\./, '') ===
           new URL(body.site).host.replace(/^www\./, '') &&
-        !/(?:archive|minutes|agenda|candidate|former|election|past|histor|foundation|alumni|pta|pto|booster|student|committee|\b20\d{2}\b)/i.test(
+        !/(?:archive|minutes|agenda|candidate|former|election|past|histor|foundation|alumni|pta|pto|booster|student|(?<!school[-_/ ])committee|\b20\d{2}\b)/i.test(
           new URL(page.url).pathname + new URL(page.url).search,
         )
           ? {

@@ -435,10 +435,14 @@ describe('Colorado statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The appellate type has no national default, and no id covers appellate review, rule-making
-    // (art. VI, sec. 21) or the review of redistricting plans: no rows.
-    expect(powersOf('Justice of the Colorado Supreme Court')).toEqual([]);
-    expect(powersOf('Judge of the Colorado Court of Appeals')).toEqual([]);
+    // The appellate courts carry appellate review under Colo. Const. art. VI, § 2 and C.R.S.
+    // § 13-4-102.
+    expect(powersOf('Justice of the Colorado Supreme Court').map((p) => p.power_id)).toEqual([
+      'bail-and-sentencing',
+    ]);
+    expect(powersOf('Judge of the Colorado Court of Appeals').map((p) => p.power_id)).toEqual([
+      'bail-and-sentencing',
+    ]);
     // Denver's probate and juvenile courts get no statute powers (no id covers estates or the
     // children's code), so the trial judge's national defaults stand for them, unquoted.
     for (const key of ['denver-probate-court-judge', 'denver-juvenile-court-judge']) {

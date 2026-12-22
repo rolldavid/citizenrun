@@ -9,6 +9,7 @@ export const SYSTEM_ADMIN_ACTIONS = [
   'admin.bootstrap',
   'legal_hold.create',
   'legal_hold.destroy',
+  'restore.reconcile',
   'admin.break_glass',
 ] as const;
 export type SystemAdminAction = (typeof SYSTEM_ADMIN_ACTIONS)[number];

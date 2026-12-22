@@ -187,12 +187,17 @@ function textOf(value: unknown): string | null {
 }
 
 /**
- * A primary contest's party, as its text ends: `... - Democratic Party`, or a county site's party
- * code (`County Commissioner 5th District - DEM`, `Sheriff - Rep`).
+ * A primary contest's party, as its text ends: `... - Democratic Party`, `... - Democratic`,
+ * a county site's party code (`County Commissioner 5th District - DEM`, `Sheriff - Rep`),
+ * or a parenthesized party marker (`State Representative District 34 (DEM)`).
  */
-const CONTEST_PARTY = /\s-\s([^-]*\S\s+Party|DEM|Dem|REP|Rep)$/u;
+const CONTEST_PARTY =
+  /(?:\s-\s([^-]*\S\s+Party|Democratic|Republican|Libertarian|DEM|Dem|REP|Rep|LIB|Lib)|\s\((Democratic|Republican|Libertarian|DEM|Dem|REP|Rep|LIB|Lib)\))$/u;
 /** A party code a choice of a primary carries, in the forms CONTEST_PARTY reads. */
-const CHOICE_PARTY = /^(?:[^-]*\S\s+Party|DEM|Dem|REP|Rep)$/u;
+const CHOICE_PARTY =
+  /^(?:[^-]*\S\s+Party|Democratic|Republican|Libertarian|DEM|Dem|REP|Rep|LIB|Lib)$/u;
+/** Leading party prefix used by some county primary exports (`DEM Tax Collector ...`). */
+const LEADING_CONTEST_PARTY = /^(DEM|Dem|REP|Rep)\s+/u;
 /** An election the export names a primary or a primary runoff (`2022 Primary`, `MAY 2018 PRIMARY RUNOFF`). */
 const PRIMARY_ELECTION = /\bprimary\b/iu;
 /** A named write-in choice: `Jane Doe (Write-In)`. */
@@ -272,9 +277,15 @@ export function parseClarityDetailXml(
       throw new ResultsFormatError(source, 'a contest has no name');
     }
     const voteFor = countCell(source, attr(contest, 'voteFor'));
+    const partyMatch = CONTEST_PARTY.exec(contestName);
+    const trailingParty = partyMatch?.[1] ?? partyMatch?.[2] ?? null;
+    const leadingParty =
+      trailingParty === null && electionLabel !== null && PRIMARY_ELECTION.test(electionLabel)
+        ? (LEADING_CONTEST_PARTY.exec(contestName)?.[1] ?? null)
+        : null;
     const accumulator = new ContestAccumulator(contestName, {
       districtText: null,
-      partyText: CONTEST_PARTY.exec(contestName)?.[1] ?? null,
+      partyText: trailingParty ?? leadingParty,
       electionLabel,
     });
     const countyVotes = new Map<string, number>();

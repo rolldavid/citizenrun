@@ -1866,6 +1866,12 @@ function seatOf(over: Partial<CommitteeSeatView> = {}): CommitteeSeatView {
     conflict: false,
     checkedAt: CHECKED_AT,
     line: line('record.committee_chair', { committee: 'Fixture Committee on Ways and Means' }),
+    underReview: false,
+    reportTarget: {
+      targetType: 'committee_assignment',
+      targetKey:
+        'zz-senate-ways-and-means|openstates:ocd-person/00000000-0000-4000-8000-00000000d001',
+    },
     ...over,
   };
 }
@@ -1926,6 +1932,8 @@ function actionOf(over: Partial<ExecutiveActionRow> = {}): ExecutiveActionRow {
       identifier: 'ZZ 141',
       title: 'An act concerning fixture program 141',
     }),
+    underReview: false,
+    reportTarget: { targetType: 'executive_action', targetKey: 'exec:ZZ:bill_signed:141' },
     ...over,
   };
 }
@@ -2016,6 +2024,7 @@ describe('presentCommitteeList', () => {
             },
           ],
           report,
+          underReview: null,
         },
         {
           key: 'zz-senate-ways-and-means:1',
@@ -2028,6 +2037,7 @@ describe('presentCommitteeList', () => {
             },
           ],
           report: null,
+          underReview: null,
         },
       ],
       testID: 'record.body-0-committees',
@@ -2048,6 +2058,27 @@ describe('presentCommitteeList', () => {
       'legislature.example.org',
       'roster.example.org',
     ]);
+  });
+
+  it('a held seat is the notice alone, with no source and no report control', () => {
+    const held = seatOf({ underReview: true, line: line('record.under_review', {}) });
+    const report = vi.fn<(seat: CommitteeSeatView) => ReportControl>(() => ({
+      label: 'Report a problem',
+      onPress: vi.fn<() => void>(),
+    }));
+    const { props, dropped } = presentCommitteeList([held], t, ctx, { report, testID: 'x.y' });
+    expect(dropped).toBe(0);
+    expect(props?.seats).toEqual([
+      {
+        key: 'zz-senate-ways-and-means:0',
+        line: 'Under review',
+        parent: null,
+        sources: [],
+        report: null,
+        underReview: 'Under review',
+      },
+    ]);
+    expect(report).not.toHaveBeenCalled();
   });
 
   it('a template this build lacks drops the line and counts it', () => {

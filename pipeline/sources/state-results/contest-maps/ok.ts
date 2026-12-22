@@ -9,12 +9,20 @@ const STATEWIDE = new Map<string, readonly [string, string]>([
   ['for governor', ['governor', 'governor of oklahoma']],
   ['for lieutenant governor', ['statewide-executive-other', 'lieutenant governor of oklahoma']],
   ['for attorney general', ['attorney-general', 'attorney general of oklahoma']],
+  [
+    'for state auditor and inspector',
+    ['statewide-executive-other', 'state auditor and inspector of oklahoma'],
+  ],
   ['for commissioner of labor', ['labor-commissioner', 'commissioner of labor of oklahoma']],
   ['for corporation commissioner', ['utility-commission', 'corporation commissioner']],
   ['for insurance commissioner', ['insurance-commissioner', 'insurance commissioner of oklahoma']],
   ['for state treasurer', ['state-treasurer', 'state treasurer of oklahoma']],
   [
     'for superintendent of public instruction',
+    ['state-education-board', 'state superintendent of public instruction'],
+  ],
+  [
+    'for state superintendent of public instruction',
     ['state-education-board', 'state superintendent of public instruction'],
   ],
 ]);
@@ -43,7 +51,8 @@ function statewide(parse: ParseContext, type: string, title: string): string | n
 
 function local(parse: ParseContext, name: string, place: string): string | null {
   if (/^[a-z][a-z .'-]* county$/u.test(place)) {
-    const commissioner = /^for county commissioner district no\. ([1-3])$/u.exec(name);
+    const commissioner =
+      /^for county commissioner district (?:no\. )?([1-3])(?: \(unexpired term\))?$/u.exec(name);
     if (commissioner?.[1]) {
       const district = commissioner[1];
       return one(
@@ -54,7 +63,19 @@ function local(parse: ParseContext, name: string, place: string): string | null 
           normaliseOfficeText(o.title) === `${place} commissioner, district ${district}`,
       );
     }
-    const county = /^for county (assessor|treasurer|sheriff)(?: \(unexpired term\))?$/u.exec(name);
+    const courtClerk = /^for (?:county )?court clerk(?: \(unexpired term\))?$/u.exec(name);
+    if (courtClerk) {
+      return one(
+        parse,
+        'county-row-other',
+        (o) =>
+          /^tiger:county:40\d{3}$/u.test(o.districtKey) &&
+          normaliseOfficeText(o.title) === `${place} court clerk`,
+      );
+    }
+    const county = /^for county (assessor|clerk|treasurer|sheriff)(?: \(unexpired term\))?$/u.exec(
+      name,
+    );
     if (county?.[1]) {
       const role = county[1];
       return one(
@@ -65,6 +86,80 @@ function local(parse: ParseContext, name: string, place: string): string | null 
           normaliseOfficeText(o.title) === `${place} ${role}`,
       );
     }
+  }
+
+  const mayor = /^for mayor(?: \(unexpired term\))? (city|town) of ([a-z][a-z .'-]*)$/u.exec(name);
+  if (mayor?.[1] && mayor[2]) {
+    const [, kind, muni] = mayor;
+    if (place !== `${kind} of ${muni}`) return null;
+    return one(
+      parse,
+      'mayor',
+      (o) =>
+        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+        normaliseOfficeText(o.title) === `${muni} ${kind} mayor`,
+    );
+  }
+
+  const cityAuditor = /^for city auditor(?: \(unexpired term\))? city of ([a-z][a-z .'-]*)$/u.exec(
+    name,
+  );
+  if (cityAuditor?.[1]) {
+    const city = cityAuditor[1];
+    if (place !== `city of ${city}`) return null;
+    return one(
+      parse,
+      'city-officer',
+      (o) =>
+        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+        normaliseOfficeText(o.title) === `${city} city city auditor`,
+    );
+  }
+
+  const townOfficer =
+    /^for town (clerk|treasurer)(?: \(unexpired term\))? town of ([a-z][a-z .'-]*)$/u.exec(name);
+  if (townOfficer?.[1] && townOfficer[2]) {
+    const [, role, town] = townOfficer;
+    if (place !== `town of ${town}`) return null;
+    return one(
+      parse,
+      'city-officer',
+      (o) =>
+        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+        normaliseOfficeText(o.title) === `${town} town town ${role}`,
+    );
+  }
+
+  const townBoard =
+    /^for (?:board of trustees|trustee)(?: \(unexpired term\))? town of ([a-z][a-z .'-]*)$/u.exec(
+      name,
+    );
+  if (townBoard?.[1]) {
+    const town = townBoard[1];
+    if (place !== `town of ${town}`) return null;
+    return one(
+      parse,
+      'city-council',
+      (o) =>
+        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+        normaliseOfficeText(o.title) === `${town} town board of trustees`,
+    );
+  }
+
+  const wholeCouncil =
+    /^for (?:city )?council(?: member)?(?: at[- ]large)?(?: \(unexpired term\))? city of ([a-z][a-z .'-]*)$/u.exec(
+      name,
+    );
+  if (wholeCouncil?.[1]) {
+    const city = wholeCouncil[1];
+    if (place !== `city of ${city}`) return null;
+    return one(
+      parse,
+      'city-council',
+      (o) =>
+        /^tiger:place:40\d{5}$/u.test(o.districtKey) &&
+        normaliseOfficeText(o.title) === `${city} city city council`,
+    );
   }
 
   const council =
@@ -122,7 +217,8 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     return one(parse, type, (o) => o.jurisdictionKey === 'state:OK' && o.districtKey === district);
   }
 
-  const associate = /^for associate district judge ([a-z][a-z .'-]* county)$/u.exec(name);
+  const associate =
+    /^for associate district judge ([a-z][a-z .'-]* county)(?: \(unexpired term\))?$/u.exec(name);
   if (associate?.[1]) {
     const title = `${associate[1]} associate district judge`;
     return one(
@@ -132,7 +228,10 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
         /^tiger:county:40\d{3}$/u.test(o.districtKey) && normaliseOfficeText(o.title) === title,
     );
   }
-  const judge = /^for district judge district ([1-9]\d?), office ([1-9]\d?)$/u.exec(name);
+  const judge =
+    /^for district judge district ([1-9]\d?), office ([1-9]\d?)(?: \(unexpired term\))?$/u.exec(
+      name,
+    );
   if (!judge?.[1] || !judge[2]) return null;
   const key = `county_union:OK:court-district-${judge[1]}`;
   const title = `district judge, district ${judge[1]}, office ${judge[2]}`;
@@ -140,8 +239,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     parse,
     'trial-judge',
     (o) =>
-      o.jurisdictionKey === 'state:OK' &&
-      (o.districtKey === key || o.districtKey.startsWith(`${key}-offices-`)) &&
-      normaliseOfficeText(o.title) === title,
+      normaliseOfficeText(o.title) === title &&
+      ((o.jurisdictionKey === 'state:OK' &&
+        (o.districtKey === key || o.districtKey.startsWith(`${key}-offices-`))) ||
+        /^tiger:county:40\d{3}$/u.test(o.districtKey)),
   );
 }

@@ -503,7 +503,12 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: 'pension-investment'
+            relevance: 2
+            source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true'
+            quote: 'Any city which creates a pension fund in accordance with this subchapter shall establish a pension board consisting of the mayor, the city controller, the superintendent of finance, two employees to be chosen by the employees contributing to the pension fund'
+            citation: '11 Pa.C.S. § 14341(a) (the pension board invests the pension fund, § 14347)'
         pay: null
         pay_range: null
         benefits: null

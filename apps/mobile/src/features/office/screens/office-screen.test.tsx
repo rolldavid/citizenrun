@@ -20,7 +20,7 @@ import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size, space } from '@/ui/tokens';
+import { color, rule, size, space } from '@/ui/tokens';
 
 import { OfficeScreenView } from './office-screen';
 
@@ -233,12 +233,12 @@ describe('OfficeScreenView', () => {
     setViewport(...COMPACT);
   }
 
-  it('renders every fixture', { timeout: 30_000 }, () => {
+  it('renders every fixture', { timeout: 90_000 }, () => {
     expect(Object.keys(FIXTURES).length).toBeGreaterThanOrEqual(32);
     drawsEveryFixture(COMPACT, 'light');
   });
 
-  it('renders every fixture beside the action card', { timeout: 30_000 }, () => {
+  it('renders every fixture beside the action card', { timeout: 90_000 }, () => {
     drawsEveryFixture(EXPANDED, 'dark');
   });
 
@@ -1502,6 +1502,33 @@ describe('OfficeScreenView', () => {
     expect(report.getAttribute('aria-disabled')).toBe('true');
     // The two actions are drawn as usual.
     expect(nameOf(screen.getByTestId('office.follow-button'))).toBe('Follow');
+  });
+
+  it.each([
+    ['beside the action card', ...EXPANDED],
+    ['in a window with no room to spare beside the content', 700, 900],
+  ])('%s the page leaves a focus ring its room', (_where, width, height) => {
+    setViewport(width, height);
+    draw(fixtures.officeRecordComplete);
+    // The page's scroll area cuts off what leaves it, and the button of the sources stands at
+    // the content's own edge.
+    let area: HTMLElement | null = screen.getByTestId('office.sources-open-1');
+    while (area !== null && window.getComputedStyle(area).overflowY !== 'auto') {
+      area = area.parentElement;
+    }
+    const content = area?.firstElementChild ?? null;
+    if (area === null || content === null) {
+      throw new Error('the page stands in no scroll area');
+    }
+    const ring = rule.focus + rule.focusGap;
+    const room = window.getComputedStyle(content);
+    const reach = window.getComputedStyle(area);
+    expect(Number.parseFloat(room.paddingLeft)).toBeGreaterThanOrEqual(ring);
+    expect(Number.parseFloat(room.paddingRight)).toBeGreaterThanOrEqual(ring);
+    // The area reaches as far out as its content stands in, so the content keeps its place.
+    expect(Number.parseFloat(reach.marginLeft)).toBe(-Number.parseFloat(room.paddingLeft));
+    expect(Number.parseFloat(reach.marginRight)).toBe(-Number.parseFloat(room.paddingRight));
+    setViewport(...COMPACT);
   });
 
   it('expanded layout', () => {

@@ -3722,7 +3722,17 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://supreme.courts.ca.gov/about-court/court-and-judicial-branch
+        quote: The Constitution also directs the high court to review all cases in which a judgment of death has been pronounced by the trial court (Cal. Const., art. VI, § 11). Under state law, these cases are automatically appealed directly from the trial court to the Supreme Court (Pen. Code, § 1239(b)).
+        citation: Cal. Const. art. VI, § 11; Cal. Penal Code § 1239(b)
+      - power: utility-rates
+        relevance: 1
+        source_url: https://supreme.courts.ca.gov/about-court/court-and-judicial-branch
+        quote: The only other matters coming directly to the Supreme Court are appeals from decisions of the Public Utilities Commission.
+        citation: Supreme Court of California, The Court and the Judicial Branch (Cal. Pub. Util. Code § 1756)
     pay: null
     pay_range: null
     benefits: null
@@ -3780,7 +3790,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -3839,7 +3854,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -3898,7 +3918,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -3957,7 +3982,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -4016,7 +4046,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null
@@ -4075,7 +4110,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://appellate.courts.ca.gov/about-courts/what-appellate-court-justices-do
+        quote: In cases other than death penalty appeals, a party seeks appellate review in the Court of Appeal. After the Court of Appeal has made its decision, a party may seek review in the California Supreme Court. Death penalty appeals are decided only by the Supreme Court, not by the courts of appeal. Thousands of cases are appealed in California every year. They include criminal convictions
+        citation: California Courts of Appeal, What Appellate Court Justices Do (Cal. Const. art. VI, § 11)
     pay: null
     pay_range: null
     benefits: null

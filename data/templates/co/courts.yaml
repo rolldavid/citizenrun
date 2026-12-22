@@ -41,7 +41,12 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-00.pdf'
+        quote: 'Appellate review by the supreme court of every final judgment of the district courts, the probate court of the city and county of Denver, and the juvenile court of the city and county of Denver shall be allowed'
+        citation: 'Colo. Const. art. VI, § 2(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -115,7 +120,12 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-13.pdf'
+        quote: 'the court of appeals shall have initial jurisdiction over appeals from final judgments of, and interlocutory appeals of certified questions of law in civil cases pursuant to section 13-4-102.1 from, the district courts'
+        citation: 'C.R.S. § 13-4-102(1)'
     pay: null
     pay_range: null
     benefits: null

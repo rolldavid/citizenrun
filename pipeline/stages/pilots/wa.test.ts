@@ -560,7 +560,9 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'county-prosecuting-attorney': ['charging-decisions'], // RCW 36.27.020
   'county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
   'county-treasurer': ['public-fund-investment'], // RCW 36.29.020
+  'town-mayor': ['police-jail-budget', 'public-employee-bargaining'], // RCW 35.27.240, 35.27.070
   'town-council': ['property-tax-levy', 'zoning-land-use'], // RCW 35.27.370, 35.63.080
+  'town-treasurer': ['public-fund-investment'], // RCW 35.27.170
   'spokane-council-president': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'], // RCW 35.22.280, 35.63.080
   'spokane-council-position-1': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
   'spokane-council-position-2': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
@@ -575,6 +577,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'water-sewer-commissioner': ['water-supply-rates'], // RCW 57.08.081
   'conservation-supervisor': ['soil-water-conservation'], // RCW 89.08.220
   'port-commissioner': ['property-tax-levy'], // RCW 53.36.020
+  'park-commissioner': ['property-tax-levy'], // RCW 36.69.140
   'cemetery-commissioner': ['property-tax-levy'], // RCW 68.52.290
 };
 

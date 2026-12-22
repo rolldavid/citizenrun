@@ -188,12 +188,12 @@ function stateGroup(state: string, matched: boolean): Group {
   const host = matched ? 'ethics.example.org' : 'disclosure.example.org';
   const lines = [
     ROWS.stateRow.line,
-    'Fixture Organization B $4,000 (2 contributions)',
-    'Fixture Organization C $5,000 (1 contribution)',
+    'Fixture Organization B $4,000 (5 contributions)',
+    'Fixture Organization C $5,000 (6 contributions)',
   ];
   if (!matched) {
     lines.push(
-      'Fixture Organization D $6,000 (3 contributions)',
+      'Fixture Organization D $6,000 (7 contributions)',
       'Fixture Organization E reported spending $8,000 supporting Dana Fixture, Tuesday, July 1, 2025 to Wednesday, December 31, 2025. Independent spending is not a contribution to any candidate.',
     );
   }
