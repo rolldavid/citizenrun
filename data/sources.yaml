@@ -38738,7 +38738,7 @@
   ci_status: unknown
   state: CT
   hosts: [waterburyct.org]
-  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's size limit, so stage 3 records its quotes as fetch errors (too_large). The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
+  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's 20 MB page limit; no smaller official copy was found, so stage 3 reads it with the larger cap of pipeline/templates/ground.ts. The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
 
