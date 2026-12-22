@@ -217,6 +217,8 @@ function unitFamily(unit: DiscoveryUnit, normalized: string): DomainFamily | nul
     case 'elsd':
     case 'scsd':
       return 'School District';
+    case undefined:
+      break;
   }
   const county = extractCountyDesignator(normalized);
   if (county !== null && county.designator !== 'borough') return 'County';

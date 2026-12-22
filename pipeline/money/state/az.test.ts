@@ -765,7 +765,9 @@ describe('the az-sos exports and the source', () => {
         postFetcher.urls.push(req.url);
         if (req.url === targetUrl) {
           postHits += 1;
-          await consume(Readable.from([encodeWide(INCOME['3101']!)]), {
+          const rows = INCOME['3101'];
+          if (rows === undefined) throw new Error('missing fixture INCOME[3101]');
+          await consume(Readable.from([encodeWide(rows)]), {
             status: 200,
             contentType: 'text/csv',
             etag: null,
