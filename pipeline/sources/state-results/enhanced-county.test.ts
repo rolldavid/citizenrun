@@ -232,4 +232,168 @@ describe('Enhanced Voting countywide results', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('places Idaho countywide sheriff/prosecutor, nov2025 local elections, and statewide ID Enhanced Voting exports', () => {
+    const sheriffOffice = {
+      ...id.office,
+      slug: 'fixture-sheriff',
+      title: 'Ada County Sheriff',
+      officeTypeId: 'sheriff',
+    };
+    const boiseCity = {
+      key: 'census:1608830',
+      name: 'Boise City city',
+      kind: 'city' as const,
+      folded: 'boise city city',
+      active: true,
+      countyGeoids: ['16001'],
+    };
+    const boiseMayor = {
+      slug: 'id-boise-mayor',
+      title: 'Boise City city Mayor',
+      officeTypeId: 'mayor',
+      jurisdictionKey: boiseCity.key,
+      districtKey: 'tiger:place:1608830',
+      placeholder: false,
+      seats: 1,
+    };
+    const westAda = {
+      key: 'census:1699002',
+      name: 'West Ada School District 2',
+      kind: 'school_district' as const,
+      folded: 'west ada school district 2',
+      active: true,
+      countyGeoids: ['16001'],
+    };
+    const westAdaZone2 = {
+      slug: 'id-west-ada-zone-2',
+      title: 'West Ada School District 2 Board of Trustees, Zone 2',
+      officeTypeId: 'school-board',
+      jurisdictionKey: westAda.key,
+      districtKey: 'parent_fallback:census:1699002:zone-2',
+      placeholder: false,
+      seats: 1,
+    };
+    const usHouse1 = {
+      slug: 'id-us-house-1',
+      title: 'U.S. Representative, Congressional District 1',
+      officeTypeId: 'us-house',
+      jurisdictionKey: 'state:ID',
+      districtKey: 'tiger:cd:1601',
+      placeholder: false,
+      seats: 1,
+    };
+    const localParse: ParseContext = {
+      ...id.parse,
+      jurisdictions: [
+        ...id.parse.jurisdictions,
+        { key: boiseCity.key, name: boiseCity.name, kind: 'city', parentKey: null },
+        { key: westAda.key, name: westAda.name, kind: 'school_district', parentKey: null },
+      ],
+      offices: [...id.parse.offices, sheriffOffice, boiseMayor, westAdaZone2, usHouse1],
+      elections: [
+        ...id.parse.elections,
+        {
+          key: 'sheriff-primary',
+          officeSlug: sheriffOffice.slug,
+          kind: 'primary',
+          party: 'republican',
+          date: idPrimary,
+        },
+        {
+          key: 'us-house-general',
+          officeSlug: usHouse1.slug,
+          kind: 'general',
+          party: null,
+          date: general,
+        },
+      ],
+    };
+    const localInv: InventoryResolveContext = {
+      units: [id.unit, boiseCity, westAda],
+      offices: [],
+      rules: [],
+    };
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        { ...tally, contestName: 'County Sheriff - Republican' },
+        idPrimary,
+        idSite + 'may2026/data',
+        localParse,
+        source,
+        localInv,
+      ),
+    ).toEqual({
+      officeSlug: sheriffOffice.slug,
+      kind: 'primary',
+      party: 'republican',
+      electionKey: 'sheriff-primary',
+    });
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          ...tally,
+          contestName: 'City of Boise City Mayor',
+          partyText: null,
+          electionLabel: 'Consolidated Election - November 4, 2025',
+        },
+        '2025-11-04',
+        idSite + 'nov2025/data',
+        localParse,
+        source,
+        localInv,
+      ),
+    ).toEqual({
+      officeSlug: boiseMayor.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          ...tally,
+          contestName: 'Trustee Zone 2 - West Ada School District',
+          partyText: null,
+          electionLabel: 'Consolidated Election - November 4, 2025',
+        },
+        '2025-11-04',
+        idSite + 'nov2025/data',
+        localParse,
+        source,
+        localInv,
+      ),
+    ).toEqual({
+      officeSlug: westAdaZone2.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    // Statewide ID Enhanced Voting endpoint (`elections/id/nov2026/data`, jurisdictionText: null).
+    expect(
+      resolveEnhancedCounty(
+        'ID',
+        {
+          ...tally,
+          contestName: 'United States Representative District 1',
+          jurisdictionText: null,
+          partyText: null,
+          electionLabel: 'General Election - November 3, 2026',
+        },
+        general,
+        'https://results.voteidaho.gov/results/public/api/elections/id/nov2026/data',
+        localParse,
+        source,
+        localInv,
+      ),
+    ).toEqual({
+      officeSlug: usHouse1.slug,
+      kind: 'general',
+      party: null,
+      electionKey: 'us-house-general',
+    });
+  });
 });

@@ -16,6 +16,8 @@ const AL_FIPS = '01';
 const STATEWIDE_SINGLE: ReadonlyMap<string, readonly [string, string]> = new Map([
   ['governor', ['governor', 'governor of alabama']],
   ['lieutenant governor', ['statewide-executive-other', 'lieutenant governor of alabama']],
+  ['lt governor', ['statewide-executive-other', 'lieutenant governor of alabama']],
+  ['lt. governor', ['statewide-executive-other', 'lieutenant governor of alabama']],
   ['attorney general', ['attorney-general', 'attorney general of alabama']],
   ['secretary of state', ['secretary-of-state', 'secretary of state of alabama']],
   ['state treasurer', ['state-treasurer', 'state treasurer of alabama']],
@@ -25,7 +27,15 @@ const STATEWIDE_SINGLE: ReadonlyMap<string, readonly [string, string]> = new Map
     ['statewide-executive-other', 'commissioner of agriculture and industries of alabama'],
   ],
   [
+    'commissioner of agriculture & industries',
+    ['statewide-executive-other', 'commissioner of agriculture and industries of alabama'],
+  ],
+  [
     'president, public service commission',
+    ['utility-commission', 'president, public service commission'],
+  ],
+  [
+    'public service commission president',
     ['utility-commission', 'president, public service commission'],
   ],
   [
@@ -33,7 +43,15 @@ const STATEWIDE_SINGLE: ReadonlyMap<string, readonly [string, string]> = new Map
     ['utility-commission', 'public service commissioner, place 1'],
   ],
   [
+    'public service commission, place no. 1',
+    ['utility-commission', 'public service commissioner, place 1'],
+  ],
+  [
     'public service commissioner, place 1',
+    ['utility-commission', 'public service commissioner, place 1'],
+  ],
+  [
+    'public service commissioner, place no. 1',
     ['utility-commission', 'public service commissioner, place 1'],
   ],
   [
@@ -41,7 +59,15 @@ const STATEWIDE_SINGLE: ReadonlyMap<string, readonly [string, string]> = new Map
     ['utility-commission', 'public service commissioner, place 1'],
   ],
   [
+    'associate commissioner, public service commission, place no. 1',
+    ['utility-commission', 'public service commissioner, place 1'],
+  ],
+  [
     'public service commission, place 2',
+    ['utility-commission', 'public service commissioner, place 2'],
+  ],
+  [
+    'public service commission, place no. 2',
     ['utility-commission', 'public service commissioner, place 2'],
   ],
   [
@@ -49,13 +75,38 @@ const STATEWIDE_SINGLE: ReadonlyMap<string, readonly [string, string]> = new Map
     ['utility-commission', 'public service commissioner, place 2'],
   ],
   [
+    'public service commissioner, place no. 2',
+    ['utility-commission', 'public service commissioner, place 2'],
+  ],
+  [
     'associate commissioner, public service commission, place 2',
+    ['utility-commission', 'public service commissioner, place 2'],
+  ],
+  [
+    'associate commissioner, public service commission, place no. 2',
     ['utility-commission', 'public service commissioner, place 2'],
   ],
   [
     'chief justice of the supreme court',
     ['state-appellate-judge', 'chief justice of the supreme court of alabama'],
   ],
+  [
+    'chief justice, supreme court',
+    ['state-appellate-judge', 'chief justice of the supreme court of alabama'],
+  ],
+]);
+
+const AL_COUNTY_ROW_ROLES: ReadonlyMap<string, readonly [string, string]> = new Map([
+  ['sheriff', ['sheriff', 'sheriff']],
+  ['coroner', ['county-row-other', 'coroner']],
+  ['circuit clerk', ['county-row-other', 'circuit clerk']],
+  ['clerk of circuit court', ['county-row-other', 'circuit clerk']],
+  ['judge of probate', ['trial-judge', 'probate judge']],
+  ['probate judge', ['trial-judge', 'probate judge']],
+  ['revenue commissioner', ['county-assessor', 'revenue commissioner']],
+  ['tax assessor', ['county-assessor', 'tax assessor']],
+  ['tax collector', ['county-treasurer', 'tax collector']],
+  ['license commissioner', ['county-row-other', 'license commissioner']],
 ]);
 
 function pickOne(
@@ -77,10 +128,19 @@ function pickOne(
   return dated.length === 1 && first !== undefined ? first.slug : null;
 }
 
+function foldCounty(name: string): string {
+  return normaliseOfficeText(name)
+    .replace(/\s+county$/u, '')
+    .replace(/\./gu, '')
+    .replace(/\bsaint\b/u, 'st')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
 function sameCounty(county: string, row: AllowedFilingRow): boolean {
   if (row.jurisdiction_text === null) return false;
-  const reporting = normaliseOfficeText(row.jurisdiction_text).replace(/\s+county$/u, '');
-  return reporting !== '' && reporting === county;
+  const reporting = foldCounty(row.jurisdiction_text);
+  return reporting !== '' && reporting === foldCounty(county);
 }
 
 /** The slug of the one Alabama federal, statewide, legislative or single-seat local office a contest places; null otherwise. */
@@ -88,9 +148,12 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   if (parse.state !== 'AL' || row.district_text !== null) {
     return null;
   }
-  const text = normaliseOfficeText(row.office_text).replace(/\s*\((?:rep|dem)\)$/u, '');
+  const text = normaliseOfficeText(row.office_text)
+    .replace(/^for /u, '')
+    .replace(/\s*(?:\((?:rep|dem|republican|democratic)\)|-\s*(?:rep|dem))$/u, '')
+    .trim();
 
-  if (text === 'united states senator') {
+  if (text === 'united states senator' || text === 'u.s. senator' || text === 'us senator') {
     const seats = parse.offices.filter(
       (office) =>
         !office.placeholder &&
@@ -101,13 +164,16 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   }
 
   const house =
-    /^united states representative, ([1-7])(?:st|nd|rd|th) congressional district$/u.exec(text);
-  if (house?.[1] !== undefined) {
+    /^(?:united states representative|u\.?s\.? representative|representative in congress),? (?:(?<ord>([1-7])(?:st|nd|rd|th)) congressional district|(?:congressional )?district (?:no\.? )?(?<num>[1-7]))$/u.exec(
+      text,
+    );
+  const houseNumStr = house?.[2] ?? house?.groups?.['num'];
+  if (houseNumStr !== undefined) {
     if (row.election_date < '2024-01-01') {
       return null;
     }
-    const number = Number(house[1]);
-    if (!text.includes(`, ${ordinal(number)} congressional district`)) {
+    const number = Number(houseNumStr);
+    if (house?.groups?.['ord'] !== undefined && house.groups['ord'] !== ordinal(number)) {
       return null;
     }
     const districtKey = `tiger:cd:${AL_FIPS}${String(number).padStart(2, '0')}`;
@@ -124,9 +190,13 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  const senate = /^state senat(?:or|e),? district (?:no\. )?([1-9]\d?)$/u.exec(text);
-  if (senate?.[1] !== undefined) {
-    const number = Number(senate[1]);
+  const senate =
+    /^(?:alabama )?state senat(?:or|e),? (?:district (?:no\.? )?([1-9]\d?)|([1-9]\d?)(?:st|nd|rd|th) district)$/u.exec(
+      text,
+    );
+  const senateNumStr = senate?.[1] ?? senate?.[2];
+  if (senateNumStr !== undefined) {
+    const number = Number(senateNumStr);
     if (row.election_date < '2022-01-01' || number > 35) return null;
     const districtKey = `tiger:sldu:${AL_FIPS}${String(number).padStart(3, '0')}`;
     return pickOne(
@@ -142,9 +212,13 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  const rep = /^state representative,? district (?:no\. )?([1-9]\d{0,2})$/u.exec(text);
-  if (rep?.[1] !== undefined) {
-    const number = Number(rep[1]);
+  const rep =
+    /^(?:(?:alabama )?state (?:representative|house)|house of representatives),? (?:district (?:no\.? )?([1-9]\d{0,2})|([1-9]\d{0,2})(?:st|nd|rd|th) district)$/u.exec(
+      text,
+    );
+  const repNumStr = rep?.[1] ?? rep?.[2];
+  if (repNumStr !== undefined) {
+    const number = Number(repNumStr);
     if (row.election_date < '2022-01-01' || number > 105) return null;
     const districtKey = `tiger:sldl:${AL_FIPS}${String(number).padStart(3, '0')}`;
     return pickOne(
@@ -160,10 +234,14 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  const sboe = /^state board of education(?: member)?,? district (?:no\. )?([1-8])$/u.exec(text);
-  if (sboe?.[1] !== undefined) {
+  const sboe =
+    /^(?:member,? )?state board of education(?: member)?,? (?:district (?:no\.? )?([1-8])|([1-8])(?:st|nd|rd|th) district)$/u.exec(
+      text,
+    );
+  const sboeNum = sboe?.[1] ?? sboe?.[2];
+  if (sboeNum !== undefined) {
     if (row.election_date < '2022-01-01') return null;
-    const title = `state board of education member, district ${sboe[1]}`;
+    const title = `state board of education member, district ${sboeNum}`;
     return pickOne(
       parse.offices.filter(
         (office) =>
@@ -177,10 +255,15 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  const da = /^district attorney,? ([1-9]\d?)(?:st|nd|rd|th) judicial circuit$/u.exec(text);
-  if (da?.[1] !== undefined) {
-    const number = Number(da[1]);
-    if (number > 41 || !text.includes(`${ordinal(number)} judicial circuit`)) return null;
+  const da =
+    /^(?:district attorney,? (?:(?<ord>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit|circuit (?:no\.? )?(?<num>[1-9]\d?))|(?<ord2>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit district attorney)$/u.exec(
+      text,
+    );
+  const daNumStr = da?.[2] ?? da?.groups?.['num'] ?? da?.[5];
+  if (daNumStr !== undefined) {
+    const number = Number(daNumStr);
+    const ordText = da?.groups?.['ord'] ?? da?.groups?.['ord2'];
+    if (number > 41 || (ordText !== undefined && ordText !== ordinal(number))) return null;
     const title = `district attorney, ${ordinal(number)} judicial circuit`;
     return pickOne(
       parse.offices.filter(
@@ -195,11 +278,16 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  // Single-judge judicial circuits (multi-judge circuits carry `, PLACE <n>` and are not collapsed).
-  const circuit = /^circuit court judge,? ([1-9]\d?)(?:st|nd|rd|th) judicial circuit$/u.exec(text);
-  if (circuit?.[1] !== undefined) {
-    const number = Number(circuit[1]);
-    if (number > 41 || !text.includes(`${ordinal(number)} judicial circuit`)) return null;
+  // Single-judge judicial circuits (multi-judge circuits have `seats > 1` and are never collapsed).
+  const circuit =
+    /^(?:circuit(?: court)? judge,? (?:(?<ord>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit|circuit (?:no\.? )?(?<num>[1-9]\d?))|(?<ord2>([1-9]\d?)(?:st|nd|rd|th)) (?:judicial )?circuit(?: court)? judge)(?:,? place (?:no\.? )?1)?$/u.exec(
+      text,
+    );
+  const circuitNumStr = circuit?.[2] ?? circuit?.groups?.['num'] ?? circuit?.[5];
+  if (circuitNumStr !== undefined) {
+    const number = Number(circuitNumStr);
+    const ordText = circuit?.groups?.['ord'] ?? circuit?.groups?.['ord2'];
+    if (number > 41 || (ordText !== undefined && ordText !== ordinal(number))) return null;
     const title = `circuit judge, ${ordinal(number)} judicial circuit`;
     return pickOne(
       parse.offices.filter(
@@ -214,35 +302,45 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     );
   }
 
-  // Single-judge county district courts (multi-seat counties carry `, PLACE NO. <n>`).
-  const districtJudge = /^district court judge,? (?<county>[a-z][a-z .'-]*?) county$/u.exec(text);
-  if (districtJudge?.groups?.['county'] !== undefined) {
-    const county = districtJudge.groups['county'];
-    if (!sameCounty(county, row)) return null;
-    const title = `${county} county district judge`;
+  // Single-judge county district courts (multi-seat counties have `seats > 1` and are never collapsed).
+  const districtJudge =
+    /^(?:district(?: court)? judge,? (?<countyA>[a-z][a-z .'-]*?) county|(?<countyB>[a-z][a-z .'-]*?) county district(?: court)? judge)(?:,? place (?:no\.? )?1)?$/u.exec(
+      text,
+    );
+  const djCounty = districtJudge?.groups?.['countyA'] ?? districtJudge?.groups?.['countyB'];
+  if (djCounty !== undefined) {
+    if (!sameCounty(djCounty, row)) return null;
+    const wanted = `${foldCounty(djCounty)} county district judge`;
     return pickOne(
       parse.offices.filter(
         (office) =>
           office.officeTypeId === 'trial-judge' &&
           office.seats === 1 &&
-          normaliseOfficeText(office.title) === title,
+          foldCounty(office.title) === wanted,
       ),
       row,
       parse,
     );
   }
 
-  const license = /^(?<county>[a-z][a-z .'-]*?) county license commissioner$/u.exec(text);
-  if (license?.groups?.['county'] !== undefined) {
-    const county = license.groups['county'];
+  // Single-seat county row offices in `<Role>, <County> County` or `<County> County <Role>` forms
+  // not already claimed by `southern-contest.ts` (e.g. `AUTAUGA COUNTY CIRCUIT CLERK`,
+  // `SHERIFF, AUTAUGA COUNTY`, `LICENSE COMMISSIONER, AUTAUGA COUNTY`, or primary runoffs).
+  const roleAfter = /^(?<county>[a-z][a-z .'-]*?) county (?<role>[a-z ]+)$/u.exec(text);
+  const roleBefore = /^(?<role>[a-z ]+?), (?<county>[a-z][a-z .'-]*?) county$/u.exec(text);
+  const countyRoleMatch = roleAfter ?? roleBefore;
+  const countyRoleSpec = AL_COUNTY_ROW_ROLES.get(countyRoleMatch?.groups?.['role'] ?? '');
+  if (countyRoleSpec !== undefined && countyRoleMatch?.groups?.['county'] !== undefined) {
+    const county = countyRoleMatch.groups['county'];
     if (!sameCounty(county, row)) return null;
-    const title = `${county} county license commissioner`;
+    const [officeTypeId, canonicalRole] = countyRoleSpec;
+    const wanted = `${foldCounty(county)} county ${canonicalRole}`;
     return pickOne(
       parse.offices.filter(
         (office) =>
-          office.officeTypeId === 'county-row-other' &&
+          office.officeTypeId === officeTypeId &&
           office.seats === 1 &&
-          normaliseOfficeText(office.title) === title,
+          foldCounty(office.title) === wanted,
       ),
       row,
       parse,
@@ -250,19 +348,19 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   }
 
   const supt =
-    /^(?:(?<countyA>[a-z][a-z .'-]*?) county superintendent of education|superintendent(?: of education)?,? (?<countyB>[a-z][a-z .'-]*?) county(?: board of education)?)$/u.exec(
+    /^(?:(?<countyA>[a-z][a-z .'-]*?) county(?: board of education)? superintendent(?: of education)?|superintendent(?: of education)?,? (?<countyB>[a-z][a-z .'-]*?) county(?: board of education)?)$/u.exec(
       text,
     );
   const suptCounty = supt?.groups?.['countyA'] ?? supt?.groups?.['countyB'];
   if (suptCounty !== undefined) {
     if (!sameCounty(suptCounty, row)) return null;
-    const title = `${suptCounty} county superintendent of education`;
+    const wanted = `${foldCounty(suptCounty)} county superintendent of education`;
     return pickOne(
       parse.offices.filter(
         (office) =>
           office.officeTypeId === 'school-superintendent' &&
           office.seats === 1 &&
-          normaliseOfficeText(office.title) === title,
+          foldCounty(office.title) === wanted,
       ),
       row,
       parse,

@@ -377,5 +377,169 @@ describe('California Statement of Vote results contest map', () => {
         countyInv,
       ),
     ).toBeNull();
+
+    // San Diego PDF and Sacramento Enhanced Voting county/city/school/special-district formats.
+    const sacCounty = {
+      key: 'census:060670',
+      kind: 'county' as const,
+      name: 'Sacramento County',
+      folded: 'sacramento county',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const elkGroveUsd = {
+      key: 'census:060671',
+      kind: 'school_district' as const,
+      name: 'Elk Grove Unified School District',
+      folded: 'elk grove unified school district',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const smud = {
+      key: 'census:060672',
+      kind: 'special_district' as const,
+      name: 'Sacramento Municipal Utility District',
+      folded: 'sacramento municipal utility district',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const expandedParse: ParseContext = {
+      ...localParse,
+      offices: [
+        ...localParse.offices,
+        {
+          slug: 'ca-sd-sup-4',
+          title: 'San Diego County Board of Supervisors, District 4',
+          jurisdictionKey: sdCounty.key,
+          districtKey: `parent_fallback:${sdCounty.key}:district-4`,
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sd-assessor',
+          title: 'San Diego County Assessor-Recorder-Clerk',
+          jurisdictionKey: sdCounty.key,
+          districtKey: 'tiger:county:06073',
+          officeTypeId: 'county-assessor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sd-treasurer',
+          title: 'San Diego County Treasurer-Tax Collector',
+          jurisdictionKey: sdCounty.key,
+          districtKey: 'tiger:county:06073',
+          officeTypeId: 'county-treasurer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-egusd-board',
+          title: 'Elk Grove Unified School District Board of Education',
+          jurisdictionKey: elkGroveUsd.key,
+          districtKey: elkGroveUsd.key,
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-smud-ward-1',
+          title: 'Sacramento Municipal Utility District Director, Ward 1',
+          jurisdictionKey: smud.key,
+          districtKey: `parent_fallback:${smud.key}:ward-1`,
+          officeTypeId: 'public-power-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const expandedInv: InventoryResolveContext = {
+      rules: [],
+      units: [...countyInv.units, sacCounty, elkGroveUsd, smud],
+      offices: [],
+    };
+    const sacTally = (contestName: string) => ({
+      ...tallyOf(contestName),
+      jurisdictionText: 'Sacramento County',
+    });
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('MEMBER, BOARD OF SUPERVISORS DISTRICT NO. 4'),
+        '2024-11-05',
+        URL_OF,
+        expandedParse,
+        countySource,
+        expandedInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-sd-sup-4', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('CITY OF SAN DIEGO MEMBER, CITY COUNCIL DISTRICT NO. 3'),
+        '2024-11-05',
+        URL_OF,
+        expandedParse,
+        countySource,
+        expandedInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-sd-council-3', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('ASSESSOR/RECORDER/COUNTY CLERK'),
+        '2024-11-05',
+        URL_OF,
+        expandedParse,
+        countySource,
+        expandedInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-sd-assessor', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('TREASURER/TAX COLLECTOR'),
+        '2024-11-05',
+        URL_OF,
+        expandedParse,
+        countySource,
+        expandedInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-sd-treasurer', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'CA',
+        sacTally('Elk Grove Unif Sch Dist Gov Bd Mbr (3)'),
+        '2024-11-05',
+        URL_OF,
+        expandedParse,
+        { id: 'enhanced-voting', resolver: 'inventory', severalPerDate: true },
+        expandedInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-egusd-board', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'CA',
+        sacTally('SMUD Director Ward 1'),
+        '2024-11-05',
+        URL_OF,
+        expandedParse,
+        { id: 'enhanced-voting', resolver: 'inventory', severalPerDate: true },
+        expandedInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-smud-ward-1', kind: 'general', party: null, electionKey: null });
+    // Short Term / Unexpired must remain unplaced.
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('CITY OF SAN DIEGO COUNCILMEMBER DISTRICT 3 SHORT TERM'),
+        '2024-11-05',
+        URL_OF,
+        expandedParse,
+        countySource,
+        expandedInv,
+      ),
+    ).toBeNull();
   });
 });

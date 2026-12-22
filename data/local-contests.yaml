@@ -899,7 +899,7 @@
   title: 'Board of Supervisors'
 - state: CA
   source: ca-county-results
-  office_pattern: '^(?:COUNTY |County )?(?:SUPERVISOR|Supervisor),? (?:(?:DISTRICT|District|DIST\.?) )?(?<seat>\d{1,2})(?:(?:ST|ND|RD|TH|st|nd|rd|th) (?:DISTRICT|District))?$'
+  office_pattern: '^(?:MEMBER,? |Member,? )?(?:COUNTY |County )?(?:BOARD OF SUPERVISORS|Board [Oo]f Supervisors|SUPERVISOR|Supervisor),? (?:(?:DISTRICT|District|DIST\.?) (?:(?:NO\.?|No\.?) )?)?(?<seat>\d{1,2})(?:(?:ST|ND|RD|TH|st|nd|rd|th) (?:(?:SUPERVISORIAL |Supervisorial )?(?:DISTRICT|District)))?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1954,17 +1954,17 @@
 # --- MI (clarity-enr: a county site names its county's offices alone, a township's and a village's with the unit) ---
 - state: MI
   source: clarity-enr
-  office_pattern: '^County Commissioner (?<seat>\d{1,2})(?:st|nd|rd|th) District(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:[A-Z][a-z]+ )?County Commissioner,?(?: District)? (?<seat>\d{1,2})(?:st|nd|rd|th)?(?: District)?(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
   strip_words: [county]
   district_from: seat
   title: 'County Commissioner'
-  note: "Read from the Oakland County site's exports of 2022 to 2026 (County Commissioner 5th District, and in a primary County Commissioner 5th District - DEM)."
+  note: "Read from the Oakland and Macomb County sites' exports of 2022 to 2026 (County Commissioner 5th District, County Commissioner District 5, and in a primary with party suffix)."
 - state: MI
   source: clarity-enr
-  office_pattern: '^County Executive(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:[A-Z][a-z]+ )?County Executive(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-executive
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1973,7 +1973,7 @@
   title: 'County Executive'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Prosecuting Attorney(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:(?:[A-Z][a-z]+ )?County )?Prosecuting Attorney(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: district-attorney
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1982,7 +1982,7 @@
   title: 'Prosecuting Attorney'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Sheriff(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:(?:[A-Z][a-z]+ )?County )?Sheriff(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -1991,17 +1991,17 @@
   title: 'Sheriff'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Clerk and Register of Deeds(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:(?:[A-Z][a-z]+ )?County )?Clerk (?:and|/|&) Register of Deeds(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: jurisdiction_name
   strip_words: [county]
   district_from: none
   title: 'Clerk'
-  note: "A county clerk who is also the register of deeds (Oakland County) is placed on the clerk's office."
+  note: "A county clerk who is also the register of deeds (Oakland and Macomb Counties) is placed on the clerk's office."
 - state: MI
   source: clarity-enr
-  office_pattern: '^Treasurer(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^Treasurer(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2011,7 +2011,7 @@
   note: 'A county site names its county treasurer Treasurer alone; a township or city treasurer is named with the unit.'
 - state: MI
   source: clarity-enr
-  office_pattern: '^Water Resources Commissioner(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:(?:[A-Z][a-z]+ )?County )?(?:Water Resources|Public Works) Commissioner(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2019,10 +2019,10 @@
   district_from: none
   title: 'Drain Commissioner'
   match_title: true
-  note: "Oakland County's drain commissioner is titled Water Resources Commissioner."
+  note: "Oakland County's drain commissioner is titled Water Resources Commissioner and Macomb County's is Public Works Commissioner."
 - state: MI
   source: clarity-enr
-  office_pattern: '^Supervisor (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:Township )?Supervisor (?<unit>[A-Z][^-]*?) (?:Charter )?Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: township-board
   unit_kind: township
   unit_from: unit
@@ -2030,10 +2030,10 @@
   district_from: none
   title: 'Supervisor'
   match_title: true
-  note: "Read from the Oakland County site's exports (Supervisor Addison Township, Clerk Oakland Township - Rep, Trustee Oxford Township Term Ending 11/20/2028 - Dem). The township's officers share office types, so each rule needs its title."
+  note: "Read from the Oakland and Macomb County sites' exports (Supervisor Addison Township, Clerk Oakland Township - Rep, Trustee Oxford Township Term Ending 11/20/2028 - Dem). The township's officers share office types, so each rule needs its title."
 - state: MI
   source: clarity-enr
-  office_pattern: '^Clerk (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:Township )?Clerk (?<unit>[A-Z][^-]*?) (?:Charter )?Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: unit
@@ -2043,7 +2043,7 @@
   match_title: true
 - state: MI
   source: clarity-enr
-  office_pattern: '^Treasurer (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:Township )?Treasurer (?<unit>[A-Z][^-]*?) (?:Charter )?Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: township-officer
   unit_kind: township
   unit_from: unit
@@ -2053,7 +2053,7 @@
   match_title: true
 - state: MI
   source: clarity-enr
-  office_pattern: '^Trustee (?<unit>[A-Z][^-]*?) Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_pattern: '^(?:Township )?Trustee (?<unit>[A-Z][^-]*?) (?:Charter )?Township(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: township-board
   unit_kind: township
   unit_from: unit
@@ -2282,7 +2282,82 @@
   title: 'Board of Education'
 - state: MI
   source: clarity-enr
-  office_pattern: '^(?:Board of Trustees Member|Trustee) (?<unit>.+? Community College)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?$'
+  office_pattern: '^(?:City of )?(?<unit>[A-Z][^-]*?) Mayor(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^City of (?<unit>[A-Z][^-]*?) (?:Council Member|City Council(?: Member)?|City Commissioner) (?:District|Ward) (?<seat>\d{1,2})(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: seat
+  title: 'Council'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^City of (?<unit>[A-Z][^-]*?) (?:Council Member|City Council(?: Member)?|City Commissioner)(?: At[- ]Large)?(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Council'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^City Clerk City of (?<unit>[A-Z][^-]*?)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Clerk'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^City of (?<unit>[A-Z][^-]*?) City Clerk(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Clerk'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^City Treasurer City of (?<unit>[A-Z][^-]*?)(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?(?: - (?:DEM|Dem|REP|Rep))?$'
+  office_type_id: city-officer
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Treasurer'
+  match_title: true
+- state: MI
+  source: clarity-enr
+  office_pattern: '^(?:Board of Education(?: Member)?|School Board Member) (?<unit>.+? (?:Public Schools|Community Schools|School District|Area Schools|Schools))(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words:
+    [
+      public school district,
+      community school district,
+      school district,
+      public schools,
+      community schools,
+      area schools,
+      schools,
+    ]
+  district_from: none
+  title: 'Board of Education'
+- state: MI
+  source: clarity-enr
+  office_pattern: '^(?:Board of Trustees Member|Trustee) (?<unit>.+? Community College)(?: District)?(?: Term Ending \d{2}/\d{2}/\d{4}| \d Year Term)?$'
   office_type_id: community-college-board
   unit_kind: school_district
   unit_from: unit
@@ -2305,17 +2380,17 @@
 # --- TX (clarity-enr: a county site names its county's offices alone, a commissioner's seat by its precinct) ---
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Judge|COUNTY JUDGE|EL PASO COUNTY JUDGE)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:[A-Za-z]+(?: [A-Za-z]+)* )?(?:County Judge|COUNTY JUDGE))(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-executive
   unit_kind: county
   unit_from: jurisdiction_name
   strip_words: [county]
   district_from: none
   title: 'County Judge'
-  note: "Read from the El Paso, Fort Bend, Kendall, Montague, Rusk, Tarrant and Victoria County sites' exports of 2018 to 2026 (County Judge, COUNTY JUDGE, County Judge VICTORIA COUNTY). A joint primary names each party's contest alike; its candidates carry the party."
+  note: "Read from the El Paso, Fort Bend, Kendall, Montague, Rusk, Tarrant and Victoria County sites' exports of 2018 to 2026 (County Judge, COUNTY JUDGE, County Judge VICTORIA COUNTY, plus primary party suffixes)."
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Clerk|COUNTY CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:[A-Za-z]+(?: [A-Za-z]+)* )?(?:County Clerk|COUNTY CLERK))(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2324,7 +2399,7 @@
   title: 'County Clerk'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:District Clerk|DISTRICT CLERK)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:[A-Za-z]+(?: [A-Za-z]+)* )?(?:County |COUNTY )?(?:District Clerk|DISTRICT CLERK))(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2334,7 +2409,7 @@
   match_title: true
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:Sheriff|SHERIFF)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:[A-Za-z]+(?: [A-Za-z]+)* )?(?:County |COUNTY )?(?:Sheriff|SHERIFF))(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2343,7 +2418,7 @@
   title: 'Sheriff'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:(?:County )?Tax Assessor[- ]Collector|(?:COUNTY )?TAX ASSESSOR[- ]COLLECTOR)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:[A-Za-z]+(?: [A-Za-z]+)* )?(?:County )?Tax Assessor[- ]Collector|(?:[A-Z]+(?: [A-Z]+)* )?(?:COUNTY )?TAX ASSESSOR[- ]COLLECTOR)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-assessor
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2352,7 +2427,7 @@
   title: 'Tax Assessor-Collector'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Treasurer|COUNTY TREASURER)(?: [A-Z]+(?: [A-Z]+)* COUNTY)?$'
+  office_pattern: '^(?:(?:[A-Za-z]+(?: [A-Za-z]+)* )?(?:County Treasurer|COUNTY TREASURER))(?: [A-Z]+(?: [A-Z]+)* COUNTY)?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2361,14 +2436,14 @@
   title: 'Treasurer'
 - state: TX
   source: clarity-enr
-  office_pattern: '^(?:County Commissioner|COUNTY COMMISSIONER)(?:,? (?:Precinct|PRECINCT|Pct\.?|PCT\.?)(?: No\.)?|,? COMMISSIONER, PCT\.| COMM)? (?<seat>[1-4])(?: (?:Precinct|PRECINCT) [1-4])?$'
+  office_pattern: '^(?:(?:County |COUNTY )?(?:Commissioner|COMMISSIONER))(?:,? (?:Precinct|PRECINCT|Pct\.?|PCT\.?)(?: No\.?)?|,? COMMISSIONER, PCT\.| COMM| - (?:Precinct|PRECINCT|Pct\.?))? (?<seat>[1-4])(?: (?:Precinct|PRECINCT) [1-4])?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: jurisdiction_name
   strip_words: [county]
   district_from: seat
   title: 'Commissioner'
-  note: 'The seat is the precinct number (County Commissioner, Precinct No. 2; County Commissioner Pct 2; COUNTY COMMISSIONER 2; County Commissioner COMM 3). An unexpired term beside the regular seat has no rule.'
+  note: 'The seat is the precinct number (County Commissioner, Precinct No. 2; County Commissioner Pct 2; COUNTY COMMISSIONER 2; County Commissioner COMM 3; plus primary party suffixes). An unexpired term beside the regular seat has no rule.'
 - state: TX
   source: clarity-enr
   office_pattern: '^(?:City of (?:EP|El Paso),? (?:Rep(?:resentative)?,? )?Dist(?:rict)?|City of El Paso, Rep|CITY REP OF EL PASO, DIST|REPRESENTATIVE, CITY OF EL PASO, DISTRICT) (?<seat>[1-8])(?: CITY REP [1-8])?$'
@@ -2384,17 +2459,17 @@
 # --- IL (clarity-enr: a county site names its county's offices alone, a city's, village's and township's with the unit) ---
 - state: IL
   source: clarity-enr
-  office_pattern: '^COUNTY CLERK$'
+  office_pattern: '^(?:SANGAMON )?COUNTY CLERK(?: \(4 Year Term\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: jurisdiction_name
   strip_words: [county]
   district_from: none
   title: 'County Clerk'
-  note: "Read from the Sangamon County site's exports of 2018 to 2026 (COUNTY CLERK, CIRCUIT CLERK, STATE'S ATTORNEY, VILLAGE TRUSTEE VILLAGE OF PAWNEE, TOWNSHIP CLERK BALL TOWNSHIP). A primary names each party's contest alike; its candidates carry the party."
+  note: "Read from the Sangamon County site's exports of 2018 to 2026 (COUNTY CLERK, CIRCUIT CLERK, STATE'S ATTORNEY, VILLAGE TRUSTEE VILLAGE OF PAWNEE, TOWNSHIP CLERK BALL TOWNSHIP, plus primary party suffixes)."
 - state: IL
   source: clarity-enr
-  office_pattern: '^COUNTY SHERIFF$'
+  office_pattern: '^(?:(?:SANGAMON )?COUNTY )?SHERIFF(?: \(4 Year Term\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2403,7 +2478,7 @@
   title: 'Sheriff'
 - state: IL
   source: clarity-enr
-  office_pattern: '^COUNTY TREASURER$'
+  office_pattern: '^(?:(?:SANGAMON )?COUNTY )?TREASURER(?: \(4 Year Term\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2412,7 +2487,7 @@
   title: 'Treasurer'
 - state: IL
   source: clarity-enr
-  office_pattern: '^CIRCUIT CLERK$'
+  office_pattern: '^(?:CIRCUIT CLERK|CLERK OF THE CIRCUIT COURT)(?: \(4 Year Term\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2422,7 +2497,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: '^RECORDER$'
+  office_pattern: '^(?:COUNTY )?RECORDER(?: \(4 Year Term\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2432,7 +2507,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: '^AUDITOR$'
+  office_pattern: '^(?:COUNTY )?AUDITOR(?: \(4 Year Term\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2443,7 +2518,7 @@
   note: 'A county site names its county auditor AUDITOR alone; the state elects a comptroller, not an auditor.'
 - state: IL
   source: clarity-enr
-  office_pattern: "^STATE'S ATTORNEY$"
+  office_pattern: "^(?:COUNTY )?STATE'?S ATTORNEY(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: district-attorney
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2452,7 +2527,7 @@
   title: "State's Attorney"
 - state: IL
   source: clarity-enr
-  office_pattern: "^CITY MAYOR CITY OF (?<unit>[A-Z][A-Z.' -]*)$"
+  office_pattern: "^(?:CITY )?MAYOR(?: -)? CITY OF (?<unit>[A-Z][A-Z.' -]*?)(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -2461,7 +2536,7 @@
   title: 'Mayor'
 - state: IL
   source: clarity-enr
-  office_pattern: "^CITY CLERK CITY OF (?<unit>[A-Z][A-Z.' -]*)$"
+  office_pattern: "^(?:CITY )?CLERK(?: -)? CITY OF (?<unit>[A-Z][A-Z.' -]*?)(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-officer
   unit_kind: city
   unit_from: unit
@@ -2471,7 +2546,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: "^CITY TREASURER CITY OF (?<unit>[A-Z][A-Z.' -]*)$"
+  office_pattern: "^(?:CITY )?TREASURER(?: -)? CITY OF (?<unit>[A-Z][A-Z.' -]*?)(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-officer
   unit_kind: city
   unit_from: unit
@@ -2481,7 +2556,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: "^VILLAGE PRESIDENT VILLAGE OF (?<unit>[A-Z][A-Z.' -]*)$"
+  office_pattern: "^(?:VILLAGE )?PRESIDENT(?: -)? VILLAGE OF (?<unit>[A-Z][A-Z.' -]*?)(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: mayor
   unit_kind: city
   unit_from: unit
@@ -2490,7 +2565,7 @@
   title: 'President'
 - state: IL
   source: clarity-enr
-  office_pattern: "^VILLAGE CLERK VILLAGE OF (?<unit>[A-Z][A-Z.' -]*)$"
+  office_pattern: "^(?:VILLAGE )?CLERK(?: -)? VILLAGE OF (?<unit>[A-Z][A-Z.' -]*?)(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-officer
   unit_kind: city
   unit_from: unit
@@ -2500,7 +2575,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: "^VILLAGE TRUSTEE VILLAGE OF (?<unit>[A-Z][A-Z.' -]*)$"
+  office_pattern: "^(?:VILLAGE )?TRUSTEES?(?: -)? VILLAGE OF (?<unit>[A-Z][A-Z.' -]*?)(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -2510,7 +2585,7 @@
   note: 'An unexpired term beside the regular seats (VILLAGE TRUSTEE VILLAGE OF BERLIN (Two Year Unexpired Term)) has no rule.'
 - state: IL
   source: clarity-enr
-  office_pattern: "^TOWNSHIP SUPERVISOR (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP$"
+  office_pattern: "^(?:TOWNSHIP )?SUPERVISOR(?: -)? (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: township-board
   unit_kind: township
   unit_from: unit
@@ -2521,7 +2596,7 @@
   note: "A township's supervisor and trustees share an office type, as its clerk and highway commissioner do, so each rule needs its title."
 - state: IL
   source: clarity-enr
-  office_pattern: "^TOWNSHIP TRUSTEE (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP$"
+  office_pattern: "^(?:TOWNSHIP )?TRUSTEES?(?: -)? (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: township-board
   unit_kind: township
   unit_from: unit
@@ -2531,7 +2606,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: "^TOWNSHIP CLERK (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP$"
+  office_pattern: "^(?:TOWNSHIP )?CLERK(?: -)? (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: township-officer
   unit_kind: township
   unit_from: unit
@@ -2541,7 +2616,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: "^TOWNSHIP HIGHWAY COMMISSIONER (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP$"
+  office_pattern: "^(?:TOWNSHIP )?HIGHWAY COMMISSIONER(?: -)? (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: township-officer
   unit_kind: township
   unit_from: unit
@@ -2551,7 +2626,7 @@
   match_title: true
 - state: IL
   source: clarity-enr
-  office_pattern: "^TOWNSHIP ASSESSOR (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP$"
+  office_pattern: "^(?:TOWNSHIP )?ASSESSOR(?: -)? (?<unit>[A-Z][A-Z.' -]*?) TOWNSHIP(?: \\(4 Year Term\\))?(?: - (?:DEM|Dem|REP|Rep|Democratic Party|Republican Party))?$"
   office_type_id: county-assessor
   unit_kind: township
   unit_from: unit
@@ -2562,7 +2637,7 @@
 # --- IL (enhanced-voting: a county site names its county's offices alone, each text ending in a dash) ---
 - state: IL
   source: enhanced-voting
-  office_pattern: '^COUNTY CLERK -$'
+  office_pattern: '^COUNTY CLERK(?: -)?$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2572,7 +2647,7 @@
   note: "Read from the Williamson County site's 2026 general (COUNTY CLERK -, COUNTY SHERIFF -, COUNTY TREASURER -). Its county board is a placeholder in the templates, so CO.COMMISSIONER - has no rule."
 - state: IL
   source: enhanced-voting
-  office_pattern: '^COUNTY SHERIFF -$'
+  office_pattern: '^(?:COUNTY )?SHERIFF(?: -)?$'
   office_type_id: sheriff
   unit_kind: county
   unit_from: jurisdiction_name
@@ -2581,7 +2656,7 @@
   title: 'Sheriff'
 - state: IL
   source: enhanced-voting
-  office_pattern: '^COUNTY TREASURER -$'
+  office_pattern: '^(?:COUNTY )?TREASURER(?: -)?$'
   office_type_id: county-treasurer
   unit_kind: county
   unit_from: jurisdiction_name
@@ -3633,7 +3708,7 @@
 # --- AL (al-sos-results: county commission and county board of education district seats) ---
 - state: AL
   source: al-sos-results
-  office_pattern: '^MEMBER, (?<unit>.+) (?:COUNTY|CO\.) COMMISSION,? (?:DISTRICT|DIST\.?) (?:NO\. )?(?<seat>[1-9]\d?)(?: \((?:REP|DEM)\))?$'
+  office_pattern: '^(?:MEMBER, )?(?<unit>.+) (?:COUNTY|CO\.) COMMISSION(?:ER)?,? (?:DISTRICT|DIST\.?|PLACE|BEAT) (?:NO\.? )?(?<seat>[1-9]\d?)(?: \((?:REP|DEM)\))?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: unit
@@ -3642,10 +3717,28 @@
   title: 'Commission'
 - state: AL
   source: al-sos-results
-  office_pattern: '^MEMBER, (?<unit>.+) (?:COUNTY|CO\.) BOARD OF EDUCATION,? (?:DISTRICT|DIST\.?) (?:NO\. )?(?<seat>[1-9]\d?)(?: \((?:REP|DEM)\))?$'
+  office_pattern: '^(?:MEMBER, )?(?:COUNTY|CO\.) COMMISSION(?:ER)?,? (?:DISTRICT|DIST\.?|PLACE|BEAT) (?:NO\.? )?(?<seat>[1-9]\d?)(?: \((?:REP|DEM)\))?$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: jurisdiction_name
+  strip_words: [county]
+  district_from: seat
+  title: 'Commission'
+- state: AL
+  source: al-sos-results
+  office_pattern: '^(?:MEMBER, )?(?<unit>.+) (?:COUNTY|CO\.) BOARD OF EDUCATION,? (?:DISTRICT|DIST\.?|PLACE) (?:NO\.? )?(?<seat>[1-9]\d?)(?: \((?:REP|DEM)\))?$'
   office_type_id: school-board
   unit_kind: school_district
   unit_from: unit
+  strip_words: [county school system, county schools, county board of education, county]
+  district_from: seat
+  title: 'Board of Education'
+- state: AL
+  source: al-sos-results
+  office_pattern: '^(?:MEMBER, )?(?:COUNTY|CO\.) BOARD OF EDUCATION,? (?:DISTRICT|DIST\.?|PLACE) (?:NO\.? )?(?<seat>[1-9]\d?)(?: \((?:REP|DEM)\))?$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: jurisdiction_name
   strip_words: [county school system, county schools, county board of education, county]
   district_from: seat
   title: 'Board of Education'

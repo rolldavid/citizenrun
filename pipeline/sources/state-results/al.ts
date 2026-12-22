@@ -9,6 +9,7 @@
 // records (shared and inline strings, numbers, RK and MULRK values, formula results).
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import { readFirstSheetSync } from '../../lib/xlsx-sync.ts';
 import { downloadExport } from './store.ts';
 import { ContestAccumulator, decodeText, fetchPage, sortTallies, withZip } from './read.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -248,9 +249,10 @@ export function readBiffWorkbook(raw: Uint8Array): readonly BiffSheet[] {
   const names: string[] = [];
   const sheets: BiffSheet[] = [];
   let current: (BiffCell[] | undefined)[] | null = null;
+  let sheetDepth = 0;
   let pendingString: { row: number; col: number } | null = null;
   const set = (row: number, col: number, value: BiffCell): void => {
-    if (current === null) return;
+    if (current === null || sheetDepth !== 1) return;
     const cells = current[row] ?? [];
     cells[col] = value;
     current[row] = cells;
@@ -260,17 +262,26 @@ export function readBiffWorkbook(raw: Uint8Array): readonly BiffSheet[] {
     const d = new DataView(data.buffer, data.byteOffset, data.byteLength);
     switch (type) {
       case BOF:
-        if (data.length >= 4 && d.getUint16(2, true) === WORKSHEET) current = [];
+        if (current !== null) {
+          sheetDepth += 1;
+        } else if (data.length >= 4 && d.getUint16(2, true) === WORKSHEET) {
+          current = [];
+          sheetDepth = 1;
+        }
         break;
       case EOF:
         if (current !== null) {
-          const rows: BiffCell[][] = [];
-          for (let r = 0; r < current.length; r += 1) {
-            const cells = current[r] ?? [];
-            rows.push(Array.from({ length: cells.length }, (_, c) => cells[c] ?? null));
+          sheetDepth -= 1;
+          if (sheetDepth <= 0) {
+            const rows: BiffCell[][] = [];
+            for (let r = 0; r < current.length; r += 1) {
+              const cells = current[r] ?? [];
+              rows.push(Array.from({ length: cells.length }, (_, c) => cells[c] ?? null));
+            }
+            sheets.push({ name: names[sheets.length] ?? '', rows });
+            current = null;
+            sheetDepth = 0;
           }
-          sheets.push({ name: names[sheets.length] ?? '', rows });
-          current = null;
         }
         break;
       case BOUNDSHEET: {
@@ -421,46 +432,74 @@ type Part = {
   readonly contest: ContestAccumulator;
 };
 
-/** The county of a workbook's name: `2024-General-Autauga.xls`, `2026_GENERAL_ELECTION-ST._CLAIR.xls`. */
+/** The county of a workbook's name: `2024-General-Autauga.xls`, `2026_GENERAL_ELECTION-ST._CLAIR.xlsx`. */
 function countyOf(entry: string): string {
-  const base = entry.slice(entry.lastIndexOf('/') + 1).replace(/\.xls$/iu, '');
+  const base = entry.slice(entry.lastIndexOf('/') + 1).replace(/\.xlsx?$/iu, '');
   return base
     .slice(base.lastIndexOf('-') + 1)
     .replaceAll('_', ' ')
     .trim();
 }
 
-/** The contest parts of one county's workbook, a part per title (and party, in a primary); ballot questions left out. */
+function isResultsHeader(header: readonly BiffCell[]): boolean {
+  return (
+    text(header[0]).toLowerCase() === 'contest title' &&
+    text(header[1]).toLowerCase() === 'party' &&
+    text(header[2]).toLowerCase() === 'candidate'
+  );
+}
+
+function parseAlVoteCell(cell: BiffCell | undefined): number {
+  if (cell === null || cell === undefined) return 0;
+  if (typeof cell === 'number') {
+    if (!Number.isInteger(cell) || cell < 0) {
+      fail('a count of a county workbook is not a count');
+    }
+    return cell;
+  }
+  const trimmed = cell.trim().replaceAll(',', '');
+  if (trimmed === '' || trimmed === '-') return 0;
+  if (!/^\d{1,12}$/u.test(trimmed)) {
+    fail('a count of a county workbook is not a count');
+  }
+  return Number(trimmed);
+}
+
+/** The contest parts of one county's workbook (.xls or .xlsx), a part per title (and party, in a primary); ballot questions left out. */
 export function alCountyParts(entry: string, raw: Uint8Array): readonly Part[] {
-  const [sheet] = readBiffWorkbook(raw);
-  const header = sheet?.rows[0] ?? [];
-  if (
-    sheet === undefined ||
-    text(header[0]) !== 'Contest Title' ||
-    text(header[1]) !== 'Party' ||
-    text(header[2]) !== 'Candidate'
-  ) {
+  let rows: readonly (readonly BiffCell[])[];
+  if (/\.xlsx$/iu.test(entry) || (raw[0] === 0x50 && raw[1] === 0x4b)) {
+    try {
+      rows = readFirstSheetSync(raw);
+    } catch {
+      fail('a county xlsx workbook cannot be read');
+    }
+  } else {
+    const sheets = readBiffWorkbook(raw);
+    const chosen = sheets.find((s) => isResultsHeader(s.rows[0] ?? [])) ?? sheets[0];
+    rows = chosen?.rows ?? [];
+  }
+  const header = rows[0] ?? [];
+  if (!isResultsHeader(header)) {
     fail('a county workbook has a layout the reader does not know');
   }
   const county = countyOf(entry);
-  const base = entry.slice(entry.lastIndexOf('/') + 1).replace(/\.xls$/iu, '');
-  const label = base.slice(0, base.lastIndexOf('-')) || null;
+  const base = entry.slice(entry.lastIndexOf('/') + 1).replace(/\.xlsx?$/iu, '');
+  const dash = base.lastIndexOf('-');
+  const label = dash > 0 ? base.slice(0, dash) : null;
   const primary = /primary/iu.test(base);
   const parts = new Map<string, Part>();
-  for (const row of sheet.rows.slice(1)) {
+  for (const row of rows.slice(1)) {
     const title = text(row[0]);
-    if (title === '' && row.every((c) => c === null)) continue;
+    if (title === '' && row.every((c) => c === null || (typeof c === 'string' && c.trim() === '')))
+      continue;
     if (title === '') fail('a row of a county workbook names no contest');
     if (NOT_A_CONTEST.test(title)) continue;
     const party = text(row[1]);
     const choice = text(row[2]);
     let votes = 0;
     for (const cell of row.slice(3)) {
-      if (cell === null) continue;
-      if (typeof cell !== 'number' || !Number.isInteger(cell) || cell < 0) {
-        fail('a count of a county workbook is not a count');
-      }
-      votes += cell;
+      votes += parseAlVoteCell(cell);
     }
     // A primary's parties share one title, their rows interleaved; its markers (`Over Votes`)
     // carry the party too.
@@ -530,7 +569,7 @@ export function joinAlParts(parts: readonly Part[]): readonly ContestTally[] {
 async function readZip(raw: Uint8Array): Promise<readonly ContestTally[]> {
   return withZip(SOURCE_ID, raw, async (zip) => {
     const entries = zip.names.filter(
-      (name) => /\.xls$/iu.test(name) && !name.startsWith('__MACOSX'),
+      (name) => /\.xlsx?$/iu.test(name) && !name.startsWith('__MACOSX') && !name.endsWith('/'),
     );
     if (entries.length === 0) fail('the zip holds no county workbook');
     const parts: Part[] = [];
@@ -581,7 +620,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // No certified label of the Secretary is recorded.
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const elections = await runElections(ctx);

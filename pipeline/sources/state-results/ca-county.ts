@@ -13,7 +13,41 @@ import type {
 } from './contest.ts';
 import type { ContestTally } from './types.ts';
 
-const JOINT_OR_PORTION = /\b(?:joint|jt\.?|portion only|rcv)\b/iu;
+const JOINT_OR_PORTION = /\b(?:joint|jt\.?|portion only|rcv|short term|unexpired|recall)\b/iu;
+
+const CA_ABBREV: readonly (readonly [RegExp, string])[] = [
+  [/\bsmud\b/giu, 'sacramento municipal utility district'],
+  [/\bunif\.?\s+sch\.?\s+dist\.?\b/giu, 'unified school district'],
+  [/\belem\.?\s+sch\.?\s+dist\.?\b/giu, 'elementary school district'],
+  [/\bhigh\s+sch\.?\s+dist\.?\b/giu, 'high school district'],
+  [/\bsch\.?\s+dist\.?\b/giu, 'school district'],
+  [/\bcomm\.?\s+coll\.?\s+dist\.?\b/giu, 'community college district'],
+  [/\bcomm\.?\s+college\b/giu, 'community college'],
+  [/\bgov\.?\s+bd\.?\s+mbr\.?\b/giu, 'governing board member'],
+  [/\bbd\.?\s+of\s+ed\.?\b/giu, 'board of education'],
+  [/\bmuni\.?\s+wtr\.?\s+dist\.?\b/giu, 'municipal water district'],
+  [/\bcnty\.?\s+wtr\.?\s+dist\.?\b/giu, 'county water district'],
+  [/\bwtr\.?\s+dist\.?\b/giu, 'water district'],
+  [/\birr\.?\s+dist\.?\b/giu, 'irrigation district'],
+  [/\bsan\.?\s+dist\.?\b/giu, 'sanitary district'],
+  [/\bcomm\.?\s+serv\.?\s+dist\.?\b/giu, 'community services district'],
+  [/\bpub\.?\s+util\.?\s+dist\.?\b/giu, 'public utility district'],
+  [/\bhosp\.?\s+dist\.?\b/giu, 'hospital district'],
+];
+
+/** Normalise CA county-site contest text: expand common ballot abbreviations and drop trailing seat counts / full-term qualifiers. */
+function normaliseCaCountyText(raw: string): string {
+  let text = normaliseOfficeText(raw)
+    .replace(/\s*\(\d+\)$/u, '')
+    .replace(/(?:\s*\((?:full|\d+[- ]year) term\)|\s+(?:full|\d+[- ]year) term)$/u, '')
+    .replace(/\s*\/\s*/gu, '/')
+    .replace(/\s+-\s+/gu, ' - ')
+    .trim();
+  for (const [pattern, replacement] of CA_ABBREV) {
+    text = text.replace(pattern, replacement);
+  }
+  return text.replace(/\s+/gu, ' ').trim();
+}
 
 function pickOne(
   offices: readonly ContestOffice[],
@@ -102,6 +136,13 @@ const WATER_STRIP = [
 ] as const;
 const HEALTH_STRIP = ['healthcare district', 'hospital district'] as const;
 const CSD_STRIP = ['community services district'] as const;
+const PUD_STRIP = ['public utility district'] as const;
+const OTHER_DISTRICT_STRIP = [
+  'memorial district',
+  'police protection district',
+  'harbor district',
+  'airport district',
+] as const;
 
 function resolveCaCountySlug(
   tally: ContestTally,
@@ -115,11 +156,11 @@ function resolveCaCountySlug(
   const county = countyUnit(inventory.units, countyFips);
   if (county === null) return null;
 
-  const text = normaliseOfficeText(tally.contestName);
+  const text = normaliseCaCountyText(tally.contestName);
 
   // County Board of Supervisors by district (post-2021 lines for >= 2022).
   const sup =
-    /^(?:(?:county )?(?:board of supervisors|supervisor),? (?:district|dist\.?) (\d{1,2})|(?:county )?supervisor,? (\d{1,2})(?:st|nd|rd|th) district)$/u.exec(
+    /^(?:member,? )?(?:county )?(?:board of supervisors|supervisor),? (?:(?:district|dist\.?) (?:no\.? )?(\d{1,2})|(\d{1,2})(?:st|nd|rd|th) (?:supervisorial )?district)$/u.exec(
       text,
     );
   const supNum = sup?.[1] ?? sup?.[2];
@@ -135,20 +176,51 @@ function resolveCaCountySlug(
   }
 
   // Whole-county row and school officers.
-  if (/^(?:county )?sheriff(?:-coroner)?$/u.test(text)) {
+  if (/^(?:county )?sheriff(?:[-/]coroner(?:[-/]public administrator)?)?$/u.test(text)) {
     return matchOffice(parse, electionDate, county.key, 'sheriff', null);
   }
   if (/^(?:county )?district attorney$/u.test(text)) {
     return matchOffice(parse, electionDate, county.key, 'district-attorney', null);
   }
-  if (/^(?:county )?assessor(?:[-/](?:recorder(?:[-/](?:county )?clerk)?))?$/u.test(text)) {
+  if (/^(?:county )?assessor(?:[-/]recorder(?:[-/](?:county )?clerk)?)?$/u.test(text)) {
     return matchOffice(parse, electionDate, county.key, 'county-assessor', null);
   }
   if (/^(?:county )?treasurer(?:[-/]tax collector)?$/u.test(text)) {
     return matchOffice(parse, electionDate, county.key, 'county-treasurer', null);
   }
-  if (/^(?:county )?auditor(?:[-/]controller)?$/u.test(text)) {
+  if (
+    /^(?:county )?auditor(?:[-/]controller(?:[-/](?:county )?clerk[-/]recorder)?)?$/u.test(text)
+  ) {
     return matchOffice(parse, electionDate, county.key, 'county-row-other', null, /\bauditor\b/iu);
+  }
+  if (/^(?:county )?clerk(?:[-/]recorder)?$/u.test(text)) {
+    return matchOffice(parse, electionDate, county.key, 'county-clerk', null);
+  }
+  if (/^(?:county )?recorder$/u.test(text)) {
+    return matchOffice(parse, electionDate, county.key, 'county-row-other', null, /\brecorder\b/iu);
+  }
+  if (/^(?:county )?tax collector$/u.test(text)) {
+    return matchOffice(
+      parse,
+      electionDate,
+      county.key,
+      'county-row-other',
+      null,
+      /\btax collector\b/iu,
+    );
+  }
+  if (/^(?:county )?public administrator$/u.test(text)) {
+    return matchOffice(
+      parse,
+      electionDate,
+      county.key,
+      'county-row-other',
+      null,
+      /\bpublic administrator\b/iu,
+    );
+  }
+  if (/^county executive$/u.test(text)) {
+    return matchOffice(parse, electionDate, county.key, 'county-executive', null);
   }
   if (/^(?:county )?superintendent of schools$/u.test(text)) {
     return matchOffice(parse, electionDate, county.key, 'school-superintendent', null);
@@ -156,7 +228,7 @@ function resolveCaCountySlug(
 
   // Municipal Mayor.
   const mayor =
-    /^(?:mayor(?:,?| -) (?:city of )?(?<cityA>[a-z][a-z .'-]+?)|city of (?<cityB>[a-z][a-z .'-]+?),? mayor)$/u.exec(
+    /^(?:mayor(?:,?| -) (?:city of )?(?<cityA>[a-z][a-z .'-]+?)|(?:city of )?(?<cityB>[a-z][a-z .'-]+?),? mayor)$/u.exec(
       text,
     );
   const mayorCity = mayor?.groups?.['cityA'] ?? mayor?.groups?.['cityB'];
@@ -165,27 +237,23 @@ function resolveCaCountySlug(
     return unit === null ? null : matchOffice(parse, electionDate, unit.key, 'mayor', null);
   }
 
-  // Municipal officers (City Attorney, City Clerk, City Treasurer).
+  // Municipal officers (City Attorney, City Clerk, City Treasurer, City Controller, City Auditor, City Prosecutor).
   const officer =
-    /^(?:city of )?(?<city>[a-z][a-z .'-]+?),? (?<role>city attorney|city clerk|city treasurer)$/u.exec(
+    /^(?:(?:city of )?(?<cityA>[a-z][a-z .'-]+?),? (?<roleA>city attorney|city clerk|city treasurer|city controller|city auditor|city prosecutor)|(?<roleB>city attorney|city clerk|city treasurer|city controller|city auditor|city prosecutor)(?:,?| -) (?:city of )?(?<cityB>[a-z][a-z .'-]+?))$/u.exec(
       text,
     );
-  if (officer?.groups?.['city'] !== undefined && officer.groups['role'] !== undefined) {
-    const unit = unitInCounty(
-      inventory.units,
-      countyFips,
-      'city',
-      officer.groups['city'],
-      CITY_STRIP,
-    );
+  const offCity = officer?.groups?.['cityA'] ?? officer?.groups?.['cityB'];
+  const offRole = officer?.groups?.['roleA'] ?? officer?.groups?.['roleB'];
+  if (offCity !== undefined && offRole !== undefined) {
+    const unit = unitInCounty(inventory.units, countyFips, 'city', offCity, CITY_STRIP);
     if (unit === null) return null;
-    const rolePattern = new RegExp(`\\b${officer.groups['role']}\\b`, 'iu');
+    const rolePattern = new RegExp(`\\b${offRole}\\b`, 'iu');
     return matchOffice(parse, electionDate, unit.key, 'city-officer', null, rolePattern);
   }
 
   // City Council by district.
   const councilDist =
-    /^(?:(?:members?,? city council|city council(?: member)?),? (?:district|dist\.?) (?<seatA>\d{1,2}) - (?<cityA>[a-z][a-z .'-]+?)|(?:city of )?(?<cityB>[a-z][a-z .'-]+?),? (?:council ?member|city council(?: member)?),? (?:district|dist\.?) (?<seatB>\d{1,2})|council ?member,? city of (?<cityC>[a-z][a-z .'-]+?),? (?:district|dist\.?) (?<seatC>\d{1,2}))$/u.exec(
+    /^(?:(?:members?,? )?(?:city council(?: ?member)?|council ?member),? (?:district|dist\.?) (?:no\.? )?(?<seatA>\d{1,2}) - (?:city of )?(?<cityA>[a-z][a-z .'-]+?)|(?:city of )?(?<cityB>[a-z][a-z .'-]+?),? (?:members?,? )?(?:council ?member|city council(?: ?member)?),? (?:district|dist\.?) (?:no\.? )?(?<seatB>\d{1,2})|(?:members?,? )?(?:council ?member|city council(?: ?member)?),? city of (?<cityC>[a-z][a-z .'-]+?),? (?:district|dist\.?) (?:no\.? )?(?<seatC>\d{1,2}))$/u.exec(
       text,
     );
   const cCity =
@@ -212,7 +280,7 @@ function resolveCaCountySlug(
 
   // City Council at large.
   const councilAtLarge =
-    /^(?:members?,? city council - (?<cityA>[a-z][a-z .'-]+?)|city of (?<cityB>[a-z][a-z .'-]+?),? (?:council ?member|city council(?: member)?))$/u.exec(
+    /^(?:(?:members?,? )?city council(?: ?member)?(?:,? at[- ]large)? - (?:city of )?(?<cityA>[a-z][a-z .'-]+?)|(?:city of )?(?<cityB>[a-z][a-z .'-]+?),? (?:members?,? )?(?:council ?member|city council(?: ?member)?)(?:,? at[- ]large)?)$/u.exec(
       text,
     );
   const alCity = councilAtLarge?.groups?.['cityA'] ?? councilAtLarge?.groups?.['cityB'];
@@ -222,7 +290,10 @@ function resolveCaCountySlug(
   }
 
   // Municipal Utility District (e.g. SMUD) by ward.
-  const mud = /^(?<name>.+? municipal utility district),? ward (?<ward>\d{1,2})$/u.exec(text);
+  const mud =
+    /^(?<name>.+? municipal utility district)(?:,? (?:member,? )?(?:board of directors|director))?,? ward (?:no\.? )?(?<ward>\d{1,2})$/u.exec(
+      text,
+    );
   if (mud?.groups?.['name'] !== undefined && mud.groups['ward'] !== undefined) {
     if (electionDate < '2022-01-01') return null;
     const unit = unitInCounty(
@@ -242,15 +313,16 @@ function resolveCaCountySlug(
 
   // K-12 School Districts (at-large only when no trustee area is named).
   const school =
-    /^(?<name>.+?) (?:unified|union high|union elementary|elementary|high) school district(?:,? (?:governing board|board|trustee)(?: member)?)?$/u.exec(
+    /^(?:(?<nameA>.+?) (?:unified|union high|union elementary|elementary|high) school district(?:,? (?:member,? )?(?:governing board|board of education|board of trustees|board|trustee)(?: member)?)?|(?:member,? )?(?:governing board|board of education|board of trustees)(?: member)? - (?<nameB>.+?) (?:unified|union high|union elementary|elementary|high) school district)$/u.exec(
       text,
     );
-  if (school?.groups?.['name'] !== undefined) {
+  const schoolName = school?.groups?.['nameA'] ?? school?.groups?.['nameB'];
+  if (schoolName !== undefined) {
     const unit = unitInCounty(
       inventory.units,
       countyFips,
       'school_district',
-      school.groups['name'],
+      schoolName,
       SCHOOL_STRIP,
     );
     return unit === null ? null : matchOffice(parse, electionDate, unit.key, 'school-board', null);
@@ -258,15 +330,16 @@ function resolveCaCountySlug(
 
   // Community College Districts (at-large only when no trustee area is named).
   const college =
-    /^(?<name>.+?) community college district(?:,? (?:governing board|board|trustee)(?: member)?)?$/u.exec(
+    /^(?:(?<nameA>.+?) community college district(?:,? (?:member,? )?(?:governing board|board of trustees|board|trustee)(?: member)?)?|(?:member,? )?(?:governing board|board of trustees)(?: member)? - (?<nameB>.+?) community college district)$/u.exec(
       text,
     );
-  if (college?.groups?.['name'] !== undefined) {
+  const collegeName = college?.groups?.['nameA'] ?? college?.groups?.['nameB'];
+  if (collegeName !== undefined) {
     const unit = unitInCounty(
       inventory.units,
       countyFips,
       'school_district',
-      college.groups['name'],
+      collegeName,
       COLLEGE_STRIP,
     );
     return unit === null
@@ -276,19 +349,20 @@ function resolveCaCountySlug(
 
   // Water / Irrigation / Sanitary Districts.
   const water =
-    /^(?<name>.+?) (?:county water|municipal water|irrigation|sanitary) district(?:,? director)?(?:,? division (?<div>\d{1,2}))?$/u.exec(
+    /^(?:(?<nameA>.+?) (?:county water|municipal water|irrigation|sanitary|water) district(?:,? (?:member,? )?(?:board of directors|director))?(?:,? (?:division|div\.?) (?:no\.? )?(?<divA>\d{1,2}))?|(?:member,? )?(?:board of directors|director)(?:,? (?:division|div\.?) (?:no\.? )?(?<divB>\d{1,2}))? - (?<nameB>.+?) (?:county water|municipal water|irrigation|sanitary|water) district)$/u.exec(
       text,
     );
-  if (water?.groups?.['name'] !== undefined) {
+  const waterName = water?.groups?.['nameA'] ?? water?.groups?.['nameB'];
+  if (waterName !== undefined) {
     const unit = unitInCounty(
       inventory.units,
       countyFips,
       'special_district',
-      water.groups['name'],
+      waterName,
       WATER_STRIP,
     );
     if (unit === null) return null;
-    const div = water.groups['div'];
+    const div = water?.groups?.['divA'] ?? water?.groups?.['divB'];
     if (div !== undefined && electionDate < '2022-01-01') return null;
     return matchOffice(
       parse,
@@ -299,8 +373,29 @@ function resolveCaCountySlug(
     );
   }
 
+  // Public Utility Districts (at-large).
+  const pud =
+    /^(?<name>.+?) public utility district(?:,? (?:member,? )?(?:board of directors|director))?$/u.exec(
+      text,
+    );
+  if (pud?.groups?.['name'] !== undefined) {
+    const unit = unitInCounty(
+      inventory.units,
+      countyFips,
+      'special_district',
+      pud.groups['name'],
+      PUD_STRIP,
+    );
+    return unit === null
+      ? null
+      : matchOffice(parse, electionDate, unit.key, 'public-power-board', null);
+  }
+
   // Healthcare / Hospital Districts.
-  const health = /^(?<name>.+?) (?:healthcare|hospital) district(?:,? director)?$/u.exec(text);
+  const health =
+    /^(?<name>.+?) (?:healthcare|hospital) district(?:,? (?:member,? )?(?:board of directors|director))?$/u.exec(
+      text,
+    );
   if (health?.groups?.['name'] !== undefined) {
     const unit = unitInCounty(
       inventory.units,
@@ -315,7 +410,10 @@ function resolveCaCountySlug(
   }
 
   // Community Services Districts.
-  const csd = /^(?<name>.+?) community services district(?:,? director)?$/u.exec(text);
+  const csd =
+    /^(?<name>.+?) community services district(?:,? (?:member,? )?(?:board of directors|director))?$/u.exec(
+      text,
+    );
   if (csd?.groups?.['name'] !== undefined) {
     const unit = unitInCounty(
       inventory.units,
@@ -323,6 +421,24 @@ function resolveCaCountySlug(
       'special_district',
       csd.groups['name'],
       CSD_STRIP,
+    );
+    return unit === null
+      ? null
+      : matchOffice(parse, electionDate, unit.key, 'special-district-other', null);
+  }
+
+  // Memorial / Police Protection / Harbor / Airport Districts.
+  const otherDist =
+    /^(?<name>.+?) (?:memorial|police protection|harbor|airport) district(?:,? (?:member,? )?(?:board of (?:directors|commissioners)|director|commissioner))?$/u.exec(
+      text,
+    );
+  if (otherDist?.groups?.['name'] !== undefined) {
+    const unit = unitInCounty(
+      inventory.units,
+      countyFips,
+      'special_district',
+      otherDist.groups['name'],
+      OTHER_DISTRICT_STRIP,
     );
     return unit === null
       ? null

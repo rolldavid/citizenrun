@@ -99,6 +99,7 @@ describe('state archive district primaries', () => {
   it('checks RI party, title, district and candidate lines together, including one reporting town', () => {
     const date = '2024-09-10';
     expect(result('RI', ri, date)).toEqual(primary);
+    expect(result('RI', ri, '2022-09-13')).toEqual(primary);
     expect(
       result(
         'RI',

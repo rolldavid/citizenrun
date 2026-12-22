@@ -566,4 +566,157 @@ describe('MEDSL expansion rules for newly covered states and widened measured fo
       ),
     ).toMatchObject({ key: 'WI|census:930008|county-row-other|all' });
   });
+
+  it('places widened local-contests rules for TX, IL, MI, AL, and CA county/state exports', () => {
+    const localUnits: readonly UnitIndexEntry[] = [
+      typedUnit('census:940001', 'county', 'Travis County', '48453'),
+      typedUnit('census:940002', 'county', 'Sangamon County', '17167'),
+      typedUnit('census:940003', 'county', 'Williamson County', '17199'),
+      typedUnit('census:940004', 'county', 'Macomb County', '26099'),
+      typedUnit('census:940005', 'city', 'Warren city', '26099'),
+      typedUnit('census:940006', 'school_district', 'Utica Community Schools', '26099'),
+      typedUnit('census:940007', 'county', 'Shelby County', '01117'),
+      typedUnit('census:940008', 'county', 'San Diego County', '06073'),
+    ];
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'Travis County Sheriff - Democratic Party',
+          districtText: null,
+          jurisdictionText: 'Travis',
+          countyFips: '48453',
+        },
+        allRules,
+        localUnits,
+        'TX',
+      ),
+    ).toMatchObject({ key: 'TX|census:940001|sheriff|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'County Commissioner, Pct. 2 - Republican Party',
+          districtText: null,
+          jurisdictionText: 'Travis',
+          countyFips: '48453',
+        },
+        allRules,
+        localUnits,
+        'TX',
+      ),
+    ).toMatchObject({ key: 'TX|census:940001|county-commission|2' });
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'CLERK OF THE CIRCUIT COURT (4 Year Term) - Democratic Party',
+          districtText: null,
+          jurisdictionText: 'Sangamon',
+          countyFips: '17167',
+        },
+        allRules,
+        localUnits,
+        'IL',
+      ),
+    ).toMatchObject({ key: 'IL|census:940002|county-row-other|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'enhanced-voting',
+          officeText: 'COUNTY SHERIFF -',
+          districtText: null,
+          jurisdictionText: 'Williamson County',
+          countyFips: '17199',
+        },
+        allRules,
+        localUnits,
+        'IL',
+      ),
+    ).toMatchObject({ key: 'IL|census:940003|sheriff|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'County Commissioner District 3 - Democratic Party',
+          districtText: null,
+          jurisdictionText: 'Macomb',
+          countyFips: '26099',
+        },
+        allRules,
+        localUnits,
+        'MI',
+      ),
+    ).toMatchObject({ key: 'MI|census:940004|county-commission|3' });
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'Public Works Commissioner - Republican Party',
+          districtText: null,
+          jurisdictionText: 'Macomb',
+          countyFips: '26099',
+        },
+        allRules,
+        localUnits,
+        'MI',
+      ),
+    ).toMatchObject({ key: 'MI|census:940004|county-row-other|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'City of Warren City Clerk',
+          districtText: null,
+          jurisdictionText: 'Macomb',
+          countyFips: '26099',
+        },
+        allRules,
+        localUnits,
+        'MI',
+      ),
+    ).toMatchObject({ key: 'MI|census:940005|city-officer|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'Board of Education Member Utica Community Schools',
+          districtText: null,
+          jurisdictionText: 'Macomb',
+          countyFips: '26099',
+        },
+        allRules,
+        localUnits,
+        'MI',
+      ),
+    ).toMatchObject({ key: 'MI|census:940006|school-board|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'al-sos-results',
+          officeText: 'SHELBY COUNTY COMMISSION, DISTRICT 3',
+          districtText: null,
+          jurisdictionText: 'Shelby',
+          countyFips: null,
+        },
+        allRules,
+        localUnits,
+        'AL',
+      ),
+    ).toMatchObject({ key: 'AL|census:940007|county-commission|3' });
+    expect(
+      placeGroup(
+        {
+          source: 'ca-county-results',
+          officeText: 'MEMBER, BOARD OF SUPERVISORS DISTRICT NO. 4',
+          districtText: null,
+          jurisdictionText: 'San Diego County',
+          countyFips: '06073',
+        },
+        allRules,
+        localUnits,
+        'CA',
+      ),
+    ).toMatchObject({ key: 'CA|census:940008|county-commission|4' });
+  });
 });

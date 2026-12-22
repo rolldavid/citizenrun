@@ -82,12 +82,19 @@ function pickOne(
   return dated.length === 1 && first !== undefined ? first.slug : null;
 }
 
-/** A positive integer district number from the regex capture or from `row.district_text`. */
-function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): number | null {
-  const fromTitle = group(m, name);
-  if (fromTitle !== '') {
-    const n = Number(fromTitle);
-    return Number.isSafeInteger(n) && n >= 1 ? n : null;
+/** A positive integer district number from one of the regex captures or from `row.district_text`. */
+function readNumber(
+  m: RegExpExecArray,
+  row: AllowedFilingRow,
+  ...names: readonly string[]
+): number | null {
+  const keys = names.length > 0 ? names : ['n'];
+  for (const name of keys) {
+    const fromTitle = group(m, name);
+    if (fromTitle !== '') {
+      const n = Number(fromTitle);
+      return Number.isSafeInteger(n) && n >= 1 ? n : null;
+    }
   }
   if (row.district_text === null) return null;
   const norm = normaliseTxOfficeText(row.district_text);
@@ -141,28 +148,68 @@ function tigerSeat(
   };
 }
 
-/** County resolved from `row.jurisdiction_text` or a leading `<County> County` prefix in `row.office_text`. */
+/** County resolved from `row.jurisdiction_text` or a leading `<County> County` / `<County> Co` prefix in `row.office_text`. */
 function countyForRow(row: AllowedFilingRow, parse: ParseContext): ContestJurisdiction | null {
   const fromJurisdiction = txCounty(row.jurisdiction_text, parse);
   if (fromJurisdiction !== null) return fromJurisdiction;
-  const match = /^(?<county>.+?) COUNTY /u.exec(normaliseTxOfficeText(row.office_text));
-  return match?.groups?.['county'] ? txCounty(match.groups['county'], parse) : null;
+  const norm = normaliseTxOfficeText(row.office_text);
+  const match = /^(?<county>.+?) (?:COUNTY|CO) /u.exec(norm);
+  if (match?.groups?.['county']) {
+    const found = txCounty(match.groups['county'], parse);
+    if (found !== null) return found;
+  }
+  const bare =
+    /^(?<county>.+?) (?:SHERIFF|CLERK|TREASURER|SURVEYOR|JUDGE|ATTORNEY|DIST(?:RICT)? CLERK|CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|TAX ASSESSOR)/u.exec(
+      norm,
+    );
+  return bare?.groups?.['county'] ? txCounty(bare.groups['county'], parse) : null;
 }
 
-/** Rewrite TLC abbreviated county titles (`COUNTY COMM PCT 2`) into forms `resolveTxOffice` reads. */
+/** Rewrite TLC abbreviated county titles (`COUNTY COMM PCT 2`, `ALPHA CO COMM 3`) into forms `resolveTxOffice` reads. */
 function canonicalCountyOfficeText(text: string): string {
   const comm =
-    /^(?:(?<prefix>.+?) )?COUNTY COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*(?<pct>[1-4]))?$/u.exec(
+    /^(?:(?<prefix>.+?) )?(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*(?<pct>[1-4])| 0*(?<pctBare>[1-4]))?$/u.exec(
       text,
     );
   if (comm !== null) {
     const prefix = comm.groups?.['prefix'] ? `${comm.groups['prefix']} ` : '';
-    const pct = comm.groups?.['pct'] ? ` PRECINCT ${comm.groups['pct']}` : '';
+    const pctNum = comm.groups?.['pct'] || comm.groups?.['pctBare'] || '';
+    const pct = pctNum !== '' ? ` PRECINCT ${pctNum}` : '';
     return `${prefix}COUNTY COMMISSIONER${pct}`;
   }
   return text
+    .replace(/\bCO JUDGE\b/u, 'COUNTY JUDGE')
+    .replace(/\bCO CLERK\b/u, 'COUNTY CLERK')
+    .replace(/\bCO SHERIFF\b/u, 'COUNTY SHERIFF')
+    .replace(/\bCO TREASURER\b/u, 'COUNTY TREASURER')
+    .replace(/\bCO (?:ATTORNEY|ATTY)\b/u, 'COUNTY ATTORNEY')
+    .replace(/\bCO SURVEYOR\b/u, 'COUNTY SURVEYOR')
+    .replace(/\bCRIM DIST (?:ATTY|ATTORNEY)\b/u, 'CRIMINAL DISTRICT ATTORNEY')
     .replace(/\bDIST CLERK\b/u, 'DISTRICT CLERK')
     .replace(/\bTAX ASSESSOR(?:\s+AND)?\s+COLLECTOR\b/u, 'TAX ASSESSOR COLLECTOR');
+}
+
+/** Resolves a county-scoped single-seat office by exact normalised title within `county`. */
+function countyOfficeByTitle(
+  county: ContestJurisdiction,
+  officeTypeId: string,
+  suffix: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const expected = normaliseOfficeText(`${county.name} ${suffix}`);
+  return pickOne(
+    parse.offices.filter(
+      (office) =>
+        !office.placeholder &&
+        office.jurisdictionKey === county.key &&
+        office.officeTypeId === officeTypeId &&
+        office.seats === 1 &&
+        normaliseOfficeText(office.title) === expected,
+    ),
+    row,
+    parse,
+  );
 }
 
 export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
@@ -273,21 +320,31 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'court-of-appeals',
     test: rx(
-      `(?:(?<chief>CHIEF )?JUSTICE (?<court>FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH|THIRTEENTH|FOURTEENTH|FIFTEENTH|\\d{1,2}(?:ST|ND|RD|TH)) COURT OF APPEALS(?: PLACE 0*(?<place>\\d{1,2}))?|COA 0*(?<coanum>\\d{1,2}) (?:(?<coachef>CHIEF)|PLACE 0*(?<coaplace>\\d{1,2})))${PARTY_TAIL}`,
+      `(?:(?<chief>CHIEF )?JUSTICE (?<court>FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH|THIRTEENTH|FOURTEENTH|FIFTEENTH|\\d{1,2}(?:ST|ND|RD|TH)) COURT OF APPEALS(?: PLACE 0*(?<place>\\d{1,2}))?|COA 0*(?<coanum>\\d{1,2}) (?:(?<coachef>CHIEF)|(?:PLACE )?0*(?<coaplace>\\d{1,2}))|0*(?<ordcoa>\\d{1,2})(?:ST|ND|RD|TH) (?:COA|COURT OF APPEALS)(?: JUSTICE)? (?:(?<ordchief>CHIEF(?: JUSTICE)?)|(?:PLACE )?0*(?<ordplace>\\d{1,2}))|(?:(?<dchief>CHIEF )?JUSTICE )?COURT OF APPEALS 0*(?<dnum>\\d{1,2})(?:ST|ND|RD|TH)? DIST(?:RICT)? (?:(?<dchief2>CHIEF(?: JUSTICE)?)|PLACE 0*(?<dplace>\\d{1,2})))${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
       const rawCourt = group(m, 'court').toLowerCase();
       const courtNum =
         group(m, 'coanum') !== ''
           ? Number(group(m, 'coanum'))
-          : rawCourt in COA_WORD_TO_NUMBER
-            ? (COA_WORD_TO_NUMBER[rawCourt] ?? null)
-            : Number(rawCourt.replace(/(?:st|nd|rd|th)$/u, ''));
+          : group(m, 'ordcoa') !== ''
+            ? Number(group(m, 'ordcoa'))
+            : group(m, 'dnum') !== ''
+              ? Number(group(m, 'dnum'))
+              : rawCourt in COA_WORD_TO_NUMBER
+                ? (COA_WORD_TO_NUMBER[rawCourt] ?? null)
+                : Number(rawCourt.replace(/(?:st|nd|rd|th)$/u, ''));
       if (courtNum === null || !(courtNum in COA_ORDINALS)) return null;
       const courtWord = COA_ORDINALS[courtNum];
       if (courtWord === undefined) return null;
-      const isChief = group(m, 'chief') !== '' || group(m, 'coachef') !== '';
-      const placeStr = group(m, 'place') || group(m, 'coaplace');
+      const isChief =
+        group(m, 'chief') !== '' ||
+        group(m, 'coachef') !== '' ||
+        group(m, 'ordchief') !== '' ||
+        group(m, 'dchief') !== '' ||
+        group(m, 'dchief2') !== '';
+      const placeStr =
+        group(m, 'place') || group(m, 'coaplace') || group(m, 'ordplace') || group(m, 'dplace');
       if (isChief) {
         if (placeStr !== '') return null;
         return statewideByTitle(
@@ -335,10 +392,10 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'district-judge',
     test: rx(
-      `(?:DIST(?:RICT)? JUDGE(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?)${PARTY_TAIL}`,
+      `(?:DIST(?:RICT)?(?: COURT)? JUDGE(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?|(?:JUDGE )?0*(?<n2>\\d{1,3})(?:ST|ND|RD|TH) (?:JUDICIAL )?DIST(?:RICT)? (?:COURT )?JUDGE|JUDGE 0*(?<n3>\\d{1,3})(?:ST|ND|RD|TH) (?:JUDICIAL )?DIST(?:RICT)? COURT)${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
-      const n = readNumber(m, row);
+      const n = readNumber(m, row, 'n', 'n2', 'n3');
       if (n === null || n < 1 || n > 600) return null;
       return statewideByTitle('trial-judge', `district judge, ${ordinal(n)} judicial district`)(
         m,
@@ -350,10 +407,10 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'district-attorney',
     test: rx(
-      `(?:DIST(?:RICT)? (?:ATTORNEY|ATTY)(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?)${PARTY_TAIL}`,
+      `(?:(?:DIST(?:RICT)? (?:ATTORNEY|ATTY)|DA)(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?|0*(?<n2>\\d{1,3})(?:ST|ND|RD|TH) (?:JUDICIAL )?DIST(?:RICT)? (?:ATTORNEY|ATTY))${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
-      const n = readNumber(m, row);
+      const n = readNumber(m, row, 'n', 'n2');
       if (n === null || n < 1 || n > 600) return null;
       return statewideByTitle(
         'district-attorney',
@@ -364,7 +421,7 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'county-office',
     test: rx(
-      `(?:.+? COUNTY )?(?:COUNTY JUDGE|COUNTY COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*[1-4])?|COUNTY CLERK|(?:COUNTY )?DIST(?:RICT)? CLERK|(?:COUNTY )?SHERIFF|(?:COUNTY )?TAX ASSESSOR(?: AND)? COLLECTOR)${PARTY_TAIL}`,
+      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*[1-4]| 0*[1-4])?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:COUNTY|CO) TREASURER|(?:COUNTY|CO) (?:ATTORNEY|ATTY)|(?:(?:COUNTY|CO) )?CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|(?:COUNTY|CO) SURVEYOR|(?:COUNTY|CO) COURT AT LAW JUDGE|(?:COUNTY|CO) PROBATE COURT JUDGE)${PARTY_TAIL}`,
     ),
     resolve: (_m, row, parse) => {
       const county = countyForRow(row, parse);
@@ -374,6 +431,34 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
         '',
       );
       const officeText = canonicalCountyOfficeText(stripped);
+      const baseCounty = normaliseTxOfficeText(county.name).replace(/ COUNTY$/u, '');
+      const roleOnly = officeText
+        .replace(new RegExp(`^${baseCounty} (?:COUNTY )?`, 'u'), '')
+        .trim();
+      if (roleOnly === 'COUNTY TREASURER' || roleOnly === 'TREASURER') {
+        return countyOfficeByTitle(county, 'county-treasurer', 'Treasurer', row, parse);
+      }
+      if (roleOnly === 'COUNTY ATTORNEY' || roleOnly === 'ATTORNEY') {
+        return countyOfficeByTitle(county, 'district-attorney', 'Attorney', row, parse);
+      }
+      if (roleOnly === 'CRIMINAL DISTRICT ATTORNEY') {
+        return countyOfficeByTitle(
+          county,
+          'district-attorney',
+          'Criminal District Attorney',
+          row,
+          parse,
+        );
+      }
+      if (roleOnly === 'COUNTY SURVEYOR' || roleOnly === 'SURVEYOR') {
+        return countyOfficeByTitle(county, 'county-row-other', 'Surveyor', row, parse);
+      }
+      if (roleOnly === 'COUNTY COURT AT LAW JUDGE') {
+        return countyOfficeByTitle(county, 'trial-judge', 'Court at Law Judge', row, parse);
+      }
+      if (roleOnly === 'COUNTY PROBATE COURT JUDGE') {
+        return countyOfficeByTitle(county, 'trial-judge', 'Probate Court Judge', row, parse);
+      }
       return resolveTxOffice({ ...row, office_text: officeText }, parse, county);
     },
   },

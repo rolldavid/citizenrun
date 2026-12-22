@@ -348,6 +348,96 @@ describe('co contest map', () => {
     expect(resolveOffice(row('Adams County Clerk and Recorder'), archived)).toBe(
       'co-adams-county-clerk',
     );
+
+    // Primary party suffixes, District Attorney judicial districts, Denver Clerk, County Commissioner,
+    // municipal mayors/councils, and school board directors.
+    const richCo: ParseContext = {
+      ...archived,
+      jurisdictions: [
+        ...archived.jurisdictions,
+        { key: 'census:08031', name: 'Denver city', kind: 'city', parentKey: 'state:CO' },
+        { key: 'census:08099', name: 'Erie town', kind: 'city', parentKey: 'state:CO' },
+        {
+          key: 'census:08501',
+          name: 'Boulder Valley School District RE-2',
+          kind: 'school_district',
+          parentKey: 'state:CO',
+        },
+      ],
+      offices: [
+        ...archived.offices,
+        {
+          slug: 'co-da-1',
+          title: 'District Attorney, 1st Judicial District',
+          jurisdictionKey: 'state:CO',
+          districtKey: 'county_union:CO:judicial-district-1',
+          officeTypeId: 'district-attorney',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-adams-comm-2',
+          title: 'Adams County Commissioner, District 2',
+          jurisdictionKey: 'census:08001',
+          districtKey: 'parent_fallback:census:08001:district-2',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-denver-clerk',
+          title: 'Denver Clerk and Recorder',
+          jurisdictionKey: 'census:08031',
+          districtKey: 'tiger:place:0820000',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-erie-council-2',
+          title: 'Erie town Council, District 2',
+          jurisdictionKey: 'census:08099',
+          districtKey: 'parent_fallback:census:08099:district-2',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-bvsd-director-a',
+          title: 'Boulder Valley School District RE-2 Board of Education, District A',
+          jurisdictionKey: 'census:08501',
+          districtKey: 'parent_fallback:census:08501:district-a',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(
+      resolveOffice(row('United States Senator - Democratic Party', '2022-06-28'), richCo),
+    ).toBe('co-colorado-u-s-senator-class-3');
+    expect(
+      resolveOffice(
+        row('District Attorney - 1st Judicial District - Republican Party', '2024-06-25'),
+        richCo,
+      ),
+    ).toBe('co-da-1');
+    expect(
+      resolveOffice(
+        row('Adams County Commissioner - District 2 - Democratic Party', '2024-06-25'),
+        richCo,
+      ),
+    ).toBe('co-adams-comm-2');
+    expect(resolveOffice(row('Denver Clerk and Recorder'), richCo)).toBe('co-denver-clerk');
+    expect(resolveOffice(row('Town of Erie Council Member - District 2'), richCo)).toBe(
+      'co-erie-council-2',
+    );
+    expect(
+      resolveOffice(
+        row('Boulder Valley School District RE-2 Director - District A', '2025-11-04'),
+        richCo,
+      ),
+    ).toBe('co-bvsd-director-a');
   });
 
   it('a contest no rule rewrites gets null', () => {

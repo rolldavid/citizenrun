@@ -22,13 +22,25 @@ const roles = new Map([
   ['TAX COLLECTOR', { type: 'county-treasurer', first: 2026, every: 6 }],
 ]);
 
-// Only measured primary exports, excluding runoffs and district specials.
+// Measured primary and primary-runoff exports, excluding district specials.
 const alPrimaries = new Map([
   ['2018-06-05', '2018-Primary'],
   ['2020-03-03', '2020-Primary'],
+  ['2022-05-24', '2022-Primary'],
   ['2024-03-05', '2024-Primary'],
   ['2026-05-19', '2026_PRIMARY_ELECTION'],
 ]);
+const alRunoffs = new Map([
+  ['2018-07-17', '2018-Primary-Runoff'],
+  ['2020-07-14', '2020-Primary-Runoff'],
+  ['2022-06-21', '2022-Primary-Runoff'],
+  ['2024-04-16', '2024-Primary-Runoff'],
+  ['2026-06-16', '2026_PRIMARY_RUNOFF_ELECTION'],
+]);
+
+function foldAlCounty(name: string): string {
+  return name.toUpperCase().replace(/\./gu, '').replace(/\s+/gu, ' ').trim();
+}
 
 function singleOffice(
   parse: ParseContext,
@@ -63,6 +75,7 @@ function primary(
   date: string,
   party: 'democratic' | 'republican',
   parse: ParseContext,
+  kind: 'primary' | 'primary_runoff' = 'primary',
 ): ResolvedResultContest | null {
   const calendar = parse.elections.filter((e) => e.officeSlug === officeSlug && e.date === date);
   const exact = calendar.filter((e) => e.party === party);
@@ -70,10 +83,10 @@ function primary(
   // party's key or treat a different kind on the same day as a regular primary.
   if (
     calendar.length &&
-    (calendar.some((e) => e.kind !== 'primary' || !e.party) || exact.length !== 1 || !exact[0]?.key)
+    (calendar.some((e) => e.kind !== kind || !e.party) || exact.length !== 1 || !exact[0]?.key)
   )
     return null;
-  return { officeSlug, kind: 'primary', party, electionKey: exact[0]?.key ?? null };
+  return { officeSlug, kind, party, electionKey: exact[0]?.key ?? null };
 }
 
 function alCounty(
@@ -95,13 +108,16 @@ function alCounty(
     !inventory ||
     tally.districtText !== null ||
     tally.magnitude !== null ||
-    county !== tally.jurisdictionText?.toUpperCase() ||
+    !tally.jurisdictionText ||
+    foldAlCounty(county) !== foldAlCounty(tally.jurisdictionText) ||
     (spec.first - year) % spec.every !== 0
   )
     return null;
   const units = inventory.units.filter(
     (unit) =>
-      unit.active && unit.kind === 'county' && unit.name.toUpperCase() === county + ' COUNTY',
+      unit.active &&
+      unit.kind === 'county' &&
+      foldAlCounty(unit.name) === foldAlCounty(county) + ' COUNTY',
   );
   const [unit] = units;
   const fips = unit?.countyGeoids[0];
@@ -113,13 +129,14 @@ function alCounty(
     !/^01\d{3}$/u.test(fips)
   )
     return null;
-  const title = county + ' COUNTY ' + (role === 'JUDGE OF PROBATE' ? 'PROBATE JUDGE' : role);
+  const title =
+    foldAlCounty(county) + ' COUNTY ' + (role === 'JUDGE OF PROBATE' ? 'PROBATE JUDGE' : role);
   const slug = singleOffice(
     parse,
     'tiger:county:' + fips,
     unit.key,
     unit.name,
-    (o) => o.officeTypeId === spec.type && o.title.toUpperCase() === title,
+    (o) => o.officeTypeId === spec.type && foldAlCounty(o.title) === title,
   );
   if (!slug) return null;
   if (
@@ -127,12 +144,15 @@ function alCounty(
     tally.electionLabel === (year === 2026 ? '2026_GENERAL_ELECTION' : String(year) + '-General')
   )
     return bindGeneral(slug, date, parse);
-  if (
-    alPrimaries.get(date) !== tally.electionLabel ||
-    (tally.partyText !== 'REP' && tally.partyText !== 'DEM')
-  )
-    return null;
-  return primary(slug, date, tally.partyText === 'REP' ? 'republican' : 'democratic', parse);
+  if (tally.partyText !== 'REP' && tally.partyText !== 'DEM') return null;
+  const party = tally.partyText === 'REP' ? 'republican' : 'democratic';
+  if (alPrimaries.get(date) === tally.electionLabel) {
+    return primary(slug, date, party, parse, 'primary');
+  }
+  if (alRunoffs.get(date) === tally.electionLabel) {
+    return primary(slug, date, party, parse, 'primary_runoff');
+  }
+  return null;
 }
 
 function nmLegislature(
@@ -140,7 +160,7 @@ function nmLegislature(
   date: string,
   parse: ParseContext,
 ): ResolvedResultContest | null | undefined {
-  const upper = tally.contestName === 'State Senate';
+  const upper = tally.contestName === 'State Senate' || tally.contestName === 'State Senator';
   if (!upper && tally.contestName !== 'State Representative') return undefined;
   const isGeneral = tally.electionLabel === 'General';
   const isPrimary = tally.electionLabel === 'Primary';
@@ -155,8 +175,10 @@ function nmLegislature(
     return null;
   // On the current 2021-redistricted lines. The Senate is not regularly up in 2022 or 2026.
   if (isPrimary) {
+    const housePrimary = date === '2022-06-07' || date === '2024-06-04' || date === '2026-06-02';
+    const senatePrimary = date === '2024-06-04';
     if (
-      (date !== '2024-06-04' && (upper || date !== '2026-06-02')) ||
+      (upper ? !senatePrimary : !housePrimary) ||
       (tally.partyText !== 'Democratic' && tally.partyText !== 'Republican')
     )
       return null;
