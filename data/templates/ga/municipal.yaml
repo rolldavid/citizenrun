@@ -38,7 +38,12 @@ government_types:
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'Nothing in this Code section shall preclude the utilization of an executive budget, under which an elected or appointed official, authorized by charter or local law and acting as the chief executive of the governmental unit, exercises the initial budgetary policy-making function, while another individual, designated as provided in this Code section as budget officer, exercises the administrative functions of budgetary preparation and control.'
+            citation: 'O.C.G.A. § 36-81-4 (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -556,7 +561,12 @@ government_types:
           source_url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'Nothing in this Code section shall preclude the utilization of an executive budget, under which an elected or appointed official, authorized by charter or local law and acting as the chief executive of the governmental unit, exercises the initial budgetary policy-making function, while another individual, designated as provided in this Code section as budget officer, exercises the administrative functions of budgetary preparation and control.'
+            citation: 'O.C.G.A. § 36-81-4 (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null

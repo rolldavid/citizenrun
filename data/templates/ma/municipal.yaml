@@ -746,7 +746,37 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5'
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56'
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59'
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32'
+            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
+            citation: 'M.G.L. c. 44, § 32'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21'
+            quote: 'The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways; and a town, at a meeting, or the city council of a city, may discontinue a town way or a private way.'
+            citation: 'M.G.L. c. 82, § 21'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay: null
         pay_range: null
         benefits: null
@@ -785,7 +815,37 @@ government_types:
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56'
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: property-assessment
+            relevance: 1
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section20'
+            quote: 'The selectmen shall be assessors of taxes in towns which have not authorized the election of such officers; and before acting as assessors they shall take the oath required of assessors.'
+            citation: 'M.G.L. c. 41, § 20'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section12'
+            quote: 'The selectmen of every town shall annually, not earlier than July fifteenth nor later than August fifteenth, appoint as election officers for each voting place or precinct, except as provided in section twenty-four, one warden, one deputy warden, one clerk, one deputy clerk, two inspectors and two deputy inspectors, who shall be enrolled voters in the commonwealth, except as otherwise provided in this section.'
+            citation: 'M.G.L. c. 54, § 12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section97A'
+            quote: 'In any town which accepts this section there shall be a police department established by the selectmen, and such department shall be under the supervision of an officer to be known as the chief of police. The selectmen of any such town shall appoint a chief of police and such other officers as they deem necessary, and fix their compensation, not exceeding, in the aggregate, the annual appropriation therefor.'
+            citation: 'M.G.L. c. 41, § 97A'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21'
+            quote: 'The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways'
+            citation: 'M.G.L. c. 82, § 21'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'if there is no town manager or town administrator in a town, the chairman of the board of selectmen or his designee shall so participate and vote.'
+            citation: 'M.G.L. c. 150E, § 1'
         pay: null
         pay_range: null
         benefits: null
