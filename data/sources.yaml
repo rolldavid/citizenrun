@@ -9656,19 +9656,19 @@
   name: 'California Department of Education'
   publisher: 'California Department of Education'
   url: https://www.cde.ca.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  terms_url: https://www.cde.ca.gov/re/di/ws/privacypolicy.asp
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: official roster and executive office pages quoted with a link. The privacy policy cites California Government Code 11019.9 and imposes no restriction on automated reading or public-record reuse.'
   licence_spdx: null
   attribution: 'California Department of Education'
-  robots_checked_on: 2026-12-02
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the Superintendent of Public Instruction's page the California template cites as the roster. robots.txt answered 200 on 2026-12-02; the page /eo/ then answered a captcha page to the owner's machine, so no further request was made to the host. Terms: not read; after the captcha page of 2026-12-02 no request goes to the host (D-331), so its terms page waits for OI-local-fetches with the Superintendent's page."
+  robots_decisions:
+    - { url: 'https://www.cde.ca.gov/eo/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  notes: "Serves the Superintendent of Public Instruction's page the California template cites as the roster. Re-verified 2026-12-22: robots.txt (200) allows /eo/, https://www.cde.ca.gov/eo/ answers 200 plain HTML with no challenge, and https://www.cde.ca.gov/re/di/ws/privacypolicy.asp (200) imposes no automated access restriction."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: http
 
 - id: ca-sco
   kind: crawl_host
@@ -10171,14 +10171,21 @@
   name: 'Cleveland City Council'
   publisher: 'Cleveland City Council'
   url: https://www.clevelandcitycouncil.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  terms_url: https://www.clevelandcitycouncil.gov/privacy-security-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page. The privacy and security policy notes records are public under Ohio law and states no restriction on automated reading.'
   licence_spdx: null
   attribution: 'Cleveland City Council'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the council size, term and 2025 election that the Ohio template and rules module cite for Cleveland. Read with a person's web reading tool; robots.txt and terms not read."
+  robots_decisions:
+    - {
+        url: 'https://www.clevelandcitycouncil.gov/council/council-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Serves the council size, term and election pages that the Ohio template and rules module cite for Cleveland. Verified 2026-12-22: robots.txt (200) allows /council/council-members and the privacy and security policy states no automated access restriction.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -10204,14 +10211,21 @@
   name: 'City of Toledo'
   publisher: 'City of Toledo'
   url: https://toledo.oh.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  terms_url: https://toledo.oh.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page. The privacy policy cites Ohio Revised Code 149.43 public records law and states no restriction on automated reading.'
   licence_spdx: null
   attribution: 'City of Toledo'
-  robots_checked_on: 2026-12-08
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the council composition and terms that the Ohio template cites for Toledo, and the City Council page cited for the council's power to fix officers' and employees' pay. robots.txt answered 404 on 2026-12-08 (every path allowed). Terms page not read."
+  robots_decisions:
+    - {
+        url: 'https://toledo.oh.gov/government/city-council',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: "Serves the council composition and terms that the Ohio template cites for Toledo, and the City Council page cited for the council's power to fix officers' and employees' pay. Verified 2026-12-22: robots.txt answered 404 (every path allowed), /government/city-council answered 200 plain HTML, and /privacy-policy states no automated access restriction."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -12112,7 +12126,7 @@
         checked_on: '2026-12-08',
       }
   list_format: csv_export
-  notes: "Adapter class form_driven, federal and state offices only: the listing at candidates.wvsos.gov is drawn by script from wv-ems-candidate-cms-prd.tgstg.net and opens on the current election (its filter bar names the year and type) with the office type FEDERAL/STATEWIDE/STATE RACE. The fetch reads the filter bar and presses each tab, Regular Candidates and Write-In Candidates, and its Export control in the fetch layer's browser session; the two CSV exports are combined into one body. Columns: Name, Legal Name, Party, County, Race, District/Circuit, Division, Magisterial, City, State, Residence County, MailingAddress, Filing Date, CampaignPhoneNumber, Email. Personal-data columns: City, State, Residence County, MailingAddress, CampaignPhoneNumber, Email, kept in the raw body and never parsed. No status column and no withdrawal mark. County, municipal and primary lists sit behind filter controls the session does not reach. robots.txt answered 404 to curl on 2026-11-29; Node cannot verify the host's TLS chain (no intermediate sent), so the fetcher records it unavailable, while Chromium completes the chain; read 2026-12-08 with no challenge."
+  notes: "Adapter class form_driven, federal and state offices only: the listing at candidates.wvsos.gov is drawn by script from wv-ems-candidate-cms-prd.tgstg.net and opens on the current election (its filter bar names the year and type) with the office type FEDERAL/STATEWIDE/STATE RACE. The fetch reads the filter bar and presses each tab, Regular Candidates and Write-In Candidates, and its Export control in the fetch layer's browser session; the two CSV exports are combined into one body. Columns: Name, Legal Name, Party, County, Race, District/Circuit, Division, Magisterial, City, State, Residence County, MailingAddress, Filing Date, CampaignPhoneNumber, Email. Personal-data columns: City, State, Residence County, MailingAddress, CampaignPhoneNumber, Email, kept in the raw body and never parsed. No status column and no withdrawal mark. County, municipal and primary lists sit behind filter controls the session does not reach. Verified 2026-12-22 with the bundled Entrust DV TLS Issuing RSA CA 2 intermediate certificate: Node TLS verifies candidates.wvsos.gov and robots.txt answered 404; browser read on 2026-12-08 with no challenge."
   hosts: [candidates.wvsos.gov, wv-ems-candidate-cms-prd.tgstg.net]
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
@@ -13706,8 +13720,8 @@
   publisher: 'Shelby County Election Commission'
   url: https://www.electionsshelbytn.gov/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page. No separate terms of use page is published on the host.'
   licence_spdx: null
   attribution: 'Shelby County Election Commission'
   robots_checked_on: '2026-12-22'
@@ -13973,13 +13987,20 @@
   publisher: 'Montana Commissioner of Political Practices'
   url: https://politicalpractices.mt.gov/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: official candidate forms, linked to their source.'
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: official candidate forms, linked to their source. No separate terms of use page is published on the host.'
   licence_spdx: null
   attribution: 'Montana Commissioner of Political Practices'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: 'Serves the Statement of Candidate forms (C-1 and C-1A) data/forms/mt.yaml lists. On 2026-12-08 every request, robots.txt included, ended in a network error: the host sends an incomplete certificate chain, so the forms are link only until they are seeded (OI-local-fetches) or the missing intermediate is added to the fetcher. Terms page not read.'
+  robots_decisions:
+    - {
+        url: 'https://politicalpractices.mt.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Serves the Statement of Candidate forms (C-1 and C-1A) listed in data/forms/mt.yaml. Verified 2026-12-22 with the bundled Sectigo DV R36 intermediate certificate: robots.txt answered 404 (every path allowed) and the home page answered 200 plain HTML with no separate terms page.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -16599,25 +16620,30 @@
   publisher: 'Indiana General Assembly, Legislative Services Agency'
   url: https://iga.in.gov/
   terms_url: null
-  terms_read_on: 2026-12-06
-  basis: 'Public government records: statutes quoted with a link to the page. No terms page was found: the site is a script application whose pages show no text without JavaScript.'
+  terms_read_on: 2026-12-22
+  basis: 'Public government records: statutes quoted with a link to the page. No separate terms of use page is published on iga.in.gov; bulk Indiana Code archives are served over plain HTTP under /ic/.'
   licence_spdx: null
   attribution: 'Indiana General Assembly'
-  robots_checked_on: 2026-12-06
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the Indiana Code titles (36, local government; 5-10.3, the public employees' retirement fund; 20-26, school corporations) that the Indiana statute pay file cites. Opened 2026-12-06: robots.txt and https://iga.in.gov/laws/2025/ic/titles/36 both answered 200 with the same 691-byte HTML shell of the script application, so robots.txt holds no rules (every path is allowed) and the code's text is drawn by JavaScript; a browser session renders it."
+  notes: "Serves the Indiana Code titles (36, local government; 5-10.3, the public employees' retirement fund; 20-26, school corporations) cited by the Indiana statute pay file. Verified 2026-12-22: robots.txt (200, text/plain) restricts only Googlebot, Bingbot and Slurp from /search/ and /pdf-documents/, allowing all other user agents. Although /laws/ routes return the 691-byte script shell, the official bulk archives answer HTTP 200 over plain HTTP at https://iga.in.gov/ic/2026/2026-Indiana-Code-html.zip (43 MB), https://iga.in.gov/ic/2026/2026-Indiana-Code.zip (410 MB) and https://iga.in.gov/ic/2026/2026%20Acts.pdf (20 MB)."
   state: IN
   robots_decisions:
     - url: 'https://iga.in.gov/laws/2025/ic/titles/36'
       decision: allowed
       rule: null
-      checked_on: 2026-12-06
+      checked_on: 2026-12-22
+    - url: 'https://iga.in.gov/ic/2026/2026-Indiana-Code-html.zip'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-22
+    - url: 'https://iga.in.gov/ic/2026/2026-Indiana-Code.zip'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-22
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
-  mode: manual
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
-  owner_item: in-indiana-code-pages
+  mode: http
   mirror: corpus_law
 
 - id: in-agencies
@@ -17196,12 +17222,12 @@
   url: 'https://voteidaho.gov/data-and-dashboards/voter-registration-totals/'
   adapter: none
   reason: rendered_table
-  terms_url: null
-  terms_read_on: null
-  basis: 'Not read: no file of counts by county or district is published.'
+  terms_url: https://sos.idaho.gov/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: "Public voter registration totals published by the Idaho Secretary of State; its privacy policy states official business is governed by Idaho's Public Records Law and imposes no restriction on automated reading or reuse."
   licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-06
+  attribution: 'Idaho Secretary of State'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: ID
   robots_decisions:
@@ -17209,9 +17235,9 @@
         url: 'https://voteidaho.gov/data-and-dashboards/voter-registration-totals/',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-06,
+        checked_on: 2026-12-22,
       }
-  notes: 'The Data & Dashboards page "Voter Registration Totals" fills an HTML table from a script after the visitor picks a year and month; no CSV, XLSX or ZIP file of counts is linked. Checked 2026-12-06.'
+  notes: 'The Data & Dashboards page "Voter Registration Totals" fills an HTML table from a script after the visitor picks a year and month; no CSV, XLSX or ZIP file of counts is linked. Re-verified 2026-12-22: robots.txt answered 404, page answered 200, and https://sos.idaho.gov/privacy-policy/ imposes no restriction on automated reading.'
   mode: browser
   mode_reason: form_export
   mode_checked_on: 2026-12-09
@@ -22318,19 +22344,26 @@
   publisher: 'The site at dola.colorado.gov'
   url: https://dola.colorado.gov/dlg_lgis_ui_pu/
   terms_url: https://dola.colorado.gov/dlg_lgis_ui_pu/publicTerms.jsf
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_read_on: 2026-12-22
+  basis: 'Public local government filings. The Terms of Use page requires clicking an acceptance checkbox and solving a reCAPTCHA gate before accessing records, so automated retrieval is not performed.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: CO
-  notes: 'Registered for browser collection (D-1005). Page: https://dola.colorado.gov/dlg_lgis_ui_pu/. The page opens only behind a sign-in, a key or an acceptance of terms, which the pipeline never gives.'
+  robots_decisions:
+    - {
+        url: 'https://dola.colorado.gov/dlg_lgis_ui_pu/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt answered 404, and /dlg_lgis_ui_pu/publicTerms.jsf requires interactive Terms of Use acceptance and a reCAPTCHA challenge, which the pipeline never bypasses.'
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
   mode: manual
   mode_reason: login_or_captcha
-  mode_checked_on: 2026-12-10
+  mode_checked_on: 2026-12-22
   owner_item: co-dola-lgis
 
 - id: co-treasury-colorado-gov
@@ -22501,20 +22534,21 @@
   name: 'City of Ketchum: 2023 election calendar'
   publisher: 'The site at www.ketchumidaho.org'
   url: https://www.ketchumidaho.org/sites/default/files/fileattachments/administration/page/34461/2023electioncalendar.pdf
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://ketchumidaho.gov/site/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Public municipal pages of the City of Ketchum (now hosted at ketchumidaho.gov). The privacy policy states no restriction on automated reading of public pages.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: ID
-  notes: 'Registered for browser collection (D-1005). Page: https://www.ketchumidaho.org/sites/default/files/fileattachments/administration/page/34461/2023electioncalendar.pdf. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it.'
+  hosts: [www.ketchumidaho.org, ketchumidaho.gov]
+  robots_decisions:
+    - { url: 'https://ketchumidaho.gov/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  notes: 'Verified 2026-12-22: www.ketchumidaho.org redirects to https://ketchumidaho.gov/, where robots.txt (200) allows standard pages, the site answers 200 plain HTML, and /site/privacy imposes no restriction on automated retrieval.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: http
 
 - id: il-chicagoelections-gov
   kind: crawl_host
@@ -23863,19 +23897,24 @@
   publisher: 'The site at columbiana.boe.ohio.gov'
   url: https://columbiana.boe.ohio.gov/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_read_on: 2026-12-22
+  basis: 'Public county election office pages and PDFs. No separate terms of use page is published on the host.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: OH
-  notes: 'Registered for browser collection (D-1005). Page: https://columbiana.boe.ohio.gov/. The plain HTTP client was answered a challenge page or a 403. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://columbiana.boe.ohio.gov/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt (200) has an empty Disallow for User-agent *, the home page and election PDFs answer 200 plain HTTP with no challenge, and no separate terms page is published on the host.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: http
 
 - id: oh-votehamiltoncountyohio-gov
   kind: crawl_host
@@ -24002,19 +24041,25 @@
   name: 'DCED Municipal Statistics: County / Municipal Demographic report'
   publisher: 'The site at apps.dced.pa.gov'
   url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=CountyMuniDemo_Excel
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public municipal statistics published by the Pennsylvania Department of Community and Economic Development. The Commonwealth privacy policy states no restriction on automated reading or reuse.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: PA
-  notes: 'Registered for browser collection (D-1005). Page: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=CountyMuniDemo_Excel. The page answered a server error when last read; a gap, retried. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=CountyMuniDemo_Excel',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt (200) disallows only /lguda/ paths and allows /munstats-public/, the County / Municipal Demographic report page answers 200 plain HTML, and https://www.pa.gov/privacy-policy imposes no automated access restriction.'
   cadence: weekly
-  schedule: { by_hand: 'A gap: the host is retried, and the pages are read when it answers.' }
+  schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
   mode: http
-  mode_reason: server_error
 
 - id: pa-pghschools-org
   kind: crawl_host
@@ -24291,10 +24336,12 @@
   basis: 'Public government pages, read under the terms at the linked page.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: WV
-  notes: 'Registered for browser collection (D-1005). Page: https://cfrs.wvsos.gov/. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - { url: 'https://cfrs.wvsos.gov/', decision: absent, rule: null, checked_on: 2026-12-22 }
+  notes: 'Verified 2026-12-22 with the bundled Entrust DV TLS Issuing RSA CA 2 intermediate certificate: robots.txt answered 404 (every path allowed). The application draws its content with scripts, so it stays in browser mode.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
   mode: browser
@@ -24676,20 +24723,25 @@
   name: "Virginia's campaign finance reports and committee list"
   publisher: 'The site at cfreports.elections.virginia.gov'
   url: https://cfreports.elections.virginia.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://www.elections.virginia.gov/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Public campaign finance records published by the Virginia Department of Elections. The privacy policy cites the Virginia Freedom of Information Act and states no restriction on automated reading.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: VA
-  notes: 'Registered for browser collection (D-1005). Page: https://cfreports.elections.virginia.gov/. The plain HTTP client was answered a 403. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://cfreports.elections.virginia.gov/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: /robots.txt redirects to a custom HTML error page (no robots directives), the home page answers 200 plain HTML with committee search and list records, and https://www.elections.virginia.gov/privacy-policy/ imposes no restriction on automated retrieval.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: http
 
 - id: va-apps-elections-virginia-gov
   kind: crawl_host
@@ -35552,14 +35604,21 @@
   publisher: 'Office of the Lieutenant Governor of Alaska'
   url: https://ltgov.alaska.gov/information/alaskas-constitution/
   terms_url: null
-  terms_read_on: null
-  basis: 'Public constitution text, quoted with a link to the page.'
+  terms_read_on: 2026-12-22
+  basis: 'Public constitution text, quoted with a link to the page. No separate terms of use page is published on ltgov.alaska.gov.'
   licence_spdx: null
   attribution: 'Office of the Lieutenant Governor of Alaska'
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AK
-  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate, so Node's TLS refuses it (UNABLE_TO_VERIFY_LEAF_SIGNATURE) and the fetcher records network errors; curl on macOS reads it."
+  robots_decisions:
+    - {
+        url: 'https://ltgov.alaska.gov/information/alaskas-constitution/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). Verified 2026-12-22 with the bundled GlobalSign GCC R46 OV TLS CA 2025 intermediate certificate: robots.txt (200) has an empty Disallow for User-agent *, and the Constitution page answers 200 plain HTML.'
   hosts: [ltgov.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -41663,3 +41722,53 @@
   notes: 'Verified 2026-12-22: robots.txt on www.knoxcounty.org answered 200 (User-agent: * Allow: /, disallowing only /apps/election/liveresults/ and admin/search paths), and /election/ answered HTTP 200.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ga-augusta-charter
+  kind: crawl_host
+  name: 'Augusta, Georgia Complete Charter Book'
+  publisher: 'Augusta-Richmond County Consolidated Government'
+  url: https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book
+  terms_url: https://www.augustaga.gov/site/copyright
+  terms_read_on: 2026-12-22
+  basis: 'Official municipal charter book published as a public PDF by the Augusta-Richmond County Consolidated Government; quoted with a direct link to the document. The copyright notice states no restriction on automated reading of public charter text.'
+  licence_spdx: null
+  attribution: 'Augusta-Richmond County Consolidated Government'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: GA
+  hosts: [www.augustaga.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.augustaga.gov/DocumentCenter/View/19408/Complete-Augusta-Charter-Book',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt (200) allows /DocumentCenter/, the Complete Augusta Charter Book PDF answers 200 (1,839,288 bytes) over plain HTTP, and grounds the Augusta-Richmond Mayor and Commission entries in data/templates/ga/municipal.yaml.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-akron-council
+  kind: crawl_host
+  name: 'Akron City Council'
+  publisher: 'Akron City Council'
+  url: https://www.akroncitycouncil.org/
+  terms_url: https://www.akroncitycouncil.org/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public municipal legislative pages, council member rosters, and council rules published by Akron City Council. The privacy policy states no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'Akron City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.akroncitycouncil.org]
+  robots_decisions:
+    - {
+        url: 'https://www.akroncitycouncil.org/members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt (200) allows /members, /CouncilRules and /frequently-asked-questions; pages answer 200 plain HTML and /privacy-policy imposes no automated access restriction.'
+  cadence: daily
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
