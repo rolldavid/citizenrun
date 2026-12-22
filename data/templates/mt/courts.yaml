@@ -34,7 +34,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
+        quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
+        citation: 'MCA § 3-2-204(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -106,7 +111,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
+        quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
+        citation: 'MCA § 3-2-204(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -178,7 +188,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
+        quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
+        citation: 'MCA § 3-2-204(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -250,7 +265,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
+        quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
+        citation: 'MCA § 3-2-204(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -322,7 +342,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
+        quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
+        citation: 'MCA § 3-2-204(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -394,7 +419,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
+        quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
+        citation: 'MCA § 3-2-204(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -466,7 +496,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
+        quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
+        citation: 'MCA § 3-2-204(1)'
     pay: null
     pay_range: null
     benefits: null

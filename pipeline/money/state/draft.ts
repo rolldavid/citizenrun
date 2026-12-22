@@ -677,6 +677,7 @@ export async function runMoneyStateDraft(
   const contributions: StateContributionRow[] = [];
   const spending: StateSpendingRow[] = [];
   try {
+    adapter.planWindows?.(windows);
     for (const window of windows) {
       contributions.push(...(await collect(adapter.contributions(ctx, window))));
       if (adapter.spending !== undefined) {

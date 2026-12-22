@@ -41,7 +41,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter3/C78A-3-S102_2026050620260506.html'
+        quote: 'an appeal from the district court involving a conviction or charge of a capital felony'
+        citation: 'Utah Code § 78A-3-102(3)(a)(v)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter3/C78A-3-S102_2026050620260506.html'
+        quote: 'a judgment, or an interlocutory appeal of an order, of a district court involving: (A) an election or voting contest; or (B) the establishment of boundaries of political districts for purposes of an election'
+        citation: 'Utah Code § 78A-3-102(3)(a)(viii)'
     pay: null
     pay_range: null
     benefits: null
@@ -120,7 +130,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter4/C78A-4-S103_2026031320260313.html'
+        quote: 'appeals from a court of record in criminal cases, except those involving a conviction or charge of a first degree felony or capital felony'
+        citation: 'Utah Code § 78A-4-103(3)(e)'
     pay: null
     pay_range: null
     benefits: null

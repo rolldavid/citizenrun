@@ -500,6 +500,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'borough-tax-collector': [['public-fund-investment', 1]],
   'city-mayor': CITY_MAYOR,
   'city-council': CITY_COUNCIL,
+  'city-controller': [['pension-investment', 2]],
   'city-treasurer': [['public-fund-investment', 2]],
   'philadelphia-council-at-large': PHILADELPHIA_COUNCIL,
   'philadelphia-council-district': PHILADELPHIA_COUNCIL,
@@ -639,7 +640,8 @@ describe('Pennsylvania statute pass, municipal', () => {
 
   it('defaults stay where the pass wrote no powers', () => {
     // Philadelphia's mayor entry (no charter power section read) keeps the mayor defaults with no
-    // quote; a city controller keeps the city-officer default; a placeholder office has no rows.
+    // quote; a third-class city controller carries pension-investment from 11 Pa.C.S. § 14341(a);
+    // a placeholder office has no rows.
     expect(entry('philadelphia-mayor').powers).toEqual([]);
     expect(
       powerRows(PHILADELPHIA, 'Philadelphia city Mayor').map((r) => [r[0], r[1], r[2]]),
@@ -650,9 +652,9 @@ describe('Pennsylvania statute pass, municipal', () => {
         ['zoning-land-use', 3, null],
       ] as const),
     );
-    expect(powerRows(MCKEESPORT, 'McKeesport city Controller')).toEqual([
-      ['public-fund-investment', 2, null, null],
-    ]);
+    expect(
+      powerRows(MCKEESPORT, 'McKeesport city Controller').map((r) => [r[0], r[1], r[2] !== null]),
+    ).toEqual([['pension-investment', 2, true]]);
     expect(powerRows(PITTSBURGH, 'Pittsburgh city Mayor')).toEqual([]);
     expect(powerRows(PITTSBURGH, 'Pittsburgh city Council')).toEqual([]);
   });

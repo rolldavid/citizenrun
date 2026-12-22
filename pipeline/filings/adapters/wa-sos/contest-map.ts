@@ -97,7 +97,7 @@ function rule(id: string, kind: string, test: RegExp): ContestRule {
         kind,
         m.groups?.['jurisdiction'] ?? null,
         role,
-        m.groups?.['label'] ?? null,
+        waSeatLabel(m.groups?.['label'] ?? null),
       );
     },
   };
@@ -123,22 +123,23 @@ function pickOne(
   return dated.length === 1 && first !== undefined ? first.slug : null;
 }
 
-/** Normalise VoteWA seat labels (`Position No. 4`, `- Position No. 4`, `#4`, `At-Large`) to template labels. */
+/** Normalise VoteWA seat labels (`Position No. 4`, `- Position No. 4`, `#4`, `Dept. 2`, `At-Large`) to template labels. */
 function waSeatLabel(raw: string | null): string | null {
   if (raw === null) return null;
   const cleaned = raw
     .replace(/^[-, ]+/u, '')
     .replace(/\bpos(?:ition)?\.?\s*(?:no\.?\s*)?#?0*(\d{1,2})\b/iu, 'position $1')
     .replace(/\bdist(?:rict)?\.?\s*(?:no\.?\s*)?#?0*(\d{1,2})\b/iu, 'district $1')
+    .replace(/\bdept\.?\s*(?:no\.?\s*)?#?0*(\d{1,2})\b/iu, 'department $1')
     .replace(/\bward\s*(?:no\.?\s*)?#?0*(\d{1,2})\b/iu, 'ward $1')
     .replace(/\bat[- ]large\b/iu, 'at large')
-    .replace(/^#?0*(\d{1,2})$/u, 'position $1')
+    .replace(/^(?:no\.?\s*)?#?0*(\d{1,2})$/iu, 'position $1')
     .trim();
   return cleaned === '' ? null : cleaned;
 }
 
-/** `, label` or ` label` after the role, as a list writes the district beside the office or in its own column. */
-const LABEL = '(?:,? (?<label>.+))?';
+/** `, label`, `- label`, or ` label` after the role, as a list writes the district beside the office or in its own column. */
+const LABEL = '(?:(?:\\s*-\\s*|,?\\s+)(?<label>.+))?';
 const COMMISSIONER = `(?<role>commissioner)${LABEL}$`;
 
 export const WA_CONTEST_RULES: readonly ContestRule[] = [
@@ -269,21 +270,88 @@ export const WA_CONTEST_RULES: readonly ContestRule[] = [
     new RegExp(`^(?<jurisdiction>.*\\bcemetery district\\b.*?) ${COMMISSIONER}`, 'u'),
   ),
   rule(
-    'school-district',
-    'school_district',
-    new RegExp(`^(?<jurisdiction>.+?) (?<role>director)${LABEL}$`, 'u'),
+    'hospital-district',
+    'special_district',
+    new RegExp(`^(?<jurisdiction>.*\\bhospital district\\b.*?) ${COMMISSIONER}`, 'u'),
   ),
+  rule(
+    'conservation-district',
+    'special_district',
+    new RegExp(
+      `^(?<jurisdiction>.*\\bconservation district\\b.*?) (?<role>supervisor)${LABEL}$`,
+      'u',
+    ),
+  ),
+  {
+    id: 'superior-court',
+    test: /^(?:superior court judge,?\s*(?<place>.+?)|(?<county>.+? county)\s+superior court judge(?:(?:\s*-\s*|,?\s+)(?<label>.+))?)$/u,
+    resolve(m, row, parse) {
+      const place = m.groups?.['place'];
+      if (place !== undefined) {
+        const wanted = labelKey(`superior court judge, ${waSeatLabel(place) ?? place}`);
+        return pickOne(
+          parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.officeTypeId === 'trial-judge' &&
+              labelKey(office.title) === wanted,
+          ),
+          row,
+          parse,
+        );
+      }
+      const county = m.groups?.['county'];
+      if (county === undefined) return null;
+      const seat = waSeatLabel(m.groups?.['label'] ?? null);
+      const wanted = labelKey(
+        seat === null
+          ? `superior court judge, ${county}`
+          : `superior court judge, ${county}, ${seat}`,
+      );
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.officeTypeId === 'trial-judge' &&
+            labelKey(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'school-district',
+    test: new RegExp(
+      `^(?<jurisdiction>.+?) (?:school board (?:member )?director|school director|director)${LABEL}$`,
+      'u',
+    ),
+    resolve(m, _row, parse) {
+      const rawJurisdiction = m.groups?.['jurisdiction'];
+      if (rawJurisdiction === undefined) return null;
+      const label = waSeatLabel(m.groups?.['label'] ?? null);
+      const direct = placeOffice(parse, 'school_district', rawJurisdiction, 'director', label);
+      if (direct !== null) return direct;
+      const stripped = rawJurisdiction
+        .replace(/\bschool dist\.?(?:\s*(?:no\.?|#))?\s*\d{1,4}$/u, 'school district')
+        .replace(/\bschool district(?:\s*(?:no\.?|#))?\s*\d{1,4}$/u, 'school district')
+        .trim();
+      return stripped === rawJurisdiction
+        ? null
+        : placeOffice(parse, 'school_district', stripped, 'director', label);
+    },
+  },
   rule(
     'county',
     'county',
     new RegExp(
-      `^(?<jurisdiction>.+? county) (?<role>commissioner|assessor|auditor|clerk|coroner|prosecuting attorney|sheriff|treasurer)${LABEL}$`,
+      `^(?<jurisdiction>.+? county) (?<role>commissioner|assessor|auditor|clerk|coroner|prosecuting attorney|sheriff|treasurer|executive|council ?member|district court judge)${LABEL}$`,
       'u',
     ),
   ),
   {
     id: 'municipality',
-    test: /^(?:(?<kind>city|town) of (?<place>.+?)|(?<jurisdiction>.+? (?:city|town))) (?<role>mayor|treasurer|council president|council members?|councilmembers?|council(?:man|men)|council)(?:(?:\s*-\s*|,?\s+)(?<label>.+))?$/u,
+    test: /^(?:(?<kind>city|town) of (?<place>.+?)|(?<jurisdiction>.+? (?:city|town))) (?:(?:\k<kind> )?(?<role>mayor|treasurer|council president|council members?|councilmembers?|councilperson|council(?:man|men)|council))(?:(?:\s*-\s*|,?\s+)(?<label>.+))?$/u,
     resolve(m, _row, parse) {
       const place = m.groups?.['place'];
       const kind = m.groups?.['kind'];

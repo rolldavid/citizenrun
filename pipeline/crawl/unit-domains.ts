@@ -41,6 +41,12 @@ function key(type: string, name: string) {
   if (type === 'School District' || type === 'Special District') {
     return value.length >= 8 && value.includes(' ') ? type + ':' + value : null;
   }
+  if (type === 'City') {
+    const charterFront = /^(?:the )?charter (township) of (.+)$/u.exec(value);
+    const charterEnd = /^(.+) charter (township)$/u.exec(value);
+    const charterPlace = charterFront?.[2] ?? charterEnd?.[1];
+    if (charterPlace && /[a-z]{3}/u.test(charterPlace)) return type + ':township:' + charterPlace;
+  }
   const edge =
     type === 'County' ? 'county|parish|borough' : 'city|village|township|town|borough|municipality';
   const front = new RegExp('^(?:the )?(' + edge + ') of (.+)$', 'u').exec(value);

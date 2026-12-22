@@ -351,5 +351,46 @@ describe('Allegheny township tax collectors', () => {
       party: 'democratic',
       electionKey: null,
     });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Dem Tax Collector Fixture',
+          partyText: 'Dem',
+          electionLabel: '2023 Primary',
+          candidates: [{ ...choice, name: 'Alex Fixture', partyText: 'Dem' }],
+        },
+        '2023-05-16',
+        primary2023,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: office.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
+    expect(
+      resolvePaTownship(
+        {
+          ...dem,
+          contestName: 'Dem Judge of the Court of Common Pleas',
+          partyText: 'Dem',
+          electionLabel: '2023 Primary',
+          magnitude: 8,
+          candidates: [{ ...choice, name: 'Blair Fixture', partyText: 'Dem' }],
+        },
+        '2023-05-16',
+        primary2023,
+        ctx,
+        inv,
+      ),
+    ).toEqual({
+      officeSlug: courtOffice.slug,
+      kind: 'primary',
+      party: 'democratic',
+      electionKey: null,
+    });
   });
 });

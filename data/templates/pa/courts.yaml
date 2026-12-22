@@ -47,7 +47,13 @@ statewide:
         source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=7&iFrame=true'
         quote: 'The Supreme Court shall have exclusive jurisdiction of appeals from final orders of the courts of common pleas in the following classes of cases: (1) Matters prescribed by general rule. (2) The right to public office. (3) Matters where the qualifications, tenure or right to serve, or the manner of service, of any member of the judiciary is drawn in question. (4) Automatic review of sentences as provided by 42 Pa.C.S. §§ 9546(d) (relating to relief and order) and 9711(h) (relating to review of death sentence).'
         citation: '42 Pa.C.S. § 722(4)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 27062200
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: "Assumptions regarding Justices' salaries are as follows: July – December, 2026 $280,094 0 0 0 January - June, 2027 $278,496 $288,244 $270,622"
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Associate Justice salary (excluding Chief Justice rate)'
     pay_range: null
     benefits: null
     eligibility:
@@ -119,8 +125,19 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=7&iFrame=true'
+        quote: 'The Superior Court shall have exclusive appellate jurisdiction of all appeals from final orders of the courts of common pleas, regardless of the nature of the controversy or the amount involved, except such classes of appeals as are by any provision of this chapter within the exclusive jurisdiction of the Supreme Court or the Commonwealth Court.'
+        citation: '42 Pa.C.S. § 742'
+    pay:
+      kind: 'salary'
+      amount_cents: 25534600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: "Assumptions regarding judges' salaries and senior judge per diems are as follows: July - December, 2026 January - June, 2027 $263,216 $272,429 $731 $757 0 0 0 0 0 0 0 0 0 0 0 0 ($1,719,000) $1,719,000 $255,346"
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Superior Court Judge salary (excluding President Judge rate)'
     pay_range: null
     benefits: null
     eligibility:
@@ -192,8 +209,24 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
-    pay: null
+    powers:
+      - power: 'zoning-land-use'
+        relevance: 2
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=7&iFrame=true'
+        quote: 'All actions or proceedings arising under any municipality, institution district, public school, planning or zoning code'
+        citation: '42 Pa.C.S. § 762(a)(4)(i)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=7&iFrame=true'
+        quote: 'statute relating to elections, campaign financing or other election procedures.'
+        citation: '42 Pa.C.S. § 762(a)(4)(i)(C)'
+    pay:
+      kind: 'salary'
+      amount_cents: 25534600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: "Assumptions regarding judges' salaries and senior judge per diem compensation are as follows: July - December, 2026 $263,216 $255,346"
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Commonwealth Court Judge salary (excluding President Judge rate)'
     pay_range: null
     benefits: null
     eligibility:
@@ -276,7 +309,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -359,7 +398,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -442,7 +487,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -608,7 +659,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -691,7 +748,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -774,7 +837,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -857,7 +926,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -940,7 +1015,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1023,7 +1104,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1106,7 +1193,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1189,7 +1282,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1272,7 +1371,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1355,7 +1460,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1438,7 +1549,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1521,7 +1638,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1604,7 +1727,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1770,7 +1899,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1853,7 +1988,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1936,7 +2077,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2019,7 +2166,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2102,7 +2255,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2185,7 +2344,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2268,7 +2433,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2351,7 +2522,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2434,7 +2611,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2517,7 +2700,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2600,7 +2789,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2683,7 +2878,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2766,7 +2967,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2849,7 +3056,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2932,7 +3145,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3098,7 +3317,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3181,7 +3406,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3264,7 +3495,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3347,7 +3584,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3430,7 +3673,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3513,7 +3762,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3596,7 +3851,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3679,7 +3940,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3762,7 +4029,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3845,7 +4118,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3928,7 +4207,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4011,7 +4296,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4094,7 +4385,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4177,7 +4474,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4260,7 +4563,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4343,7 +4652,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4426,7 +4741,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4509,7 +4830,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4592,7 +4919,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4841,7 +5174,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4924,7 +5263,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5007,7 +5352,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5173,7 +5524,13 @@ statewide:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
         quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
         citation: 'Landlord and Tenant Act of 1951, § 513(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23491600
+      period: 'year'
+      source_url: 'https://www.pacourts.us/Storage/media/pdfs/20260209/153553-proposedbudgetoftheunifiedjudicialsystem2026-27.pdf'
+      quote: 'The resulting salaries are as follows. Salaries of certain president judges and administrative judges are slightly higher: January - June, 2027July - December, 2026 $234,916 $243,139 $17,948,000 Common Pleas Judge'
+      citation: 'Unified Judicial System of Pennsylvania, FY 2026-27 Proposed Budget, July-December 2026 Common Pleas Judge salary (excluding President and Administrative Judge rates)'
     pay_range: null
     benefits: null
     eligibility:

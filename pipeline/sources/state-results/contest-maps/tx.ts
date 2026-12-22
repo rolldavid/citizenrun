@@ -141,18 +141,27 @@ function tigerSeat(
   };
 }
 
-/** County resolved from `row.jurisdiction_text` or a leading `<County> County` prefix in `row.office_text`. */
+/** County resolved from `row.jurisdiction_text` or a leading `<County> County`/`<County> Co` prefix in `row.office_text`. */
 function countyForRow(row: AllowedFilingRow, parse: ParseContext): ContestJurisdiction | null {
   const fromJurisdiction = txCounty(row.jurisdiction_text, parse);
   if (fromJurisdiction !== null) return fromJurisdiction;
-  const match = /^(?<county>.+?) COUNTY /u.exec(normaliseTxOfficeText(row.office_text));
-  return match?.groups?.['county'] ? txCounty(match.groups['county'], parse) : null;
+  const norm = normaliseTxOfficeText(row.office_text);
+  const match = /^(?<county>.+?) (?:COUNTY|CO) /u.exec(norm);
+  if (match?.groups?.['county']) {
+    const found = txCounty(match.groups['county'], parse);
+    if (found !== null) return found;
+  }
+  const roleOnly =
+    /^(?<county>.+?) (?:SHERIFF|CLERK|TREASURER|DISTRICT CLERK|DIST CLERK|TAX ASSESSOR(?: AND)? COLLECTOR)$/u.exec(
+      norm,
+    );
+  return roleOnly?.groups?.['county'] ? txCounty(roleOnly.groups['county'], parse) : null;
 }
 
-/** Rewrite TLC abbreviated county titles (`COUNTY COMM PCT 2`) into forms `resolveTxOffice` reads. */
+/** Rewrite TLC abbreviated county titles (`CO COMM 2`, `COUNTY COMM PCT 2`) into forms `resolveTxOffice` reads. */
 function canonicalCountyOfficeText(text: string): string {
   const comm =
-    /^(?:(?<prefix>.+?) )?COUNTY COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*(?<pct>[1-4]))?$/u.exec(
+    /^(?:(?<prefix>.+?) )?(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT))?(?: 0*(?<pct>[1-4]))?$/u.exec(
       text,
     );
   if (comm !== null) {
@@ -161,6 +170,11 @@ function canonicalCountyOfficeText(text: string): string {
     return `${prefix}COUNTY COMMISSIONER${pct}`;
   }
   return text
+    .replace(/\bCO JUDGE\b/u, 'COUNTY JUDGE')
+    .replace(/\bCO CLERK\b/u, 'COUNTY CLERK')
+    .replace(/\bCO SHERIFF\b/u, 'COUNTY SHERIFF')
+    .replace(/\bCO TREASURER\b/u, 'COUNTY TREASURER')
+    .replace(/\bCO TAX ASSESSOR\b/u, 'COUNTY TAX ASSESSOR')
     .replace(/\bDIST CLERK\b/u, 'DISTRICT CLERK')
     .replace(/\bTAX ASSESSOR(?:\s+AND)?\s+COLLECTOR\b/u, 'TAX ASSESSOR COLLECTOR');
 }
@@ -335,11 +349,12 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'district-judge',
     test: rx(
-      `(?:DIST(?:RICT)? JUDGE(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?)${PARTY_TAIL}`,
+      `(?:DIST(?:RICT)? JUDGE(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?|0*(?<pre>\\d{1,3})(?:ST|ND|RD|TH)(?: JUDICIAL)? DIST(?:RICT)? JUDGE)${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
-      const n = readNumber(m, row);
-      if (n === null || n < 1 || n > 600) return null;
+      const pre = group(m, 'pre');
+      const n = pre !== '' ? Number(pre) : readNumber(m, row);
+      if (n === null || !Number.isSafeInteger(n) || n < 1 || n > 600) return null;
       return statewideByTitle('trial-judge', `district judge, ${ordinal(n)} judicial district`)(
         m,
         row,
@@ -350,11 +365,28 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'district-attorney',
     test: rx(
-      `(?:DIST(?:RICT)? (?:ATTORNEY|ATTY)(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?)${PARTY_TAIL}`,
+      `(?:DIST(?:RICT)? (?:ATTORNEY|ATTY)(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: AND 0*(?<n2>\\d{1,3})(?:ST|ND|RD|TH)?)?(?: JUDICIAL DISTRICTS?)?| FOR (?<counties>KLEBERG AND KENEDY COUNTIES))?|0*(?<pre>\\d{1,3})(?:ST|ND|RD|TH)(?: AND 0*(?<pre2>\\d{1,3})(?:ST|ND|RD|TH)?)?(?: JUDICIAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY))${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
-      const n = readNumber(m, row);
-      if (n === null || n < 1 || n > 600) return null;
+      const counties = group(m, 'counties');
+      if (counties !== '') {
+        return statewideByTitle(
+          'district-attorney',
+          `district attorney for ${counties.toLowerCase()}`,
+        )(m, row, parse);
+      }
+      const pre = group(m, 'pre');
+      const n = pre !== '' ? Number(pre) : readNumber(m, row);
+      if (n === null || !Number.isSafeInteger(n) || n < 1 || n > 600) return null;
+      const secondRaw = group(m, 'n2') || group(m, 'pre2');
+      if (secondRaw !== '') {
+        const n2 = Number(secondRaw);
+        if (!Number.isSafeInteger(n2) || n2 < 1 || n2 > 600) return null;
+        return statewideByTitle(
+          'district-attorney',
+          `district attorney, ${ordinal(n)} and ${ordinal(n2)} judicial districts`,
+        )(m, row, parse);
+      }
       return statewideByTitle(
         'district-attorney',
         `district attorney, ${ordinal(n)} judicial district`,
@@ -364,7 +396,7 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'county-office',
     test: rx(
-      `(?:.+? COUNTY )?(?:COUNTY JUDGE|COUNTY COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*[1-4])?|COUNTY CLERK|(?:COUNTY )?DIST(?:RICT)? CLERK|(?:COUNTY )?SHERIFF|(?:COUNTY )?TAX ASSESSOR(?: AND)? COLLECTOR)${PARTY_TAIL}`,
+      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT))?(?: 0*[1-4])?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:(?:COUNTY|CO) )?TREASURER)${PARTY_TAIL}`,
     ),
     resolve: (_m, row, parse) => {
       const county = countyForRow(row, parse);
@@ -374,6 +406,20 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
         '',
       );
       const officeText = canonicalCountyOfficeText(stripped);
+      if (/^(?:.+? )?(?:COUNTY )?TREASURER$/u.test(officeText)) {
+        const expectedTitle = `${normaliseOfficeText(county.name)} treasurer`;
+        return pickOne(
+          parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.jurisdictionKey === county.key &&
+              office.officeTypeId === 'county-treasurer' &&
+              normaliseOfficeText(office.title) === expectedTitle,
+          ),
+          row,
+          parse,
+        );
+      }
       return resolveTxOffice({ ...row, office_text: officeText }, parse, county);
     },
   },

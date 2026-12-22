@@ -69,12 +69,34 @@ const DISTRICTS = new Map<string, readonly [string, string, string, number]>([
   ],
 ]);
 
+/** Single-seat legislative or congressional partial term (`Partial Term Ending 1/1/2027 (1) Position`). */
+const PARTIAL_DISTRICTS = new Map<string, readonly [string, string, string, number]>([
+  [
+    'representative in congress',
+    ['us-house', 'U.S. Representative, Congressional District', 'cd', 2],
+  ],
+  ['state senator', ['state-senate', 'State Senator, District', 'sldu', 3]],
+  [
+    'representative in state legislature',
+    ['state-house', 'State Representative, District', 'sldl', 3],
+  ],
+]);
+
+function districtFamily(tail: string): readonly [string, string, string, number] | undefined {
+  const full = DISTRICTS.get(tail);
+  if (full !== undefined) return full;
+  const partial = /^(.+?)(?: -)? partial term ending \d{1,2}\/\d{1,2}\/\d{4} \(1\) position$/u.exec(
+    tail,
+  )?.[1];
+  return partial === undefined ? undefined : PARTIAL_DISTRICTS.get(partial);
+}
+
 function identity(row: AllowedFilingRow): Identity | null {
   const office = normaliseOfficeText(row.office_text);
   const district = /^(([1-9]\d{0,2})(?:st|nd|rd|th)) district (.+)$/u.exec(office);
   if (district) {
     const number = Number(district[2]);
-    const family = DISTRICTS.get(district[3] ?? '');
+    const family = districtFamily(district[3] ?? '');
     if (!family || ordinal(number) !== district[1]) return null;
     if (
       row.district_text !== null &&

@@ -291,4 +291,180 @@ describe('website discovery', () => {
     expect(wikidataCode({ layer: 'sldu', geoid: '10001' })).toBeNull();
     expect(wikidataCode(null)).toBeNull();
   });
+
+  it('disambiguates same-name city, town, village, township, and county units by kind and designator', async () => {
+    const city: DiscoveryUnit = {
+      pid6: '991001',
+      name: 'Fixture city',
+      kind: 'city',
+      feature: { layer: 'place', geoid: '9901001' },
+      listed: false,
+    };
+    const town: DiscoveryUnit = {
+      pid6: '991002',
+      name: 'Fixture town',
+      kind: 'township',
+      feature: { layer: 'cousub', geoid: '9900101002' },
+      listed: false,
+    };
+    const village: DiscoveryUnit = {
+      pid6: '991003',
+      name: 'Fixture village',
+      kind: 'city',
+      feature: { layer: 'place', geoid: '9901003' },
+      listed: false,
+    };
+    const township: DiscoveryUnit = {
+      pid6: '991004',
+      name: 'Fixture charter township',
+      kind: 'township',
+      feature: { layer: 'cousub', geoid: '9900101004' },
+      listed: false,
+    };
+    const county: DiscoveryUnit = {
+      pid6: '991005',
+      name: 'Fixture County',
+      kind: 'county',
+      feature: { layer: 'county', geoid: '99001' },
+      listed: false,
+    };
+    const { result } = run(
+      {
+        units: [city, town, village, township, county],
+        dotgov: {
+          sourceUrl: REGISTRY,
+          rows: [
+            dotgovRow('fixturecityzz.gov', 'City of Fixture', 'City'),
+            dotgovRow('fixturetownzz.gov', 'Town of Fixture', 'City'),
+            dotgovRow('fixturevillagezz.gov', 'Village of Fixture', 'City'),
+            dotgovRow('fixturetwpzz.gov', 'Charter Township of Fixture', 'City'),
+            dotgovRow('fixturecountyzz.gov', 'Fixture County', 'County'),
+          ],
+        },
+      },
+      {
+        'https://fixturecityzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturecityzz.gov/' },
+          html: home('City of Fixture'),
+        },
+        'https://fixturetownzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturetownzz.gov/' },
+          html: home('Town of Fixture'),
+        },
+        'https://fixturevillagezz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturevillagezz.gov/' },
+          html: home('Village of Fixture'),
+        },
+        'https://fixturetwpzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturetwpzz.gov/' },
+          html: home('Fixture Charter Township'),
+        },
+        'https://fixturecountyzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturecountyzz.gov/' },
+          html: home('Fixture County'),
+        },
+      },
+    );
+    const sites = await result;
+    expect(sites.get('991001')?.url).toBe('https://fixturecityzz.gov/');
+    expect(sites.get('991002')?.url).toBe('https://fixturetownzz.gov/');
+    expect(sites.get('991003')?.url).toBe('https://fixturevillagezz.gov/');
+    expect(sites.get('991004')?.url).toBe('https://fixturetwpzz.gov/');
+    expect(sites.get('991005')?.url).toBe('https://fixturecountyzz.gov/');
+  });
+
+  it('never matches across incompatible domain types or conflicting municipal designators', async () => {
+    const city: DiscoveryUnit = {
+      pid6: '992001',
+      name: 'Fixture city',
+      kind: 'city',
+      feature: { layer: 'place', geoid: '9902001' },
+      listed: false,
+    };
+    const { result, validated } = run(
+      {
+        units: [city],
+        dotgov: {
+          sourceUrl: REGISTRY,
+          rows: [
+            dotgovRow('fixturecountyzz.gov', 'Fixture County', 'County'),
+            dotgovRow('fixtureschoolzz.gov', 'Fixture', 'School District'),
+            dotgovRow('fixturespecialzz.gov', 'Fixture', 'Special District'),
+            dotgovRow('fixturetownzz.gov', 'Town of Fixture', 'City'),
+          ],
+        },
+      },
+      {
+        'https://fixturecountyzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturecountyzz.gov/' },
+          html: home('Fixture County'),
+        },
+        'https://fixtureschoolzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixtureschoolzz.gov/' },
+          html: home('Fixture Schools'),
+        },
+        'https://fixturespecialzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturespecialzz.gov/' },
+          html: home('Fixture District'),
+        },
+        'https://fixturetownzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturetownzz.gov/' },
+          html: home('Town of Fixture'),
+        },
+      },
+    );
+    expect((await result).get('992001')).toBeNull();
+    expect(validated).toEqual([]);
+  });
+
+  it('keeps ambiguous same-kind units unmatched while allowing unique same-family fallback', async () => {
+    const firstTwp: DiscoveryUnit = {
+      pid6: '993001',
+      name: 'Fixture township',
+      kind: 'township',
+      feature: { layer: 'cousub', geoid: '9900103001' },
+      listed: false,
+    };
+    const secondTwp: DiscoveryUnit = {
+      pid6: '993002',
+      name: 'Fixture township',
+      kind: 'township',
+      feature: { layer: 'cousub', geoid: '9900203002' },
+      listed: false,
+    };
+    const county: DiscoveryUnit = {
+      pid6: '993003',
+      name: 'Fixture County',
+      kind: 'county',
+      feature: { layer: 'county', geoid: '99003' },
+      listed: false,
+    };
+    const { result, validated } = run(
+      {
+        units: [firstTwp, secondTwp, county],
+        dotgov: {
+          sourceUrl: REGISTRY,
+          rows: [
+            dotgovRow('fixturetwpzz.gov', 'Township of Fixture', 'City'),
+            dotgovRow('fixturecountyzz.gov', 'Fixture', 'County'),
+          ],
+        },
+      },
+      {
+        'https://fixturetwpzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturetwpzz.gov/' },
+          html: home('Township of Fixture'),
+        },
+        'https://fixturecountyzz.gov': {
+          verdict: { kind: 'valid', website: 'https://fixturecountyzz.gov/' },
+          html: home('Fixture County'),
+        },
+      },
+    );
+    const sites = await result;
+    expect(sites.get('993001')).toBeNull();
+    expect(sites.get('993002')).toBeNull();
+    expect(sites.get('993003')?.url).toBe('https://fixturecountyzz.gov/');
+    expect(validated).toEqual(['https://fixturecountyzz.gov']);
+  });
 });

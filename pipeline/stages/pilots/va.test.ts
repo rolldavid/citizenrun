@@ -524,10 +524,29 @@ describe('VA pilot expansion', () => {
     // Every core type is exercised by the two pilot units and the statewide offices.
     expect([...typesSeen].sort()).toEqual(Object.keys(expected).sort());
 
-    // No statute read grants a listed power to a mayor or a clerk: they keep the national
-    // defaults (D-319), which carry no quote.
+    // Richmond's mayor carries quoted charter powers under §§ 5.05 and 6.02; county clerks keep
+    // unquoted defaults.
     for (const office of run.expand.offices) {
-      if (office.office_type_id !== 'mayor' && office.office_type_id !== 'county-row-other') {
+      if (office.office_type_id === 'mayor') {
+        const rows = powersOf(office.slug);
+        expect(rows.map((row) => [row.power_id, row.relevance]).sort(byFirst), office.slug).toEqual(
+          [
+            ['police-jail-budget', 2],
+            ['property-tax-levy', 2],
+            ['zoning-land-use', 2],
+          ],
+        );
+        for (const row of rows) {
+          expect(row.quote?.trim().length ?? 0, `${office.slug} ${row.power_id}`).toBeGreaterThan(
+            0,
+          );
+          expect(row.source_url, `${office.slug} ${row.power_id}`).toBe(
+            'https://law.lis.virginia.gov/charters/richmond/',
+          );
+        }
+        continue;
+      }
+      if (office.office_type_id !== 'county-row-other') {
         continue;
       }
       for (const row of powersOf(office.slug)) {

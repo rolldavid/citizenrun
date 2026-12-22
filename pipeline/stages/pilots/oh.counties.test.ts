@@ -664,9 +664,21 @@ describe('Ohio statute pass, county', () => {
       ['property-assessment', 3, true],
       ['public-fund-investment', 3, true],
     ]);
-    // A county-row-other office and a county executive with no quoted power have no default.
+    // A county-row-other office with no quoted power has no default; Cuyahoga County Executive
+    // carries quoted charter powers under Charter § 2.03.
     expect(powerRows(MERCER_COUNTY, 'Mercer County Recorder')).toEqual([]);
-    expect(powerRows(CUYAHOGA_COUNTY, 'Cuyahoga County Executive')).toEqual([]);
+    expect(
+      powerRows(CUYAHOGA_COUNTY, 'Cuyahoga County Executive').map(([power, rel, quote]) => [
+        power,
+        rel,
+        quote !== null,
+      ]),
+    ).toEqual([
+      ['assessment-appeals', 3, true],
+      ['police-jail-budget', 2, true],
+      ['property-tax-levy', 2, true],
+      ['public-employee-bargaining', 3, true],
+    ]);
     // The auditor's type defaults (election administration) are not carried: Ohio's boards of
     // elections run elections (R.C. 3501.11).
     expect(powerRows(MERCER_COUNTY, 'Mercer County Auditor').map(([power]) => power)).not.toContain(
