@@ -33,6 +33,8 @@ export { leanLabel } from './text/lean-label.ts';
 export { partyLabel } from './text/party-label.ts';
 export type { DealInput } from './text/deal-line.ts';
 export * from './web/index.ts';
+// Loaded by the app only through a dynamic import (D-164); check:bundle keeps it off every route's first load.
+export { encodeQr } from './web/qr.ts';
 // The data the API inlines in a public page: the web links module checks it (PM-links-handoff).
 export { PublicPageDataSchema } from './schemas/web.ts';
 export type { OfficeDetailPublic, PersonDetailPublic, PublicPageData } from './schemas/web.ts';

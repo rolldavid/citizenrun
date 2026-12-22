@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { useUnreadMessageCounts } from '@/features/messages';
+import { useGetAppBar } from '@/features/nudges';
 import { reportClientError } from '@/lib/client-errors';
 import {
   clearRememberedNext,
@@ -15,9 +16,12 @@ import {
   tabRootFor,
   trackCurrentPath,
 } from '@/lib/navigation';
+import type { GuardSession } from '@/lib/navigation';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { setViewerPresence } from '@/lib/viewer';
+import type { ViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
@@ -107,6 +111,15 @@ export function useRootViewModel(): RootViewModel {
   const unreadMessageCounts = useUnreadMessageCounts({
     enabled: guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
   });
+  // The announcement bar: on the web, not on dev routes, not over the update screen; a closed bar keeps
+  // the top bar only for its reserved slot on a taken-over public page.
+  const bar = useGetAppBar();
+  const showGetAppBar =
+    boot === 'ready' &&
+    links.appPromotionSupported &&
+    routeClass !== 'dev' &&
+    system !== 'update' &&
+    (bar.showing || bar.reserveSlot);
   const shell = buildShell({
     path,
     system,
@@ -114,7 +127,14 @@ export function useRootViewModel(): RootViewModel {
     me,
     unreadActivity,
     unreadMessages: messagesBadgeCount(unreadMessageCounts),
+    showGetAppBar,
   });
+
+  // What the guard knows of the session, for the features that read it (the nudge events, the landing page).
+  const viewerPresence = viewerPresenceOf(g.input.session.kind);
+  useEffect(() => {
+    setViewerPresence(viewerPresence);
+  }, [viewerPresence]);
   usePushWiring({
     boot: g.boot,
     navigatorReady: g.navigatorReady,
@@ -160,6 +180,12 @@ export function useRootViewModel(): RootViewModel {
     },
     onCloseCreateDialog: closeCreateDialog,
   };
+}
+
+/** The guard's session rows: no session (rows 3 to 6), Me not yet loaded (row 7), Me loaded. */
+function viewerPresenceOf(session: GuardSession['kind']): ViewerPresence {
+  if (session === 'ready') return 'signedIn';
+  return session === 'none' ? 'signedOut' : 'unknown';
 }
 
 /** Starts the platform modules once, in the startup order of the platform modules. */

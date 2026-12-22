@@ -1,15 +1,20 @@
+import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { resetNudgeVisitForTests } from '@/features/nudges';
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { resetPushRegistration } from '@/lib/push-registration';
 import { resetPushWiring } from '@/lib/push-wiring';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
+import { getViewerPresence, resetViewerPresenceForTests } from '@/lib/viewer';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
+import { PlatformError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubRoute } from '@/test/api-stub';
@@ -743,5 +748,137 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.unread.activity).toBe(2);
     });
     expect(routerCalls).toEqual([{ op: 'push', path: '/settings' }]);
+  });
+});
+
+// The registry reads only the page data's route, so the office body is a stand-in.
+const OFFICE_BODY = { slug: 'x' } as unknown as OfficeDetailPublic;
+
+describe('the announcement bar and the viewer presence', () => {
+  beforeEach(() => {
+    resetNudgeVisitForTests();
+    resetPublicPageDataForTests();
+    resetViewerPresenceForTests();
+  });
+
+  afterEach(() => {
+    resetNudgeVisitForTests();
+    resetPublicPageDataForTests();
+    resetViewerPresenceForTests();
+  });
+
+  it('the bar host shows on the web', async () => {
+    linksFake.appPromotionSupported = true;
+    const { result } = await readyHook();
+    expect(result.current.shell.showGetAppBar).toBe(true);
+  });
+
+  it('a closed bar leaves no top bar', async () => {
+    linksFake.appPromotionSupported = true;
+    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
+    const { result } = await readyHook();
+    expect(result.current.shell.showGetAppBar).toBe(false);
+  });
+
+  it('the reserved slot keeps the top bar', async () => {
+    linksFake.appPromotionSupported = true;
+    linksFake.scriptPublicPageData({
+      v: 1,
+      route: 'office',
+      params: { slug: 'x' },
+      mode: 'placeholder',
+      data: OFFICE_BODY,
+    });
+    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
+    setRoute('/office/x');
+    const { result } = await readyHook();
+    expect(result.current.shell.showGetAppBar).toBe(true);
+    act(() => {
+      setRoute('/explore');
+    });
+    expect(result.current.shell.showGetAppBar).toBe(false);
+  });
+
+  it('no bar on dev routes or the update screen', async () => {
+    linksFake.appPromotionSupported = true;
+    setRoute('/dev/gallery');
+    const { result } = await readyHook();
+    expect(result.current.shell.showGetAppBar).toBe(false);
+    act(() => {
+      setRoute('/');
+    });
+    expect(result.current.shell.showGetAppBar).toBe(true);
+
+    linksFake.scriptReloadOnce('upgrade_required', [false]);
+    act(() => {
+      sessionFake.lastCallbacks()?.onUpgradeRequired();
+    });
+    expect(result.current.system).toBe('update');
+    expect(result.current.shell.showGetAppBar).toBe(false);
+  });
+
+  it('no bar in the phone apps', async () => {
+    linksFake.appPromotionSupported = false;
+    const { result } = await readyHook();
+    expect(result.current.shell.showGetAppBar).toBe(false);
+  });
+
+  it('no bar and no throw while booting', async () => {
+    linksFake.appPromotionSupported = true;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let hydrated = false;
+    vi.spyOn(storage, 'hydrate').mockImplementation(async () => {
+      await gate;
+      hydrated = true;
+    });
+    const read = storage.get.bind(storage);
+    vi.spyOn(storage, 'get').mockImplementation((key) => {
+      if (!hydrated) throw new PlatformError('storage', 'storage.not_hydrated');
+      return read(key);
+    });
+
+    const { result } = render();
+    await settle();
+    expect(result.current.boot).toBe('starting');
+    expect(result.current.shell.showGetAppBar).toBe(false);
+
+    await act(async () => {
+      release();
+      await gate;
+    });
+    await waitFor(() => {
+      expect(result.current.boot).toBe('ready');
+    });
+    expect(result.current.shell.showGetAppBar).toBe(true);
+  });
+
+  it('presence follows the guard', async () => {
+    sessionFake.scriptPresence('absent');
+    const signedOut = await readyHook();
+    await settle();
+    expect(getViewerPresence()).toBe('signedOut');
+    signedOut.unmount();
+    resetSessionPresence();
+
+    // A stored session whose Me has not answered yet: row 7.
+    sessionFake.scriptPresence('present');
+    stub.use([{ method: 'GET', path: '/v1/me', reply: { kind: 'hang' } }]);
+    const signingIn = await readyHook();
+    await settle();
+    expect(signingIn.result.current.shell.signedIn).toBe(false);
+    expect(getViewerPresence()).toBe('unknown');
+    signingIn.unmount();
+    signingIn.client.clear();
+    resetSessionPresence();
+
+    stub.use([meRoute()]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.signedIn).toBe(true);
+    });
+    expect(getViewerPresence()).toBe('signedIn');
   });
 });
