@@ -603,3 +603,230 @@ describe('Wisconsin, the merged template', () => {
     }
   });
 });
+
+describe('Wisconsin statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed in a value (the party
+  // fragment gained only an explicit null term start), each reading on the merged expansion over
+  // that family's saved units the power rows the family wrote, worked by hand from its fragment
+  // and the section it quotes.
+  const DOC = 'https://docs.legis.wisconsin.gov/document/statutes/';
+  const STATUTES = 'https://docs.legis.wisconsin.gov/statutes/statutes/';
+  const CONSTITUTION_PDF =
+    'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf';
+  const EXECUTIVE_BUDGET =
+    'The county executive shall annually, and otherwise as may be necessary, communicate to the board the condition of the county, and shall recommend such matters to the board for its consideration as he or she considers expedient. Notwithstanding any other provision of the law, he or she shall be responsible for the submission of the annual budget to the board and may exercise the power to veto any increases or decreases in the budget under sub. (6).';
+  const TIF_BOARD =
+    'the board shall consist of one representative chosen by the school district that has power to levy taxes on the property within the tax incremental district';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('statewide: the Governor signs bills and appoints regulators, the Attorney General charges', () => {
+    // Wis. Const. art. V, sec. 10 (1) (a), (b), 2; 15.61 (1) (a) 5., 15.06 (1) (b) and (c) 1., 1
+    // each (the Governor names members of the bodies that decide).
+    expect(
+      powersOf('statewide', STATE, 'Governor of Wisconsin').map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['election-administration', 1, `${DOC}15.61`],
+      ['insurance-rate-review', 1, `${DOC}15.06`],
+      ['state-legislation', 2, CONSTITUTION_PDF],
+      ['utility-rates', 1, `${DOC}15.06`],
+    ]);
+    // 165.25 (3m), 2, and art. X, sec. 7 (a commissioner of public lands), 2.
+    expect(powersOf('statewide', STATE, 'Attorney General of Wisconsin')).toEqual([
+      [
+        'charging-decisions',
+        2,
+        'Review obscenity cases submitted to the department by district attorneys under s. 944.21 (7). The attorney general shall determine whether a prosecution may be commenced.',
+        `${DOC}165.25`,
+      ],
+      [
+        'public-fund-investment',
+        2,
+        'The secretary of state, treasurer and attorney general, shall constitute a board of commissioners for the sale of the school and university lands and for the investment of the funds arising therefrom.',
+        CONSTITUTION_PDF,
+      ],
+    ]);
+    // Its type has no default and no section read grants an id's power.
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Wisconsin')).toEqual([]);
+  });
+
+  it('counties: the executive submits the budget, the sheriff keeps the jail, the DA prosecutes', () => {
+    // 59.17 (5), one passage for two powers, 2 each.
+    expect(powersOf('counties', MILWAUKEE_COUNTY, 'Milwaukee County Executive')).toEqual([
+      ['police-jail-budget', 2, EXECUTIVE_BUDGET, `${DOC}59.17`],
+      ['property-tax-levy', 2, EXECUTIVE_BUDGET, `${DOC}59.17`],
+    ]);
+    // 59.27 (1), 3.
+    expect(powersOf('counties', SHAWANO_COUNTY, 'Shawano County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'Take the charge and custody of the jail maintained by the county and the persons in the jail, and keep the persons in the jail personally or by a deputy or jailer.',
+        `${DOC}59.27`,
+      ],
+    ]);
+    // 978.05 (1), 3.
+    expect(powersOf('counties', MILWAUKEE_COUNTY, 'Milwaukee County District Attorney')).toEqual([
+      [
+        'charging-decisions',
+        3,
+        'Except as otherwise provided by law, prosecute all criminal actions before any court within his or her prosecutorial unit',
+        `${DOC}978.05`,
+      ],
+    ]);
+    // The board's list is on its placeholder entry, which expands no power row; a row office with
+    // no default and no grant has none.
+    expect(powersOf('counties', MILWAUKEE_COUNTY, 'Milwaukee County Board of Supervisors')).toEqual(
+      [],
+    );
+    expect(powersOf('counties', SHAWANO_COUNTY, 'Shawano County Register of Deeds')).toEqual([]);
+  });
+
+  it('municipal: the town board directs the highway funds and the treasurer deposits', () => {
+    // 60.61 (1m) (a) and (2), 60.10 (2) (a), 82.03 (4) (3), 7.30 (4) (b) 2. c., 34.05 (1).
+    expect(
+      powersOf('municipal', BARABOO_TOWN, 'Baraboo town Board Supervisor').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['building-energy-codes', 2, `${STATUTES}60/viii/61`],
+      ['local-transport-funding', 3, `${STATUTES}82/i/03`],
+      ['poll-worker-appointments', 2, `${STATUTES}7/i/30`],
+      ['property-tax-levy', 2, `${STATUTES}60/iii/10`],
+      ['public-fund-investment', 2, `${STATUTES}34/05`],
+      ['zoning-land-use', 2, `${STATUTES}60/viii/61`],
+    ]);
+    expect(
+      powersOf('municipal', BARABOO_TOWN, 'Baraboo town Board Supervisor').find(
+        (r) => r[0] === 'local-transport-funding',
+      )?.[2],
+    ).toBe('The town board shall direct when and where all highway funds shall be expended.');
+    // 60.34 (2) (a), 2.
+    expect(powersOf('municipal', BARABOO_TOWN, 'Baraboo town Treasurer')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'Deposit as soon as practicable the funds of the town in the name of the town in the public depository designated by the town board.',
+        `${STATUTES}60/v/34`,
+      ],
+    ]);
+    // The common council is a placeholder entry, which expands no power row.
+    expect(powersOf('municipal', WEST_ALLIS, 'West Allis city Common Council')).toEqual([]);
+  });
+
+  it("schools: Milwaukee's board manages its schools and the State Superintendent supervises", () => {
+    // 119.16 (1m), 3; 119.46 (1), 119.18 (10) (b), 2; 66.1105 (4m) (a), 1 (one member of the
+    // joint review board). Every board of school directors' entry carries the same list.
+    const board = powersOf(
+      'schools',
+      MILWAUKEE_SCHOOLS,
+      'Milwaukee School District Board of School Directors, District 3',
+    );
+    expect(board.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 2, `${DOC}119.46`],
+      ['public-employee-bargaining', 2, `${DOC}119.18`],
+      ['school-governance', 3, `${DOC}119.16`],
+      ['school-tax-abatements', 1, `${DOC}66.1105(4m)`],
+    ]);
+    expect([board[2]?.[2], board[3]?.[2]]).toEqual([
+      'The board shall have the possession, care, control and management of the schools, facilities, operations, property and affairs of the school district.',
+      TIF_BOARD,
+    ]);
+    expect(
+      powersOf(
+        'schools',
+        MILWAUKEE_SCHOOLS,
+        'Milwaukee School District Board of School Directors, At Large',
+      ),
+    ).toEqual(board);
+    // A common school district's board is a placeholder entry, which expands no power row.
+    expect(powersOf('schools', STONE_BANK, 'Stone Bank School District School Board')).toEqual([]);
+    // Wis. Const. art. X, sec. 1, 2 (the statewide capture holds the state unit).
+    expect(powersOf('statewide', STATE, 'State Superintendent of Public Instruction')).toEqual([
+      [
+        'state-education-policy',
+        2,
+        'The supervision of public instruction shall be vested in a state superintendent and such other officers as the legislature shall direct;',
+        'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/X,1',
+      ],
+    ]);
+  });
+
+  it("special districts: a lake district's commissioners carry out its plans and levy assessments", () => {
+    // 33.29 (1) (d), 3; 33.32 (1), 2.
+    expect(
+      powersOf(
+        'special-districts',
+        LAKE_WINDSOR,
+        'Lake Windsor Protection and Rehabilitation District Elected Commissioners',
+      ),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'Special assessments for the purpose of carrying out district protection and rehabilitation projects, or for other lake management or sanitary service activities undertaken by the district, may be levied by the commissioners as an exercise of the district’s police powers in the following manner:',
+        `${DOC}33.32`,
+      ],
+      [
+        'soil-water-conservation',
+        3,
+        'Adopting and carrying out lake protection and rehabilitation plans and obtaining any necessary permits therefor;',
+        `${DOC}33.29`,
+      ],
+    ]);
+    // A town sanitary district sits on step 3's placeholder, which expands no power row.
+    expect(
+      powersOf('special-districts', LEDGEVIEW_SANITARY, 'Ledgeview Sanitary District 2'),
+    ).toEqual([]);
+  });
+
+  it('courts: circuit judges sentence, evict and review assessments; appellate judges hold none', () => {
+    // 973.01 (1), 3; 799.44 (1), 3 (the default's 2 raised: the court decides); 70.47 (13), 2.
+    expect(powersOf('courts', STATE, 'Circuit Court Judge, Clark County')).toEqual([
+      [
+        'assessment-appeals',
+        2,
+        'If the court on the appeal finds any error in the proceedings of the board which renders the assessment or the proceedings void, it shall remand the assessment to the board for further proceedings',
+        `${DOC}70.47(13)`,
+      ],
+      [
+        'bail-and-sentencing',
+        3,
+        'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.',
+        `${DOC}973.01`,
+      ],
+      [
+        'housing-court',
+        3,
+        'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.',
+        `${DOC}799.44`,
+      ],
+    ]);
+    // The two-county circuit carries the same list on its union.
+    expect(
+      powersOf('courts', STATE, 'Circuit Court Judge, Buffalo and Pepin Counties').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['assessment-appeals', 2],
+      ['bail-and-sentencing', 3],
+      ['housing-court', 3],
+    ]);
+    // `state-appellate-judge` has no default and no id-covered grant was found.
+    expect(
+      powersOf('courts', STATE, 'Judge of the Wisconsin Court of Appeals, District I'),
+    ).toEqual([]);
+  });
+});
