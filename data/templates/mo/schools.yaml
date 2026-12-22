@@ -77,7 +77,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=165.051'
             quote: "If any school district has money in the teachers', incidental, capital projects or debt service fund not needed within a reasonable period of time for the purpose for which the money was received, the school board in the district, if it deems it advisable, may invest the funds in either open time deposits or certificates of deposit"
             citation: 'RSMo 165.051'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+          quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+          citation: 'RSMo § 162.013'
         pay_range: null
         benefits: null
         eligibility:
@@ -160,7 +166,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=165.051'
             quote: "If any school district has money in the teachers', incidental, capital projects or debt service fund not needed within a reasonable period of time for the purpose for which the money was received, the school board in the district, if it deems it advisable, may invest the funds in either open time deposits or certificates of deposit"
             citation: 'RSMo 165.051'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+          quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+          citation: 'RSMo § 162.013'
         pay_range: null
         benefits: null
         eligibility:
@@ -239,7 +251,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=165.051'
             quote: "If any school district has money in the teachers', incidental, capital projects or debt service fund not needed within a reasonable period of time for the purpose for which the money was received, the school board in the district, if it deems it advisable, may invest the funds in either open time deposits or certificates of deposit"
             citation: 'RSMo 165.051'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+          quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+          citation: 'RSMo § 162.013'
         pay_range: null
         benefits: null
         eligibility:
@@ -384,7 +402,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=165.051'
             quote: "If any school district has money in the teachers', incidental, capital projects or debt service fund not needed within a reasonable period of time for the purpose for which the money was received, the school board in the district, if it deems it advisable, may invest the funds in either open time deposits or certificates of deposit"
             citation: 'RSMo 165.051'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+          quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+          citation: 'RSMo § 162.013'
         pay_range: null
         benefits: null
         eligibility:
@@ -456,7 +480,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=165.051'
             quote: "If any school district has money in the teachers', incidental, capital projects or debt service fund not needed within a reasonable period of time for the purpose for which the money was received, the school board in the district, if it deems it advisable, may invest the funds in either open time deposits or certificates of deposit"
             citation: 'RSMo 165.051'
-        pay: null
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+          quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+          citation: 'RSMo § 162.013'
         pay_range: null
         benefits: null
         eligibility:

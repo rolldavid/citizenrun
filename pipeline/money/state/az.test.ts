@@ -19,6 +19,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   AZ_CYCLES,
   AZ_DATASET_ID,
+  AZ_EXPORT_HEADERS_TIMEOUT_MS,
   AZ_EXPORT_URL,
   AZ_NOT_CONTRIBUTION,
   AZ_SEARCH_PAGE,
@@ -541,6 +542,21 @@ describe('the az-sos exports and the source', () => {
     expect(last.searchParams.get('StartDate')).toBe('2025-01-01');
     expect(last.searchParams.get('EndDate')).toBe(TODAY);
     expect(last.searchParams.get('ExportOptions')).toBe('CSV');
+  });
+
+  it('passes extended headersTimeoutMs for CSV exports and keeps default for the search page', async () => {
+    const base = fakeFetcher();
+    const exportTimeouts: (number | undefined)[] = [];
+    const wrapped: FakeFetcher = {
+      ...base,
+      stream: (req, consume) => {
+        if (req.url.startsWith(AZ_EXPORT_URL)) exportTimeouts.push(req.headersTimeoutMs);
+        return base.stream(req, consume);
+      },
+    };
+    await run({ fetcher: wrapped });
+    expect(exportTimeouts.length).toBeGreaterThan(0);
+    expect(exportTimeouts.every((ms) => ms === AZ_EXPORT_HEADERS_TIMEOUT_MS)).toBe(true);
   });
 
   it('starting in 2027, missing cycles are discovered from the search page and never throw cycle_unknown', async () => {

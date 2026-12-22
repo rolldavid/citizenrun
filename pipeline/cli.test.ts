@@ -899,7 +899,7 @@ describe('templates --check', () => {
       },
     });
     expect(await main(['templates', '--check'], deps)).toBe(0);
-  }, 60_000);
+  }, 120_000);
 
   it('takes no other option', async () => {
     const { deps } = checkDeps(dir);

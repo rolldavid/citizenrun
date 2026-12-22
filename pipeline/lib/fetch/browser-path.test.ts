@@ -11,7 +11,7 @@ import type {
 } from './browser.ts';
 import { createManifestWriter } from './browser-manifest.ts';
 import type { RunManifestWriter } from './browser-manifest.ts';
-import { openBrowserPath } from './browser-path.ts';
+import { alabamaPdfHome, openBrowserPath } from './browser-path.ts';
 import type { FileAnswer, PathDriver, PathPage, PathResponse } from './browser-path.ts';
 import { HostRegistrySchema } from './hosts.ts';
 import { readHostModes } from './host-modes.ts';
@@ -579,6 +579,56 @@ describe('download', () => {
     expect(
       (await path.render({ url: MS_2027_CALENDAR, state: 'MS', class: 'crawl' })).kind,
     ).not.toBe('ok');
+  });
+
+  describe('the Alabama Legislature PDFs', () => {
+    const OLD =
+      'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf';
+    const HOME =
+      'https://alaleg.gov/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf';
+    const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+
+    it('are served from the same path on alaleg.gov, and nothing else is one', () => {
+      expect(alabamaPdfHome(OLD)).toBe(HOME);
+      expect(alabamaPdfHome(HOME)).toBe(HOME);
+      for (const other of [
+        'https://alison.legislature.state.al.us/code-of-alabama?section=11-3-10',
+        'https://alison.legislature.state.al.us/files/pdf/a.pdf?x=1',
+        'https://alison.legislature.state.al.us/files/pdf/../a.pdf',
+        'http://alaleg.gov/files/pdf/a.pdf',
+        'https://www.alaleg.gov/files/pdf/a.pdf',
+        'https://example.test/files/pdf/a.pdf',
+      ]) {
+        expect(alabamaPdfHome(other), other).toBeNull();
+      }
+    });
+
+    it('read the original after the redirect to their home, for Alabama only', async () => {
+      const { path, bucket, browser } = await open({
+        site: () => ({ status: 200, download: pdf, finalUrl: HOME }),
+      });
+      const accepted = await path.render({ url: OLD, state: 'AL', class: 'crawl' });
+      if (accepted.kind !== 'ok') throw Error('PDF missing');
+      expect(accepted.contentType).toBe('application/pdf');
+      expect(accepted.finalUrl).toBe(HOME);
+      expect(Buffer.from((await bucket.getBytes(accepted.cacheKey)) ?? [])).toEqual(pdf);
+      expect(browser.sent).toHaveLength(1);
+      const other = await path.render({ url: OLD, state: 'AK', class: 'crawl' });
+      if (other.kind === 'ok') expect(other.cacheKey).not.toEqual(accepted.cacheKey);
+    });
+
+    it('never take a file answered from another address, or a page in its place', async () => {
+      for (const response of [
+        { status: 200, download: pdf, finalUrl: 'https://alaleg.gov/files/pdf/other.pdf' },
+        { status: 200, download: pdf, finalUrl: 'https://example.test/files/pdf/a.pdf' },
+        { status: 403, download: pdf, finalUrl: HOME },
+        { status: 200, download: Buffer.from('not a PDF'), finalUrl: HOME },
+        { status: 200, body: '<p>Viewer</p>', contentType: 'text/html' },
+      ]) {
+        const { path } = await open({ site: () => response });
+        expect((await path.render({ url: OLD, state: 'AL', class: 'crawl' })).kind).not.toBe('ok');
+      }
+    });
   });
 
   it('retains the browser size, voter file and challenge gates on candidate PDF requests', async () => {

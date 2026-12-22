@@ -66,7 +66,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=565.035'
         quote: 'Whenever the death penalty is imposed in any case, and upon the judgment becoming final in the trial court, the sentence shall be reviewed on the record by the supreme court of Missouri.'
         citation: 'RSMo 565.035.1'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 21155400
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Supreme Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -451,7 +457,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -543,7 +555,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -635,7 +653,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -727,7 +751,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -819,7 +849,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -911,7 +947,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1003,7 +1045,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1095,7 +1143,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1187,7 +1241,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1279,7 +1339,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1371,7 +1437,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1463,7 +1535,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1555,7 +1633,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1647,7 +1731,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1739,7 +1829,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1831,7 +1927,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1923,7 +2025,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2015,7 +2123,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2107,7 +2221,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2199,7 +2319,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2291,7 +2417,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2383,7 +2515,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2475,7 +2613,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2567,7 +2711,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2659,7 +2809,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2751,7 +2907,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2843,7 +3005,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2935,7 +3103,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3027,7 +3201,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3119,7 +3299,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3211,7 +3397,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3303,7 +3495,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3395,7 +3593,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3487,7 +3691,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3579,7 +3789,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3671,7 +3887,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3763,7 +3985,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3855,7 +4083,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3947,7 +4181,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4039,7 +4279,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4131,7 +4377,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4223,7 +4475,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4315,7 +4573,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4407,7 +4671,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4499,7 +4769,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4591,7 +4867,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4683,7 +4965,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4775,7 +5063,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4867,7 +5161,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4959,7 +5259,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5051,7 +5357,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5143,7 +5455,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5235,7 +5553,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5327,7 +5651,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5419,7 +5749,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5511,7 +5847,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5603,7 +5945,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5695,7 +6043,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5787,7 +6141,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5879,7 +6239,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5971,7 +6337,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6063,7 +6435,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6155,7 +6533,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6247,7 +6631,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6339,7 +6729,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6431,7 +6827,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6523,7 +6925,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6615,7 +7023,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6707,7 +7121,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6799,7 +7219,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6891,7 +7317,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6983,7 +7415,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7075,7 +7513,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7167,7 +7611,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7259,7 +7709,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7357,7 +7813,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7460,7 +7922,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7563,7 +8031,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7666,7 +8140,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7769,7 +8249,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7872,7 +8358,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Circuit Court Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7971,7 +8463,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
         quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
         citation: 'RSMo 534.060'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 16783300
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+      citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
     pay_range: null
     benefits: null
     eligibility:
@@ -8582,7 +9080,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8659,7 +9163,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8736,7 +9246,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8827,7 +9343,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -8909,7 +9431,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9000,7 +9528,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9082,7 +9616,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9173,7 +9713,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9255,7 +9801,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9346,7 +9898,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9442,7 +10000,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9538,7 +10102,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9634,7 +10204,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9730,7 +10306,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9826,7 +10408,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -9922,7 +10510,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10018,7 +10612,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10114,7 +10714,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10205,7 +10811,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10287,7 +10899,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10364,7 +10982,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10441,7 +11065,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10518,7 +11148,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10595,7 +11231,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10672,7 +11314,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:
@@ -10749,7 +11397,13 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
             quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
             citation: 'RSMo 534.060'
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 16783300
+          period: year
+          source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+          quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+          citation: 'Missouri Register, Dec. 1, 2026, Appendix D, RSMo § 476.405 (Associate Circuit Judge)'
         pay_range: null
         benefits: null
         eligibility:

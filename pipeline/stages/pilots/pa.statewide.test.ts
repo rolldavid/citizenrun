@@ -299,8 +299,8 @@ describe('PA statewide family', () => {
     expect(office('Attorney General of Pennsylvania').eligibility?.map((e) => e.value)[3]).toBe(
       'a citizen of the United States and a member of the bar of the Supreme Court of Pennsylvania',
     );
-    // Pay is null: the Public Official Compensation Law states 1995 amounts raised each year.
-    expect(office('Governor of Pennsylvania').pay_annual_cents).toBeNull();
+    // Pennsylvania Office of the Budget Act 1995-51 salary schedule: $253,870.
+    expect(office('Governor of Pennsylvania').pay_annual_cents).toBe(25_387_000);
     // Stage 2's offices: one per SLDU and SLDL district, and the congressional seats.
     const count = (type: string) =>
       units.knownRefs.filter((ref) => ref.office_type_id === type).length;
@@ -542,10 +542,18 @@ describe('Pennsylvania statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Lieutenant Governor (art. IV, §§ 4 and 9: President of the Senate, chair of the Board
-    // of Pardons) and the Auditor General hold no power of the list, and their type has no default.
-    expect(powersOf('Lieutenant Governor of Pennsylvania')).toEqual([]);
-    expect(powersOf('Auditor General of Pennsylvania')).toEqual([]);
+    // The Lieutenant Governor (art. IV, § 4: President of the Senate tie-breaking vote) and the
+    // Auditor General (art. VIII, § 10: state audit oversight) carry quoted constitutional powers.
+    expect(summary('Lieutenant Governor of Pennsylvania')).toEqual([
+      ['state-legislation', 1, CONSTITUTION],
+    ]);
+    expect(powersOf('Lieutenant Governor of Pennsylvania')[0]?.quote).toContain(
+      'President of the Senate',
+    );
+    expect(summary('Auditor General of Pennsylvania')).toEqual([
+      ['public-fund-investment', 2, CONSTITUTION],
+    ]);
+    expect(powersOf('Auditor General of Pennsylvania')[0]?.quote).not.toBeNull();
   });
 
   it("legislators carry the constitution's qualifications", () => {
@@ -657,8 +665,7 @@ describe('Pennsylvania statute pass, statewide', () => {
         'The members of the board who are members of the system or participants in the plan shall serve without compensation.',
       citation: '24 Pa.C.S. § 8501(d)',
     });
-    // The executive offices' pay stays null: the Public Official Compensation Law states 1995
-    // amounts raised each year by the cost of living.
-    expect(mergedOffice('Governor of Pennsylvania').pay_annual_cents).toBeNull();
+    // Pennsylvania Office of the Budget Act 1995-51 salary schedule: $253,870.
+    expect(mergedOffice('Governor of Pennsylvania').pay_annual_cents).toBe(25_387_000);
   });
 });

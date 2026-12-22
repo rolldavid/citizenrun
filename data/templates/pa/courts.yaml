@@ -6039,7 +6039,17 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
           citation: '25 P.S. § 2862'
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.015.015.000..HTM
+            quote: 'magisterial district judges shall, under procedures prescribed by general rule, have jurisdiction of all of the following matters: (1) Summary offenses, except those arising out of the same episode or transaction involving a delinquent act for which a petition alleging delinquency is filed under Chapter 63 (relating to juvenile matters).'
+            citation: '42 Pa.C.S. § 1515(a)(1)'
+          - power: housing-court
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/42/00.015.015.000..HTM
+            quote: '(2) Matters arising under the act of April 6, 1951 (P.L.69, No.20), known as The Landlord and Tenant Act of 1951,'
+            citation: '42 Pa.C.S. § 1515(a)(2)'
         pay: null
         pay_range: null
         benefits: null

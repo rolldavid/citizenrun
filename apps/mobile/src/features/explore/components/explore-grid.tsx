@@ -20,6 +20,7 @@ import { color, issue, space } from '@/ui/tokens';
 
 import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types';
 
+import { candidateCellPresenter } from './candidate-cell';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { exploreCellPresenter } from './present-explore';
 import { useExploreT } from './use-explore-t';
@@ -83,11 +84,10 @@ function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): 
 }
 
 /**
- * The grid of office thumbnails and posts. An office's cell carries its thumbnail and its row card,
- * and the grid decides which one it draws (D-521); a post's cell is its first photo, or its video's
- * poster, with nothing over it. A candidate has no cell yet: its thumbnail is not among what the
- * cards package hands the app (D-1052), and nothing else is drawn in its place. With nothing to
- * show it says so and offers to clear the filters.
+ * The grid of office thumbnails, candidates and posts. An office's cell carries its thumbnail and
+ * its row card, and a candidate's carries its filing's statement thumbnail and its row card; the
+ * grid decides which one it draws (D-521, D-572). A post's cell is its first photo, or its video's
+ * poster, with nothing over it. With nothing to show it says so and offers to clear the filters.
  */
 export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): JSX.Element {
   const { t } = useExploreT();
@@ -96,13 +96,15 @@ export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): 
   const { grid } = data;
   const edge = form === 'edge';
 
-  // One presenter for a language, a day and a theme: it keeps each office's cell (D-178).
-  const present = useMemo(
-    // A poster's white tiles take the light theme's text in both themes.
-    () =>
-      exploreCellPresenter(t, ctx, canvasColorsFrom(theme.name, theme.color, issue, color.light)),
-    [t, ctx, theme],
+  // A poster's white tiles take the light theme's text in both themes.
+  const colors = useMemo(
+    () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
+    [theme],
   );
+  // One presenter for a language, a day and a theme: it keeps each office's cell (D-178).
+  const present = useMemo(() => exploreCellPresenter(t, ctx, colors), [t, ctx, colors]);
+  // And one that keeps each candidate's cell.
+  const presentCandidate = useMemo(() => candidateCellPresenter(t, ctx, colors), [t, ctx, colors]);
   const cells = useMemo(() => {
     const wait: ReactElement<{ width: number }> = <CellWait width={0} />;
     return grid.items.flatMap((cell: ExploreCell): MediaGridProps['cells'][number][] => {
@@ -114,18 +116,18 @@ export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): 
         }
         case 'post':
           return [presentPostCell(cell, t)];
-        case 'candidate':
-          // Left out until the filing's thumbnail can be drawn (D-1052): never an office's canvas
-          // in its place, and never a cell that waits for good.
-          return [];
+        case 'candidate': {
+          const drawn = presentCandidate(cell);
+          return [fontsReady ? drawn : { ...drawn, canvas: wait }];
+        }
         default:
           return assertNever(cell);
       }
     });
-  }, [grid.items, present, t, fontsReady]);
+  }, [grid.items, present, presentCandidate, t, fontsReady]);
 
   const header = <GridHeader data={data} edge={edge} />;
-  // What is drawn, not what was sent: a grid whose every item has no cell has nothing to show.
+  // A grid that ended with no cell has nothing to show.
   const none = cells.length === 0 && grid.status === 'end';
 
   return (

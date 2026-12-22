@@ -175,11 +175,15 @@ function rowsToSum(config: CiveraConfig, rows: readonly Row[]): readonly Row[] {
 const MULTI_TOWN_DISTRICTS: ReadonlySet<string> = new Set([
   'State',
   'County',
+  'County District',
   'Representative in Congress District',
+  'U.S. House District',
+  'Congressional District',
   'State Senate District',
   'State Representative District',
   'State House District',
   'Judge of Probate District',
+  'Probate District',
 ]);
 
 const ROW_KEY = [
@@ -348,7 +352,8 @@ export function civeraSource(config: CiveraConfig): StateResultsSource {
     resolver: 'inventory',
     // No certified label of the database is recorded.
     certifiedLabel: null,
-    parserVersion: 1,
+    // 2: keep Vermont Probate, Congressional, and County districts intact across towns.
+    parserVersion: 2,
 
     async listDates(ctx: RunContext): Promise<readonly string[] | null> {
       const events = await runEvents(ctx);

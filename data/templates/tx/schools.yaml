@@ -204,8 +204,24 @@ government_types:
         schedule: tx_no_public_election
         track_set: tx_local
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://tcss.legis.texas.gov/resources/ED/htm/ED.130.htm'
+            quote: 'The governing board of a junior college district shall be governed in the establishment, management, and control of a public junior college in the district by the general law governing the establishment, management, and control of independent school districts'
+            citation: 'Tex. Educ. Code § 130.084(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://tcss.legis.texas.gov/resources/ED/htm/ED.130.htm'
+            quote: 'levy and pledge annual ad valorem taxes sufficient to pay the principal of and interest on said bonds as the same come due, and to levy annual ad valorem taxes for the further maintenance of its public junior college or junior colleges;'
+            citation: 'Tex. Educ. Code § 130.122(a)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://tcss.legis.texas.gov/resources/ED/htm/ED.130.htm'
+          quote: 'Members of a board shall not receive any remuneration or emolument of office, but they shall be entitled to reimbursement for their actual expenses incurred in performing their duties, to the extent authorized and permitted by the board.'
+          citation: 'Tex. Educ. Code § 130.082(d)'
         pay_range: null
         benefits: null
         eligibility: []

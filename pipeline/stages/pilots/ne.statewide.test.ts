@@ -322,8 +322,13 @@ describe('Nebraska statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Auditor's duties (84-304) name no power of the list, and its type has no default.
-    expect(powersOf('Nebraska Auditor of Public Accounts')).toEqual([]);
+    // 84-304(3)(a): the Auditor examines state accounts and expenditures, quoted with no fallback.
+    expect(summary('Nebraska Auditor of Public Accounts')).toEqual([
+      ['public-fund-investment', 2, `${NELEG}statutes.php?statute=84-304`],
+    ]);
+    expect(powersOf('Nebraska Auditor of Public Accounts')[0]?.quote).toContain(
+      'books, accounts, vouchers, records, and expenditures',
+    );
   });
 
   it('the chamber carries its constitutional powers', () => {

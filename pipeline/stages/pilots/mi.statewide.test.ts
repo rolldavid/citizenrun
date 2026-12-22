@@ -541,13 +541,23 @@ describe('Michigan statute pass, statewide', () => {
       ['election-administration', 3],
       ['election-rules-enforcement', 3],
     ]);
-    // The chambers keep their national defaults: the constitution grants them no power an id names
-    // beyond lawmaking, so their entries list none.
+    // Both chambers carry their national defaults grounded in the constitutional vesting clause.
     expect([...(defaults.get('state-senate') ?? [])]).toEqual([
       ['state-legislation', 2],
       ['state-health-law', 2],
     ]);
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

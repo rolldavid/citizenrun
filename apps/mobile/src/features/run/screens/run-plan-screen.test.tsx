@@ -1006,6 +1006,32 @@ describe('RunPlanScreenView', () => {
     expect(document.activeElement).not.toBe(screen.getByTestId('run.fill-field-name'));
   });
 
+  it('the form sheet gives the focus back to what opened it on a wide window', () => {
+    vi.useFakeTimers();
+    setViewport(...EXPANDED);
+    const plan = (vm: RunPlanViewModel): JSX.Element => (
+      <NowOverrideContext.Provider value={NOW}>
+        <button type="button" data-testid="probe.opener" />
+        <RunPlanScreenView vm={vm} />
+      </NowOverrideContext.Provider>
+    );
+    const view = renderWithProviders(plan(fixtures.runPlanOpen));
+    const opener = screen.getByTestId('probe.opener');
+    opener.focus();
+    const show = (vm: RunPlanViewModel): void => {
+      view.rerender(plan(vm));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+    };
+    show(fixtures.runPlanFill);
+    // The first field has the focus while the sheet stands.
+    expect(document.activeElement).toBe(screen.getByTestId('run.fill-field-name'));
+    show(fixtures.runPlanOpen);
+    expect(screen.queryByTestId('run.fill-field-name')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
   it('remembered details fill the name and the address, and can be forgotten', () => {
     const onFill = vi.fn();
     const onForget = vi.fn();

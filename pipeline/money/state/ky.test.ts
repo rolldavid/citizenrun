@@ -24,6 +24,7 @@ import {
   KY_DATASET_ID,
   KY_ELECTION_DATES_URL,
   KY_EXPORT_COLUMNS,
+  KY_EXPORT_HEADERS_TIMEOUT_MS,
   KY_EXPORT_URL,
   KY_NOT_CONTRIBUTION_MODES,
   KY_NOT_CONTRIBUTION_TYPES,
@@ -703,12 +704,19 @@ describe('the ky-kref requests and the source', () => {
   it('a pre-answer timeout retries and succeeds when the next attempt streams', async () => {
     const inner = fakeFetcher();
     let timedOutOnce = false;
+    const exportTimeouts: (number | undefined)[] = [];
+    const listTimeouts: (number | undefined)[] = [];
     const flaky = {
       ...inner,
       stream: async (
         request: Parameters<Fetcher['stream']>[0],
         consume: Parameters<Fetcher['stream']>[1],
       ) => {
+        if (request.url.includes('ExportContributors')) {
+          exportTimeouts.push(request.headersTimeoutMs);
+        } else {
+          listTimeouts.push(request.headersTimeoutMs);
+        }
         if (!timedOutOnce && request.url.includes('ExportContributors')) {
           timedOutOnce = true;
           return { kind: 'error', status: null, reason: 'timeout' } as const;
@@ -720,6 +728,9 @@ describe('the ky-kref requests and the source', () => {
     expect(timedOutOnce).toBe(true);
     expect(result.rows.length).toBeGreaterThan(0);
     expect(result.report.requests).toBe(inner.urls.length + 1);
+    expect(exportTimeouts.length).toBeGreaterThan(0);
+    expect(exportTimeouts.every((ms) => ms === KY_EXPORT_HEADERS_TIMEOUT_MS)).toBe(true);
+    expect(listTimeouts.every((ms) => ms === undefined)).toBe(true);
   });
 
   it('a register entry that is missing, forbidden or link only asks for nothing', async () => {

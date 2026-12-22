@@ -555,7 +555,17 @@ legislature:
       citation: 'Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.'
     schedule: 'fl_senate'
     track_set: 'fl_state'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
+        citation: 'Fla. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
+        citation: 'Fla. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'
@@ -632,7 +642,17 @@ legislature:
       citation: 'Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.'
     schedule: 'fl_house'
     track_set: 'fl_state'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
+        citation: 'Fla. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'The legislative power of the state shall be vested in a legislature of the State of Florida, consisting of a senate composed of one senator elected from each senatorial district and a house of representatives composed of one member elected from each representative district.'
+        citation: 'Fla. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

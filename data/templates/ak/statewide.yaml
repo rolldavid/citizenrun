@@ -272,7 +272,17 @@ legislature:
       citation: 'Alaska State Officers Compensation Commission, Jan. 29, 2025, prior enacted salary. Legislative Finance Division, FY24 Legislature, item 9, annual basis. SB 87 (2025) rejected the proposed 2027 adjustment. Excludes per diem.'
     schedule: 'ak_legislature'
     track_set: 'ak_top_four'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The legislative power of the State is vested in a legislature consisting of a senate with a membership of twenty and a house of representatives with a membership of forty.'
+        citation: 'Alaska Const. art. II, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The legislative power of the State is vested in a legislature consisting of a senate with a membership of twenty and a house of representatives with a membership of forty.'
+        citation: 'Alaska Const. art. II, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -339,7 +349,17 @@ legislature:
       citation: 'Alaska State Officers Compensation Commission, Jan. 29, 2025, prior enacted salary. Legislative Finance Division, FY24 Legislature, item 9, annual basis. SB 87 (2025) rejected the proposed 2027 adjustment. Excludes per diem.'
     schedule: 'ak_legislature'
     track_set: 'ak_top_four'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The legislative power of the State is vested in a legislature consisting of a senate with a membership of twenty and a house of representatives with a membership of forty.'
+        citation: 'Alaska Const. art. II, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The legislative power of the State is vested in a legislature consisting of a senate with a membership of twenty and a house of representatives with a membership of forty.'
+        citation: 'Alaska Const. art. II, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

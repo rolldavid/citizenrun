@@ -215,7 +215,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -305,7 +311,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -395,7 +407,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -485,7 +503,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -575,7 +599,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -665,7 +695,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -755,7 +791,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -845,7 +887,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -935,7 +983,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1025,7 +1079,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1115,7 +1175,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1205,7 +1271,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1295,7 +1367,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1385,7 +1463,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1475,7 +1559,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1565,7 +1655,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1655,7 +1751,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1745,7 +1847,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1835,7 +1943,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1925,7 +2039,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2015,7 +2135,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2105,7 +2231,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2195,7 +2327,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
         citation: 'C.R.S. 13-40-109'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2275,7 +2413,13 @@ statewide:
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2349,8 +2493,19 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
-    pay: null
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://olls.info/crs/crs2026-title-13.htm
+        quote: 'The jurisdiction of the juvenile court of the city and county of Denver is as set forth in sections 19-1-104, 19-2.5-103, and 19-4-109 for juvenile courts, as defined in section 19-1-103.'
+        citation: 'C.R.S. § 13-8-103'
+    pay:
+      kind: salary
+      amount_cents: 20376800
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (District Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2515,7 +2670,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2665,7 +2826,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -2965,7 +3132,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3040,7 +3213,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3790,7 +3969,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3865,7 +4050,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -3940,7 +4131,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4090,7 +4287,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4165,7 +4368,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4690,7 +4899,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -4915,7 +5130,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5065,7 +5286,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5365,7 +5592,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5590,7 +5823,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -5665,7 +5904,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6265,7 +6510,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -6865,7 +7116,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
@@ -7090,7 +7347,13 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 19500100
+      period: year
+      source_url: https://content.leg.colorado.gov/sites/default/files/fy2027-28_judbrf1.pdf
+      quote: 'In accordance with Section 13-30-104 (3), C.R.S., funding is provided for judicial compensation, as follows: FY 2025-26 FY 2026-27 Salary Increase Salary Chief Justice, Supreme Court $226,129 $0 $226,129 Associate Justice, Supreme Court 221,302 0 221,302 Chief Judge, Court of Appeals 217,425 0 217,425 Associate Judge, Court of Appeals 212,535 0 212,535 District Court Judge, Denver Juvenile Court Judge, and Denver Probate Court Judge 203,768 0 203,768 County Court Judge 195,001 0 195,001'
+      citation: 'C.R.S. § 13-30-104(3); HB 26-1410, footnote 53 (Class B County Court Judge, FY 2026-27)'
     pay_range: null
     benefits: null
     eligibility:
