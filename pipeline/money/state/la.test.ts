@@ -720,6 +720,64 @@ describe('the la-ethics rows', () => {
     expect(other.built.receipts[0]?.source_url).toBe(testScope.state_site_url);
     expect(laReportUrl(`X${digits}`)).toBeNull();
   });
+
+  it('keeps officer and anonymous contributor codes unnamed as individuals and names financial, real-estate and subsidiary codes as organisations', async () => {
+    const filerId = oneFiler('Fixturetwo');
+    const base = fixtureText().split('\n')[0] ?? '';
+    const line = (code: string, name: string, report: string, amount: string): string =>
+      [
+        filerId,
+        'Fixturetwo',
+        'Lee',
+        'F102',
+        '30P',
+        report,
+        code,
+        name,
+        '',
+        '',
+        '',
+        '',
+        '70801',
+        'CONTRIB',
+        '',
+        '05/10/2023',
+        amount,
+        '',
+      ].join(',');
+    const csv = [
+      base,
+      line('CHR', 'Synthetic Chair', '910001', '250.00'),
+      line('TRE', 'Synthetic Treasurer', '910002', '150.00'),
+      line('PRE', 'Synthetic President', '910003', '100.00'),
+      line('DTR', 'Synthetic Deputy', '910004', '50.00'),
+      line('BEN', 'Synthetic Beneficiary', '910005', '75.00'),
+      line('OFF', 'Synthetic Officer', '910006', '25.00'),
+      line('ANO', 'ANONYMOUS', '910007', '40.00'),
+      line('FIN', 'Fixture Trust Bank', '910008', '500.00'),
+      line('R/E', 'Fixture Realty LLC', '910009', '600.00'),
+      line('SCM', 'Fixture Subsidiary Committee', '910010', '700.00'),
+    ].join('\n');
+    const run = setup({
+      files: servedFixture(csv),
+      persons: [person('Lee', 'Fixturetwo', 'house', 42)],
+    });
+    await collect(run.adapter.filers(run.ctx));
+    const rows = await collect(run.adapter.contributions(run.ctx, windowOf([filerId])));
+    const byClass = new Map(rows.map((row) => [row.contributorClass, row]));
+    for (const code of ['CHR', 'TRE', 'PRE', 'DTR', 'BEN', 'OFF', 'ANO']) {
+      expect(laEthicsProfile.classes[code], code).toBe('individual');
+      expect(byClass.get(code)?.organisationName, code).toBeNull();
+    }
+    for (const [code, expectedName] of [
+      ['FIN', 'Fixture Trust Bank'],
+      ['R/E', 'Fixture Realty LLC'],
+      ['SCM', 'Fixture Subsidiary Committee'],
+    ] as const) {
+      expect(laEthicsProfile.classes[code], code).toBe('organisation');
+      expect(byClass.get(code)?.organisationName, code).toBe(expectedName);
+    }
+  });
 });
 
 describe('the la-ethics files and dates', () => {

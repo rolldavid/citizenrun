@@ -4118,21 +4118,39 @@
   publisher: Louisiana Board of Ethics
   url: https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ExpenditureReports/Expenditures_<range>.csv
   terms_url: https://www.ethics.la.gov/
-  terms_read_on: 2026-12-10
+  terms_read_on: 2026-12-22
   basis: None found; recorded
   licence_spdx: null
   attribution: Louisiana Board of Ethics
-  robots_checked_on: 2026-12-10
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: LA
-  notes: 'Not read yet. The file name is the four-year pattern of la-ethics-cf (<range> being <a>_to_<b>) in the ExpenditureReports folder, not taken from a page: on 2026-12-21 the fetcher refused every path under https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ as terms_unread (register row la-ethics-la-gov, D-1005), so neither the name nor the header is verified and fields is left out until the first hand run (OI-local-fetches); the adapter checks the header strictly and fails dataset_fields_changed when a column it reads is missing. The terms and the robots.txt reading (2026-12-10, which allowed the contribution files) are those of la-ethics-cf (no terms page; the home page links only an ADA policy); the fetcher refused robots.txt too on 2026-12-21. The Board files no expenditure code and no payee entity type, so every row is uncoded unless the reviewed purpose map places its description, and every payee counts as an individual. Read only for a reviewed donor table (PIPE-money-state step 1); Louisiana has none yet.'
+  notes: 'Verified on 2026-12-22: https://www.ethics.la.gov/CampaignFinanceSearch/ShowPremadereports.aspx lists the four-year Expenditures_<range>.csv files under /Pub/CampFinan/DataDownload/ExpenditureReports/, and Expenditures_2024_to_2027.csv answered 200 with the 17 header columns recorded in fields. The home page links only an ADA policy and no terms of use; robots.txt returns an HTML page-not-found with no disallow rules. The Board files no expenditure code and no payee entity type, so every row is uncoded unless the reviewed purpose map places its description, and every payee counts as an individual.'
   hosts: [www.ethics.la.gov]
   fetch_class: dataset
+  fields:
+    - FilerNumber
+    - FilerLastName
+    - FilerFirstName
+    - ReportCode
+    - ReportType
+    - ReportNumber
+    - Schedule
+    - RecipientName
+    - RecipientAddr1
+    - RecipientAddr2
+    - RecipientCity
+    - RecipientState
+    - RecipientZip
+    - ExpenditureDescription
+    - CandidateBeneficiary
+    - ExpenditureDate
+    - ExpenditureAmt
   credit: false
   cadence: daily
   schedule:
     {
-      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml.",
     }
 
 - id: fec-indiv
@@ -24807,20 +24825,18 @@
   name: "Louisiana's campaign finance data download"
   publisher: 'The site at www.ethics.la.gov'
   url: https://www.ethics.la.gov/Pub/CampFinan/DataDownload/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://www.ethics.la.gov/
+  terms_read_on: 2026-12-22
+  basis: 'Public campaign finance records published by the Louisiana Board of Ethics; the home page links only an ADA policy and states no terms restricting automated reading or reuse.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: Louisiana Board of Ethics
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: LA
-  notes: 'Registered for browser collection (D-1005). Page: https://www.ethics.la.gov/Pub/CampFinan/DataDownload/. The plain HTTP client was answered a 403. The mode is provisional until the probe settles it.'
+  notes: 'Verified on 2026-12-22: https://www.ethics.la.gov/CampaignFinanceSearch/ and ShowPremadereports.aspx answer 200 to plain HTTP, as do the CSV downloads under /Pub/CampFinan/DataDownload/ContributionReports/ and /ExpenditureReports/ (the bare DataDownload directory returns 403 because directory listing is disabled, not a host refusal). robots.txt returns an HTML page-not-found with no disallow rules.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode_checked_on: 2026-12-22
 
 - id: nc-knights-surry-edu
   kind: crawl_host

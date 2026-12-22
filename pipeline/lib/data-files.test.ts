@@ -2393,10 +2393,12 @@ describe('the state, local and lobbying reference files', () => {
       'DC',
       'IA',
       'KS',
+      'LA',
       'MA',
       'MN',
       'PA',
       'TX',
+      'TX-AUS',
       'UT',
       'WA',
       'WI',
@@ -2425,6 +2427,7 @@ describe('the state, local and lobbying reference files', () => {
       'TX',
       'VA',
       'NC',
+      'LA',
       'AR',
       'AZ',
       'CA',
@@ -2443,6 +2446,7 @@ describe('the state, local and lobbying reference files', () => {
       'CA-LAC',
       'CA-SF',
       'NY-NYC',
+      'TX-AUS',
     ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);
