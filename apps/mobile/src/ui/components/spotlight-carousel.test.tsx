@@ -1,13 +1,15 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement, useImperativeHandle } from 'react';
+import { createElement, useEffect, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { clearOncePerItem } from '@/ui/motion';
 import { layoutFor } from '@/ui/shells/use-breakpoint';
+import { useActiveShortcuts } from '@/ui/shortcuts';
 import { color, rule, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
@@ -20,6 +22,7 @@ import {
 } from './__fixtures__/feed-items';
 import { fixtureAltText } from './__fixtures__/fixture-canvas';
 import { pressOrder } from './__fixtures__/following-link';
+import { ListCell, ListKeyboardScope } from './list';
 import { SCROLL_SETTLE_MS } from './list-video';
 import { SpotlightCarousel } from './spotlight-carousel';
 import type { SpotlightCarouselProps, SpotlightPage } from './spotlight-carousel';
@@ -205,6 +208,56 @@ function shown(): boolean {
   if (states.every((state) => state === '1 auto')) return true;
   if (states.every((state) => state === '0 none')) return false;
   throw new Error(`the two buttons differ: ${states.join(', ')}`);
+}
+
+/** A key as the page reports it, with no modifier and outside a text field. */
+function pressKey(key: string): void {
+  act(() => {
+    linksFake.emitKey({
+      key,
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
+  });
+}
+
+/** The keys that are live, as the shortcut list would name them. */
+const live = { keys: [] as string[] };
+
+function LiveKeys(): null {
+  const list = useActiveShortcuts();
+  useEffect(() => {
+    live.keys = list.map((entry) => `${entry.key}: ${entry.description}`);
+  }, [list]);
+  return null;
+}
+
+const ARROWS = ['ArrowLeft: Previous', 'ArrowRight: Next'];
+
+function arrows(): string[] {
+  return live.keys.filter((entry) => entry.startsWith('Arrow'));
+}
+
+/** Renders one carousel beside a probe of the live keys, in place of whatever was drawn before. */
+function drawWithKeys(
+  props: SpotlightCarouselProps,
+  options: RenderWithProvidersOptions = {},
+  wrap: (carousel: ReactElement) => ReactElement = (carousel) => carousel,
+): void {
+  cleanup();
+  page.pagers = [];
+  page.scrolls = [];
+  live.keys = [];
+  renderWithProviders(
+    <>
+      {wrap(<SpotlightCarousel {...props} />)}
+      <LiveKeys />
+    </>,
+    options,
+  );
 }
 
 /** The second line of the header: what stands after the reason. */
@@ -940,6 +993,160 @@ describe('SpotlightCarousel', () => {
     setViewport(...MEDIUM);
     expect(page.scrolls).toEqual([{ x: 2 * pageWidth(MEDIUM), y: 0, animated: false }]);
     expect(screen.getByRole('group', { name: 'Page 3 of 6' })).toBeTruthy();
+  });
+
+  it('arrows page a focused carousel', () => {
+    setViewport(...MEDIUM);
+    const width = pageWidth(MEDIUM);
+    const three = { ...SET, pages: SET.pages.slice(0, 3) };
+    const onPageChange = vi.fn();
+    drawWithKeys({ ...three, onPageChange });
+    act(() => {
+      screen.getByTestId(NEXT).focus();
+    });
+    expect(arrows()).toEqual(ARROWS);
+    page.scrolls = [];
+    // The key does what the pager button does: one page, by the platform's animation.
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([{ x: width, y: 0, animated: true }]);
+    swipeTo(1, width);
+    expect(screen.getByRole('group', { name: 'Page 2 of 3' })).toBeTruthy();
+    pressKey('ArrowLeft');
+    expect(page.scrolls.at(-1)).toEqual({ x: 0, y: 0, animated: true });
+    swipeTo(0, width);
+    expect(screen.getByRole('group', { name: 'Page 1 of 3' })).toBeTruthy();
+    expect(onPageChange.mock.calls).toEqual([[1], [0]]);
+    // At the first page Left changes nothing.
+    page.scrolls = [];
+    pressKey('ArrowLeft');
+    expect(page.scrolls).toEqual([]);
+    expect(screen.getByRole('group', { name: 'Page 1 of 3' })).toBeTruthy();
+    expect(onPageChange).toHaveBeenCalledTimes(2);
+
+    // Under reduced motion the key cuts to the page, and at the last page Right changes nothing.
+    drawWithKeys({ ...three, onPageChange }, { reducedMotion: true });
+    act(() => {
+      screen.getByTestId(`${ID}-page-0`).focus();
+    });
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([{ x: width, y: 0, animated: false }]);
+    expect(screen.getByRole('group', { name: 'Page 2 of 3' })).toBeTruthy();
+    pressKey('ArrowRight');
+    expect(screen.getByRole('group', { name: 'Page 3 of 3' })).toBeTruthy();
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
+    expect(screen.getByRole('group', { name: 'Page 3 of 3' })).toBeTruthy();
+  });
+
+  it('arrows page the carousel of a focused list cell', () => {
+    const width = pageWidth(COMPACT);
+    drawWithKeys(SET, { reducedMotion: true }, (carousel) => (
+      <ListKeyboardScope active={true}>
+        <ListCell itemKey="fixture" testID="probe.cell">
+          {carousel}
+        </ListCell>
+      </ListKeyboardScope>
+    ));
+    expect(arrows()).toEqual([]);
+    // The cell itself has the focus: nothing inside the card does.
+    act(() => {
+      screen.getByTestId('probe.cell').focus();
+    });
+    expect(arrows()).toEqual(ARROWS);
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([{ x: width, y: 0, animated: false }]);
+    expect(screen.getByRole('group', { name: 'Page 2 of 6' })).toBeTruthy();
+    act(() => {
+      screen.getByTestId('probe.cell').blur();
+    });
+    expect(arrows()).toEqual([]);
+  });
+
+  it('in a list the arrows follow the focused cell, whatever the focus left behind', () => {
+    vi.useFakeTimers();
+    const first = { ...SET, itemKey: 'fixture-first', testID: 'probe.first' };
+    const second = { ...SET, itemKey: 'fixture-second', testID: 'probe.second' };
+    const position = (props: SpotlightCarouselProps): string | null =>
+      screen.getByTestId(`${props.testID}-box`).getAttribute('aria-label');
+    cleanup();
+    page.pagers = [];
+    page.scrolls = [];
+    live.keys = [];
+    renderWithProviders(
+      <>
+        <ListKeyboardScope active={true}>
+          <ListCell itemKey="first" testID="probe.cell-first">
+            <SpotlightCarousel {...first} />
+          </ListCell>
+          <ListCell itemKey="second" testID="probe.cell-second">
+            <SpotlightCarousel {...second} />
+          </ListCell>
+        </ListKeyboardScope>
+        <LiveKeys />
+      </>,
+      { reducedMotion: true },
+    );
+    // The title page's button has the focus when it is pressed, and goes with the page it leaves:
+    // nothing tells the card that the focus went with it.
+    const action = screen.getByTestId('probe.first-action');
+    act(() => {
+      action.focus();
+    });
+    expect(arrows()).toEqual(ARROWS);
+    fireEvent.click(action);
+    expect(position(first)).toBe('Page 2 of 6');
+    expect(action.isConnected).toBe(false);
+    // The next cell takes the focus: its carousel alone answers the arrows.
+    act(() => {
+      screen.getByTestId('probe.cell-second').focus();
+    });
+    // The registry's check of two holders of one key runs once the commits have settled.
+    act(() => {
+      vi.runAllTimers();
+    });
+    expect(arrows()).toEqual(ARROWS);
+    pressKey('ArrowRight');
+    expect(position(second)).toBe('Page 2 of 6');
+    expect(position(first)).toBe('Page 2 of 6');
+    pressKey('ArrowLeft');
+    expect(position(second)).toBe('Page 1 of 6');
+    expect(position(first)).toBe('Page 2 of 6');
+  });
+
+  it('arrows do nothing without focus', () => {
+    setViewport(...MEDIUM);
+    drawWithKeys({ ...SET, pages: SET.pages.slice(0, 3) });
+    expect(arrows()).toEqual([]);
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
+    expect(screen.getByRole('group', { name: 'Page 1 of 3' })).toBeTruthy();
+    // And none once the focus has left the card.
+    act(() => {
+      screen.getByTestId(NEXT).focus();
+    });
+    expect(arrows()).toEqual(ARROWS);
+    act(() => {
+      screen.getByTestId(NEXT).blur();
+    });
+    expect(arrows()).toEqual([]);
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
+  });
+
+  it('a single page registers nothing', () => {
+    setViewport(...MEDIUM);
+    drawWithKeys({ ...SET, pages: SET.pages.slice(0, 1) });
+    act(() => {
+      screen.getByTestId(`${ID}-page-0`).focus();
+    });
+    expect(arrows()).toEqual([]);
+    page.scrolls = [];
+    pressKey('ArrowRight');
+    expect(page.scrolls).toEqual([]);
   });
 
   it('a set with no page draws nothing', () => {

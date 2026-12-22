@@ -32,6 +32,7 @@ import { ToastHost } from '@/ui/components/toast';
 import { FontsProvider } from '@/ui/fonts';
 import { useNavigatorTheme } from '@/ui/shells/navigator-theme';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { ShortcutListDialog } from '@/ui/shortcut-list-dialog';
 import { ShortcutProvider, useDefaultShortcut } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
 
@@ -96,6 +97,7 @@ export default function RootLayout() {
                     ) : null}
                   </RootLayoutScreenView>
                 </ToastHost>
+                <ShortcutListDialog />
               </ShortcutProvider>
             </FontsProvider>
           </ThemeProvider>

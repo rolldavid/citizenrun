@@ -273,6 +273,7 @@ export function ListCell({
 }): JSX.Element {
   const api = useContext(ScopeApiContext);
   const { focused, active } = useContext(ScopeStateContext);
+  const theme = useTheme();
   const ref = useRef<HostInstance>(null);
 
   // A recycled cell takes a new item key: it is recorded under the new key and forgotten under the
@@ -294,6 +295,8 @@ export function ListCell({
       focusable={true}
       role="group"
       testID={testID}
+      // The ring is the cell's own focus, whether or not the list answers its keys (DS-focus).
+      style={focused?.key === itemKey && focused.self ? focusRingStyle(theme, radius.none) : null}
       onFocus={(event) => {
         const self = event.target === event.currentTarget;
         api?.setFocused(() => ({ key: itemKey, self }));

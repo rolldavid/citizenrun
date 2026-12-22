@@ -455,6 +455,7 @@ export const common = {
       list: 'Show keyboard shortcuts',
       nextItem: 'Next item',
       previousItem: 'Previous item',
+      title: 'Keyboard shortcuts',
     },
     keys: { enter: 'Enter', left: 'Left arrow', right: 'Right arrow' },
     row: { unread: 'Unread. {{label}}' },
