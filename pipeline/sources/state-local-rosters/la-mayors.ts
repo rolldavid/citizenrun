@@ -144,7 +144,7 @@ function byteOrder(a: string, b: string): number {
 export function parseLouisianaMunicipalMayors(csv: string, readOn: string): DirectoryRead {
   let records: string[][];
   try {
-    records = parse<string[]>(csv, {
+    records = parse(csv, {
       bom: true,
       relax_column_count: true,
       skip_empty_lines: true,

@@ -40176,6 +40176,9 @@
       }
   fetch_class: adapter
   notes: 'Lists all 58 California counties in one HTML page (www.sos.ca.gov/robots.txt answered 200 with empty rules on 2026-12-22). Emits official county elections office URLs and county root websites for all 58 counties plus sitting elected County Clerks / Clerk-Recorders, excluding appointed-only Registrars of Voters, Los Angeles County, San Francisco and all contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-cook-municipal-websites
   kind: crawl_host
   name: 'Cook County Municipalities with City Hall Addresses and URLs'
