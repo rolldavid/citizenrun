@@ -21,7 +21,15 @@ export type DeclarationChange =
   | { kind: 'public'; isPublic: boolean }
   | { kind: 'alerts'; nameInAlerts: boolean }
   | { kind: 'petition'; collected: number | null }
-  | { kind: 'filed'; filed: boolean };
+  | {
+      kind: 'filed';
+      filed: boolean;
+      // Who set it: the runner's own tick ('user') or the close of the filing question
+      // ('claimSurvey'). Never sent.
+      source?: 'user' | 'claimSurvey';
+      // The declaration's `filed` when the change was made. Never sent.
+      wasFiled?: boolean;
+    };
 
 /** E-RUN-04's body for one change: exactly one key. */
 export function bodyOf(change: DeclarationChange): UpdateDeclarationBody {
@@ -55,8 +63,10 @@ export function useUpdateDeclaration(input: {
   declarationId: string;
   officeId: string;
   officeSlug: string;
+  /** Called once for each change the server accepted. */
+  onSaved?: (change: DeclarationChange) => void;
 }): UpdateDeclaration {
-  const { declarationId, officeId, officeSlug } = input;
+  const { declarationId, officeId, officeSlug, onSaved } = input;
   const client = useQueryClient();
   const online = useIsOnline();
   const [saving, setSaving] = useState<DeclarationChange['kind'] | null>(null);
@@ -91,6 +101,7 @@ export function useUpdateDeclaration(input: {
         void client.invalidateQueries({ queryKey: getListMyDeclarationsQueryKey() });
         void client.invalidateQueries({ queryKey: getListMyDeclarationsInfiniteQueryKey() });
       }
+      onSaved?.(change);
     },
     onError: (error) => {
       const code = failureCode(readApiFailure(error));
