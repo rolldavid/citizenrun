@@ -3158,18 +3158,22 @@ export function placeDirectoryRows(input: {
         : txBatch5
           ? txBatch5Unit(row, input.units, input.today)
           : sangamon
-          ? sangamonUnit(row, input.units, input.today)
-          : mchenry
-            ? mchenryUnit(row, input.units, input.today)
-            : waLd38
-              ? waBatch3Unit(row, input.units, input.today)
-              : committee
-                ? ohioCommitteeUnit(committee, row, input.units, input.today)
-                : partyChair
-                  ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
-                  : vaSchool
-                    ? vaSchoolUnit(row, input.units)
-                    : directoryUnit(row, input.units);
+            ? sangamonUnit(row, input.units, input.today)
+            : mchenry
+              ? mchenryUnit(row, input.units, input.today)
+              : waLd38
+                ? waBatch3Unit(row, input.units, input.today)
+                : committee
+                  ? ohioCommitteeUnit(committee, row, input.units, input.today)
+                  : partyChair
+                    ? (texas ? texasChairUnit : southCarolinaChairUnit)(
+                        row,
+                        input.units,
+                        input.today,
+                      )
+                    : vaSchool
+                      ? vaSchoolUnit(row, input.units)
+                      : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
         bump('directory_out_of_scope');
@@ -6404,10 +6408,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readOhioCommittee(ctx, s),
     ]),
     ...ohioBatch5Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch5(ctx, s)]),
-    ...ohioBatch7Sources.map((s): DirectoryReader => [
-      s.key,
-      (ctx) => readOhioBatch7(ctx, s),
-    ]),
+    ...ohioBatch7Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch7(ctx, s)]),
     [HENRY_OH_COMMITTEE.key, readHenryCommittee],
     [OH_LAKE_DEMOCRATIC_COMMITTEE.key, readLakeDemocraticCommittee],
     [OH_LAKE_REPUBLICAN_COMMITTEE.key, readLakeRepublicanCommittee],
