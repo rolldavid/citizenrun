@@ -33,6 +33,7 @@ def test_the_local_script_runs_the_workflows_steps() -> None:
         "citizenrun_ml.train_feed",
         "citizenrun_ml.train_feed",
         "citizenrun_ml.train_ease",
+        "citizenrun_ml.train_matcher",
         "citizenrun_ml.upload",
     ]
 

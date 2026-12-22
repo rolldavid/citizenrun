@@ -18,4 +18,5 @@ uv run --locked python -m citizenrun_ml.train_feed --model feed_engage --export 
 uv run --locked python -m citizenrun_ml.train_feed --model feed_deep --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
 uv run --locked python -m citizenrun_ml.train_feed --model feed_hide --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
 uv run --locked python -m citizenrun_ml.train_ease --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+uv run --locked python -m citizenrun_ml.train_matcher --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
 uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"

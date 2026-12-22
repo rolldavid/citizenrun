@@ -1,11 +1,12 @@
 import gzip
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from conftest import FeedExport, FullExport, write_export
 
-from citizenrun_ml import train_ease
+from citizenrun_ml import train_ease, train_matcher
 from citizenrun_ml.specs import load_ease_weights
 from citizenrun_ml.train_feed import main
 
@@ -90,6 +91,29 @@ def test_train_ease_prints_no_rows(full_export: FullExport, tmp_path: Path, capf
     features = {value for value in features if len(value) >= 5}
     assert features
     for value in features:
+        assert value not in text
+    lines = [line for line in text.splitlines() if line]
+    assert len(lines) == 1
+    assert all(line.startswith("ml.") for line in lines)
+
+
+def test_train_matcher_prints_no_rows(
+    synthetic_matcher_lines: Callable[..., list[dict[str, Any]]],
+    matcher_export_factory: Callable[..., Path],
+    tmp_path: Path,
+    capfd: Any,
+) -> None:
+    rows = synthetic_matcher_lines(300)
+    argv = ["--export", str(matcher_export_factory(rows)), "--out", str(tmp_path / "out"), "--version", VERSION]
+    assert train_matcher.main(argv + ["--git-sha", GIT_SHA]) == 0
+    out, err = capfd.readouterr()
+    text = out + err
+    for word in ("group", "matched", "created"):
+        assert word not in text
+    values = {repr(line["features"]["name_sim"]) for line in rows}
+    values = {value for value in values if len(value.partition(".")[2]) == 4}
+    assert values
+    for value in values:
         assert value not in text
     lines = [line for line in text.splitlines() if line]
     assert len(lines) == 1
