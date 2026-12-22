@@ -19,7 +19,12 @@ beforeAll(async () => {
   rows = file.entries.map((entry) => ({
     ...entry,
     state: 'MI',
-    grounded: { pay: { grounded: true, reason: 'grounded', checked_at: savedAt } },
+    grounded: {
+      pay: { grounded: true, reason: 'grounded', checked_at: savedAt },
+      ...(entry.service_basis
+        ? { service_basis: { grounded: true, reason: 'grounded', checked_at: savedAt } }
+        : {}),
+    },
   }));
 });
 afterEach(() => {
@@ -197,5 +202,59 @@ describe('MCL 389.112, ordinary community college trustees', () => {
       [base, specific],
     ])
       expect(board(undefined, '', list).columns.pay_annual_cents).toBe(10000);
+  });
+});
+
+describe('2026 PA 21 art. 3 § 351, State Board of Education per diem', () => {
+  function sbe(
+    today = '2026-12-20',
+    statute = rows,
+    title = 'Member of the State Board of Education',
+  ) {
+    return officePay({
+      office: {
+        source_key: 'fixture',
+        template_key: 'state-board-of-education',
+        office_type_id: 'state-education-board',
+        title,
+        placeholder: false,
+        jurisdiction_key: 'state:MI',
+        jurisdiction_kind: 'state',
+        special_district_function: null,
+        unit_name: 'Michigan',
+        population: null,
+      },
+      template: [],
+      county: null,
+      inputs: { register: [], statute },
+      now: new Date(today),
+    });
+  }
+
+  it('prices the FY 2026-27 ordinary member daily stipend when both citations are grounded', () => {
+    const priced = sbe();
+    expect(priced.columns).toMatchObject({
+      pay_kind: 'stipend',
+      pay_amount_cents: 10_000,
+      pay_period: 'day',
+      pay_annual_cents: null,
+    });
+    expect(cachedPayInForce(priced.meta['pay_amount_cents'], '2026-12-20', 10_000)).toBe(true);
+    expect(cachedPayInForce(priced.meta['pay_amount_cents'], '2027-10-01', 10_000)).toBe(false);
+    expect(sbe('2026-09-30').columns.pay_kind).toBeNull();
+    expect(sbe('2027-10-01').columns.pay_kind).toBeNull();
+    expect(
+      sbe('2026-12-20', rows, 'President of the State Board of Education').columns.pay_kind,
+    ).toBeNull();
+    expect(
+      sbe(
+        '2026-12-20',
+        rows.map((r) =>
+          r.key === 'state-board-of-education' && r.grounded.pay
+            ? { ...r, grounded: { pay: r.grounded.pay } }
+            : r,
+        ),
+      ).columns.pay_kind,
+    ).toBeNull();
   });
 });

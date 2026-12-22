@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chronicZeroYieldUnits,
   demotedMethods,
   learn,
   learner,
@@ -539,5 +540,74 @@ describe('per-method yield efficiency and zero-yield hotspot diagnostics (ENG-08
       reason: 'low_yield_per_cost',
     });
     expect(demotedMethods(history).map((d) => d.state)).toEqual(['NV']);
+  });
+
+  it('identifies chronically zero-yield units within cooldown, lifts cooldown on parser upgrades, and keeps summaries privacy-safe', () => {
+    const history: Outcome[] = [
+      // LA unit A: 4 consecutive zero-yield attempts on roster-page within cooldown -> cooled.
+      outcome('roster-page', 0, {
+        state: 'LA',
+        unit: 'census:220001',
+        edition: '2027-04-20',
+        attempted: 2,
+      }),
+      outcome('roster-page', 0, {
+        state: 'LA',
+        unit: 'census:220001',
+        edition: '2027-04-25',
+        attempted: 2,
+      }),
+      // LA unit B: verified once on 2027-04-24, only 1 zero-yield after -> NOT cooled.
+      outcome('roster-page', 1, {
+        state: 'LA',
+        unit: 'census:220002',
+        edition: '2027-04-24',
+        attempted: 1,
+      }),
+      outcome('roster-page', 0, {
+        state: 'LA',
+        unit: 'census:220002',
+        edition: '2027-04-26',
+        attempted: 1,
+      }),
+      // NY unit C: 3 consecutive zero-yield attempts on body-page, older than 14 days -> cooldown expired.
+      outcome('body-page', 0, {
+        state: 'NY',
+        unit: 'census:360001',
+        edition: '2027-04-10',
+        attempted: 3,
+      }),
+      // AR unit D: 5 consecutive zero-yield attempts on body-page on 2027-04-26 -> cooled unless body-page parser updated after.
+      outcome('body-page', 0, {
+        state: 'AR',
+        unit: 'census:050001',
+        edition: '2027-04-26',
+        attempted: 5,
+      }),
+    ];
+
+    const report = chronicZeroYieldUnits(history, { day: '2027-05-01' });
+    expect([...report.cooledUnits].sort()).toEqual(['census:050001', 'census:220001']);
+    expect([...(report.cooledByStateMethod.get('LA|roster-page') ?? [])]).toEqual([
+      'census:220001',
+    ]);
+    expect(report.summary).toEqual({
+      totalCooledUnits: 2,
+      totalSuppressedZeroYieldAttempts: 9,
+      byStateMethod: [
+        { state: 'AR', method: 'body-page', cooledUnits: 1, zeroYieldAttempts: 5 },
+        { state: 'LA', method: 'roster-page', cooledUnits: 1, zeroYieldAttempts: 4 },
+      ],
+    });
+    // Privacy check: summary never contains unit keys or URLs.
+    expect(JSON.stringify(report.summary)).not.toMatch(/census:|https?:/u);
+
+    // A body-page parser upgrade on 2027-04-28 lifts AR's unit cooldown while keeping LA's roster-page cooled.
+    const upgraded = chronicZeroYieldUnits(history, {
+      day: '2027-05-01',
+      parserUpdatedOn: { 'body-page': '2027-04-28' },
+    });
+    expect([...upgraded.cooledUnits]).toEqual(['census:220001']);
+    expect(upgraded.summary.totalCooledUnits).toBe(1);
   });
 });

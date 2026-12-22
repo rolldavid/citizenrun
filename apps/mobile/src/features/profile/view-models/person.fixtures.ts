@@ -27,6 +27,8 @@ import {
 } from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
 
+import type { PublicPageChrome } from '@/features/nudges';
+
 import type { PersonClaim, PersonOwner, PersonReadyData, PersonViewModel } from './person.types';
 import { gridCells, pagedOf } from './__fixtures__/profile-parts';
 import { showsSolicitingControl } from './soliciting';
@@ -167,6 +169,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
     messageHref: null,
+    publicPage: null,
     onRefresh: noop,
   };
 }
@@ -636,6 +639,32 @@ function ownWith(owner: Partial<PersonOwner>, person: PersonDetail = DANA_OWN): 
 
 // Unclaimed, from a filing: Follow and "Claim this profile".
 export const personUnclaimed: PersonViewModel = ready(unclaimedData);
+
+/** The public footer of a web visitor with no session; the store records are not known yet. */
+const loggedOutChrome = (path: string): PublicPageChrome => ({
+  signUpHref: '/sign-in?next=' + encodeURIComponent(path),
+  onOpenInApp: () => {},
+  qr: {
+    open: false,
+    matrix: null,
+    appStoreUrl: null,
+    playStoreUrl: null,
+    onOpenStore: () => {},
+    onClose: () => {},
+  },
+  onReady: () => {},
+});
+
+// Web, no session: Follow and the claim lead to sign-in, the public footer, a posts page.
+export const personLoggedOut: PersonViewModel = ready({
+  ...unclaimedData,
+  onToggleFollow: noop,
+  claim: { ...CLAIM_BASE, status: 'none' },
+  help: null,
+  messageHref: null,
+  posts: pagedOf(gridCells(fixtureUser(), 6, { idBase: 300 })),
+  publicPage: loggedOutChrome(`/c/${CAROL_UNCLAIMED.slug}`),
+});
 
 // Claimed: the owner's bio and link, the campaign's website, Donate, Volunteer, "I'll help", Message.
 export const personClaimed: PersonViewModel = ready(claimedData);

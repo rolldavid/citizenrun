@@ -28,3 +28,20 @@ export const aboutMethodRows = {
     { id: 'corrections', url: '/corrections' },
   ],
 } satisfies SettingsAboutViewModel;
+
+/** The nine server pages in the footer order (L-legal-docs), as the web builds them (origin ''). */
+export const aboutM9 = {
+  ...aboutM1,
+  sources: SOURCE_CREDITS,
+  links: [
+    { id: 'privacy', url: '/privacy' },
+    { id: 'terms', url: '/terms' },
+    { id: 'contentPolicy', url: '/content-policy' },
+    { id: 'childSafety', url: '/child-safety' },
+    { id: 'deleteAccount', url: '/delete-account' },
+    { id: 'dmca', url: '/dmca' },
+    { id: 'support', url: '/support' },
+    { id: 'reportIntimateImage', url: '/report-intimate-image' },
+    { id: 'credits', url: '/credits' },
+  ],
+} satisfies SettingsAboutViewModel;

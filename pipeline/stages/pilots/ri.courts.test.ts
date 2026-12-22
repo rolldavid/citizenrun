@@ -189,8 +189,9 @@ describe('Rhode Island courts fragment', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // § 8-9-4: Tiverton elects one judge of probate, on the town's own district.
-    expect(view(TIVERTON)).toEqual([[TITLE, 1, false, 'tiger:cousub:4400570880', null]]);
+    // § 8-9-4 and Tiverton Home Rule Charter § 804(a): Tiverton elects one judge of probate for a
+    // two-year term, on the town's own district.
+    expect(view(TIVERTON)).toEqual([[TITLE, 1, false, 'tiger:cousub:4400570880', 2]]);
     expect(judge().office_type_id).toBe('trial-judge');
     // The other towns' and Newport's councils choose their judges: no court office.
     expect(view(LITTLE_COMPTON)).toEqual([]);
@@ -331,7 +332,7 @@ describe('Rhode Island statute pass, court', () => {
     // district, with one seat; its neighbours' councils choose theirs.
     expect(folder.government_types.filter((t) => t.kind === 'county')).toEqual([]);
     expect(mergedCourts().map((e) => e.key)).toEqual(['tiverton-probate-judge']);
-    expect(mergedView(TIVERTON)).toEqual([[TITLE, 1, false, 'tiger:cousub:4400570880', null]]);
+    expect(mergedView(TIVERTON)).toEqual([[TITLE, 1, false, 'tiger:cousub:4400570880', 2]]);
     expect(mergedJudge().office_type_id).toBe('trial-judge');
     expect(mergedView(LITTLE_COMPTON)).toEqual([]);
     expect(mergedView(PORTSMOUTH)).toEqual([]);
@@ -340,11 +341,11 @@ describe('Rhode Island statute pass, court', () => {
   });
 
   it('terms start as the law says', () => {
-    // § 8-9-4 elects the judge "at the election of town officers" and states neither a term nor
-    // when it starts; the town charter's section was not readable, so the entry carries neither.
+    // Tiverton Home Rule Charter § 804(a) sets a two-year term at the general election; § 8-9-4
+    // fixes no calendar day when the term starts, so term_start stays null.
     const entry = only(mergedCourts());
-    expect([entry.term_years, entry.term_start]).toEqual([null, null]);
-    expect(mergedJudge().term_years).toBeNull();
+    expect([entry.term_years?.value ?? null, entry.term_start]).toEqual([2, null]);
+    expect(mergedJudge().term_years).toBe(2);
   });
 
   it('defaults are replaced only where the statute speaks', () => {

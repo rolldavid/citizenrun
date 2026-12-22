@@ -6095,7 +6095,7 @@
   basis: Official results of the Secretary of the State in the state's ElectionStats archive; the archive's about page states no terms of use and no licence, and the site links no other terms.
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-14
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   hosts: [electionhistory.ct.gov, ct.elstats.civera.com, ct.elstats3.civera.com]
   results_host: true
@@ -6105,16 +6105,16 @@
         url: 'https://electionhistory.ct.gov/search',
         decision: allowed,
         rule: null,
-        checked_on: 2026-12-14,
+        checked_on: 2026-12-22,
       }
     - {
         url: 'https://ct.elstats.civera.com/api/download_search.csv',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-14,
+        checked_on: 2026-12-22,
       }
   fetch_class: adapter
-  notes: "Robots: /robots.txt of electionhistory.ct.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of ct.elstats.civera.com redirects to a page of ct.elstats3.civera.com, no robots file. The search page lists the elections; each election's results come as one CSV from the archive's API (/api/download_search.csv, which redirects to ct.elstats3.civera.com), from 2018. Town rows are summed, falling back to polling place rows; a contest shared by several towns is split per town. The archive's seat count is always 1, so the number of seats is not read. Fusion lines are summed under the candidate. Election-night reading: none is allowed."
+  notes: "Robots: /robots.txt of electionhistory.ct.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of ct.elstats.civera.com redirects to a page of ct.elstats3.civera.com, no robots file. The search page lists the elections; each election's results come as one CSV from the archive's API (/api/download_search.csv, which redirects to ct.elstats3.civera.com), from 2018. May municipal election CSVs checked on 2026-12-22 (2019 event 9, 2021 event 416, 2023 event 559, 2025 event 592) confirm Andover, Bethany and Woodbridge moved to November after 2021 and Union is the sole remaining May municipal election town in 2025. Town rows are summed, falling back to polling place rows; a contest shared by several towns is split per town. The archive's seat count is always 1, so the number of seats is not read. Fusion lines are summed under the candidate. Election-night reading: none is allowed."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -8885,9 +8885,10 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Texas Legislative Council'
-  robots_checked_on: 2026-11-27
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the Election Code, Local Government Code and Constitution sections the Texas template and rules module cite, and the statute pass's pages: Agriculture Code ch. 11; Natural Resources Code ch. 81; Utilities Code chs. 33 and 102; Government Code chs. 43, 44, 45, 403, 601 and 815; Code of Criminal Procedure chs. 2A and 44; Local Government Code chs. 102, 116, 211, 214 and 326; Tax Code chs. 26 and 312; Health and Safety Code ch. 121; Transportation Code ch. 311; Education Code chs. 7, 11, 43 and 45; Water Code chs. 49, 51, 53, 54 and 56. No terms page found on 2026-11-28: the host's home page answered 404."
+  hosts: [tcss.legis.texas.gov, tlc.texas.gov]
+  notes: 'Serves the Election Code, Local Government Code, Constitution articles, Appendix Note 1(k) (/resources/CN/htm/CN.AP.htm) and statutory chapters cited by the Texas templates and rules, plus Texas Legislative Council publications on tlc.texas.gov including Amendments to the Texas Constitution Since 1876 (/docs/amendments/Constamend1876.pdf) and Analyses of Proposed Constitutional Amendments (/docs/amendments/analyses23.pdf). Both hosts answered 404 for /robots.txt on 2026-12-22 (all paths allowed) and state no site terms restricting public reading.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -24878,22 +24879,34 @@
 - id: al-alison-legislature-state-al-us
   kind: crawl_host
   name: 'The Code of Alabama sections'
-  publisher: 'The site at alison.legislature.state.al.us'
+  publisher: 'Alabama Legislature'
   url: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5
   terms_url: https://alaleg.gov/privacy-statement
   terms_read_on: 2026-12-22
-  basis: 'Public statute text of the Legislature, quoted with a link to the page. The host redirects to alaleg.gov, whose only policy page is its privacy statement; it states no restriction on automated access to or reuse of the published laws.'
+  basis: 'Public statutes, constitution PDFs, and enrolled acts of the Alabama Legislature. Privacy statement at https://alaleg.gov/privacy-statement read on 2026-12-22 covers only web analytics and personal information and states no restriction on automated reading of public law.'
   licence_spdx: null
-  attribution: null
+  attribution: 'Alabama Legislature'
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: "Registered for browser collection (D-1005). Page: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5. The page draws its content with scripts, so the plain HTTP client reads no content; the plain PDFs under /files/pdf/ (the Constitution of 2022, /files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf, and enrolled Acts, /files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) redirect to the same path on alaleg.gov and are read as original files by the browser path's reviewed PDF reader. The Alabama template's statute pass cites the Constitution PDF, the enrolled Act 2026 (HB475), and the code section pages /code-of-alabama?section= 11-3-10, 11-3-11, 11-14-10, 11-24-2, 11-43-5, 11-43-7, 11-43-81, 11-45-4, 11-45-8, 11-50-1, 11-52-76, 12-11-30, 12-12-32, 12-17-184, 14-6-1, 16-8-8, 16-9-21, 17-1-3, 17-6-4, 17-8-1, 17-11-2, 35-9A-461, 36-3-5, 36-3-6, 40-7-1, 40-9B-5, 45-22-100, 45-22-100.03, besides the wave's pages. The mode is provisional until the probe settles it."
+  robots_decisions:
+    - {
+        url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'alison.legislature.state.al.us permanently redirects (308) to alaleg.gov, whose /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads the Constitution PDF (/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf) and enrolled Act PDFs (/files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) directly, and reads Code of Alabama sections (/code-of-alabama?section=<id>) through the public GraphQL endpoint at https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: tx-statutes-capitol-texas-gov
@@ -26522,22 +26535,28 @@
 - id: al-alaleg-gov
   kind: crawl_host
   name: 'Alabama Legislature: Constitution of Alabama'
-  publisher: 'The site at alaleg.gov'
+  publisher: 'Alabama Legislature'
   url: https://alaleg.gov/constitution
   terms_url: https://alaleg.gov/privacy-statement
   terms_read_on: 2026-12-22
-  basis: "Public constitution and statute text of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of the published laws."
+  basis: 'Public constitution and statutory publications of the Alabama Legislature. Privacy statement at https://alaleg.gov/privacy-statement read on 2026-12-22 states no restriction on automated reading of public law.'
   licence_spdx: null
-  attribution: null
+  attribution: 'Alabama Legislature'
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/constitution. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://alaleg.gov/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'alaleg.gov /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads the 2022 Constitution PDF (/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf), enrolled Act PDFs, and Code of Alabama sections via https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: ga-sos-ga-gov
@@ -26767,18 +26786,19 @@
   url: https://alaleg.gov/
   terms_url: https://alaleg.gov/privacy-statement
   terms_read_on: 2026-12-22
-  basis: "Public pages of the Legislature, quoted with a link to the page. The site's only policy page is its privacy statement; it states no restriction on automated access to or reuse of its public pages."
+  basis: 'Public legislative documents and statutes of the Alabama Legislature. Privacy statement at https://alaleg.gov/privacy-statement read on 2026-12-22 states no restriction on automated reading of public law.'
   licence_spdx: null
-  attribution: null
+  attribution: 'Alabama Legislature'
   robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - { url: 'https://alaleg.gov/graphql', decision: absent, rule: null, checked_on: 2026-12-22 }
+  notes: 'alaleg.gov /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads PDFs under /files/pdf/ and Code of Alabama sections via the public GraphQL endpoint at https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: az-az-gov
@@ -32929,14 +32949,15 @@
   name: Arkansas General Assembly acts and bills
   publisher: Arkansas General Assembly
   url: https://arkleg.state.ar.us/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://arkleg.state.ar.us/Bureau/Privacy
+  terms_read_on: 2026-12-22
   basis: 'Public government records: acts of the General Assembly, quoted with a link to the act.'
   licence_spdx: null
   attribution: Arkansas General Assembly
-  robots_checked_on: '2026-12-20'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the acts the Arkansas template and rules cite (Acts 360, 405, 503 and 991 of 2025, 328 and 462 of 2023, 47 of 2017, HJR 1027 of 2015) as PDF files under /Acts/FTPDocument and /Home/FTPDocument, and the acts the statute pass cites: Act 419 of 2025 (the recodified Title 19: the Treasurer's and the Auditor's powers), Act 985 of 2025 (Perry County's separate tax collector) and Act 648 of 2019 (the party committee's seats rule). The statute pass also read Act 445 of 2025, the school acts of 2017 to 2025 and the code-section tables (/Acts/CodeSection?section=<title>&ddBienniumSession=<session>, 2013 to 2025). robots.txt answered User-agent * Allow / on 2026-12-09 and again on 2026-12-20 and 2026-12-21, when the host answered TLS; on 2026-12-13 the host refused TLS connections (SSL_ERROR_SYSCALL) to both reading methods, so those reads were not retried (D-331). The General Assembly links the Arkansas Code to a commercial publisher, which is not read. Terms not found."
+  notes: 'Serves the acts the Arkansas template and rules cite (Acts 360, 405, 503 and 991 of 2025, 328 and 462 of 2023, 47 of 2017, HJR 1027 of 2015) as PDF files under /Acts/FTPDocument and /Home/FTPDocument, plus Act 419 of 2025 (recodified Title 19: Treasurer and Auditor powers), Act 985 of 2025 (Perry County tax collector), Act 648 of 2019 (party committee seats), Act 151 of 2001 (Ark. Code §§ 24-2-602, 24-2-613 retirement board investment powers), and Act 203 of 2023 (Ark. Code § 14-56-422 municipal zoning adoption). robots.txt answered 200 with User-agent * Allow / on 2026-12-22; privacy policy (/Bureau/Privacy, read 2026-12-22) governs account tracking cookies and places no restriction on reading or quoting public acts.'
+  hosts: [arkleg.state.ar.us, www.arkleg.state.ar.us]
   cadence: daily
   schedule:
     workflow: pipeline-bundle.yml
@@ -34294,15 +34315,15 @@
   name: 'Arkansas Election Laws and Constitution (Secretary of State compilation)'
   publisher: 'Arkansas Secretary of State'
   url: https://www.sos.arkansas.gov/
-  terms_url: https://portal.arkansas.gov/pages/acceptable-use/
-  terms_read_on: '2026-11-29'
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-22
   basis: 'Public government records: the Constitution of the State of Arkansas and the Arkansas Code sections the Secretary of State compiles, quoted with a link to the publication.'
   licence_spdx: null
   attribution: 'Arkansas Secretary of State'
-  robots_checked_on: '2026-12-21'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AR
-  notes: "Serves Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition (/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf, 883 pages, text layer): the Constitution in full with its amendments and parts of Titles 3, 5, 6 (ch. 13, subch. 6, 14 and 18; ch. 14; §§ 6-61-529, 6-61-530), 7 and 14 (the county government code), each section with its history line, as the Secretary of State prints them. The Arkansas template cites it for the powers of the quorum court, county judge, sheriff, county clerk, assessor and prosecuting attorneys (Const. art. 7, §§ 28, 30, 46; amends. 21, 32, 55, 61; Ark. Code §§ 7-5-401, 14-14-1301, 14-15-201) and the collector of taxes term (counties), and for the school board's powers (Const. art. 14, § 3(c)(1)) and election facts (§§ 6-14-111(a)(2), 7-10-102(a)) (schools). robots.txt (2026-12-20 and 2026-12-21) allows every path for * and disallows only /wp-login.php for named agents. The terms are the state portal's acceptable use policy, as ar-sos records them. The General Assembly links the Code itself to a commercial publisher, which is not read. The host is also one of ar-results' hosts."
+  notes: 'Serves Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition (/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf, 883 pages, text layer): the full Constitution of 1874 with amendments and compiled parts of Titles 3, 5, 6, 7 and 14. Cited for statewide executive and legislative powers (Const. art. 5, § 1; art. 6, § 15; amend. 6, § 5; Ark. Code §§ 7-4-101(b), 7-4-306(a)), county and prosecuting attorney powers, school board powers and election facts, and municipal term starts, mayoral veto powers and property taxing authority (Const. art. 12, § 4; Ark. Code §§ 14-42-201(b), 14-43-504(e)(1)(A), 14-44-107(b)(1), 14-45-105(b)(1)). robots.txt checked 2026-12-22 (200 OK): allows /uploads/ for * with Crawl-delay: 5. Acceptable use policy places no restriction on reading or quoting public government publications.'
   hosts: [www.sos.arkansas.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -35132,10 +35153,10 @@
   basis: 'Public government records: the compiled Oklahoma Statutes and the Constitution, quoted with a link to the title or article.'
   licence_spdx: null
   attribution: 'Oklahoma Legislature'
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: OK
-  notes: 'Serves the compiled titles (/OK_Statutes/CompleteTitles/os<title>.pdf) and the Constitution articles (/OK_Statutes/CompleteTitles/oc<article>.pdf; the same articles as RTF under /OKStatutes/CompleteTitles/, which the grounding does not read) that the Oklahoma template and rules module cite: Titles 2, 11, 12, 14, 17, 19, 20, 21, 22, 26, 27A, 36, 40, 47, 51, 57, 62, 63, 64, 65, 68, 69, 70, 74 and 82, and articles III, V, VI, VII, VII-B, IX, X and XXIX (and oc7.rtf for the Supreme Court term sentence, oc10.rtf for the EMS district block). robots.txt (200) has Disallow: / for * (read and recorded, D-982). Terms page not found.'
+  notes: 'Serves the compiled titles (/OK_Statutes/CompleteTitles/os<title>.pdf) and the Constitution articles (/OK_Statutes/CompleteTitles/oc<article>.pdf and RTF files under /OKStatutes/CompleteTitles/, including oc7.rtf for the Supreme Court term sentence and oc10.rtf for the EMS district block, which the template grounder reads directly) that the Oklahoma template, pay schedule and rules module cite: Titles 2, 11, 12, 14, 17, 19, 20, 21, 22, 26, 27A, 36, 40, 47, 51, 57, 62, 63, 64, 65, 68, 69, 70, 74 and 82, and articles III, V, VI, VII, VII-B, IX, X and XXIX. robots.txt (200) has Disallow: / for * (checked 2026-12-22). Terms page not found.'
   hosts: [www.oklegislature.gov, oklegislature.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -35165,14 +35186,14 @@
   url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-558
   hosts: [www.legislature.mi.gov]
   terms_url: https://www.legislature.mi.gov/Home/AutomatedDataCollectionPolicy
-  terms_read_on: 2026-12-21
-  basis: 'Public statute text, quoted with a link to the page in each citation.'
+  terms_read_on: 2026-12-22
+  basis: 'Public statute text, enrolled public acts and Michigan Manual chapters, quoted or linked in each citation.'
   licence_spdx: null
   attribution: 'Michigan Legislature'
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: MI
-  notes: 'The Michigan Compiled Laws and Constitution pages (www.legislature.mi.gov/Laws/MCL?objectName=mcl-<chapter>-<section> and mcl-Article-<article>-<section>) that the Michigan template, rules module and rules fixtures cite: 165 distinct URLs before the statute pass, which added sections in every family (statewide: art. IV, V and XI and MCL chapters 14, 38, 168, 169, 460 and 500). The finance rules cite the same pages on legislature.mi.gov (row mi-finance-statute). Read by the research tool on 2026-11-29 and in the templates-and-rules stage without a challenge. robots.txt (200, 2026-12-21) allows / for * and disallows /Account/, /Search/ and /Home/GetObject. The automated data collection policy permits automated collection at no more than one request per second.'
+  notes: 'The Michigan Compiled Laws and Constitution pages (www.legislature.mi.gov/Laws/MCL?objectName=mcl-<chapter>-<section> and mcl-Article-<article>-<section>), enrolled public act HTML files (/documents/2025-2026/publicact/htm/2026-PA-0021.htm for State Board of Education FY 2026-27 per diem), and 2025-2026 Michigan Manual roster chapters (/documents/2025-2026/michiganmanual/2025-MM-P0387-p0388.pdf and 2025-MM-p0540-p0582.pdf) that the Michigan template, pay schedules, rules module and fixtures cite. robots.txt (200, 2026-12-22) allows / for * and disallows /Account/, /Search/, /Home/GetObject and /Home/ToggleTheme. The automated data collection policy permits automated collection at no more than one request per second.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -35490,10 +35511,17 @@
   basis: 'Public constitution text, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Office of the Lieutenant Governor of Alaska'
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AK
-  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate; the fetcher offers GlobalSign's intermediate from pipeline/lib/fetch/intermediates/, so the chain verifies against Node's roots."
+  robots_decisions:
+    - {
+        url: 'https://ltgov.alaska.gov/information/alaskas-constitution/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Serves the constitution articles cited by the Alaska templates and rules (including art. II, art. III, and art. IV, sec. 11). robots.txt (200, checked 2026-12-22): User-agent * with an empty Disallow. The server omits its GlobalSign GCC R46 OV TLS CA 2025 intermediate certificate; the public intermediate is carried in pipeline/lib/fetch/intermediates/ so Node TLS verifies the chain to GlobalSign Root R46.'
   hosts: [ltgov.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -35562,10 +35590,10 @@
   basis: 'Public pages of local governments: charters, codes, election calendars and notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AK
-  notes: "Serves the local pages the Alaska template and rules module cite: the Municipality of Anchorage (www.muni.org), the City of Ketchikan (www.ketchikan.gov), the City and Borough of Juneau (juneau.org), the City of Fairbanks (www.fairbanks.gov), the Fairbanks North Star Borough (www.fnsb.gov), the City and Borough of Sitka (www.cityofsitka.com), the Matanuska-Susitna Borough (matsu.gov), the City of Wasilla (www.cityofwasilla.gov) and Ilisagvik College (ilisagvik.edu). The municipal family cites the City of Ketchikan's charter (§§ 2-4, 2-13, 5-8, 8-1) for its council's and mayor's powers; robots.txt of www.ketchikan.gov, read on 2026-12-21, has User-agent: * Allow: / and crawler-trap disallows, not the charter PDF's path. robots.txt of each host is read by the fetcher at each request; the terms pages not read yet."
+  notes: 'Serves the local pages cited by the Alaska templates and rules: the Municipality of Anchorage (www.muni.org), the City of Ketchikan (www.ketchikan.gov), the City and Borough of Juneau (juneau.org), the City of Fairbanks (www.fairbanks.gov), the Fairbanks North Star Borough (www.fnsb.gov), the City and Borough of Sitka (www.cityofsitka.com), the Matanuska-Susitna Borough (matsu.gov), the City of Wasilla (www.cityofwasilla.gov) and Ilisagvik College (ilisagvik.edu). robots.txt checked on 2026-12-22 for www.muni.org (User-agent * allows candidate filing packet PDFs under /Documents/) and juneau.org (User-agent * allows /wp-content/uploads/ and /department/clerk/); www.ketchikan.gov checked on 2026-12-21 allows the charter PDF.'
   hosts:
     [
       www.muni.org,
@@ -38734,11 +38762,18 @@
   basis: Public government records cited by the election and office data.
   licence_spdx: null
   attribution: City of Waterbury
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: CT
   hosts: [waterburyct.org]
-  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's 20 MB page limit; no smaller official copy was found, so stage 3 reads it with the larger cap of pipeline/templates/ground.ts. The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
+  robots_decisions:
+    - {
+        url: 'https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url, 29,775,329 bytes) for city offices, terms, term starts and powers; the school template cites § 2B-2(b)(3) and § 8B-1(b) for the board of education. Template PDF fetches allow up to 50 MB, so all 29 cited quotes ground directly from the PDF text layer. The public robots file does not disallow /filestorage/ (checked 2026-12-22). No separate terms page found."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
 
@@ -38837,15 +38872,15 @@
   name: Wilmington City Council publications
   publisher: Wilmington City Council
   url: https://www.wilmingtoncitycouncil.com/
-  terms_url: null
-  terms_read_on: null
-  basis: Official municipal government publications cited for public offices and election rules.
+  terms_url: https://www.wilmingtoncitycouncil.com/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: Official municipal government publications cited for public offices, mayoral veto and budget powers, and election rules. Disclaimer states no restriction on automated reading or quoting public records.
   licence_spdx: null
   attribution: Wilmington City Council
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: DE
-  notes: Charter provisions in council resolutions and the annual financial report.
+  notes: 'Verified 2026-12-22: robots.txt answered 200 and disallows only named AI/SEO bots (GPTBot, Amazonbot, meta-externalagent, Ahrefsbot, BLEXBot, Bytespider); all paths allowed for *. Serves the FY 2021 ACFR, legislative process overview, and council resolutions quoting Wilmington City Charter provisions.'
   hosts: [www.wilmingtoncitycouncil.com]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -38948,13 +38983,13 @@
   url: https://gc.nh.gov/rsa/html/nhtoc.htm
   terms_url: null
   terms_read_on: null
-  basis: 'Public statute text of the General Court, quoted with a link to the page in the citation of each template value.'
+  basis: 'Public statute text and legislative handbooks of the General Court, quoted with a link to the page in the citation of each template value.'
   licence_spdx: null
   attribution: 'New Hampshire General Court'
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: NH
-  notes: "The New Hampshire template cites RSA chapters on this host for the Governor's and the General Court's powers, the chambers' qualifications, terms and apportionment (statewide); the county commissioners', sheriffs', county attorneys' and treasurers' powers (counties); the select boards', town officers', city councils', mayors' and ward officers' powers (municipal); the school boards' powers and pay (schools); the village district officers' powers (special districts); the county committee (party). Pages are /rsa/html/<title>/<chapter>/<chapter>-mrg.htm and single-section pages. Read with the pipeline user agent under the host lock on 2026-12-21 and grounded through the fetcher by templates --state NH the same day and on 2026-12-22. robots.txt disallows only AhrefsBot and sets Crawl-delay 11 for every agent. No terms page found; the Constitution is on www.nh.gov, which refuses automated requests. The campaign-finance page is also under nh-finance-statute and the ethics complaints under nh-ethics-complaints."
+  notes: "The New Hampshire template cites RSA chapters and legislative handbooks on this host for the Governor's and the General Court's powers, qualifications, terms, apportionment and convening date (/orientation/documents/handbooks/New%20Legislator%20Orientation%20Manual.pdf for pt. II, art. 3); the county commissioners', sheriffs', county attorneys' and treasurers' powers (counties); the select boards', town officers', city councils', mayors' and ward officers' powers (municipal); the school boards' powers and pay (schools); the village district officers' powers (special districts); and the county committee (party). Pages are /rsa/html/<title>/<chapter>/<chapter>-mrg.htm, single-section pages, and /orientation/documents/handbooks/ PDFs. Verified live on 2026-12-22: robots.txt (200) disallows only AhrefsBot and sets Crawl-delay 11 for every agent. No terms page found; the full Constitution pages on www.nh.gov and mm.nh.gov refuse automated requests with Akamai HTTP 403."
   hosts: [gc.nh.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -39196,18 +39231,19 @@
 
 - id: ri-tiverton-probate
   kind: crawl_host
-  name: Tiverton Probate Court
+  name: Town of Tiverton Charter and Probate Court
   publisher: Town of Tiverton
   url: https://www.tiverton.ri.gov/217/Probate-Court
-  terms_url: null
-  terms_read_on: null
-  basis: Official public government information cited with a link to the publication.
+  terms_url: https://www.tiverton.ri.gov/copyright
+  terms_read_on: 2026-12-22
+  basis: Official municipal government charter and probate court pages cited with links to the publication. Copyright page states standard CMS notice with no prohibition on quoting official municipal charter law.
   licence_spdx: null
   attribution: Town of Tiverton
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: RI
-  notes: Town probate court information.
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Crawl-delay: 10 and allows /217/Probate-Court and /DocumentCenter/View/931/Town-Charter-as-Amended---2024-PDF?bidId= (38-page searchable PDF of the 2024 amended Tiverton Home Rule Charter, including § 804 Probate Court).'
+  hosts: [www.tiverton.ri.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -41745,6 +41781,671 @@
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Each county board publishes live current Central Committee Members (category 21) with exact 2020 Census TIGER VTD NAME20 matches in all-actual VTD counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-central-committees-batch3
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Elected Officials, Central Committee Members (Batch 3)'
+  publisher: 'Ohio County Boards of Elections (Auglaize, Carroll, Clinton, Fayette, Fulton, Guernsey, Hocking, Holmes, Monroe, Noble, Paulding, Perry, Pike, Seneca, Union, Van Wert, Vinton, Washington)'
+  url: https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public records of sitting elected and appointed county party central committee members (Ohio R.C. 3517.03) published by county boards of elections on lookup.boe.ohio.gov. No terms of use links found on any of the 18 county report screens checked on 2026-12-22.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  fields: [officeTitle, seat, holder, party, termStart, termEnd, selection, asOf]
+  notes: 'Verified 2026-12-22: robots.txt on lookup.boe.ohio.gov answered 404 (absent, all paths allowed). Covers 18 all-actual 2020 TIGER VTD Ohio counties (Auglaize, Carroll, Clinton, Fayette, Fulton, Guernsey, Hocking, Holmes, Monroe, Noble, Paulding, Perry, Pike, Seneca, Union, Van Wert, Vinton, Washington) yielding 646 active sitting committee rows (410 exact 2020 VTD placements) with zero contact fields retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-mapa-prosecutors
+  kind: crawl_host
+  name: 'Missouri Elected Prosecutors Directory'
+  publisher: 'Missouri Office of Prosecution Services (MAPA)'
+  url: https://www.prosecutors.mo.gov/directory
+  terms_url: https://mo.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting elected county Prosecuting Attorneys (RSMo 56.010) and the St. Louis Circuit Attorney (RSMo 56.430) published by the Missouri Office of Prosecution Services on www.prosecutors.mo.gov. Site disclaimer and Missouri privacy policy contain no restriction on automated reading or reuse of public officer facts.'
+  licence_spdx: null
+  attribution: 'Missouri Office of Prosecution Services (MAPA)'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MO
+  hosts: [www.prosecutors.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.prosecutors.mo.gov/directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.prosecutors.mo.gov answered 200 and disallows only /login.asp, /rc_files/, and /ViewEventAttendeeRoster.asp. Reads only the county/city heading and prosecutor name line across Missouri counties and St. Louis City; street addresses, P.O. boxes, phones and faxes are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-dor-county-websites
+  kind: crawl_host
+  name: 'Washington County Assessor and Treasurer Websites'
+  publisher: 'Washington State Department of Revenue'
+  url: https://dor.wa.gov/taxes-rates/property-tax/county-assessor-and-treasurer-websites
+  terms_url: https://dor.wa.gov/contact/your-privacy/website-privacy-notice
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of County Assessor and County Treasurer websites across all 39 Washington counties published by the Washington State Department of Revenue. Website privacy notice and disclaimer state no restriction on automated reading of public county office links.'
+  licence_spdx: null
+  attribution: 'Washington State Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [dor.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://dor.wa.gov/taxes-rates/property-tax/county-assessor-and-treasurer-websites',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on dor.wa.gov answered 200 and allows /taxes-rates/. Reads only County, Assessor URL, and Treasurer URL across all 39 Washington counties (78 validated official office links); no personal contact data is present or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-milwaukee-council
+  kind: crawl_host
+  name: 'City of Milwaukee Common Council'
+  publisher: 'City of Milwaukee'
+  url: https://city.milwaukee.gov/commoncouncil
+  terms_url: https://city.milwaukee.gov/Information-and-Services/webpolicies/Privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of sitting elected Milwaukee Common Council members (Wis. Stat. § 62.09 and Milwaukee City Charter) published by the City of Milwaukee. Web privacy policy states no restriction on automated reading or reuse of public elected official listings.'
+  licence_spdx: null
+  attribution: 'City of Milwaukee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WI
+  hosts: [city.milwaukee.gov]
+  robots_decisions:
+    - {
+        url: 'https://city.milwaukee.gov/commoncouncil',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on city.milwaukee.gov answered 200 with Allow: /. Reads only district numbers, sitting alderperson names, and council leadership role across all 15 districts; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-minneapolis-council
+  kind: crawl_host
+  name: 'City of Minneapolis Mayor and City Council'
+  publisher: 'City of Minneapolis'
+  url: https://www.minneapolismn.gov/government/city-council/members/
+  terms_url: https://www.minneapolismn.gov/government/government-data/
+  terms_read_on: 2026-12-22
+  basis: 'Official public pages listing the sitting elected Mayor and 13 Ward City Council Members published by the City of Minneapolis under Minnesota Government Data Practices. No restrictive website terms of use found.'
+  licence_spdx: null
+  attribution: 'City of Minneapolis'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MN
+  hosts: [www.minneapolismn.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.minneapolismn.gov/government/city-council/members/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.minneapolismn.gov/government/mayor/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.minneapolismn.gov answered 404 (every path allowed). Reads only the sitting Mayor and all 13 Ward Council Members; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-portland-council
+  kind: crawl_host
+  name: 'City of Portland Mayor and City Council'
+  publisher: 'City of Portland'
+  url: https://www.portland.gov/council
+  terms_url: https://www.portland.gov/help/about/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official public pages listing the sitting elected Mayor and 12 District City Councilors (Portland City Charter § 2-102) published by the City of Portland. Privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Portland'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [www.portland.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.portland.gov/council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.portland.gov/mayor',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.portland.gov answered 200 and disallows only Drupal system, search and user paths. Reads only the sitting Mayor and 12 District Councilors across Districts 1-4; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-charlotte-council
+  kind: crawl_host
+  name: 'City of Charlotte Mayor and City Council'
+  publisher: 'City of Charlotte'
+  url: https://www.charlottenc.gov/City-Government/Leadership/City-Council
+  terms_url: https://www.charlottenc.gov/City-Government/Privacy-and-Legal-Notices
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the sitting elected Mayor and 11 City Council Members (Charlotte Charter S.L. 2000-26 secs. 2.01-2.03) published by the City of Charlotte. Privacy and Legal Notices contain standard as-is disclaimers with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Charlotte'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [www.charlottenc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.charlottenc.gov/City-Government/Leadership/City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.charlottenc.gov answered 200 and allows /City-Government/Leadership/City-Council. Reads only sitting member names, seats (Mayor, At Large, Districts 1-7), and Mayor Pro Tem role; contact details are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-okc-council
+  kind: crawl_host
+  name: 'City of Oklahoma City Mayor and City Council'
+  publisher: 'City of Oklahoma City'
+  url: https://www.okc.gov/Government/Elected-Officials/City-Council
+  terms_url: https://www.okc.gov/Government/About-OKC/Website-Privacy-Policy
+  terms_read_on: 2026-12-22
+  basis: 'Official public roster of the sitting elected Mayor and 8 Ward City Councilmembers published by the City of Oklahoma City. Website Privacy Policies state no restriction on automated reading or reuse of public elected official listings.'
+  licence_spdx: null
+  attribution: 'City of Oklahoma City'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [www.okc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.okc.gov/Government/Elected-Officials/City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.okc.gov answered 200 and allows /Government/Elected-Officials/City-Council. Reads only the sitting Mayor and 8 Ward Councilmembers; phone numbers, street addresses and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-auditor-general
+  kind: crawl_host
+  name: 'Florida Auditor General District School Board Audit Reports'
+  publisher: 'State of Florida Auditor General'
+  url: https://flauditor.gov/pages/dsb_efiles.html
+  terms_url: https://flauditor.gov/pages/privacy_disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'Official state financial audit reports and filed district ACFRs published by the Florida Auditor General; privacy and disclaimer page states Florida public records policy with no restriction on automated reading or quoting.'
+  licence_spdx: null
+  attribution: 'State of Florida Auditor General'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [flauditor.gov]
+  robots_decisions:
+    - {
+        url: 'https://flauditor.gov/pages/pdf_files/2022-186.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://flauditor.gov/pages/dsb_efile%20rpts/2025%20hillsborough%20county%20district%20school%20board.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt answered 404 (every path allowed). Cited for board sizes of Broward, Palm Beach, Pinellas and Hillsborough County District School Boards in searchable PDF audit reports.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: fl-major-city-charters
+  kind: crawl_host
+  name: 'Florida Major City Governance Publications (Jacksonville, Miami, Tampa, Orlando)'
+  publisher: 'Cities of Jacksonville, Miami, Tampa and Orlando'
+  url: https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf
+  terms_url: https://www.orlando.gov/System-pages/Website-Legal-Notices
+  terms_read_on: 2026-12-22
+  basis: 'Official municipal publications, legal opinions, ACFRs and bond disclosures hosted on official Florida city .gov domains; legal notices and disclaimers state standard accuracy and Florida public-records policies with no restriction on quoting public governance facts.'
+  licence_spdx: null
+  attribution: 'Cities of Jacksonville, Miami, Tampa and Orlando'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [www.jacksonville.gov, www.miami.gov, www.tampa.gov, www.orlando.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.miami.gov/files/assets/public/v/1/document-resources/pdf-docs/city-attorney/legal-opinions/2003/015-relative-powers-and-duties-of-city-commission-and-city-manager-under-citys-mayor-city-commissioner-form-of-government.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.orlando.gov/files/sharedassets/public/v/1/documents/obfs/bond-disclosures/bond-disclosure-supplement-for-the-fiscal-year-ending-9-30-23-final.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt answered 200 on all four hosts and allows all cited governance pages and PDFs. Terms/disclaimers read 2026-12-22 on www.jacksonville.gov/disclaimer-and-privacy-policy and www.orlando.gov/System-pages/Website-Legal-Notices (www.miami.gov and www.tampa.gov publish no separate terms-of-use block).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ok-sbe-terms-of-office
+  kind: crawl_host
+  name: 'Oklahoma State Election Board Terms of Office Schedule'
+  publisher: 'Oklahoma State Election Board'
+  url: https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-12-22
+  basis: 'Official public office terms schedule published by the Oklahoma State Election Board; the Policy Disclaimers page imposes no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Election Board'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OK
+  hosts: [oklahoma.gov]
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/content/dam/ok/en/elections/terms-of-office/2024-terms-of-office.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt on oklahoma.gov answered 200 (User-agent: *, Allow: /). Grounds District Attorney term commencement (1st Monday in January, 19 O.S. § 215.20) in data/templates/ok/counties.yaml.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-misd-directory
+  kind: crawl_host
+  name: 'Macomb Intermediate School District Board Member Directory'
+  publisher: 'Macomb Intermediate School District'
+  url: https://directory.misd.net/BoardMembers?DistrictID=19
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public intermediate school district directory of constituent local school boards; no terms or automation restriction published on misd.net.'
+  licence_spdx: null
+  attribution: 'Macomb Intermediate School District'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MI
+  hosts: [directory.misd.net]
+  notes: 'Verified 2026-12-22: robots.txt on directory.misd.net answered 404 (no path disallowed). Grounds Utica Community Schools seven-member Board of Education seat count and roster_url in data/templates/mi/schools.yaml; the page lists only names, board offices, term end years and district email addresses, with no home addresses.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-macomb-clerk-docs
+  kind: crawl_host
+  name: 'Macomb County Clerk Elected School Board Trustees Directory'
+  publisher: 'Macomb County Clerk / Register of Deeds'
+  url: https://macombgovdocs.org/clerk/pdfs/electedschoolboardtrustees.pdf
+  terms_url: https://www.macombgov.org/terms-use-privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Official county clerk election record linked from macombgov.org; the county terms of use and privacy policy state no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'Macomb County Clerk / Register of Deeds'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MI
+  hosts: [macombgovdocs.org]
+  notes: 'Verified 2026-12-22: robots.txt on macombgovdocs.org answered 404 (no path disallowed). Cited only for the Utica Community Schools district heading stating 6-year trustee terms; individual trustee street addresses in the PDF are never quoted or retained.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-auditor-school-reports
+  kind: crawl_host
+  name: 'North Dakota Office of the State Auditor School District Audit Reports'
+  publisher: 'North Dakota Office of the State Auditor'
+  url: https://www.nd.gov/auditor/issued-or-accepted-reports
+  terms_url: https://www.nd.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Official public school district audit reports published by the North Dakota Office of the State Auditor; the state disclaimer imposes no restriction on automated access or reuse.'
+  licence_spdx: null
+  attribution: 'North Dakota Office of the State Auditor'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [www.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nd.gov/auditor/sites/www/files/documents/2024%20Bismarck%20PSD%20-%20IPA%20Report%20%2812-20-2024%29.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.nd.gov/auditor/sites/www/files/documents/Reports/Local%20Gov/2023%20West%20Fargo%20PSD%20-%20IPA%20Report.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Verified 2026-12-22: robots.txt on www.nd.gov answered 200 and allows /auditor/. Grounds Bismarck Public School District 1 (5 board members) and West Fargo Public School District 6 (7 board members) in data/templates/nd/schools.yaml.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nd-school-board-pdfs
+  kind: crawl_host
+  name: 'North Dakota Public School District Budget Books and Board Directories'
+  publisher: 'Fargo Public Schools; Grand Forks Public Schools'
+  url: https://resources.finalsite.net/images/v1790255381/fargok12ndus/lgn2k0mznaowccjsnhmo/FinalFY2027BudgetBook9232026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public school district budget books and board directories hosted on Finalsite public static storage; no terms or automation restriction published on the document host.'
+  licence_spdx: null
+  attribution: 'Fargo Public Schools; Grand Forks Public Schools'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [resources.finalsite.net]
+  notes: 'Verified 2026-12-22: robots.txt on resources.finalsite.net answered 200 with all rules commented out (all paths allowed). Grounds Fargo Public School District 1 (9 members, 4-year terms) and Grand Forks Public School District 1 (9 members) in data/templates/nd/schools.yaml.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-boe-central-committee-batch4
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (Ashland, Champaign, Darke, Defiance, Gallia, Geauga, Harrison, Jackson, Medina, Montgomery, Preble, Richland, Shelby)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public county board of elections elected-officials screens for sitting county party central committee members (Ohio Rev. Code § 3517.03). No terms of use page or link appears on the screens; public office facts only are read in memory.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: GET /robots.txt on lookup.boe.ohio.gov answered 404 (every path allowed). Covers 13 Ohio county boards (Ashland, Champaign, Darke, Defiance, Gallia, Geauga, Harrison, Jackson, Medina, Montgomery, Preble, Richland, Shelby) via cmbDistrictCat=21 public screen posts. Maps only reviewed one-to-one 2020 voting districts, withholds split wards/townships and multi-precinct cards, requires fresh report timestamps and active single-seat terms, and drops all address, phone and email fields at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-boe-auditors-tax-collectors
+  kind: crawl_host
+  name: 'California BOE Listing of County Auditors and Tax Collectors'
+  publisher: 'California State Board of Equalization'
+  url: https://www.boe.ca.gov/proptaxes/countycontacts.htm
+  terms_url: https://www.boe.ca.gov/info/conditofuse.htm
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of California county officers published by the California State Board of Equalization. Conditions of Use contain standard privacy and liability notices with no restriction on reading or reusing public officer listings.'
+  licence_spdx: null
+  attribution: 'California State Board of Equalization'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.boe.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.boe.ca.gov/proptaxes/countycontacts.htm',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.boe.ca.gov answered 404 (every path allowed). Reads sitting elected County Auditors (Auditor-Controllers) and County Tax Collectors (Cal. Gov. Code § 24009(a)) plus validated county root websites, strictly excluding appointed charter officers, Director of Finance footnotes (#note8), and Acting entries (#note11). Phone numbers are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dor-county-websites
+  kind: crawl_host
+  name: 'Florida Department of Revenue County Officials Websites Directory'
+  publisher: 'Florida Department of Revenue'
+  url: "https://floridarevenue.com/property/_api/web/lists/GetByTitle('Counties')/items?$SELECT=Title,PALink,TCLink,VABLink&$orderby=Title&$top=100"
+  terms_url: https://floridarevenue.com/Pages/privacy.aspx
+  terms_read_on: 2026-12-22
+  basis: "Official public directory of all 67 Florida counties' Property Appraiser, Tax Collector, and Value Adjustment Board websites published by the Florida Department of Revenue. Privacy Notice explicitly affirms public access under Florida's Government-in-the-Sunshine and Open Government Laws with no scraping or reuse restriction."
+  licence_spdx: null
+  attribution: 'Florida Department of Revenue'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: FL
+  hosts: [floridarevenue.com]
+  robots_decisions:
+    - {
+        url: "https://floridarevenue.com/property/_api/web/lists/GetByTitle('Counties')/items?$SELECT=Title,PALink,TCLink,VABLink&$orderby=Title&$top=100",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on floridarevenue.com answered 200 and allows /property/_api/web/lists/ (case-sensitive Disallow: */Lists/* does not match lowercase lists). Returns all 67 Florida counties in one JSON request; third-party appraisal aggregator hosts (qpublic.net, novusagenda.com) are excluded.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-sec-county-websites
+  kind: crawl_host
+  name: 'South Carolina State Election Commission County Websites Directory'
+  publisher: 'South Carolina State Election Commission'
+  url: https://scvotes.gov/contact/county-voter-registration-election-offices/
+  terms_url: https://scvotes.gov/about-the-sec/sec-website-privacy-statement/
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of South Carolina county election offices published by the South Carolina State Election Commission. Website Privacy Statement notes public-records status and states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'South Carolina State Election Commission'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: SC
+  hosts: [scvotes.gov]
+  robots_decisions:
+    - {
+        url: 'https://scvotes.gov/contact/county-voter-registration-election-offices/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on scvotes.gov answered 200 and allows /contact/county-voter-registration-election-offices/. Reads only county headings and validated official county root websites; street addresses, phones, faxes, emails, and appointed director names are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-sos-municipal-websites
+  kind: crawl_host
+  name: 'New Mexico Secretary of State Municipal Websites Directory'
+  publisher: 'New Mexico Secretary of State'
+  url: https://www.sos.nm.gov/voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of New Mexico municipalities published by the New Mexico Secretary of State. Disclaimer states no restriction on automated access, copying, or reuse.'
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NM
+  hosts: [www.sos.nm.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nm.gov/voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.sos.nm.gov allows /voting-and-elections/voter-information-portal-nmvote-org/municipal-clerk-information/. Reads only municipality name, county, and validated municipal root website; appointed clerk names, addresses, phones, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-harris-elected-officials
+  kind: crawl_host
+  name: 'Harris County Elected Officials Directory'
+  publisher: 'Harris County, Texas'
+  url: https://www.harriscountytx.gov/County-Judge-and-Commissioners/Harris-County-Elected-Officials
+  terms_url: https://www.harriscountytx.gov/About/Privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting elected Harris County officials published by Harris County, Texas. Privacy Policy cites the Texas Public Information Act (Tex. Gov. Code ch. 552) with no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Harris County, Texas'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.harriscountytx.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.harriscountytx.gov/County-Judge-and-Commissioners/Harris-County-Elected-Officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.harriscountytx.gov answered 200 and allows /County-Judge-and-Commissioners/Harris-County-Elected-Officials. Reads all 20 sitting elected executive, commission, row, and precinct constable offices in one request with no personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-philadelphia-council
+  kind: crawl_host
+  name: 'Philadelphia City Council Members Directory'
+  publisher: 'Philadelphia City Council'
+  url: https://phlcouncil.com/council-members/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting Philadelphia City Council members published by the Philadelphia City Council. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'Philadelphia City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [phlcouncil.com]
+  robots_decisions:
+    - {
+        url: 'https://phlcouncil.com/council-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on phlcouncil.com answered 200 (Crawl-delay: 10; empty Disallow). Reads only front-face member names, district/at-large seats, and council leadership roles across all 17 sitting members; card-back office addresses, phones, and faxes are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-columbus-council
+  kind: crawl_host
+  name: 'Columbus City Council Directory'
+  publisher: 'City of Columbus, Ohio'
+  url: https://www.columbus.gov/Government/City-Council/Directory
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting Columbus City Council members published by the City of Columbus, Ohio. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'City of Columbus, Ohio'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.columbus.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.columbus.gov/Government/City-Council/Directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.columbus.gov answered 200 and allows /Government/City-Council/Directory. Reads only the 9 sitting councilmembers linked to /Government/City-Council/Councilmembers/ with District 1-9 labels; staff, phones, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-seattle-council
+  kind: crawl_host
+  name: 'Seattle City Council Members Directory'
+  publisher: 'City of Seattle'
+  url: https://www.seattle.gov/council/meet-the-council
+  terms_url: https://www.seattle.gov/terms-of-use
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting Seattle City Council members published by the City of Seattle. Terms of Use cover interactive forums and translations with no restriction on reading or reusing public official listings.'
+  licence_spdx: null
+  attribution: 'City of Seattle'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [www.seattle.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.seattle.gov/council/meet-the-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on www.seattle.gov answered 200 (Allow: /). Reads only member names and District 1-7 / Position 8-9 titles across all 9 sitting councilmembers; phones and emails inside bio panels are never parsed.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-new-orleans-council
+  kind: crawl_host
+  name: 'New Orleans City Council Members Directory'
+  publisher: 'New Orleans City Council'
+  url: https://council.nola.gov/councilmembers/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public directory of sitting New Orleans City Council members published by the New Orleans City Council. No restrictive terms of use were found on the site.'
+  licence_spdx: null
+  attribution: 'New Orleans City Council'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [council.nola.gov]
+  robots_decisions:
+    - {
+        url: 'https://council.nola.gov/councilmembers/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt on council.nola.gov answered 404 (every path allowed). Reads only seat and name headings across all 7 sitting councilmembers (2 At-Large and Districts A-E); emails, phones, faxes, and room addresses are never parsed.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 - id: ny-governor-executive-orders

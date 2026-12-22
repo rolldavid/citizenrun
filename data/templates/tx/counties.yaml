@@ -913,10 +913,16 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Ten Texas counties abolished the office of county treasurer under Tex. Const. art. XVI,
+      # § 44(b), (d), preserved by Appendix Note 1(k) (https://tcss.legis.texas.gov/resources/CN/htm/CN.AP.htm)
+      # and listed in Texas Legislative Council, Amendments to the Texas Constitution Since 1876
+      # (https://tlc.texas.gov/docs/amendments/Constamend1876.pdf): Tarrant and Bee (1982),
+      # Bexar and Collin (1984), Andrews and El Paso (1985), Gregg, Fayette and Nueces (1987),
+      # and Galveston (2023).
       - key: county-treasurer
         office_type: county-treasurer
         applies_to:
-          name_pattern: ^(?!Galveston County$)
+          name_pattern: ^(?!(?:Andrews|Bee|Bexar|Collin|El Paso|Fayette|Galveston|Gregg|Nueces|Tarrant) County$)
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'

@@ -300,7 +300,7 @@ describe('Alaska courts part', () => {
     expect(track?.track).toBe('incumbent');
     expect(track?.whereToFile?.value).toBe('the director of the Division of Elections');
     expect(track?.whereToFile?.citation.citation).toBe('AS 15.35.055');
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     expect(track?.alternatives).toEqual([]);
     expect(track?.withdrawalDeadline?.value).toBe('2026-08-31');

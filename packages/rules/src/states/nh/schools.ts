@@ -146,7 +146,7 @@ function declarationTracks(
       petitionOpens: null,
       petitionDue: null,
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, SCHOOL_FILING),
       alternatives: [],
       whereToFile: computed('the school district clerk', SCHOOL_FILING),
       withdrawalDeadline: computed(lastDay, WITHDRAWAL),

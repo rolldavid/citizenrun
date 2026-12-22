@@ -11,6 +11,8 @@ export const PERSON_TEST_IDS = {
   more: 'person.more',
   menu: 'person.menu',
   postGrid: 'person.post-grid',
+  /** Around the posts that tag the person: their head and their grid. */
+  posts: 'person.posts',
   // The header's parts, named through C-ProfileHeader's part ids (D-522).
   badge: 'person.badge',
   unclaimedNote: 'person.unclaimed-note',

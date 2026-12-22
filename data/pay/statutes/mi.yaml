@@ -214,3 +214,28 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Effective October 1, 1966. Expenses may be reimbursed when authorized. Excludes K–12 districts and university boards.'
+  - key: state-board-of-education
+    office_types: ['state-education-board']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-board-of-education$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    service_basis:
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-388-1005
+      quote: 'The per diem compensation of members of the board and the schedule for reimbursement of expenses shall be established annually by the legislature.'
+      citation: 'MCL 388.1005'
+    pay:
+      kind: stipend
+      amount_cents: 10000
+      period: day
+      source_url: https://www.legislature.mi.gov/documents/2025-2026/publicact/htm/2026-PA-0021.htm
+      quote: 'The per diem payments are set at the following rates : (a) State board of education - president - $110.00 per day. (b) State board of education - member other than president - $100.00 per day. (2) The department shall not pay a state board of education member a per diem for more than 30 days per year.'
+      citation: '2026 PA 21, art. 3, § 351 (FY 2026-27 ordinary member per diem, capped at 30 days per year; president receives $110.00 per day).'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'FY 2026-27 ordinary member per diem for quorum meetings or board-authorized official business, capped at 30 days per year. The board president receives $110 per day.'

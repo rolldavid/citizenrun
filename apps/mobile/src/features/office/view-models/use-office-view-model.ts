@@ -2,6 +2,7 @@ import { useMapStyle } from '../data/use-map-style';
 import type { PublicDeclarationView } from '@citizenrun/shared';
 import { useCallback, useMemo, useState } from 'react';
 
+import { usePublicPageChrome } from '@/features/nudges';
 import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { getI18n } from '@/lib/i18n';
@@ -14,6 +15,8 @@ import {
 } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
+import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
+import { useViewerPresence } from '@/lib/viewer';
 import type { ItemMenu } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { runStateFor } from '@/lib/view-models/run-state';
@@ -23,9 +26,11 @@ import { links } from '@/platform/links';
 import { useOfficePostPages } from '../data/office-posts';
 import { useFieldReport } from '../data/use-field-report';
 import { useIssues } from '../data/use-issues';
+import { officePlaceholderFromPage } from '../data/office-page-data';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
 import { useOfficeDeclarations } from '../data/use-office-declarations';
+import { useOfficePageAnswer } from '../data/use-office-page-answer';
 import { useOfficeToggles } from '../data/use-office-toggles';
 import { usePersonFollowToggle } from '../data/use-person-follow-toggle';
 import { useRunOffice } from '../data/use-run-office';
@@ -59,6 +64,18 @@ type Choice = {
 
 /** SCR-office-slug. */
 export function useOfficeViewModel(slug: string): OfficeViewModel {
+  // The page's own data and the public footer, asked for on every render and every platform; only
+  // their results are gated.
+  const answer = useOfficePageAnswer(slug);
+  const chrome = usePublicPageChrome(`/office/${slug}`);
+  const presence = useViewerPresence();
+  // While the session is not known yet the visitor counts as having none.
+  const publicPage = links.appPromotionSupported && presence !== 'signedIn' ? chrome : null;
+  const placeholder = useMemo(
+    () => (answer === null ? null : officePlaceholderFromPage(answer)),
+    [answer],
+  );
+
   const [choice, setChoice] = useState<Choice>({
     slug,
     issueId: null,
@@ -75,7 +92,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     setChoice({ slug, issueId, showAll, openPart, openPerson, ...next });
   };
 
-  const office = useOffice(slug, issueId);
+  const office = useOffice(slug, issueId, placeholder);
+  const userContentPending = office.isPlaceholderData && office.data === placeholder;
   const issues = useIssues();
   // 'absent' and 'unknown' (before the session is read) both count as signed out here.
   const signedIn = useSessionPresence() === 'present';
@@ -84,10 +102,11 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   const officeId = office.data?.id ?? null;
   const candidates = useOfficeCandidatePages(officeId ?? '', showAll);
   const toggleFollowPerson = usePersonFollowToggle();
+  // The placeholder's declared runners only complete its type (OFFICE_USER_CONTENT_KEYS).
   const declaredRunners = useOfficeDeclarations({
     officeId: officeId ?? '',
-    first: office.data?.declaredRunners ?? NO_RUNNERS,
-    total: office.data?.declaredRunnersCount ?? 0,
+    first: userContentPending ? NO_RUNNERS : (office.data?.declaredRunners ?? NO_RUNNERS),
+    total: userContentPending ? 0 : (office.data?.declaredRunnersCount ?? 0),
   });
   const report = useFieldReport(officeId);
   const online = useIsOnline();
@@ -241,6 +260,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
           allCandidates: candidates.items,
           fieldReport: report,
           open: { part: openPart, person: openPerson },
+          publicPage,
+          userContentPending,
           declaredRunners,
           callbacks,
         }),
@@ -255,11 +276,19 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     },
     online,
   );
+  let vm: OfficeViewModel;
   if (view.status !== 'ready') {
-    return view;
+    vm = view;
+  } else if (view.data === null) {
+    vm = { status: 'loading' };
+  } else {
+    // The page's placeholder is shown while its request runs.
+    vm = { ...view, data: view.data, refreshing: view.refreshing || office.isPlaceholderData };
   }
-  if (view.data === null) {
-    return { status: 'loading' };
-  }
-  return { ...view, data: view.data };
+  usePublicHeroRemoval({
+    tookPageData: answer !== null,
+    chromeShown: publicPage !== null,
+    ready: vm.status === 'ready',
+  });
+  return vm;
 }

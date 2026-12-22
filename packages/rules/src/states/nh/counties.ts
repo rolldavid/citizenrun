@@ -427,7 +427,7 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: 1000 }, FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, FEE),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',

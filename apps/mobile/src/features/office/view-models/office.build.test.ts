@@ -55,6 +55,8 @@ function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
     signedIn: true,
     allCandidates: null,
     fieldReport: REPORT,
+    publicPage: null,
+    userContentPending: false,
     declaredRunners: { entries: [], total: 0, onShowAll: null },
     callbacks: {
       onRun: noop,
@@ -134,6 +136,64 @@ describe('buildOffice', () => {
     expect(built.declaredRunners.total).toBe(5);
     expect(built.declaredRunners.onShowAll).toBe(onShowAll);
     expect(built.declaredRunners.entries).toEqual([declaredRunnerEntry(declared)]);
+  });
+
+  it('a pending placeholder draws no declared runner', () => {
+    const runners = (
+      officeFixtures.officeDeclaredRunners.status === 'ready'
+        ? officeFixtures.officeDeclaredRunners.data.office.declaredRunners
+        : []
+    ) as [PublicDeclarationView, PublicDeclarationView];
+    expect(runners).toHaveLength(2);
+    const built = buildOffice(
+      input({
+        office: { ...OFFICE, declaredRunners: runners, declaredRunnersCount: 2 },
+        userContentPending: true,
+        declaredRunners: { entries: runners, total: 2, onShowAll: noop },
+      }),
+    );
+    expect(built.declaredRunners).toEqual({ entries: [], total: 0, onShowAll: null });
+    expect(built.userContentPending).toBe(true);
+  });
+
+  it('fetched data builds the declared runners as before', () => {
+    const runners = (
+      officeFixtures.officeDeclaredRunners.status === 'ready'
+        ? officeFixtures.officeDeclaredRunners.data.office.declaredRunners
+        : []
+    ) as [PublicDeclarationView, PublicDeclarationView];
+    const onShowAll = (): void => undefined;
+    const built = buildOffice(
+      input({
+        office: { ...OFFICE, declaredRunners: runners, declaredRunnersCount: 3 },
+        userContentPending: false,
+        declaredRunners: { entries: runners, total: 3, onShowAll },
+      }),
+    );
+    expect(built.declaredRunners).toEqual({
+      entries: runners.map(declaredRunnerEntry),
+      total: 3,
+      onShowAll,
+    });
+    expect(built.userContentPending).toBe(false);
+  });
+
+  it('publicPage passes through unchanged', () => {
+    const chrome = {
+      signUpHref: '/sign-in?next=%2Foffice%2Fcounty-treasurer-wren',
+      onOpenInApp: noop,
+      qr: {
+        open: false,
+        matrix: null,
+        appStoreUrl: null,
+        playStoreUrl: null,
+        onOpenStore: noop,
+        onClose: noop,
+      },
+      onReady: noop,
+    };
+    expect(buildOffice(input({ publicPage: chrome })).publicPage).toBe(chrome);
+    expect(buildOffice(input({ publicPage: null })).publicPage).toBeNull();
   });
 
   it('viewer flags pass through', () => {

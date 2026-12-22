@@ -93,6 +93,11 @@ const PRIMARY_WHERE = cite(
   statute('17', '049', '02357'),
   'Primary petitions and consent forms shall be filed as follows: (1) For State and congressional officers, with the Secretary of State; (2) For county officers with the county clerk;',
 );
+const INDEPENDENT_WITHDRAWAL = cite(
+  '17 V.S.A. § 2412(a)(1)',
+  statute('17', '049', '02412'),
+  'A candidate who has been validly nominated by one of the methods prescribed in this chapter shall have a right to withdraw his or her candidacy up until 5:00 p.m. on the tenth day following the primary by filing a written notice of withdrawal with the town clerk in the case of a candidate for justice of the peace, and with the Secretary of State in the case of all other offices.',
+);
 
 const INDEPENDENT_WINDOW = cite(
   '17 V.S.A. § 2402(d)(1)',
@@ -198,17 +203,18 @@ function primaryPetitionDay(year: number): IsoDate {
 type TrackFields = Pick<
   TrackOut,
   'track' | 'opensOn' | 'closesOn' | 'closesTime' | 'petitionDue' | 'signatures' | 'whereToFile'
->;
+> & {
+  readonly withdrawalDeadline?: TrackOut['withdrawalDeadline'];
+};
 
 function track(fields: TrackFields): TrackOut {
   return {
+    withdrawalDeadline: null,
     ...fields,
-    // No section read sets a day before which signatures may not be gathered, a filing fee or a
-    // withdrawal day of the track itself.
+    // No section read sets a day before which signatures may not be gathered or a filing fee.
     petitionOpens: null,
     fee: null,
     alternatives: [],
-    withdrawalDeadline: null,
   };
 }
 
@@ -235,6 +241,10 @@ function independentTrack(year: number, holidays: StateHolidays): TrackOut {
     petitionDue: due,
     signatures: computed({ kind: 'fixed', count: 100 }, INDEPENDENT_SIGNATURES),
     whereToFile: computed('the Secretary of State', INDEPENDENT_WHERE),
+    withdrawalDeadline: computed(
+      lastFilingDay(addDays(primaryDate(year), 10), holidays),
+      INDEPENDENT_WITHDRAWAL,
+    ),
   });
 }
 
