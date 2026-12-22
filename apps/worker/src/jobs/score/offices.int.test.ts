@@ -36,13 +36,20 @@ import {
   EASE_INPUT_KEYS,
   EASE_WEIGHTS,
   EaseInputsSchema,
+  VOTES_MODEL_NAMES,
+  compileVotesModels,
   effort,
   genericRunPlanTemplate,
   localDateTimeIn,
   payFactor,
   scoreOffice,
 } from '@citizenrun/shared';
-import type { EaseInputRow, OfficeScores, TurnoutClass } from '@citizenrun/shared';
+import type {
+  CompiledVotesModels,
+  EaseInputRow,
+  OfficeScores,
+  TurnoutClass,
+} from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +58,11 @@ import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { RetryableJobError } from '../types.ts';
 import { loadScoringBatch } from './offices-inputs.ts';
 import { createScoreOfficesJob, scoreOffices } from './offices.ts';
+import {
+  VOTES_FIXTURE_VERSION,
+  insertVotesModelRows,
+  votesFixtureModelFiles,
+} from './votes-models.fixtures.ts';
 
 // TEST-score-offices: J-score.offices on factory rows. Every date is built from the job clock's
 // local date in Chicago, so no case depends on today's date.
@@ -409,7 +421,7 @@ describe('J-score.offices', () => {
 
     const stored = await storedScores(officeId);
     const batch = await db.transaction((tx) =>
-      loadScoringBatch(tx, { afterId: null, limit: 10, now: clock.now() }),
+      loadScoringBatch(tx, { afterId: null, limit: 10, now: clock.now(), votesModels: null }),
     );
     const entry = batch.inputs.get(officeId);
     if (entry === undefined) {
@@ -1127,9 +1139,13 @@ function olderOf(cashAsOf: string, checkedAt: string): string {
 }
 
 /** The scores scoreOffice gives for the office's batch input now. */
-async function expectedScores(officeId: string, clock: FakeClock): Promise<OfficeScores> {
+async function expectedScores(
+  officeId: string,
+  clock: FakeClock,
+  votesModels: CompiledVotesModels | null = null,
+): Promise<OfficeScores> {
   const batch = await getTestDb().transaction((tx) =>
-    loadScoringBatch(tx, { afterId: null, limit: 100, now: clock.now() }),
+    loadScoringBatch(tx, { afterId: null, limit: 100, now: clock.now(), votesModels }),
   );
   const entry = batch.inputs.get(officeId);
   if (entry === undefined) {
@@ -1871,3 +1887,317 @@ async function votesOnTheSample(db: Db): Promise<void> {
     }
   }
 }
+
+// L-votes-to-win rule 8 in the job (D-289, D-638): four offices of one New York county, scored with
+// the turnout table, then with the fixture models. The fixture trees split only on
+// log10_electorate, so the state ZZ, which has no code, does not move a figure.
+
+const VOTES_ZONE = 'America/New_York';
+
+type VotesOffices = { a: string; b: string; c: string; d: string };
+type VotesFigures = Pick<
+  StoredScores,
+  'votes_to_win' | 'votes_low' | 'votes_high' | 'votes_estimated'
+>;
+
+function figures(
+  votesToWin: number | null,
+  votesLow: number | null,
+  votesHigh: number | null,
+  votesEstimated: boolean | null,
+): VotesFigures {
+  return {
+    votes_to_win: votesToWin,
+    votes_low: votesLow,
+    votes_high: votesHigh,
+    votes_estimated: votesEstimated,
+  };
+}
+
+/** Rule 6's table share of 10 for standalone_local; C keeps rule 4 and D has no base. */
+const TABLE_FIGURES: Readonly<Record<keyof VotesOffices, VotesFigures>> = {
+  a: figures(660, 330, 990, true),
+  b: figures(440, 220, 660, true),
+  c: figures(2_200, null, null, false),
+  d: figures(null, null, null, null),
+};
+
+/** A: log10 12,000 > 4, the right leaves; B: log10 8,000 <= 4, the left leaves. */
+const MODEL_FIGURES: Readonly<Record<keyof VotesOffices, VotesFigures>> = {
+  a: figures(792, 528, 1_386, true),
+  b: figures(1_320, 880, 1_980, true),
+  c: TABLE_FIGURES.c,
+  d: TABLE_FIGURES.d,
+};
+
+const ALL_ACTIVE = { point: 'active', q10: 'active', q90: 'active' } as const;
+
+/** The first office type of the reference table whose electorate is public. */
+async function publicOfficeType(): Promise<string> {
+  const [found] = await getTestDb().execute<{ id: string }>(
+    sql`select id from office_types where electorate = 'public' order by id limit 1`,
+    'objects',
+  );
+  if (found === undefined) {
+    throw new Error('No public office type.');
+  }
+  return found.id;
+}
+
+/** The four votes offices, each with its own district and one general 200 days ahead. */
+async function insertVotesOffices(clock: FakeClock): Promise<VotesOffices> {
+  const db = getTestDb();
+  const today = localDateTimeIn(VOTES_ZONE, clock.now()).date;
+  const shift = (n: number): string =>
+    new Date(Date.parse(`${today}T00:00:00.000Z`) + n * DAY_MS).toISOString().slice(0, 10);
+  const jurisdiction = await insertJurisdiction(db, { timezone: VOTES_ZONE });
+  const officeTypeId = await publicOfficeType();
+  const insertOne = async (spec: {
+    population18: number | null;
+    turnoutClass: TurnoutClass;
+    withResult: boolean;
+  }): Promise<string> => {
+    const district = await insertDistrict(db, {
+      jurisdictionId: jurisdiction.id,
+      geometryQuality: 'exact',
+      population18: spec.population18,
+    });
+    const office = await insertOffice(db, {
+      jurisdictionId: jurisdiction.id,
+      districtId: district.id,
+      officeTypeId,
+      partisan: false,
+      seats: 1,
+      bodySize: 1,
+      seatsUpNext: 1,
+      termYears: '4',
+    });
+    const election = await insertElection(db, {
+      officeId: office.id,
+      electionDate: shift(200),
+      kind: 'general',
+      turnoutClass: spec.turnoutClass,
+    });
+    await insertFilingTrack(db, {
+      electionId: election.id,
+      opensOn: shift(70),
+      closesOn: shift(100),
+      sourceUrl: 'https://example.test/fixture-deadline',
+      checkedAt: new Date(CHECKED_AT),
+    });
+    if (spec.withResult) {
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: shift(-400),
+        kind: 'general',
+        turnoutClass: 'midterm_general',
+        contested: true,
+        winnerVotes: 2_000,
+        totalVotes: 5_000,
+        marginVotes: null,
+        certified: true,
+        sourceUrl: 'https://example.test/fixture-result-c',
+        checkedAt: new Date(CHECKED_AT),
+      });
+    }
+    return office.id;
+  };
+  return {
+    a: await insertOne({
+      population18: 12_000,
+      turnoutClass: 'standalone_local',
+      withResult: false,
+    }),
+    b: await insertOne({
+      population18: 8_000,
+      turnoutClass: 'standalone_local',
+      withResult: false,
+    }),
+    c: await insertOne({ population18: 12_000, turnoutClass: 'midterm_general', withResult: true }),
+    d: await insertOne({ population18: null, turnoutClass: 'standalone_local', withResult: false }),
+  };
+}
+
+async function storedFigures(
+  offices: VotesOffices,
+): Promise<Record<keyof VotesOffices, VotesFigures>> {
+  const pick = async (id: string): Promise<VotesFigures> => {
+    const stored = await storedScores(id);
+    return figures(
+      stored.votes_to_win,
+      stored.votes_low,
+      stored.votes_high,
+      stored.votes_estimated,
+    );
+  };
+  return {
+    a: await pick(offices.a),
+    b: await pick(offices.b),
+    c: await pick(offices.c),
+    d: await pick(offices.d),
+  };
+}
+
+async function updatedAts(offices: VotesOffices): Promise<Record<keyof VotesOffices, string>> {
+  return {
+    a: (await storedScores(offices.a)).updated_at,
+    b: (await storedScores(offices.b)).updated_at,
+    c: (await storedScores(offices.c)).updated_at,
+    d: (await storedScores(offices.d)).updated_at,
+  };
+}
+
+function votesModelLines(): Record<string, unknown>[] {
+  return captureLogs()
+    .lines.map((line) => line.parsed)
+    .filter((line) => line.event === 'score.votes_models');
+}
+
+const MANUAL = { scope: 'all', reason: 'manual' } as const;
+
+describe('votes models', () => {
+  it('uses the active models for an office without results', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE);
+    expect((await runJob(scoreOffices, MANUAL, { clock })).outcome).toBe('completed');
+    expect(await storedFigures(offices)).toEqual(MODEL_FIGURES);
+    expect(votesModelLines()).toEqual([
+      expect.objectContaining({
+        level: 'info',
+        set: 'active',
+        active: 3,
+        versions: `${VOTES_FIXTURE_VERSION}+${VOTES_FIXTURE_VERSION}+${VOTES_FIXTURE_VERSION}`,
+      }),
+    ]);
+    // The stored row is what scoreOffice gives with the compiled fixture set.
+    const models = compileVotesModels(votesFixtureModelFiles());
+    expect(withoutTime(await storedScores(offices.a))).toEqual(
+      asStored(await expectedScores(offices.a, clock, models)),
+    );
+  });
+
+  it('keeps the table for two of three', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), {
+      point: 'active',
+      q10: 'active',
+      q90: 'candidate',
+    });
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    expect(votesModelLines()).toEqual([
+      expect.objectContaining({ set: 'incomplete', active: 2, versions: null }),
+    ]);
+  });
+
+  it('never reads candidate rows', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), {
+      point: 'candidate',
+      q10: 'candidate',
+      q90: 'candidate',
+    });
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    expect(votesModelLines()).toEqual([
+      expect.objectContaining({ set: 'none', active: 0, versions: null }),
+    ]);
+  });
+
+  it('restores the table after deactivation', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(db, ALL_ACTIVE);
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(MODEL_FIGURES);
+    const before = await updatedAts(offices);
+    // As E-ADM-45's deactivation leaves them (D-425).
+    await db.execute(
+      sql`update model_versions set status = 'retired', retired_at = now()
+          where name = any(${sql.param(Object.values(VOTES_MODEL_NAMES))}::text[])`,
+    );
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    const after = await updatedAts(offices);
+    expect(after.a > before.a).toBe(true);
+    expect(after.b > before.b).toBe(true);
+    expect(after.c).toBe(before.c);
+    expect(after.d).toBe(before.d);
+    expect(votesModelLines().map((line) => line.set)).toEqual(['active', 'none']);
+  });
+
+  it('a second run updates no row', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE);
+    await runJob(scoreOffices, MANUAL, { clock });
+    const first = await updatedAts(offices);
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await updatedAts(offices)).toEqual(first);
+    expect(doneLines().at(-1)).toMatchObject({ offices: 4, updated: 0 });
+    expect(await storedFigures(offices)).toEqual(MODEL_FIGURES);
+  });
+
+  it('an unusable row keeps the table', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE, { q90: votesFixtureModelFiles().point });
+    expect((await runJob(scoreOffices, MANUAL, { clock })).outcome).toBe('completed');
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    const unusable = captureLogs().lines.filter(
+      (line) => line.parsed.event === 'score.votes_models_unusable',
+    );
+    expect(unusable).toHaveLength(1);
+    expect(unusable[0]?.parsed).toMatchObject({
+      level: 'warn',
+      reason: 'name',
+      name: 'votes_share_q90',
+      version: VOTES_FIXTURE_VERSION,
+    });
+    for (const text of ['leaf_value', 'split_feature', 'trees']) {
+      expect(
+        captureLogs().lines.some((line) => line.raw.includes(text)),
+        text,
+      ).toBe(false);
+    }
+  });
+
+  it('a q10 share below 0 stores votes_low 0', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    const q10 = votesFixtureModelFiles().q10;
+    const [tree] = q10.trees;
+    if (tree === undefined || !('right_child' in tree)) {
+      throw new Error('The q10 fixture has no split.');
+    }
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE, {
+      q10: { ...q10, trees: [{ ...tree, right_child: { leaf_value: -0.05 } }] },
+    });
+    await runJob(scoreOffices, MANUAL, { clock });
+    const stored = await storedFigures(offices);
+    expect(stored.a).toEqual(figures(792, 0, 1_386, true));
+    expect(stored.b).toEqual(MODEL_FIGURES.b);
+  });
+
+  it("Ease follows the model's votes", async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await runJob(scoreOffices, MANUAL, { clock });
+    const table = await storedScores(offices.a);
+    expect(row(table, 'votes_to_win').value).toBe(660);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE);
+    await runJob(scoreOffices, MANUAL, { clock });
+    const model = await storedScores(offices.a);
+    expect(row(model, 'votes_to_win')).toMatchObject({ value: 792, note: 'votes_estimated' });
+    expect(model.ease_confidence).toBe('low');
+    expect(model.ease).not.toBeNull();
+    expect(model.ease).not.toBe(table.ease);
+    expect(model.scale).toBe(table.scale);
+    expect(model.pivot).toBe(table.pivot);
+    expect(model.term_factor).toBe(table.term_factor);
+  });
+});

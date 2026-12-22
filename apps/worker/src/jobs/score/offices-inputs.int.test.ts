@@ -32,7 +32,9 @@ function meta(input: string): Record<string, unknown> {
 }
 
 function load(afterId: string | null, limit: number): Promise<ScoringBatch> {
-  return getTestDb().transaction((tx) => loadScoringBatch(tx, { afterId, limit, now: NOW }));
+  return getTestDb().transaction((tx) =>
+    loadScoringBatch(tx, { afterId, limit, now: NOW, votesModels: null }),
+  );
 }
 
 function entryOf(
@@ -310,7 +312,7 @@ describe('loadScoringBatch', () => {
     const read = async (limit: number): Promise<string[]> =>
       db.transaction(async (tx) => {
         const { result, statements } = await captureStatements(() =>
-          loadScoringBatch(tx, { afterId: null, limit, now: NOW }),
+          loadScoringBatch(tx, { afterId: null, limit, now: NOW, votesModels: null }),
         );
         expect(result.inputs.size).toBe(limit);
         return statements;
