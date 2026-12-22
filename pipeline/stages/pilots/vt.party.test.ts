@@ -2,11 +2,13 @@
 // state's folder has state.yaml. Every expected value below is written by hand from
 // data/templates/vt/party.yaml, 17 V.S.A. §§ 2304, 2305, 2308 and 2317 and the family's rules part,
 // over the captured tiger:county districts of Chittenden County (50007) and Essex County (50009).
+// The statute pass block reads the merged folder with the registered module.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { vtRules } from '@citizenrun/rules/states/vt';
 import {
   VT_PARTY_NO_FILING,
   VT_PARTY_NO_PUBLIC_ELECTION,
@@ -15,8 +17,9 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -27,6 +30,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-15';
 const NOW = new Date('2026-12-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'vt', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'vt');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'vt', 'party');
 const CHAPTER_45 = 'https://legislature.vermont.gov/statutes/fullchapter/17/045';
 
@@ -168,6 +172,8 @@ describe('Vermont party family', () => {
       ['registered_voter', '17 V.S.A. § 2308(b)'],
       ['other', '17 V.S.A. § 2305(a)(2)'],
       ['other', '17 V.S.A. § 2317'],
+      // Added by the statute pass (D-942): a member of the county committee is a voter of the county.
+      ['registered_voter', '17 V.S.A. § 2309(b)(2)'],
     ]);
     // Vermont's open primary: the code states no party-membership rule for either seat.
     for (const entry of committee.offices) {
@@ -245,5 +251,163 @@ describe('Vermont party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('Vermont statute pass, party', () => {
+  // The merged folder (every family's fragment) validated and expanded with the registered module
+  // over the family's saved units, Chittenden and Essex Counties. Every expected value is written
+  // by hand from 17 V.S.A. §§ 2302, 2304, 2305, 2308, 2309 and 2317 on the General Assembly's site.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  const TOWN_ELECTION =
+    'At the time and place set for the town caucus, the voters of the party residing in the town shall meet in caucus and proceed to elect a town committee, consisting of such number of voters of the town as the caucus deems necessary, to serve during the following two years or until their successors are elected or appointed.';
+  const TOWN_VOTERS =
+    'All officers and other members of the town committee and all delegates to the county committee shall be voters of the town.';
+  const ONE_PARTY =
+    'A voter shall not vote in a town, county, or State caucus of more than one party in the same 12-month period, nor shall any voter simultaneously hold membership on the committees of more than one political party.';
+  const DELEGATE_VOTERS =
+    'Delegates to the county committee shall be voters of the town, but need not be members of the town committee.';
+  const FIRST_MEETING =
+    'At this meeting, members of the town committee shall elect committee officers and delegates to the county committee.';
+  const COUNTY_VOTERS =
+    'All officers and other members of the county committee and all delegates to the State committee shall be voters of the county.';
+
+  /** Each entry's rows in the fragment's order: [kind, value, source_url, quote]. */
+  const ROWS = {
+    'town-committee-member': [
+      ['registered_voter', 'a voter of the town', CHAPTER_45, TOWN_VOTERS],
+      [
+        'other',
+        "not a member of another political party's committee at the same time",
+        CHAPTER_45,
+        ONE_PARTY,
+      ],
+    ],
+    'county-committee-member': [
+      [
+        'registered_voter',
+        'a voter of the town that elects the delegate; need not be a member of the town committee',
+        CHAPTER_45,
+        DELEGATE_VOTERS,
+      ],
+      [
+        'other',
+        'elected by the town committee at its first meeting, held immediately after the town caucus',
+        CHAPTER_45,
+        FIRST_MEETING,
+      ],
+      [
+        'other',
+        "not a member of another political party's committee at the same time",
+        CHAPTER_45,
+        ONE_PARTY,
+      ],
+      ['registered_voter', 'a voter of the county', CHAPTER_45, COUNTY_VOTERS],
+    ],
+  } as const;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'VT',
+      officeTypeIds,
+      powerIds,
+      rules: vtRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: vtRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    expect(merged.party_committee.selection.quote).toBe(TOWN_ELECTION);
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual([
+      'town-committee-member',
+      'county-committee-member',
+    ]);
+
+    // Written explicitly on both entries: chapter 45 fixes no day a term begins. The town committee
+    // serves from a caucus on a day the State chair sets within September 10 to 30 of odd years
+    // (§§ 2302(a), 2304(a)(1)); the delegates from their election at the town committee's first
+    // meeting right after it (§§ 2305(a), 2308(c)).
+    for (const [index, written] of committee.offices.entries()) {
+      expect('term_start' in written, written.key).toBe(true);
+      expect(written.term_start, written.key).toBeNull();
+      expect(merged.party_committee.offices[index]?.term_start, written.key).toBeNull();
+      expect(
+        mergedRun.template.template.party_committee.offices[index]?.term_start,
+        written.key,
+      ).toBeNull();
+      expect(merged.party_committee.offices[index]?.term_years?.value, written.key).toBe(2);
+    }
+
+    // The code's qualifications, as the fragment writes them; chapter 45 states no incompatible
+    // office, so no job restriction.
+    for (const entry of merged.party_committee.offices) {
+      const rows = ROWS[entry.key as keyof typeof ROWS];
+      expect(
+        entry.eligibility.map((e) => [e.kind, e.value, e.source_url, e.quote]),
+        entry.key,
+      ).toEqual(rows);
+      expect(entry.job_restrictions, entry.key).toEqual([]);
+    }
+
+    // The state writes no common row, so a saved county's party offices carry exactly the entry's
+    // rows, ordered by kind with the entry's order kept within a kind (PIPE-expand step 2: the
+    // registered-voter rows before the others); the harness grounds nothing, so every row is low.
+    // No office has an election.
+    expect(merged.eligibility_common).toEqual([]);
+    const byKind = (kind: string) => (kind === 'registered_voter' ? 0 : 1);
+    const expected = (key: keyof typeof ROWS) =>
+      [...ROWS[key]]
+        .sort((a, b) => byKind(a[0]) - byKind(b[0]))
+        .map(([kind, value, sourceUrl, quote]) => ({
+          kind,
+          value,
+          quote,
+          source_url: sourceUrl,
+          confidence: 'low',
+        }));
+    for (const [geoid, county] of COUNTIES) {
+      for (const [party, label] of PARTIES) {
+        const jurisdiction = `party:VT:${geoid}:${party}`;
+        const offices = [...officesOf(mergedRun, jurisdiction)].sort((a, b) =>
+          a.office_type_id.localeCompare(b.office_type_id),
+        );
+        expect(
+          offices.map((o) => [o.title, o.office_type_id, o.term_years, o.party_selection]),
+          jurisdiction,
+        ).toEqual([
+          [`${county} ${label} Party County Committee Member`, 'party-committee', 2, 'caucus'],
+          [
+            `${county} ${label} Party Town Committee Member`,
+            'party-precinct-committee',
+            2,
+            'caucus',
+          ],
+        ]);
+        const [countyMember, townMember] = offices;
+        expect(countyMember?.eligibility, jurisdiction).toEqual(
+          expected('county-committee-member'),
+        );
+        expect(townMember?.eligibility, jurisdiction).toEqual(expected('town-committee-member'));
+        for (const office of offices) {
+          expect(electionsOf(mergedRun, office.slug), jurisdiction).toEqual([]);
+        }
+      }
+    }
   });
 });

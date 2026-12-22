@@ -42,7 +42,27 @@ government_types:
           source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'If more than two candidates qualify to have their names appear on the ballot, the names of all such candidates shall appear on the ballot at the board of education primary election.'
           citation: '26 O.S. § 13A-103(A)(4)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc10.pdf'
+            quote: 'Upon certification of a need therefor by the board of education of any school district an additional tax of not to exceed fifteen (15) mills on the dollar valuation of all taxable property in the district shall be levied for the benefit of the schools of such district.'
+            citation: 'Okla. Const. art. X, § 9(c)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'Contract with and fix the duties and compensation of physicians, dentists, optometrists, nurses, attorneys, superintendents, principals, teachers, bus drivers, janitors and other necessary employees of the district;'
+            citation: '70 O.S. § 5-117(A)(14)'
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'The governing board of each school district in Oklahoma is hereby designated and shall hereafter be known as the board of education of such district. Except as otherwise provided in this section, the superintendent of schools appointed and employed by the board shall be the executive officer of the board and shall perform duties as the board directs.'
+            citation: '70 O.S. § 5-106(A)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
+            quote: 'The membership of the review committee shall consist of the following: a representative of the governing body who shall serve as chairperson; a representative of the planning commission having jurisdiction over the proposed district; a representative designated by each taxing jurisdiction within the proposed district whose ad valorem taxes might be impacted according to the plan;'
+            citation: '62 O.S. § 855(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -126,7 +146,27 @@ government_types:
           source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'If more than two candidates qualify to have their names appear on the ballot, the names of all such candidates shall appear on the ballot at the board of education primary election.'
           citation: '26 O.S. § 13A-103(A)(4)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/oc10.pdf'
+            quote: 'Upon certification of a need therefor by the board of education of any school district an additional tax of not to exceed fifteen (15) mills on the dollar valuation of all taxable property in the district shall be levied for the benefit of the schools of such district.'
+            citation: 'Okla. Const. art. X, § 9(c)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'Contract with and fix the duties and compensation of physicians, dentists, optometrists, nurses, attorneys, superintendents, principals, teachers, bus drivers, janitors and other necessary employees of the district;'
+            citation: '70 O.S. § 5-117(A)(14)'
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'The governing board of each school district in Oklahoma is hereby designated and shall hereafter be known as the board of education of such district. Except as otherwise provided in this section, the superintendent of schools appointed and employed by the board shall be the executive officer of the board and shall perform duties as the board directs.'
+            citation: '70 O.S. § 5-106(A)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
+            quote: 'The membership of the review committee shall consist of the following: a representative of the governing body who shall serve as chairperson; a representative of the planning commission having jurisdiction over the proposed district; a representative designated by each taxing jurisdiction within the proposed district whose ad valorem taxes might be impacted according to the plan;'
+            citation: '62 O.S. § 855(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -193,7 +233,27 @@ government_types:
           source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
           quote: 'If more than two candidates qualify to have their names appear on the ballot, the names of all such candidates shall appear on the ballot at the board of education primary election.'
           citation: '26 O.S. § 13A-103(A)(4)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'An election to vote on the question of making a levy of not to exceed five (5) mills on the dollar valuation of the taxable property in a technology center school district under the provisions of subsection A of Section 9B of Article X of the Oklahoma Constitution shall be called by the board of education and conducted by the county election board'
+            citation: '70 O.S. § 14-108(G)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'A school district board of education, including a technology center school district board of education, may contract with and pay all support employees'
+            citation: '70 O.S. § 6-106.3'
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'The board of education of a technology center school district shall have the same powers and duties that boards of education of independent school districts have.'
+            citation: '70 O.S. § 14-108(F)'
+          - power: 'school-tax-abatements'
+            relevance: 1
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os62.pdf'
+            quote: 'The membership of the review committee shall consist of the following: a representative of the governing body who shall serve as chairperson; a representative of the planning commission having jurisdiction over the proposed district; a representative designated by each taxing jurisdiction within the proposed district whose ad valorem taxes might be impacted according to the plan;'
+            citation: '62 O.S. § 855(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -262,11 +322,26 @@ statewide:
       quote: 'Have you been a registered voter of the party for which you seek election for the six-month period immediately preceding the first day of the filing period as prescribed by law'
       citation: '26 O.S. § 5-105(A); 2022 State of Oklahoma Filing Packet, Declaration of Candidacy, Section 6'
     powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+        quote: 'The Board shall consist of the following members and all appointees shall serve their terms at the pleasure of the appointing authority and may be removed or replaced without cause: (a) The State Superintendent of Public Instruction, ex officio or a designee.'
+        citation: '70 O.S. § 17-106(2)(a)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Commissioners of the Land Office shall be responsible for the investment of the permanent school funds, other educational funds, and public building funds solely in the best interests of the current and future beneficiaries.'
+        citation: '64 O.S. § 1013(A)'
       - power: 'state-education-policy'
         relevance: 2
         source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
         quote: 'who shall be the executive officer of the State Board of Education and have control of and direct the State Department of Education'
         citation: '70 O.S. § 1-105(C)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os64.pdf'
+        quote: 'The Governor, Lieutenant Governor, State Auditor and Inspector, Superintendent of Public Instruction, and the President of the State Board of Agriculture shall constitute the Commissioners of the Land Office. The Commissioners of the Land Office shall have charge of the sale, exchange, rental, disposal, and management of the school lands and other public lands of the state and of the funds and proceeds derived from the lands.'
+        citation: '64 O.S. § 1001(A)'
     pay: null
     pay_range: null
     benefits: null

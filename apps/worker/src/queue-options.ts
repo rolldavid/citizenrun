@@ -707,6 +707,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 5, // J-filings.match
     },
   },
+  'sitemap.build': {
+    queue: {
+      policy: JOB_POLICIES['sitemap.build'], // J-sitemap.build
+      retryLimit: 2, // D-238
+      retryDelay: 600, // J-sitemap.build
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-sitemap.build
+      expireInSeconds: 3600, // J-sitemap.build
+      heartbeatSeconds: 60, // J-sitemap.build
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-sitemap.build
+      pollingIntervalSeconds: 10, // J-sitemap.build
+    },
+  },
   'money.poll': {
     queue: {
       policy: JOB_POLICIES['money.poll'], // J-money.poll

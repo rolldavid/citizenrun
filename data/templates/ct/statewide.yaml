@@ -48,7 +48,37 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'Judges of all courts, except those courts to which judges are elected, shall be nominated by the governor exclusively from candidates submitted by the judicial selection commission.'
+        citation: 'Conn. Const. art. V, § 2'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_697.htm'
+        quote: 'In accordance with the provisions of sections 4-5 to 4-8, inclusive, the Governor shall appoint some suitable person, not a director, officer or agent of an insurance company, to be Insurance Commissioner.'
+        citation: 'Conn. Gen. Stat. § 38a-7'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_556.htm'
+        quote: 'The department head shall be the Labor Commissioner, who shall be appointed by the Governor in accordance with the provisions of sections 4-5, 4-6, 4-7 and 4-8.'
+        citation: 'Conn. Gen. Stat. § 31-1'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_163.htm'
+        quote: 'The Governor shall appoint, with the advice and consent of the General Assembly, the members of said board'
+        citation: 'Conn. Gen. Stat. § 10-1(b)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: "If the governor shall approve a bill, he shall sign and transmit it to the secretary of the state, but if he shall disapprove, he shall transmit it to the secretary with his objections, and the secretary shall thereupon return the bill with the governor's objections to the house in which it originated."
+        citation: 'Conn. Const. art. IV, § 15'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_277.htm'
+        quote: 'There shall continue to be a Public Utilities Regulatory Authority within the Department of Energy and Environmental Protection, which shall consist of five electors of this state, appointed by the Governor with the advice and consent of both houses of the General Assembly.'
+        citation: 'Conn. Gen. Stat. § 16-2(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -108,7 +138,12 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The lieutenant-governor shall by virtue of his office, be president of the senate, and have, when in committee of the whole, a right to debate, and when the senate is equally divided, to give the casting vote.'
+        citation: 'Conn. Const. art. IV, § 17'
     pay: null
     pay_range: null
     benefits: null
@@ -163,7 +198,17 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_141.htm'
+        quote: 'The Secretary of the State, by virtue of the office, shall be the Commissioner of Elections of the state, with such powers and duties relating to the conduct of elections as are prescribed by law'
+        citation: 'Conn. Gen. Stat. § 9-3(a)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_141.htm'
+        quote: "the Secretary's regulations, declaratory rulings, instructions and opinions, if in written form, and any order issued under subsection (b) of this section, shall be presumed as correctly interpreting and effectuating the administration of elections and primaries under this title, except for chapters 155 to 158, inclusive"
+        citation: 'Conn. Gen. Stat. § 9-3(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -213,7 +258,22 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The votes so delivered shall be counted, canvassed and declared by the treasurer, secretary, and comptroller, within the month of November.'
+        citation: 'Conn. Const. art. IV, § 4'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_032.htm'
+        quote: "Notwithstanding any other provision in the general statutes, the Treasurer shall invest as much of the state's trust funds as are not required for current disbursements in accordance with the provisions of section 45a-203 or the provisions of this part."
+        citation: 'Conn. Gen. Stat. § 3-13d(a)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_032.htm'
+        quote: "The Treasurer is authorized to invest or reinvest the civil list funds and all other funds under the Treasurer's control in United States government obligations, United States agency obligations, shares or interests in an investment company or investment trust registered under the Investment Company Act of 1940, whose portfolio is limited to obligations of the United States, its agencies or instrumentalities, or repurchase agreements fully collateralized by such obligations, United States postal service obligations, certificates of deposit, commercial paper, savings accounts and bank acceptances."
+        citation: 'Conn. Gen. Stat. § 3-31a'
     pay: null
     pay_range: null
     benefits: null
@@ -263,7 +323,12 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The treasurer, secretary of the state, and comptroller shall canvass publicly the votes for senators and representatives.'
+        citation: 'Conn. Const. art. III, § 7'
     pay: null
     pay_range: null
     benefits: null
@@ -313,7 +378,12 @@ statewide:
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
       quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
       citation: 'Conn. Gen. Stat. § 9-423(a)'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_556.htm'
+        quote: 'The commissioner may request the Attorney General to bring an action in Superior Court for injunctive relief requiring compliance with any statute, regulation, order or permit administered, adopted or issued by the commissioner.'
+        citation: 'Conn. Gen. Stat. § 31-2(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -358,6 +428,15 @@ statewide:
       quote: '(2) On or before June 15, 1985, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, two persons to serve as members of said board for terms of four years beginning July first following such election.'
       citation: 'Conn. Gen. Stat. § 10-183l(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+      quote: '(2) On or before June 15, 1985, and quadrennially thereafter, the members of the system shall elect from their number, in a manner prescribed by said board, two persons to serve as members of said board for terms of four years beginning July first following such election.'
+      citation: 'Conn. Gen. Stat. § 10-183l(a)(2)'
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
     partisan: null
@@ -508,7 +587,22 @@ legislature:
       citation: 'Conn. Gen. Stat. §§ 2-8(a), 2-9c, General Assembly HR annual base salary for the term beginning January 6, 2027'
     schedule: 'ct_legislature'
     track_set: 'ct_state_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The legislative power of this state shall be vested in two distinct houses or branches; the one to be styled the senate, the other the house of representatives, and both together the general assembly.'
+        citation: 'Conn. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The legislative power of this state shall be vested in two distinct houses or branches; the one to be styled the senate, the other the house of representatives, and both together the general assembly.'
+        citation: 'Conn. Const. art. III, § 1'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'Judges so nominated shall be appointed by the general assembly in such manner as shall by law be prescribed.'
+        citation: 'Conn. Const. art. V, § 2'
     eligibility:
       - kind: 'min_age'
         value: '18'
@@ -566,7 +660,22 @@ legislature:
       citation: 'Conn. Gen. Stat. §§ 2-8(a), 2-9c, General Assembly HR annual base salary for the term beginning January 6, 2027'
     schedule: 'ct_legislature'
     track_set: 'ct_state_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The legislative power of this state shall be vested in two distinct houses or branches; the one to be styled the senate, the other the house of representatives, and both together the general assembly.'
+        citation: 'Conn. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'The legislative power of this state shall be vested in two distinct houses or branches; the one to be styled the senate, the other the house of representatives, and both together the general assembly.'
+        citation: 'Conn. Const. art. III, § 1'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+        quote: 'Judges so nominated shall be appointed by the general assembly in such manner as shall by law be prescribed.'
+        citation: 'Conn. Const. art. V, § 2'
     eligibility:
       - kind: 'min_age'
         value: '18'

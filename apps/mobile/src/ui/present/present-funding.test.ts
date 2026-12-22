@@ -18,15 +18,24 @@ import {
   presentFundingPeriod,
   presentFundingPointer,
   presentFundingScope,
+  presentLobbyingGroup,
+  presentLobbyingRowDetail,
   presentMoneyRow,
   presentMoneyRowDetail,
+  presentMoneySources,
+  presentSpendingGroup,
+  presentSpendingRowDetail,
 } from './present-funding';
 import type {
+  LobbyingLineShape,
   MoneyGroupShape,
   MoneyPeriodShape,
   MoneyRowShape,
+  MoneySourcesShape,
+  MoneySpendingShape,
   ReportControl,
   ShowAllState,
+  SpendingRowShape,
 } from './present-funding';
 
 /**
@@ -940,10 +949,49 @@ describe('funding scopes', () => {
         { value: 'federal', label: 'Federal' },
         { value: 'WA', label: 'Washington' },
       ],
+      system: null,
       onChange: onSelect,
     });
     scope?.onChange('federal');
     expect(onSelect).toHaveBeenCalledWith('federal');
+  });
+
+  it('scope names and systems', () => {
+    const onSelect = (): void => undefined;
+    const views = [
+      { scope: 'federal', level: 'federal', name: null, system: 'Fixture Election Commission' },
+      { scope: 'WA', level: 'state', name: 'Washington', system: 'Fixture Disclosure Commission' },
+      {
+        scope: 'WA-FIXCO',
+        level: 'local',
+        name: 'Fixture County',
+        system: 'Fixture County Elections Office',
+      },
+      { scope: 'ZZ-NONAME', level: 'local', name: null, system: null },
+    ];
+    const options = ['federal', 'WA', 'WA-FIXCO', 'ZZ-NONAME'];
+    const county = presentFundingScope({ value: 'WA-FIXCO', options, onSelect, views }, t);
+    // Each scope under the name sent for it, in the order sent; the federal scope keeps its word,
+    // and a scope sent with no name reads its own code and never an invented name.
+    expect(county?.options).toEqual([
+      { value: 'federal', label: 'Federal' },
+      { value: 'WA', label: 'Washington' },
+      { value: 'WA-FIXCO', label: 'Fixture County' },
+      { value: 'ZZ-NONAME', label: 'ZZ-NONAME' },
+    ]);
+    // Under the control: the system the selected scope is filed with, as sent.
+    expect(county?.system).toBe('Filed with Fixture County Elections Office');
+    expect(presentFundingScope({ value: 'WA', options, onSelect, views }, t)?.system).toBe(
+      'Filed with Fixture Disclosure Commission',
+    );
+    expect(presentFundingScope({ value: 'federal', options, onSelect, views }, t)?.system).toBe(
+      'Filed with Fixture Election Commission',
+    );
+    // No system sent, or no view for the scope: no line, and no word in its place.
+    expect(
+      presentFundingScope({ value: 'ZZ-NONAME', options, onSelect, views }, t)?.system,
+    ).toBeNull();
+    expect(presentFundingScope({ value: 'WA', options, onSelect }, t)?.system).toBeNull();
   });
 
   it('the summary stands in place of raised', () => {
@@ -1157,5 +1205,389 @@ describe('funding scopes', () => {
       'Fixture C $4,000 (6 contributions)',
       'Fixture Organization A $1,000 (6 contributions)',
     ]);
+  });
+});
+
+describe('the money in depth', () => {
+  // Every organisation, agency and figure here is invented; no person is paid or named.
+  const HOST = 'disclosure.example.org';
+  const payee = (
+    key: string,
+    name: string,
+    amountCents: number,
+    date: string,
+    purpose = 'advertising',
+  ): SpendingRowShape => ({
+    key,
+    line: line('money.spend_row', { payee: name, amountCents, purpose, date }),
+    links: [
+      {
+        label: line('money.link_spend_report', {}),
+        url: `https://${HOST}/filings/${key}`,
+        host: HOST,
+      },
+    ],
+  });
+  const purposeTotal = (purpose: string, amountCents: number): RenderedLine =>
+    line('money.spend_purpose_total', { purpose, amountCents });
+  // Not by amount and not by name: the order below is the order sent.
+  const spending: MoneySpendingShape = {
+    heading: line('money.spend_heading', {}),
+    purposes: [
+      {
+        total: purposeTotal('advertising', 1_562_000),
+        rows: [
+          payee('spend-2', 'Fixture Print Shop', 312_000, '2026-08-30'),
+          payee('spend-1', 'Fixture Media Group', 1_250_000, '2026-09-14'),
+        ],
+      },
+      {
+        total: purposeTotal('administrative', 96_000),
+        rows: [
+          {
+            ...payee('spend-3', 'Fixture Office Leasing', 96_000, '2026-09-01', 'administrative'),
+            links: [],
+          },
+        ],
+      },
+    ],
+    people: line('money.spend_people', { amountCents: 1_840_000 }),
+  };
+  const report = (
+    key: string,
+    organization: string,
+    amountCents: number | null,
+    over: Partial<LobbyingLineShape> = {},
+  ): LobbyingLineShape => {
+    const parties = { organization, person: 'Dana Fixture', period: 2025 };
+    return {
+      key,
+      employerName: organization,
+      sourceUrl: `https://${HOST}/lobbying/${key}`,
+      checkedAt: '2026-10-30T12:00:00.000Z',
+      line:
+        amountCents === null
+          ? line('money.lobby_expense_no_amount', parties)
+          : line('money.lobby_expense', { ...parties, amountCents }),
+      ...over,
+    };
+  };
+  const sources: MoneySourcesShape = {
+    lines: [
+      line('money.sources_classified', { classifiedBp: 7200 }),
+      line('money.sources_individuals', { amountCents: 184_220_000 }),
+    ],
+    groups: [
+      {
+        code: 'health',
+        line: line('money.sources_group', { group: 'Health care', shareBp: 2200 }),
+      },
+      {
+        code: 'education',
+        line: line('money.sources_group', { group: 'Education', shareBp: 1700 }),
+      },
+      { code: 'smaller', line: line('money.sources_smaller', { shareBp: 550 }) },
+      { code: 'not_classified', line: line('money.sources_unclassified', { shareBp: 2800 }) },
+    ],
+    method: line('money.sources_method', {}),
+  };
+  const sourcesBind = {
+    methodHref: '/how-we-count#sources',
+    receipt: {
+      sourceUrl: `https://${HOST}/filings/summary`,
+      checkedAt: '2026-10-30T12:00:00.000Z',
+    },
+    testID: 'funding.sources',
+  };
+  const filedBind = {
+    open: true,
+    onClose: (): void => undefined,
+    onOpenLink: (): void => undefined,
+    testID: 'funding.detail',
+  };
+
+  it('spending rows in the sent order', () => {
+    const opened: string[] = [];
+    const { props, dropped } = presentFundingPeriod(
+      period({ groups: [group('campaign', [direct('A', 1_000_000)])], spending }),
+      t,
+      ctx,
+      bind({
+        onOpenPayment: (key) => {
+          opened.push(key);
+        },
+      }),
+    );
+    expect(dropped).toBe(0);
+    // After every group of receipts, under the heading sent.
+    expect(props.groups.map((each) => each.id)).toEqual(['campaign', 'spending']);
+    const [, drawn] = props.groups;
+    expect(drawn?.heading).toEqual({ text: 'How the campaign spent, as filed', sentence: false });
+    expect(drawn?.testID).toBe('funding.group-spending');
+    // Each purpose's subtotal is the first row of its payments; the payments keep the sent order,
+    // which here is neither by amount nor by name.
+    expect(drawn?.rows.map((row) => row.line)).toEqual([
+      'Advertising: $15,620 in total.',
+      'Fixture Print Shop: $3,120 for Advertising, Sunday, August 30, 2026.',
+      'Fixture Media Group: $12,500 for Advertising, Monday, September 14, 2026.',
+      'Staff, salaries and overhead: $960 in total.',
+      'Fixture Office Leasing: $960 for Staff, salaries and overhead, Tuesday, September 1, 2026.',
+      'Payments to people: $18,400.',
+    ]);
+    expect(drawn?.parts).toEqual([0, 3, 5]);
+    expect(drawn?.rows.map((row) => row.testID)).toEqual(
+      [0, 1, 2, 3, 4, 5].map((n) => `funding.group-spending-row-${String(n)}`),
+    );
+    // A payment with a filing opens its detail; a subtotal, a total and a payment sent with no
+    // link have no receipt, and nothing is held, compared or noted.
+    expect(drawn?.rows.map((row) => row.receipt?.label ?? null)).toEqual([
+      null,
+      'Filings',
+      'Filings',
+      null,
+      null,
+      null,
+    ]);
+    expect(drawn?.rows[1]?.receipt?.accessibilityLabel).toBe('Filings, for this row');
+    drawn?.rows[1]?.receipt?.onPress();
+    drawn?.rows[2]?.receipt?.onPress();
+    expect(opened).toEqual(['spend-2', 'spend-1']);
+    for (const row of drawn?.rows ?? []) {
+      expect(row.sideLine).toBeNull();
+      expect(row.notes).toEqual([]);
+      expect(row.underReview).toBe(false);
+    }
+    // No paging and no line of its own: the group is the rows it was sent.
+    expect(drawn?.showAll).toBeNull();
+    expect(drawn?.more).toBeNull();
+    expect(drawn?.noneLine).toBeNull();
+
+    // No spending sent: no group and no heading. Without a way to open a detail, no receipt.
+    expect(presentFundingPeriod(period({ spending: null }), t, ctx, bind()).props.groups).toEqual(
+      [],
+    );
+    expect(presentFundingPeriod(period(), t, ctx, bind()).props.groups).toEqual([]);
+    const closed = presentFundingPeriod(period({ spending }), t, ctx, bind());
+    expect(closed.props.groups[0]?.rows.every((row) => row.receipt === null)).toBe(true);
+
+    // A line this build has no words for is left out and counted; the rest keep their places.
+    const partly = presentSpendingGroup(
+      {
+        heading: newer(),
+        purposes: [
+          {
+            total: newer(),
+            rows: [payee('spend-9', 'Fixture Sign Company', 50_000, '2026-07-01')],
+          },
+          {
+            total: purposeTotal('travel', 20_000),
+            rows: [{ ...payee('spend-8', 'x', 1, 'x'), line: newer() }],
+          },
+        ],
+        people: newer(),
+      },
+      t,
+      () => undefined,
+    );
+    expect(partly.dropped).toBe(3);
+    expect(partly.group?.heading.text).toBe('How the campaign spent');
+    expect(partly.group?.rows.map((row) => row.line)).toEqual([
+      'Fixture Sign Company: $500 for Advertising, Wednesday, July 1, 2026.',
+      'Travel: $200 in total.',
+    ]);
+    expect(partly.group?.parts).toEqual([0, 1]);
+    // Nothing with words: no heading over nothing.
+    expect(
+      presentSpendingGroup({ heading: spending.heading, purposes: [], people: newer() }, t, null),
+    ).toEqual({ group: null, dropped: 1 });
+  });
+
+  it('people only as a total', () => {
+    const only = presentSpendingGroup(
+      { heading: spending.heading, purposes: [], people: spending.people },
+      t,
+      () => undefined,
+    );
+    expect(only.group?.rows.map((row) => row.line)).toEqual(['Payments to people: $18,400.']);
+    // The total is a sentence with no name, and nothing opens from it.
+    expect(only.group?.rows[0]?.receipt).toBeNull();
+    expect(only.group?.parts).toEqual([0]);
+    // No total sent: no line about people, and none is made from the payments.
+    const none = presentSpendingGroup({ ...spending, people: null }, t, () => undefined);
+    expect(none.group?.rows.some((row) => row.line.includes('people'))).toBe(false);
+    expect(none.group?.rows).toHaveLength(5);
+    expect(none.dropped).toBe(0);
+  });
+
+  it('lobbying names no person', () => {
+    const opened: string[] = [];
+    const lines = [
+      report('lobby-2', 'Fixture Utility Company', null),
+      report('lobby-1', 'Fixture Growers Council', 48_000),
+      report('lobby-3', 'Fixture Road Builders', 9_000, { sourceUrl: 'http://not-safe.example' }),
+      report('lobby-4', 'Fixture Newer Group', 1, { line: newer() }),
+    ];
+    const { group: drawn, dropped } = presentLobbyingGroup(lines, t, {
+      onOpenRow: (key) => {
+        opened.push(key);
+      },
+    });
+    expect(dropped).toBe(1);
+    expect(drawn?.heading).toEqual({
+      text: 'Reported by lobbyists to the state',
+      sentence: false,
+    });
+    expect(drawn?.testID).toBe('funding.group-lobbying');
+    // The sentences as sent, in the order sent: the organisation and the official, and no one else.
+    expect(drawn?.rows.map((row) => row.line)).toEqual([
+      'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
+      'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
+      'Fixture Road Builders reported spending $90 related to Dana Fixture in 2025.',
+    ]);
+    // A report whose link is not a safe one has no receipt to open.
+    expect(drawn?.rows.map((row) => row.receipt?.label ?? null)).toEqual([
+      'Filings',
+      'Filings',
+      null,
+    ]);
+    drawn?.rows[1]?.receipt?.onPress();
+    expect(opened).toEqual(['lobby-1']);
+    // An empty list is no group: never a "none".
+    expect(presentLobbyingGroup([], t, { onOpenRow: () => undefined })).toEqual({
+      group: null,
+      dropped: 0,
+    });
+
+    // One tap behind a row: the organisation's name, the sentence, where and when it was read.
+    const [, second] = lines;
+    if (second === undefined) throw new Error('no second report');
+    const detail = presentLobbyingRowDetail(second, t, ctx, filedBind);
+    expect(detail).toMatchObject({
+      title: 'Fixture Growers Council',
+      line: 'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
+      through: 'disclosure.example.org. Checked Oct 30.',
+      nameAsFiled: null,
+      committee: null,
+      report: null,
+      share: null,
+    });
+    expect(detail?.links.links).toEqual([
+      { id: '0', label: 'Filings', host: HOST, url: `https://${HOST}/lobbying/lobby-1` },
+    ]);
+    // Every word of the group and of the detail is the organisation's, the official's or the app's.
+    const said = JSON.stringify([drawn, detail]);
+    expect(said).not.toMatch(/lobbyist(?!s to the state)/u);
+  });
+
+  it('a payment keeps its filing one tap away', () => {
+    const [first] = spending.purposes[0]?.rows ?? [];
+    if (first === undefined) throw new Error('no payment');
+    const detail = presentSpendingRowDetail(first, spending.heading, t, filedBind);
+    expect(detail).toMatchObject({
+      open: true,
+      title: 'How the campaign spent, as filed',
+      line: 'Fixture Print Shop: $3,120 for Advertising, Sunday, August 30, 2026.',
+      nameAsFiled: null,
+      filerAsOf: null,
+      through: null,
+      committee: null,
+      report: null,
+      share: null,
+      testID: 'funding.detail',
+    });
+    expect(detail?.links.links).toEqual([
+      {
+        id: '0',
+        label: 'The payments as filed',
+        host: HOST,
+        url: `https://${HOST}/filings/spend-2`,
+      },
+    ]);
+    expect(presentSpendingRowDetail({ ...first, line: newer() }, newer(), t, filedBind)).toBeNull();
+  });
+
+  it('sources lines and groups as sent, unclassified last', () => {
+    const { props, dropped } = presentMoneySources(sources, t, ctx, sourcesBind);
+    expect(dropped).toBe(0);
+    expect(props?.title).toBe('Where the money comes from');
+    expect(props?.lines).toEqual([
+      '72.0% of itemized receipts could be classified.',
+      'Individuals gave $1,842,200 in total.',
+    ]);
+    // One row per sent line in the order sent, the share that ends each sentence in its own
+    // column exactly as the sentence words it; the not-classified share stands last as sent.
+    expect(props?.groups).toEqual([
+      { id: 'health', name: 'Health care', share: '22.0%' },
+      { id: 'education', name: 'Education', share: '17.0%' },
+      { id: 'smaller', name: 'Smaller groups together', share: '5.5%' },
+      { id: 'not_classified', name: 'Not classified', share: '28.0%' },
+    ]);
+    expect(props?.columns).toEqual({ group: 'Group', share: 'Share' });
+    expect(props?.method).toEqual({
+      text: 'Grouped by employer and occupation; some with an AI model.',
+      label: 'How donors are grouped',
+      href: '/how-we-count#sources',
+    });
+    expect(props?.receipt).toEqual({
+      text: 'disclosure.example.org. Checked Oct 30.',
+      url: `https://${HOST}/filings/summary`,
+    });
+    expect(props?.testID).toBe('funding.sources');
+
+    // The order is the server's even when it is not by share, and nothing is added up: no row
+    // for "the rest" and no total appears.
+    const turned = presentMoneySources(
+      { ...sources, groups: [...sources.groups].reverse() },
+      t,
+      ctx,
+      sourcesBind,
+    );
+    expect(turned.props?.groups.map((each) => each.id)).toEqual([
+      'not_classified',
+      'smaller',
+      'education',
+      'health',
+    ]);
+    expect(turned.props?.groups).toHaveLength(sources.groups.length);
+
+    // A sentence that does not end in a share stays whole, with no figure made for it; a line
+    // this build has no words for is left out and counted.
+    const odd = presentMoneySources(
+      {
+        lines: [newer(), ...sources.lines],
+        groups: [
+          { code: 'words', line: line('money.sources_method', {}) },
+          { code: 'newer', line: newer() },
+        ],
+        method: newer(),
+      },
+      t,
+      ctx,
+      { ...sourcesBind, receipt: null },
+    );
+    expect(odd.dropped).toBe(3);
+    expect(odd.props?.lines).toHaveLength(2);
+    expect(odd.props?.groups).toEqual([
+      {
+        id: 'words',
+        name: 'Grouped by employer and occupation; some with an AI model.',
+        share: null,
+      },
+    ]);
+    expect(odd.props?.method.text).toBeNull();
+    expect(odd.props?.receipt).toBeNull();
+  });
+
+  it('null sources draw nothing', () => {
+    expect(presentMoneySources(null, t, ctx, sourcesBind)).toEqual({ props: null, dropped: 0 });
+    // Nothing this build has words for: no block, and every line counted.
+    expect(
+      presentMoneySources(
+        { lines: [newer()], groups: [{ code: 'x', line: newer() }], method: newer() },
+        t,
+        ctx,
+        sourcesBind,
+      ),
+    ).toEqual({ props: null, dropped: 3 });
   });
 });

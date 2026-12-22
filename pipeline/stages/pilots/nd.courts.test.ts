@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ndRules } from '@citizenrun/rules/states/nd';
 import {
   ND_COURT_DISTRICT,
   ND_COURT_JUDICIAL,
@@ -17,10 +18,11 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -277,5 +279,222 @@ describe('North Dakota courts fragment', () => {
     for (const n of [1, 3, 4]) {
       expect(electionDates(judge('South Central', n)), String(n)).toEqual([]);
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder (data/templates/nd, every family's
+// fragment) with the registered module, over the same saved units. Each expected value is written
+// by hand from the fragment, N.D. Const. art. VI, § 8 and N.D.C.C. §§ 29-08-03.1 and 47-32-01 (the
+// powers), § 44-01-03 (the term start) and N.D. Sup. Ct. Admin. R. 6 and 7 (the districts).
+describe('North Dakota statute pass, court', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'nd');
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    statute = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ndRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = statute.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function officeOf(title: string) {
+    const found = officesOf(statute, STATE).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(key: string) {
+    const slug = officeOf(entry(key).title).slug;
+    return statute.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // Every court entry of the state: the fragment's, which the merged folder carries unchanged (the
+  // run keeps only the courts of the captured counties).
+  const courtEntries = () =>
+    fragment.template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
+
+  type PowerRow = readonly [power: string, relevance: number, url: string, citation: string];
+
+  // The district court has original jurisdiction of all causes (art. VI, § 8) and an eviction is
+  // brought in it alone (47-32-01); the Supreme Court sets the uniform bail schedule the district
+  // court applies before a first appearance (29-08-03.1(1)).
+  const DISTRICT: PowerRow[] = [
+    ['bail-and-sentencing', 3, 'https://ndlegis.gov/constit/a06.pdf', 'N.D. Const. art. VI, § 8'],
+    ['housing-court', 3, 'https://ndlegis.gov/cencode/t47c32.pdf', 'N.D.C.C. § 47-32-01'],
+  ];
+  const SUPREME: PowerRow[] = [
+    [
+      'bail-and-sentencing',
+      2,
+      'https://ndlegis.gov/cencode/t29c08.pdf',
+      'N.D.C.C. § 29-08-03.1(1)',
+    ],
+  ];
+
+  // Orders rows by their first column.
+  const byPower = (a: readonly unknown[], b: readonly unknown[]) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const cases: [string, PowerRow[]][] = [
+      ['supreme-court-justice', SUPREME],
+      ['district-judge-east-central-7', DISTRICT],
+      ['district-judge-south-central-3', DISTRICT],
+    ];
+    for (const [key, list] of cases) {
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.relevance, p.source_url]),
+        key,
+      ).toEqual(list.map(([power, relevance, url]) => [power, relevance, url]).sort(byPower));
+      // Each office row carries the entry's own quote, word for word.
+      const own = entry(key)
+        .powers.map((p) => [p.power, p.quote, p.source_url])
+        .sort(byPower);
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.quote, p.source_url]),
+        key,
+      ).toEqual(own);
+    }
+    expect(
+      powersOf('district-judge-east-central-7').find((p) => p.power_id === 'housing-court')?.quote,
+    ).toBe(
+      'An action of eviction to recover the possession of real estate is maintainable in the proper district court when:',
+    );
+    expect(powersOf('supreme-court-justice').map((p) => p.quote)).toEqual([
+      'The supreme court shall establish a uniform bail schedule to apply when an individual has been taken into custody and has not yet appeared before the district court for a violation of a state offense to achieve substantial uniformity of bail in district court.',
+    ]);
+    // Every court entry of the state carries its court's list.
+    const lists = courtEntries().map(
+      (e) =>
+        [e.key, e.powers.map((p) => [p.power, p.relevance, p.source_url, p.citation])] as const,
+    );
+    expect(lists).toHaveLength(56);
+    for (const [key, powers] of lists) {
+      expect(powers, key).toEqual(key === 'supreme-court-justice' ? SUPREME : DISTRICT);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect([...(defaults.get('trial-judge') ?? new Map<string, number>())]).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    // The district judge carries both defaults, each now quoted; housing-court is 3, not the
+    // default's 2, because no other court hears an eviction (47-32-01).
+    const rows = powersOf('district-judge-south-central-3');
+    expect(rows.map((p) => [p.power_id, p.relevance])).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 3],
+    ]);
+    for (const row of rows) {
+      expect(row.quote, row.power_id).not.toBeNull();
+    }
+    // The Supreme Court's type has no default: its one row is the statute's.
+    expect(powersOf('supreme-court-justice').map((p) => [p.power_id, p.relevance])).toEqual([
+      ['bail-and-sentencing', 2],
+    ]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Burleigh (38015) is in the South Central Judicial District and Cass (38017) in the East
+    // Central (Rule 6, § 1(g), (e)); each judgeship is one office of one seat on its union (Rule
+    // 7(a)), with art. VI, § 9's six-year term on the no-party ballot.
+    const setOf = (geoid: string) =>
+      statute.template.template.county_sets
+        .filter((set) => set.counties.includes(geoid))
+        .map((set) => set.id);
+    expect([setOf('38015'), setOf('38017')]).toEqual([
+      ['court-south-central'],
+      ['court-east-central'],
+    ]);
+    for (const [district, label, count] of [
+      ['south-central', 'South Central', 10],
+      ['east-central', 'East Central', 11],
+    ] as const) {
+      const union = `county_union:ND:court-${district}`;
+      expect(
+        officesOf(statute, STATE)
+          .filter((o) => o.district_key === union)
+          .map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.partisan])
+          .sort(byPower),
+        district,
+      ).toEqual(
+        Array.from({ length: count }, (_, i) => [
+          judge(label, i + 1),
+          'trial-judge',
+          1,
+          6,
+          false,
+        ]).sort(byPower),
+      );
+    }
+    expect(
+      statute.expand.districts
+        .filter((d) => d.source_key.startsWith('county_union:ND:court-'))
+        .map((d) => d.source_key)
+        .sort(),
+    ).toEqual(['county_union:ND:court-east-central', 'county_union:ND:court-south-central']);
+  });
+
+  it('no county elects a court of its own', () => {
+    // County courts were abolished (27-05-00.1(1)), so no county government type carries a court
+    // office and no county's unit holds one; every judge sits on the state or a district union.
+    const typeCourts = statute.template.template.government_types.flatMap((g) =>
+      g.offices.filter((o) => COURT_TYPES.has(o.office_type)).map((o) => `${g.key}:${o.key}`),
+    );
+    expect(typeCourts).toEqual([]);
+    for (const county of [BURLEIGH_COUNTY, CASS_COUNTY]) {
+      expect(
+        officesOf(statute, county).filter((o) => COURT_TYPES.has(o.office_type_id)),
+        county,
+      ).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 44-01-03: state and district officers take office on January 1 next after their election.
+    for (const key of [
+      'supreme-court-justice',
+      'district-judge-east-central-7',
+      'district-judge-south-central-3',
+    ]) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+      expect(rule?.citation, key).toBe('N.D.C.C. § 44-01-03');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-01');
+    }
+    for (const e of courtEntries()) {
+      expect(e.term_start?.citation, e.key).toBe('N.D.C.C. § 44-01-03');
+    }
+  });
+
+  it('no court has a retention election', () => {
+    // Art. VI, §§ 7 and 9: justices and district judges are chosen at contested no-party
+    // elections; no section puts a judge to a yes-or-no vote.
+    for (const e of courtEntries()) {
+      expect(e.retention, e.key).toBeNull();
+    }
+    expect(statute.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
+    expect(electionsOf(statute, officeOf(JUSTICE).slug).map((e) => e.kind)).toEqual([
+      'primary',
+      'general',
+      'primary',
+      'general',
+    ]);
   });
 });

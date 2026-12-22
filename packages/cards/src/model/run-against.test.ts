@@ -3,12 +3,18 @@ import {
   FIXTURE_CTX,
   FIXTURE_OFFICE,
   RUN_AGAINST_FIXTURES,
+  runAgainstHolderNonpartisan,
+  runAgainstHolderParty,
+  runAgainstPayUpTo,
+  runAgainstPresident,
 } from '../__fixtures__/office.fixtures.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
+import { runAgainstFitProblems } from '../regions/fit.ts';
 import { dataOf, deadlineOn, modelOf, officeWith, t } from '../regions/testing/support.ts';
 import { officeSourceLines } from '../text/source-line.ts';
 import { runForKicker } from './office-text.ts';
 import { altText, altTextSentences, buildRunAgainstModel } from './run-against.ts';
+import type { RunAgainstData } from './run-against.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
@@ -219,7 +225,9 @@ describe('altText', () => {
     expect(altTextSentences(RUN_AGAINST_FIXTURES.lowConfidence, t, FIXTURE_CTX)[2]).toBe(
       'Pays about $52,900 a year.',
     );
-    expect(sentences({ featuredHolderSince: null })[1]).toBe('Held by Carol Wynn.');
+    // The fixture seat is on a nonpartisan ballot: without a year the canvas says so, and so does this.
+    expect(sentences({ featuredHolderSince: null })[1]).toBe('Carol Wynn, Nonpartisan, holds it.');
+    expect(sentences({ featuredHolderSince: null, partisan: null })[1]).toBe('Held by Carol Wynn.');
     expect(
       sentences({
         payAnnualCents: null,
@@ -256,5 +264,106 @@ describe('altText', () => {
     expect(sentences({ filingDeadline: null, filingStatus: 'no_election' }).at(-1)).toBe(
       'No election is scheduled.',
     );
+  });
+});
+
+describe('the depth cases', () => {
+  const sentencesOf = (data: RunAgainstData): string[] => altTextSentences(data, t, FIXTURE_CTX);
+  /** The data of a fixture with its office changed. */
+  const withOffice = (
+    data: RunAgainstData,
+    overrides: Partial<RunAgainstData['office']>,
+  ): RunAgainstData => ({ ...data, office: { ...data.office, ...overrides } });
+
+  it('alt text names the party', () => {
+    // Where the canvas's holder line names the party, the holder sentence does, in the same words.
+    const noYear = withOffice(runAgainstHolderParty, { featuredHolderSince: null });
+    expect(modelOf(noYear).top.holder?.line2).toBe('Democratic · holder');
+    expect(sentencesOf(noYear)[1]).toBe('Carol Wynn, Democratic, holds it.');
+
+    const green: RunAgainstData['office']['featuredHolderParty'] = {
+      kind: 'party',
+      key: 'green',
+      name: 'Green',
+      lines: [],
+      sourceUrl: 'https://elections.wrencounty.example/roster',
+      asOf: '2026-11-09',
+      stale: false,
+      conflict: false,
+    };
+    const withYear = withOffice(runAgainstHolderParty, { featuredHolderParty: green });
+    expect(modelOf(withYear).top.holder?.line2).toBe('Green · holder since 2019');
+    expect(sentencesOf(withYear)[1]).toBe('Carol Wynn, Green, has held it since 2019.');
+
+    // Where the line has no room for the party, neither names it.
+    expect(modelOf(runAgainstHolderParty).top.holder?.line2).toBe('holder since 2019');
+    expect(sentencesOf(runAgainstHolderParty)[1]).toBe('Held by Carol Wynn since 2019.');
+    expect(modelOf(runAgainstHolderNonpartisan).top.holder?.line2).toBe('holder since 2019');
+    expect(sentencesOf(runAgainstHolderNonpartisan)[1]).toBe('Held by Carol Wynn since 2019.');
+    // A party that sources differ on is said on the page only.
+    const disputed = withOffice(noYear, { featuredHolderParty: { ...green, conflict: true } });
+    expect(sentencesOf(disputed)[1]).toBe('Held by Carol Wynn.');
+  });
+
+  it('a pay known only as its maximum', () => {
+    const model = modelOf(runAgainstPayUpTo);
+    expect(model.big).toEqual({
+      kind: 'figure',
+      value: '$12,000',
+      aboutWord: 'up to',
+      caption: 'a year · about 20 hours a week',
+    });
+    expect(model.facts.map((fact) => fact.label)).toEqual(['Votes to win', 'Days to file']);
+    expect(runAgainstFitProblems(model)).toEqual([]);
+    expect(sentencesOf(runAgainstPayUpTo)[2]).toBe('Pays up to $12,000 a year.');
+    const perMeeting = withOffice(runAgainstPayUpTo, {
+      payMaxCents: 15000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: null,
+    });
+    expect(modelOf(perMeeting).big).toMatchObject({ value: '$150', aboutWord: 'up to' });
+    expect(sentencesOf(perMeeting)[2]).toBe('Pays up to $150 a meeting.');
+    expect(sentencesOf(withOffice(perMeeting, { payMaxPeriod: 'month' }))[2]).toBe(
+      'Pays up to $150 a month.',
+    );
+    expect(sentencesOf(withOffice(perMeeting, { payMaxPeriod: 'day' }))[2]).toBe(
+      'Pays up to $150 per day of service.',
+    );
+  });
+
+  it("president's figure", () => {
+    // With the pay not known the votes take the figure tile: the electoral count under its words.
+    const noPay = withOffice(runAgainstPresident, {
+      payAnnualCents: null,
+      payKind: null,
+      payAmountCents: null,
+      payPeriod: null,
+      fieldMeta: {},
+    });
+    const model = modelOf(noPay);
+    expect(model.big).toEqual({
+      kind: 'figure',
+      value: '270',
+      aboutWord: null,
+      caption: 'electoral votes win it',
+    });
+    expect(model.facts[0]).toMatchObject({ kind: 'phrase', label: 'Pay' });
+    expect(runAgainstFitProblems(model, { kickerHoldsData: true })).toEqual([]);
+    expect(sentencesOf(noPay)).toContain('270 electoral votes win it.');
+    expect(sentencesOf(noPay)).not.toContain('Votes to win not known yet.');
+
+    // The President's pay is known, so the pay is the figure and the votes are a fact. A fact
+    // tile's label has no room for the catalog's words, so the tile keeps the votes to win: the
+    // canvas never draws a line cut, and the alt text says what the canvas shows.
+    const president = modelOf(runAgainstPresident);
+    expect(president.big).toMatchObject({ value: '$400,000', caption: 'a year · full time' });
+    expect(president.facts[0]).toEqual({
+      kind: 'phrase',
+      phrase: 'not known yet',
+      label: 'Votes to win',
+      dateLine: null,
+    });
+    expect(runAgainstFitProblems(president, { kickerHoldsData: true })).toEqual([]);
+    expect(sentencesOf(runAgainstPresident)).toContain('Votes to win not known yet.');
   });
 });

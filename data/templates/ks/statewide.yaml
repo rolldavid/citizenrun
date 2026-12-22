@@ -62,7 +62,42 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
       quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
       citation: 'K.S.A. 25-202(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0014.html'
+        quote: 'If the governor approves a bill, he shall sign it. If the governor does not approve a bill, the governor shall veto it by returning the bill, with a veto message of the objections, to the house of origin of the bill.'
+        citation: 'Kan. Const. art. 2, § 14(a)'
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_032_0001.html'
+        quote: "The governor, secretary of state and attorney general, or such officers' designee, shall constitute the state board of canvassers. Any two of such members may act for such board."
+        citation: 'K.S.A. 25-3201'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_041_0019a.html'
+        quote: 'The Kansas public disclosure commission shall consist of nine members of whom two shall be appointed by the governor, one by the president of the senate, one by the speaker of the house of representatives, one by the minority leader of the house of representatives, one by the minority leader of the senate, one by the chief justice of the supreme court, one by the attorney general and one by the secretary of state.'
+        citation: 'K.S.A. 25-4119a(c)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+        quote: '(1) Six appointed members, four appointed by the governor subject to confirmation by the senate as provided in K.S.A. 75-4315b, and amendments thereto, one appointed by the president of the senate and one appointed by the speaker of the house of representatives.'
+        citation: 'K.S.A. 74-4905(a)(1)'
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_042_0021a.html'
+        quote: 'There is hereby established the pooled money investment board which shall consist of five members, four of whom shall be appointed by the governor, subject to confirmation by the senate as provided in K.S.A. 75-4315b and amendments thereto.'
+        citation: 'K.S.A. 75-4221a(a)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_006_0001.html'
+        quote: 'There is hereby created the state corporation commission, which shall consist of three members appointed by the governor, subject to confirmation by the senate as provided in K.S.A. 75-4315b, and amendments thereto.'
+        citation: 'K.S.A. 74-601(a)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_006_0001.html'
+        quote: 'There is hereby created the state corporation commission, which shall consist of three members appointed by the governor, subject to confirmation by the senate as provided in K.S.A. 75-4315b, and amendments thereto.'
+        citation: 'K.S.A. 74-601(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -208,7 +243,17 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
       quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
       citation: 'K.S.A. 25-202(a)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_032_0001.html'
+        quote: "The governor, secretary of state and attorney general, or such officers' designee, shall constitute the state board of canvassers. Any two of such members may act for such board."
+        citation: 'K.S.A. 25-3201'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_011_0031.html'
+        quote: 'The secretary of state may adopt rules and regulations, not inconsistent with this act, relating to advance voting ballots and the voting thereof.'
+        citation: 'K.S.A. 25-1131'
     pay: null
     pay_range: null
     benefits: null
@@ -274,7 +319,22 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
       quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
       citation: 'K.S.A. 25-202(a)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_007_0002.html'
+        quote: 'Notwithstanding any provision of law to the contrary, the attorney general shall have concurrent authority with any county or district attorney to prosecute the following crimes when they are part of an alleged course of criminal conduct that occurred in two or more counties:'
+        citation: 'K.S.A. 75-702(c)(2)'
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_032_0001.html'
+        quote: "The governor, secretary of state and attorney general, or such officers' designee, shall constitute the state board of canvassers. Any two of such members may act for such board."
+        citation: 'K.S.A. 25-3201'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_041_0019a.html'
+        quote: 'The Kansas public disclosure commission shall consist of nine members of whom two shall be appointed by the governor, one by the president of the senate, one by the speaker of the house of representatives, one by the minority leader of the house of representatives, one by the minority leader of the senate, one by the chief justice of the supreme court, one by the attorney general and one by the secretary of state.'
+        citation: 'K.S.A. 25-4119a(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -321,9 +381,23 @@ statewide:
         seats: 1
         every: 4
         first: 2022
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001b.html'
+      quote: "At the general election held in 1978 and each four years thereafter, there shall be elected a treasurer for the state of Kansas, whose term of office shall be four years beginning on the second Monday in January next succeeding such treasurer's election."
+      citation: 'K.S.A. 25-101b(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001b.html'
+      quote: "At the general election held in 1978 and each four years thereafter, there shall be elected a treasurer for the state of Kansas, whose term of office shall be four years beginning on the second Monday in January next succeeding such treasurer's election."
+      citation: 'K.S.A. 25-101b(a)'
     schedule: 'ks_quadrennial'
     track_set: 'ks_partisan'
     partisan:
@@ -331,7 +405,17 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
       quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
       citation: 'K.S.A. 25-202(a)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch75/075_042_0021a.html'
+        quote: 'The fifth member shall be the state treasurer.'
+        citation: 'K.S.A. 75-4221a(a)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0005.html'
+        quote: "For purposes of this subsection, retirement system means the Kansas public employees retirement system, the Kansas police and firemen's retirement system and the retirement system for judges; and (3) the state treasurer."
+        citation: 'K.S.A. 74-4905(a)(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -373,9 +457,23 @@ statewide:
         seats: 1
         every: 4
         first: 2022
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch40/040_001_0006.html'
+      quote: "At the general election held in 1978 and each four years thereafter, there shall be elected a commissioner of insurance for the state of Kansas, whose term of office shall be four years beginning on the second Monday in January next succeeding such commissioner's election."
+      citation: 'K.S.A. 40-106(a)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch40/040_001_0006.html'
+      quote: "At the general election held in 1978 and each four years thereafter, there shall be elected a commissioner of insurance for the state of Kansas, whose term of office shall be four years beginning on the second Monday in January next succeeding such commissioner's election."
+      citation: 'K.S.A. 40-106(a)'
     schedule: 'ks_quadrennial'
     track_set: 'ks_partisan'
     partisan:
@@ -383,7 +481,12 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
       quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
       citation: 'K.S.A. 25-202(a)'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch40/040_009_0055.html'
+        quote: 'Any rate filing for the basic coverage required by K.S.A. 40-3401 et seq., and amendments thereto, loss costs filings for workers compensation, and rates for assigned risk plans established by article 21 of chapter 40 of the Kansas Statutes Annotated or rules and regulations established by the commissioner shall require approval by the commissioner before its use by the insurer in this state.'
+        citation: 'K.S.A. 40-955(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -430,7 +533,12 @@ statewide:
     schedule: 'ks_pension_board'
     track_set: 'ks_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch74/074_049_0021.html'
+        quote: "The board shall have the responsibility for the management of the fund and shall discharge the board's duties with respect to the fund solely in the interests of the members and beneficiaries of the system for the exclusive purpose of providing benefits to members and such member's beneficiaries and defraying reasonable expenses of administering the fund and shall invest and reinvest moneys in the fund and acquire, retain, manage, including the exercise of any voting rights and disposal of investments of the fund within the limitations and according to the powers, duties and purposes as prescribed by this section."
+        citation: 'K.S.A. 74-4921(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -500,6 +608,16 @@ legislature:
         source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0004.html'
         quote: 'During the time that any person is a candidate for nomination or election to the legislature and during the term of each legislator, such candidate or legislator shall be and remain a qualified elector who resides in his or her district.'
         citation: 'Kan. Const. art. 2, § 4'
+      - kind: 'registered_voter'
+        value: 'a qualified elector, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0004.html'
+        quote: 'During the time that any person is a candidate for nomination or election to the legislature and during the term of each legislator, such candidate or legislator shall be and remain a qualified elector who resides in his or her district.'
+        citation: 'Kan. Const. art. 2, § 4'
+      - kind: 'registered_voter'
+        value: 'an independent candidate: not affiliated with a party'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0003.html'
+        quote: 'No person who has declared and retains a party affiliation in accordance with K.S.A. 25-3301, and amendments thereto, shall be eligible to accept an independent nomination for any office.'
+        citation: 'K.S.A. 25-303(b)'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'no member of Congress and no civil officer or employee of the United States may be a member of the Legislature'
@@ -552,6 +670,16 @@ legislature:
         source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0004.html'
         quote: 'During the time that any person is a candidate for nomination or election to the legislature and during the term of each legislator, such candidate or legislator shall be and remain a qualified elector who resides in his or her district.'
         citation: 'Kan. Const. art. 2, § 4'
+      - kind: 'registered_voter'
+        value: 'a qualified elector, as a candidate and through the term'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_002_0004.html'
+        quote: 'During the time that any person is a candidate for nomination or election to the legislature and during the term of each legislator, such candidate or legislator shall be and remain a qualified elector who resides in his or her district.'
+        citation: 'Kan. Const. art. 2, § 4'
+      - kind: 'registered_voter'
+        value: 'an independent candidate: not affiliated with a party'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0003.html'
+        quote: 'No person who has declared and retains a party affiliation in accordance with K.S.A. 25-3301, and amendments thereto, shall be eligible to accept an independent nomination for any office.'
+        citation: 'K.S.A. 25-303(b)'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'no member of Congress and no civil officer or employee of the United States may be a member of the Legislature'

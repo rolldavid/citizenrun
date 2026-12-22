@@ -12,6 +12,8 @@ export type DocumentChrome = {
   footer: readonly { href: string; label: string }[];
   /** The default preview: its absolute URL with `?v=` and its alt text. */
   previewImage: { url: string; alt: string };
+  /** Already-escaped HTML written after `</article>` inside `<main>`: a form or its result. */
+  afterArticle?: string;
 };
 
 function footerLink(entry: { href: string; label: string }, currentPath: string): string {
@@ -59,7 +61,7 @@ export function buildDocumentPage(doc: RenderedDocument, chrome: DocumentChrome)
     `<h1>${escapeHtml(doc.title)}</h1>`,
     `<p>${escapeHtml(chrome.effectiveDate)}</p>`,
     doc.bodyHtml,
-    '</article></main>',
+    `</article>${chrome.afterArticle ?? ''}</main>`,
     `<footer>${footer}</footer>`,
     '</body>',
     '</html>',

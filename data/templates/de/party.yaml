@@ -53,7 +53,9 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
-      # O-D: no section of Title 15 fixes when a county committee member's term begins.
+      # O-D: no section of Title 15 or of article V of the Constitution fixes when a county committee
+      # member's term begins, and none states a term: § 101(9) leaves the committee to the party's own
+      # organization.
       term_start: null
       schedule: 'de_party_county_committee'
       track_set: 'de_party_no_filing'
@@ -66,7 +68,10 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
-      # Title 15 states no qualification for a county committee member.
+      # Title 15 states no qualification for a county committee member. Its only words on a party
+      # office qualify other offices: a member of the State Board of Elections (§ 204), a director or
+      # deputy director of a department of elections (§ 217) and the State Election Commissioner
+      # (§ 301(d)) may not hold an elective office or a position of a political party.
       eligibility: []
       job_restrictions: []
       district: null

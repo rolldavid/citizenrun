@@ -10,5 +10,7 @@
 # the Superior Court are appointed by its justices (RSA 499:1). The registers of probate, elected at
 # the state general election (RSA 653:1, V), are county offices of the counties family, not court
 # offices of this one. So this fragment carries no court office, county set or calendar page.
+# The statute pass (D-942) adds none either: no section of RSA 490, 490-F, 491, 493 or 455-A puts a
+# judge before the voters, so no retention contest, judicial district or court term start exists.
 schema_version: 1
 state: 'NH'

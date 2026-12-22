@@ -2,10 +2,35 @@ export { ROUTE_CLASSES, routeClassOf } from './route-classes.ts';
 export type { RouteClass, RouteClassRow } from './route-classes.ts';
 export {
   committeePageMeta,
+  cutAtSentenceEnd,
+  cutAtWord,
+  landingPageMeta,
   measurePageMeta,
   methodPageMeta,
+  notFoundPageMeta,
+  officePageMeta,
+  officePlace,
+  personPageMeta,
   personRecordLine,
+  postPageMeta,
   recordPageMeta,
   topicRecordLine,
+  userPageMeta,
 } from './page-meta.ts';
-export type { MethodPage } from './page-meta.ts';
+export type {
+  MetaOfficeRef,
+  MethodPage,
+  OfficeMetaInput,
+  PageImage,
+  PageMetaContext,
+  PersonMetaInput,
+  PostMetaInput,
+  UserMetaInput,
+} from './page-meta.ts';
+export {
+  ANDROID_CERT_FINGERPRINT_PATTERN,
+  APPLE_APP_LINK_COMPONENTS,
+  appStoreIdFrom,
+  parseAndroidCertFingerprints,
+} from './app-links.ts';
+export type { AppleLinkComponent } from './app-links.ts';

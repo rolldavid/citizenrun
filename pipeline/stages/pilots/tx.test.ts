@@ -6,6 +6,7 @@ import { txRules } from '@citizenrun/rules/states/tx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { officeContests } from '../shared/contests.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -126,7 +127,9 @@ describe('the Texas pilot expansion', () => {
       const district = run.expand.districts.find((d) => d.source_key === districtKey);
       expect(district?.geometry_quality).toBe('parent_fallback');
     }
-    // The row officers the template fixes for every county (the assessor-collector from 10,000).
+    // The row officers the template fixes for every county (the assessor-collector from 10,000),
+    // with the county attorney (Const. art. 5, § 21; Travis has no criminal district attorney,
+    // Gov't Code § 44.001) and the county surveyor (art. 16, § 44(a)).
     expect(
       offices
         .filter(
@@ -139,7 +142,9 @@ describe('the Texas pilot expansion', () => {
       ['county-assessor', 'Travis County Tax Assessor-Collector'],
       ['county-clerk', 'Travis County Clerk'],
       ['county-row-other', 'Travis County District Clerk'],
+      ['county-row-other', 'Travis County Surveyor'],
       ['county-treasurer', 'Travis County Treasurer'],
+      ['district-attorney', 'Travis County Attorney'],
       ['sheriff', 'Travis County Sheriff'],
     ]);
     // The county's courts at law and probate courts stand on its own county union (D-1009), so the
@@ -150,7 +155,7 @@ describe('the Texas pilot expansion', () => {
         .map((o) => [o.title, o.seats, o.district_key, o.placeholder])
         .sort(),
     ).toEqual([['Travis County Justice of the Peace', 1, 'tiger:county:48453', true]]);
-    expect(offices).toHaveLength(11);
+    expect(offices).toHaveLength(13);
   });
 
   it('Hays County follows the cut rule', () => {
@@ -313,9 +318,10 @@ describe('the Texas pilot expansion', () => {
     // Every by-district key of the two counties and Austin is cited. The offices counted are those
     // whose cycle no statute names (D-923): the 27 district courts that sit in the two counties, their
     // three county and probate court offices, the two justice of the peace placeholders, Austin
-    // Community College's trustees, the 53rd district's attorney and the Employees Retirement
-    // System's trustee (no public election), the six library boards (their own date) and the 28
-    // city council placeholders (each city's own date).
+    // Community College's trustees, the 53rd district's attorney, the Travis County Attorney, the
+    // Hays County Criminal District Attorney and the Employees Retirement System's trustee (no
+    // public election), the six library boards (their own date) and the 28 city council
+    // placeholders (each city's own date).
     const noCycle = run.expand.offices.filter((o) =>
       ['trial-judge', 'community-college-board'].includes(o.office_type_id),
     );
@@ -331,7 +337,7 @@ describe('the Texas pilot expansion', () => {
     const noElection = run.expand.offices.filter((o) =>
       ['district-attorney', 'pension-board'].includes(o.office_type_id),
     );
-    expect(noElection).toHaveLength(2);
+    expect(noElection).toHaveLength(4);
     expect(run.expand.counts['election_years_unknown']).toBe(
       noCycle.length + libraries.length + councils.length + noElection.length,
     );
@@ -726,14 +732,21 @@ describe('the merged template expands each family unit', () => {
       [`${county} County Sheriff`, 'sheriff', 1, false],
     ];
     // Delta (under 10,000) has no assessor-collector of its own; Galveston abolished its treasurer.
+    // Every county elects a surveyor (Const. art. 16, § 44(a)); Delta a county attorney (art. 5,
+    // § 21) and Galveston a criminal district attorney (Gov't Code § 44.001).
     expect(rows('counties', DELTA)).toEqual(
-      [...common('Delta'), ['Delta County Treasurer', 'county-treasurer', 1, false] as Row].sort(
-        (a, b) => a[0].localeCompare(b[0]),
-      ),
+      [
+        ...common('Delta'),
+        ['Delta County Attorney', 'district-attorney', 1, false] as Row,
+        ['Delta County Surveyor', 'county-row-other', 1, false] as Row,
+        ['Delta County Treasurer', 'county-treasurer', 1, false] as Row,
+      ].sort((a, b) => a[0].localeCompare(b[0])),
     );
     expect(rows('counties', GALVESTON)).toEqual(
       [
         ...common('Galveston'),
+        ['Galveston County Criminal District Attorney', 'district-attorney', 1, false] as Row,
+        ['Galveston County Surveyor', 'county-row-other', 1, false] as Row,
         ['Galveston County Tax Assessor-Collector', 'county-assessor', 1, false] as Row,
       ].sort((a, b) => a[0].localeCompare(b[0])),
     );
@@ -846,6 +859,229 @@ describe('the merged template expands each family unit', () => {
       RUNOFF_2026,
       PRIMARY_2028,
       '2028-05-23',
+    ]);
+  });
+});
+
+describe('Texas statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units one value the family wrote, worked by hand from its
+  // fragment and the section it quotes.
+  const CODE = (page: string) => `https://tcss.legis.texas.gov/resources/${page}.htm`;
+  const STATE = 'state:TX';
+  const UNITS = {
+    statewide: join(FIXTURE_DIR, 'statewide'),
+    counties: join(FIXTURE_DIR, 'counties'),
+    municipal: join(FIXTURE_DIR, 'municipal'),
+    schools: join(FIXTURE_DIR, 'statute', 'schools'),
+    'special-districts': join(FIXTURE_DIR, 'special-districts'),
+    courts: join(FIXTURE_DIR, 'courts'),
+    party: join(FIXTURE_DIR, 'party'),
+  } as const;
+  type Family = keyof typeof UNITS;
+  type PowerRow = [string, number, string | null, string | null];
+  const runs = new Map<Family, PilotRun>();
+
+  beforeAll(async () => {
+    for (const [family, dir] of Object.entries(UNITS) as [Family, string][]) {
+      runs.set(
+        family,
+        await runPilotExpansion({
+          templatePath: TEMPLATE_PATH,
+          rules: txRules,
+          units: await loadPilotUnits(dir),
+          today: '2026-11-16',
+          now: new Date('2026-11-16T12:00:00.000Z'),
+        }),
+      );
+    }
+  }, 240_000);
+
+  function familyRun(family: Family): PilotRun {
+    const found = runs.get(family);
+    if (found === undefined) {
+      throw new Error(`no run for ${family}`);
+    }
+    return found;
+  }
+
+  function office(family: Family, key: string, title: string) {
+    const found = officesOf(familyRun(family), key).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(family: Family, key: string, title: string): PowerRow[] {
+    const slug = office(family, key, title).slug;
+    return familyRun(family)
+      .expand.officePowers.filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('statewide: the Railroad Commission and the elected retirement trustee', () => {
+    // Nat. Res. Code § 81.051(a): the commission's jurisdiction over wells and pipelines, 3; Util.
+    // Code § 102.001(a): gas utility rates outside the cities that keep their own, 2.
+    expect(powersOf('statewide', STATE, 'Railroad Commissioner')).toEqual([
+      [
+        'oil-gas-permits',
+        3,
+        '(a) The commission has jurisdiction over all: (1) common carrier pipelines defined in Section 111.002 of this code in Texas; (2) oil and gas wells in Texas;',
+        CODE('NR/htm/NR.81'),
+      ],
+      [
+        'utility-rates',
+        2,
+        '(a) The railroad commission has exclusive original jurisdiction over the rates and services of a gas utility: (1) that distributes natural gas or synthetic natural gas in: (A) areas outside a municipality; and (B) areas inside a municipality that surrenders its jurisdiction to the railroad commission under Section 103.003; and',
+        CODE('UT/htm/UT.102'),
+      ],
+    ]);
+    // Gov't Code § 815.003(c), (d): a trustee elected before 31 August 2027 starts on 1 September.
+    const ers = familyRun('statewide').template.template.statewide.find(
+      (e) => e.key === 'ers-elected-trustee',
+    );
+    const rule = ers?.term_start ?? null;
+    expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2027-09-01');
+    expect(rule?.source_url).toBe(CODE('GV/htm/GV.815'));
+  });
+
+  it("counties: the treasurer's investments and the county attorney's prosecutions", () => {
+    const DELTA = 'census:175873';
+    // Local Gov't Code § 116.112(a): the commissioners court directs, the treasurer invests, 2.
+    expect(powersOf('counties', DELTA, 'Delta County Treasurer')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'The commissioners court may direct the county treasurer to withdraw any county funds deposited in a county depository that are not immediately required to pay obligations of the county and invest those funds as provided by this section',
+        CODE('LG/htm/LG.116'),
+      ],
+    ]);
+    // Code Crim. Proc. art. 2A.103(a): the county attorney prosecutes in the county's courts, 3.
+    expect(powersOf('counties', DELTA, 'Delta County Attorney')).toEqual([
+      [
+        'charging-decisions',
+        3,
+        "Each county attorney shall attend the terms of court for trial courts other than district courts in the attorney's county and represent the state in all criminal cases under examination or prosecution in that county.",
+        CODE('CR/htm/CR.2A'),
+      ],
+    ]);
+  });
+
+  it("municipal: Houston's council sets the city's electric rates", () => {
+    // Util. Code § 33.001(a): original jurisdiction over an electric utility's rates, 2 (subject to
+    // the title's limits). The council's eight rows by id.
+    const HOUSTON = 'census:176169';
+    const council = powersOf('municipal', HOUSTON, 'Houston City Council Member, District K');
+    expect(council.find((r) => r[0] === 'utility-rates')).toEqual([
+      'utility-rates',
+      2,
+      'To provide fair, just, and reasonable rates and adequate and efficient services, the governing body of a municipality has exclusive original jurisdiction over the rates, operations, and services of an electric utility in areas in the municipality, subject to the limitations imposed by this title.',
+      CODE('UT/htm/UT.33'),
+    ]);
+    expect(council.map((r) => [r[0], r[1]])).toEqual([
+      ['building-energy-codes', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 3],
+      ['public-health-programs', 2],
+      ['rent-tenant-rules', 2],
+      ['tax-abatements', 3],
+      ['utility-rates', 2],
+      ['zoning-land-use', 3],
+    ]);
+  });
+
+  it('schools: trustees serve without pay, and the State Board sets the curriculum', () => {
+    // Educ. Code § 11.061(d): "The trustees serve without compensation."
+    const SHALLOWATER = 'census:118803';
+    const board = office(
+      'schools',
+      SHALLOWATER,
+      'Shallowater Independent School District Board of Trustees',
+    );
+    expect([board.pay_kind, board.pay_amount_cents, board.pay_period, board.pay_max_cents]).toEqual(
+      ['none', 0, 'year', null],
+    );
+    // Educ. Code § 7.102(c)(4), 2, and § 43.003, 2.
+    expect(powersOf('schools', STATE, 'State Board of Education, District 7')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'The State Board of Education may invest the permanent school fund as authorized by Section 5(f), Article VII, Texas Constitution.',
+        CODE('ED/htm/ED.43'),
+      ],
+      [
+        'state-education-policy',
+        2,
+        'The board shall establish curriculum and graduation requirements.',
+        CODE('ED/htm/ED.7'),
+      ],
+    ]);
+  });
+
+  it("special districts: a utility district's board sets its charges", () => {
+    // Water Code § 49.212(a): the district's charges and fees, 3; § 49.107(b): the levy the voters
+    // authorize, 2; §§ 49.056(b), 49.156(a): employees and depositories, 3.
+    const DENTON_MUD_4 = 'census:218469';
+    const rows = powersOf('special-districts', DENTON_MUD_4, 'Denton County Mud 4 Director');
+    expect(rows.find((r) => r[0] === 'water-supply-rates')).toEqual([
+      'water-supply-rates',
+      3,
+      'A district may adopt and enforce all necessary charges, mandatory fees, or rentals, in addition to taxes, for providing or making available any district facility or service',
+      CODE('WA/htm/WA.49'),
+    ]);
+    expect(rows.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 2, CODE('WA/htm/WA.49')],
+      ['public-employee-bargaining', 3, CODE('WA/htm/WA.49')],
+      ['public-fund-investment', 3, CODE('WA/htm/WA.49')],
+      ['water-supply-rates', 3, CODE('WA/htm/WA.49')],
+    ]);
+  });
+
+  it('courts: the Court of Criminal Appeals sets bail on review, and terms start on 1 January', () => {
+    // Code Crim. Proc. art. 44.04(h), 2 (the trial court sets bail pending appeal).
+    expect(powersOf('courts', STATE, 'Presiding Judge, Court of Criminal Appeals')).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'If the defendant requests bail after a petition for discretionary review has been filed, the Court of Criminal Appeals shall determine the amount of bail.',
+        CODE('CR/htm/CR.44'),
+      ],
+    ]);
+    // Gov't Code § 601.003(a): a judge elected on 3 November 2026 takes office on 1 January 2027.
+    const presiding = familyRun('courts').template.template.statewide.find(
+      (e) => e.key === 'court-of-criminal-appeals-presiding-judge',
+    );
+    const rule = presiding?.term_start ?? null;
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-01');
+    expect(rule?.source_url).toBe(CODE('GV/htm/GV.601'));
+  });
+
+  it("party: the county chair appoints the primary's judges, and no term start is written", () => {
+    // Elec. Code § 171.024(a) and § 32.006(a), each 3, kept and grounded by the pass.
+    const democrats = 'party:TX:48453:democratic';
+    expect(
+      powersOf('party', democrats, 'Travis County Democratic Party County Chair').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['party-nominations', 3, CODE('EL/htm/EL.171')],
+      ['poll-worker-appointments', 3, CODE('EL/htm/EL.32')],
+    ]);
+    // § 171.022(c) starts the term on the 20th day after the runoff, which no rule form states.
+    expect(
+      familyRun('party').template.template.party_committee.offices.map((o) => [
+        o.key,
+        o.term_start,
+      ]),
+    ).toEqual([
+      ['precinct-chair', null],
+      ['county-chair', null],
     ]);
   });
 });

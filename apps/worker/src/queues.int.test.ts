@@ -243,6 +243,7 @@ describe('the queue registry', () => {
       'partitions.ensure': ['stately', 300, 3600, 300, null],
       'filings.poll': ['singleton', 60, 900, 300, null],
       'filings.match': ['singleton', 300, 3600, 7200, 60],
+      'sitemap.build': ['stately', 600, 3600, 3600, 60],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
       'record-reports.export': ['stately', 300, 3600, 600, null],
@@ -748,6 +749,7 @@ describe('the queue registry', () => {
         ['S-filings.poll', '*/5 * * * *', 'skip'],
         ['S-ml.export', '30 10 * * 0', 'once'],
         ['S-models.poll', '7,22,37,52 * * * *', 'skip'],
+        ['S-sitemap.build', '20 8 * * 1', 'once'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
@@ -1069,6 +1071,7 @@ describe('the account job queues and schedules', () => {
         'records.poll',
         'score.issues',
         'score.offices',
+        'sitemap.build',
         'suggestions.build',
       ]);
       for (const schedule of others) {
@@ -2099,6 +2102,87 @@ describe('the training export queue and schedule', () => {
     expect(await enqueue('ml.export', {})).not.toBeNull();
     expect(await enqueue('ml.export', {})).toBeNull();
     expect(await peekQueue('ml.export')).toHaveLength(1);
+  });
+});
+
+describe('the sitemap queue and schedule', () => {
+  it('sitemap.build is registered with its options and its weekly schedule', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) => definition.name === 'sitemap.build');
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('sitemap.build');
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const queue = await boss.getQueue('sitemap.build');
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'stately',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 600,
+      retryDelayMax: 3600,
+      expireInSeconds: 3600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('sitemap.build')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
+
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => schedule.name === 'sitemap.build')
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'sitemap.build',
+          cron: '20 8 * * 1',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(
+        SCHEDULE_REGISTRY.filter((entry) => entry.queue === 'sitemap.build').map(
+          (entry) => entry.id,
+        ),
+      ).toEqual(['S-sitemap.build']);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
   });
 });
 

@@ -6,8 +6,9 @@ import type {
   CommitteeSeatView,
   Logger,
   PersonService,
+  RenderedLine,
 } from '@citizenrun/shared';
-import { parseCommitteeKey, recordShownForScope } from '@citizenrun/shared/record';
+import { line, parseCommitteeKey, recordShownForScope } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { recordScopeOf } from './record-scope.ts';
@@ -45,6 +46,53 @@ export function seatSourceUrl(sourceId: string, committeeKey: string): string | 
   return SEAT_SOURCE_URLS[sourceId] ?? null;
 }
 
+/**
+ * The seat as a sentence: a template per stored role; an `other` seat reads its source's own title,
+ * or as a member's seat when the source gives none.
+ */
+export function seatLine(
+  row: Pick<CommitteeSeatReadRow, 'role' | 'roleAsWritten' | 'name'>,
+): RenderedLine {
+  const committee = row.name;
+  switch (row.role) {
+    case 'chair':
+      return line('record.committee_chair', { committee });
+    case 'vice_chair':
+      return line('record.committee_vice_chair', { committee });
+    case 'ranking_member':
+      return line('record.committee_ranking', { committee });
+    case 'ex_officio':
+      return line('record.committee_ex_officio', { committee });
+    case 'other':
+      return row.roleAsWritten === null
+        ? line('record.committee_member', { committee })
+        : line('record.committee_role', { role: row.roleAsWritten, committee });
+    case 'member':
+      return line('record.committee_member', { committee });
+  }
+}
+
+/**
+ * The period's attendance as sentences (O-N): recorded votes present out of roll calls held, then
+ * the excused absences where the source records them.
+ */
+export function attendanceLines(
+  row: Pick<AttendanceReadRow, 'present' | 'rollCallsHeld' | 'periodFrom' | 'periodTo' | 'excused'>,
+): RenderedLine[] {
+  const lines = [
+    line('record.attendance', {
+      present: row.present,
+      count: row.rollCallsHeld,
+      from: row.periodFrom,
+      to: row.periodTo,
+    }),
+  ];
+  if (row.excused !== null) {
+    lines.push(line('record.attendance_excused', { count: row.excused }));
+  }
+  return lines;
+}
+
 function seatOf(row: CommitteeSeatReadRow, log: Logger): CommitteeSeatView {
   const sources: CommitteeSeatView['sources'] = [];
   for (const sourceId of row.sources) {
@@ -70,6 +118,7 @@ function seatOf(row: CommitteeSeatReadRow, log: Logger): CommitteeSeatView {
     sources,
     conflict: row.conflict,
     checkedAt: row.checkedAt.toISOString(),
+    line: seatLine(row),
   };
 }
 
@@ -99,6 +148,7 @@ function attendanceOf(row: AttendanceReadRow): AttendancePeriod {
     complete: row.complete,
     sourceUrl: row.sourceUrl,
     asOf: row.asOf,
+    lines: attendanceLines(row),
   };
 }
 

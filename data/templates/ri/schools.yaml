@@ -13,6 +13,11 @@
 # the University of Rhode Island and the other public colleges are appointed (§§ 16-97-1, 16-59-2,
 # 16-60-2, 16-60-6, 16-32-2.2), and each superintendent is employed by the school committee
 # (§ 16-2-9(a)(12)), so the fragment has no statewide entry.
+# Statute pass (D-942): the elected committees bargain with their teachers (§ 28-9.3-2(a)) and the
+# council appropriates the money (§ 16-2-21), so bargaining is 2; no committee levies a tax or grants an
+# abatement (chapters 16-2 and 16-7), so those defaults are not carried. No statute read fixes the day a
+# member's term begins (§ 16-2-5 counts terms from the election) or a member's pay, except Woonsocket's,
+# which its council sets (§ 16-2-33) and which sits on a placeholder entry.
 schema_version: 1
 state: 'RI'
 government_types:
@@ -66,7 +71,9 @@ government_types:
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-25.htm'
             quote: 'In the cities of Providence and Cranston the school committee of each city shall employ the superintendent and teachers, have charge and custody of all school buildings and school property, manage and regulate the schools'
             citation: 'R.I. Gen. Laws § 16-2-25'
-        pay: null
+        # Home Rule Charter § 704: compensation fixed by ordinance of the city council (D-942).
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -117,6 +124,11 @@ government_types:
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
             quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
             citation: 'R.I. Gen. Laws § 16-2-9(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
+            quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
+            citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -159,6 +171,11 @@ government_types:
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
             quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
             citation: 'R.I. Gen. Laws § 16-2-9(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
+            quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
+            citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -202,6 +219,11 @@ government_types:
             source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
             quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
             citation: 'R.I. Gen. Laws § 16-2-9(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
+            quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
+            citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
         pay: null
         pay_range: null
         benefits: null

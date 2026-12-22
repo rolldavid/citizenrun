@@ -9,7 +9,9 @@
 # county central committee at all. No section says how a committee's members or its chair are
 # chosen, how many members there are or how long they serve, and no section names a precinct party
 # office. The selection is the party's own (D-318): the county chair and the committee members are
-# the offices, with no election and no filing.
+# the offices, with no election and no filing. Neither Title 26 nor the Constitution's article III
+# states a qualification for a county chair or a committee member or the day either's term begins,
+# so the entries carry no eligibility row and no term start.
 schema_version: 1
 state: 'OK'
 party_committee:
@@ -51,6 +53,8 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no section of Title 26 fixes when a county chair's or a committee member's term begins.
+      term_start: null
       schedule: 'ok_party_county_central_committee'
       track_set: 'ok_party_no_filing'
       partisan:
@@ -81,6 +85,8 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no section of Title 26 fixes when a county chair's or a committee member's term begins.
+      term_start: null
       schedule: 'ok_party_county_central_committee'
       track_set: 'ok_party_no_filing'
       partisan:

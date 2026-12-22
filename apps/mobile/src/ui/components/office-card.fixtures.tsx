@@ -1,12 +1,16 @@
 import { carouselHeaderLine, officeShareHeaderLine } from '@citizenrun/cards';
+import type { FeedItem, OfficeSummary } from '@citizenrun/shared';
 
+import { OFFICE_DEPTH_FIXTURES } from '@/ui/present/office-summary.fixtures';
 import type { ColorToken } from '@/ui/tokens';
 
 import {
   FIXTURE_DANA,
+  FIXTURE_DISTRICT_REASON,
   FIXTURE_LONG_NOTE,
   FIXTURE_OFFICE_SHARE_POST,
   FIXTURE_SHARE_NOTE,
+  fixtureItemCommon,
   officeShare,
   results,
   sleeperWin,
@@ -63,6 +67,21 @@ const SHARED = {
     href: `/u/${FIXTURE_DANA.handle}`,
   },
 } as const;
+
+/** An office as the feed item of its office card, so the fixture draws the canvas the feed builds. */
+function officeItem(position: number, office: OfficeSummary): FeedItem {
+  return {
+    ...fixtureItemCommon(position, `office:${office.id}`, FIXTURE_DISTRICT_REASON),
+    type: 'run_against',
+    office,
+    featuredPerson: office.featuredOfficeholder,
+    lastResult: null,
+  };
+}
+
+/** The County Council seat whose pay is known only as its maximum, and the President. */
+const PAY_UP_TO_ITEM = officeItem(3, OFFICE_DEPTH_FIXTURES.payUpTo);
+const PRESIDENT_ITEM = officeItem(4, OFFICE_DEPTH_FIXTURES.president);
 
 export const STATES = {
   known: {
@@ -194,6 +213,33 @@ export const STATES = {
     header: { ...KNOWN.header, position: carouselHeaderLine(null, null, 2, 6, fixtureT()) },
     actions: actions('gallery.office-card-with-position-actions'),
     testID: 'gallery.office-card-with-position',
+  },
+  // The pay itself is not known: the canvas and the cost line say the most the law allows, after
+  // "up to" (D-317).
+  payUpTo: {
+    ...KNOWN,
+    header: { ...KNOWN.header, illustration: 'city-council', match: null },
+    canvas: <FixtureCanvas item={PAY_UP_TO_ITEM} pageIndex={0} />,
+    altText: fixtureAltText(PAY_UP_TO_ITEM, 0),
+    href: '/office/fixture-county-council-district-2',
+    costLine: 'Pays up to $12,000 a year. $50 to file.',
+    itemKey: 'fixture-office-7',
+    actions: actions('gallery.office-card-pay-up-to-actions'),
+    testID: 'gallery.office-card-pay-up-to',
+  },
+  // The President of an invented nation: the pay is known, and neither a filing date nor a fee is.
+  president: {
+    ...KNOWN,
+    header: { illustration: 'us-president', reason: 'Popular across the country', match: null },
+    canvas: <FixtureCanvas item={PRESIDENT_ITEM} pageIndex={0} />,
+    altText: fixtureAltText(PRESIDENT_ITEM, 0),
+    href: '/office/fixture-president',
+    closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+    costLine: null,
+    source: { confidence: 'high', text: 'example.test. Checked Mon, Nov 9.', onPress: press },
+    itemKey: 'fixture-office-8',
+    actions: actions('gallery.office-card-president-actions'),
+    testID: 'gallery.office-card-president',
   },
 } as const satisfies Readonly<Record<string, OfficeCardProps>>;
 

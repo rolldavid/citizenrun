@@ -31,6 +31,7 @@ import type {
   Me,
   NotificationSettings,
   RecordAgeSignalBody,
+  RecordAppEventsBody,
   RecordConsentBody,
   RegisterPushTokenBody,
   RequestExportBody,
@@ -716,6 +717,86 @@ export function useGetMyDistricts<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getRecordAppEventsUrl = () => {
+  return `/v1/me/events`;
+};
+
+export const recordAppEvents = async (
+  recordAppEventsBody: RecordAppEventsBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRecordAppEventsUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(recordAppEventsBody),
+  });
+};
+
+export const getRecordAppEventsMutationKey = () => ['recordAppEvents'] as const;
+
+export const getRecordAppEventsMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recordAppEvents>>,
+    TError,
+    RecordAppEventsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recordAppEvents>>,
+  TError,
+  RecordAppEventsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRecordAppEventsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recordAppEvents>>,
+    RecordAppEventsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return recordAppEvents(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RecordAppEventsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recordAppEvents>>
+>;
+export type RecordAppEventsMutationBody = RecordAppEventsBody;
+export type RecordAppEventsMutationError = ErrorType<ErrorEnvelope>;
+export type RecordAppEventsMutationVariables = { data: RecordAppEventsBody };
+
+export const useRecordAppEvents = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof recordAppEvents>>,
+      TError,
+      RecordAppEventsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof recordAppEvents>>,
+  TError,
+  RecordAppEventsMutationVariables,
+  TContext
+> => {
+  return useMutation(getRecordAppEventsMutationOptions(options), queryClient);
+};
 export const getRequestExportUrl = () => {
   return `/v1/me/export`;
 };

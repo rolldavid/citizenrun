@@ -11,18 +11,22 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ksRules } from '@citizenrun/rules/states/ks';
 import { ksHolidays } from '@citizenrun/rules/states/ks/holidays';
 import { ksStatewidePart } from '@citizenrun/rules/states/ks/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -412,5 +416,234 @@ describe('KS statewide family', () => {
       ['tiger:sldu:20001', 1, 'ks_legislature', senate, 'A', 4],
       ['tiger:sldu:20040', 1, 'ks_legislature', senate, 'A', 4],
     ]);
+  });
+});
+
+describe('Kansas statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ks');
+  const CONST = (article: number, section: number) =>
+    `https://www.ksrevisor.gov/kanconst/093_${String(article).padStart(3, '0')}_${String(section).padStart(4, '0')}.html`;
+  const KSA = (page: string) => `https://www.ksrevisor.gov/statutes/chapters/${page}.html`;
+  const CANVASSERS = KSA('ch25/025_032_0001');
+  const DISCLOSURE = KSA('ch25/025_041_0019a');
+  const KPERS_BOARD = KSA('ch74/074_049_0005');
+  const POOLED_MONEY = KSA('ch75/075_042_0021a');
+  const COMMISSION = KSA('ch74/074_006_0001');
+  const TRUSTEES_KEY = 'kpers-board-member-elected-trustees';
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ksRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor signs or vetoes every bill (Kan. Const. art. 2, § 14(a)); sits with the
+    // Secretary of State and the Attorney General on the state board of canvassers, any two of
+    // whom may act (K.S.A. 25-3201); and appoints two of the nine members of the public disclosure
+    // commission (25-4119a(c)), four of the nine KPERS trustees (74-4905(a)(1)), four of the five
+    // members of the pooled money investment board (75-4221a(a)) and the three members of the
+    // state corporation commission (74-601(a)), which sets electric rates (66-101b) and makes the
+    // well rules (55-152).
+    expect(summary('governor')).toEqual([
+      ['election-administration', 2, CANVASSERS],
+      ['election-rules-enforcement', 1, DISCLOSURE],
+      ['oil-gas-permits', 1, COMMISSION],
+      ['pension-investment', 1, KPERS_BOARD],
+      ['public-fund-investment', 1, POOLED_MONEY],
+      ['state-legislation', 2, CONST(2, 14)],
+      ['utility-rates', 1, COMMISSION],
+    ]);
+    // The Secretary of State canvasses with the Governor and the Attorney General and writes the
+    // rules on advance voting (25-1131); the county election officer conducts each county's
+    // elections (25-126(b)), so neither is the Secretary's alone.
+    expect(summary('secretary-of-state')).toEqual([
+      ['election-administration', 2, CANVASSERS],
+      ['election-rules-enforcement', 2, KSA('ch25/025_011_0031')],
+    ]);
+    // The Attorney General prosecutes multi-county crimes concurrently with the county and district
+    // attorneys (75-702(c)(2)).
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 2, KSA('ch75/075_007_0002')],
+      ['election-administration', 2, CANVASSERS],
+      ['election-rules-enforcement', 1, DISCLOSURE],
+    ]);
+    // The Treasurer is the fifth member of the pooled money investment board (75-4221a(a)) and one
+    // of the nine KPERS trustees (74-4905(a)(3)).
+    expect(summary('state-treasurer')).toEqual([
+      ['pension-investment', 2, KPERS_BOARD],
+      ['public-fund-investment', 2, POOLED_MONEY],
+    ]);
+    // The Commissioner approves the rates of the lines 40-955(c) names before they are used.
+    expect(summary('commissioner-of-insurance')).toEqual([
+      ['insurance-rate-review', 3, KSA('ch40/040_009_0055')],
+    ]);
+    // The KPERS board manages, invests and reinvests the fund (74-4921(2)).
+    expect(summary(TRUSTEES_KEY)).toEqual([['pension-investment', 3, KSA('ch74/074_049_0021')]]);
+    // The Lieutenant Governor assists the Governor (art. 1, § 12) and holds no power an id names;
+    // the type has no defaults, so the office has no rows.
+    expect(powerRows('lieutenant-governor')).toEqual([]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers.map((e) => e.key)).toEqual([
+      'governor',
+      'secretary-of-state',
+      'attorney-general',
+      'state-treasurer',
+      'commissioner-of-insurance',
+      TRUSTEES_KEY,
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Attorney General's wage-law default is not carried: chapter 75, article 7 grants no such
+    // power, and the secretary of labor decides wage claims (K.S.A. 44-322a).
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(summary('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
+    // The Secretary of State's two defaults of 3 are 2: the county election officers and the board
+    // of canvassers share them. The Treasurer's investment default of 3 is 2: a board of five
+    // decides. The Commissioner's default of 2 is 3: the Commissioner decides.
+    expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 3],
+    ]);
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    expect([...(defaults.get('insurance-commissioner') ?? [])]).toEqual([
+      ['insurance-rate-review', 2],
+    ]);
+    // The chambers write no powers, so they keep their type's national defaults: the Constitution
+    // grants them no power an id names beyond lawmaking (impeachment, art. 2, § 27, has none).
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    expect([...(defaults.get('state-house') ?? [])]).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. 2, § 4: a qualified elector residing in the district, as a candidate and through the
+    // term; art. 2, § 5: no member of Congress and no federal officer or employee. The chamber's
+    // own registered_voter rows set the kind, so the state's common independent-candidate row of
+    // K.S.A. 25-303(b) is carried in the chamber itself; the common row of 25-202(c) is the
+    // state's.
+    const expected = [
+      [
+        'residency',
+        'a qualified elector who resides in the district, as a candidate and through the term',
+        CONST(2, 4),
+      ],
+      ['registered_voter', 'a qualified elector, as a candidate and through the term', CONST(2, 4)],
+      [
+        'registered_voter',
+        'an independent candidate: not affiliated with a party',
+        KSA('ch25/025_003_0003'),
+      ],
+      [
+        'outside_employment_ban',
+        'no member of Congress and no civil officer or employee of the United States may be a member of the Legislature',
+        CONST(2, 5),
+      ],
+      [
+        'other',
+        'a candidate may not file both as a party candidate in the primary and as an independent in the general election that follows',
+        KSA('ch25/025_002_0002'),
+      ],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      const shape = chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+      expect(shape, type).toEqual(expected);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // K.S.A. 25-101b(a) and 40-106(a): four-year terms "beginning on the second Monday in January
+    // next succeeding" the election, for the Treasurer and the Commissioner of Insurance.
+    const rule = { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 };
+    for (const [key, citation, page] of [
+      ['state-treasurer', 'K.S.A. 25-101b(a)', KSA('ch25/025_001_0001b')],
+      ['commissioner-of-insurance', 'K.S.A. 40-106(a)', KSA('ch40/040_001_0006')],
+    ] as const) {
+      const entry = mergedEntry(key);
+      expect(
+        [entry.term_start?.value, entry.term_start?.citation, entry.term_start?.source_url],
+        key,
+      ).toEqual([rule, citation, page]);
+      expect([entry.term_years?.value, entry.term_years?.citation], key).toEqual([4, citation]);
+    }
+    // Elected on 3 November 2026, the Treasurer takes office on Monday 11 January 2027, as does the
+    // Governor under art. 1, § 1 (the wave's rule, unchanged).
+    const treasurer = mergedEntry('state-treasurer').term_start?.value;
+    expect(treasurer === undefined ? null : termStartDate(treasurer, 2026)).toBe('2027-01-11');
+    const governor = mergedEntry('governor').term_start?.value;
+    expect(governor === undefined ? null : termStartDate(governor, 2026)).toBe('2027-01-11');
+    // Art. 2, § 2: "the second Monday of January of the year following election": a senator
+    // elected on 7 November 2028 takes office on Monday 8 January 2029.
+    const senate = merged.template.template.legislature.find(
+      (c) => c.office_type === 'state-senate',
+    )?.term_start;
+    expect([senate?.citation, senate?.source_url]).toEqual([
+      'Kan. Const. art. 2, § 2',
+      CONST(2, 2),
+    ]);
+    expect(senate === undefined || senate === null ? null : termStartDate(senate.value, 2028)).toBe(
+      '2029-01-08',
+    );
+    // K.S.A. 74-4905(b)(1) gives the elected trustees four-year terms and no starting day.
+    expect(mergedEntry(TRUSTEES_KEY).term_start ?? null).toBeNull();
   });
 });

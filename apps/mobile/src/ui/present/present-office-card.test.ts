@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { OfficeActions, OfficeEntry } from '@/lib/view-models/common.types';
 import { closingLineText } from '@/ui/components/deadline-line';
 
+import { OFFICE_DEPTH_FIXTURES } from './office-summary.fixtures';
 import { presentLastResult } from './present-last-result';
 import { presentOfficeCard } from './present-office-card';
 import type { OfficeCardContext } from './present-office-card';
@@ -377,6 +378,63 @@ describe('presentOfficeCard', () => {
     expect(
       present({ filingDeadline: { date: '2027-02-05', time: null, timezone: null } }).closingLine,
     ).toBe('Filing closes Feb 5, 2027. Confirm with your election office.');
+  });
+
+  it('payUpTo and president states render the line', () => {
+    // The maximum is said in the cost line, before what it costs to file: never as the pay.
+    const upTo = present(OFFICE_DEPTH_FIXTURES.payUpTo);
+    expect(upTo.costLine).toBe('Pays up to $12,000 a year. $50 to file.');
+    expect(upTo.header.illustration).toBe('city-council');
+    // The card stands on the maximum's proof, which is what its canvas shows.
+    expect(upTo.source).toMatchObject({ confidence: 'high', text: 'High confidence · Sources' });
+    // The President: the pay is known and the fee is not, so there is no cost line.
+    const president = present(OFFICE_DEPTH_FIXTURES.president);
+    expect(president.costLine).toBeNull();
+    expect(president.header.illustration).toBe('us-president');
+    expect(president.closingLine).toBe(
+      'Filing deadline not known yet. Confirm with your election office.',
+    );
+  });
+
+  it('the cost line of a pay maximum', () => {
+    const none = { payAnnualCents: null, payAmountCents: null, payPeriod: null, payKind: null };
+    const costOf = (over: Partial<OfficeSummary>) => present({ ...none, ...over }).costLine;
+    const max = { payMaxCents: 15_000, payMaxPeriod: 'meeting' } as const;
+    expect(costOf({ ...max, filingFeeCents: 5000, costToRunCents: 120000 })).toBe(
+      'Pays up to $150 a meeting. $50 to file. About $1,200 to run.',
+    );
+    expect(costOf({ ...max, payMaxPeriod: 'month', filingFeeCents: 0 })).toBe(
+      'Pays up to $150 a month. No filing fee.',
+    );
+    expect(costOf({ ...max, payMaxPeriod: 'day', filingFeeCents: null })).toBe(
+      'Pays up to $150 per day of service.',
+    );
+    // A maximum with no period is not said; with no fee either there is no line.
+    expect(costOf({ ...max, payMaxPeriod: null, filingFeeCents: null })).toBeNull();
+    expect(costOf({ filingFeeCents: 5000 })).toBe('$50 to file.');
+    // A pay that is known beats its maximum: the canvas shows the pay, and the line only the cost.
+    expect(present({ ...max, payMaxPeriod: 'year', filingFeeCents: 5000 }).costLine).toBe(
+      '$50 to file.',
+    );
+    expect(costOf({ ...max, payKind: 'none', filingFeeCents: 5000 })).toBe('$50 to file.');
+  });
+
+  it('the source row stands on the maximum where the canvas shows it', () => {
+    const none = { payAnnualCents: null, payAmountCents: null, payPeriod: null, payKind: null };
+    const max = { payMaxCents: 1_200_000, payMaxPeriod: 'year' } as const;
+    const sourceOf = (over: Partial<OfficeSummary>, fieldMeta: OfficeSummary['fieldMeta']) =>
+      present({ ...over, fieldMeta }).source.confidence;
+    expect(
+      sourceOf({ ...none, ...max }, { payMaxCents: proof('low'), filingDeadline: proof('high') }),
+    ).toBe('low');
+    // The pay's own proofs are of a value the canvas does not show here.
+    expect(
+      sourceOf({ ...none, ...max }, { payAnnualCents: proof('low'), payMaxCents: proof('high') }),
+    ).toBe('high');
+    // With the pay known, the maximum's proof does not count.
+    expect(sourceOf(max, { payAnnualCents: proof('high'), payMaxCents: proof('low') })).toBe(
+      'high',
+    );
   });
 
   it('source row confidence', () => {

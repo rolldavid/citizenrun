@@ -11,16 +11,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { akRules } from '@citizenrun/rules/states/ak';
 import { akHolidays } from '@citizenrun/rules/states/ak/holidays';
 import { akSpecialDistrictsPart } from '@citizenrun/rules/states/ak/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { templateOfficeEntries } from '../../templates/validate.ts';
 import { titleCaseUnitName } from '../base/listing.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -289,5 +292,83 @@ describe('Alaska special districts on saved units', () => {
         ].includes(o.office_type_id),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('Alaska statute pass, special-district', () => {
+  // The merged folder with the state's composed rules, over this family's saved units. Alaska has
+  // no special district whose board the voters elect: the housing authorities' boards are appointed
+  // (AS 18.55.996(d)) and the two other listed districts are placeholders (a joint action agency's
+  // board is the forming utilities' agreement's, AS 42.45.310(d); a solid waste authority's is its
+  // enabling ordinance's, AS 29.35.875(a)). So no entry of this family's types exists to carry a
+  // statute power, a term start, statute pay or a maximum, and the pass's cases assert that.
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ak');
+  const FAMILY_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES['special-districts']);
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: akRules,
+      units: await loadPilotUnits(SAVED),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('no special-district board is elected, so no entry of the family awaits statute values', () => {
+    const template = merged.template.template;
+    expect(
+      template.special_districts.map((b) => [b.key, b.elected.value, b.offices.length]),
+    ).toEqual([['regional-housing-authority', false, 0]]);
+    expect(template.special_districts[0]?.elected.citation).toBe('AS 18.55.996(d)');
+    expect(
+      templateOfficeEntries(template)
+        .filter((e) => FAMILY_TYPES.has(e.entry.office_type))
+        .map((e) => e.path),
+    ).toEqual([]);
+  });
+
+  it('the appointed housing authority carries no office, powers, pay or maximum on the merged folder', () => {
+    // AS 18.55.996(d): the association's governing body appoints the five commissioners.
+    expect(officesOf(merged, COOK_INLET_RHA)).toEqual([]);
+  });
+
+  it('a placeholder district keeps no statute power, pay or maximum: its type has no defaults', async () => {
+    // special-district-other has no row in data/relevance-defaults.yaml, and no template entry
+    // gives the placeholder powers, so it has no office_powers rows (PIPE-data-relevance).
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect(defaults.has('special-district-other')).toBe(false);
+    for (const key of [SEAPA, SOLID_WASTE]) {
+      const offices = officesOf(merged, key);
+      expect(
+        offices.map((o) => [
+          o.office_type_id,
+          o.placeholder,
+          o.pay_kind,
+          o.pay_amount_cents,
+          o.pay_period,
+          o.pay_max_cents,
+          o.pay_max_period,
+        ]),
+        key,
+      ).toEqual([['special-district-other', true, null, null, null, null, null]]);
+      const slugs = new Set(offices.map((o) => o.slug));
+      expect(
+        merged.expand.officePowers.filter((p) => slugs.has(p.office_key)),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('no office of a special-district type on the saved units carries statute powers or pay', () => {
+    const familyOffices = merged.expand.offices.filter((o) => FAMILY_TYPES.has(o.office_type_id));
+    expect(familyOffices.map((o) => [o.jurisdiction_key, o.placeholder])).toEqual([
+      [SEAPA, true],
+      [SOLID_WASTE, true],
+    ]);
+    const slugs = new Set(familyOffices.map((o) => o.slug));
+    expect(merged.expand.officePowers.filter((p) => slugs.has(p.office_key))).toEqual([]);
   });
 });

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { deRules } from '@citizenrun/rules/states/de';
 import {
   DE_COUNTY_MIDTERM_YEAR,
   DE_COUNTY_PARTISAN,
@@ -15,12 +16,15 @@ import {
   deCountiesPart,
 } from '@citizenrun/rules/states/de/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -350,13 +354,14 @@ describe('Delaware counties fragment', () => {
       return rule === null || rule === undefined ? null : termStartDate(rule.value, year);
     };
     // 9 Del. C. § 1111(a): the first Tuesday in January; § 1141(e): the first Wednesday in
-    // November; § 4103(a), § 7002(a) and § 9601: the first Tuesday in January.
+    // November; § 4103(a), § 7002(a) and § 9601: the first Tuesday in January; Del. Const.
+    // art. III, § 24: the first Tuesday in January for the officers art. III, § 22 makes elective.
     expect(start('new-castle-county-executive', 2028)).toBe('2029-01-02');
     expect(start('new-castle-county-council-district-1', 2026)).toBe('2026-11-04');
     expect(start('kent-county-levy-court-district-2', 2026)).toBe('2027-01-05');
     expect(start('sussex-county-council-district-4', 2026)).toBe('2027-01-05');
     expect(start('kent-county-recorder-of-deeds', 2026)).toBe('2027-01-05');
-    expect(start('sussex-county-sheriff', 2026)).toBeNull();
+    expect(start('sussex-county-sheriff', 2026)).toBe('2027-01-05');
   });
 
   it('every county unit gets an office', () => {
@@ -371,5 +376,254 @@ describe('Delaware counties fragment', () => {
         key,
       ).toEqual([]);
     }
+  });
+});
+
+const code = (path: string) => `https://delcode.delaware.gov/${path}/index.html`;
+
+/** A power row as [power id, relevance, source_url, citation]. */
+type PowerRow = [string, number, string, string];
+
+const BUILDING: PowerRow = ['building-energy-codes', 2, code('title16/c076'), '16 Del. C. § 7601'];
+
+const NEW_CASTLE_COUNCIL_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, code('title9/c026/sc01'), '9 Del. C. § 2601(a)'],
+  BUILDING,
+  ['property-tax-levy', 3, code('title9/c011/sc04'), '9 Del. C. § 1158(a)'],
+  ['public-employee-bargaining', 2, code('title9/c011/sc04'), '9 Del. C. § 1162(a)'],
+  ['assessment-appeals', 1, code('title9/c013/sc05'), '9 Del. C. § 1371A(1)a.'],
+];
+
+const NEW_CASTLE_EXECUTIVE_POWERS: readonly PowerRow[] = [
+  ['property-tax-levy', 2, code('title9/c011/sc03'), '9 Del. C. § 1131(b)'],
+  ['public-employee-bargaining', 2, code('title9/c011/sc04'), '9 Del. C. § 1162(b)'],
+  ['public-fund-investment', 2, code('title9/c013/sc05'), '9 Del. C. § 1371(9)'],
+  ['assessment-appeals', 1, code('title9/c013/sc05'), '9 Del. C. § 1371A(1)b.'],
+];
+
+const KENT_LEVY_COURT_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, code('title9/c049/sc01'), '9 Del. C. § 4901(a)'],
+  BUILDING,
+  ['property-tax-levy', 3, code('title9/c041/sc02'), '9 Del. C. § 4110(b)(1)'],
+  ['public-fund-investment', 2, code('title9/c041/sc02'), '9 Del. C. § 4122'],
+  ['assessment-appeals', 1, code('title9/c041/sc02'), '9 Del. C. § 4125(a)'],
+];
+
+const SUSSEX_COUNCIL_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, code('title9/c069/sc01'), '9 Del. C. § 6902(a)'],
+  BUILDING,
+  ['property-tax-levy', 3, code('title9/c070'), '9 Del. C. § 7001(a)'],
+  ['public-employee-bargaining', 2, code('title9/c070'), '9 Del. C. § 7006(c)'],
+  ['public-fund-investment', 2, code('title9/c070'), '9 Del. C. § 7004(c)(9)'],
+  ['assessment-appeals', 1, code('title9/c070'), '9 Del. C. § 7004(e)(1)'],
+];
+
+describe('Delaware statute pass, county', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'de');
+  let mergedTemplate: StateTemplate;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    mergedTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/de'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: deRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function countyEntries(): OfficeEntry[] {
+    return mergedTemplate.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices);
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = countyEntries().filter((o) => o.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(unit: string, title: string): OfficeEntry {
+    const slug = mergedOffice(unit, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    return mergedEntry(ref?.template_key ?? '');
+  }
+
+  function powerRows(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion orders an office's rows by power id, not by the entry's order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [NEW_CASTLE, 'New Castle County Executive', NEW_CASTLE_EXECUTIVE_POWERS],
+      [NEW_CASTLE, 'New Castle County Council President', NEW_CASTLE_COUNCIL_POWERS],
+      [NEW_CASTLE, 'New Castle County Council Member, District 7', NEW_CASTLE_COUNCIL_POWERS],
+      [KENT, 'Kent County Levy Court Commissioner, At-Large', KENT_LEVY_COURT_POWERS],
+      [KENT, 'Kent County Levy Court Commissioner, District 3', KENT_LEVY_COURT_POWERS],
+      [SUSSEX, 'Sussex County Council Member, District 2', SUSSEX_COUNCIL_POWERS],
+    ];
+    for (const [unit, title, powers] of expected) {
+      const entry = entryOf(unit, title);
+      expect(
+        entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]),
+        title,
+      ).toEqual(powers);
+      const rows = powerRows(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.source_url]),
+        title,
+      ).toEqual(powers.map(([id, relevance, url]) => [id, relevance, url]).sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(entry.powers.map((p) => [p.power, p.quote, p.source_url]).sort(byPower));
+    }
+    expect(
+      powerRows(KENT, 'Kent County Levy Court Commissioner, District 3').find(
+        (r) => r.power_id === 'assessment-appeals',
+      )?.quote,
+    ).toBe('The Levy Court shall appoint one member from each of the Levy Court Districts.');
+    expect(
+      powerRows(SUSSEX, 'Sussex County Council Member, District 2').find(
+        (r) => r.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'This grant of power includes the power to fix the tax rate upon the assessed valuation of all real property in Sussex County subject to assessment by the County.',
+    );
+    // Each county's governing body carries its own county's sections, and no other county's.
+    const bodies = countyEntries().filter((o) => o.office_type === 'county-commission');
+    const lists: [string, number, readonly PowerRow[]][] = [
+      ['^New Castle County$', 13, NEW_CASTLE_COUNCIL_POWERS],
+      ['^Kent County$', 7, KENT_LEVY_COURT_POWERS],
+      ['^Sussex County$', 5, SUSSEX_COUNCIL_POWERS],
+    ];
+    for (const [pattern, count, powers] of lists) {
+      const own = bodies.filter((o) => o.applies_to?.name_pattern === pattern);
+      expect(own, pattern).toHaveLength(count);
+      for (const entry of own) {
+        expect(
+          entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]),
+          entry.key,
+        ).toEqual(powers);
+      }
+    }
+    expect(bodies).toHaveLength(25);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // A governing body's default that no section read grants it is not carried.
+    const dropped = [
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'police-jail-budget',
+      'public-health-programs',
+      'local-transport-funding',
+    ];
+    for (const [unit, title] of [
+      [NEW_CASTLE, 'New Castle County Council Member, District 1'],
+      [KENT, 'Kent County Levy Court Commissioner, District 2'],
+      [SUSSEX, 'Sussex County Council Member, District 5'],
+    ] as const) {
+      const rows = powerRows(unit, title);
+      for (const id of dropped) {
+        expect(defaults.get('county-commission')?.has(id), id).toBe(true);
+        expect(
+          rows.map((r) => r.power_id),
+          `${title} ${id}`,
+        ).not.toContain(id);
+      }
+      expect(
+        rows.every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // Kent's Levy Court: no section read sets the pay of the county's workers.
+    expect(defaults.get('county-commission')?.has('public-employee-bargaining')).toBe(true);
+    expect(
+      powerRows(KENT, 'Kent County Levy Court Commissioner, At-Large').map((r) => r.power_id),
+    ).not.toContain('public-employee-bargaining');
+    // The sheriffs have no statute row (no id names serving the courts' process), so their
+    // type's defaults stay, unquoted.
+    for (const [unit, title] of [
+      [NEW_CASTLE, 'New Castle County Sheriff'],
+      [KENT, 'Kent County Sheriff'],
+      [SUSSEX, 'Sussex County Sheriff'],
+    ] as const) {
+      expect(entryOf(unit, title).powers, title).toEqual([]);
+      const own = [...(defaults.get('sheriff') ?? new Map<string, number>())].sort(byPower);
+      expect(own.length, title).toBeGreaterThan(0);
+      expect(
+        powerRows(unit, title).map((r) => [r.power_id, r.relevance, r.quote]),
+        title,
+      ).toEqual(own.map(([id, relevance]) => [id, relevance, null]));
+    }
+    // The row offices have no national default and no statute power, so no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const title of [
+      'Kent County Recorder of Deeds',
+      'Kent County Register of Wills',
+      'Kent County Clerk of the Peace',
+    ]) {
+      expect(entryOf(KENT, title).powers, title).toEqual([]);
+      expect(powerRows(KENT, title), title).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Del. Const. art. III, § 24: the officers art. III, § 22 makes elective begin their terms on
+    // the first Tuesday in January after their election.
+    for (const county of ['new-castle', 'kent', 'sussex']) {
+      for (const office of ['sheriff', 'register-of-wills', 'clerk-of-the-peace']) {
+        const key = `${county}-county-${office}`;
+        const start = mergedEntry(key).term_start;
+        if (start === null) {
+          throw new Error(`${key} has no term start`);
+        }
+        expect(start.value, key).toEqual({
+          month: 1,
+          day: null,
+          nth_weekday: { n: 1, weekday: 'tue' },
+          year_offset: 1,
+        });
+        expect(start.citation, key).toBe('Del. Const. art. III, § 24');
+        expect(start.source_url, key).toBe(
+          'https://delcode.delaware.gov/constitution/constitution-04.html',
+        );
+        expect(termStartDate(start.value, 2026), key).toBe('2027-01-05');
+        expect(termStartDate(start.value, 2028), key).toBe('2029-01-02');
+      }
+    }
+    // The wave's term starts stand: the recorder's own section and the governing bodies'.
+    expect(mergedEntry('kent-county-recorder-of-deeds').term_start?.citation).toBe(
+      '9 Del. C. § 9601',
+    );
+    expect(mergedEntry('new-castle-county-council-district-1').term_start?.citation).toBe(
+      '9 Del. C. § 1141(e)',
+    );
+    // Every county entry now has a term start.
+    expect(countyEntries().filter((o) => o.term_start === null)).toEqual([]);
   });
 });

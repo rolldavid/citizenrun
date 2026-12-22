@@ -57,7 +57,9 @@ party_committee:
         quote: 'At the time and place set for the town caucus, the voters of the party residing in the town shall meet in caucus and proceed to elect a town committee, consisting of such number of voters of the town as the caucus deems necessary, to serve during the following two years or until their successors are elected or appointed.'
         citation: '17 V.S.A. § 2304(a)(1)'
       term_limit_terms: null
-      # O-D: no term start; the term runs from the caucus, on the day the State chair sets (§ 2302(a)).
+      # O-D: no term start. The term runs "during the following two years" from the caucus
+      # (§ 2304(a)(1)), held on a day the State chair sets between September 10 and September 30 of
+      # an odd-numbered year (§ 2302(a)), or later when a town fails to hold it (§ 2306): no fixed day.
       term_start: null
       schedule: 'vt_party_no_public_election'
       track_set: 'vt_party_no_filing'
@@ -105,7 +107,10 @@ party_committee:
         quote: 'Delegates shall serve for two years following their election or until their successors are elected or appointed.'
         citation: '17 V.S.A. § 2308(c)'
       term_limit_terms: null
-      # O-D: no term start; delegates are elected at the town committee's first meeting (§ 2305(a)).
+      # O-D: no term start. Delegates serve "for two years following their election" (§ 2308(c);
+      # county committee members the same, § 2310(c)), and are elected at the town committee's first
+      # meeting, held immediately after the caucus (§ 2305(a)), on the day the State chair sets: no
+      # fixed day.
       term_start: null
       schedule: 'vt_party_no_public_election'
       track_set: 'vt_party_no_filing'
@@ -134,6 +139,12 @@ party_committee:
           source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
           quote: 'A voter shall not vote in a town, county, or State caucus of more than one party in the same 12-month period, nor shall any voter simultaneously hold membership on the committees of more than one political party.'
           citation: '17 V.S.A. § 2317'
+        # A "voter" is registered on a checklist (17 V.S.A. § 2103(36)).
+        - kind: 'registered_voter'
+          value: 'a voter of the county'
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+          quote: 'All officers and other members of the county committee and all delegates to the State committee shall be voters of the county.'
+          citation: '17 V.S.A. § 2309(b)(2)'
       job_restrictions: []
       district: null
       wikidata_position: null

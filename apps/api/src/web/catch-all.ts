@@ -1,6 +1,5 @@
 import type { Context, Env, MiddlewareHandler } from 'hono';
-import { brandVariant, createI18n, routeClassOf } from '@citizenrun/shared';
-import type { TFunction } from '@citizenrun/shared';
+import { brandVariant, createI18n, landingPageMeta, routeClassOf } from '@citizenrun/shared';
 import type { Deps } from '../deps.ts';
 import { isV1Path } from '../middleware/route-meta.ts';
 import {
@@ -8,10 +7,19 @@ import {
   publicSessionOptions,
   resolveSession,
 } from '../middleware/session.ts';
+import type { Viewer } from '../middleware/session.ts';
 import { readSessionCookie } from '../middleware/session-cookie.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { webAssetsFor } from './assets.ts';
 import type { WebAssets } from './assets.ts';
+import { buildPublicPageData, renderDataBlock, renderHeadTags } from './inject.ts';
+import type { PublicPageResult } from './inject.ts';
+import { pageContextOf, pageTranslator } from './public-pages/context.ts';
+import { landingSource } from './public-pages/landing.ts';
+import { officePage } from './public-pages/office.ts';
+import { personPage } from './public-pages/person.ts';
+import { postPage } from './public-pages/post.ts';
+import { userPage } from './public-pages/user.ts';
 import { resolveRecordPage } from './record-pages.ts';
 import { fillShell, fillShellParts, pageDataBlock, renderPageHead } from './shell.ts';
 
@@ -42,27 +50,13 @@ function englishT(): ReturnType<typeof createI18n>['t'] {
   return i18n.getFixedT('en');
 }
 
-// One English translator per display name, whose default `appName` is the variant's (the record
-// pages' titles).
-const pageTranslators = new Map<string, TFunction>();
-
-function pageT(appName: string): TFunction {
-  let t = pageTranslators.get(appName);
-  if (t === undefined) {
-    // The meta builders take a plain translate function over the catalogs' keys.
-    const loose = createI18n({ lng: 'en', appName }).getFixedT('en') as unknown as TFunction;
-    t = (key, vars) => loose(key, vars);
-    pageTranslators.set(appName, t);
-  }
-  return t;
-}
-
 /** A shell response: the HTML with its length, `no-cache`, `Vary: Cookie` and the shell's policy. */
 function shellResponse(
   c: Context<RouterEnv>,
   assets: WebAssets,
   html: string,
   status: 200 | 404,
+  extra: Readonly<Record<string, string>> = {},
 ): Response {
   return c.body(html, status, {
     'Content-Type': HTML,
@@ -70,6 +64,7 @@ function shellResponse(
     'Cache-Control': 'no-cache',
     Vary: 'Cookie',
     [assets.csp.header]: assets.csp.value,
+    ...extra,
   });
 }
 
@@ -98,7 +93,7 @@ async function recordPageShell(
     {
       deps,
       now: deps.clock.now(),
-      t: pageT(appName),
+      t: pageTranslator(appName),
       origin,
     },
     c.req.path,
@@ -122,16 +117,97 @@ async function recordPageShell(
 }
 
 /**
- * Whether the request carries a valid session cookie (D-461). The cookie is read only through
+ * The viewer of a valid session cookie, or null (D-461). The cookie is read only through
  * `readSessionCookie`, which picks the `__Host-` name on an https `PUBLIC_URL`; a bearer header is
  * ignored here, and a value that is not a token's shape is no session. Nothing is written.
  */
-async function hasViewer(c: Context<RouterEnv>, deps: Deps): Promise<boolean> {
+async function viewerOf(c: Context<RouterEnv>, deps: Deps): Promise<Viewer | null> {
   const token = readSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
   if (token === undefined || !SESSION_TOKEN_PATTERN.test(token)) {
-    return false;
+    return null;
   }
-  return (await resolveSession(deps.db, token, deps.clock.now())) !== null;
+  return resolveSession(deps.db, token, deps.clock.now());
+}
+
+// `/office/<seg>`, `/c/<seg>`, `/u/<seg>` and `/p/<seg>`: the four public pages (E-WEB-15 to E-WEB-18).
+const PUBLIC_PAGE_PATH = /^\/(office|c|u|p)\/([^/]+)$/;
+
+/** The page of a public path other than `/`, for this viewer; null for a path no page serves. */
+function publicPageOf(
+  deps: Deps,
+  path: string,
+  viewer: Viewer | null,
+): Promise<PublicPageResult> | null {
+  const match = PUBLIC_PAGE_PATH.exec(path);
+  const kind = match?.[1];
+  const segment = match?.[2];
+  if (kind === undefined || segment === undefined) {
+    return null;
+  }
+  const now = deps.clock.now();
+  switch (kind) {
+    case 'office':
+      return officePage(deps, deps.env, segment, now);
+    case 'c':
+      return personPage(deps, deps.env, segment, now);
+    case 'u':
+      return userPage(deps, deps.env, segment, viewer, now);
+    default:
+      return postPage(deps, deps.env, segment, viewer, now);
+  }
+}
+
+/**
+ * Writes a public page's result: the page fills the shell's two markers with status 200, and
+ * `X-Robots-Tag: noindex` when the page asks for it (so it holds where the environment indexes);
+ * a redirect answers its status with `no-store`; not found answers the not-found shell.
+ */
+function publicPageResponse(
+  c: Context<RouterEnv>,
+  assets: WebAssets,
+  appName: string,
+  result: PublicPageResult,
+): Response {
+  switch (result.kind) {
+    case 'redirect':
+      return c.body(null, result.status, {
+        Location: result.location,
+        'Cache-Control': 'no-store',
+        Vary: 'Cookie',
+      });
+    case 'not_found':
+      return notFoundShell(c, assets, appName);
+    case 'page':
+      return shellResponse(
+        c,
+        assets,
+        fillShellParts(assets.shell, result.head, result.body),
+        200,
+        result.noindexHeader ? { 'X-Robots-Tag': 'noindex' } : {},
+      );
+  }
+}
+
+/**
+ * `/` for a logged-out visitor (E-WEB-05, D-537): the landing head with the cached default preview
+ * and the office sample as the page data; no hero, which the app draws from the data.
+ */
+async function landingShell(
+  c: Context<RouterEnv>,
+  deps: Deps,
+  assets: WebAssets,
+): Promise<Response> {
+  const sample = await landingSource(deps, deps.env).get(deps.clock.now());
+  const ctx = pageContextOf(deps.env);
+  const meta = landingPageMeta({
+    t: ctx.t,
+    origin: ctx.origin,
+    appStoreId: ctx.appStoreId,
+    image: sample.image,
+  });
+  const head = renderHeadTags(meta, ctx.appName, { preloadSrc: null, heroCss: false });
+  const body = renderDataBlock(buildPublicPageData({ route: 'landing', offices: sample.offices }));
+  return shellResponse(c, assets, fillShellParts(assets.shell, head, body), 200);
 }
 
 /**
@@ -142,8 +218,9 @@ async function hasViewer(c: Context<RouterEnv>, deps: Deps): Promise<boolean> {
  * session cookie answers 302 to `/?next=<path>`, an `onboarding` path 302 to `/welcome`; an
  * `unknown` path, and a `dev` path while dev routes are off, get the shell with status 404, the
  * not-found title and `noindex`; everything else gets the plain shell with the variant's display
- * name as its title. A `record_page` path gets its page. The query string never reaches
- * `next`, and the shell sets no cookie.
+ * name as its title. A `record_page` path gets its page. The four public pages (E-WEB-15 to
+ * E-WEB-18) are filled for the cookie's viewer, and `/` without a viewer is the landing page. The
+ * query string never reaches `next`, and the shell sets no cookie.
  */
 export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
@@ -158,7 +235,16 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       return c.text('Not found', 404, { 'Content-Type': PLAIN_TEXT });
     }
     const routeClass = routeClassOf(path);
-    if ((routeClass === 'session' || routeClass === 'onboarding') && !(await hasViewer(c, deps))) {
+    const appName = brandVariant(deps.env.variant).displayName;
+    if (routeClass === 'public' && path !== '/') {
+      const page = publicPageOf(deps, path, await viewerOf(c, deps));
+      if (page !== null) {
+        return publicPageResponse(c, assets, appName, await page);
+      }
+    }
+    const needsViewer = routeClass === 'session' || routeClass === 'onboarding' || path === '/';
+    const viewer = needsViewer ? await viewerOf(c, deps) : null;
+    if ((routeClass === 'session' || routeClass === 'onboarding') && viewer === null) {
       const location = routeClass === 'session' ? `/?next=${encodeURIComponent(path)}` : '/welcome';
       return c.body(null, 302, {
         Location: location,
@@ -166,7 +252,9 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
         Vary: 'Cookie',
       });
     }
-    const appName = brandVariant(deps.env.variant).displayName;
+    if (path === '/' && viewer === null) {
+      return landingShell(c, deps, assets);
+    }
     if (routeClass === 'record_page') {
       return recordPageShell(c, deps, assets, appName);
     }

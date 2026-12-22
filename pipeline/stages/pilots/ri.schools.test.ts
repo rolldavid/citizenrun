@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riRules } from '@citizenrun/rules/states/ri';
 import { riHolidays } from '@citizenrun/rules/states/ri/holidays';
 import { riSchoolsPart } from '@citizenrun/rules/states/ri/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -18,7 +19,7 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { appliesTo } from '../expand/offices.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -363,5 +364,224 @@ describe('RI school and education boards', () => {
       expect(text, name).not.toContain('2028-06-26');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: the committees' powers are quoted from the General Laws as the General Assembly
+// publishes them (chapters 16-2 and 28-9.3). Every expected value is written by hand from those
+// sections and from Providence's Home Rule Charter.
+describe('Rhode Island statute pass, school', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ri');
+  const LAW = (title: string, chapter: string, section: string) =>
+    `https://webserver.rilegislature.gov/Statutes/TITLE${title}/${chapter}/${section}.htm`;
+
+  type Cited = readonly [power: string, relevance: number, page: string, citation: string];
+
+  // § 16-2-9(a): the entire care, control and management of the public schools; § 28-9.3-2(a): the
+  // teachers bargain with their school committee, whose money the council appropriates (§ 16-2-21),
+  // so 2.
+  const COMMITTEE: readonly Cited[] = [
+    ['school-governance', 3, LAW('16', '16-2', '16-2-9'), 'R.I. Gen. Laws § 16-2-9(a)'],
+    [
+      'public-employee-bargaining',
+      2,
+      LAW('28', '28-9.3', '28-9.3-2'),
+      'R.I. Gen. Laws § 28-9.3-2(a)',
+    ],
+  ];
+  // Providence's hybrid board keeps § 16-2-25 alone: § 28-9.3-2(c) gives bargaining to the mayor
+  // where the committee is appointed, and no section read says which holds for a board half
+  // appointed and half elected.
+  const PROVIDENCE_BOARD: readonly Cited[] = [
+    ['school-governance', 3, LAW('16', '16-2', '16-2-25'), 'R.I. Gen. Laws § 16-2-25'],
+  ];
+  const ELECTED_COMMITTEES = [
+    'newport-school-committee',
+    'town-school-committee',
+    'nonpartisan-school-committee',
+  ] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: riRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    const [entry] = found;
+    if (entry === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return entry;
+  }
+
+  function mergedOffices(unit: string) {
+    return officesOf(merged, unit).filter((o) => o.office_type_id === 'school-board');
+  }
+
+  function mergedOffice(unit: string) {
+    const found = mergedOffices(unit);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one school board on ${unit}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  /** An office's power rows as [power, relevance, page, quote], by power id. */
+  function rowsOf(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as [power, relevance, page, quote], by power id. */
+  const quotedRows = (key: string) =>
+    mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', async () => {
+    for (const entry of (await mine()).government_types.flatMap((type) => type.offices)) {
+      expect(mergedEntry(entry.key).powers, entry.key).toEqual(entry.powers);
+      expect(mergedEntry(entry.key).pay, entry.key).toEqual(entry.pay);
+      expect(mergedEntry(entry.key).term_start, entry.key).toEqual(entry.term_start ?? null);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const key of ELECTED_COMMITTEES) {
+      expect(
+        mergedEntry(key).powers.map((p): Cited => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual(COMMITTEE);
+    }
+    expect(
+      mergedEntry('providence-school-board').powers.map((p): Cited => [
+        p.power,
+        p.relevance,
+        p.source_url,
+        p.citation,
+      ]),
+    ).toEqual(PROVIDENCE_BOARD);
+    expect(mergedEntry('town-school-committee').powers[1]?.quote).toBe(
+      'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.',
+    );
+    // Newport's committee carries its entry's rows, page and quote included.
+    const newport = mergedOffice(NEWPORT);
+    expect(newport.title).toBe('Newport School Committee');
+    expect(rowsOf(newport.slug)).toEqual(quotedRows('newport-school-committee'));
+    expect(rowsOf(newport.slug).map((r) => [r[0], r[1]])).toEqual([
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+    ]);
+    // Each of Providence's five region offices carries § 16-2-25 alone.
+    const providence = mergedOffices(PROVIDENCE);
+    expect(providence).toHaveLength(5);
+    for (const office of providence) {
+      expect(rowsOf(office.slug), office.title).toEqual(quotedRows('providence-school-board'));
+      expect(rowsOf(office.slug).map((r) => [r[0], r[1]])).toEqual([['school-governance', 3]]);
+    }
+    // A committee on a placeholder entry, and a unit on step 3's placeholder, take no power rows
+    // until their seats are known (PIPE-expand step 2).
+    for (const unit of [PAWTUCKET, WARWICK, CHARIHO, CENTRAL_FALLS]) {
+      const office = mergedOffice(unit);
+      expect(office.placeholder, unit).toBe(true);
+      expect(rowsOf(office.slug), unit).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The committees' list replaces the type's four defaults: a committee submits its estimates to
+    // the council that appropriates (§ 16-2-21) and chapters 16-2 and 16-7 give it no levy and no
+    // abatement, so neither is carried; bargaining stays at the default's 2.
+    expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    for (const office of [mergedOffice(NEWPORT), ...mergedOffices(PROVIDENCE)]) {
+      const rows = rowsOf(office.slug);
+      expect(
+        rows.filter((r) => r[3] === null),
+        office.title,
+      ).toEqual([]);
+      expect(
+        rows.filter((r) => r[0] === 'property-tax-levy' || r[0] === 'school-tax-abatements'),
+        office.title,
+      ).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // § 16-2-5 counts each class's term "from the dates of their respective elections" and names no
+    // day a term begins; Providence's page and Newport's report name none either: no entry has one.
+    for (const key of OWN_KEYS) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+    expect(mergedOffice(NEWPORT).term_years).toBe(2);
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Providence Home Rule Charter § 704: members receive compensation fixed by ordinance of the
+    // city council, so its pay is left to the city ({ local: true }) with no ceiling. No section read
+    // sets the pay of Newport's or a town's committee; § 16-2-33 leaves Woonsocket's to its council,
+    // and Woonsocket sits on the nonpartisan placeholder entry, which carries no pay.
+    expect([
+      mergedEntry('providence-school-board').pay,
+      mergedEntry('providence-school-board').pay_range,
+    ]).toEqual([{ local: true }, null]);
+    for (const key of ELECTED_COMMITTEES) {
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([null, null]);
+    }
+    const columns = (office: ReturnType<typeof mergedOffice>) => [
+      office.pay_kind,
+      office.pay_amount_cents,
+      office.pay_period,
+      office.pay_annual_cents,
+      office.pay_max_cents,
+      office.pay_max_period,
+    ];
+    // A pay left to the city is no stated pay: the columns stay empty for the crawl to fill.
+    for (const office of [
+      ...mergedOffices(PROVIDENCE),
+      mergedOffice(NEWPORT),
+      mergedOffice(PAWTUCKET),
+      mergedOffice(WARWICK),
+    ]) {
+      expect(columns(office), office.title).toEqual([null, null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // Each committee employs its superintendent (§ 16-2-9(a)(12)), the council on elementary and
+    // secondary education appoints the commissioner (§ 16-60-6), the governor appoints the board of
+    // education (§ 16-97-1(b)) and the University's trustees (§ 16-32-2.2(a)), and the community
+    // college is under the appointed board (§ 16-33.1-1): no entry and no office of these types.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'state-education-board',
+      'community-college-board',
+    ]);
+    expect(
+      templateOfficeEntries(merged.template.template).filter(({ entry }) =>
+        types.has(entry.office_type),
+      ),
+    ).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
   });
 });

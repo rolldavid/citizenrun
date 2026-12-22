@@ -105,7 +105,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -152,7 +187,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -253,7 +323,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -366,7 +471,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -417,7 +557,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -468,7 +643,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -519,7 +729,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -570,7 +815,42 @@ government_types:
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null
@@ -615,6 +895,17 @@ government_types:
           quote: 'All are elected for four-year terms.'
           citation: 'City of Orlando, Mayor & City Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information'
+          quote: 'Candidates take office (2nd Monday in January)'
+          citation: 'Orlando City Code Sec. 2.01'
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
@@ -662,10 +953,56 @@ government_types:
           quote: 'All are elected for four-year terms.'
           citation: 'City of Orlando, Mayor & City Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information'
+          quote: 'Candidates take office (2nd Monday in January)'
+          citation: 'Orlando City Code Sec. 2.01'
         schedule: 'fl_muni_charter'
         track_set: 'fl_muni_local_filing'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/163.3184'
+            quote: 'All comprehensive plan amendments adopted by the governing body, along with the supporting data and analysis, shall be transmitted within 30 working days after the final adoption hearing to the state land planning agency and any other agency or local government that provided timely comments under subparagraph (b)2.'
+            citation: 's. 163.3184(3)(c)2., F.S.'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/200.065'
+            quote: 'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).'
+            citation: 's. 200.065(2)(c), F.S.'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/196.1995'
+            quote: 'The board of county commissioners of any county or the governing authority of any municipality shall call a referendum within its total jurisdiction to determine whether its respective jurisdiction may grant economic development ad valorem tax exemptions under s. 3, Art. VII of the State Constitution if:'
+            citation: 's. 196.1995(1), F.S.'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/553.73'
+            quote: 'Local governments may, subject to the limitations in this section and not more than once every 6 months, adopt amendments to the technical provisions of the Florida Building Code that apply solely within the jurisdiction of such government and that provide for more stringent requirements than those specified in the Florida Building Code.'
+            citation: 's. 553.73(4)(b), F.S.'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/166.241'
+            quote: 'If the tentative budget of a municipality contains a funding reduction to the operating budget of the municipal law enforcement agency of more than 5 percent compared to the current fiscal year’s approved operating budget, the state attorney for the judicial circuit in which the municipality is located or a member of the governing body may file a petition with the Division of Administrative Hearings pursuant to s. 120.569 requesting a hearing to challenge the reduction in the municipal law enforcement agency’s proposed operating budget.'
+            citation: 's. 166.241(5)(a), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/447.403'
+            quote: 'Thereafter, the legislative body must take such action as it deems to be in the public interest, including the interest of the public employees involved, to resolve all disputed impasse issues.'
+            citation: 's. 447.403(4)(d), F.S.'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/180.13'
+            quote: 'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby'
+            citation: 's. 180.13(2), F.S.'
         pay:
           local: true
         pay_range: null

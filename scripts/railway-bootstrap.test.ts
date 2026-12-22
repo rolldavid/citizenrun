@@ -68,6 +68,14 @@ vi.mock('@citizenrun/shared', async (importOriginal) => {
       }
       return `mail.${hosts.domain}`;
     },
+    // The open-in-app host follows the fixture host, as the real one follows the brand's.
+    goHost: (name: 'staging' | 'production') => {
+      const host = name === 'staging' ? hosts.stagingHost : hosts.productionHost;
+      if (host === null) {
+        throw new Error(`brand.json: variants.${name}.host is not set (OI-domain)`);
+      }
+      return `go.${host}`;
+    },
     BRAND: {
       ...real.BRAND,
       get domain() {
@@ -125,6 +133,11 @@ const WEBHOOK_SECRET = `whsec_${randomBytes(32).toString('base64')}`;
 const EXPO_TOKEN = 'fixture-expo-token-0001';
 const SCREENING_KEY = 'fixture-screening-key-0000000000';
 const DATAGOV_KEY = 'fixture-datagov-key';
+// Two fixture certificate fingerprints in lower case, and fixture store URLs.
+const FINGERPRINT_ONE = Array.from({ length: 32 }, () => 'a1').join(':');
+const FINGERPRINT_TWO = Array.from({ length: 32 }, () => '0f').join(':');
+const APP_STORE = 'https://apps.apple.example.test/app/id1234567890';
+const PLAY_STORE = 'https://play.example.test/store/apps/details?id=fixture.package';
 const DATA_KEY_ID = 'fixture-data-key-id';
 const DATA_SECRET = 'fixture-data-secret';
 const DATA_CREDENTIALS = {
@@ -184,16 +197,21 @@ function domainCreate(host: string, service: 'api' | 'admin', env: Env = 'stagin
   return ['domain', host, '--service', service, '--port', '8080', '--environment', env, '--json'];
 }
 
-/** `railway domain list --json` showing the service's custom domain, as on a later run. */
+/** `railway domain list --json` showing the service's custom domains, as on a later run. */
 function domainListRules(env: Env): FakeRule[] {
   return (['api', 'admin'] as const).map((service) => {
     const host = envHosts(env)[service];
+    // The api holds its host and the open-in-app host `go.<host>` (D-167).
+    const domains = host === null ? [] : service === 'api' ? [host, `go.${host}`] : [host];
     return {
       args: domainList(service, env),
       stdout: JSON.stringify({
         serviceDomains: [],
-        customDomains:
-          host === null ? [] : [{ id: `fixture-${service}`, domain: host, targetPort: 8080 }],
+        customDomains: domains.map((domain, index) => ({
+          id: `fixture-${service}-${String(index)}`,
+          domain,
+          targetPort: 8080,
+        })),
       }),
     };
   });
@@ -1157,16 +1175,14 @@ describe('environment', { timeout: 30_000 }, () => {
 });
 
 describe('a full run', { timeout: 60_000 }, () => {
-  it('a later key is accepted and skipped with its owner-input id', async () => {
+  it('every key of the inputs file is set by this version, the link values included', async () => {
     const result = await runCase(['--env', 'staging'], {
-      inputs: { ANDROID_CERT_FINGERPRINTS: 'fixture-cert-fingerprint' },
+      inputs: { ANDROID_CERT_FINGERPRINTS: FINGERPRINT_ONE },
     });
     expect(result.code).toBe(0);
-    expect(result.output).toContain(
-      'skip ANDROID_CERT_FINGERPRINTS (OI-play-fingerprint): not set by this version of the bootstrap',
-    );
-    expect(variableSets(result.calls, 'ANDROID_CERT_FINGERPRINTS')).toEqual([]);
-    expect(result.output).not.toContain('fixture-cert-fingerprint');
+    expect(result.output).not.toContain('not set by this version of the bootstrap');
+    expect(variableSets(result.calls, 'ANDROID_CERT_FINGERPRINTS').map(serviceOf)).toEqual(['api']);
+    expect(result.output).not.toContain(FINGERPRINT_ONE);
   });
 
   it('the dry run prints no generated value and runs no mutating command', async () => {
@@ -2062,6 +2078,7 @@ describe('apply', { timeout: 30_000 }, () => {
 
 describe('custom domains', { timeout: 30_000 }, () => {
   const API_HOST = 'staging.example.test';
+  const GO_HOST = 'go.staging.example.test';
   const ADMIN_HOST = 'admin.staging.example.test';
   const NO_DOMAINS = JSON.stringify({ serviceDomains: [], customDomains: [] });
   // The fields of the CLI's customDomainCreate query; the type comes back as the enum name.
@@ -2102,13 +2119,19 @@ describe('custom domains', { timeout: 30_000 }, () => {
         { args: domainList('api'), stdout: NO_DOMAINS },
         { args: domainList('admin'), stdout: '[]' },
         { args: domainCreate(API_HOST, 'api'), stdout: created(API_HOST, 'staging') },
+        { args: domainCreate(GO_HOST, 'api'), stdout: created(GO_HOST, 'go.staging') },
         { args: domainCreate(ADMIN_HOST, 'admin'), stdout: created(ADMIN_HOST, 'admin.staging') },
       ],
     });
     expect(result.code).toBe(0);
     const calls = result.calls.map(joined);
     expect(calls).toContain(`railway ${domainCreate(API_HOST, 'api').join(' ')}`);
+    expect(calls).toContain(`railway ${domainCreate(GO_HOST, 'api').join(' ')}`);
     expect(calls).toContain(`railway ${domainCreate(ADMIN_HOST, 'admin').join(' ')}`);
+    // The api's list is read once for its two hosts.
+    expect(calls.filter((call) => call === `railway ${domainList('api').join(' ')}`)).toHaveLength(
+      1,
+    );
     expect(calls.indexOf(APPLY)).toBeLessThan(
       calls.indexOf(`railway ${domainList('api').join(' ')}`),
     );
@@ -2117,6 +2140,9 @@ describe('custom domains', { timeout: 30_000 }, () => {
         `apply ok domain ${API_HOST} added`,
         'apply owner-check dns CNAME staging fixture1.up.railway.app',
         'apply owner-check dns TXT _railway-verify.staging railway-verify=0123abcd',
+        `apply ok domain ${GO_HOST} added`,
+        'apply owner-check dns CNAME go.staging fixture1.up.railway.app',
+        'apply owner-check dns TXT _railway-verify.go.staging railway-verify=0123abcd',
         `apply ok domain ${ADMIN_HOST} added`,
         'apply owner-check dns CNAME admin.staging fixture1.up.railway.app',
         'apply owner-check dns TXT _railway-verify.admin.staging railway-verify=0123abcd',
@@ -2140,6 +2166,7 @@ describe('custom domains', { timeout: 30_000 }, () => {
         },
         { args: domainList('admin'), stdout: NO_DOMAINS },
         { args: domainCreate(API_HOST, 'api'), stdout: table },
+        { args: domainCreate(GO_HOST, 'api'), stdout: created(GO_HOST, 'go.staging') },
         { args: domainCreate(ADMIN_HOST, 'admin'), stdout: '{"id":"fixture-domain"}' },
       ],
     });
@@ -2165,6 +2192,7 @@ describe('custom domains', { timeout: 30_000 }, () => {
     });
     expect(result.code).toBe(0);
     expect(result.lines).toContain(`apply ok domain ${API_HOST} exists`);
+    expect(result.lines).toContain(`apply ok domain ${GO_HOST} exists`);
     expect(result.lines).toContain(`apply ok domain ${ADMIN_HOST} exists`);
     expect(result.calls.some((call) => call.args[0] === 'domain' && call.args[1] !== 'list')).toBe(
       false,
@@ -2200,6 +2228,7 @@ describe('custom domains', { timeout: 30_000 }, () => {
     expect(result.code).toBe(0);
     expect(result.calls.some((call) => call.args[0] === 'domain')).toBe(false);
     expect(result.lines).toContain(`dry-run railway ${domainCreate(API_HOST, 'api').join(' ')}`);
+    expect(result.lines).toContain(`dry-run railway ${domainCreate(GO_HOST, 'api').join(' ')}`);
     expect(result.lines).toContain(
       `dry-run railway ${domainCreate(ADMIN_HOST, 'admin').join(' ')}`,
     );
@@ -2478,6 +2507,30 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         from: 'value',
         sealed: true,
         ownerInputs: ['OI-anthropic-workspaces'],
+      },
+      {
+        variable: 'ANDROID_CERT_FINGERPRINTS',
+        services: ['api'],
+        source: 'ANDROID_CERT_FINGERPRINTS',
+        from: 'value',
+        sealed: false,
+        ownerInputs: ['OI-play-fingerprint'],
+      },
+      {
+        variable: 'APP_STORE_URL',
+        services: ['api'],
+        source: 'APP_STORE_URL',
+        from: 'value',
+        sealed: false,
+        ownerInputs: ['OI-store-records'],
+      },
+      {
+        variable: 'PLAY_STORE_URL',
+        services: ['api'],
+        source: 'PLAY_STORE_URL',
+        from: 'value',
+        sealed: false,
+        ownerInputs: ['OI-store-records'],
       },
     ]);
   });
@@ -4210,5 +4263,145 @@ describe('production helpers', () => {
     ] as const) {
       expect(deletesDefaultEnvironment(state)).toBe(false);
     }
+  });
+});
+
+describe('link and store values', { timeout: 30_000 }, () => {
+  const LINK_INPUTS = {
+    ANDROID_CERT_FINGERPRINTS: ` ${FINGERPRINT_ONE} , ${FINGERPRINT_TWO} `,
+    APP_STORE_URL: APP_STORE,
+    PLAY_STORE_URL: PLAY_STORE,
+  };
+  const LINK_KEYS = ['ANDROID_CERT_FINGERPRINTS', 'APP_STORE_URL', 'PLAY_STORE_URL'] as const;
+  const STORE_BUILD_VALUES = /EXPO_PUBLIC_(APP|PLAY)_STORE_URL/;
+
+  function linkSets(calls: readonly FakeCall[]): FakeCall[] {
+    return variableSets(calls).filter((call) =>
+      (LINK_KEYS as readonly string[]).includes(call.args[2] ?? ''),
+    );
+  }
+
+  function inputsError(text: string): string {
+    try {
+      parseInputsFile(text);
+    } catch (error) {
+      return error instanceof Error ? error.message : 'not an error';
+    }
+    return 'no error';
+  }
+
+  it('link values are set on the api', async () => {
+    const result = await runCase(['--only', 'owner-values', '--env', 'staging'], {
+      inputs: LINK_INPUTS,
+    });
+    expect(result.code).toBe(0);
+    const sets = linkSets(result.calls);
+    expect(sets.map(joined)).toEqual(
+      LINK_KEYS.map(
+        (key) =>
+          `railway variable set ${key} --stdin --service api --environment staging --skip-deploys`,
+      ),
+    );
+    const byKey = new Map(sets.map((call) => [call.args[2], call.stdin]));
+    expect(byKey.get('ANDROID_CERT_FINGERPRINTS')).toBe(
+      `${FINGERPRINT_ONE.toUpperCase()},${FINGERPRINT_TWO.toUpperCase()}`,
+    );
+    expect(byKey.get('APP_STORE_URL')).toBe(APP_STORE);
+    expect(byKey.get('PLAY_STORE_URL')).toBe(PLAY_STORE);
+    expect(sets.some((call) => serviceOf(call) === 'worker')).toBe(false);
+    expect(result.output).not.toContain(FINGERPRINT_TWO);
+  });
+
+  it('a missing link value is skipped naming its owner input', async () => {
+    const result = await runCase(['--only', 'owner-values', '--env', 'staging']);
+    expect(result.code).toBe(0);
+    expect(linkSets(result.calls)).toEqual([]);
+    expect(result.lines).toEqual(
+      expect.arrayContaining([
+        'owner-values skip ANDROID_CERT_FINGERPRINTS (OI-play-fingerprint)',
+        'owner-values skip APP_STORE_URL (OI-store-records)',
+        'owner-values skip PLAY_STORE_URL (OI-store-records)',
+      ]),
+    );
+    // The report names each absent key by its owner input.
+    const report = await runCase(['--only', 'report', '--env', 'staging']);
+    expect(report.lines).toEqual(
+      expect.arrayContaining([
+        'report absent ANDROID_CERT_FINGERPRINTS (OI-play-fingerprint)',
+        'report absent APP_STORE_URL (OI-store-records)',
+        'report absent PLAY_STORE_URL (OI-store-records)',
+      ]),
+    );
+  });
+
+  it('an unchanged value is skipped', async () => {
+    const result = await runCase(['--only', 'owner-values', '--env', 'staging'], {
+      inputs: LINK_INPUTS,
+      lists: { api: { APP_STORE_URL: APP_STORE } },
+    });
+    expect(result.code).toBe(0);
+    expect(variableSets(result.calls, 'APP_STORE_URL')).toEqual([]);
+    expect(result.lines).toContain('owner-values skip APP_STORE_URL unchanged on api');
+    expect(variableSets(result.calls, 'PLAY_STORE_URL').map(serviceOf)).toEqual(['api']);
+  });
+
+  it('a malformed fingerprint list is refused before any command', async () => {
+    const malformed = 'AB:CD';
+    expect(inputsError(`ANDROID_CERT_FINGERPRINTS=${malformed}`)).toBe(
+      'inputs file: ANDROID_CERT_FINGERPRINTS is not valid',
+    );
+    // A list with one good entry and one empty entry is malformed as a whole.
+    expect(inputsError(`ANDROID_CERT_FINGERPRINTS=${FINGERPRINT_ONE},`)).toBe(
+      'inputs file: ANDROID_CERT_FINGERPRINTS is not valid',
+    );
+    const result = await runCase(['--only', 'owner-values', '--env', 'staging'], {
+      inputs: { ANDROID_CERT_FINGERPRINTS: malformed },
+    });
+    expect(result.code).not.toBe(0);
+    expect(result.output).toContain('ANDROID_CERT_FINGERPRINTS');
+    expect(result.output).not.toContain(malformed);
+    // Preflight collects every failure, so only its two read-only probes ran.
+    expect(
+      result.calls.filter((call) => call.tool === 'railway').map((call) => call.args.join(' ')),
+    ).toEqual(['--version', 'whoami']);
+  });
+
+  it('store urls must be https', () => {
+    for (const [key, value] of [
+      ['APP_STORE_URL', 'http://apps.apple.example.test/app/id1'],
+      ['APP_STORE_URL', 'apps.apple.example.test/app/id1'],
+      ['PLAY_STORE_URL', 'ftp://play.example.test/store'],
+    ] as const) {
+      const message = inputsError(`${key}=${value}`);
+      expect(message).toBe(`inputs file: ${key} is not valid`);
+      expect(message).not.toContain(value);
+    }
+    expect(parseInputsFile(`APP_STORE_URL=${APP_STORE}\nPLAY_STORE_URL=${PLAY_STORE}`)).toEqual({
+      APP_STORE_URL: APP_STORE,
+      PLAY_STORE_URL: PLAY_STORE,
+    });
+  });
+
+  it('the store build values are never set by the script', async () => {
+    const result = await runCase(['--env', 'staging'], { inputs: LINK_INPUTS });
+    expect(result.code).toBe(0);
+    expect(linkSets(result.calls)).toHaveLength(3);
+    expect(result.calls.some((call) => STORE_BUILD_VALUES.test(joined(call)))).toBe(false);
+    expect(OWNER_VALUE_TARGETS.some((row) => STORE_BUILD_VALUES.test(row.variable))).toBe(false);
+  });
+
+  it('dry run changes nothing', async () => {
+    const result = await runCase(['--only', 'owner-values', '--env', 'staging', '--dry-run'], {
+      inputs: LINK_INPUTS,
+    });
+    expect(result.code).toBe(0);
+    for (const key of LINK_KEYS) {
+      expect(result.lines).toContain(
+        `dry-run railway variable set ${key} --stdin --service api --environment staging --skip-deploys (stdin <redacted>)`,
+      );
+    }
+    expect(result.calls.filter((call) => call.args[0] === 'variable')).toEqual([]);
+    expect(result.output).not.toContain(FINGERPRINT_ONE.toUpperCase());
+    expect(result.output).not.toContain(APP_STORE);
   });
 });

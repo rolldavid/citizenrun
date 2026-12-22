@@ -7,14 +7,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wyRules } from '@citizenrun/rules/states/wy';
 import { wyCourtsPart } from '@citizenrun/rules/states/wy/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -33,6 +37,15 @@ const TITLE_05 = 'https://wyoleg.gov/statutes/compress/title05.pdf';
 const CONSTITUTION = 'https://wyoleg.gov/statutes/compress/title97.pdf';
 const BUDGET =
   'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf';
+const TITLE_07 = 'https://wyoleg.gov/statutes/compress/title07.pdf';
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'wy');
+/** The term-start rule every court's section states: the first Monday in January after the election. */
+const FIRST_MONDAY_OF_JANUARY = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 1,
+};
 
 /** Wyoming's 23 counties: GEOIDs 56001 to 56045 by odd numbers (stage-out/s01-base/WY/). */
 const WY_COUNTIES = Array.from({ length: 23 }, (_, i) => `56${String(2 * i + 1).padStart(3, '0')}`);
@@ -184,7 +197,9 @@ describe('Wyoming courts family', () => {
       expect(e.partisan?.value, e.key).toBe(false);
       // Which year a seat is up follows its judge's appointment: no stagger.
       expect(e.stagger, e.key).toEqual([]);
-      expect(e.term_start, e.key).toBeNull();
+      // Every court's term begins on the first Monday in January after the general election
+      // (art. 5, sec. 4(g); 5-9-109; 5-13-106; 5-9-207(a)).
+      expect(e.term_start?.value, e.key).toEqual(FIRST_MONDAY_OF_JANUARY);
       expect(e.pay, e.key).toBeNull();
       expect(e.wikidata_position, e.key).toBeNull();
     }
@@ -451,5 +466,258 @@ describe('Wyoming courts family', () => {
         .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
         .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee, t.closesTime]),
     ).toEqual([['incumbent', '2026-05-01', '2026-08-03', null, null]]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/wy/, every family's fragment), expanded
+// with the registered module over the same saved units: the state with the Laramie, Big Horn and
+// Niobrara county units, so the first, fifth and eighth judicial districts and the Big Horn and
+// Niobrara magistrates. Every expected value is written by hand from the cited sections.
+describe('Wyoming statute pass, court', () => {
+  const SUPREME_COURT = 'Justice of the Wyoming Supreme Court';
+  const CHANCERY_COURT = 'Judge of the Chancery Court of the State of Wyoming';
+  const DISTRICT_COURT_1 = 'Judge of the District Court, First Judicial District';
+  const CIRCUIT_COURT_1 = 'Judge of the Circuit Court, First Judicial District';
+  const MAGISTRATE_BIG_HORN = 'Full-time magistrate of the circuit court, Big Horn County';
+  // W.S. 7-10-104(a): a justice is one of the officers who may admit to bail.
+  const BAIL_ADMISSION =
+    '(a) A person charged with the commission of any bailable offense may be admitted to bail by: (i) A justice of the supreme court; (ii) A district judge or district court commissioner of the district in which the person is charged; or (iii) A circuit judge, or magistrate of the county in which the person is charged.';
+  // Wyo. Const. art. 5, sec. 10.
+  const DISTRICT_JURISDICTION =
+    'The district court shall have original jurisdiction of all causes both at law and in equity and in all criminal cases, of all matters of probate and insolvency and of such special cases and proceedings as are not otherwise provided for.';
+  // W.S. 5-9-129.
+  const MISDEMEANORS =
+    'Circuit courts have original jurisdiction in all misdemeanor criminal cases.';
+  // W.S. 5-9-128(a), through paragraph (v).
+  const EVICTIONS =
+    '(a) Each circuit court has exclusive original civil jurisdiction within the boundaries of the state for: (i) An action where the prayer for recovery is an amount not exceeding fifty thousand dollars ($50,000.00), exclusive of court costs; (ii) Actions to recover specific personal property the value of which does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs and shall be prosecuted in accordance with W.S. 1-15-301 through 1-15-306; (iii) Actions to foreclose or enforce a lien on or security interest in personal property perfected under the Uniform Commercial Code, W.S. 34.1-1-101 through 34.1-10-104, when the amount claimed on the lien or security interest does not exceed fifty thousand dollars ($50,000.00), exclusive of court costs; (iv) Actions for small claims as provided by W.S. 1-21-201 through 1-21-205; (v) Actions for forcible entry or detainer as provided by W.S. 1-21-1001 through 1-21-1016;';
+  // W.S. 5-9-132(a).
+  const MAGISTRATE_BAIL =
+    'Judges and magistrates of the circuit court shall have the power and the duty to decide promptly the bail application of any person arrested for a violation of state law within the county, whether or not the formal document charging the person with a violation of state law has been filed with the court.';
+  // Wyo. Const. art. 5, sec. 5.
+  const RETIREMENT = {
+    kind: 'other',
+    value: 'the office becomes vacant at the age of seventy',
+    quote:
+      'The office of every such justice and judge shall become vacant when the incumbent reaches the age of seventy (70) years, as the legislature may prescribe;',
+    source_url: CONSTITUTION,
+  };
+
+  type PowerRow = readonly [string, number, string | null, string | null];
+
+  let merged: PilotRun;
+  let mergedTemplate: StateTemplate;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'WY',
+      officeTypeIds,
+      powerIds,
+      rules: wyRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    mergedTemplate = result.template;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: wyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's court entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(mergedTemplate)
+      .map((item) => item.entry)
+      .filter((e) => e.key === key && COURT_TYPES.has(e.office_type));
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one court entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, found ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  /** The office's power rows as [power, relevance, source_url, quote], by power id. */
+  function powerRows(unit: string, title: string): PowerRow[] {
+    const office = mergedOffice(unit, title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const e of courtEntries()) {
+      expect(mergedEntry(e.key), e.key).toEqual(e);
+    }
+    // The Supreme Court, the nine district courts, the nine circuit courts and the magistrate
+    // quote their powers; the chancery court's sections grant none a power id names.
+    expect(courtEntries().filter((e) => e.powers.length > 0)).toHaveLength(20);
+    expect(entry('chancery-court-judge').powers).toEqual([]);
+  });
+
+  it('statute powers carry their quotes', () => {
+    expect(powerRows(STATE_KEY, SUPREME_COURT)).toEqual([
+      ['bail-and-sentencing', 2, TITLE_07, BAIL_ADMISSION],
+    ]);
+    // Felonies are the district court's (art. 5, sec. 10); misdemeanours and evictions are the
+    // circuit court's (5-9-129; 5-9-128(a)(v), exclusive); a magistrate decides bail (5-9-132(a)).
+    for (const district of ['First', 'Fifth', 'Eighth']) {
+      expect(
+        powerRows(STATE_KEY, `Judge of the District Court, ${district} Judicial District`),
+        district,
+      ).toEqual([['bail-and-sentencing', 3, CONSTITUTION, DISTRICT_JURISDICTION]]);
+      expect(
+        powerRows(STATE_KEY, `Judge of the Circuit Court, ${district} Judicial District`),
+        district,
+      ).toEqual([
+        ['bail-and-sentencing', 2, TITLE_05, MISDEMEANORS],
+        ['housing-court', 3, TITLE_05, EVICTIONS],
+      ]);
+    }
+    expect(powerRows(BIG_HORN, MAGISTRATE_BIG_HORN)).toEqual([
+      ['bail-and-sentencing', 2, TITLE_05, MAGISTRATE_BAIL],
+    ]);
+    expect(
+      powerRows(NIOBRARA, 'Full-time magistrate of the circuit court, Niobrara County'),
+    ).toEqual(powerRows(BIG_HORN, MAGISTRATE_BIG_HORN));
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect([...(defaults.get('trial-judge') ?? [])]).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    // The chancery court's entry gives no power, so the type's defaults stand, unquoted.
+    expect(powerRows(STATE_KEY, CHANCERY_COURT)).toEqual([
+      ['bail-and-sentencing', 3, null, null],
+      ['housing-court', 2, null, null],
+    ]);
+    // A district court's list replaces them: no eviction row, since the circuit court's
+    // jurisdiction of forcible entry and detainer is exclusive (5-9-128(a)(v)).
+    expect(powerRows(STATE_KEY, DISTRICT_COURT_1).map((r) => r[0])).toEqual([
+      'bail-and-sentencing',
+    ]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Laramie County is the first judicial district (5-3-101(a)(i)); its district court has four
+    // judges (5-3-102(a)) and its circuit court three (the budget request's listing).
+    const view = (title: string) => {
+      const office = mergedOffice(STATE_KEY, title);
+      return [office.office_type_id, office.seats, office.term_years, office.district_key];
+    };
+    expect(view(DISTRICT_COURT_1)).toEqual([
+      'trial-judge',
+      4,
+      6,
+      'county_union:WY:court-judicial-district-1',
+    ]);
+    expect(view(CIRCUIT_COURT_1)).toEqual([
+      'trial-judge',
+      3,
+      4,
+      'county_union:WY:court-judicial-district-1',
+    ]);
+    // Big Horn, Hot Springs, Park and Washakie are the fifth (5-3-101(a)(v)).
+    expect(view('Judge of the District Court, Fifth Judicial District')).toEqual([
+      'trial-judge',
+      2,
+      6,
+      'county_union:WY:court-judicial-district-5',
+    ]);
+    expect(view('Judge of the Circuit Court, Fifth Judicial District')).toEqual([
+      'trial-judge',
+      2,
+      4,
+      'county_union:WY:court-judicial-district-5',
+    ]);
+    expect(mergedEntry('circuit-court-5').district?.county_union).toBe('court-judicial-district-5');
+    expect(
+      mergedTemplate.county_sets.find((s) => s.id === 'court-judicial-district-5')?.counties,
+    ).toEqual(['56003', '56017', '56029', '56043']);
+  });
+
+  it('courts of one county are county offices', () => {
+    // A full-time magistrate stands for retention in the county where appointed (5-9-207(b)).
+    const office = mergedOffice(BIG_HORN, MAGISTRATE_BIG_HORN);
+    expect([office.office_type_id, office.seats, office.term_years, office.district_key]).toEqual([
+      'trial-judge',
+      1,
+      4,
+      'tiger:county:56003',
+    ]);
+    expect(
+      officesOf(merged, LARAMIE).filter((o) => o.title.startsWith('Full-time magistrate')),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const cited = (key: string) => {
+      const start = mergedEntry(key).term_start;
+      return [start?.value, start?.citation, start?.source_url];
+    };
+    expect(cited('supreme-court-justice')).toEqual([
+      FIRST_MONDAY_OF_JANUARY,
+      'Wyo. Const. art. 5, § 4(g)',
+      CONSTITUTION,
+    ]);
+    expect(cited('district-court-9')).toEqual([
+      FIRST_MONDAY_OF_JANUARY,
+      'Wyo. Const. art. 5, § 4(g)',
+      CONSTITUTION,
+    ]);
+    expect(cited('circuit-court-4')).toEqual([FIRST_MONDAY_OF_JANUARY, 'W.S. 5-9-109', TITLE_05]);
+    expect(cited('chancery-court-judge')).toEqual([
+      FIRST_MONDAY_OF_JANUARY,
+      'W.S. 5-13-106',
+      TITLE_05,
+    ]);
+    expect(cited('circuit-court-magistrate')).toEqual([
+      FIRST_MONDAY_OF_JANUARY,
+      'W.S. 5-9-207(a)',
+      TITLE_05,
+    ]);
+    const start = mergedEntry('supreme-court-justice').term_start;
+    if (start === null) {
+      throw new Error('no term start');
+    }
+    // Retained on 3 November 2026, a justice begins the new term on Monday 4 January 2027; after
+    // the 2028 general election, on Monday 1 January 2029.
+    expect(termStartDate(start.value, 2026)).toBe('2027-01-04');
+    expect(termStartDate(start.value, 2028)).toBe('2029-01-01');
+  });
+
+  it('judges retire at seventy', () => {
+    // Art. 5, sec. 5 reaches the justices and the district judges; no section read gives the
+    // circuit or chancery courts the same row.
+    const retirement = (unit: string, title: string) =>
+      (mergedOffice(unit, title).eligibility ?? [])
+        .filter((item) => item.quote?.includes('age of seventy') === true)
+        .map((item) => ({
+          kind: item.kind,
+          value: item.value,
+          quote: item.quote,
+          source_url: item.source_url,
+        }));
+    expect(retirement(STATE_KEY, SUPREME_COURT)).toEqual([RETIREMENT]);
+    expect(retirement(STATE_KEY, DISTRICT_COURT_1)).toEqual([RETIREMENT]);
+    expect(retirement(STATE_KEY, CIRCUIT_COURT_1)).toEqual([]);
+    expect(retirement(STATE_KEY, CHANCERY_COURT)).toEqual([]);
   });
 });

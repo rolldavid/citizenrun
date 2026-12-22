@@ -1,7 +1,16 @@
 import { DeleteObjectCommand, HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { CANVAS, runAgainstAltText } from '@citizenrun/cards';
+import {
+  CANVAS,
+  canvasColorsFrom,
+  runAgainstAltText,
+  runAgainstAltTextSentences,
+} from '@citizenrun/cards';
 import type { RunAgainstData } from '@citizenrun/cards';
-import { buildShareModel, PREVIEW_TEMPLATE_VERSION } from '@citizenrun/cards/server';
+import {
+  buildPreviewElement,
+  buildShareModel,
+  PREVIEW_TEMPLATE_VERSION,
+} from '@citizenrun/cards/server';
 import type { PreviewInput } from '@citizenrun/cards/server';
 import { candidacies, offices, posts, users } from '@citizenrun/db';
 import {
@@ -22,7 +31,7 @@ import {
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
-import { BRAND, createI18n, newId } from '@citizenrun/shared';
+import { BRAND, color, createI18n, issue, newId } from '@citizenrun/shared';
 import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -32,7 +41,16 @@ import { TILE_VERSION_CACHE_MS } from '../services/tiles/tile-version.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { defaultPreviewDataHash, ogDataHash } from './og-hash.ts';
-import { buildOgInput, cutCaption, loadOgSource, personPreviewStatus, renderOg } from './og.ts';
+import {
+  buildOgInput,
+  cutCaption,
+  loadOgSource,
+  officeImageMeta,
+  ogPreviewInput,
+  personPreviewStatus,
+  previewImageMeta,
+  renderOg,
+} from './og.ts';
 import type { OgParams, OgSource } from './og.ts';
 
 // TEST-share-image and the office share of TEST-og (E-WEB-14, L-og-input).
@@ -1410,4 +1428,89 @@ describe('link previews', () => {
     },
     RENDER_TIMEOUT_MS,
   );
+});
+
+describe('the image meta of the public pages', () => {
+  // The alt text buildPreviewElement returns for a source's light preview, drawn nowhere.
+  function expectedAlt(source: OgSource): string {
+    // The typed t accepts catalog keys only; the card builders pass each key as a plain string.
+    const t = createI18n().getFixedT('en') as unknown as TFunction;
+    const colors = {
+      light: canvasColorsFrom('light', color.light, issue, color.light),
+      dark: canvasColorsFrom('dark', color.dark, issue, color.light),
+    };
+    return buildPreviewElement(
+      ogPreviewInput(source, { format: 'preview', theme: 'light' }, null),
+      colors,
+      t,
+      { locale: 'en', now: testApp.deps.clock.now() },
+      { displayName: BRAND.displayName, slug: BRAND.slug },
+    ).alt;
+  }
+
+  // The entity tag the route answers for a hash: a 304 names it without a render.
+  async function servedTag(path: string, hash: string): Promise<string> {
+    const response = await send(path, { headers: { 'If-None-Match': `"${hash}"` } });
+    expect(response.status, path).toBe(304);
+    return etagOf(response);
+  }
+
+  it('page image meta matches the served images', async () => {
+    const db = testApp.deps.db;
+    const now = testApp.deps.clock.now();
+    const { officeId } = await officeWithHolder();
+    const office = await officeImageMeta(testApp.deps, { id: officeId, now });
+    if (office === null) {
+      throw new Error('the fixture office has image meta');
+    }
+    expect(await servedTag(`/og/office/${officeId}.png`, office.previewHash)).toBe(
+      office.previewHash,
+    );
+    expect(
+      await servedTag(`/og/office/${officeId}.png?format=share&theme=light`, office.shareLightHash),
+    ).toBe(office.shareLightHash);
+    expect(
+      await servedTag(`/og/office/${officeId}.png?theme=dark&format=share`, office.shareDarkHash),
+    ).toBe(office.shareDarkHash);
+    expect(new Set([office.previewHash, office.shareLightHash, office.shareDarkHash]).size).toBe(3);
+    const officeSource = await loadOgSource(testApp.deps, previewParams('office', officeId));
+    if (officeSource === null) {
+      throw new Error('the fixture office has a source');
+    }
+    expect(office.alt).toBe(expectedAlt(officeSource));
+    const t = createI18n().getFixedT('en') as unknown as TFunction;
+    expect(office.altSentences).toEqual(
+      runAgainstAltTextSentences(officeData(officeSource), t, { locale: 'en', now }),
+    );
+
+    const { personId } = await candidateFor('filed');
+    const author = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    const cases = [
+      { type: 'person', id: personId, path: `/og/person/${personId}.png` },
+      { type: 'user', id: author.id, path: `/og/user/${author.id}.png` },
+      { type: 'post', id: post.id, path: `/og/post/${post.id}.png` },
+      { type: 'default', id: null, path: '/og/default/site.png' },
+    ] as const;
+    for (const each of cases) {
+      const image = await previewImageMeta(testApp.deps, { type: each.type, id: each.id, now });
+      if (image === null) {
+        throw new Error(`the fixture ${each.type} has image meta`);
+      }
+      expect(await servedTag(each.path, image.hash), each.type).toBe(image.hash);
+      const source = await loadOgSource(testApp.deps, previewParams(each.type, each.id ?? 'site'));
+      if (source === null) {
+        throw new Error(`the fixture ${each.type} has a source`);
+      }
+      expect(image.alt, each.type).toBe(expectedAlt(source));
+    }
+
+    const removed = await insertPost(db, { status: 'removed' });
+    const suspended = await insertUser(db, { status: 'suspended', suspendedAt: now });
+    expect(await previewImageMeta(testApp.deps, { type: 'post', id: removed.id, now })).toBeNull();
+    expect(
+      await previewImageMeta(testApp.deps, { type: 'user', id: suspended.id, now }),
+    ).toBeNull();
+    expect(await officeImageMeta(testApp.deps, { id: newId(), now })).toBeNull();
+  });
 });

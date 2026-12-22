@@ -38,6 +38,20 @@ export const STATES = {
     onPress: press,
     testID: 'gallery.source-link-long-text',
   },
+  // A row that stands for facts checked on different days: from the first check to the last.
+  checkedRange: {
+    confidence: 'high',
+    text: 'wrencounty.example. Checked Mon, Oct 12 to Mon, Nov 9.',
+    onPress: press,
+    testID: 'gallery.source-link-checked-range',
+  },
+  // One of its facts is past its freshness target: the row opens by saying so, in the same grey.
+  someStale: {
+    confidence: 'medium',
+    text: 'Some facts are out of date · wrencounty.example. Checked Mon, Mar 2 to Mon, Nov 9.',
+    onPress: press,
+    testID: 'gallery.source-link-some-stale',
+  },
   hover: {
     confidence: 'high',
     text: PAGE_LINE,

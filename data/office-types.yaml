@@ -395,7 +395,7 @@
   level: local
   illustration: mayor
   electorate: public
-  aliases: ['mayor']
+  aliases: ['mayor', 'village president']
 - id: city-council
   name: 'City or town council member'
   level: local
@@ -412,6 +412,8 @@
       'city legislative body',
       'city council member',
       'councilmember',
+      'village trustee',
+      'alderperson',
     ]
 - id: township-board
   name: 'Township supervisor or trustee'
@@ -427,6 +429,8 @@
       'select board member',
       'plantation assessor',
       'selectman',
+      'town board supervisor',
+      'town board chairperson',
     ]
 - id: township-officer
   name: 'Township clerk, treasurer, assessor or highway commissioner'
@@ -440,7 +444,15 @@
   level: local
   illustration: city-officer
   electorate: public
-  aliases: ['city treasurer', 'city clerk', 'city controller', 'city attorney']
+  aliases:
+    [
+      'city treasurer',
+      'city clerk',
+      'city controller',
+      'city attorney',
+      'village clerk',
+      'village treasurer',
+    ]
 - id: school-board
   name: 'School board member'
   level: local
@@ -459,6 +471,8 @@
       'school board of trustees',
       'member board of education',
       'member of board of education',
+      'school commissioner',
+      'board of school commissioners',
     ]
 - id: community-college-board
   name: 'Community college trustee'

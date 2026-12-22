@@ -20,17 +20,23 @@ import {
   LONG_NAME_A,
   LONG_NAME_B,
   TEN_COMMITTEES,
+  FIXTURE_COUNTY_SCOPE,
   bundledRow,
   committeeLink,
   directRow,
+  lobbyingLine,
   moneyGroup,
   moneyPeriod,
   moneyRow,
+  moneySources,
+  moneySpending,
   noneItemUrl,
   noneTarget,
   personMoney,
+  scopeView,
   sectionReady,
   showAllEntry,
+  spendingPayee,
   spendingRow,
   stateRow,
 } from './money-fixture-builders';
@@ -838,4 +844,193 @@ export const fundingPlatformTotal = sectionReady({
       }),
     ],
   })),
+});
+
+// The money in depth: scopes named with their filing systems, the campaign's own spending as filed,
+// state lobbying reports and where the money comes from. Every organisation, agency and county is
+// invented; the categories are generic industries and interests; no person is paid or named.
+
+const FEDERAL_VIEW = scopeView('federal');
+const WA_VIEW = scopeView(WA.scope, {
+  name: 'Washington',
+  system: 'Fixture Disclosure Commission',
+});
+const COUNTY_VIEW = scopeView(FIXTURE_COUNTY_SCOPE, {
+  name: 'Fixture County',
+  system: 'Fixture County Elections Office',
+});
+
+const COUNTY = { ...WA, scope: FIXTURE_COUNTY_SCOPE, cycle: 2025, filerId: 'F-3001' } as const;
+
+export const fundingLocalScope = sectionReady(
+  personMoney({
+    scope: FIXTURE_COUNTY_SCOPE,
+    scopes: [WA.scope, FIXTURE_COUNTY_SCOPE],
+    scopeViews: [WA_VIEW, COUNTY_VIEW],
+    defaultCycle: 2025,
+    periods: [
+      moneyPeriod({
+        cycle: 2025,
+        groups: [
+          moneyGroup('others', []),
+          moneyGroup('state', [
+            stateRow({
+              ...COUNTY,
+              entity: 'Fixture Neighborhood Alliance',
+              entitySlug: 'fixture-neighborhood-alliance',
+              amountCents: 420_000,
+              count: 7,
+              reportNumber: 'C-3001',
+            }),
+            stateRow({
+              ...COUNTY,
+              entity: 'Fixture Small Business Council',
+              entitySlug: 'fixture-small-business-council',
+              amountCents: 260_000,
+              count: 5,
+              reportNumber: 'C-3002',
+            }),
+          ]),
+        ],
+      }),
+    ],
+    asFiled: true,
+    stateSiteUrl: 'https://elections.fixturecounty.example.org/search',
+  }),
+);
+
+export const fundingStatewideScope = sectionReady({
+  ...fundingState.data.money,
+  scopeViews: [FEDERAL_VIEW, WA_VIEW],
+});
+
+const SPENDING = moneySpending({
+  purposes: [
+    {
+      purpose: 'advertising',
+      totalCents: 1_562_000,
+      rows: [
+        spendingPayee({
+          key: 'spend-1',
+          payee: 'Fixture Media Group',
+          amountCents: 1_250_000,
+          purpose: 'advertising',
+          date: '2026-09-14',
+        }),
+        spendingPayee({
+          key: 'spend-2',
+          payee: 'Fixture Print Shop',
+          amountCents: 312_000,
+          purpose: 'advertising',
+          date: '2026-08-30',
+        }),
+      ],
+    },
+    {
+      purpose: 'administrative',
+      totalCents: 96_000,
+      rows: [
+        spendingPayee({
+          key: 'spend-3',
+          payee: 'Fixture Office Leasing',
+          amountCents: 96_000,
+          purpose: 'administrative',
+          date: '2026-09-01',
+        }),
+      ],
+    },
+  ],
+  peopleCents: 1_840_000,
+});
+
+/** The ready House member's period with these parts added. */
+function readyWith(over: Partial<ReturnType<typeof moneyPeriod>>): PersonMoney {
+  return { ...READY_MONEY, periods: [{ ...readyPeriod(), ...over }] };
+}
+
+export const fundingCampaignSpending = sectionReady(readyWith({ spending: SPENDING }));
+
+export const fundingSpendingPeopleOnly = sectionReady(
+  readyWith({ spending: moneySpending({ purposes: [], peopleCents: 2_310_000 }) }),
+);
+
+const LOBBYING = [
+  lobbyingLine({
+    key: 'lobby-1',
+    organization: 'Fixture Growers Council',
+    person: NAME,
+    year: 2025,
+    amountCents: 48_000,
+  }),
+  lobbyingLine({
+    key: 'lobby-2',
+    organization: 'Fixture Utility Company',
+    person: NAME,
+    year: 2025,
+    amountCents: null,
+  }),
+];
+
+export const fundingLobbying = sectionReady({
+  ...fundingState.data.money,
+  scopeViews: [FEDERAL_VIEW, WA_VIEW],
+  lobbying: LOBBYING,
+});
+
+const SOURCES = moneySources({
+  baseCents: 184_220_000,
+  classifiedBp: 7200,
+  groups: [
+    { code: 'health', kind: 'industry', name: 'Health care', cents: 40_528_400, shareBp: 2200 },
+    { code: 'education', kind: 'industry', name: 'Education', cents: 31_317_400, shareBp: 1700 },
+    {
+      code: 'real_estate',
+      kind: 'industry',
+      name: 'Real estate',
+      cents: 23_948_600,
+      shareBp: 1300,
+    },
+    {
+      code: 'environment',
+      kind: 'interest_group',
+      name: 'Environmental groups',
+      cents: 18_422_000,
+      shareBp: 1000,
+    },
+  ],
+  unclassified: { cents: 51_581_600, shareBp: 2800 },
+});
+
+export const fundingSources = sectionReady(readyWith(SOURCES));
+
+const FEW_CLASSIFIED = moneySources({
+  baseCents: 184_220_000,
+  classifiedBp: 1800,
+  groups: [
+    {
+      code: 'agriculture',
+      kind: 'industry',
+      name: 'Agriculture',
+      cents: 20_264_200,
+      shareBp: 1100,
+    },
+    {
+      code: 'construction',
+      kind: 'industry',
+      name: 'Construction',
+      cents: 12_895_400,
+      shareBp: 700,
+    },
+  ],
+  unclassified: { cents: 151_060_400, shareBp: 8200 },
+});
+
+export const fundingSourcesFewClassified = sectionReady(readyWith(FEW_CLASSIFIED));
+
+// Every depth part at once, drawn at 130% text.
+export const fundingDepthTextScale = sectionReady({
+  ...readyWith({ ...SOURCES, spending: SPENDING }),
+  scopes: ['federal', WA.scope],
+  scopeViews: [FEDERAL_VIEW, WA_VIEW],
+  lobbying: LOBBYING,
 });

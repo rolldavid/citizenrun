@@ -431,6 +431,7 @@ const PERSON_RECORD: PersonRecord = {
       votesHref: '/c/fixture-person/record/rent-housing',
     },
   ],
+  executive: null,
   footers: [line('record.footer_recorded_only', {}), line('record.footer_one_part', {})],
   itemUrl: '/c/fixture-person/record',
 };
@@ -471,6 +472,7 @@ const VOTE_ROW: RecordVoteRow = {
   ],
   readFrom: 'structured',
   sourceQuote: null,
+  sourceLine: null,
   itemUrl: '/c/fixture-person/record/rent-housing#house:200:1:5',
 };
 
@@ -891,6 +893,7 @@ describe('the person service shapes', () => {
     ],
     conflict: true,
     checkedAt: '2026-11-01T06:43:00.000Z',
+    line: line('record.committee_ranking', { committee: 'Fixture Subcommittee' }),
   };
   const PERIOD = {
     bodyKey: 'us-house',
@@ -906,6 +909,9 @@ describe('the person service shapes', () => {
     complete: true,
     sourceUrl: 'https://fixture.example.test/votes',
     asOf: '2026-11-01',
+    lines: [
+      line('record.attendance', { present: 380, count: 400, from: '2025-01-03', to: '2026-11-01' }),
+    ],
   };
   const SERVICE = {
     personId: '00000000-0000-7000-8000-000000000001',
@@ -1014,6 +1020,7 @@ describe('the executive action row (E-REC-12, E-REC-13)', () => {
       { kind: 'source', url: 'https://fixture.example.gov/d/x', host: 'fixture.example.gov' },
     ],
     checkedAt: '2026-12-01T12:00:00.000Z',
+    line: line('record.exec_order', { number: '99001', title: 'Fixture order' }),
   } as const;
 
   it('a row parses, with the holder unknown and with a measure', () => {
@@ -1093,7 +1100,11 @@ describe('the issue lens (GET /v1/people/:id/issues)', () => {
       { kind: 'source', url: 'https://fixture.example.gov/d/x', host: 'fixture.example.gov' },
     ],
     checkedAt: '2026-12-01T12:00:00.000Z',
-  } as const;
+    line: line('record.exec_287g_task_force', {
+      agency: 'Fixture agreement',
+      signed: '2025-02-03',
+    }),
+  };
   const SPONSORED = {
     measureKey: 'congress:119:hr:9001',
     slug: 'fixture-measure',
@@ -1169,5 +1180,91 @@ describe('the issue lens (GET /v1/people/:id/issues)', () => {
     expect(PersonIssueLensQuerySchema.safeParse({ issueIds: 'climate,' }).success).toBe(false);
     const twenty = Array.from({ length: 20 }, () => 'climate').join(',');
     expect(PersonIssueLensQuerySchema.safeParse({ issueIds: twenty }).success).toBe(false);
+  });
+});
+
+describe('the record depth shapes', () => {
+  const ACT = {
+    key: 'exec:ZZ:agreement_287g:fixture-county',
+    kind: 'agreement_287g',
+    scope: 'ZZ',
+    office: { id: '00000000-0000-7000-8000-000000000011', title: 'Fixture County Sheriff' },
+    person: null,
+    holderBasis: null,
+    holderConflict: false,
+    date: '2025-03-04',
+    actionText: 'Agreement signed',
+    identifier: null,
+    title: "Fixture County Sheriff's Office",
+    number: null,
+    agreementModel: 'task_force',
+    measure: null,
+    links: [
+      { kind: 'source', url: 'https://fixture.example.gov/287g', host: 'fixture.example.gov' },
+    ],
+    checkedAt: '2026-12-01T12:00:00.000Z',
+    line: line('record.exec_287g_task_force', {
+      agency: "Fixture County Sheriff's Office",
+      signed: '2025-03-04',
+    }),
+  };
+
+  it('an executive block parses with its summary, latest acts and path', () => {
+    const block = {
+      summary: [line('record.exec_summary', { signed: 12, vetoed: 2, year: 2025 })],
+      latest: [ACT],
+      total: 14,
+      href: '/c/fixture-person/record/actions',
+    };
+    expect(record.PersonExecutiveSchema.parse(block)).toEqual(block);
+    expect(
+      record.PersonRecordSchema.parse({ ...PERSON_RECORD, executive: block }).executive,
+    ).toEqual(block);
+  });
+
+  it('an executive block holds at most three latest acts', () => {
+    const block = { summary: [], latest: [ACT, ACT, ACT, ACT], total: 4, href: '/x' };
+    expect(record.PersonExecutiveSchema.safeParse(block).success).toBe(false);
+  });
+
+  it('an act without its line is refused', () => {
+    const rest: Record<string, unknown> = { ...ACT };
+    delete rest['line'];
+    expect(record.ExecutiveActionRowSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it('a vote read from the minutes carries its source line and quote', () => {
+    const row = {
+      ...VOTE_ROW,
+      readFrom: 'minutes',
+      sourceQuote: 'Motion carried 5-2.',
+      sourceLine: line('record.from_minutes', { date: '2026-03-04' }),
+    };
+    expect(record.RecordVoteRowSchema.parse(row)).toEqual(row);
+    const legistar = {
+      ...VOTE_ROW,
+      sourceLine: line('record.from_legistar', { body: 'Fixture Council' }),
+    };
+    expect(record.RecordVoteRowSchema.parse(legistar)).toEqual(legistar);
+  });
+
+  it('a seat or a period without its sentences is refused', () => {
+    expect(
+      record.CommitteeSeatViewSchema.safeParse({
+        committeeKey: 'congress-committee:HSAG',
+        scope: 'US',
+        chamber: 'house',
+        name: 'Fixture Committee',
+        parent: null,
+        role: 'member',
+        roleAsWritten: null,
+        side: null,
+        rank: null,
+        url: null,
+        sources: [],
+        conflict: false,
+        checkedAt: '2026-11-01T06:43:00.000Z',
+      }).success,
+    ).toBe(false);
   });
 });

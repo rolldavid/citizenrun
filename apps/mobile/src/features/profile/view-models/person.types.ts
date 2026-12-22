@@ -1,4 +1,5 @@
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
+import type { PersonDepth } from '@/lib/view-models/depth.types';
 import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
@@ -85,6 +86,7 @@ export type PersonReadyData = {
     { status: 'loading' } | { status: 'ready'; officeTitle: string; map: DistrictMapModel } | null;
 
   person: PersonDetail;
+  depth: PersonDepth; // personDepthOf(person, the current seat's office): party, seats and facts with their proofs (D-944)
   showParty: boolean; // the current office is partisan and the party is known
   claimedProfile: { bio: string | null; link: string | null; linkDomain: string | null } | null; // SCR-c-slug: the owner's bio and link from E-USR-01; null while that read loads or fails
   onToggleFollow: (() => void) | null; // null with no session and for the owner

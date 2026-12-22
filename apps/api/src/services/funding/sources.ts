@@ -5,9 +5,11 @@ import type {
   MoneyMethod,
   MoneySourceBreakdown,
   MoneySourceLine,
+  MoneySourceLines,
   MoneySources,
 } from '@citizenrun/shared';
 import { shareBp } from '@citizenrun/shared/funding';
+import { line } from '@citizenrun/shared/record';
 
 // Where the money comes from (D-946): the stored category breakdowns of a person's period or a
 // committee's cycle as `MoneySources`, and the published scheme for the method page. Lines keep
@@ -239,4 +241,46 @@ export function donorCategoriesOf(
     })),
     split: splits.flatMap((s) => splitOf(s.scope, s.split)),
   };
+}
+
+/**
+ * `MoneyPeriod.sourceLines` (D-946, D-948): the individuals' breakdown as sent lines, the server's
+ * order: the classified share and the individuals' total, one line per published category by share
+ * descending then code, the smaller categories, the not-classified share, and the method line. Null
+ * when no individuals' breakdown is sent (withheld under five contributors, or none stored). Shares
+ * are computed by code from the stored amounts; no individual is named.
+ */
+export function sourceLinesOf(sources: MoneySources | null): MoneySourceLines | null {
+  const individuals = sources?.individuals ?? null;
+  if (individuals === null || individuals.baseCents <= 0) {
+    return null;
+  }
+  const base = individuals.baseCents;
+  const lines = [];
+  if (individuals.classifiedShareBp !== null) {
+    lines.push(line('money.sources_classified', { classifiedBp: individuals.classifiedShareBp }));
+  }
+  lines.push(line('money.sources_individuals', { amountCents: base }));
+  const groups = [...individuals.lines]
+    .sort((a, b) => b.shareBp - a.shareBp || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0))
+    .map((entry) => ({
+      code: entry.code,
+      line: line('money.sources_group', { group: entry.name, shareBp: entry.shareBp }),
+    }));
+  if (individuals.smallerCents !== null && individuals.smallerCents > 0) {
+    groups.push({
+      code: 'smaller',
+      line: line('money.sources_smaller', { shareBp: shareBp(individuals.smallerCents, base) }),
+    });
+  }
+  // When the smaller line already holds the not-classified amount, it is not split out again.
+  if (individuals.notClassifiedCents !== null && !individuals.smallerIncludesNotClassified) {
+    groups.push({
+      code: 'not_classified',
+      line: line('money.sources_unclassified', {
+        shareBp: shareBp(individuals.notClassifiedCents, base),
+      }),
+    });
+  }
+  return { lines, groups, method: line('money.sources_method', {}) };
 }

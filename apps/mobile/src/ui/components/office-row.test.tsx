@@ -41,6 +41,8 @@ const STATE_NAMES = [
   'wonBy',
   'unopposed',
   'wonByUnofficial',
+  'payUpTo',
+  'president',
 ] as const;
 
 /** The states with a last result on record. */
@@ -188,7 +190,7 @@ describe('OfficeRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the fifteen states', () => {
+  it('the fixtures hold the seventeen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.office-row-${kebab(state)}`);
@@ -243,8 +245,46 @@ describe('OfficeRow', () => {
     expect(STATES.wonByUnofficial.result).toBe(
       'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
     );
+    expect(STATES.payUpTo).toMatchObject({
+      title: 'County Council, District 2',
+      line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
+      href: '/office/fixture-county-council-district-2',
+    });
+    expect(STATES.president).toMatchObject({
+      illustration: 'us-president',
+      title: 'President',
+      line: 'Fixture Nation, US · pays $400,000 a year',
+      deadline: 'filing deadline not known yet',
+      href: '/office/fixture-president',
+    });
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
+  });
+
+  it('payUpTo and president states render the line', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const state of ['payUpTo', 'president'] as const) {
+          const props = STATES[state];
+          const row = draw(props, { theme, textScale: scale });
+          const name = `${state} ${theme} ${String(scale)}`;
+          // One line of words in the row line's own role and color: "up to" is no tag and no color.
+          const line = within(row).getByText(props.line);
+          expect(line.textContent, name).toBe(props.line);
+          expect(line.children, name).toHaveLength(0);
+          expect(line.style.color, name).toBe(written(color[theme].textSecondary));
+          expect(parseFloat(line.style.fontSize), name).toBeCloseTo(
+            (typography.caption.style.fontSize ?? 0) * scale,
+          );
+          expect(within(row).getByText(props.title), name).toBeTruthy();
+          expect(within(row).getByText(props.deadline), name).toBeTruthy();
+        }
+      }
+    }
+    // The maximum is never written as the pay: the words stand before the amount.
+    expect(STATES.payUpTo.line).toContain('pays up to $12,000 a year');
+    expect(STATES.payUpTo.line).not.toContain('pays $12,000');
+    expect(STATES.president.line).not.toContain('up to');
   });
 
   it('has a label and a role', () => {

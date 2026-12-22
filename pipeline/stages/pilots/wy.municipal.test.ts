@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { wyRules } from '@citizenrun/rules/states/wy';
 import { wyHolidays } from '@citizenrun/rules/states/wy/holidays';
 import {
   WY_MUNI_CHARTER,
@@ -21,12 +22,12 @@ import {
 } from '@citizenrun/rules/states/wy/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -363,6 +364,279 @@ describe('Wyoming municipal family', () => {
     for (const name of names) {
       const text = await readFile(join(RULES_FIXTURES, name), 'utf8');
       expect(text.includes('2028-'), name).toBe(false);
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: each mayor's and council's powers are quoted from the Wyoming Statutes as the
+// Legislature publishes them (titles 15, 27 and 39), and every expected value is written by hand
+// from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'wy');
+const TITLE = (n: string) => `https://wyoleg.gov/statutes/compress/title${n}.pdf`;
+
+type Cited = [power: string, relevance: number, title: string, citation: string];
+type PowerRow = [string, number];
+
+/** Rows in the expansion's order: by power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+// A council (the governing body, 15-1-101(a)(vi)): 15-1-601(b) zoning districts; 15-1-103(a)(xxv)
+// building construction standards; (xxxiv) the police department; (xxix) the board of health;
+// (xi) streets; 27-10-104 bargaining with the fire fighters' agent, unresolved issues going to
+// arbitration (27-10-105); 15-7-101(a)(ii) water rates, unless a board of public utilities runs the
+// water works (15-7-404). The levy: a town's council fixes it (15-2-201(b)); a city notifies the
+// county commissioners of the amount to collect (39-13-104(k)(i)), within eight mills (39-13-104(c)).
+const council = (levy: Cited): Cited[] => [
+  ['zoning-land-use', 3, '15', 'W.S. 15-1-601(b)'],
+  ['building-energy-codes', 2, '15', 'W.S. 15-1-103(a)(xxv)'],
+  ['police-jail-budget', 2, '15', 'W.S. 15-1-103(a)(xxxiv)'],
+  ['public-health-programs', 2, '15', 'W.S. 15-1-103(a)(xxix)'],
+  ['local-transport-funding', 2, '15', 'W.S. 15-1-103(a)(xi)'],
+  levy,
+  ['public-employee-bargaining', 2, '27', 'W.S. 27-10-104'],
+  ['water-supply-rates', 2, '15', 'W.S. 15-7-101(a)(ii)'],
+];
+const TOWN_COUNCIL = council(['property-tax-levy', 2, '15', 'W.S. 15-2-201(b)']);
+const CITY_COUNCIL = council(['property-tax-levy', 2, '39', 'W.S. 39-13-104(k)(i)']);
+
+// A mayor signs or vetoes every ordinance, resolution and contract and vetoes items of the
+// appropriation ordinance, the council overriding by two thirds (15-2-104 in a town, 15-3-201 in a
+// first class city).
+const mayor = (citation: string): Cited[] => [
+  ['zoning-land-use', 2, '15', citation],
+  ['police-jail-budget', 2, '15', citation],
+  ['property-tax-levy', 2, '15', citation],
+  ['public-employee-bargaining', 2, '15', citation],
+];
+
+const CITED: Record<string, Cited[]> = {
+  'town-mayor': mayor('W.S. 15-2-104'),
+  'town-council': TOWN_COUNCIL,
+  'city-mayor': mayor('W.S. 15-3-201'),
+  'cheyenne-mayor': mayor('W.S. 15-3-201'),
+  'cheyenne-council': CITY_COUNCIL,
+  'casper-council': CITY_COUNCIL,
+  'laramie-council': CITY_COUNCIL,
+  'pinedale-mayor': mayor('W.S. 15-2-104'),
+  'pinedale-council': TOWN_COUNCIL,
+};
+
+describe('Wyoming statute pass, municipal', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: wyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's municipal entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'city' || t.kind === 'township')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one municipal entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers.filter((p) => p.office_key === only.slug);
+  }
+
+  const pairs = (cited: Cited[]): PowerRow[] =>
+    byPower(cited.map(([power, relevance]): PowerRow => [power, relevance]));
+
+  // Each saved unit's office and the entry it comes from.
+  const OFFICES: [unit: string, title: string, key: string][] = [
+    [MILLS, 'Mills town Mayor', 'town-mayor'],
+    [MILLS, 'Mills town Council', 'town-council'],
+    [ALBIN, 'Albin town Council', 'town-council'],
+    [GILLETTE, 'Gillette city Mayor', 'city-mayor'],
+    [CHEYENNE, 'Cheyenne city Mayor', 'cheyenne-mayor'],
+    [CHEYENNE, 'Cheyenne city Council, Ward 1', 'cheyenne-council'],
+    [CHEYENNE, 'Cheyenne city Council, Ward 3', 'cheyenne-council'],
+    [CASPER, 'Casper city Council, Ward 2', 'casper-council'],
+    [PINEDALE, 'Pinedale town Mayor', 'pinedale-mayor'],
+    [PINEDALE, 'Pinedale town Council', 'pinedale-council'],
+  ];
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of municipalTypes().flatMap((type) => type.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, cited] of Object.entries(CITED)) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): Cited => [
+          p.power,
+          p.relevance,
+          p.source_url.replace(/^.*title(\d+)\.pdf$/, '$1'),
+          p.citation,
+        ]),
+        key,
+      ).toEqual(cited);
+      for (const p of written.powers) {
+        expect(p.source_url, `${key} ${p.power}`).toBe(TITLE(p.source_url.slice(-6, -4)));
+        expect(p.quote.trim(), `${key} ${p.power}`).not.toBe('');
+      }
+    }
+    for (const [unit, title, key] of OFFICES) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+        title,
+      ).toEqual(
+        byPower(mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])),
+      );
+      expect(rows.length, title).toBe(CITED[key]?.length);
+    }
+    // Quotes word for word: the zoning grant, a city's and a town's levy, a mayor's item veto.
+    expect(
+      powersOf(MILLS, 'Mills town Council')
+        .filter((r) => r.power_id === 'zoning-land-use')
+        .map((r) => [r.quote, r.source_url]),
+    ).toEqual([
+      [
+        '(b) The governing body may divide the city or town into districts of such number, shape and area as it deems necessary, and within those districts it may regulate and restrict the erection, construction, reconstruction, alteration, repair or use of buildings, structures or land.',
+        TITLE('15'),
+      ],
+    ]);
+    expect(
+      powersOf(CASPER, 'Casper city Council, Ward 1')
+        .filter((r) => r.power_id === 'property-tax-levy')
+        .map((r) => r.source_url),
+    ).toEqual([TITLE('39')]);
+    expect(
+      powersOf(PINEDALE, 'Pinedale town Council')
+        .filter((r) => r.power_id === 'property-tax-levy')
+        .map((r) => r.quote),
+    ).toEqual([
+      '(b) The governing body of each incorporated town, prior to adoption of the budget, shall determine the amount of general taxes necessary to provide for the current expenses of the town and determine the amount of any special tax or assessment levies.',
+    ]);
+    expect(
+      powersOf(GILLETTE, 'Gillette city Mayor')
+        .filter((r) => r.power_id === 'police-jail-budget')
+        .map((r) => r.quote),
+    ).toEqual([
+      'The mayor may veto any item of any appropriation ordinance and approve the remainder thereof.',
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The councils' lists replace the type's twelve defaults: the sections read grant a Wyoming city
+    // or town no rent rule, no tax abatement, no local wage standard and no local campaign finance
+    // rule, and the rates of a franchised utility are the Public Service Commission's
+    // (15-1-103(b)(ii)); none is carried. Water rates are added.
+    expect([...(defaults.get('city-council') ?? new Map<string, number>())]).toEqual([
+      ['zoning-land-use', 3],
+      ['rent-tenant-rules', 3],
+      ['building-energy-codes', 2],
+      ['utility-rates', 2],
+      ['tax-abatements', 3],
+      ['local-wage-labor-standards', 3],
+      ['police-jail-budget', 2],
+      ['public-health-programs', 2],
+      ['local-transport-funding', 2],
+      ['local-campaign-finance', 3],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    const dropped = [
+      'rent-tenant-rules',
+      'utility-rates',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'local-campaign-finance',
+    ];
+    for (const [unit, title, cited] of [
+      [MILLS, 'Mills town Council', TOWN_COUNCIL],
+      [CHEYENNE, 'Cheyenne city Council, Ward 2', CITY_COUNCIL],
+      [CASPER, 'Casper city Council, Ward 3', CITY_COUNCIL],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual(pairs(cited));
+      for (const id of dropped) {
+        expect(
+          rows.some((r) => r.power_id === id),
+          `${title} ${id}`,
+        ).toBe(false);
+      }
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      }
+    }
+    // A mayor's zoning falls from the type's 3 to 2 (the council zones, the mayor signs or vetoes)
+    // and the rent rule is not carried; the veto reaches the levy and the budget.
+    expect([...(defaults.get('mayor') ?? new Map<string, number>())]).toEqual([
+      ['zoning-land-use', 3],
+      ['rent-tenant-rules', 3],
+      ['public-employee-bargaining', 2],
+    ]);
+    for (const [unit, title] of [
+      [MILLS, 'Mills town Mayor'],
+      [CHEYENNE, 'Cheyenne city Mayor'],
+    ] as const) {
+      expect(
+        powersOf(unit, title).map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([
+        ['police-jail-budget', 2],
+        ['property-tax-levy', 2],
+        ['public-employee-bargaining', 2],
+        ['zoning-land-use', 2],
+      ]);
+    }
+    // The first class city on the default keeps its placeholder council, which takes no power row
+    // (PIPE-expand step 2), and its entry writes none.
+    expect(mergedEntry('city-council').powers).toEqual([]);
+    expect(powersOf(GILLETTE, 'Gillette city Council')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 22-23-404: "commences on the first Monday in January following the general election", on
+    // every entry elected at the municipal general; Pinedale's charter ordinance sets its own
+    // (22-23-202), which was not read.
+    const expected = {
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      source_url: TITLE('22'),
+      quote:
+        'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.',
+      citation: 'W.S. 22-23-404',
+    };
+    for (const key of [...Object.keys(CITED), 'city-council']) {
+      const start = mergedEntry(key).term_start ?? null;
+      if (key.startsWith('pinedale-')) {
+        expect(start, key).toBeNull();
+        continue;
+      }
+      expect(start, key).toEqual(expected);
+      const rule = start?.value;
+      expect(rule === undefined ? null : termStartDate(rule, 2026), key).toBe('2027-01-04');
+      expect(rule === undefined ? null : termStartDate(rule, 2028), key).toBe('2029-01-01');
     }
   });
 });

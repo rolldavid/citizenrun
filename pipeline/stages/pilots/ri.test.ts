@@ -9,7 +9,7 @@ import { validateTemplateText } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import { appliesTo } from '../expand/offices.ts';
 import type { ExpandUnit, ExpandUnitKind } from '../expand/units.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -307,5 +307,200 @@ it('places every active Rhode Island unit without inferring an election for an a
     township: { entry: 29, 'placeholder entry': 2 },
     school_district: { entry: 2, 'placeholder entry': 29, 'step 3 placeholder': 5 },
     special_district: { 'not elected': 34, 'step 3 placeholder': 51 },
+  });
+});
+
+describe('Rhode Island statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed: statewide, municipal and
+  // schools wrote powers and pay; courts and party changed only their comments, and their cases
+  // read the absences those comments state. The counties and special-districts fragments did not
+  // change. Each case reads on the merged expansion over that family's saved units the rows the
+  // family wrote, worked by hand from its fragment and the section it quotes. An entry with a
+  // `powers` list replaces its type's defaults; an entry with none keeps them, unquoted
+  // (PIPE-data-relevance).
+  const LAW = (title: string, chapter: string, section: string) =>
+    `https://webserver.rilegislature.gov/Statutes/TITLE${title}/${chapter}/${section}.htm`;
+  const CONST = (article: string) =>
+    `https://rilegislature.gov/riconstitution/Constitution/${article}.aspx`;
+  const PVD_CHARTER =
+    'https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf';
+  const SCITUATE = 'census:183884';
+  const NEWPORT_SCHOOLS = 'census:207474';
+  const PROVIDENCE_SCHOOLS = 'census:213310';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them: [power, relevance, quote, source_url]. */
+  function powersOf(name: Family, key: string, title: string): PowerRow[] {
+    const run = family(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Family, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Governor appoints and approves, the Attorney General charges', () => {
+    // R.I. Const. art. X, § 4 and art. IX, § 14; §§ 42-14.5-1, 42-16.1-1, 16-97-1(b), 39-1-4(a).
+    expect(cited('statewide', STATE, GOVERNOR)).toEqual([
+      ['bail-and-sentencing', 1, CONST('C10')],
+      ['insurance-rate-review', 1, LAW('42', '42-14.5', '42-14.5-1')],
+      ['labor-law-enforcement', 1, LAW('42', '42-16.1', '42-16.1-1')],
+      ['state-education-policy', 1, LAW('16', '16-97', '16-97-1')],
+      ['state-legislation', 2, CONST('C09')],
+      ['utility-rates', 1, LAW('39', '39-1', '39-1-4')],
+    ]);
+    // § 42-9-4(a): no county prosecutor, so the Attorney General decides the charges.
+    const general = 'Attorney General of Rhode Island';
+    expect(cited('statewide', STATE, general)).toEqual([
+      ['charging-decisions', 3, LAW('42', '42-9', '42-9-4')],
+      ['labor-law-enforcement', 2, LAW('28', '28-14', '28-14-22')],
+    ]);
+    expect(powersOf('statewide', STATE, general)[0]?.[2]).toBe(
+      'The attorney general shall draw and present all informations and indictments, or other legal or equitable process, against any offenders, as by law required, and diligently, by a due course of law or equity, prosecute them to final judgment and execution.',
+    );
+    // § 17-6-1(a) at 2, below the type's default 3; § 42-10-23(a) at 3.
+    expect(cited('statewide', STATE, 'Secretary of State of Rhode Island')).toEqual([
+      ['election-administration', 2, LAW('17', '17-6', '17-6-1')],
+    ]);
+    expect(cited('statewide', STATE, 'General Treasurer of Rhode Island')).toEqual([
+      ['pension-investment', 2, LAW('36', '36-8', '36-8-15')],
+      ['public-fund-investment', 3, LAW('42', '42-10', '42-10-23')],
+    ]);
+    // Art. VI, § 2 vests the legislative power in both houses; art. III, § 6 bars a member from a
+    // federal or foreign office and from a state executive office. No chamber row of its own
+    // beyond the common rows.
+    for (const chamber of template.legislature) {
+      expect(chamber.powers.map((p) => [p.power, p.relevance, p.source_url])).toEqual([
+        ['state-legislation', 2, CONST('C06')],
+        ['state-health-law', 2, CONST('C06')],
+      ]);
+      expect(chamber.job_restrictions.map((j) => [j.kind, j.source_url])).toEqual([
+        ['outside_employment_ban', CONST('C03')],
+        ['outside_employment_ban', CONST('C03')],
+      ]);
+      expect(chamber.eligibility).toEqual([]);
+    }
+  });
+
+  it("municipal: councils zone and bargain, Providence's charter levies, the clerk canvasses", () => {
+    // §§ 45-24-50(a), 44-3-9(b) (a city council at 3), 45-5-22(a), 17-8-1(a); charter § 401(c).
+    expect(cited('municipal', PROVIDENCE, 'City Council member, Providence city, Ward 1')).toEqual([
+      ['poll-worker-appointments', 2, LAW('17', '17-8', '17-8-1')],
+      ['property-tax-levy', 2, PVD_CHARTER],
+      ['public-employee-bargaining', 2, LAW('45', '45-5', '45-5-22')],
+      ['tax-abatements', 3, LAW('44', '44-3', '44-3-9')],
+      ['zoning-land-use', 2, LAW('45', '45-24', '45-24-50')],
+    ]);
+    expect(
+      powersOf('municipal', PROVIDENCE, 'City Council member, Providence city, Ward 1').find(
+        (r) => r[0] === 'property-tax-levy',
+      )?.[2],
+    ).toBe('To adopt the annual city budget appropriation ordinance and levy taxes');
+    // § 17-8-1(a) and charter §§ 903(o), 815.
+    expect(cited('municipal', PROVIDENCE, 'Mayor, Providence city')).toEqual([
+      ['poll-worker-appointments', 2, LAW('17', '17-8', '17-8-1')],
+      ['public-employee-bargaining', 2, PVD_CHARTER],
+      ['public-fund-investment', 2, PVD_CHARTER],
+    ]);
+    // A town council grants a stabilization only once its electors authorize it (§ 44-3-9(a)(1)).
+    expect(cited('municipal', SCITUATE, 'Town Council member, Scituate town')).toEqual([
+      ['poll-worker-appointments', 2, LAW('17', '17-8', '17-8-1')],
+      ['public-employee-bargaining', 2, LAW('45', '45-5', '45-5-22')],
+      ['tax-abatements', 2, LAW('44', '44-3', '44-3-9')],
+      ['zoning-land-use', 2, LAW('45', '45-24', '45-24-50')],
+    ]);
+    // § 17-8-5(a)(1): the town clerk is ex officio clerk of the canvassing authority.
+    expect(cited('municipal', SCITUATE, 'Town Clerk, Scituate town')).toEqual([
+      ['election-administration', 2, LAW('17', '17-8', '17-8-5')],
+    ]);
+    // The treasurer holds no power an id names, and its type has no default.
+    expect(powersOf('municipal', SCITUATE, 'Town Treasurer, Scituate town')).toEqual([]);
+  });
+
+  it("schools: a committee governs and bargains, Providence's pay is the council's", async () => {
+    // § 16-2-9(a) (the wave's) and § 28-9.3-2(a) (the pass's, at 2: the council appropriates).
+    expect(cited('schools', NEWPORT_SCHOOLS, 'Newport School Committee')).toEqual([
+      ['public-employee-bargaining', 2, LAW('28', '28-9.3', '28-9.3-2')],
+      ['school-governance', 3, LAW('16', '16-2', '16-2-9')],
+    ]);
+    expect(
+      powersOf('schools', NEWPORT_SCHOOLS, 'Newport School Committee').find(
+        (r) => r[0] === 'public-employee-bargaining',
+      )?.[2],
+    ).toBe(
+      'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.',
+    );
+    // Providence's hybrid board keeps § 16-2-25 alone; the levy and abatement defaults are not
+    // carried (chapters 16-2 and 16-7 give a committee neither).
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect(defaults.get('school-board')?.has('property-tax-levy')).toBe(true);
+    const region = 'Providence School Board member, Region 1';
+    expect(cited('schools', PROVIDENCE_SCHOOLS, region)).toEqual([
+      ['school-governance', 3, LAW('16', '16-2', '16-2-25')],
+    ]);
+    // Charter § 704: compensation fixed by ordinance of the city council, so { local: true } and
+    // no stated pay on the office.
+    const district = template.government_types.find((t) => t.kind === 'school_district');
+    const board = district?.offices.find((o) => o.key === 'providence-school-board');
+    expect([board?.pay, board?.pay_range]).toEqual([{ local: true }, null]);
+    const office = officeByTitle(family('schools'), PROVIDENCE_SCHOOLS, region);
+    expect([office.pay_kind, office.pay_amount_cents, office.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("courts: Tiverton's judge of probate keeps the type's defaults and no judge stands for retention", async () => {
+    // § 8-9-9's probate jurisdiction matches no power id, so the entry writes none and the office
+    // keeps the trial-judge defaults with no quote.
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect([...(defaults.get('trial-judge') ?? [])]).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    expect(powersOf('courts', TIVERTON, JUDGE).map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['bail-and-sentencing', 3, null],
+      ['housing-court', 2, null],
+    ]);
+    // § 8-9-4 states no term start; § 8-16.1-7: the state's judges hold office during good behavior.
+    const town = template.government_types.find((t) => t.kind === 'township');
+    const judge = town?.offices.find((o) => o.key === 'tiverton-probate-judge');
+    expect([judge?.term_start ?? null, judge?.term_years ?? null, judge?.powers]).toEqual([
+      null,
+      null,
+      [],
+    ]);
+    for (const name of FAMILIES) {
+      expect(family(name).expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
+    }
+    const courtTypes = new Set(['state-appellate-judge', 'trial-judge', 'justice-of-the-peace']);
+    expect(template.statewide.filter((o) => courtTypes.has(o.office_type))).toEqual([]);
+    expect(template.county_sets).toEqual([]);
+  });
+
+  it('party: a committee member holds office from the primary, with no other qualification', () => {
+    // § 17-12-8(b): from the date of their election, the primary, which no term-start rule states.
+    const [member] = template.party_committee.offices;
+    expect([member?.term_start, member?.job_restrictions]).toEqual([null, []]);
+    // §§ 17-12-8(a), 17-14-2(a), 17-14-1.1; then the common art. III, §§ 1 and 2 rows.
+    const office = officeByTitle(
+      family('party'),
+      NEWPORT_DEMOCRATS,
+      'Newport County Democratic Party Ward and Town Committee Member',
+    );
+    expect((office.eligibility ?? []).map((e) => e.kind)).toEqual([
+      'residency',
+      'registered_voter',
+      'party_member',
+      'other',
+      'other',
+    ]);
+    expect(office.term_years).toBeNull();
   });
 });

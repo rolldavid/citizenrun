@@ -1,8 +1,11 @@
-import { assertNever, formatDate, isIssueId } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import { assertNever, formatDate, isIssueId, partyLabel } from '@citizenrun/shared';
+import type { OfficeSummary, PartyLabel, TFunction } from '@citizenrun/shared';
 import { hasOfficeType } from '../art/office-art.tsx';
+import { CANVAS } from '../canvas.ts';
 import type { CardContext } from '../feed.ts';
+import { measureText } from '../layout-text.ts';
 import { capitals } from '../regions/kicker.tsx';
+import { STICKER_MAX_WIDTH } from '../regions/office-top.tsx';
 import { canDraw, foldForCanvas } from '../text/fold.ts';
 import { camelKey } from './keys.ts';
 import type { KickerModel, OfficeTopModel } from './region-models.ts';
@@ -167,10 +170,109 @@ function openSeatLine(openSeat: NonNullable<OfficeSummary['openSeat']>, t: TFunc
   }
 }
 
+/** The second holder line as the top zone sets it: its face and size, and the holder column it is cut to. */
+const HOLDER_LINE = { face: 'regular', size: CANVAS.type.holderSecond } as const;
+const HOLDER_LINE_WIDTH = STICKER_MAX_WIDTH;
+
+/** True when the second holder line can be drawn whole: every character is in its face and it keeps to its column. */
+function holderLineFits(line: string): boolean {
+  return canDraw(line, HOLDER_LINE.face) && measureText(line, HOLDER_LINE) <= HOLDER_LINE_WIDTH;
+}
+
+/** The party label of the person a canvas features: the office's label of its holder, else the person's own. */
+function featuredPartyLabel(
+  data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
+): PartyLabel | null {
+  const { office, featuredPerson } = data;
+  if (featuredPerson === null) {
+    return null;
+  }
+  return office.featuredOfficeholder?.id === featuredPerson.id &&
+    office.featuredHolderParty !== null
+    ? office.featuredHolderParty
+    : featuredPerson.partyLabel;
+}
+
 /**
- * The holder block: an open seat and why it is open, else the holder's folded name and how long
- * they have held the office; null when there is no holder, or nothing of the name can be drawn.
- * The same two lines for every person: never initials, never a disc.
+ * The party a canvas may name beside its holder (D-944): one party a source gives, with every
+ * line of a fusion holder in ballot order, or that the holder is independent. Null for a party
+ * that is not known or that sources differ on: the page says so, a canvas never does.
+ */
+function partyWords(label: PartyLabel, t: TFunction): string | null {
+  if (label.conflict) {
+    return null;
+  }
+  switch (label.kind) {
+    case 'party': {
+      const { key } = label;
+      if (key === null) {
+        return null;
+      }
+      const lines = [key, ...label.lines.map((line) => line.key).filter((line) => line !== key)];
+      return lines.map((line) => partyLabel(line, t)).join(t('common:party.fusionJoin'));
+    }
+    case 'independent':
+      return partyLabel('independent', t);
+    case 'nonpartisan':
+    case 'unknown':
+      return null;
+    default:
+      return assertNever(label.kind);
+  }
+}
+
+/** The second holder line, and the party word it carries; null where the line names no party. */
+export type HolderLine = { text: string; party: string | null };
+
+/**
+ * The line under the holder's name (CARD-run-against): how long the holder has held the office,
+ * after the party where it has room. A seat on a nonpartisan ballot says so, whatever the holder's
+ * party. A line with a party that cannot be drawn whole gives way to the line without it: the year
+ * is never dropped. Null with no person featured.
+ */
+export function holderLine(
+  data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
+  t: TFunction,
+): HolderLine | null {
+  const label = featuredPartyLabel(data);
+  if (label === null) {
+    return null;
+  }
+  const { office } = data;
+  const year = office.featuredHolderSince === null ? null : office.featuredHolderSince.slice(0, 4);
+  const plain: HolderLine = {
+    text: year === null ? t('cards:holder.current') : t('cards:holder.since', { year }),
+    party: null,
+  };
+  let named: HolderLine;
+  if (office.partisan === false || label.kind === 'nonpartisan') {
+    named = {
+      text:
+        year === null
+          ? t('cards:holder.nonpartisanCurrent')
+          : t('cards:holder.nonpartisanSince', { year }),
+      party: t('common:party.nonpartisan'),
+    };
+  } else {
+    const party = partyWords(label, t);
+    if (party === null) {
+      return plain;
+    }
+    named = {
+      text:
+        year === null
+          ? t('cards:holder.partyCurrent', { party })
+          : t('cards:holder.partySince', { party, year }),
+      party,
+    };
+  }
+  return holderLineFits(named.text) ? named : plain;
+}
+
+/**
+ * The holder block: an open seat and why it is open, else the holder's folded name over the holder
+ * line; null when there is no holder, or nothing of the name can be drawn. The same two lines for
+ * every person: never initials, never a disc.
  */
 export function holderModel(
   data: Pick<RunAgainstData, 'office' | 'featuredPerson'>,
@@ -187,11 +289,5 @@ export function holderModel(
   if (name === '') {
     return null;
   }
-  return {
-    line1: name,
-    line2:
-      office.featuredHolderSince === null
-        ? t('cards:holder.current')
-        : t('cards:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
-  };
+  return { line1: name, line2: holderLine(data, t)?.text ?? null };
 }

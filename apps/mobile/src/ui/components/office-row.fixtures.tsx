@@ -120,6 +120,25 @@ export const STATES = {
     result: 'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
     testID: 'gallery.office-row-won-by-unofficial',
   },
+  // The pay itself is not known: the line says the most the law allows, after "up to" (D-317).
+  payUpTo: {
+    ...KNOWN,
+    illustration: 'city-council',
+    title: 'County Council, District 2',
+    line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
+    href: '/office/fixture-county-council-district-2',
+    testID: 'gallery.office-row-pay-up-to',
+  },
+  // The President of an invented nation: the pay is known, and no filing date is.
+  president: {
+    ...KNOWN,
+    illustration: 'us-president',
+    title: 'President',
+    line: 'Fixture Nation, US · pays $400,000 a year',
+    deadline: 'filing deadline not known yet',
+    href: '/office/fixture-president',
+    testID: 'gallery.office-row-president',
+  },
 } as const satisfies Readonly<Record<string, OfficeRowProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

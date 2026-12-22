@@ -90,18 +90,21 @@ import {
   variantForAppEnv,
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { randomToken, signToken } from '@citizenrun/shared/crypto';
+import { loadKeyRing, randomToken, signToken } from '@citizenrun/shared/crypto';
 import { itemUrl as recordItemUrl } from '@citizenrun/shared/record';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { OPENAPI_FILE } from './scripts/gen-openapi.ts';
 import { calendarTokenHash } from './services/calendar/calendar-token.ts';
+import { issueFormToken, validateFormFields } from './web/documents/forms.ts';
+import type { FormValues, PublicFormName } from './web/documents/forms.ts';
 import { resetRecordContextCache } from './services/records/context.ts';
 import {
   createSupportItemRequest,
   createSupportMoneyRequest,
 } from './services/records/support-report.ts';
 import { createTestApp } from './testing/app.ts';
+import { testApiEnv } from './testing/env.ts';
 import type { TestApp } from './testing/app.ts';
 import { signIn } from './testing/auth.ts';
 import { insertIdentity } from './testing/factories.ts';
@@ -133,6 +136,8 @@ restorePowersAfterEachTest();
 type Transport = {
   /** JSON (the default), or Apple's url-encoded form post from Apple's origin with no client header. */
   body?: 'json' | 'form';
+  /** A form post's Origin: Apple's (the default), or this site's own for the public forms. */
+  origin?: 'apple' | 'public';
   /** The X-OS-Client value of a JSON request; null sends none (a provider's server call). */
   client?: string | null;
   /** A signed-in phone's request by this method (default a logged-out POST); a `get` row's fields travel in the query. */
@@ -332,7 +337,7 @@ async function post(
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
-          Origin: APPLE_ORIGIN,
+          Origin: transport.origin === 'public' ? testApp.deps.env.PUBLIC_URL : APPLE_ORIGIN,
           'x-real-ip': freshIp(),
         },
         body: new URLSearchParams(fields).toString(),
@@ -869,7 +874,125 @@ async function pendingLinksOf(personId: string): Promise<unknown> {
   return row?.pending ?? null;
 }
 
+// The two public forms (E-WEB-31, E-WEB-33): outside /v1 and the OpenAPI document, keyed by their
+// method and path, with a url-encoded body from this site's own origin.
+const SUPPORT_FORM = '/support';
+const IMAGE_FORM = '/report-intimate-image';
+const PUBLIC_FORM_ROWS: readonly string[] = [`POST ${SUPPORT_FORM}`, `POST ${IMAGE_FORM}`];
+const PUBLIC_FORM_TRANSPORT: Transport = { body: 'form', origin: 'public' };
+// The fixed time of the validation runs' app, so a token signed beforehand is valid when sent.
+const PUBLIC_FORM_VALIDATION_NOW = '2030-03-04T15:00:00.000Z';
+// A day of its own for the ceiling run, so its full counter is seen by no other run.
+const PUBLIC_FORM_CEILING_NOW = '2031-05-06T15:00:00.000Z';
+const PUBLIC_FORM_MIN_AGE_MS = 60_000;
+
+/** A token of `form` signed a minute before `now` with the test environment's key ring. */
+function publicFormToken(form: PublicFormName, now: string): string {
+  const env = testApiEnv();
+  const ring = loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS ?? null);
+  return issueFormToken(ring, form, new Date(Date.parse(now) - PUBLIC_FORM_MIN_AGE_MS));
+}
+
+/** A form page's token on `testApp`, read from the page; the clock then moves 3 seconds. */
+async function publicFormTokenFrom(testApp: TestApp, path: string): Promise<string> {
+  const page = await testApp.app.request(new URL(path, testApp.deps.env.PUBLIC_URL).toString(), {
+    headers: { 'x-real-ip': freshIp() },
+  });
+  expect(page.status).toBe(200);
+  const token = /name="formToken" value="([^"]+)"/.exec(await page.text())?.[1] ?? '';
+  expect(token).not.toBe('');
+  testApp.fakes.clock.advance(3000);
+  return token;
+}
+
+/** The string fields of a form row's body, as the form reads them. */
+function formValuesOf(body: unknown): FormValues {
+  const values: Record<string, string> = {};
+  for (const [name, value] of Object.entries(body as Record<string, unknown>)) {
+    values[name] = String(value); // a form row's body holds strings only
+  }
+  return values;
+}
+
+/** The fields of a public form with the marker in every listed field. */
+function markedFormFields(form: PublicFormName, token: string): Record<string, string> {
+  return {
+    formToken: token,
+    ...(form === 'support' ? { kind: 'photo' } : { affirm: 'yes' }),
+    fullName: `Fixture ${marker()}`,
+    contact: markedEmail('f'),
+    url: `https://app.example.test/p/${marker()}`,
+    description: `Fixture ${marker()}`,
+    website: '',
+  };
+}
+
+async function expectFormPage(response: TestResponse, status: number): Promise<void> {
+  expect(response.status).toBe(status);
+  expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  await response.text();
+}
+
+/** The SENSITIVE_INPUTS row of one public form. */
+function publicFormRow(form: PublicFormName, path: string): SensitiveInput {
+  const validBody = (): Record<string, unknown> => ({
+    formToken: publicFormToken(form, PUBLIC_FORM_VALIDATION_NOW),
+    ...(form === 'support' ? { kind: 'photo' } : { affirm: 'yes' }),
+    fullName: 'Fixture Name',
+    contact: 'person@example.test',
+    url: '',
+    description: 'Fixture description.',
+    website: '',
+  });
+  return {
+    path,
+    transport: PUBLIC_FORM_TRANSPORT,
+    fields: ['fullName', 'contact', 'url', 'description'],
+    validBody,
+    isValid: (body) => Object.keys(validateFormFields(form, formValuesOf(body))).length === 0,
+    app: () => createTestApp({ clock: new FakeClock(PUBLIC_FORM_VALIDATION_NOW) }),
+    successStatus: 200,
+    success: async () => {
+      const testApp = await createTestApp();
+      const token = await publicFormTokenFrom(testApp, path);
+      const response = await post(
+        testApp,
+        path,
+        markedFormFields(form, token),
+        PUBLIC_FORM_TRANSPORT,
+      );
+      return { testApp, response, secrets: [] };
+    },
+    // The form is shown again with the values, a 400 page and never a JSON envelope.
+    expectInvalid: (response) => expectFormPage(response, 400),
+    // The daily ceiling reached: a 503 page, nothing stored.
+    failInside: async () => {
+      const testApp = await createTestApp({ clock: new FakeClock(PUBLIC_FORM_CEILING_NOW) });
+      const token = await publicFormTokenFrom(testApp, path);
+      const day = PUBLIC_FORM_CEILING_NOW.slice(0, 10);
+      await getTestDb().execute(
+        sql`insert into usage_counters (name, period, count) values ('removal.public.day', ${day}, 500)
+            on conflict (name, period) do update set count = excluded.count`,
+      );
+      const response = await post(
+        testApp,
+        path,
+        markedFormFields(form, token),
+        PUBLIC_FORM_TRANSPORT,
+      );
+      await expectFormPage(response, 503);
+      await getTestDb().execute(
+        sql`delete from usage_counters where name = 'removal.public.day' and period = ${day}`,
+      );
+      return { testApp, response, secrets: [] };
+    },
+  };
+}
+
 const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
+  [`POST ${SUPPORT_FORM}`]: publicFormRow('support', SUPPORT_FORM),
+  [`POST ${IMAGE_FORM}`]: publicFormRow('intimate_image', IMAGE_FORM),
   createClientError: {
     path: '/v1/client-errors',
     transport: { client: 'web' },
@@ -2437,6 +2560,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   skipOnboardingStep: 'One enumerated onboarding step.',
   recordConsent: 'An enumerated kind and a version compared with a constant.',
   recordAgeSignal: 'An enumerated age band and source tier.',
+  recordAppEvents: 'Event names and nudge ids are enum values; nothing typed.',
   createUpload: 'Enumerated kind, purpose and content type, and a size.',
   getOffice: 'An issue id from the reference list.',
   listOfficeCandidates: 'An election id and an opaque cursor.',
@@ -3562,9 +3686,17 @@ describe('the API privacy suite', () => {
     }
     expect(unlisted).toEqual([]);
     const stale = [...Object.keys(SENSITIVE_INPUTS), ...Object.keys(NO_USER_TEXT)].filter(
-      (operationId) => !operations.has(operationId),
+      (operationId) => !operations.has(operationId) && !PUBLIC_FORM_ROWS.includes(operationId),
     );
     expect(stale).toEqual([]);
+    for (const row of PUBLIC_FORM_ROWS) {
+      expect(SENSITIVE_INPUTS[row]?.fields, row).toEqual([
+        'fullName',
+        'contact',
+        'url',
+        'description',
+      ]);
+    }
     for (const reason of Object.values(NO_USER_TEXT)) {
       expect(reason.trim()).not.toBe('');
     }

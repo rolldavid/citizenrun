@@ -349,7 +349,17 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Constitution'
+        quote: 'Shall hear appeals from final judgments of trial courts imposing the death penalty'
+        citation: 'Art. V, s. 3(b)(1), Fla. Const.'
+      - power: 'utility-rates'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/350.128'
+        quote: 'the Supreme Court shall, upon petition, review any action of the commission relating to rates or service of utilities providing electric, gas, or telephone service.'
+        citation: 's. 350.128(1), F.S.'
     pay:
       kind: 'salary'
       amount_cents: 26413600
@@ -871,7 +881,22 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: &circuit-court-powers
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/26.012'
+        quote: '(2) Circuit courts shall have exclusive original jurisdiction: (a) In all actions at law not cognizable by the county courts; (b) Of proceedings relating to the settlement of the estates of decedents and minors, the granting of letters testamentary, guardianship, involuntary hospitalization, the determination of incompetency, and other jurisdiction usually pertaining to courts of probate; (c) In all cases in equity including all cases relating to juveniles except traffic offenses as provided in chapters 316 and 985; (d) Of all felonies and of all misdemeanors arising out of the same circumstances as a felony which is also charged;'
+        citation: 's. 26.012(2)(d), F.S.'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/34.011'
+        quote: 'except that the circuit court also has jurisdiction if the amount in controversy exceeds the jurisdictional limits of the county court or the circuit court otherwise has jurisdiction as provided in s. 26.012'
+        citation: 's. 34.011(2), F.S.'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/194.171'
+        quote: '(1) The circuit courts have original jurisdiction at law of all matters relating to property taxation.'
+        citation: 's. 194.171(1), F.S.'
     pay: &circuit-salary
       kind: 'salary'
       amount_cents: 20083600
@@ -949,7 +974,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1021,7 +1046,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1093,7 +1118,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1165,7 +1190,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1237,7 +1262,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1309,7 +1334,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1381,7 +1406,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1453,7 +1478,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1525,7 +1550,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1597,7 +1622,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1669,7 +1694,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1741,7 +1766,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1813,7 +1838,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1885,7 +1910,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -1957,7 +1982,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -2029,7 +2054,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -2101,7 +2126,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -2173,7 +2198,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -2245,7 +2270,7 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: *circuit-court-powers
     pay: *circuit-salary
     pay_range: null
     benefits: null
@@ -2317,7 +2342,17 @@ statewide:
       source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
       quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
       citation: 's. 105.011(2), F.S.'
-    powers: []
+    powers: &county-court-powers
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/34.01'
+        quote: '(1) County courts shall have original jurisdiction: (a) In all misdemeanor cases not cognizable by the circuit courts.'
+        citation: 's. 34.01(1)(a), F.S.'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/34.011'
+        quote: '(2) The county court shall have exclusive jurisdiction of proceedings relating to the right of possession of real property and to the forcible or unlawful detention of lands and tenements'
+        citation: 's. 34.011(2), F.S.'
     pay: &county-court-salary
       kind: 'salary'
       amount_cents: 18975500
@@ -2401,7 +2436,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2475,7 +2510,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2544,7 +2579,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2618,7 +2653,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2687,7 +2722,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2761,7 +2796,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2835,7 +2870,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2904,7 +2939,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -2978,7 +3013,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3052,7 +3087,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3126,7 +3161,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3200,7 +3235,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3269,7 +3304,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3338,7 +3373,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3407,7 +3442,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3481,7 +3516,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3550,7 +3585,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3619,7 +3654,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3688,7 +3723,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3757,7 +3792,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3826,7 +3861,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3895,7 +3930,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -3964,7 +3999,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4033,7 +4068,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4102,7 +4137,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4176,7 +4211,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4245,7 +4280,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4319,7 +4354,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4388,7 +4423,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4457,7 +4492,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4526,7 +4561,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4595,7 +4630,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4664,7 +4699,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4738,7 +4773,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4812,7 +4847,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4886,7 +4921,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -4955,7 +4990,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5024,7 +5059,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5093,7 +5128,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5167,7 +5202,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5241,7 +5276,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5315,7 +5350,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5389,7 +5424,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5463,7 +5498,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5532,7 +5567,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5606,7 +5641,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5675,7 +5710,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5749,7 +5784,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5823,7 +5858,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5897,7 +5932,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -5971,7 +6006,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6045,7 +6080,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6119,7 +6154,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6188,7 +6223,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6262,7 +6297,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6336,7 +6371,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6410,7 +6445,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6484,7 +6519,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6558,7 +6593,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6627,7 +6662,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6696,7 +6731,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6765,7 +6800,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6834,7 +6869,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6908,7 +6943,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -6977,7 +7012,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null
@@ -7046,7 +7081,7 @@ government_types:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/105.011'
           quote: 'A judicial office is a nonpartisan office, and a candidate for election or retention thereto is prohibited from campaigning or qualifying for such an office based on party affiliation.'
           citation: 's. 105.011(2), F.S.'
-        powers: []
+        powers: *county-court-powers
         pay: *county-court-salary
         pay_range: null
         benefits: null

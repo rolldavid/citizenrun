@@ -87,6 +87,9 @@ describe('rate-limit policies', () => {
       'me.pushToken': [
         { subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' },
       ],
+      'me.events': [
+        { subject: 'user', action: 'app_events', limit: 10, window: '1m', store: 'db' },
+      ],
       clientErrors: [
         { subject: 'user', action: 'client_err', limit: 20, window: '1m', store: 'db' },
         { subject: 'ip', action: 'client_err', limit: 20, window: '1m', store: 'memory' },
@@ -141,6 +144,13 @@ describe('rate-limit policies', () => {
       web_unsub: [{ subject: 'ip', action: 'web_unsub', limit: 30, window: '1m', store: 'memory' }],
       web_unsub_post: [
         { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
+      ],
+      web_wellknown: [
+        { subject: 'ip', action: 'web_wellknown', limit: 120, window: '1m', store: 'memory' },
+      ],
+      web_form: [{ subject: 'ip', action: 'rmv', limit: 5, window: '1h', store: 'db' }],
+      web_beacon: [
+        { subject: 'ip', action: 'web_beacon', limit: 30, window: '1m', store: 'memory' },
       ],
       'funding.read': RECORD_ROWS['funding.read'],
       'record.read': RECORD_ROWS['record.read'],
@@ -238,8 +248,10 @@ describe('rate-limit policies', () => {
     });
   });
 
-  it('the event policy is not defined yet', () => {
-    expect(Object.hasOwn(RATE_LIMIT_POLICIES, 'me.events')).toBe(false);
+  it('the event policy counts per user in the database', () => {
+    expect(RATE_LIMIT_POLICIES['me.events']).toEqual([
+      { subject: 'user', action: 'app_events', limit: 10, window: '1m', store: 'db' },
+    ]);
   });
 
   it('no policy is unlimited', () => {

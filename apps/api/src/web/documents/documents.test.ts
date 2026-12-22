@@ -15,12 +15,19 @@ import type { BrandContacts } from '@citizenrun/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defaultPreviewDataHash } from '../og-hash.ts';
 import { pendingContactKeys, placeholderValues } from './contacts.ts';
+import {
+  renderCeilingNotice,
+  renderIntimateImageForm,
+  renderSupportForm,
+  validateFormFields,
+} from './forms.ts';
 import { LEGAL_PAGES, loadLegalDocuments, prepareLegalDocuments } from './load.ts';
 import type { AppEnv } from './load.ts';
 import { buildDocumentPage } from './page.ts';
 import { DocumentError, PLACEHOLDER_NAMES, renderDocument } from './render.ts';
 import type { PlaceholderValues } from './render.ts';
 
+const DELETE_ACCOUNT_SIGN_IN = '/sign-in?next=%2Fsettings%2Fdelete-account';
 const DOCUMENTS_DIR = fileURLToPath(new URL('../../../assets/documents/', import.meta.url));
 const APP_NAME = brandVariant('development').displayName;
 const PUBLIC_URL = 'https://app.example.test';
@@ -46,6 +53,11 @@ const FIXTURE_CONTACTS: BrandContacts = {
   childSafetyContact: { name: 'Fixture Safety Lead', email: 'safety@example.test' },
 };
 // The placeholders that render the pending sentence while their contact is null.
+// The two required sentences that hold the support address inside a sentence (L-legal-docs).
+const INLINE_CONTACT_SENTENCES: readonly string[] = [
+  'You can also email {{supportEmail}}.',
+  'If you cannot sign in, email {{supportEmail}} from the address on the account.',
+];
 const CONTACT_PLACEHOLDERS = [
   'supportEmail',
   'postalAddress',
@@ -146,7 +158,12 @@ describe('front matter', () => {
   });
 
   it("each draft's version equals its LEGAL_VERSIONS value", () => {
-    for (const page of LEGAL_PAGES) {
+    const versioned = LEGAL_PAGES.filter(
+      (page): page is Extract<(typeof LEGAL_PAGES)[number], { versionKey: string }> =>
+        'versionKey' in page,
+    );
+    expect(versioned.map((page) => page.id)).toEqual(['privacy', 'terms', 'content-policy']);
+    for (const page of versioned) {
       const doc = renderDocument(draft(page.file), { values: values(), pendingText: PENDING });
       expect(doc.version, page.file).toBe(LEGAL_VERSIONS[page.versionKey]);
     }
@@ -257,7 +274,7 @@ describe('contacts', () => {
     for (const page of LEGAL_PAGES) {
       const src = draft(page.file);
       const spots = CONTACT_PLACEHOLDERS.reduce((sum, name) => sum + count(src, `{{${name}}}`), 0);
-      expect(count(pages[page.id], PENDING), page.file).toBe(spots);
+      expect(count(pages.html[page.id], PENDING), page.file).toBe(spots);
     }
     expect(count(draft('privacy.md'), '{{supportEmail}}')).toBeGreaterThan(0);
     // The agent's and the child-safety contact's names fall back to the app name.
@@ -269,21 +286,25 @@ describe('contacts', () => {
     expect(nulls.dmcaAgentName).toBe(APP_NAME);
     expect(nulls.childSafetyContactName).toBe(APP_NAME);
     expect(count(draft('terms.md'), '- {{dmcaAgentName}}')).toBe(1);
-    expect(pages.terms).toContain(`<li>${APP_NAME}</li>`);
+    expect(pages.html.terms).toContain(`<li>${APP_NAME}</li>`);
   });
 
   it('every contact set renders each value and no pending sentence', () => {
     const pages = loadWith(FIXTURE_CONTACTS);
     for (const page of LEGAL_PAGES) {
-      expect(pages[page.id], page.file).not.toContain(PENDING);
+      expect(pages.html[page.id], page.file).not.toContain(PENDING);
     }
-    expect(pages.privacy).toContain('<li>Email: support@example.test</li>');
-    expect(pages.privacy).toContain('<li>Postal address: 1 Fixture Way, Testville, ZZ 00000</li>');
-    expect(pages.terms).toContain('<li>Fixture Agent</li>');
-    expect(pages.terms).toContain('<li>Email: agent@example.test</li>');
-    expect(pages.terms).toContain('<li>Postal address: 2 Fixture Lane, Testville, ZZ 00000</li>');
-    expect(pages['content-policy']).toContain('agent@example.test');
-    expect(pages['content-policy']).toContain('<li>Email: support@example.test</li>');
+    expect(pages.html.privacy).toContain('<li>Email: support@example.test</li>');
+    expect(pages.html.privacy).toContain(
+      '<li>Postal address: 1 Fixture Way, Testville, ZZ 00000</li>',
+    );
+    expect(pages.html.terms).toContain('<li>Fixture Agent</li>');
+    expect(pages.html.terms).toContain('<li>Email: agent@example.test</li>');
+    expect(pages.html.terms).toContain(
+      '<li>Postal address: 2 Fixture Lane, Testville, ZZ 00000</li>',
+    );
+    expect(pages.html['content-policy']).toContain('agent@example.test');
+    expect(pages.html['content-policy']).toContain('<li>Email: support@example.test</li>');
   });
 
   it('a null dmcaAgent beside a set support email and postal address uses them for the agent', () => {
@@ -298,7 +319,7 @@ describe('contacts', () => {
     expect(filled.dmcaAgentName).toBe(APP_NAME);
     expect(filled.dmcaAgentPhone).toBeNull();
     expect(filled.childSafetyContactEmail).toBe('support@example.test');
-    const terms = loadWith(contacts).terms;
+    const terms = loadWith(contacts).html.terms;
     expect(terms).toContain(`<li>${APP_NAME}</li>`);
     expect(terms).toContain('<li>Email: support@example.test</li>');
     expect(terms).toContain('<li>Postal address: 1 Fixture Way, Testville, ZZ 00000</li>');
@@ -307,7 +328,7 @@ describe('contacts', () => {
 
   it('a contact value with markup is escaped', () => {
     const contacts: BrandContacts = { ...NULL_CONTACTS, supportEmail: '<b>x</b>' };
-    const privacy = loadWith(contacts).privacy;
+    const privacy = loadWith(contacts).html.privacy;
     expect(privacy).toContain('&lt;b&gt;x&lt;/b&gt;');
     expect(privacy).not.toContain('<b>x</b>');
   });
@@ -318,6 +339,10 @@ describe('contacts', () => {
     );
     for (const page of LEGAL_PAGES) {
       for (const line of draft(page.file).split('\n')) {
+        // The two sentences the child-safety and deletion pages must state as written.
+        if (INLINE_CONTACT_SENTENCES.includes(line)) {
+          continue;
+        }
         if (contactNames.some((name) => line.includes(`{{${name}}}`))) {
           expect(line, page.file).toMatch(/^- (?:[A-Z][a-z]+(?: [a-z]+)*: )?\{\{[A-Za-z]+\}\}$/);
         }
@@ -401,17 +426,19 @@ describe('required content', () => {
     // So the page's one h1 is the front matter's title.
     const pages = loadWith(NULL_CONTACTS);
     for (const page of LEGAL_PAGES) {
-      expect(count(pages[page.id], '<h1>'), page.file).toBe(1);
+      expect(count(pages.html[page.id], '<h1>'), page.file).toBe(1);
     }
   });
 
   it('the drafts link only to pages that exist', () => {
-    const existing = LEGAL_PAGES.map((page) => page.path);
+    // The document pages, and the app's sign-in screen on its way to the deletion screen.
+    const existing: string[] = [...LEGAL_PAGES.map((page) => page.path), DELETE_ACCOUNT_SIGN_IN];
     const pages = loadWith(NULL_CONTACTS);
     for (const page of LEGAL_PAGES) {
-      const hrefs = [...pages[page.id].matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
+      const hrefs = [...pages.html[page.id].matchAll(/href="([^"]*)"/g)].map((match) => match[1]);
       for (const href of hrefs) {
-        if (href === `${PUBLIC_URL}${page.path}` || href === '/') {
+        // An outside source (the credits) is any https link the renderer accepted.
+        if (href === `${PUBLIC_URL}${page.path}` || href === '/' || href?.startsWith('https://')) {
           continue;
         }
         expect(existing, `${page.file} ${String(href)}`).toContain(href);
@@ -455,8 +482,11 @@ describe('start-up', () => {
         appEnv,
         logger,
       });
-      expect(Object.keys(pages).sort(), appEnv).toEqual(['content-policy', 'privacy', 'terms']);
-      for (const html of Object.values(pages)) {
+      expect(Object.keys(pages.html).sort(), appEnv).toEqual(
+        LEGAL_PAGES.map((page) => page.id).sort(),
+      );
+      expect(Object.keys(pages.html), appEnv).toHaveLength(9);
+      for (const html of Object.values(pages.html)) {
         expect(html.startsWith('<!doctype html>'), appEnv).toBe(true);
       }
     }
@@ -645,7 +675,7 @@ describe('the default preview image', () => {
     const pages = loadWith(NULL_CONTACTS);
     const url = `${PUBLIC_URL}/og/default/site.png?v=${defaultPreviewDataHash(PUBLIC_URL, 'en')}`;
     for (const page of LEGAL_PAGES) {
-      const html = pages[page.id];
+      const html = pages.html[page.id];
       const positions = IMAGE_TAGS.map((tag) => html.indexOf(`<meta ${tag} `));
       expect(
         positions.every((position) => position > 0),
@@ -672,7 +702,7 @@ describe('the default preview image', () => {
   it('the image tags sit between the canonical link and the stylesheet', () => {
     const pages = loadWith(NULL_CONTACTS);
     for (const page of LEGAL_PAGES) {
-      const html = pages[page.id];
+      const html = pages.html[page.id];
       const image = html.indexOf('<meta property="og:image"');
       expect(image, page.id).toBeGreaterThan(html.indexOf('rel="canonical"'));
       expect(image, page.id).toBeLessThan(html.indexOf('<style>'));
@@ -694,7 +724,7 @@ describe('the default preview image', () => {
       t: hostileT,
     });
     for (const page of LEGAL_PAGES) {
-      const html = pages[page.id];
+      const html = pages.html[page.id];
       const escaped = 'A &quot;quoted&quot; &lt;b&gt;title&lt;/b&gt;';
       expect(metaContent(html, 'property="og:image:alt"')).toBe(escaped);
       expect(metaContent(html, 'name="twitter:image:alt"')).toBe(escaped);
@@ -768,5 +798,377 @@ describe('source credits', () => {
         expect(credit.name, url).toBe(publisher);
       }
     }
+  });
+});
+
+// The six information pages and the two forms (TEST-documents). Visibly fake contacts, never real ones.
+const PAGE_CONTACTS: BrandContacts = {
+  supportEmail: 'support@example.test',
+  postalAddress: 'Fixture Address, 1 Example Street, Example City, ZZ 00000',
+  dmcaAgent: {
+    name: 'Fixture Agent',
+    address: 'Fixture Agent Address',
+    phone: '+1 555 0100',
+    email: 'dmca@example.test',
+  },
+  childSafetyContact: { name: 'Fixture Safety Lead', email: 'safety@example.test' },
+};
+const NEW_PAGES = [
+  'child-safety.md',
+  'delete-account.md',
+  'dmca.md',
+  'credits.md',
+  'support.md',
+  'report-intimate-image.md',
+] as const;
+const FOOTER_HREFS = [
+  '/privacy',
+  '/terms',
+  '/content-policy',
+  '/child-safety',
+  '/delete-account',
+  '/dmca',
+  '/support',
+  '/report-intimate-image',
+  '/credits',
+];
+const NOT_AFFILIATED =
+  'This app is not affiliated with and does not represent any government or political entity.';
+const FIXTURE_TOKEN = 'fixture.token';
+
+function isGovernment(url: string | null): boolean {
+  return url !== null && new URL(url).hostname.endsWith('.gov');
+}
+
+/** The lines of ATTRIBUTION.md that carry a credit: not empty, not a heading, not a comment. */
+function attributionLines(): string[] {
+  return readFileSync(ATTRIBUTION_FILE, 'utf8')
+    .split('\n')
+    .filter((line) => line.trim() !== '' && !line.startsWith('#') && !line.startsWith('<!--'));
+}
+
+describe('the information pages', () => {
+  it('every new document has valid front matter', () => {
+    const files: string[] = LEGAL_PAGES.map((page) => page.file);
+    for (const file of NEW_PAGES) {
+      expect(files, file).toContain(file);
+      const doc = renderDocument(draft(file), { values: values(), pendingText: PENDING });
+      expect(doc.version, file).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(doc.title.trim(), file).not.toBe('');
+      expect(doc.description.trim(), file).not.toBe('');
+      expect(draft(file).split('---')[1], file).not.toContain('{{');
+    }
+  });
+
+  it('child safety names the app, the route and the contact', () => {
+    const page = loadWith(PAGE_CONTACTS).html['child-safety'];
+    expect(page).toContain(APP_NAME);
+    expect(page).toContain(
+      'To report, use Report on any post, profile, comment or message and choose the child safety reason.',
+    );
+    expect(page).toContain('You can also email support@example.test.');
+    expect(page).toContain('<li>Fixture Safety Lead</li>');
+    expect(page).toContain('<li>Email: safety@example.test</li>');
+    expect(page).toContain('zero tolerance');
+    expect(page).toContain('CyberTipline');
+
+    const pending = loadWith(NULL_CONTACTS).html['child-safety'];
+    expect(pending).toContain(`<li>${APP_NAME}</li>`);
+    expect(pending).toContain(`<li>Email: ${PENDING}</li>`);
+    expect(pending).toContain(`You can also email ${PENDING}`);
+  });
+
+  it('delete account links to sign-in then deletion', () => {
+    const page = loadWith(PAGE_CONTACTS).html['delete-account'];
+    expect(page).toContain(`<a href="${DELETE_ACCOUNT_SIGN_IN}">Sign in</a>`);
+    expect(page).toContain('Deletion finishes within 24 hours and cannot be undone.');
+    expect(page).toContain(
+      'If you cannot sign in, email support@example.test from the address on the account.',
+    );
+    expect(page).toContain('27 days');
+    expect(page).toContain('35 days');
+    const pending = loadWith(NULL_CONTACTS).html['delete-account'];
+    expect(pending).toContain(`If you cannot sign in, email ${PENDING} from the address`);
+  });
+
+  it('dmca shows the agent once given', () => {
+    const page = loadWith(PAGE_CONTACTS).html.dmca;
+    expect(page).toContain('Send copyright notices to:');
+    expect(page).toContain('<li>Fixture Agent</li>');
+    expect(page).toContain('<li>Fixture Agent Address</li>');
+    expect(page).toContain('<li>Phone: +1 555 0100</li>');
+    expect(page).toContain('<li>Email: dmca@example.test</li>');
+    expect(page).not.toContain(PENDING);
+  });
+
+  it('dmca falls back to the support contact', () => {
+    const page = loadWith({
+      ...NULL_CONTACTS,
+      supportEmail: PAGE_CONTACTS.supportEmail,
+      postalAddress: PAGE_CONTACTS.postalAddress,
+    }).html.dmca;
+    expect(page).toContain(`<li>${APP_NAME}</li>`);
+    expect(page).toContain('<li>Fixture Address, 1 Example Street, Example City, ZZ 00000</li>');
+    expect(page).toContain(`<li>Phone: ${PENDING}</li>`);
+    expect(page).toContain('<li>Email: support@example.test</li>');
+    const pending = loadWith(NULL_CONTACTS).html.dmca;
+    expect(pending.startsWith('<!doctype html>')).toBe(true);
+    expect(pending).toContain(`<li>${APP_NAME}</li>`);
+  });
+
+  it('dmca states the notice, counter-notice and repeat-infringer rules', () => {
+    const page = loadWith(PAGE_CONTACTS).html.dmca;
+    const lists = [...page.matchAll(/<ol>([\s\S]*?)<\/ol>/g)].map((match) => match[1] ?? '');
+    expect(count(lists[0] ?? '', '<li>')).toBe(6);
+    expect(count(lists[1] ?? '', '<li>')).toBe(4);
+    expect(page).toContain('512(c)(3)');
+    expect(page).toContain('512(g)(3)');
+    expect(page).toContain(
+      'We put the material back no sooner than 10 and no later than 14 business days after we forward a valid counter-notice, unless the person who sent the notice tells us they have filed a court action.',
+    );
+    expect(page).toContain(
+      'Repeat infringers: an account with three upheld notices within 180 days is suspended.',
+    );
+  });
+
+  it('credits hold every source and the map credits', () => {
+    const lines = draft('credits.md').split('\n');
+    const credited = attributionLines();
+    expect(credited.length).toBeGreaterThan(0);
+    for (const line of credited) {
+      expect(lines, line).toContain(line);
+    }
+    const page = loadWith(NULL_CONTACTS).html.credits;
+    for (const credit of SOURCE_CREDITS) {
+      const name = credit.name
+        .replaceAll('&', '&amp;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+      expect(page, credit.name).toContain(name);
+      if (isGovernment(credit.url)) {
+        expect(page, credit.name).toContain(`href="${String(credit.url)}"`);
+      }
+    }
+    const government = /<h2>Government websites<\/h2>\n<ul>([\s\S]*?)<\/ul>/.exec(page)?.[1] ?? '';
+    expect(government).not.toBe('');
+    for (const href of government.matchAll(/href="([^"]*)"/g)) {
+      expect(isGovernment(href[1] ?? null), href[1]).toBe(true);
+    }
+    for (const href of [
+      'https://openfreemap.org',
+      'https://openmaptiles.org',
+      'https://www.openstreetmap.org/copyright',
+    ]) {
+      expect(page).toContain(`href="${href}"`);
+    }
+    for (const name of ['OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) {
+      expect(page).toContain(name);
+    }
+    expect(page).toContain(`<p>${NOT_AFFILIATED}</p>`);
+  });
+
+  it('support gives both contacts and the request heading', () => {
+    const page = loadWith(PAGE_CONTACTS).html.support;
+    expect(page).toContain('<li>Email: support@example.test</li>');
+    expect(page).toContain(
+      '<li>Postal address: Fixture Address, 1 Example Street, Example City, ZZ 00000</li>',
+    );
+    expect(page).toContain('<h2>Request a correction or removal</h2>');
+    expect(page).toContain('Photo and address requests are honoured within 5 business days.');
+    const pending = loadWith(NULL_CONTACTS).html.support;
+    expect(pending).toContain(`<li>Email: ${PENDING}</li>`);
+    expect(pending).toContain(`<li>Postal address: ${PENDING}</li>`);
+  });
+
+  it('report intimate image states the clock', () => {
+    const page = loadWith(NULL_CONTACTS).html['report-intimate-image'];
+    expect(page).toContain('We review every request within 48 hours.');
+  });
+
+  it('every page links the nine pages in order', () => {
+    const pages = loadWith(NULL_CONTACTS);
+    for (const page of LEGAL_PAGES) {
+      const footer = /<footer>([\s\S]*)<\/footer>/.exec(pages.html[page.id])?.[1] ?? '';
+      const hrefs = [...footer.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]);
+      expect(hrefs, page.id).toEqual(FOOTER_HREFS);
+      expect(footer, page.id).toContain(`<a href="${page.path}" aria-current="page">`);
+    }
+    expect(LEGAL_PAGES.map((page) => page.path)).toEqual(FOOTER_HREFS);
+  });
+
+  it('a form page carries its form after the document', () => {
+    const pages = loadWith(NULL_CONTACTS);
+    const html = pages.withForm('support', '<form>x</form>');
+    expect(html).toContain('</article><form>x</form></main>');
+    expect(pages.html.support).toContain('</article></main>');
+    expect(pages.supportEmail).toBeNull();
+    expect(loadWith(PAGE_CONTACTS).supportEmail).toBe('support@example.test');
+  });
+});
+
+describe('the public forms', () => {
+  const hostile = '"><script>x</script>';
+  const escaped = '&quot;&gt;&lt;script&gt;x&lt;/script&gt;';
+
+  it('the forms escape every value', () => {
+    const html = renderSupportForm(
+      {
+        token: FIXTURE_TOKEN,
+        values: { kind: 'photo', fullName: hostile, contact: hostile, url: hostile },
+        errors: { fullName: 'common:legalPages.fieldErrorFullName' },
+        notice: null,
+      },
+      t,
+    );
+    expect(html).not.toContain('<script>');
+    expect(html).toContain(`value="${escaped}"`);
+    expect(html).toContain(
+      `<input name="fullName" autocomplete="name" maxlength="200" required value="${escaped}" aria-invalid="true"></label>\n<p role="alert">Enter your full name.</p>`,
+    );
+    expect(html).toContain('<input name="website" tabindex="-1" autocomplete="off" value="">');
+    expect(html).not.toContain('type="hidden" name="website"');
+    expect(html).toContain('<input type="hidden" name="formToken" value="fixture.token">');
+    expect(html).toContain('<form method="post" action="/support">');
+    expect(html).toContain('<input type="radio" name="kind" value="photo" checked>');
+    expect(html).toContain('<button type="submit">Send request</button>');
+    // No error sits inside a label.
+    for (const label of html.matchAll(/<label>([\s\S]*?)<\/label>/g)) {
+      expect(label[1]).not.toContain('role="alert"');
+    }
+    const image = renderIntimateImageForm(
+      { token: FIXTURE_TOKEN, values: { description: hostile }, errors: {}, notice: null },
+      t,
+    );
+    expect(image).not.toContain('<script>');
+    expect(image).toContain(`>${escaped}</textarea>`);
+  });
+
+  it('a radio group error sits after the group', () => {
+    const html = renderSupportForm(
+      {
+        token: FIXTURE_TOKEN,
+        values: {},
+        errors: { kind: 'common:legalPages.fieldErrorKind' },
+        notice: 'This form has expired. Please check your details and send it again.',
+      },
+      t,
+    );
+    expect(html).toContain(
+      '<div role="radiogroup" aria-labelledby="kind-label" aria-invalid="true">',
+    );
+    expect(html).toContain('<p id="kind-label">What would you like us to do?</p>');
+    expect(html).toContain('</div>\n<p role="alert">Choose what you would like us to do.</p>');
+    expect(html.indexOf('<p role="status">')).toBeLessThan(html.indexOf('<form'));
+    for (const label of [
+      'Remove a photo',
+      'Remove an address',
+      'Fix a wrong match',
+      'Correct something else',
+    ]) {
+      expect(html).toContain(label);
+    }
+    expect(html).not.toContain('name="itemUrl"');
+  });
+
+  it('the money and record kinds join the support form while they show', () => {
+    const html = renderSupportForm(
+      {
+        token: FIXTURE_TOKEN,
+        values: { kind: 'money' },
+        errors: { itemUrl: 'common:legalPages.fieldErrorItemUrl' },
+        notice: null,
+        itemKinds: { money: true, record: true },
+      },
+      t,
+    );
+    expect(html).toContain('<input type="radio" name="kind" value="money" checked>');
+    expect(html).toContain('<input type="radio" name="kind" value="record">');
+    expect(html).toContain('name="itemUrl"');
+    expect(html).toContain('name="sourceUrl"');
+    expect(html.indexOf('value="record"')).toBeLessThan(html.indexOf('</div>'));
+  });
+
+  it('the statement sentence sits beside its checkbox', () => {
+    const statement =
+      'I have a good-faith belief that this image of me was published without my consent, and the information in this request is accurate.';
+    const html = renderIntimateImageForm(
+      { token: FIXTURE_TOKEN, values: { affirm: 'yes' }, errors: {}, notice: null },
+      t,
+    );
+    expect(html).toContain(
+      `<label><input type="checkbox" name="affirm" value="yes" required checked> ${statement}</label>`,
+    );
+    expect(html).toContain('<form method="post" action="/report-intimate-image">');
+    expect(html).toContain('<label>Type your full name as your signature<input name="fullName"');
+    expect(html).toContain('<textarea name="description" maxlength="4000"></textarea>');
+    expect(html).toContain('<button type="submit">Send removal request</button>');
+    const failed = renderIntimateImageForm(
+      {
+        token: FIXTURE_TOKEN,
+        values: {},
+        errors: { affirm: 'common:legalPages.fieldErrorAffirm' },
+        notice: null,
+      },
+      t,
+    );
+    expect(failed).toContain(
+      `aria-invalid="true"> ${statement}</label>\n<p role="alert">Tick the statement to send the request.</p>`,
+    );
+  });
+
+  it('the ceiling notice names the support email when given', () => {
+    const given = renderCeilingNotice('support@example.test', t);
+    expect(given).toContain('We cannot take more requests through this form today.');
+    expect(given).toContain('Please send your request by email to support@example.test.');
+    expect(given.startsWith('<p role="status">')).toBe(true);
+    const pending = renderCeilingNotice(null, t);
+    expect(pending).toContain('We cannot take more requests through this form today.');
+    expect(pending).toContain(PENDING);
+    expect(pending).not.toContain('Please send your request by email');
+  });
+
+  it('the fields follow L-public-forms', () => {
+    const valid = {
+      kind: 'photo',
+      fullName: 'Fixture Name',
+      contact: 'person@example.test',
+      url: '',
+      description: 'Please remove the photo.',
+    };
+    expect(validateFormFields('support', valid)).toEqual({});
+    expect(validateFormFields('support', { ...valid, contact: '+1 (555) 010-0100' })).toEqual({});
+    expect(validateFormFields('support', { ...valid, contact: '555.0100.12' })).toEqual({});
+    expect(validateFormFields('support', { ...valid, contact: 'not a contact' })).toEqual({
+      contact: 'common:legalPages.fieldErrorContact',
+    });
+    expect(validateFormFields('support', { ...valid, url: 'http://x.example.test' })).toEqual({
+      url: 'common:legalPages.fieldErrorUrl',
+    });
+    expect(validateFormFields('support', { ...valid, fullName: 'x'.repeat(201) })).toEqual({
+      fullName: 'common:legalPages.fieldErrorFullName',
+    });
+    expect(validateFormFields('support', { ...valid, kind: 'money' })).toEqual({
+      kind: 'common:legalPages.fieldErrorKind',
+    });
+    expect(
+      validateFormFields('support', { ...valid, kind: 'money' }, { money: true, record: false }),
+    ).toEqual({
+      itemUrl: 'common:legalPages.fieldErrorItemUrl',
+      sourceUrl: 'common:legalPages.fieldErrorSourceUrl',
+    });
+    const image = { fullName: 'Fixture Name', contact: 'person@example.test', affirm: 'yes' };
+    expect(validateFormFields('intimate_image', { ...image, description: 'On a post.' })).toEqual(
+      {},
+    );
+    expect(validateFormFields('intimate_image', image)).toEqual({
+      description: 'common:legalPages.fieldErrorLocate',
+    });
+    expect(
+      validateFormFields('intimate_image', {
+        ...image,
+        url: 'https://app.example.test/p/x',
+        affirm: '',
+      }),
+    ).toEqual({ affirm: 'common:legalPages.fieldErrorAffirm' });
   });
 });

@@ -12,6 +12,7 @@ import type { IssueLensLine, PersonIssueLens } from '@citizenrun/shared';
 import { recordShownForScope, topicOrder } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import type { Deps } from '../../deps.ts';
+import { executiveLine } from './executive-actions.ts';
 import { buildPersonRecord } from './person-record.ts';
 import { NOT_LIVE_LINE } from './topic-lines.ts';
 import type { TopicLineContext } from './topic-lines.ts';
@@ -74,7 +75,7 @@ function executiveOf(row: ExecutiveIssueRow): Executive | null {
     action.personId !== null && action.personName !== null && action.holderBasis !== null
       ? { id: action.personId, name: action.personName }
       : null;
-  const parsed = ExecutiveActionRowSchema.safeParse({
+  const parsed = ExecutiveActionRowSchema.omit({ line: true }).safeParse({
     key: action.sourceKey,
     kind: action.kind,
     scope: action.scope,
@@ -92,7 +93,26 @@ function executiveOf(row: ExecutiveIssueRow): Executive | null {
     links: action.links,
     checkedAt: action.checkedAt.toISOString(),
   });
-  return parsed.success ? { action: parsed.data, via: row.via, quote: row.quote } : null;
+  if (!parsed.success) {
+    return null;
+  }
+  const served = parsed.data;
+  return {
+    action: {
+      ...served,
+      line: executiveLine({
+        kind: served.kind,
+        identifier: served.identifier,
+        title: served.title,
+        number: served.number,
+        agreementModel: served.agreementModel,
+        actionText: served.actionText,
+        date: served.date,
+      }),
+    },
+    via: row.via,
+    quote: row.quote,
+  };
 }
 
 /**

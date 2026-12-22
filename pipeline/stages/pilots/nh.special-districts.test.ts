@@ -9,15 +9,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nhRules } from '@citizenrun/rules/states/nh';
 import { nhSpecialDistrictsPart } from '@citizenrun/rules/states/nh/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -291,5 +292,160 @@ describe('NH special-districts fragment', () => {
     // 97 classified (80 per cent by unit count), 24 on the placeholder, 0 uncovered.
     expect(placeholders).toBe(24);
     expect(uncovered).toBe(0);
+  });
+});
+
+describe('New Hampshire statute pass, special-district', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'nh');
+  const RSA_670 = 'https://gc.nh.gov/rsa/html/LXIII/670/670-mrg.htm';
+  const RSA_41 = 'https://gc.nh.gov/rsa/html/III/41/41-mrg.htm';
+  const RSA_38 = 'https://gc.nh.gov/rsa/html/III/38/38-mrg.htm';
+  const RECOUNT =
+    'Recounts of village district elections shall be conducted in the same manner as in town elections as provided in RSA 669:30-669:35 except that the board of recount shall be composed of the village district clerk, moderator and commissioners, each of whom shall perform the duties of the corresponding officer in the town.';
+  const POLICY =
+    'The selectmen shall annually review and adopt an investment policy for the investment of public funds in conformance with applicable statutes and shall advise the treasurer of such policies.';
+  const INVEST =
+    'Whenever the town treasurer has in custody an excess of funds which are not immediately needed for the purpose of expenditure, the town treasurer shall invest the same in accordance with the investment policy adopted by the selectmen under RSA 41:9, VII.';
+  const WATER_RATES =
+    'the governing body, or the board of water commissioners, if any, may establish a scale of rates to be called water rates';
+  type PowerRow = readonly (string | number | null)[];
+  const ELECTION: PowerRow = ['election-administration', 2, RECOUNT, RSA_670];
+  const COMMISSION_INVEST: PowerRow = ['public-fund-investment', 2, POLICY, RSA_41];
+  const TREASURER_INVEST: PowerRow = ['public-fund-investment', 2, INVEST, RSA_41];
+  const WATER: PowerRow = ['water-supply-rates', 3, WATER_RATES, RSA_38];
+  // Village districts of each block, with their commissioners' rows sorted by power id.
+  const VILLAGES: readonly (readonly [string, string, readonly PowerRow[]])[] = [
+    [CENTER_OSSIPEE_FP, 'Center Ossipee Fire Precinct', [ELECTION, COMMISSION_INVEST]],
+    [FREEDOM_VWP, 'Freedom Village Water Precinct', [ELECTION, COMMISSION_INVEST, WATER]],
+    [EPSOM_VD, 'Epsom Village District', [ELECTION, COMMISSION_INVEST, WATER]],
+    [KEARSARGE_LP, 'Kearsarge Lighting Precinct', [ELECTION, COMMISSION_INVEST]],
+    [LAKE_TODD_VD, 'Lake Todd Village District', [ELECTION, COMMISSION_INVEST]],
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: nhRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function familyEntries(): OfficeEntry[] {
+    return merged.template.template.special_districts.flatMap((b) => b.offices);
+  }
+
+  /** The merged template's special-district entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = familyEntries().find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no special-district entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The power rows of a unit's office with this title, sorted by power id. */
+  function powerRows(unit: string, title: string): PowerRow[] {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of template.special_districts.flatMap((b) => b.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The board of recount (RSA 670:11); the selectmen's investment policy, held by the
+    // commissioners (RSA 52:8, 41:9, VII); a water district's rates, set by its governing body
+    // (RSA 38:28, 21:48).
+    for (const [key, list] of [
+      ['village-fire-commissioners', [ELECTION, COMMISSION_INVEST]],
+      ['village-water-commissioners', [WATER, ELECTION, COMMISSION_INVEST]],
+      ['village-commissioners', [ELECTION, COMMISSION_INVEST]],
+    ] as const) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]),
+        key,
+      ).toEqual(list);
+    }
+    expect(mergedEntry('village-water-commissioners').powers.map((p) => p.citation)).toEqual([
+      'RSA 38:28 ("governing body": RSA 21:48, the village district commissioners; "municipality": RSA 38:1, III)',
+      'RSA 670:11',
+      "RSA 41:9, VII, the selectmen's duty the district commissioners hold by RSA 52:8",
+    ]);
+    for (const [unit, name, commissioners] of VILLAGES) {
+      expect(powerRows(unit, `Commissioner, ${name}`), name).toEqual(commissioners);
+      expect(powerRows(unit, `Moderator, ${name}`), name).toEqual([ELECTION]);
+      expect(powerRows(unit, `Clerk, ${name}`), name).toEqual([ELECTION]);
+      expect(powerRows(unit, `Treasurer, ${name}`), name).toEqual([TREASURER_INVEST]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The water board's one default is carried at its relevance, now quoted; the fire board and
+    // the district's other officers have no default.
+    expect([...(defaults.get('water-district-board') ?? new Map<string, number>())]).toEqual([
+      ['water-supply-rates', 3],
+    ]);
+    expect(defaults.has('fire-district-board')).toBe(false);
+    expect(defaults.has('special-district-other')).toBe(false);
+    // A placeholder office has no template entry and its type no default: no power rows.
+    for (const [key, name] of [
+      [ANDOVER_FD, 'Andover Fire District'],
+      [RYE_WATER, 'Rye Water District'],
+      [NORTHFIELD_SEWER, 'Northfield Sewer District'],
+    ] as const) {
+      expect(mergedOffice(key, name).placeholder, name).toBe(true);
+      expect(powerRows(key, name), name).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says: no district entry has a calendar start', () => {
+    // RSA 670:2: "A village district officer shall assume office upon his election and
+    // qualification for office", which names no calendar day.
+    expect(familyEntries()).toHaveLength(12);
+    for (const entry of familyEntries()) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // No section read (RSA 52, 670, 38, 41) states a village district officer's pay or a maximum:
+    // nothing is written, so every pay column is empty.
+    for (const entry of familyEntries()) {
+      expect([entry.pay, entry.pay_range], entry.key).toEqual([null, null]);
+    }
+    for (const [unit, name] of VILLAGES) {
+      for (const office of ['Commissioner', 'Moderator', 'Clerk', 'Treasurer']) {
+        const row = mergedOffice(unit, `${office}, ${name}`);
+        expect(
+          [
+            row.pay_kind,
+            row.pay_amount_cents,
+            row.pay_period,
+            row.pay_max_cents,
+            row.pay_max_period,
+          ],
+          `${office}, ${name}`,
+        ).toEqual([null, null, null, null, null]);
+      }
+    }
   });
 });

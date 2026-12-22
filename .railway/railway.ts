@@ -153,6 +153,11 @@ export default defineRailway((ctx) => {
       GEO_API_KEY: preserve(), // D-057
       ...(env === 'staging' ? { GEO_DAILY_CAP: '200', GEO_MONTHLY_CAP: '5000' } : {}), // PC9-41, D-444: staging's share of the shared Geoapify account
       RESEND_WEBHOOK_SECRET: preserve(), // sealed
+      ANDROID_CERT_FINGERPRINTS: preserve(), // D-166
+      APP_STORE_URL: preserve(), // D-167
+      PLAY_STORE_URL: preserve(), // D-167
+      EXPO_PUBLIC_APP_STORE_URL: '${{APP_STORE_URL}}', // D-546: build argument of docker/api.Dockerfile
+      EXPO_PUBLIC_PLAY_STORE_URL: '${{PLAY_STORE_URL}}', // D-546
     },
     deploy: {
       restartPolicyType: 'ALWAYS', // D-024

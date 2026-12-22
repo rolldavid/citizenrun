@@ -1,11 +1,295 @@
-// L-public-page-meta: the head of the record pages (E-RWEB-01 to E-RWEB-07). Pure functions of the
-// subject's name, the page's summary values, its path, `t` and the origin; `appName` is the
-// translator's default variable (the brand module's display name). Indexed (D-949), no image, no
-// Smart App Banner. A description is the page's summary line when its values are known, and the
-// plain word otherwise.
+// L-public-page-meta: the heads the server writes into its pages and whose titles the app sets.
+// Pure functions of the entity's data, `t` and the origin; `appName` is the translator's default
+// variable (the brand module's display name). No clock, no environment.
+import { assertNever } from '../errors.ts';
 import { formatDate } from '../i18n/format/date.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
+import type { CandidacyStatus } from '../schemas/civic.ts';
+import { PAGE_DESCRIPTION_MAX } from '../schemas/web.ts';
 import type { PublicPageMeta } from '../schemas/web.ts';
+
+/** A preview image of a page: the hash of its drawn data and its alt text. */
+export type PageImage = { hash: string; alt: string };
+
+/** What every builder of the public pages reads besides the entity. */
+export type PageMetaContext = {
+  t: TFunction;
+  /** `PUBLIC_URL`, with no trailing slash. */
+  origin: string;
+  /** `appStoreIdFrom(APP_STORE_URL)`; the app passes null. */
+  appStoreId: string | null;
+  /** Null leaves out every image tag; the app passes null (D-165). */
+  image: PageImage | null;
+};
+
+/** The office fields the office head reads; `OfficeDetail` satisfies it. */
+export type OfficeMetaInput = {
+  id: string;
+  slug: string;
+  title: string;
+  jurisdiction: { name: string; state: string };
+  retiredAt: string | null;
+};
+
+/** The office of a candidacy or a seat, as the person head names it. */
+export type MetaOfficeRef = { title: string; jurisdictionName: string; state: string };
+
+/** The person fields the candidate head reads; `PersonDetail` satisfies it. */
+export type PersonMetaInput = {
+  id: string;
+  slug: string;
+  name: string;
+  retiredAt: string | null;
+  /** Newest election first, as the person read sends them. */
+  candidacies: ReadonlyArray<{ status: CandidacyStatus; office: MetaOfficeRef }>;
+  seats: ReadonlyArray<{ current: boolean; office: MetaOfficeRef }>;
+};
+
+/** The user fields the user head reads; `UserProfile` satisfies it. */
+export type UserMetaInput = { id: string; handle: string; name: string | null };
+
+/** The post fields the post head reads; `PostView` satisfies it. */
+export type PostMetaInput = {
+  id: string;
+  author: { handle: string };
+  caption: string | null;
+  status: 'processing' | 'held' | 'live' | 'removed' | 'failed';
+};
+
+// The width and height of every preview image (E-WEB-14).
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
+// A post head's caption is cut to this many characters (plan choice 38).
+const POST_DESCRIPTION_MAX = 160;
+const ELLIPSIS = '\u2026';
+const SENTENCE_END = /[.!?]/;
+const WHITESPACE = /\s/;
+
+/** The text when it fits in `max` characters, else its head cut at a word, with an ellipsis. */
+export function cutAtWord(text: string, max: number): string {
+  if (text.length <= max) {
+    return text;
+  }
+  const head = text.slice(0, max - 1);
+  let cut = head.length;
+  for (let index = head.length - 1; index > 0; index -= 1) {
+    if (WHITESPACE.test(head.charAt(index))) {
+      cut = index;
+      break;
+    }
+  }
+  return `${head.slice(0, cut).trim()}${ELLIPSIS}`;
+}
+
+/**
+ * The text when it fits in `max` characters, else its longest head of at most `max` characters
+ * that ends a sentence (`.`, `!` or `?` followed by whitespace), else `cutAtWord(text, max)`.
+ */
+export function cutAtSentenceEnd(text: string, max: number): string {
+  if (text.length <= max) {
+    return text;
+  }
+  for (let end = max; end > 0; end -= 1) {
+    if (SENTENCE_END.test(text.charAt(end - 1)) && WHITESPACE.test(text.charAt(end))) {
+      return text.slice(0, end);
+    }
+  }
+  return cutAtWord(text, max);
+}
+
+/** The place an office is in, as a hero subtitle and the heads write it: `<jurisdiction>, <state>`. */
+export function officePlace(jurisdictionName: string, state: string): string {
+  return `${jurisdictionName}, ${state}`;
+}
+
+type HeadParts = {
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  robots: PublicPageMeta['robots'];
+  ogType: PublicPageMeta['ogType'];
+  /** The image's path under the origin, without its query. */
+  imagePath: string;
+};
+
+function publicHead(parts: HeadParts, ctx: PageMetaContext): PublicPageMeta {
+  const image =
+    ctx.image === null
+      ? null
+      : ({
+          url: `${ctx.origin}${parts.imagePath}?v=${ctx.image.hash}`,
+          width: OG_WIDTH,
+          height: OG_HEIGHT,
+          alt: ctx.image.alt,
+        } as const);
+  return {
+    title: parts.title,
+    description: parts.description,
+    canonicalUrl: parts.canonicalUrl,
+    robots: parts.robots,
+    ogType: parts.ogType,
+    image,
+    twitterCard: image === null ? 'summary' : 'summary_large_image',
+    appleItunesApp:
+      ctx.appStoreId === null
+        ? null
+        : `app-id=${ctx.appStoreId}, app-argument=${parts.canonicalUrl}`,
+    locale: 'en_US',
+  };
+}
+
+/**
+ * The head of `/office/:slug` (E-WEB-15): the description is the card's alt-text sentences after
+ * the first (the first alone when there is no other), cut at a sentence end; noindex once retired.
+ */
+export function officePageMeta(
+  office: OfficeMetaInput,
+  altSentences: readonly string[],
+  ctx: PageMetaContext,
+): PublicPageMeta {
+  const rest = altSentences.slice(1);
+  const lines = rest.length > 0 ? rest : altSentences.slice(0, 1);
+  return publicHead(
+    {
+      title: ctx.t('office:publicPage.title', {
+        office: office.title,
+        place: officePlace(office.jurisdiction.name, office.jurisdiction.state),
+      }),
+      description: cutAtSentenceEnd(lines.join(' '), PAGE_DESCRIPTION_MAX),
+      canonicalUrl: `${ctx.origin}/office/${office.slug}`,
+      robots: office.retiredAt === null ? 'index' : 'noindex',
+      ogType: 'website',
+      imagePath: `/og/office/${office.id}.png`,
+    },
+    ctx,
+  );
+}
+
+function officeVars(name: string, office: MetaOfficeRef): Record<string, string> {
+  return {
+    name,
+    office: office.title,
+    place: officePlace(office.jurisdictionName, office.state),
+  };
+}
+
+// The one sentence about a person, by the newest candidacy, else a current seat (D-356).
+function personDescription(person: PersonMetaInput, t: TFunction): string {
+  const newest = person.candidacies[0];
+  if (newest !== undefined) {
+    switch (newest.status) {
+      case 'committee_registered':
+        return t('profile:publicPage.personCommittee', officeVars(person.name, newest.office));
+      case 'filed':
+      case 'qualified':
+      case 'on_ballot':
+      case 'advanced':
+        return t('profile:publicPage.personFiled', officeVars(person.name, newest.office));
+      case 'won':
+        return t('profile:publicPage.personWon', officeVars(person.name, newest.office));
+      case 'withdrawn':
+      case 'disqualified':
+      case 'lost':
+        break;
+      default:
+        return assertNever(newest.status);
+    }
+  }
+  const seat = person.seats.find((entry) => entry.current);
+  if (seat !== undefined) {
+    return t('profile:publicPage.personHolder', officeVars(person.name, seat.office));
+  }
+  return t('profile:publicPage.personOther', { name: person.name });
+}
+
+/** The head of `/c/:slug` (E-WEB-16): one sentence from public records; noindex once retired. */
+export function personPageMeta(person: PersonMetaInput, ctx: PageMetaContext): PublicPageMeta {
+  return publicHead(
+    {
+      title: ctx.t('profile:publicPage.personTitle', { name: person.name }),
+      description: cutAtSentenceEnd(personDescription(person, ctx.t), PAGE_DESCRIPTION_MAX),
+      canonicalUrl: `${ctx.origin}/c/${person.slug}`,
+      robots: person.retiredAt === null ? 'index' : 'noindex',
+      ogType: 'profile',
+      imagePath: `/og/person/${person.id}.png`,
+    },
+    ctx,
+  );
+}
+
+/** The head of `/u/:handle` (E-WEB-17): never the bio (plan choice 38); always noindex. */
+export function userPageMeta(user: UserMetaInput, ctx: PageMetaContext): PublicPageMeta {
+  return publicHead(
+    {
+      title: ctx.t('profile:publicPage.userTitle', {
+        displayName: user.name ?? user.handle,
+        handle: user.handle,
+      }),
+      description: ctx.t('profile:publicPage.userDescription', { handle: user.handle }),
+      canonicalUrl: `${ctx.origin}/u/${user.handle}`,
+      robots: 'noindex',
+      ogType: 'profile',
+      imagePath: `/og/user/${user.id}.png`,
+    },
+    ctx,
+  );
+}
+
+/**
+ * The head of `/p/:id` (E-WEB-18): a live post's caption cut at a word, else the generic sentence;
+ * always noindex.
+ */
+export function postPageMeta(post: PostMetaInput, ctx: PageMetaContext): PublicPageMeta {
+  const caption = post.caption?.trim() ?? '';
+  const handle = post.author.handle;
+  return publicHead(
+    {
+      title: ctx.t('post:publicPage.title', { handle }),
+      description:
+        post.status === 'live' && caption !== ''
+          ? cutAtWord(caption, POST_DESCRIPTION_MAX)
+          : ctx.t('post:publicPage.description', { handle }),
+      canonicalUrl: `${ctx.origin}/p/${post.id}`,
+      robots: 'noindex',
+      ogType: 'article',
+      imagePath: `/og/post/${post.id}.png`,
+    },
+    ctx,
+  );
+}
+
+/** The head of `/` for a logged-out visitor (E-WEB-05); the caller gives the image's alt text. */
+export function landingPageMeta(ctx: PageMetaContext): PublicPageMeta {
+  return publicHead(
+    {
+      title: ctx.t('common:landingPage.title'),
+      description: ctx.t('common:landingPage.description'),
+      canonicalUrl: `${ctx.origin}/`,
+      robots: 'index',
+      ogType: 'website',
+      imagePath: '/og/default/site.png',
+    },
+    ctx,
+  );
+}
+
+/** The head of a not-found page: its title, noindex, no image and no banner. */
+export function notFoundPageMeta(ctx: Pick<PageMetaContext, 't' | 'origin'>): PublicPageMeta {
+  return publicHead(
+    {
+      title: ctx.t('common:notFound.title'),
+      description: '',
+      canonicalUrl: `${ctx.origin}/`,
+      robots: 'noindex',
+      ogType: 'website',
+      imagePath: '',
+    },
+    { ...ctx, appStoreId: null, image: null },
+  );
+}
+
+// The record pages (E-RWEB-01 to E-RWEB-07): indexed (D-949), no image, no Smart App Banner. A
+// description is the page's summary line when its values are known, and the plain word otherwise.
 
 /** The method pages of the record family. */
 export type MethodPage = 'how_we_count' | 'corrections';

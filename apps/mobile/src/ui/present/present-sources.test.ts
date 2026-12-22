@@ -82,7 +82,9 @@ describe('presentSources', () => {
     expect(entries.map((entry) => entry.covers)).toEqual(['Filing deadline', 'Hours and Pay']);
   });
 
-  it('the oldest check date', () => {
+  // An entry whose fields were checked on different days states the days from the first check to
+  // the last; before, it stated the oldest alone.
+  it('a range of checked days', () => {
     const [entry] = presentSources(
       {
         payAnnualCents: proof({ checkedAt: '2026-11-09T15:00:00.000Z' }),
@@ -92,7 +94,7 @@ describe('presentSources', () => {
       t,
       ctx,
     );
-    expect(entry?.line).toBe('wrencounty.example. Checked Nov 2.');
+    expect(entry?.line).toBe('wrencounty.example. Checked Nov 2 to Nov 9.');
     // The same whichever field comes first.
     const [swapped] = presentSources(
       {
@@ -103,7 +105,86 @@ describe('presentSources', () => {
       t,
       ctx,
     );
-    expect(swapped?.line).toBe('wrencounty.example. Checked Nov 2.');
+    expect(swapped?.line).toBe('wrencounty.example. Checked Nov 2 to Nov 9.');
+    // Two checks on one day, hours apart, read as one day does.
+    const [sameDay] = presentSources(
+      {
+        payAnnualCents: proof({ checkedAt: '2026-11-09T02:00:00.000Z' }),
+        hoursPerWeek: proof({ checkedAt: '2026-11-09T21:30:00.000Z' }),
+      },
+      LABELS,
+      t,
+      ctx,
+    );
+    expect(sameDay?.line).toBe('wrencounty.example. Checked Nov 9.');
+    // A day in another year carries its year, at either end.
+    const [years] = presentSources(
+      {
+        payAnnualCents: proof({ checkedAt: '2025-12-30T08:00:00.000Z' }),
+        hoursPerWeek: proof({ checkedAt: '2026-11-09T15:00:00.000Z' }),
+      },
+      LABELS,
+      t,
+      ctx,
+    );
+    expect(years?.line).toBe('wrencounty.example. Checked Dec 30, 2025 to Nov 9.');
+    // Fields with no link stand alone, so a range is never theirs; a rule keeps its citation.
+    const [ruled] = presentSources(
+      {
+        filingDeadline: proof({
+          sourceUrl: null,
+          quote: null,
+          confidence: 'low',
+          ruleCitation: 'Fixture Code 12-4-101',
+        }),
+      },
+      LABELS,
+      t,
+      ctx,
+    );
+    expect(ruled?.line).toBe('Fixture Code 12-4-101. Checked Nov 9.');
+  });
+
+  it('a stale fact opens the row with the out-of-date words', () => {
+    const [entry] = presentSources(
+      {
+        payAnnualCents: proof({ checkedAt: '2026-03-02T15:00:00.000Z', stale: true }),
+        hoursPerWeek: proof(),
+      },
+      LABELS,
+      t,
+      ctx,
+    );
+    expect(entry?.line).toBe(
+      'Some facts are out of date · wrencounty.example. Checked Mar 2 to Nov 9.',
+    );
+    // One stale fact checked on one day: the same words open the plain line.
+    const [alone] = presentSources(
+      { payAnnualCents: proof({ checkedAt: '2026-03-02T15:00:00.000Z', stale: true }) },
+      LABELS,
+      t,
+      ctx,
+    );
+    expect(alone?.line).toBe('Some facts are out of date · wrencounty.example. Checked Mar 2.');
+    // Fresh facts say nothing of age, and a source of its own is not touched by another's.
+    const fresh = presentSources(
+      {
+        payAnnualCents: proof(),
+        filingDeadline: proof({ sourceUrl: FILING, stale: true }),
+      },
+      LABELS,
+      t,
+      ctx,
+    );
+    expect(fresh.map((item) => item.line)).toEqual([
+      'wrencounty.example. Checked Nov 9.',
+      'Some facts are out of date · elections.wrencounty.example. Checked Nov 9.',
+    ]);
+    // A card's sheet prints the canvas's own lines, whatever their age.
+    const [card] = presentSources({ payAnnualCents: proof({ stale: true }) }, LABELS, t, ctx, [
+      { field: 'pay', line: 'Wren County budget, 2026.' },
+    ]);
+    expect(card?.line).toBe('Wren County budget, 2026.');
   });
 
   it('a check in another year carries the year', () => {

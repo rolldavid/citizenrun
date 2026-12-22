@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { arRules } from '@citizenrun/rules/states/ar';
 import { arCourtsPart } from '@citizenrun/rules/states/ar/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
@@ -19,7 +20,7 @@ import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -432,5 +433,297 @@ describe('Arkansas courts family', () => {
       ],
     ]);
     expect(rows('Chief Justice of the Arkansas Supreme Court', '2024-11-05')).toEqual([]);
+  });
+});
+
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ar');
+const HANDBOOK =
+  'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf';
+const GUIDE =
+  'https://www.arcourts.gov/sites/default/files/2025%20Arkansas%20Judicial%20Elections%20Guide.pdf';
+const CIRCUIT_COURTS = 'https://arcourts.gov/courts/circuit-courts';
+const DISTRICT_COURTS = 'https://arcourts.gov/courts/district-courts';
+const COURT_OF_APPEALS = 'https://arcourts.gov/courts/court-of-appeals';
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Arkansas statute pass, court', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: arRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's entries of this family's types. */
+  function courtEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    return only(courtEntries().filter((e) => e.key === key));
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    return only(officesOf(merged, unit).filter((o) => o.title === title));
+  }
+
+  function powersOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // Circuit courts hold the criminal division; district courts hear misdemeanours and preliminary
+  // felony matters; unlawful detainer is pending in circuit court and may be referred to a state
+  // district judge (Administrative Order 18).
+  const CIRCUIT: PowerRow[] = [
+    ['bail-and-sentencing', 3],
+    ['housing-court', 2],
+  ];
+  const DISTRICT: PowerRow[] = [
+    ['bail-and-sentencing', 2],
+    ['housing-court', 2],
+  ];
+  const AO18 =
+    'Supreme Court Administrative Order 18 provides that a state district court judge may be referred matters pending in circuit court including but not limited to protective orders, forcible entry, and detainer, unlawful detainer, and matters of an emergency or uncontested nature.';
+
+  const CASES: [title: string, key: string, powers: PowerRow[]][] = [
+    ['Circuit Judge, Sixth Judicial Circuit', 'circuit-judge-district-6', CIRCUIT],
+    ['Circuit Judge, Fourteenth Judicial Circuit', 'circuit-judge-district-14', CIRCUIT],
+    [
+      'Circuit Judge, Sixth Judicial Circuit, Divisions 16 and 17',
+      'circuit-judge-district-6-divisions-16-17',
+      CIRCUIT,
+    ],
+    ['State District Judge, District 19', 'state-district-judge-district-19', DISTRICT],
+    ['State District Judge, District 34', 'state-district-judge-district-34', DISTRICT],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      expect(
+        powersOf(STATE, title)
+          .map((r) => [r.power_id, r.relevance, r.quote, r.source_url])
+          .sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+    }
+    expect(
+      powersOf(STATE, 'Circuit Judge, Sixth Judicial Circuit')
+        .map((r) => [r.power_id, r.quote, r.source_url])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        'Circuit courts are general jurisdiction trial courts. Effective January 1, 2002, circuit courts shall consist of five subject matter divisions: criminal, civil, probate, domestic relations, and juvenile.',
+        CIRCUIT_COURTS,
+      ],
+      ['housing-court', AO18, DISTRICT_COURTS],
+    ]);
+    expect(
+      powersOf(STATE, 'State District Judge, District 19')
+        .map((r) => [r.power_id, r.quote, r.source_url])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        'These courts have subject matter jurisdiction over traffic violations, misdemeanors offenses, violations of state law and local ordinances, preliminary felony matters',
+        DISTRICT_COURTS,
+      ],
+      ['housing-court', AO18, DISTRICT_COURTS],
+    ]);
+    // Every circuit and every state district judge entry of the fragment (the merged run keeps
+    // only the courts of its saved units) carries the same grants, quoted the same.
+    const circuits = familyEntries().filter((e) => e.key.startsWith('circuit-judge-'));
+    expect(circuits).toHaveLength(30);
+    for (const circuit of circuits) {
+      expect(circuit.powers, circuit.key).toEqual(mergedEntry('circuit-judge-district-6').powers);
+    }
+    const districts = familyEntries().filter((e) => e.key.startsWith('state-district-judge-'));
+    expect(districts).toHaveLength(49);
+    for (const district of districts) {
+      expect(district.powers, district.key).toEqual(
+        mergedEntry('state-district-judge-district-19').powers,
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The circuit judges' list holds the type's two defaults, now with their quotes; the state
+    // district judges' list lowers sentencing to 2 (misdemeanours and preliminary felony matters).
+    expect([...(defaults.get('trial-judge') ?? [])].sort(byPower)).toEqual(CIRCUIT);
+    // The appellate courts: no default for the type and no power of the list in what was read,
+    // so no rows.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    const appellate = familyEntries().filter((e) => e.office_type === 'state-appellate-judge');
+    expect(appellate).toHaveLength(13);
+    for (const entry of appellate) {
+      expect(entry.powers, entry.key).toEqual([]);
+    }
+    expect(powersOf(STATE, 'Chief Justice of the Arkansas Supreme Court')).toEqual([]);
+    expect(powersOf(STATE, `${APPEALS} 6`)).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Baxter (05005) lies in the Fourteenth Circuit, whose four judges the state's office holds,
+    // and in state district court District 10.
+    const circuit = only(
+      merged.template.template.county_sets.filter((s) => s.id === 'court-circuit-14'),
+    );
+    expect(circuit.counties).toContain('05005');
+    const office = mergedOffice(STATE, 'Circuit Judge, Fourteenth Judicial Circuit');
+    expect([office.office_type_id, office.seats, office.term_years, office.district_key]).toEqual([
+      'trial-judge',
+      4,
+      6,
+      'county_union:AR:court-circuit-14',
+    ]);
+    const district = only(
+      merged.template.template.county_sets.filter((s) => s.id === 'court-district-10'),
+    );
+    expect(district.counties).toContain('05005');
+    const judge = mergedOffice(STATE, 'State District Judge, District 10');
+    expect([judge.office_type_id, judge.seats, judge.term_years, judge.district_key]).toEqual([
+      'trial-judge',
+      1,
+      4,
+      'county_union:AR:court-district-10',
+    ]);
+  });
+
+  it('no court is an office of one county', () => {
+    // Every elected court of Arkansas sits on the state, on a union of counties: the county
+    // governments of the saved units carry no judge.
+    for (const unit of [PULASKI, CRAIGHEAD, BAXTER, CALHOUN]) {
+      expect(
+        officesOf(merged, unit).filter((o) =>
+          FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id),
+        ),
+        unit,
+      ).toEqual([]);
+    }
+  });
+
+  it("judges carry the judicial article's qualifications", () => {
+    const entries = familyEntries();
+    expect(entries).toHaveLength(92);
+    for (const entry of entries) {
+      const district = entry.key.startsWith('state-district-judge-');
+      expect(
+        entry.eligibility.slice(-5).map((e) => [e.kind, e.value, e.source_url, e.quote]),
+        entry.key,
+      ).toEqual([
+        [
+          'residency',
+          'resident of Arkansas',
+          HANDBOOK,
+          'Must be an Arkansas resident Article 3, §1',
+        ],
+        ['other', 'United States citizen', HANDBOOK, 'Must be a U. S. citizen Article 3, §1'],
+        [
+          'other',
+          'qualified elector',
+          HANDBOOK,
+          district
+            ? 'Must be a qualified elector Amendment 80, §16; A.C.A. §§16-17-103, 16-17-209'
+            : 'Must be a qualified elector Amendment 80, §16',
+        ],
+        [
+          'other',
+          'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime',
+          HANDBOOK,
+          'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9',
+        ],
+        [
+          'other',
+          'never pleaded guilty or nolo contendere to, or found guilty of, a public trust crime, even if sealed or expunged',
+          GUIDE,
+          'Must never have pleaded guilty or nolo contendere to or been found guilty of a public trust crime regardless of whether the conviction was sealed or expunged',
+        ],
+      ]);
+      // Amendment 80, § 16: no other state or federal office; § 14 (not listed for district
+      // judges in the handbook): no practice of law.
+      expect(
+        entry.job_restrictions.map((j) => [j.kind, j.value]),
+        entry.key,
+      ).toEqual([
+        [
+          'resign_to_run',
+          'may not file as a candidate for a non-judicial office while holding judicial office',
+        ],
+        ...(district ? [] : [['outside_employment_ban', 'may not practise law during the term']]),
+        [
+          'outside_employment_ban',
+          'may not hold another state or federal office, except as the law allows',
+        ],
+      ]);
+    }
+  });
+
+  it('court of appeals seats are counted on the court page', () => {
+    const expected: [string, number, string][] = [
+      ['court-of-appeals-district-1', 2, 'District 1 | Position 2'],
+      ['court-of-appeals-district-2', 2, 'District 2 | Position 2'],
+      ['court-of-appeals-district-3', 2, 'District 3 | Position 2'],
+      ['court-of-appeals-district-5', 1, 'District 5 | |'],
+      ['court-of-appeals-district-6', 2, 'District 6 | Position 2'],
+      ['court-of-appeals-district-7', 1, 'District 7 | |'],
+    ];
+    // The fragment's entries: the merged run keeps only the districts of its saved units.
+    for (const [key, seats, quote] of expected) {
+      const entry = only(familyEntries().filter((e) => e.key === key));
+      expect(
+        [entry.seats.count, entry.body_size].map((v) => [v?.value, v?.source_url, v?.quote]),
+        key,
+      ).toEqual([
+        [seats, COURT_OF_APPEALS, quote],
+        [seats, COURT_OF_APPEALS, quote],
+      ]);
+    }
+  });
+
+  it('term starts no readable source states stay unset', () => {
+    // The day a judicial term begins is in the Constitution and the Code, neither on a readable
+    // government host; the handbook and the judicial elections guide do not state it.
+    for (const entry of familyEntries()) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('no judge stands for retention', () => {
+    // Every justice and judge is chosen in a contested nonpartisan election (Amendment 80).
+    for (const entry of familyEntries()) {
+      expect(entry.retention, entry.key).toBeNull();
+    }
+    const slugs = officesOf(merged, STATE)
+      .filter((o) => FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id))
+      .map((o) => o.slug);
+    expect(slugs.length).toBeGreaterThan(0);
+    for (const slug of slugs) {
+      expect(
+        electionsOf(merged, slug).filter((e) => e.kind === 'retention'),
+        slug,
+      ).toEqual([]);
+    }
   });
 });

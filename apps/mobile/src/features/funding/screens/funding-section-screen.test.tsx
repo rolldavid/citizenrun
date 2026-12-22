@@ -194,7 +194,7 @@ function stringsOf(branch: unknown): string[] {
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(38);
+    expect(Object.keys(FIXTURES)).toHaveLength(46);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -223,7 +223,7 @@ describe('FundingSectionScreenView', () => {
         ]) {
           expect(nameOf(control), name).not.toBe('');
           expect(control.getAttribute('data-testid') ?? '', `${name}: ${nameOf(control)}`).toMatch(
-            /^(?:[a-z0-9-]+\.[a-z0-9-]+|funding\.scope-WA)$/u,
+            /^(?:[a-z0-9-]+\.[a-z0-9-]+|funding\.scope-WA(?:-FIXCO)?)$/u,
           );
         }
         if (vm?.status === 'ready') {
@@ -247,6 +247,213 @@ describe('FundingSectionScreenView', () => {
       expect(within(section).getByTestId('funding.section-period'), name).toBeTruthy();
       expect(within(section).getByTestId('funding.footer').textContent, name).not.toBe('');
     }
+  });
+
+  it('scopes under the names sent, with the system each is filed with', () => {
+    // A county beside its state: each under the name sent for it, in the order sent.
+    draw(fixtures.fundingLocalScope);
+    const scope = screen.getByTestId('funding.scope');
+    expect(within(scope).getAllByRole('radio').map(nameOf)).toEqual([
+      'Washington',
+      'Fixture County',
+    ]);
+    expect(within(scope).getByRole('radio', { name: 'Fixture County', checked: true })).toBe(
+      screen.getByTestId('funding.scope-WA-FIXCO'),
+    );
+    // Under the control, the system the selected scope is filed with, as sent.
+    const system = screen.getByTestId('funding.scope-system');
+    expect(system.textContent).toBe('Filed with Fixture County Elections Office');
+    expect(scope.compareDocumentPosition(system)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(system.compareDocumentPosition(screen.getByTestId('funding.section-period'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    // The county's rows as filed, with the county's own site after them.
+    const rows = within(screen.getByTestId('funding.group-state')).getAllByRole('listitem');
+    expect(rows.map((row) => words(row)[0]?.textContent)).toEqual([
+      'Fixture Neighborhood Alliance $4,200 (7 contributions)',
+      'Fixture Small Business Council $2,600 (5 contributions)',
+    ]);
+    expect(screen.getByTestId('funding.state-see-all').getAttribute('href')).toBe(
+      'https://elections.fixturecounty.example.org/search',
+    );
+
+    // A statewide scope beside the federal one.
+    draw(fixtures.fundingStatewideScope);
+    expect(within(screen.getByTestId('funding.scope')).getAllByRole('radio').map(nameOf)).toEqual([
+      'Federal',
+      'Washington',
+    ]);
+    expect(screen.getByTestId('funding.scope-system').textContent).toBe(
+      'Filed with Fixture Disclosure Commission',
+    );
+    // A scope sent with no system: no line, and no word in its place.
+    draw(fixtures.fundingState);
+    expect(screen.queryByTestId('funding.scope-system')).toBeNull();
+    expect(screen.getByTestId(SECTION).textContent).not.toContain('Filed with');
+    // One scope: no control and no line.
+    draw(fixtures.fundingReady);
+    expect(screen.queryByTestId('funding.scope')).toBeNull();
+    expect(screen.queryByTestId('funding.scope-system')).toBeNull();
+  });
+
+  it('new groups under their headings', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.fundingCampaignSpending);
+    const section = screen.getByTestId(SECTION);
+    // How the campaign spent stands after every group of receipts, under the heading sent.
+    const groups = idsIn(section).filter((id) => /^funding\.group-[a-z]+$/u.test(id));
+    expect(groups).toEqual([
+      'funding.group-campaign',
+      'funding.group-earmarked',
+      'funding.group-others',
+      'funding.group-spending',
+    ]);
+    const spending = within(section).getByTestId('funding.group-spending');
+    expect(within(spending).getByRole('heading', { level: 3 }).textContent).toBe(
+      'How the campaign spent, as filed',
+    );
+    // Each purpose's subtotal is the first row of its payments, in the order sent; the people paid
+    // are one total at the end, with no name.
+    const rows = within(spending).getAllByRole('listitem');
+    expect(rows.map((row) => words(row)[0]?.textContent)).toEqual([
+      'Advertising: $15,620 in total.',
+      'Fixture Media Group: $12,500 for Advertising, Monday, September 14, 2026.',
+      'Fixture Print Shop: $3,120 for Advertising, Sunday, August 30, 2026.',
+      'Staff, salaries and overhead: $960 in total.',
+      'Fixture Office Leasing: $960 for Staff, salaries and overhead, Tuesday, September 1, 2026.',
+      'Payments to people: $18,400.',
+    ]);
+    // A payment keeps its filing one tap away; a subtotal and the people's total open nothing.
+    expect(rows.map((row) => within(row).queryAllByRole('button').length)).toEqual([
+      0, 1, 1, 0, 1, 0,
+    ]);
+    // Every row is drawn the same, whatever its purpose and whoever was paid.
+    const styles = rows.map((row) => {
+      const line = words(row)[0];
+      return line === undefined ? '' : `${styleOf(line)} ${line.style.color}`;
+    });
+    expect(new Set(styles).size).toBe(1);
+    expect(spending.querySelector('img, svg:not([role="button"] svg), [role="meter"]')).toBeNull();
+
+    // One tap behind a payment: its sentence again and the filing, with its host.
+    fireEvent.click(screen.getByTestId('funding.group-spending-row-1-receipt'));
+    const detail = screen.getByTestId(DETAIL);
+    expect(within(detail).getByRole('heading').textContent).toBe(
+      'How the campaign spent, as filed',
+    );
+    expect(detail.textContent).toContain(
+      'Fixture Media Group: $12,500 for Advertising, Monday, September 14, 2026.',
+    );
+    const filing = screen.getByTestId('funding.detail-link-0');
+    expect(filing.textContent).toBe('The payments as filed');
+    expect(filing.getAttribute('href')).toBe('https://disclosure.example.org/filings/spend-1');
+    expect(filing.getAttribute('target')).toBe('_blank');
+    expect(detail.textContent).toContain('disclosure.example.org');
+
+    // People only: the heading and the one total, which names no one.
+    draw(fixtures.fundingSpendingPeopleOnly);
+    const people = within(screen.getByTestId('funding.group-spending')).getAllByRole('listitem');
+    expect(people.map((row) => row.textContent)).toEqual(['Payments to people: $23,100.']);
+
+    // The reports filed with the state about the person: after the period's groups.
+    draw(fixtures.fundingLobbying);
+    const lobbying = screen.getByTestId('funding.group-lobbying');
+    expect(within(lobbying).getByRole('heading', { level: 3 }).textContent).toBe(
+      'Reported by lobbyists to the state',
+    );
+    expect(screen.getByTestId('funding.group-state').compareDocumentPosition(lobbying)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(lobbying.compareDocumentPosition(screen.getByTestId('funding.footer'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(
+      within(lobbying)
+        .getAllByRole('listitem')
+        .map((row) => words(row)[0]?.textContent),
+    ).toEqual([
+      'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
+      'Fixture Utility Company reported spending related to Dana Fixture in 2025.',
+    ]);
+    // One tap behind a report: the organisation, the sentence, where it is and when it was read.
+    fireEvent.click(screen.getByTestId('funding.group-lobbying-row-0-receipt'));
+    const report = screen.getByTestId(DETAIL);
+    expect(within(report).getByRole('heading').textContent).toBe('Fixture Growers Council');
+    expect(report.textContent).toContain('disclosure.example.org. Checked Oct 30.');
+    expect(screen.getByTestId('funding.detail-link-0').getAttribute('href')).toBe(
+      'https://disclosure.example.org/lobbying/lobby-1',
+    );
+    // No group where nothing is sent: a heading never stands over nothing.
+    draw(fixtures.fundingReady);
+    expect(screen.queryByTestId('funding.group-spending')).toBeNull();
+    expect(screen.queryByTestId('funding.group-lobbying')).toBeNull();
+  });
+
+  it('where the money comes from', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.fundingSources);
+    const section = screen.getByTestId(SECTION);
+    const block = within(section).getByTestId('funding.sources');
+    // Under the period's totals and before its groups.
+    expect(screen.getByTestId('funding.raised').compareDocumentPosition(block)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(block.compareDocumentPosition(screen.getByTestId('funding.group-campaign'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(within(block).getByRole('heading', { level: 3 }).textContent).toBe(
+      'Where the money comes from',
+    );
+    expect(block.textContent).toContain('72.0% of itemized receipts could be classified.');
+    expect(block.textContent).toContain('Individuals gave $1,842,200 in total.');
+    // The shares as sent, largest first as sent, the not-classified share last.
+    const table = within(block).getByRole('table', { name: 'Where the money comes from' });
+    const rows = within(table)
+      .getAllByRole('row')
+      .map((row) =>
+        within(row)
+          .queryAllByRole('cell')
+          .map((cell) => cell.textContent),
+      );
+    expect(rows).toEqual([
+      [],
+      ['Health care', '22.0%'],
+      ['Education', '17.0%'],
+      ['Real estate', '13.0%'],
+      ['Environmental groups', '10.0%'],
+      ['Not classified', '28.0%'],
+    ]);
+    // How the groups were made, and the way to the rule.
+    expect(block.textContent).toContain(
+      'Grouped by employer and occupation; some with an AI model.',
+    );
+    const method = screen.getByTestId('funding.sources-method');
+    expect(method.textContent).toBe('How donors are grouped');
+    expect(method.getAttribute('href')).toBe('/how-we-count#sources');
+    // The filing the breakdown was read from, with the date it was checked.
+    const receipt = screen.getByTestId('funding.sources-receipt');
+    expect(receipt.textContent).toBe('docquery.fec.gov. Checked Oct 30.');
+    expect(receipt.getAttribute('href')).toBe(
+      'https://docquery.fec.gov/cgi-bin/forms/C00000099/1234567/',
+    );
+    expect(receipt.getAttribute('target')).toBe('_blank');
+
+    // Few could be classified: the same table, and the not-classified share is the largest row
+    // and still the last.
+    draw(fixtures.fundingSourcesFewClassified);
+    const few = screen.getByTestId('funding.sources');
+    expect(few.textContent).toContain('18.0% of itemized receipts could be classified.');
+    expect(
+      within(few)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent),
+    ).toEqual(['Agriculture11.0%', 'Construction7.0%', 'Not classified82.0%']);
+
+    // No breakdown sent: no block, no heading and no "none".
+    draw(fixtures.fundingReady);
+    expect(screen.queryByTestId('funding.sources')).toBeNull();
+    expect(screen.getByTestId(SECTION).textContent).not.toContain('Where the money comes from');
   });
 
   it('a Washington section', () => {
@@ -709,10 +916,13 @@ describe('FundingSectionScreenView', () => {
             'funding.group-others',
           );
         }
-        // The strong weight stands on headings only: never on a sentence or an amount.
+        // The strong weight stands on headings only, a column's among them: never on a sentence,
+        // an amount or a share.
         if (style === bodyStrong || /-(?:Bold|ExtraBold)$/u.test(node.style.fontFamily)) {
           expect(
-            node.closest('[role="heading"], [role="button"], [role="radio"], [role="tab"]'),
+            node.closest(
+              '[role="heading"], [role="columnheader"], [role="button"], [role="radio"], [role="tab"]',
+            ),
             `${name}: ${node.textContent}`,
           ).not.toBeNull();
         }
@@ -850,6 +1060,10 @@ describe('FundingSectionScreenView', () => {
       'fundingNotCovered',
       'fundingSenatorWindow',
       ...SCOPE_FIXTURES,
+      'fundingLocalScope',
+      'fundingCampaignSpending',
+      'fundingLobbying',
+      'fundingSources',
     ]) {
       draw(FIXTURES[name] ?? null, { i18n });
       const section = screen.getByTestId(SECTION);
@@ -984,6 +1198,35 @@ describe('FundingSectionScreenView', () => {
     const long = readyOf(fixtures.fundingLongNames).data.money.periods[0]?.groups[0]?.rows[0];
     expect(long).toBeDefined();
     expect(screen.getByTestId(SECTION).textContent).toContain(long?.committee.name);
+    setViewport(...COMPACT);
+  });
+
+  it('every depth part at 130% text', () => {
+    setViewport(...SMALL);
+    draw(fixtures.fundingDepthTextScale, { textScale: 1.3 });
+    const section = screen.getByTestId(SECTION);
+    // The scope control, where the money comes from, how the campaign spent and the reports filed
+    // with the state stand together, in the page's order.
+    const parts = [
+      'funding.scope',
+      'funding.sources',
+      'funding.group-spending',
+      'funding.group-lobbying',
+    ];
+    const drawn = idsIn(section).filter((id) => parts.includes(id));
+    expect(drawn).toEqual(parts);
+    for (const node of words(section)) {
+      if (inControl(node)) {
+        continue;
+      }
+      // A share is a figure in a column of its own and keeps one line; every sentence wraps.
+      if (node.closest('[role="cell"]') !== null && /^[\d.,]+%$/u.test(node.textContent)) {
+        continue;
+      }
+      expect(node.style.height, node.textContent).toBe('');
+      expect(node.style.webkitLineClamp, node.textContent).toBe('');
+      expect(node.style.whiteSpace, node.textContent).not.toBe('nowrap');
+    }
     setViewport(...COMPACT);
   });
 

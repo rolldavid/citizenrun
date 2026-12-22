@@ -10,12 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { kyRules } from '@citizenrun/rules/states/ky';
 import { kyMunicipalPart } from '@citizenrun/rules/states/ky/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -243,5 +246,239 @@ describe('Kentucky municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power and term start is quoted from the Kentucky Revised Statutes as the
+// Legislative Research Commission publishes each section; every expected value is written by hand
+// from those sections.
+describe('Kentucky statute pass, municipal', () => {
+  const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ky');
+  const KRS = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=';
+
+  type PowerRow = readonly [power: string, relevance: number];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: kyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entry of this family with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'city')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no municipal entry ${key}`);
+    }
+    return found;
+  }
+
+  /** The power rows of the merged run's office of this unit with this title, sorted by power. */
+  function powerRows(unit: string, title: string) {
+    const office = officesOf(merged, unit).find((o) => o.title === title);
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as the same rows, sorted by power. */
+  function entryRows(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const powersOf = (key: string): PowerRow[] =>
+    mergedEntry(key).powers.map((p): PowerRow => [p.power, p.relevance]);
+
+  const LOUISVILLE_DISTRICT_1 = `${LOUISVILLE_NAME} Council Member, District 1`;
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.government_types.flatMap((t) => t.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    // A mayor-council city's mayor approves or vetoes every ordinance (KRS 83A.130(6)), so shares
+    // the zoning, levy and landlord-tenant ordinances, and appoints and removes the city's employees
+    // (83A.130(9)).
+    expect(powersOf('ky-muni-mayor')).toEqual([
+      ['zoning-land-use', 2],
+      ['property-tax-levy', 2],
+      ['rent-tenant-rules', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    expect(mergedEntry('ky-muni-mayor').powers.map((p) => [p.citation, p.source_url])).toEqual([
+      ['KRS 83A.130(6)', `${KRS}25182`],
+      ['KRS 83A.130(6)', `${KRS}25182`],
+      ['KRS 83A.130(6)', `${KRS}25182`],
+      ['KRS 83A.130(9)', `${KRS}25182`],
+    ]);
+    // The legislative body: zoning once the planning commission's plan is adopted (KRS 100.201(2)),
+    // the yearly levy (92.280(1)), the landlord-tenant act whole or not at all (383.500), the pay
+    // plan (83A.070(2)) and the city's own water and power works and their prices (96.170).
+    expect(powersOf('ky-muni-legislative-body')).toEqual([
+      ['zoning-land-use', 2],
+      ['property-tax-levy', 2],
+      ['rent-tenant-rules', 2],
+      ['public-employee-bargaining', 2],
+      ['water-supply-rates', 2],
+      ['public-power-governance', 2],
+    ]);
+    // The metro mayor approves or vetoes the council's ordinances (KRS 67C.105(5)(i)) and bargains
+    // with the police officers' representative (67C.402(4)).
+    expect(powersOf('ky-muni-louisville-mayor')).toEqual([
+      ['zoning-land-use', 2],
+      ['property-tax-levy', 2],
+      ['rent-tenant-rules', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    // The metro council levies taxes within the law's limits and may override the mayor's veto
+    // (KRS 67C.103(13)); zoning and the landlord-tenant act as any legislative body.
+    expect(powersOf('ky-muni-louisville-council')).toEqual([
+      ['zoning-land-use', 2],
+      ['property-tax-levy', 2],
+      ['rent-tenant-rules', 2],
+    ]);
+    // The urban county council's ordinances stand unless the chief executive vetoes them (KRS
+    // 67A.070(4)); it fixes the employees' classes and salaries (67A.300(1)).
+    const urbanCounty: PowerRow[] = [
+      ['zoning-land-use', 2],
+      ['property-tax-levy', 2],
+      ['rent-tenant-rules', 2],
+      ['public-employee-bargaining', 2],
+    ];
+    expect(powersOf('ky-muni-lexington-council-district')).toEqual(urbanCounty);
+    expect(powersOf('ky-muni-lexington-council-at-large')).toEqual(urbanCounty);
+    expect(mergedEntry('ky-muni-lexington-council-at-large').powers).toEqual(
+      mergedEntry('ky-muni-lexington-council-district').powers,
+    );
+
+    // Each office of the saved units carries its entry's rows, quote and page.
+    for (const [unit, title, key] of [
+      [JEFFERSONTOWN, 'Jeffersontown city Mayor', 'ky-muni-mayor'],
+      [KINGSLEY, 'Kingsley city Mayor', 'ky-muni-mayor'],
+      [LOUISVILLE, `${LOUISVILLE_NAME} Mayor`, 'ky-muni-louisville-mayor'],
+      [LOUISVILLE, LOUISVILLE_DISTRICT_1, 'ky-muni-louisville-council'],
+      [LOUISVILLE, `${LOUISVILLE_NAME} Council Member, District 26`, 'ky-muni-louisville-council'],
+      [
+        LEXINGTON,
+        `${LEXINGTON_NAME} Council Member, District 12`,
+        'ky-muni-lexington-council-district',
+      ],
+      [
+        LEXINGTON,
+        `${LEXINGTON_NAME} Council Member At-Large`,
+        'ky-muni-lexington-council-at-large',
+      ],
+    ] as const) {
+      const rows = powerRows(unit, title);
+      expect(rows, title).toEqual(entryRows(key));
+      expect(rows.length, title).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row[2]?.length ?? 0, `${title} ${row[0]}`).toBeGreaterThan(0);
+        expect(row[3]?.startsWith(KRS), `${title} ${row[0]}`).toBe(true);
+      }
+    }
+    expect(
+      powerRows(LOUISVILLE, `${LOUISVILLE_NAME} Mayor`).map((r) => [r[0], r[2]]),
+    ).toContainEqual([
+      'public-employee-bargaining',
+      'the mayor of a consolidated local government or his designated authorized representative shall represent the consolidated local government in collective bargaining with the labor organization.',
+    ]);
+    // A placeholder office takes no power row until its count is read (PIPE-expand step 2): the
+    // generic legislative body and Lexington's mayor.
+    expect(powerRows(KINGSLEY, 'Kingsley city City Legislative Body')).toEqual([]);
+    expect(powerRows(JEFFERSONTOWN, 'Jeffersontown city City Legislative Body')).toEqual([]);
+    expect(powerRows(LEXINGTON, `${LEXINGTON_NAME} Mayor`)).toEqual([]);
+    expect(mergedEntry('ky-muni-lexington-mayor').powers).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The city council's defaults no section read grants to the metro council are not carried: the
+    // building code is the state's mandatory code (KRS 198B.050(1)), regulated utility rates reach
+    // only a franchise older than the Constitution (96.190(2)), the mayor bargains (67C.402(4)), and
+    // no section read grants abatements, wage standards, the police budget by name, health
+    // programs, street funding or campaign finance rules.
+    const council = powerRows(LOUISVILLE, LOUISVILLE_DISTRICT_1).map((r) => r[0]);
+    for (const dropped of [
+      'building-energy-codes',
+      'utility-rates',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'police-jail-budget',
+      'public-health-programs',
+      'local-transport-funding',
+      'local-campaign-finance',
+      'public-employee-bargaining',
+    ]) {
+      expect(defaults.get('city-council')?.has(dropped), dropped).toBe(true);
+      expect(council, dropped).not.toContain(dropped);
+    }
+    // Carried at the statute's relevance, not the default's: rent rules are the General
+    // Assembly's to write (KRS 65.875, 383.500), and zoning waits on the planning commission.
+    const relevance = (unit: string, title: string, id: string) =>
+      powerRows(unit, title).find((r) => r[0] === id)?.[1];
+    expect(defaults.get('city-council')?.get('rent-tenant-rules')).toBe(3);
+    expect(relevance(LOUISVILLE, LOUISVILLE_DISTRICT_1, 'rent-tenant-rules')).toBe(2);
+    expect(defaults.get('mayor')?.get('zoning-land-use')).toBe(3);
+    expect(relevance(KINGSLEY, 'Kingsley city Mayor', 'zoning-land-use')).toBe(2);
+    // Added beyond the mayor's three defaults: the levy, which the mayor's veto reaches.
+    expect(defaults.get('mayor')?.has('property-tax-levy')).toBe(false);
+    expect(relevance(KINGSLEY, 'Kingsley city Mayor', 'property-tax-levy')).toBe(2);
+  });
+
+  it('terms start as the law says', () => {
+    // KRS 83A.040(1) and (4): a city's mayor and legislative body members take office "on the first
+    // day of January following" the election.
+    for (const key of ['ky-muni-mayor', 'ky-muni-legislative-body']) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.source_url], key).toEqual([
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        `${KRS}58058`,
+      ]);
+      expect(rule == null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-01');
+    }
+    expect(mergedEntry('ky-muni-mayor').term_start?.citation).toBe('KRS 83A.040(1)');
+    expect(mergedEntry('ky-muni-legislative-body').term_start?.citation).toBe('KRS 83A.040(4)');
+    // KRS 67C.105(2)(b) and 67C.103(4): the metro mayor and council members take office on the
+    // first Monday in January after the election; after 3 November 2026 that is 4 January 2027.
+    for (const [key, citation, id] of [
+      ['ky-muni-louisville-mayor', 'KRS 67C.105(2)(b)', '55789'],
+      ['ky-muni-louisville-council', 'KRS 67C.103(4)', '57991'],
+    ] as const) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation, rule?.source_url], key).toEqual([
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        citation,
+        `${KRS}${id}`,
+      ]);
+      expect(rule == null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-04');
+    }
+    // The urban county government's offices take their terms from its charter, which no government
+    // host serves: no start is written.
+    for (const key of [
+      'ky-muni-lexington-mayor',
+      'ky-muni-lexington-council-district',
+      'ky-muni-lexington-council-at-large',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });

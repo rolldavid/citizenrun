@@ -6,6 +6,7 @@ import type { CommitteeSeatViewParent } from './committeeSeatViewParent.ts';
 import type { CommitteeSeatViewRole } from './committeeSeatViewRole.ts';
 import type { CommitteeSeatViewSide } from './committeeSeatViewSide.ts';
 import type { CommitteeSeatViewSourcesItem } from './committeeSeatViewSourcesItem.ts';
+import type { RenderedLine } from './renderedLine.ts';
 
 export interface CommitteeSeatView {
   /**
@@ -42,4 +43,5 @@ export interface CommitteeSeatView {
   sources: CommitteeSeatViewSourcesItem[];
   conflict: boolean;
   checkedAt: string;
+  line: RenderedLine;
 }

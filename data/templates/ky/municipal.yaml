@@ -49,6 +49,17 @@ government_types:
           source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
           quote: After January 1, 2023, the mayor may serve for no more than two (2) consecutive terms, after which time he or she shall be prohibited from running for election or being appointed as mayor for a period of at least four (4) years.
           citation: KRS 67C.105(2)(c)
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+          quote: The mayor shall assume office on the first Monday in January following his or her election.
+          citation: KRS 67C.105(2)(b)
         schedule: ky_muni_metro
         track_set: ky_muni_nonpartisan
         partisan:
@@ -56,7 +67,27 @@ government_types:
           source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
           quote: The mayor shall be nominated and elected in nonpartisan elections for a term of four (4) years in the same election years as other local government officials as regulated by the regular election laws of the Commonwealth.
           citation: KRS 67C.105(2)(a)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+            quote: (i) Approve or veto ordinances and resolutions adopted by the consolidated local government council;
+            citation: KRS 67C.105(5)(i)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+            quote: (i) Approve or veto ordinances and resolutions adopted by the consolidated local government council;
+            citation: KRS 67C.105(5)(i)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+            quote: (i) Approve or veto ordinances and resolutions adopted by the consolidated local government council;
+            citation: KRS 67C.105(5)(i)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24041
+            quote: the mayor of a consolidated local government or his designated authorized representative shall represent the consolidated local government in collective bargaining with the labor organization.
+            citation: KRS 67C.402(4)
         pay: null
         pay_range: null
         benefits: null
@@ -108,6 +139,17 @@ government_types:
           quote: The consolidated local government council members shall serve for a term of four (4) years beginning on the first Monday in January following their election
           citation: KRS 67C.103(4)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 1
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+          quote: The consolidated local government council members shall serve for a term of four (4) years beginning on the first Monday in January following their election
+          citation: KRS 67C.103(4)
         schedule: ky_muni_metro
         track_set: ky_muni_nonpartisan
         partisan:
@@ -115,7 +157,22 @@ government_types:
           source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
           quote: The members of a consolidated local government council shall be nominated and elected from the district in which they reside in nonpartisan elections.
           citation: KRS 67C.103(5)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26717
+            quote: When all required elements of the comprehensive plan have been adopted in accordance with the provisions of this chapter, then the legislative bodies and fiscal courts within the planning unit may enact permanent land use regulations, including zoning and other kinds of growth management regulations
+            citation: KRS 100.201(2); KRS 100.111(11)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+            quote: '(13) All legislative powers of a consolidated local government are vested in the consolidated local government council. The term "legislative power" is to be construed broadly and shall include the power to: (a) Enact ordinances, orders, and resolutions, and override a veto of the mayor by a two-thirds (2/3) majority of the membership of the legislative council; (b) Review the budgets of and appropriate money to the consolidated local government; (c) Adopt a budget ordinance; (d) Levy taxes, subject to the limitations of the Constitution and the laws of the Commonwealth of Kentucky;'
+            citation: KRS 67C.103(13)(a), (d)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35717
+            quote: The General Assembly hereby authorizes cities, counties and urban-county governments to enact the provisions of the Uniform Residential Landlord and Tenant Act as set forth in KRS 383.505 to 383.705. If adopted, these provisions shall be adopted in their entirety and without amendment.
+            citation: KRS 383.500; KRS 67C.101(2)(a)
         pay: null
         pay_range: null
         benefits: null
@@ -199,7 +256,27 @@ government_types:
         schedule: ky_muni_urban_county
         track_set: ky_muni_urban_county_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26717
+            quote: When all required elements of the comprehensive plan have been adopted in accordance with the provisions of this chapter, then the legislative bodies and fiscal courts within the planning unit may enact permanent land use regulations, including zoning and other kinds of growth management regulations
+            citation: KRS 100.201(2); KRS 100.111(11)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43680
+            quote: the legislative body of an urban-county government and each city of the home rule class shall provide each year, by ordinance, for the assessment of all real and personal property within the corporate limits that is subject to taxation for urban-county government or city purposes, and shall levy an ad valorem tax thereon for those purposes.
+            citation: KRS 92.280(1)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35717
+            quote: The General Assembly hereby authorizes cities, counties and urban-county governments to enact the provisions of the Uniform Residential Landlord and Tenant Act as set forth in KRS 383.505 to 383.705. If adopted, these provisions shall be adopted in their entirety and without amendment.
+            citation: KRS 383.500
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23863
+            quote: The urban-county legislative body shall fix by ordinance the number and classification of urban-county employees, and the salaries for each classification.
+            citation: KRS 67A.300(1)
         pay: null
         pay_range: null
         benefits: null
@@ -239,7 +316,27 @@ government_types:
         schedule: ky_muni_urban_county
         track_set: ky_muni_urban_county_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26717
+            quote: When all required elements of the comprehensive plan have been adopted in accordance with the provisions of this chapter, then the legislative bodies and fiscal courts within the planning unit may enact permanent land use regulations, including zoning and other kinds of growth management regulations
+            citation: KRS 100.201(2); KRS 100.111(11)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43680
+            quote: the legislative body of an urban-county government and each city of the home rule class shall provide each year, by ordinance, for the assessment of all real and personal property within the corporate limits that is subject to taxation for urban-county government or city purposes, and shall levy an ad valorem tax thereon for those purposes.
+            citation: KRS 92.280(1)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35717
+            quote: The General Assembly hereby authorizes cities, counties and urban-county governments to enact the provisions of the Uniform Residential Landlord and Tenant Act as set forth in KRS 383.505 to 383.705. If adopted, these provisions shall be adopted in their entirety and without amendment.
+            citation: KRS 383.500
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23863
+            quote: The urban-county legislative body shall fix by ordinance the number and classification of urban-county employees, and the salaries for each classification.
+            citation: KRS 67A.300(1)
         pay: null
         pay_range: null
         benefits: null
@@ -272,6 +369,15 @@ government_types:
           quote: His or her term of office shall begin on the first day of January following his or her election and shall be for four (4) years and until his or her successor qualifies.
           citation: KRS 83A.040(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+          quote: His or her term of office shall begin on the first day of January following his or her election and shall be for four (4) years and until his or her successor qualifies.
+          citation: KRS 83A.040(1)
         schedule: ky_muni_quadrennial
         track_set: ky_muni_partisan
         partisan:
@@ -279,7 +385,27 @@ government_types:
           source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43601
           quote: Election of city officers shall be governed by general election laws as provided in KRS Chapters 116 through 121 unless the city legislative body prescribes by ordinance that election of city officers shall be under nonpartisan city election laws as provided in KRS 83A.045, 83A.170, 83A.175 and 83A.047.
           citation: KRS 83A.050(1)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25182
+            quote: All ordinances adopted by the council shall be submitted to the mayor who shall within ten (10) days after submission either approve the ordinance by affixing his signature or disapprove it by returning it to the council together with a statement of his objections.
+            citation: KRS 83A.130(6)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25182
+            quote: All ordinances adopted by the council shall be submitted to the mayor who shall within ten (10) days after submission either approve the ordinance by affixing his signature or disapprove it by returning it to the council together with a statement of his objections.
+            citation: KRS 83A.130(6)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25182
+            quote: All ordinances adopted by the council shall be submitted to the mayor who shall within ten (10) days after submission either approve the ordinance by affixing his signature or disapprove it by returning it to the council together with a statement of his objections.
+            citation: KRS 83A.130(6)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25182
+            quote: The mayor shall be the appointing authority with power to appoint and remove all city employees, including police officers, except as tenure and terms of employment are protected by statute, ordinance or contract and except for employees of the council.
+            citation: KRS 83A.130(9)
         pay: null
         pay_range: null
         benefits: null
@@ -323,6 +449,15 @@ government_types:
           quote: His or her term of office shall begin on the first day of January following his or her election and shall be for two (2) years, except as provided by KRS 83A.050.
           citation: KRS 83A.040(4)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+          quote: His or her term of office shall begin on the first day of January following his or her election and shall be for two (2) years, except as provided by KRS 83A.050.
+          citation: KRS 83A.040(4)
         schedule: ky_muni_biennial
         track_set: ky_muni_partisan
         partisan:
@@ -330,7 +465,37 @@ government_types:
           source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43601
           quote: Election of city officers shall be governed by general election laws as provided in KRS Chapters 116 through 121 unless the city legislative body prescribes by ordinance that election of city officers shall be under nonpartisan city election laws as provided in KRS 83A.045, 83A.170, 83A.175 and 83A.047.
           citation: KRS 83A.050(1)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26717
+            quote: When all required elements of the comprehensive plan have been adopted in accordance with the provisions of this chapter, then the legislative bodies and fiscal courts within the planning unit may enact permanent land use regulations, including zoning and other kinds of growth management regulations
+            citation: KRS 100.201(2)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43680
+            quote: the legislative body of an urban-county government and each city of the home rule class shall provide each year, by ordinance, for the assessment of all real and personal property within the corporate limits that is subject to taxation for urban-county government or city purposes, and shall levy an ad valorem tax thereon for those purposes.
+            citation: KRS 92.280(1)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35717
+            quote: The General Assembly hereby authorizes cities, counties and urban-county governments to enact the provisions of the Uniform Residential Landlord and Tenant Act as set forth in KRS 383.505 to 383.705. If adopted, these provisions shall be adopted in their entirety and without amendment.
+            citation: KRS 383.500
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=25172
+            quote: The legislative body of each city shall fix the compensation of city employees and nonelected city officers in accordance with a personnel and pay classification plan which shall be adopted by ordinance.
+            citation: KRS 83A.070(2)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43740
+            quote: The legislative body of any city may, by ordinance, provide the city and its inhabitants with water, light, power, and heat, by contract or by works of its own, located either within or beyond the boundaries of the city, make regulations for the management thereof, and fix and regulate the prices to private consumers and customers.
+            citation: KRS 96.170
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43740
+            quote: The legislative body of any city may, by ordinance, provide the city and its inhabitants with water, light, power, and heat, by contract or by works of its own, located either within or beyond the boundaries of the city, make regulations for the management thereof, and fix and regulate the prices to private consumers and customers.
+            citation: KRS 96.170
         pay: null
         pay_range: null
         benefits: null

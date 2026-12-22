@@ -10,13 +10,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { vtRules } from '@citizenrun/rules/states/vt';
 import { vtMunicipalPart } from '@citizenrun/rules/states/vt/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appliesTo } from '../expand/offices.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -393,6 +396,390 @@ describe('Vermont municipal family', () => {
     ]);
     for (const key of ALL) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power and term start is quoted from the Vermont Statutes or a city charter in
+// Title 24 Appendix on the General Assembly's site; every expected value is written by hand from
+// those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'vt');
+const VSA = (path: string) => `https://legislature.vermont.gov/statutes/section/${path}`;
+
+type PowerRow = [string, number];
+
+describe('Vermont statute pass, municipal', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: vtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entry with this key on the city or town type. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'city' || t.key === 'town')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no municipal entry ${key}`);
+    }
+    return found;
+  }
+
+  function townEntries(pattern: RegExp): OfficeEntry[] {
+    return merged.template.template.government_types
+      .filter((t) => t.key === 'town')
+      .flatMap((t) => t.offices)
+      .filter((o) => pattern.test(o.key));
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const office = found[0];
+    if (office === undefined) {
+      throw new Error(`no office titled ${title}`);
+    }
+    return office;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const office = mergedOffice(unit, title);
+    return merged.expand.officePowers.filter((p) => p.office_key === office.slug);
+  }
+
+  // The selectboard: the transportation plan and capital budget it prepares for the voters (19
+  // V.S.A. § 304(a)(19)) and the pay of town employees when the town has not set it (24 V.S.A.
+  // § 933).
+  const SELECTBOARD: PowerRow[] = [
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 1],
+  ];
+  // Burlington's council: zoning with the Mayor's approval (§ 4442(c); charter § 45); the tax it
+  // assesses after the budget (charter § 98(a)); the police and streets taxes within the voters'
+  // ceilings (§§ 102a, 102b); the local board of health (18 V.S.A. § 604); bargaining.
+  const BURLINGTON_COUNCIL: PowerRow[] = [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['local-transport-funding', 2],
+    ['public-health-programs', 2],
+    ['public-employee-bargaining', 2],
+  ];
+  // Rutland's aldermen: zoning and building codes, each subject to the Mayor's veto (charter
+  // § 4.6); the taxes within the voters' ceilings (§ 8.5); water rates (§ 24.5(a)); bargaining.
+  const RUTLAND_ALDERMEN: PowerRow[] = [
+    ['zoning-land-use', 2],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['water-supply-rates', 2],
+    ['public-employee-bargaining', 2],
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [
+      BRATTLEBORO,
+      'Selectboard member, Brattleboro town',
+      'town-selectboard-australian-1',
+      SELECTBOARD,
+    ],
+    [JAMAICA, 'Selectboard member, Jamaica town', 'town-selectboard-floor-2', SELECTBOARD],
+    [JAMAICA, 'Town clerk, Jamaica town', 'town-clerk-floor-2', [['election-administration', 2]]],
+    [
+      COLCHESTER,
+      'Town treasurer, Colchester town',
+      'town-treasurer-australian-2',
+      [['public-fund-investment', 2]],
+    ],
+    [WESTFORD, 'Lister, Westford town', 'town-listers-floor-5', [['property-assessment', 3]]],
+    [
+      JAMAICA,
+      'Town moderator, Jamaica town',
+      'town-moderator-floor-2',
+      [['election-administration', 1]],
+    ],
+    [
+      BURLINGTON,
+      'Mayor, Burlington city',
+      'burlington-mayor',
+      [
+        ['zoning-land-use', 2],
+        ['public-employee-bargaining', 2],
+      ],
+    ],
+    [
+      BURLINGTON,
+      'City Councilor, Burlington city Ward 1',
+      'burlington-council-ward',
+      BURLINGTON_COUNCIL,
+    ],
+    [
+      BURLINGTON,
+      'City Councilor, Burlington city City District 1',
+      'burlington-council-district',
+      BURLINGTON_COUNCIL,
+    ],
+    [
+      SOUTH_BURLINGTON,
+      'City Council member, South Burlington city',
+      'south-burlington-council',
+      [
+        ['zoning-land-use', 3],
+        ['tax-abatements', 3],
+        ['property-tax-levy', 2],
+        ['public-health-programs', 2],
+        ['public-employee-bargaining', 2],
+      ],
+    ],
+    [
+      RUTLAND,
+      'Mayor, Rutland city',
+      'rutland-mayor',
+      [
+        ['zoning-land-use', 2],
+        ['building-energy-codes', 2],
+        ['property-tax-levy', 2],
+      ],
+    ],
+    [
+      RUTLAND,
+      'Alderman at large, Rutland city (odd-year seats)',
+      'rutland-aldermen-odd',
+      RUTLAND_ALDERMEN,
+    ],
+    [
+      RUTLAND,
+      'Alderman at large, Rutland city (even-year seats)',
+      'rutland-aldermen-even',
+      RUTLAND_ALDERMEN,
+    ],
+    [
+      BELLOWS_FALLS,
+      'Village trustee, Bellows Falls village',
+      'village-trustees',
+      [
+        ['zoning-land-use', 3],
+        ['building-energy-codes', 2],
+        ['property-tax-levy', 2],
+        ['public-employee-bargaining', 2],
+      ],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(),
+        title,
+      ).toEqual(written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort());
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url ?? '', `${title} ${row.power_id}`).toMatch(
+          /^https:\/\/legislature\.vermont\.gov\/statutes\/section\/[0-9]+(APPENDIX)?\/[0-9]+\/[0-9]+(\.[0-9]+)?[a-z]?$/,
+        );
+      }
+    }
+    // The sections are general law for every town, so each of the twelve method groups carries the
+    // same list for each officer.
+    for (const officer of ['selectboard', 'clerk', 'treasurer', 'listers']) {
+      const group = townEntries(new RegExp(`^town-${officer}-(australian|floor)-[0-9]+$`));
+      expect(group, officer).toHaveLength(12);
+      for (const entry of group) {
+        expect(entry.powers, entry.key).toEqual(group[0]?.powers);
+      }
+    }
+    const cited = (key: string, id: string) => {
+      const found = mergedEntry(key).powers.find((p) => p.power === id);
+      return [found?.citation, found?.source_url];
+    };
+    expect(cited('town-selectboard-floor-1', 'local-transport-funding')).toEqual([
+      '19 V.S.A. § 304(a)(19), selectboard duties',
+      VSA('19/003/00304'),
+    ]);
+    expect(cited('town-selectboard-floor-1', 'public-employee-bargaining')).toEqual([
+      '24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay',
+      VSA('24/033/00933'),
+    ]);
+    expect(cited('town-clerk-australian-1', 'election-administration')).toEqual([
+      '17 V.S.A. § 2534(b)',
+      VSA('17/051/02534'),
+    ]);
+    expect(cited('town-listers-australian-1', 'property-assessment')).toEqual([
+      '32 V.S.A. § 4041, property appraisal by listers',
+      VSA('32/129/04041'),
+    ]);
+    expect(cited('town-treasurer-floor-1', 'public-fund-investment')).toEqual([
+      '24 V.S.A. § 1571(b), subject to legislative body approval',
+      VSA('24/051/01571'),
+    ]);
+    expect(cited('south-burlington-council', 'tax-abatements')).toEqual([
+      '24 V.S.A. App. ch. 13, § 1505',
+      VSA('24APPENDIX/013/01505'),
+    ]);
+    expect(cited('rutland-aldermen-odd', 'water-supply-rates')).toEqual([
+      '24 V.S.A. App. ch. 9, § 24.5(a)',
+      VSA('24APPENDIX/009/00024.05'),
+    ]);
+    expect(cited('burlington-council-ward', 'police-jail-budget')).toEqual([
+      '24 V.S.A. App. ch. 3, § 102a',
+      VSA('24APPENDIX/003/00102a'),
+    ]);
+    expect(
+      powersOf(WESTFORD, 'Lister, Westford town').find((r) => r.power_id === 'property-assessment')
+        ?.quote,
+    ).toBe(
+      'On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Mayor of Burlington: the type's rent-rules default is not carried (no section read grants
+    // it); zoning is carried at 2, the Mayor approving the Council's bylaws (charter § 45).
+    const mayor = powersOf(BURLINGTON, 'Mayor, Burlington city');
+    expect([...(defaults.get('mayor')?.keys() ?? [])].sort()).toEqual([
+      'public-employee-bargaining',
+      'rent-tenant-rules',
+      'zoning-land-use',
+    ]);
+    expect(mayor.map((r) => r.power_id)).not.toContain('rent-tenant-rules');
+    expect([
+      defaults.get('mayor')?.get('zoning-land-use'),
+      mayor.find((r) => r.power_id === 'zoning-land-use')?.relevance,
+    ]).toEqual([3, 2]);
+    // A city council's defaults not quoted are dropped: none of these is in Burlington's list.
+    const council = powersOf(BURLINGTON, 'City Councilor, Burlington city Ward 1');
+    for (const id of [
+      'rent-tenant-rules',
+      'local-wage-labor-standards',
+      'utility-rates',
+      'local-campaign-finance',
+      'building-energy-codes',
+      'tax-abatements',
+    ]) {
+      expect(defaults.get('city-council')?.has(id), id).toBe(true);
+      expect(
+        council.map((r) => r.power_id),
+        id,
+      ).not.toContain(id);
+    }
+    expect(council.every((r) => r.quote !== null)).toBe(true);
+    // A city officer is not a core type: Rutland's City Treasurer keeps the type's default,
+    // unquoted.
+    const treasurer = powersOf(RUTLAND, 'City Treasurer, Rutland city');
+    expect(treasurer.map((r): PowerRow => [r.power_id, r.relevance])).toEqual([
+      ['public-fund-investment', 2],
+    ]);
+    expect(treasurer.every((r) => r.quote === null)).toBe(true);
+    // `township-officer` and `township-board` have no national default: the auditors and the first
+    // constable hold no power of the list, and the moderator of an Australian-ballot town declares
+    // no ballot vote (17 V.S.A. § 2658: "except in elections using the Australian ballot system").
+    expect(defaults.get('township-officer')).toBeUndefined();
+    expect(defaults.get('township-board')).toBeUndefined();
+    expect(powersOf(JAMAICA, 'Auditor, Jamaica town')).toEqual([]);
+    expect(powersOf(JAMAICA, 'First constable, Jamaica town')).toEqual([]);
+    expect(powersOf(BRATTLEBORO, 'Town moderator, Brattleboro town')).toEqual([]);
+    expect(mergedEntry('town-moderator-australian-1').powers).toEqual([]);
+    // The charter placeholder's office takes no powers.
+    expect(powersOf(WINOOSKI, 'City Council, Winooski city')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const start = (key: string, year: number) => {
+      const found = mergedEntry(key).term_start;
+      return found === null ? null : termStartDate(found.value, year);
+    };
+    // Burlington charter § 125: the Mayor "for the term of three years from the first Monday in
+    // April next following such election"; each councilor's term begins on the first Monday in
+    // April following the election.
+    expect(mergedEntry('burlington-mayor').term_start).toEqual({
+      value: { month: 4, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 },
+      source_url: VSA('24APPENDIX/003/00125'),
+      quote:
+        'On the first Tuesday in March 2003 and triennially thereafter, the legal voters of the City shall, from among the legal voters thereof, elect a Mayor who shall hold office for the term of three years from the first Monday in April next following such election.',
+      citation: '24 V.S.A. App. ch. 3, § 125(a)',
+    });
+    expect(start('burlington-mayor', 2027)).toBe('2027-04-05');
+    expect(start('burlington-council-ward', 2026)).toBe('2026-04-06');
+    expect(start('burlington-council-district', 2027)).toBe('2027-04-05');
+    expect(mergedOffice(BURLINGTON, 'Mayor, Burlington city').term_years).toBe(3);
+    // Rutland charter § 15.5(a): every elective officer holds office from 15 March of the year of
+    // the election.
+    for (const key of [
+      'rutland-mayor',
+      'rutland-treasurer',
+      'rutland-assessor',
+      'rutland-aldermen-odd',
+      'rutland-aldermen-even',
+    ]) {
+      expect(mergedEntry(key).term_start?.citation, key).toBe('24 V.S.A. App. ch. 9, § 15.5(a)');
+    }
+    expect(start('rutland-mayor', 2027)).toBe('2027-03-15');
+    expect(start('rutland-aldermen-even', 2026)).toBe('2026-03-15');
+    // Town officers serve "until the next annual meeting and until successors are chosen" (17
+    // V.S.A. § 2646) and no section read fixes a starting day; South Burlington's charter and the
+    // village law fix none either.
+    for (const key of [
+      'town-selectboard-floor-1',
+      'town-clerk-australian-1',
+      'town-listers-floor-3',
+      'south-burlington-council',
+      'village-trustees',
+      'village-clerk',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The town officers the voters elect beside the selectboard (17 V.S.A. §§ 2646, 2649), as
+    // `township-officer`; their pay is the town's vote or the selectboard's (24 V.S.A. §§ 932, 933).
+    for (const [unit, name] of [
+      [JAMAICA, 'Jamaica town'],
+      [BRATTLEBORO, 'Brattleboro town'],
+    ] as const) {
+      expect(
+        officesOf(merged, unit)
+          .filter((o) => o.office_type_id === 'township-officer')
+          .map((o) => [o.title, o.seats])
+          .sort(),
+        name,
+      ).toEqual([
+        [`Auditor, ${name}`, 3],
+        [`First constable, ${name}`, 1],
+        [`Lister, ${name}`, 3],
+        [`Town clerk, ${name}`, 1],
+        [`Town moderator, ${name}`, 1],
+        [`Town treasurer, ${name}`, 1],
+      ]);
+      expect(mergedOffice(unit, `Selectboard member, ${name}`).office_type_id).toBe(
+        'township-board',
+      );
+    }
+    const officers = townEntries(
+      /^town-(moderator|clerk|treasurer|listers|auditors|first-constable)-(australian|floor)-[0-9]+$/,
+    );
+    expect(officers).toHaveLength(72);
+    for (const entry of officers) {
+      expect(entry.pay, entry.key).toEqual({ local: true });
     }
   });
 });

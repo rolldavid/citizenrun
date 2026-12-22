@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ksRules } from '@citizenrun/rules/states/ks';
 import {
   KS_COUNTY_NONPARTISAN,
   KS_COUNTY_PARTISAN,
@@ -21,11 +22,11 @@ import {
 } from '@citizenrun/rules/states/ks/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -417,5 +418,275 @@ describe('Kansas counties fragment', () => {
     expect(start('county-clerk')).toEqual(['2029-01-08', 'K.S.A. 25-313(a)']);
     expect(start('county-treasurer')).toEqual(['2029-10-09', 'K.S.A. 19-501']);
     expect(start('district-attorney-18th-district')).toEqual(['2029-01-08', 'K.S.A. 22a-101(a)']);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Kansas Statutes Annotated or the Kansas Constitution
+// on the Revisor of Statutes' site; every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ks');
+const KSA = (chapter: string, file: string) =>
+  `https://www.ksrevisor.gov/statutes/chapters/${chapter}/${file}.html`;
+
+type PowerRow = [string, number];
+
+describe('Kansas statute pass, county', () => {
+  let merged: PilotRun[];
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = [];
+    for (const folder of ['four', 'unified']) {
+      merged.push(
+        await runPilotExpansion({
+          templatePath: STATE_TEMPLATE,
+          rules: ksRules,
+          units: await loadPilotUnits(join(FIXTURES, folder)),
+          today: TODAY,
+          now: NOW,
+        }),
+      );
+    }
+  }, 120_000);
+
+  /** The merged template's entry with this key on the county type or the city extension. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged[0]?.template.template.government_types
+      .filter((t) => t.key === 'county' || t.key === 'city')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    for (const run of merged) {
+      const found = officesOf(run, unit).filter((o) => o.title === title);
+      if (found.length > 1) {
+        throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+      }
+      const office = found[0];
+      if (office !== undefined) {
+        return run.expand.officePowers.filter((p) => p.office_key === office.slug);
+      }
+    }
+    throw new Error(`no office titled ${title}`);
+  }
+
+  // The board: the levy it orders (19-212, Fifth); planning and zoning, which cities hold too
+  // (12-741(a)); its building codes, bounded by the federal flood insurance minimum (12-768); the
+  // economic development exemption, which a city's governing body grants too (art. 11, § 13(a));
+  // the sheriff's budget, which the sheriff prepares (19-805(c)); the county board of health
+  // (65-201(a)); the road and bridge levy within 79-1947's limit (68-5,101); the pay plan and
+  // personnel policies the officers' own personnel actions answer to (19-805(d)); and the
+  // investment of idle money within 12-1675's list.
+  const BOARD: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['zoning-land-use', 2],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 3],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['public-fund-investment', 2],
+  ];
+  const BOARD_KEYS = [
+    'johnson-county-commission-chair',
+    'johnson-county-commissioners',
+    'douglas-county-commissioners',
+    'leavenworth-county-commissioners',
+    'county-commissioners',
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [WALLACE, 'Wallace County Commissioner, District 1', 'county-commissioners', BOARD],
+    [
+      JOHNSON,
+      'Johnson County Board of County Commissioners Chair',
+      'johnson-county-commission-chair',
+      BOARD,
+    ],
+    [DOUGLAS, 'Douglas County Commissioner, District 5', 'douglas-county-commissioners', BOARD],
+    // 25-2504: the clerk is the county election officer where no election commissioner is.
+    [WALLACE, 'Wallace County Clerk', 'county-clerk', [['election-administration', 2]]],
+    [GREELEY, 'Greeley County Clerk', 'greeley-county-clerk', [['election-administration', 2]]],
+    // 19-506: receives the county's money and pays it out only on the board's orders.
+    [WALLACE, 'Wallace County Treasurer', 'county-treasurer', [['public-fund-investment', 2]]],
+    // 19-811: the charge and custody of the jail.
+    [WALLACE, 'Wallace County Sheriff', 'sheriff', [['jail-and-patrol', 3]]],
+    [GREELEY, 'Greeley County Sheriff', 'greeley-sheriff', [['jail-and-patrol', 3]]],
+    // 19-702(a) and 22a-104(a): every prosecution in the county or the judicial district.
+    [WALLACE, 'Wallace County Attorney', 'county-attorney', [['charging-decisions', 3]]],
+    [
+      SEDGWICK,
+      'District Attorney, 18th Judicial District',
+      'district-attorney-18th-district',
+      [['charging-decisions', 3]],
+    ],
+    [
+      KANSAS_CITY,
+      'District Attorney, 29th Judicial District',
+      'district-attorney-29th-district',
+      [['charging-decisions', 3]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byTitle),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byTitle),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url ?? '', `${title} ${row.power_id}`).toMatch(
+          /^https:\/\/www\.ksrevisor\.gov\/(statutes\/chapters\/ch[0-9a-z]+|kanconst)\/[0-9a-z_]+\.html$/,
+        );
+      }
+    }
+    // The sections are general law for every county, so each board entry carries the same list.
+    const board = mergedEntry('county-commissioners').powers;
+    for (const key of BOARD_KEYS) {
+      expect(mergedEntry(key).powers, key).toEqual(board);
+    }
+    const cited = (id: string) => {
+      const found = board.find((p) => p.power === id);
+      return [found?.citation, found?.source_url];
+    };
+    expect(cited('property-tax-levy')).toEqual([
+      'K.S.A. 19-212, Fifth',
+      KSA('ch19', '019_002_0012'),
+    ]);
+    expect(cited('zoning-land-use')).toEqual(['K.S.A. 12-741(a)', KSA('ch12', '012_007_0041')]);
+    expect(cited('tax-abatements')).toEqual([
+      'Kan. Const. art. 11, § 13(a)',
+      'https://www.ksrevisor.gov/kanconst/093_011_0013.html',
+    ]);
+    expect(cited('public-health-programs')).toEqual([
+      'K.S.A. 65-201(a)',
+      KSA('ch65', '065_002_0001'),
+    ]);
+    expect(cited('local-transport-funding')).toEqual([
+      'K.S.A. 68-5,101',
+      KSA('ch68', '068_005_0101'),
+    ]);
+    expect(cited('public-fund-investment')).toEqual([
+      'K.S.A. 12-1675(a)',
+      KSA('ch12', '012_016_0075'),
+    ]);
+    expect(
+      powersOf(WALLACE, 'Wallace County Commissioner, District 1').find(
+        (r) => r.power_id === 'public-health-programs',
+      )?.quote,
+    ).toBe(
+      'The board of county commissioners of each county shall act as the county board of health for the county.',
+    );
+    const clerk = mergedEntry('county-clerk').powers[0];
+    expect([clerk?.citation, clerk?.source_url]).toEqual([
+      'K.S.A. 25-2504',
+      KSA('ch25', '025_025_0004'),
+    ]);
+    const prosecutor = mergedEntry('district-attorney-29th-district').powers[0];
+    expect([prosecutor?.citation, prosecutor?.source_url]).toEqual([
+      'K.S.A. 22a-104(a)',
+      KSA('ch22a', '022a_001_0004'),
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's list replaces its type's nine defaults. Not carried: local wage standards, which
+    // 12-16,130(a) forbids a county to enact.
+    const board = powersOf(WALLACE, 'Wallace County Commissioner, District 1');
+    const boardDefaults = defaults.get('county-commission');
+    expect(boardDefaults?.has('local-wage-labor-standards')).toBe(true);
+    expect(board.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
+    // Carried at the statute's relevance, not the default's: zoning and the exemption are shared
+    // with cities.
+    const relevance = (id: string) => board.find((r) => r.power_id === id)?.relevance;
+    expect([boardDefaults?.get('zoning-land-use'), relevance('zoning-land-use')]).toEqual([3, 2]);
+    expect([boardDefaults?.get('tax-abatements'), relevance('tax-abatements')]).toEqual([3, 2]);
+    expect([
+      boardDefaults?.get('public-health-programs'),
+      relevance('public-health-programs'),
+    ]).toEqual([3, 3]);
+    // Investment of idle money is the statute's, not a default of the type.
+    expect(boardDefaults?.has('public-fund-investment')).toBe(false);
+    expect(relevance('public-fund-investment')).toBe(2);
+    expect(board.every((r) => r.quote !== null)).toBe(true);
+    // The clerk: statewide election rules are not carried (25-2504 names the secretary of state
+    // the chief state election official), and election administration is the clerk's only where
+    // the county has no election commissioner.
+    expect(defaults.get('county-clerk')?.get('election-administration')).toBe(3);
+    expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
+    expect(
+      powersOf(WALLACE, 'Wallace County Clerk').map((r): PowerRow => [r.power_id, r.relevance]),
+    ).toEqual([['election-administration', 2]]);
+    // The sheriff, the prosecutors and the treasurer keep their defaults' relevance, quoted.
+    for (const [unit, title, type] of [
+      [WALLACE, 'Wallace County Sheriff', 'sheriff'],
+      [WALLACE, 'Wallace County Attorney', 'district-attorney'],
+      [RENO, 'District Attorney, 27th Judicial District', 'district-attorney'],
+      [RILEY, 'Riley County Treasurer', 'county-treasurer'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? new Map<string, number>())]);
+      expect(
+        rows.every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // The register of deeds (`county-row-other`) has no national default and no power of the list.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(mergedEntry('register-of-deeds').powers).toEqual([]);
+    expect(powersOf(WALLACE, 'Wallace County Register of Deeds')).toEqual([]);
+    // Greeley's board of supervisors is a placeholder entry: its office takes no powers.
+    expect(mergedEntry('greeley-county-supervisors').powers).toEqual([]);
+    expect(powersOf(GREELEY, 'Greeley County Board of Supervisors')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 25-313(a): the second Monday in January next after the election, except as otherwise
+    // provided by law; 19-501 the treasurer's on the second Tuesday in October; 19-202(d) a
+    // commissioner's from the second Monday of January.
+    expect(mergedEntry('sheriff').term_start).toEqual({
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+      source_url: KSA('ch25', '025_003_0013'),
+      quote:
+        'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.',
+      citation: 'K.S.A. 25-313(a)',
+    });
+    const start = (key: string, year: number) => {
+      const rule = mergedEntry(key).term_start;
+      return rule === null ? null : [termStartDate(rule.value, year), rule.source_url];
+    };
+    expect(start('sheriff', 2028)).toEqual(['2029-01-08', KSA('ch25', '025_003_0013')]);
+    expect(start('greeley-sheriff', 2028)).toEqual(['2029-01-08', KSA('ch25', '025_003_0013')]);
+    expect(start('county-treasurer', 2028)).toEqual(['2029-10-09', KSA('ch19', '019_005_0001')]);
+    expect(start('johnson-county-commission-chair', 2026)).toEqual([
+      '2027-01-11',
+      KSA('ch19', '019_002_0002'),
+    ]);
+    expect(start('district-attorney-29th-district', 2028)).toEqual([
+      '2029-01-08',
+      KSA('ch22a', '022a_001_0001'),
+    ]);
+    // Greeley's supervisors: no section read fixes their term or its start.
+    expect(start('greeley-county-supervisors', 2028)).toBeNull();
   });
 });
