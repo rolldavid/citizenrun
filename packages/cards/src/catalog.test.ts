@@ -134,8 +134,12 @@ const BUDGETS: readonly BudgetRow[] = [
     budget: 39,
     values: { publisher: '', date: SOURCE_DATE, year: '2026' },
   },
-  { keys: ['common:about'], budget: 6, values: {} },
-  { keys: ['cards:run.caption*'], budget: 40, values: { ...LONGEST, date: SHORT_DATE } },
+  { keys: ['common:about', 'cards:figure.payUpTo'], budget: 6, values: {} },
+  {
+    keys: ['cards:run.caption*', 'cards:figure.electoralVotes'],
+    budget: 40,
+    values: { ...LONGEST, date: SHORT_DATE },
+  },
   { keys: ['cards:fact.closes'], budget: 20, values: { date: SHORT_DATE } },
   { keys: ['cards:fact.closesYear'], budget: 20, values: { date: 'Sep 30, 2027' } },
   // The headline cards: their kicker labels, fact labels, the tag beside a filer and the label on the viewer's shape.
@@ -285,6 +289,8 @@ const FACES: readonly FaceRow[] = [
       'cards:deadline.daysLeft_other',
       'cards:deadline.closesOnAt',
       'cards:deadline.closesOn',
+      'cards:figure.electoralVotes',
+      'cards:figure.payUpTo',
     ],
     faces: ['medium'],
     upper: false,
