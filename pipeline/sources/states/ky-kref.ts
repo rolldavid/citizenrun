@@ -767,19 +767,19 @@ export function makeKyKrefAdapter(deps: KyAdapterDeps = {}): KyKrefAdapter {
     maxBytes: number,
     consume: (body: Readable) => Promise<void>,
   ): Promise<void> => {
-    let answered = false;
+    const state = { answered: false };
     let result: Awaited<ReturnType<RunContext['fetcher']['stream']>> | null = null;
     for (let attempt = 0; attempt <= KY_TIMEOUT_RETRIES; attempt += 1) {
       requests += 1;
       result = await ctx.fetcher.stream(
         { url, class: 'dataset', state: KY_STATE_CODE, maxBytes },
         async (body) => {
-          answered = true;
+          state.answered = true;
           await consume(body);
           return 'done';
         },
       );
-      if (answered || result.kind !== 'error' || result.reason !== 'timeout') {
+      if (state.answered || result.kind !== 'error' || result.reason !== 'timeout') {
         break;
       }
       ctx.log.info('ky_kref.timeout_retry', { dataset: KY_DATASET_ID, attempt: attempt + 1 });

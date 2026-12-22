@@ -1023,7 +1023,6 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
     }
     const url = await fileLink(ctx);
     const chunks: Buffer[] = [];
-    let failed = false;
     await stream(ctx, url, MN_CSV_MAX_BYTES, async (body, meta) => {
       edition ??= headerDate(meta.lastModified);
       chunks.length = 0;
@@ -1041,14 +1040,11 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
       body.pipe(capture);
       const missing = await parseStream(capture);
       if (missing !== null) {
-        failed = true;
         return new MnFieldsChanged(MN_DATASET_ID, missing);
       }
       return null;
     });
-    if (!failed) {
-      csvBuffer = Buffer.concat(chunks);
-    }
+    csvBuffer = Buffer.concat(chunks);
     bump(dropped, 'malformed_line', counts.malformed);
     bump(dropped, 'csv_error', counts.csvErrors);
   };
