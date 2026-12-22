@@ -745,10 +745,24 @@ describe('New Mexico statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The appellate type has no national default and no id covers appellate review or the
-    // Supreme Court's superintending control (art. VI, § 3): no rows.
-    expect(powersOf('state:NM', 'Justice of the New Mexico Supreme Court')).toEqual([]);
-    expect(powersOf('state:NM', 'Judge of the New Mexico Court of Appeals')).toEqual([]);
+    // Appellate courts carry quoted criminal sentencing and utility review powers.
+    expect(
+      powersOf('state:NM', 'Justice of the New Mexico Supreme Court').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote !== null,
+      ]),
+    ).toEqual([
+      ['bail-and-sentencing', 2, true],
+      ['utility-rates', 1, true],
+    ]);
+    expect(
+      powersOf('state:NM', 'Judge of the New Mexico Court of Appeals').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote !== null,
+      ]),
+    ).toEqual([['bail-and-sentencing', 2, true]]);
     // The probate judge's estates jurisdiction (art. VI, § 23) has no id, so the entry gives no
     // powers and the trial judge's national defaults stand, unquoted.
     for (const [key, title] of [

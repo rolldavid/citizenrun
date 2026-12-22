@@ -45,7 +45,12 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
       quote: 'Voting at judicial elections shall be by separate paper ballot or optical scan ballot in the space provided for public measures.'
       citation: 'Iowa Code § 46.22'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.4102.pdf'
+        quote: 'A civil or criminal action or special proceeding filed with the supreme court for appeal or review may be transferred by the supreme court to the court of appeals by issuing an order of transfer.'
+        citation: 'Iowa Code § 602.4102(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -123,7 +128,12 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
       quote: 'Voting at judicial elections shall be by separate paper ballot or optical scan ballot in the space provided for public measures.'
       citation: 'Iowa Code § 46.22'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.5103.pdf'
+        quote: 'The court of appeals has subject matter jurisdiction to review the following matters: a. Civil actions and special civil proceedings, whether at law or in equity. b. Criminal actions.'
+        citation: 'Iowa Code § 602.5103(2)'
     pay: null
     pay_range: null
     benefits: null

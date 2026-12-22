@@ -574,18 +574,17 @@ describe('Idaho statute pass, school', () => {
         title,
       ).toEqual(['none', 0, 'year', null, null]);
     }
-    // Boise's placeholder carries no act-on value, and the superintendent's salary is not written
-    // (59-501(1)'s amounts end in January 2027).
-    for (const [key, title] of [
-      [BOISE_SCHOOLS, 'Boise City Independent School District 1'],
-      ['state:ID', 'Superintendent of Public Instruction'],
-    ] as const) {
-      const office = mergedOffice(key, title);
-      expect([office?.pay_kind, office?.pay_amount_cents, office?.pay_max_cents], title).toEqual([
-        null,
-        null,
-        null,
-      ]);
-    }
+    // Boise's placeholder carries no pay value; the superintendent carries the statutory salary
+    // from Idaho Code § 59-501(1)(c).
+    const boise = mergedOffice(BOISE_SCHOOLS, 'Boise City Independent School District 1');
+    expect([boise?.pay_kind, boise?.pay_amount_cents, boise?.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    const supt = mergedOffice('state:ID', 'Superintendent of Public Instruction');
+    expect([supt?.pay_kind, supt?.pay_amount_cents, supt?.pay_period, supt?.pay_max_cents]).toEqual(
+      ['salary', 12869000, 'year', null],
+    );
   });
 });

@@ -5,11 +5,12 @@ import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import {
   ObjectTooLargeError,
-  deleteKeys,
   getObjectBytes,
   headObject,
   putObject,
 } from '../../lib/bucket-ops.ts';
+import { deleteMediaObjects } from '../../lib/media-delete.ts';
+import type { MediaDeleteReason } from '../../lib/media-delete.ts';
 import { finishAvatarPass, hasNewerAvatar, promoteAvatar } from '../../lib/media/avatar-pass.ts';
 import { isExactBlocked, isNearBlocked } from '../../lib/media/blocklist.ts';
 import { holdLabel, imageBand } from '../../lib/media/classifier-bands.ts';
@@ -91,9 +92,19 @@ async function markOriginalDeleted(ctx: JobContext, uploadId: string): Promise<v
     .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
 }
 
-// CTL-63 "Upload original": the original goes once it is refused or failed.
-async function deleteOriginal(ctx: JobContext, upload: Upload): Promise<void> {
-  await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+// CTL-63 "Upload original": the original goes once it passed, failed or was refused. A block-list
+// refusal deletes it at once with no trash copy (D-491, D-757); every other case passes it through
+// the media trash (OPS-media-trash).
+async function deleteOriginal(
+  ctx: JobContext,
+  upload: Upload,
+  reason: Extract<MediaDeleteReason, 'cleanup' | 'restricted'>,
+): Promise<void> {
+  await deleteMediaObjects(ctx.storage.media, [upload.key], reason, {
+    now: ctx.now(),
+    log: ctx.log,
+    signal: ctx.signal,
+  });
   await markOriginalDeleted(ctx, upload.id);
 }
 
@@ -168,7 +179,7 @@ async function load(ctx: JobContext, payload: AvatarTarget): Promise<Avatar | nu
   // Already done: only the original's deletion may be left.
   if (user.avatarKey === avatar.keys.small) {
     if (upload.objectDeletedAt === null) {
-      await deleteOriginal(ctx, upload);
+      await deleteOriginal(ctx, upload, 'cleanup');
     }
     return null;
   }
@@ -246,7 +257,7 @@ async function refuseBlocked(ctx: JobContext, avatar: Avatar): Promise<void> {
     });
   });
   try {
-    await deleteOriginal(ctx, upload);
+    await deleteOriginal(ctx, upload, 'restricted');
   } catch {
     ctx.log.warn('media.original_delete_failed', { target: 'avatar' });
     await ctx.enqueue('uploads.cleanup', { scope: 'avatar', userId, uploadId: upload.id });
@@ -480,7 +491,7 @@ async function processLoaded(ctx: JobContext, avatar: Avatar, progress: Progress
 // the previous avatar or the default. A bucket error here is retryable and leaves every row as it
 // was.
 async function refuse(ctx: JobContext, avatar: Avatar, reason: AvatarFailReason): Promise<void> {
-  await deleteOriginal(ctx, avatar.upload);
+  await deleteOriginal(ctx, avatar.upload, 'cleanup');
   await clearPending(ctx, avatar);
   ctx.log.warn('media.failed', { target: 'avatar', reason });
 }
@@ -492,7 +503,7 @@ async function refuse(ctx: JobContext, avatar: Avatar, reason: AvatarFailReason)
 // discarded upload's do.
 async function giveUp(ctx: JobContext, avatar: Avatar, progress: Progress): Promise<void> {
   try {
-    await deleteOriginal(ctx, avatar.upload);
+    await deleteOriginal(ctx, avatar.upload, 'cleanup');
   } catch {
     // The job goes to ops.dead, which alerts.
   }

@@ -391,21 +391,35 @@ describe('South Carolina statute pass, school', () => {
     ]);
   });
 
-  it('no school pay or ceiling without a statute', () => {
-    // No section or act read fixes or caps a trustee's pay: the offices carry none.
+  it('school pay reflects statewide statutory schedule while local trustees stay null', () => {
+    // State Superintendent of Education carries the 2026 Filing Fee Schedule salary ($214,000);
+    // no section or act read fixes or caps local trustee pay.
     for (const [key, title] of STATUTE_OFFICES) {
-      expect(mergedEntry(key).pay, key).toBeNull();
       const office = mergedOffice(title);
-      expect(
-        [
-          office.pay_kind,
-          office.pay_amount_cents,
-          office.pay_annual_cents,
-          office.pay_max_cents,
-          office.pay_max_period,
-        ],
-        title,
-      ).toEqual([null, null, null, null, null]);
+      if (key === 'state-superintendent-of-education') {
+        expect(
+          [
+            office.pay_kind,
+            office.pay_amount_cents,
+            office.pay_annual_cents,
+            office.pay_max_cents,
+            office.pay_max_period,
+          ],
+          title,
+        ).toEqual(['salary', 21400000, 21400000, null, null]);
+      } else {
+        expect(mergedEntry(key).pay, key).toBeNull();
+        expect(
+          [
+            office.pay_kind,
+            office.pay_amount_cents,
+            office.pay_annual_cents,
+            office.pay_max_cents,
+            office.pay_max_period,
+          ],
+          title,
+        ).toEqual([null, null, null, null, null]);
+      }
     }
   });
 

@@ -42,7 +42,12 @@ statewide:
       source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
       quote: (3) The names of candidates for judge of the circuit court or for a county board of education, and the names of incumbent appellate judges, shall be placed on the ballot without a party label or other distinguishing mark or location which might indicate party affiliation.
       citation: Md. Code, Election Law § 9-210(g)(3)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
+        quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
     pay: null
     pay_range: null
     benefits: null
@@ -109,7 +114,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
+        quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
     pay: null
     pay_range: null
     benefits: null
@@ -151,7 +161,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
+        quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
     pay: null
     pay_range: null
     benefits: null
@@ -193,7 +208,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
+        quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
     pay: null
     pay_range: null
     benefits: null
@@ -235,7 +255,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
+        quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
     pay: null
     pay_range: null
     benefits: null
@@ -277,7 +302,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
+        quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
     pay: null
     pay_range: null
     benefits: null
@@ -319,7 +349,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
+        quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
     pay: null
     pay_range: null
     benefits: null
@@ -361,7 +396,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null
@@ -403,7 +443,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null
@@ -445,7 +490,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null
@@ -487,7 +537,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null
@@ -529,7 +584,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null
@@ -571,7 +631,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null
@@ -613,7 +678,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null
@@ -655,7 +725,12 @@ statewide:
     schedule: md_court_appellate
     track_set: md_court_retention
     partisan: *a3
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
+        quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
+        citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
     pay: null
     pay_range: null
     benefits: null

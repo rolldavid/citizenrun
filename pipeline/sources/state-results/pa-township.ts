@@ -71,19 +71,21 @@ export function resolvePaTownship(
     return null;
 
   // Allegheny County is the entire 5th Judicial District (42 Pa.C.S. § 901(a)).
-  const court = /^(?:(DEM|REP) )?Judge of the Court of Common Pleas$/u.exec(tally.contestName);
+  const court = /^(?:(DEM|REP|Dem|Rep) )?Judge of the Court of Common Pleas$/u.exec(
+    tally.contestName,
+  );
   if (court) {
-    const partyCode = court[1] ?? null;
+    const partyCode = court[1] ? court[1].toUpperCase() : null;
     if (
       (partyCode !== null) !== exp.primary ||
-      tally.partyText !== partyCode ||
+      (exp.primary ? tally.partyText?.toUpperCase() !== partyCode : tally.partyText !== null) ||
       (tally.magnitude !== null && tally.magnitude < 1)
     )
       return null;
     const named = tally.candidates.filter((c) => !c.writeIn);
     if (
       !named.some((c) => c.votes > 0) ||
-      (exp.primary && named.some((c) => c.partyText !== partyCode))
+      (exp.primary && named.some((c) => c.partyText?.toUpperCase() !== partyCode))
     )
       return null;
     const offices = parse.offices.filter(
@@ -102,25 +104,25 @@ export function resolvePaTownship(
 
   // Third-class city and Clairton municipality Controller / Treasurer (8/11 Pa.C.S.).
   const cityOfficer =
-    /^(?:(DEM|REP) )?(Controller|Treasurer) (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \(|$))([A-Z][A-Za-z.' -]*?)(?: \(\d Year Term\))?$/u.exec(
+    /^(?:(DEM|REP|Dem|Rep) )?(Controller|Treasurer) (?!(?:Pittsburgh|Bethel Park|Penn Hills|Monroeville)(?: \(|$))([A-Z][A-Za-z.' -]*?)(?: \(\d Year Term\))?$/u.exec(
       tally.contestName,
     );
   if (cityOfficer) {
-    const partyCode = cityOfficer[1] ?? null;
+    const partyCode = cityOfficer[1] ? cityOfficer[1].toUpperCase() : null;
     const role = cityOfficer[2];
     const cityName = cityOfficer[3];
     if (
       !role ||
       !cityName ||
       (partyCode !== null) !== exp.primary ||
-      tally.partyText !== partyCode ||
+      (exp.primary ? tally.partyText?.toUpperCase() !== partyCode : tally.partyText !== null) ||
       tally.magnitude !== 1
     )
       return null;
     const named = tally.candidates.filter((c) => !c.writeIn);
     if (
       !named.some((c) => c.votes > tally.writeInTotal) ||
-      (exp.primary && named.some((c) => c.partyText !== partyCode))
+      (exp.primary && named.some((c) => c.partyText?.toUpperCase() !== partyCode))
     )
       return null;
     const folded = foldUnitName(cityName, kinds);
@@ -149,7 +151,9 @@ export function resolvePaTownship(
     return bindElection(office.slug, electionDate, kind, party, parse);
   }
 
-  const taxHeading = /^(?:(DEM|REP) )?Tax Collector ([A-Z][A-Za-z.' -]*)$/u.exec(tally.contestName);
+  const taxHeading = /^(?:(DEM|REP|Dem|Rep) )?Tax Collector ([A-Z][A-Za-z.' -]*)$/u.exec(
+    tally.contestName,
+  );
   const auditorHeading =
     taxHeading === null
       ? /^(?:(DEM|REP|Dem|Rep) )?Auditor ([A-Z][A-Za-z.' -]*?)(?: \((\d) Year Term\))?$/u.exec(
@@ -164,7 +168,11 @@ export function resolvePaTownship(
   const partyCode = rawParty ? rawParty.toUpperCase() : null;
   if (!rawName || (partyCode !== null) !== exp.primary) return null;
   if (isTax) {
-    if (tally.magnitude !== 1 || tally.partyText !== partyCode) return null;
+    if (
+      tally.magnitude !== 1 ||
+      (exp.primary ? tally.partyText?.toUpperCase() !== partyCode : tally.partyText !== null)
+    )
+      return null;
   } else {
     if (
       (tally.magnitude !== null && tally.magnitude < 1) ||
@@ -177,7 +185,7 @@ export function resolvePaTownship(
   if (isTax) {
     if (
       !named.some((c) => c.votes > tally.writeInTotal) ||
-      (exp.primary && named.some((c) => c.partyText !== partyCode))
+      (exp.primary && named.some((c) => c.partyText?.toUpperCase() !== partyCode))
     )
       return null;
   } else if (

@@ -40359,6 +40359,457 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: al-sos-county-officers
+  kind: crawl_host
+  name: 'Alabama Secretary of State County Official Lookup (Probate Judges and Circuit Clerks)'
+  publisher: 'Alabama Secretary of State'
+  url: https://www.sos.alabama.gov/city-county-lookup/probate-judges
+  terms_url: https://www.sos.alabama.gov/city-county-lookup/probate-judges
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the Alabama Secretary of State; the site publishes no restrictive terms of use and allows /city-county-lookup/ in robots.txt. Only county names, office labels, and sitting incumbent names are read.'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: AL
+  hosts: [www.sos.alabama.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.alabama.gov/city-county-lookup/probate-judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.sos.alabama.gov/city-county-lookup/circuit-clerk',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Alabama Secretary of State County Official Lookup covering sitting Probate Judges and Circuit Clerks across all 67 Alabama counties in two HTTP requests (132 unambiguous county officers; multi-division Jefferson County skipped). Physical addresses, mailing addresses, and phone numbers are never retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-sos-county-clerks
+  kind: crawl_host
+  name: 'New Mexico Secretary of State County Clerk Information'
+  publisher: 'New Mexico Secretary of State'
+  url: https://www.sos.nm.gov/voting-and-elections/county-clerk-information/
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the New Mexico Secretary of State; the Disclaimer places no restriction on automated access, copying, or reuse, and robots.txt allows /voting-and-elections/. Only county names, clerk names, parties, and official county websites are read.'
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NM
+  hosts: [www.sos.nm.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.nm.gov/voting-and-elections/county-clerk-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page directory of all 33 New Mexico sitting County Clerks with party designations and official county clerk websites in one HTTP request. Street addresses, post office boxes, phone numbers, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-sos-county-clerks
+  kind: crawl_host
+  name: 'Wyoming Secretary of State County Clerks Directory'
+  publisher: 'Wyoming Secretary of State'
+  url: https://sos.wyo.gov/Elections/Docs/WYCountyClerks.pdf
+  terms_url: https://sites.google.com/a/wyo.gov/wy-ag/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Public records of the Wyoming Secretary of State; the state privacy and terms page does not restrict automated access or reuse, and robots.txt allows /Elections/Docs/WYCountyClerks.pdf. Only county names, clerk names, and official county websites are read.'
+  licence_spdx: null
+  attribution: 'Wyoming Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WY
+  hosts: [sos.wyo.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/Docs/WYCountyClerks.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Three-page official PDF listing all 23 Wyoming sitting County Clerks and official county websites in one HTTP request. Addresses, phone numbers, faxes, and emails are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-courts-district-clerks
+  kind: crawl_host
+  name: 'Montana Judicial Branch Court Locator (Clerks of the District Court)'
+  publisher: 'Montana Judicial Branch'
+  url: https://courts.mt.gov/CourtLocator/
+  terms_url: https://mt.gov/1240-X06.pdf
+  terms_read_on: 2026-12-22
+  basis: 'Public judicial branch directory; the State of Montana Internet Privacy and Security Policy notes public records are posted for electronic access and imposes no restriction on automated reading or reuse. robots.txt returned 404 (absent), allowing all paths.'
+  licence_spdx: null
+  attribution: 'Montana Judicial Branch'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MT
+  hosts: [courts.mt.gov]
+  robots_decisions:
+    - {
+        url: 'https://courts.mt.gov/CourtLocator/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Reads the Montana Judicial Branch Court Locator index and all 22 Judicial District pages covering sitting Clerks of the District Court across all 56 Montana counties (54 placed onto county templates; consolidated city-counties excluded). Courthouse addresses, map links, and phone numbers are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-gov-county-websites
+  kind: crawl_host
+  name: 'North Carolina County Government Websites Directory'
+  publisher: 'State of North Carolina'
+  url: https://www.nc.gov/your-government/county-government-websites
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-22
+  basis: 'Official NC.gov portal directory; the State of North Carolina Disclaimer and Terms of Use explicitly grant permission to copy and distribute non-image files, documents, and information for non-commercial use without alteration and with source attribution (the service is non-commercial), and robots.txt allows all paths.'
+  licence_spdx: null
+  attribution: 'State of North Carolina'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NC
+  hosts: [www.nc.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.nc.gov/your-government/county-government-websites',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page NC.gov directory listing all 100 North Carolina county government websites in one HTTP request with strict official-host validation and root-origin normalization; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ut-ltgov-county-websites
+  kind: crawl_host
+  name: 'Utah County Clerk and Elections Official Websites Directory'
+  publisher: 'Office of the Lieutenant Governor of Utah'
+  url: https://vote.utah.gov/county-clerk-contact-information/
+  terms_url: https://www.utah.gov/support/disclaimer.html
+  terms_read_on: 2026-12-22
+  basis: 'Official Utah Voter Information directory; State of Utah terms allow viewing, copying, and distributing public web page information for personal or informational use without modification and place no restriction on automated access. robots.txt allows all paths with a 10-second crawl delay.'
+  licence_spdx: null
+  attribution: 'Office of the Lieutenant Governor of Utah'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: UT
+  hosts: [vote.utah.gov]
+  robots_decisions:
+    - {
+        url: 'https://vote.utah.gov/county-clerk-contact-information/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page Utah Voter Information table listing all 29 Utah counties and their official county websites in one HTTP request. Phone, email, and address columns are never parsed or retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ks-sos-county-clerks
+  kind: crawl_host
+  name: 'Kansas Secretary of State County Election Officers (County Clerks)'
+  publisher: 'Kansas Secretary of State'
+  url: https://sos.ks.gov/elections/county_election_officers_all.aspx
+  terms_url: https://sos.ks.gov/general-services/kora-policy-statement.html
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the Kansas Secretary of State under the Kansas Open Records Act; the site publishes no restriction on automated access or reuse of public directory records, and robots.txt allows /elections/. Only county names and sitting elected County Clerk names are read.'
+  licence_spdx: null
+  attribution: 'Kansas Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: KS
+  hosts: [sos.ks.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.ks.gov/elections/county_election_officers_all.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official table listing Kansas county election officers across all 105 counties in one HTTP request; excludes the four statutory appointed Election Commissioner counties (Johnson, Sedgwick, Shawnee, Wyandotte) and vacant seats to emit sitting elected County Clerks only, dropping all emails, phones, faxes, and addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-municipal-mayors
+  kind: crawl_host
+  name: 'Louisiana Secretary of State Elected Officials Export (Municipal Mayors)'
+  publisher: 'Louisiana Secretary of State'
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public elected-official roster exported by the Louisiana Secretary of State; the Voter Portal disclaimer states no restriction on automated access or reuse, and robots.txt allows /ElectedOfficials/Office/Export. Only municipality names, parishes, incumbent Mayor names, parties, and expiration dates are read.'
+  licence_spdx: null
+  attribution: 'Louisiana Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Direct CSV export of sitting Louisiana municipal Mayors across cities, towns, and villages in all 64 parishes in one HTTP request; street addresses, phone numbers, race, and gender columns are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-sos-bluebook-counties
+  kind: crawl_host
+  name: 'Oregon Blue Book County Government Directory'
+  publisher: 'Oregon Secretary of State'
+  url: https://sos.oregon.gov/blue-book/government/Pages/local-county.aspx
+  terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Public records published by the Oregon Secretary of State in the Oregon Blue Book; the site Terms and Conditions place no restriction on automated access or reuse, and robots.txt allows /blue-book/. Only county names, validated official county websites, and sitting elected county officers with explicit term-end years are read.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [sos.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.oregon.gov/blue-book/government/Pages/local-county.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Official Oregon Blue Book County Government directory covering all 36 Oregon counties; reads each county page for its official county website and sitting elected county officers with explicit term-end years (County Judge, Assessor, Clerk, District Attorney, Sheriff, Treasurer), dropping all phones, emails, and addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-courts-county-officers
+  kind: crawl_host
+  name: 'North Dakota Court System County Courthouse Directory (County Officers)'
+  publisher: 'North Dakota Court System'
+  url: https://www.ndcourts.gov/court-locations
+  terms_url: https://www.ndcourts.gov/disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public directory published by the North Dakota Court System as a convenience to the public; its Disclaimer, Privacy Statement, and Security Policy place no restriction on automated access or reuse, and /robots.txt is absent (404). Only county names and unambiguous single-office elected county officers are read.'
+  licence_spdx: null
+  attribution: 'North Dakota Court System'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ND
+  hosts: [www.ndcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ndcourts.gov/court-locations',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: "Official North Dakota Court System county courthouse directory covering all 53 counties; reads unambiguous single-office elected county officers (Sheriff, State's Attorney, Auditor, Treasurer, Recorder) while excluding court staff, combined offices, and all addresses, phones, faxes, and emails."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-dlg-county-websites
+  kind: crawl_host
+  name: 'Kentucky Department for Local Government County List'
+  publisher: 'Kentucky Department for Local Government'
+  url: https://dlg.ky.gov/counties/Pages/county-list.aspx
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Public county directory published by the Kentucky Department for Local Government; the Commonwealth of Kentucky disclaimer places no restriction on automated access or reuse, and robots.txt allows /counties/. Only county names and validated official county government website root origins are read.'
+  licence_spdx: null
+  attribution: 'Kentucky Department for Local Government'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: KY
+  hosts: [dlg.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://dlg.ky.gov/counties/Pages/county-list.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page official Kentucky DLG directory listing Kentucky county government websites in one HTTP request; validates official county hosts, excludes tourism, chamber, and dedicated clerk-only domains, and normalizes URLs to root origins with zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-gov-county-websites
+  kind: crawl_host
+  name: 'Commonwealth of Pennsylvania County Election Officials Directory (County Websites)'
+  publisher: 'Commonwealth of Pennsylvania'
+  url: https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-12-22
+  basis: 'Public directory published by the Commonwealth of Pennsylvania; its Privacy Policy places no restriction on automated access or reuse, and robots.txt allows /agencies/vote/contact-us/contact-your-election-officials. Only county names and validated official county website URLs are read.'
+  licence_spdx: null
+  attribution: 'Commonwealth of Pennsylvania'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [www.pa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Single-page PA.gov directory covering all 67 Pennsylvania counties in one HTTP request; extracts validated official county websites and election office pages while dropping all staff names, street addresses, phone numbers, and emails at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-local-officials
+  kind: crawl_host
+  name: 'Louisiana Secretary of State Elected Officials (parish, school board, municipal and district)'
+  publisher: 'Louisiana Secretary of State'
+  url: https://voterportal.sos.la.gov/ElectedOfficials
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-22
+  basis: 'Public officeholder exports published by the Louisiana Secretary of State on the Voter Portal; the disclaimer states no restriction on reuse.'
+  licence_spdx: null
+  attribution: 'Louisiana Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: LA
+  hosts: [voterportal.sos.la.gov]
+  robots_decisions:
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=243_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=245_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=255_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=310_0',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Streams per-office CSV exports in memory (243_0 parish presidents/mayor-presidents, 244_0 parish council at large, 245_0 police jurors and parish council members, 255_0 school board members, 308_0 municipal council at large, 310_0 municipal council/aldermen, 305_0 chiefs of police/marshals, 215_1 district attorneys). Excludes sheriffs, clerks, assessors, coroners, party committees and municipal mayors handled separately; discards all contact and demographic columns at parse and retains only non-expired sitting incumbents.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: or-sos-bluebook-cities
+  kind: crawl_host
+  name: 'Oregon Blue Book: Incorporated Cities (mayors and official websites)'
+  publisher: 'Oregon Secretary of State'
+  url: https://sos.oregon.gov/blue-book/government/Pages/cities.aspx
+  terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-22
+  basis: 'Public records published in the Oregon Blue Book by the Oregon Secretary of State; the Terms and Conditions state that most information collected by state government is open to the public unless specifically exempted and impose no restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OR
+  hosts: [sos.oregon.gov]
+  robots_decisions:
+    - {
+        url: 'https://sos.oregon.gov/blue-book/government/Pages/cities.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: "https://sos.oregon.gov/blue-book/government/_api/web/lists/getbytitle('Pages')/items",
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Reads all 241 Oregon incorporated city entries from the Blue Book Pages REST endpoint in a single JSON request, citing each city page URL under /blue-book/government/Pages/. Extracts sitting regular mayors (excluding vacant, interim and pro tem entries) and validated official city root websites while discarding addresses and phone numbers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-sos-clerks-treasurers
+  kind: crawl_host
+  name: 'Vermont Secretary of State Town and City Clerks and Treasurers'
+  publisher: 'Vermont Secretary of State'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-22
+  basis: 'Official municipal clerk and treasurer records published by the Vermont Secretary of State Elections Division; the state portal policies impose no restriction on automated access or reuse of public list data.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: VT
+  hosts: [outside.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_treasurer_contact_information.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Streams both Elections Division Excel workbooks in memory (outside.vermont.gov/robots.txt answered 404 on 2026-12-22). Keeps only sitting town/city clerks and treasurers and discards all email, phone, fax, street address, mailing address and hours columns at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-sos-county-elections
+  kind: crawl_host
+  name: 'California Secretary of State County Elections Offices'
+  publisher: 'California Secretary of State'
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county elections office directory published by the California Secretary of State; the privacy policy allows viewing and downloading electronic public records with no reuse restriction.'
+  licence_spdx: null
+  attribution: 'California Secretary of State'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: CA
+  hosts: [www.sos.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.sos.ca.gov/elections/voting-resources/county-elections-offices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Lists all 58 California counties in one HTML page (www.sos.ca.gov/robots.txt answered 200 with empty rules on 2026-12-22). Emits official county elections office URLs and county root websites for all 58 counties plus sitting elected County Clerks / Clerk-Recorders, excluding appointed-only Registrars of Voters, Los Angeles County, San Francisco and all contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-cook-municipal-websites
   kind: crawl_host
   name: 'Cook County Municipalities with City Hall Addresses and URLs'

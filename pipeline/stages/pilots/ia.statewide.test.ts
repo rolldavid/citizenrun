@@ -426,11 +426,13 @@ describe('Iowa statute pass, statewide', () => {
       ['election-administration', 2],
       ['election-rules-enforcement', 2],
     ]);
-    // The Lieutenant Governor's duties (Const. art. IV, sec. 18) and the Auditor's audits (Code
-    // 11.2) match no power id, and their type has no default: no row.
+    // The Lieutenant Governor's duties (Const. art. IV, sec. 18) match no power id and their type
+    // has no default; the Auditor of State audits Regents' investments under Iowa Code § 11.2(3).
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
     expect(powersOf('Lieutenant Governor of Iowa')).toEqual([]);
-    expect(powersOf('Iowa Auditor of State')).toEqual([]);
+    expect(powersOf('Iowa Auditor of State').map((p) => [p.power_id, p.relevance])).toEqual([
+      ['public-fund-investment', 1],
+    ]);
     // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const chamber of merged.template.template.legislature) {
       expect(

@@ -236,7 +236,13 @@ statewide:
         source_url: 'https://www.scstatehouse.gov/code/t59c003.php'
         quote: 'Have general supervision over and management of all public school funds provided by the State and Federal Governments.'
         citation: 'S.C. Code § 59-3-30(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21400000
+      period: 'year'
+      source_url: 'https://scvotes.gov/wp-content/uploads/2026/01/2026-Filing-Fee-Scheduled-update-1.15.2026.pdf'
+      quote: 'State State Superintendent of Education $214,000.00 $8,560.00'
+      citation: 'S.C. State Election Commission, 2026 Filing Fee Schedule (Jan. 15, 2026)'
     pay_range: null
     benefits: null
     eligibility: []

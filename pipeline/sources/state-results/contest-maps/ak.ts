@@ -22,12 +22,18 @@ const HEADINGS: readonly {
   readonly test: RegExp;
   readonly heading: (m: RegExpExecArray) => string;
 }[] = [
-  { test: /^u\.? ?s\.? senator$/u, heading: () => US_SENATOR },
-  { test: /^u\.? ?s\.? representative$/u, heading: () => 'UNITED STATES REPRESENTATIVE' },
-  { test: /^governor(?: ?\/ ?lieutenant governor)?$/u, heading: () => 'GOVERNOR' },
-  { test: /^lieutenant governor$/u, heading: () => 'LIEUTENANT GOVERNOR' },
+  { test: /^(?:united states|u\.? ?s\.?) senator$/u, heading: () => US_SENATOR },
   {
-    test: /^(?<chamber>house|senate) district (?<label>[a-z]|\d{1,2})$/u,
+    test: /^(?:united states|u\.? ?s\.?) representative(?: in congress)?$/u,
+    heading: () => 'UNITED STATES REPRESENTATIVE',
+  },
+  {
+    test: /^governor(?: ?(?:\/|and|&) ?(?:lieutenant|lt\.?) governor)?$/u,
+    heading: () => 'GOVERNOR',
+  },
+  { test: /^(?:lieutenant|lt\.?) governor$/u, heading: () => 'LIEUTENANT GOVERNOR' },
+  {
+    test: /^(?:state )?(?<chamber>house|senate) district (?<label>[a-z]|\d{1,2})$/u,
     heading: (m) =>
       `${(m.groups?.['chamber'] ?? '').toUpperCase()} DISTRICT ${(m.groups?.['label'] ?? '').toUpperCase()}`,
   },

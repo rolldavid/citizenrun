@@ -531,12 +531,16 @@ describe('Arizona statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The appellate type has no default, and no id covers the jurisdiction art. VI, sec. 5 gives
-    // (listed in the record): no rows.
-    expect(powersOf(STATE_KEY, 'Justice, Arizona Supreme Court')).toEqual([]);
+    // The appellate courts carry appellate jurisdiction under Ariz. Const. art. VI, § 5 and
+    // A.R.S. § 12-120.21.
+    expect(powersOf(STATE_KEY, 'Justice, Arizona Supreme Court').map((p) => p.power_id)).toEqual([
+      'bail-and-sentencing',
+    ]);
     expect(
-      powersOf(STATE_KEY, 'Judge, Arizona Court of Appeals, Division Two (Pima County)'),
-    ).toEqual([]);
+      powersOf(STATE_KEY, 'Judge, Arizona Court of Appeals, Division Two (Pima County)').map(
+        (p) => p.power_id,
+      ),
+    ).toEqual(['bail-and-sentencing']);
     // The justice of the peace is the county type's placeholder entry, whose office carries no
     // powers.
     expect(powersOf(MARICOPA, 'Justice of the Peace, Maricopa County')).toEqual([]);

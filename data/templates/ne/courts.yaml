@@ -36,7 +36,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-204'
+        quote: 'shall have appellate and final jurisdiction of all matters of appeal and proceedings in error which may be taken from the judgments or decrees of other courts in all matters of law, fact, or equity'
+        citation: 'Neb. Rev. Stat. § 24-204'
     pay:
       kind: 'salary'
       amount_cents: 23185765
@@ -121,7 +126,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-204'
+        quote: 'shall have appellate and final jurisdiction of all matters of appeal and proceedings in error which may be taken from the judgments or decrees of other courts in all matters of law, fact, or equity'
+        citation: 'Neb. Rev. Stat. § 24-204'
     pay:
       kind: 'salary'
       amount_cents: 23185765
@@ -211,7 +221,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-1106'
+        quote: 'In cases which were appealable to the Supreme Court before September 6, 1991, the appeal, if taken, shall be to the Court of Appeals except in capital cases, cases in which life imprisonment has been imposed, and cases involving the constitutionality of a statute.'
+        citation: 'Neb. Rev. Stat. § 24-1106(1)'
     pay: null
     pay_range: null
     benefits: null

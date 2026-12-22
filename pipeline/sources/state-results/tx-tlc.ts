@@ -208,11 +208,13 @@ const PARTY_LABELS: Readonly<Record<string, string>> = Object.freeze({
 /** Extracts a district number from a Texas Legislative Council office label, or null. */
 export function txDistrictText(office: string): string | null {
   const trailing =
-    /^(?:U\.S\.\s+Rep|State\s+Sen|State\s+Rep|RR\s+Comm|CCA|Supreme\s+Court|SBOE|.+?\s+(?:Co\s+Comm|Constable|JP|Justice\s+of\s+the\s+Peace))\s+(\d{1,3}[A-Z]?)$/iu.exec(
+    /^(?:U\.S\.\s+Rep|State\s+Sen|State\s+Rep|RR\s+Comm|CCA|Supreme\s+Court|SBOE|Dist(?:rict)?\s+(?:Judge|Atty|Attorney)|.+?\s+(?:Co\s+Comm|Constable|JP|Justice\s+of\s+the\s+Peace))\s+(\d{1,3}[A-Z]?)$/iu.exec(
       office,
     );
   if (trailing?.[1] !== undefined) return trailing[1];
-  const court = /^(\d{1,3})(?:st|nd|rd|th)\s+District\s+Judge$/iu.exec(office);
+  const court = /^(\d{1,3})(?:st|nd|rd|th)\s+(?:Judicial\s+)?District\s+(?:Judge|Attorney)$/iu.exec(
+    office,
+  );
   if (court?.[1] !== undefined) return court[1];
   return null;
 }

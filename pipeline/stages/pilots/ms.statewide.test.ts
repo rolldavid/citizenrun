@@ -357,12 +357,17 @@ describe('Mississippi statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Commissioner of Insurance's rate sections were not read on a current printing, so the
-    // entry gives no powers and the type's national default stands, unquoted.
-    expect(entry('commissioner-of-insurance').powers).toEqual([]);
-    expect(powerRows('Mississippi Commissioner of Insurance')).toEqual([
-      ['insurance-rate-review', 2, null, null],
+    // The Commissioner of Insurance reviews and holds hearings on insurance rate filings.
+    expect(entry('commissioner-of-insurance').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['insurance-rate-review', 3],
     ]);
+    expect(
+      powerRows('Mississippi Commissioner of Insurance').map(([id, rel, quote]) => [
+        id,
+        rel,
+        quote !== null,
+      ]),
+    ).toEqual([['insurance-rate-review', 3, true]]);
     // The Attorney General's default (labor-law-enforcement) is not carried: the entry's list
     // replaces it.
     expect(powerRows('Mississippi Attorney General').map((row) => row[0])).toEqual([

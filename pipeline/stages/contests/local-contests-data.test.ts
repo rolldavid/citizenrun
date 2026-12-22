@@ -411,4 +411,106 @@ describe('placement of the measured local contests', () => {
       expect('reason' in placed ? placed.reason : placed.key, row.office_text).toBe('no_rule');
     }
   });
+
+  it('places Florida Enhanced Voting county/municipal and Michigan Clarity non-ordinal/partial local contests', () => {
+    const flUnits = units([
+      {
+        key: 'census:194474',
+        kind: 'county',
+        name: 'Volusia County',
+        county_geoids: ['12127'],
+        active: true,
+      },
+      {
+        key: 'census:194499',
+        kind: 'city',
+        name: 'Deltona city',
+        county_geoids: ['12127'],
+        active: true,
+      },
+      {
+        key: 'census:194500',
+        kind: 'school_district',
+        name: 'Volusia County School District',
+        county_geoids: ['12127'],
+        active: true,
+      },
+    ]);
+    const flPlace = (officeText: string) =>
+      placeGroup(
+        group({
+          source: 'enhanced-voting',
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Volusia County',
+          county_fips: '12127',
+        }),
+        RULES,
+        flUnits,
+        'FL',
+      );
+    expect(flPlace('Mayor Deltona')).toMatchObject({ key: 'FL|census:194499|mayor|all' });
+    expect(flPlace('City Commissioner Deltona District 2')).toMatchObject({
+      key: 'FL|census:194499|city-council|2',
+    });
+    expect(flPlace('County Sheriff')).toMatchObject({ key: 'FL|census:194474|sheriff|all' });
+    expect(flPlace('Property Appraiser')).toMatchObject({
+      key: 'FL|census:194474|county-assessor|all',
+    });
+    expect(flPlace('Tax Collector')).toMatchObject({
+      key: 'FL|census:194474|county-treasurer|all',
+    });
+    expect(flPlace('Supervisor of Elections')).toMatchObject({
+      key: 'FL|census:194474|county-clerk|all',
+    });
+    expect(flPlace('Clerk of the Circuit Court and Comptroller')).toMatchObject({
+      key: 'FL|census:194474|county-row-other|all',
+    });
+    expect(flPlace('School Board Member District 3')).toMatchObject({
+      key: 'FL|census:194500|school-board|3',
+    });
+
+    const miUnits = units([
+      {
+        key: 'census:166606',
+        kind: 'county',
+        name: 'Oakland County',
+        county_geoids: ['26125'],
+        active: true,
+      },
+      {
+        key: 'census:166700',
+        kind: 'city',
+        name: 'Pontiac city',
+        county_geoids: ['26125'],
+        active: true,
+      },
+    ]);
+    const miPlace = (officeText: string) =>
+      placeGroup(
+        group({
+          source: 'clarity-enr',
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Oakland',
+          county_fips: '26125',
+        }),
+        RULES,
+        miUnits,
+        'MI',
+      );
+    expect(miPlace('County Commissioner District 5 - Democratic')).toMatchObject({
+      key: 'MI|census:166606|county-commission|5',
+    });
+    expect(miPlace('County Sheriff Partial Term Ending 12/31/2028 - Republican')).toMatchObject({
+      key: 'MI|census:166606|sheriff|all',
+    });
+    expect(miPlace('County Clerk & Register of Deeds')).toMatchObject({
+      key: 'MI|census:166606|county-clerk|all',
+    });
+    expect(miPlace('Pontiac Mayor')).toMatchObject({ key: 'MI|census:166700|mayor|all' });
+    expect(miPlace('Pontiac City Clerk')).toMatchObject({
+      key: 'MI|census:166700|city-officer|all',
+    });
+  });
 });

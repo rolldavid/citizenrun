@@ -439,7 +439,17 @@ government_types:
         schedule: ut_muni_unanchored
         track_set: ut_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S104_1800010118000101.html'
+            quote: 'is the chief executive officer of the municipality to whom all employees of the municipality report'
+            citation: 'Utah Code § 10-3b-104(1)(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S104_1800010118000101.html'
+            quote: 'keep the peace and enforce the laws of the municipality'
+            citation: 'Utah Code § 10-3b-104(1)(b)(i)'
         pay:
           local: true
         pay_range: null
