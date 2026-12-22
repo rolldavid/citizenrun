@@ -82,7 +82,7 @@ export type HomeViewModel = ViewState<{
     // expanded only; null otherwise
     deadlines: readonly { office: OfficeSummary; href: Href }[] | 'loading' | 'error';
     suggestions: readonly SuggestionEntry[] | 'loading' | 'error';
-    showGetAppCard: boolean; // the get-app card; false until its rule is built
+    showGetAppCard: boolean; // the registry's useGetAppCard().show: the bar is closed and no inline nudge shows on Home
   } | null;
   report: ReportFlow;
   block: BlockFlow;

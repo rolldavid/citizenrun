@@ -34,6 +34,21 @@ import type { HomeData } from '../view-models/home.types';
 import { useHomeViewModel } from '../view-models/use-home-view-model';
 import { HomeScreenView } from './home-feed-screen';
 
+// The setup's expo-router, with the pathname the view-model's get-app card reads.
+vi.mock('expo-router', async () => {
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  const { routerModule } = await import('@/test/router-mock');
+  return {
+    Link: TestLink,
+    useRouter: () => routerModule.router,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    useFocusEffect: (effect: Parameters<typeof routerModule.useFocusEffect>[0]): void => {
+      routerModule.useFocusEffect(effect);
+    },
+    usePathname: (): string => routerModule.usePathname(),
+  };
+});
 vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
 vi.mock('expo-image', () => ({ Image: () => null }));
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));

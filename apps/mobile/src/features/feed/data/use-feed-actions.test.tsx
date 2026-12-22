@@ -16,6 +16,20 @@ import { location } from '@/platform/location';
 import { queryClientFake } from '@/test/platform/query-client';
 import { useFeedLocation } from './use-feed-location';
 import { useFeedRun } from './use-feed-run';
+
+// The nudges feature's index, which the data layer asks for its nudges through, also exports its
+// slots. react-native-safe-area-context and react-native-svg name their CommonJS builds as `main`,
+// which load the phone files; the module builds are the ones that run on the web.
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('nothing here loads an asset');
+  },
+}));
 let stub: ApiStub;
 beforeEach(() => {
   stub = installApiStub([]);
