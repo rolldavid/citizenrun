@@ -6095,7 +6095,7 @@
   basis: Official results of the Secretary of the State in the state's ElectionStats archive; the archive's about page states no terms of use and no licence, and the site links no other terms.
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-14
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   hosts: [electionhistory.ct.gov, ct.elstats.civera.com, ct.elstats3.civera.com]
   results_host: true
@@ -6105,16 +6105,16 @@
         url: 'https://electionhistory.ct.gov/search',
         decision: allowed,
         rule: null,
-        checked_on: 2026-12-14,
+        checked_on: 2026-12-22,
       }
     - {
         url: 'https://ct.elstats.civera.com/api/download_search.csv',
         decision: absent,
         rule: null,
-        checked_on: 2026-12-14,
+        checked_on: 2026-12-22,
       }
   fetch_class: adapter
-  notes: "Robots: /robots.txt of electionhistory.ct.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of ct.elstats.civera.com redirects to a page of ct.elstats3.civera.com, no robots file. The search page lists the elections; each election's results come as one CSV from the archive's API (/api/download_search.csv, which redirects to ct.elstats3.civera.com), from 2018. Town rows are summed, falling back to polling place rows; a contest shared by several towns is split per town. The archive's seat count is always 1, so the number of seats is not read. Fusion lines are summed under the candidate. Election-night reading: none is allowed."
+  notes: "Robots: /robots.txt of electionhistory.ct.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of ct.elstats.civera.com redirects to a page of ct.elstats3.civera.com, no robots file. The search page lists the elections; each election's results come as one CSV from the archive's API (/api/download_search.csv, which redirects to ct.elstats3.civera.com), from 2018. May municipal election CSVs checked on 2026-12-22 (2019 event 9, 2021 event 416, 2023 event 559, 2025 event 592) confirm Andover, Bethany and Woodbridge moved to November after 2021 and Union is the sole remaining May municipal election town in 2025. Town rows are summed, falling back to polling place rows; a contest shared by several towns is split per town. The archive's seat count is always 1, so the number of seats is not read. Fusion lines are summed under the candidate. Election-night reading: none is allowed."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -8885,9 +8885,10 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Texas Legislative Council'
-  robots_checked_on: 2026-11-27
+  robots_checked_on: 2026-12-22
   ci_status: unknown
-  notes: "Serves the Election Code, Local Government Code and Constitution sections the Texas template and rules module cite, and the statute pass's pages: Agriculture Code ch. 11; Natural Resources Code ch. 81; Utilities Code chs. 33 and 102; Government Code chs. 43, 44, 45, 403, 601 and 815; Code of Criminal Procedure chs. 2A and 44; Local Government Code chs. 102, 116, 211, 214 and 326; Tax Code chs. 26 and 312; Health and Safety Code ch. 121; Transportation Code ch. 311; Education Code chs. 7, 11, 43 and 45; Water Code chs. 49, 51, 53, 54 and 56. No terms page found on 2026-11-28: the host's home page answered 404."
+  hosts: [tcss.legis.texas.gov, tlc.texas.gov]
+  notes: 'Serves the Election Code, Local Government Code, Constitution articles, Appendix Note 1(k) (/resources/CN/htm/CN.AP.htm) and statutory chapters cited by the Texas templates and rules, plus Texas Legislative Council publications on tlc.texas.gov including Amendments to the Texas Constitution Since 1876 (/docs/amendments/Constamend1876.pdf) and Analyses of Proposed Constitutional Amendments (/docs/amendments/analyses23.pdf). Both hosts answered 404 for /robots.txt on 2026-12-22 (all paths allowed) and state no site terms restricting public reading.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -24878,22 +24879,34 @@
 - id: al-alison-legislature-state-al-us
   kind: crawl_host
   name: 'The Code of Alabama sections'
-  publisher: 'The site at alison.legislature.state.al.us'
+  publisher: 'Alabama Legislature'
   url: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://alaleg.gov/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: 'Public statutes, constitution PDFs, and enrolled acts of the Alabama Legislature. Privacy statement at https://alaleg.gov/privacy-statement read on 2026-12-22 covers only web analytics and personal information and states no restriction on automated reading of public law.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'Alabama Legislature'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: "Registered for browser collection (D-1005). Page: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5. The page draws its content with scripts, so the plain HTTP client reads no content; the plain PDFs under /files/pdf/ (the Constitution of 2022, /files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf, and enrolled Acts, /files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) are read by the HTTP client. The Alabama template's statute pass cites the Constitution PDF, the enrolled Act 2026 (HB475), and the code section pages /code-of-alabama?section= 11-3-10, 11-3-11, 11-14-10, 11-24-2, 11-43-5, 11-43-7, 11-43-81, 11-45-4, 11-45-8, 11-50-1, 11-52-76, 12-11-30, 12-12-32, 12-17-184, 14-6-1, 16-8-8, 16-9-21, 17-1-3, 17-6-4, 17-8-1, 17-11-2, 35-9A-461, 36-3-5, 36-3-6, 40-7-1, 40-9B-5, 45-22-100, 45-22-100.03, besides the wave's pages. The mode is provisional until the probe settles it."
+  robots_decisions:
+    - {
+        url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'alison.legislature.state.al.us permanently redirects (308) to alaleg.gov, whose /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads the Constitution PDF (/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf) and enrolled Act PDFs (/files/pdf/SearchableInstruments/<session>/<bill>-enr.pdf) directly, and reads Code of Alabama sections (/code-of-alabama?section=<id>) through the public GraphQL endpoint at https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: tx-statutes-capitol-texas-gov
@@ -26522,22 +26535,28 @@
 - id: al-alaleg-gov
   kind: crawl_host
   name: 'Alabama Legislature: Constitution of Alabama'
-  publisher: 'The site at alaleg.gov'
+  publisher: 'Alabama Legislature'
   url: https://alaleg.gov/constitution
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_url: https://alaleg.gov/privacy-statement
+  terms_read_on: 2026-12-22
+  basis: 'Public constitution and statutory publications of the Alabama Legislature. Privacy statement at https://alaleg.gov/privacy-statement read on 2026-12-22 states no restriction on automated reading of public law.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'Alabama Legislature'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/constitution. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - {
+        url: 'https://alaleg.gov/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'alaleg.gov /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads the 2022 Constitution PDF (/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf), enrolled Act PDFs, and Code of Alabama sections via https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: ga-sos-ga-gov
@@ -26766,19 +26785,20 @@
   publisher: 'Alabama Legislature'
   url: https://alaleg.gov/
   terms_url: https://alaleg.gov/privacy-statement
-  terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
+  terms_read_on: 2026-12-22
+  basis: 'Public legislative documents and statutes of the Alabama Legislature. Privacy statement at https://alaleg.gov/privacy-statement read on 2026-12-22 states no restriction on automated reading of public law.'
   licence_spdx: null
-  attribution: null
-  robots_checked_on: null
+  attribution: 'Alabama Legislature'
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AL
-  notes: 'Registered for browser collection (D-1005). Page: https://alaleg.gov/. The page draws its content with scripts, so the plain HTTP client reads no content. The mode is provisional until the probe settles it.'
+  robots_decisions:
+    - { url: 'https://alaleg.gov/graphql', decision: absent, rule: null, checked_on: 2026-12-22 }
+  notes: 'alaleg.gov /robots.txt answers 404 (absent, all paths allowed). Plain HTTP reads PDFs under /files/pdf/ and Code of Alabama sections via the public GraphQL endpoint at https://alaleg.gov/graphql.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode: http
+  mode_checked_on: 2026-12-22
   mirror: corpus_law
 
 - id: az-az-gov
@@ -35490,10 +35510,17 @@
   basis: 'Public constitution text, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Office of the Lieutenant Governor of Alaska'
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AK
-  notes: "Serves the constitution articles that the Alaska template and rules module cite (among them art. II, art. III and, for the court entries, art. IV, sec. 11). robots.txt (200): User-agent * with an empty Disallow. Terms page not read. The host sends its certificate without the intermediate, so Node's TLS refuses it (UNABLE_TO_VERIFY_LEAF_SIGNATURE) and the fetcher records network errors; curl on macOS reads it."
+  robots_decisions:
+    - {
+        url: 'https://ltgov.alaska.gov/information/alaskas-constitution/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: 'Serves the constitution articles cited by the Alaska templates and rules (including art. II, art. III, and art. IV, sec. 11). robots.txt (200, checked 2026-12-22): User-agent * with an empty Disallow. The server omits its GlobalSign GCC R46 OV TLS CA 2025 intermediate certificate; the public intermediate is carried in pipeline/lib/fetch/intermediates/ so Node TLS verifies the chain to GlobalSign Root R46.'
   hosts: [ltgov.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -35562,10 +35589,10 @@
   basis: 'Public pages of local governments: charters, codes, election calendars and notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: null
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: AK
-  notes: "Serves the local pages the Alaska template and rules module cite: the Municipality of Anchorage (www.muni.org), the City of Ketchikan (www.ketchikan.gov), the City and Borough of Juneau (juneau.org), the City of Fairbanks (www.fairbanks.gov), the Fairbanks North Star Borough (www.fnsb.gov), the City and Borough of Sitka (www.cityofsitka.com), the Matanuska-Susitna Borough (matsu.gov), the City of Wasilla (www.cityofwasilla.gov) and Ilisagvik College (ilisagvik.edu). The municipal family cites the City of Ketchikan's charter (§§ 2-4, 2-13, 5-8, 8-1) for its council's and mayor's powers; robots.txt of www.ketchikan.gov, read on 2026-12-21, has User-agent: * Allow: / and crawler-trap disallows, not the charter PDF's path. robots.txt of each host is read by the fetcher at each request; the terms pages not read yet."
+  notes: 'Serves the local pages cited by the Alaska templates and rules: the Municipality of Anchorage (www.muni.org), the City of Ketchikan (www.ketchikan.gov), the City and Borough of Juneau (juneau.org), the City of Fairbanks (www.fairbanks.gov), the Fairbanks North Star Borough (www.fnsb.gov), the City and Borough of Sitka (www.cityofsitka.com), the Matanuska-Susitna Borough (matsu.gov), the City of Wasilla (www.cityofwasilla.gov) and Ilisagvik College (ilisagvik.edu). robots.txt checked on 2026-12-22 for www.muni.org (User-agent * allows candidate filing packet PDFs under /Documents/) and juneau.org (User-agent * allows /wp-content/uploads/ and /department/clerk/); www.ketchikan.gov checked on 2026-12-21 allows the charter PDF.'
   hosts:
     [
       www.muni.org,
@@ -38734,11 +38761,18 @@
   basis: Public government records cited by the election and office data.
   licence_spdx: null
   attribution: City of Waterbury
-  robots_checked_on: 2026-12-21
+  robots_checked_on: 2026-12-22
   ci_status: unknown
   state: CT
   hosts: [waterburyct.org]
-  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url) for the city offices, their terms, term start and powers; the school template also cites § 2B-2(b)(3) for the board of education's term start. The PDF is about 29.8 MB, over the fetcher's size limit, so stage 3 records its quotes as fetch errors (too_large). The public robots file does not disallow the path cited (/filestorage/ allowed, 2026-12-21). No separate terms page found."
+  robots_decisions:
+    - {
+        url: 'https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  notes: "Charter provisions for elected municipal and school offices. The Connecticut municipal template cites the Waterbury Charter as amended November 5, 2024 (this row's url, 29,775,329 bytes) for city offices, terms, term starts and powers; the school template cites § 2B-2(b)(3) and § 8B-1(b) for the board of education. Template PDF fetches allow up to 50 MB, so all 29 cited quotes ground directly from the PDF text layer. The public robots file does not disallow /filestorage/ (checked 2026-12-22). No separate terms page found."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
 
