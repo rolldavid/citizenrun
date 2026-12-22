@@ -1,4 +1,4 @@
-import { encodeQr } from '@citizenrun/shared';
+import { encodeQr } from '@citizenrun/shared/qr';
 import type { JSX, RefObject } from 'react';
 import type { HostInstance } from 'react-native';
 

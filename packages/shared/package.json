@@ -16,6 +16,7 @@
     "./crypto": "./src/crypto/index.ts",
     "./calendar": "./src/calendar/index.ts",
     "./forms": "./src/forms/index.ts",
+    "./qr": "./src/web/qr.ts",
     "./filing-links": "./src/run/official-links.ts",
     "./testing": "./src/testing/index.ts",
     "./record": "./src/record/index.ts",

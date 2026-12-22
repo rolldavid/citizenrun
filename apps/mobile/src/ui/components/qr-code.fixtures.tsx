@@ -1,4 +1,4 @@
-import { encodeQr } from '@citizenrun/shared';
+import { encodeQr } from '@citizenrun/shared/qr';
 
 import type { ColorToken } from '@/ui/tokens';
 

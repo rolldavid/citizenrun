@@ -33,8 +33,8 @@ export { leanLabel } from './text/lean-label.ts';
 export { partyLabel } from './text/party-label.ts';
 export type { DealInput } from './text/deal-line.ts';
 export * from './web/index.ts';
-// Loaded by the app only through a dynamic import (D-164); check:bundle keeps it off every route's first load.
-export { encodeQr } from './web/qr.ts';
+// encodeQr is not here: the app loads it from `@citizenrun/shared/qr` through a dynamic import, so
+// the encoder stays off every route's first load (D-164).
 // The data the API inlines in a public page: the web links module checks it (PM-links-handoff).
 export { PublicPageDataSchema } from './schemas/web.ts';
 export type { OfficeDetailPublic, PersonDetailPublic, PublicPageData } from './schemas/web.ts';
