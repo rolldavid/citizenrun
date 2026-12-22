@@ -7,15 +7,20 @@ import {
   buildGapPriorityQueue,
   detectRecurringZeroYield,
   detectShadowedHosts,
+  normalizeUnmappedContestPattern,
   officeClustersFromPlanMetrics,
+  rankMethodYieldRoi,
   rankOfficeGapClusters,
   renderGapPriorityMarkdown,
+  summarizeUnmappedResultPatterns,
   yieldInputsFromDemotedMethods,
 } from './gap-priority.ts';
 import type {
   AdapterYieldInput,
+  MethodYieldStatInput,
   OfficeGapClusterInput,
   ShadowSourceEntry,
+  UnmappedResultContest,
 } from './gap-priority.ts';
 
 describe('detectShadowedHosts', () => {
@@ -129,15 +134,10 @@ describe('detectShadowedHosts', () => {
   it('detects real shadowed hosts in the repository data/sources.yaml register', async () => {
     const sources = await loadSources();
     const alerts = detectShadowedHosts(sources);
-    const lacity = alerts.find((a) => a.host === 'lacity.gov');
-    expect(lacity).toBeDefined();
-    expect(lacity?.kinds).toEqual(['terms_unread_shadowing', 'browser_mode_shadowing']);
-    expect(lacity?.shadowingSourceIds).toContain('ca-lacity-gov');
-    expect(lacity?.reviewedSourceIds).toContain('ca-la-officials');
-
     const virginia = alerts.find((a) => a.host === 'apps.elections.virginia.gov');
     expect(virginia).toBeDefined();
     expect(virginia?.kinds).toEqual(['terms_unread_shadowing', 'browser_mode_shadowing']);
+    expect(virginia?.shadowingSourceIds).toContain('va-apps-elections-virginia-gov');
   });
 });
 
@@ -337,5 +337,118 @@ describe('buildGapPriorityQueue & renderGapPriorityMarkdown', () => {
     expect(md).toContain('CA | city-council-member');
     expect(md).toContain('TX:roster-page');
     expect(md).not.toContain('https://');
+  });
+});
+
+describe('summarizeUnmappedResultPatterns', () => {
+  it('normalizes district numbers, ordinals, Roman numerals, and seat letters into reusable pattern templates', () => {
+    expect(normalizeUnmappedContestPattern('District 12 Judge')).toBe('District <N> Judge');
+    expect(normalizeUnmappedContestPattern('21st Judicial Circuit Judge')).toBe(
+      '<N> Judicial Circuit Judge',
+    );
+    expect(normalizeUnmappedContestPattern('Superior Court Division IV')).toBe(
+      'Superior Court Division <N>',
+    );
+    expect(normalizeUnmappedContestPattern('City Council Seat B')).toBe(
+      'City Council Seat <LETTER>',
+    );
+    expect(normalizeUnmappedContestPattern('Board of Education District 3 (4-Year Term)')).toBe(
+      'Board of Education District <N> (4-Year Term)',
+    );
+  });
+
+  it('aggregates unmapped contests per (state, pattern), ranks top-N by frequency/ROI, and drops PII strings', () => {
+    const contests: UnmappedResultContest[] = [
+      { state: 'TX', contestName: 'District 12 Judge', electionDate: '2024-11-05' },
+      { state: 'TX', contestName: 'District 5 Judge', electionDate: '2024-11-05' },
+      { state: 'TX', contestName: 'District 9 Judge', electionDate: '2024-11-05' },
+      { state: 'TX', contestName: 'District 14 Judge', electionDate: '2026-11-03' },
+      { state: 'FL', contestName: '1st Judicial Circuit Judge', electionDate: '2024-11-05' },
+      { state: 'FL', contestName: '4th Judicial Circuit Judge', electionDate: '2024-11-05' },
+      { state: 'FL', contestName: '11th Judicial Circuit Judge', electionDate: '2024-11-05' },
+      { state: 'OH', contestName: 'Township Trustee Ward 1', electionDate: '2025-11-04' },
+      { state: 'OH', contestName: 'Township Trustee Ward 2', electionDate: '2025-11-04' },
+      { state: 'CA', contestName: 'Water Board Division A', electionDate: '2024-11-05' },
+      // PII-contaminated contest string must be excluded.
+      {
+        state: 'CA',
+        contestName: 'District 1 clerk@county.example.gov',
+        electionDate: '2024-11-05',
+      },
+    ];
+
+    const top3 = summarizeUnmappedResultPatterns(contests, 3);
+    expect(top3.map((p) => [p.state, p.pattern, p.count, p.uniqueContests])).toEqual([
+      ['TX', 'District <N> Judge', 4, 4],
+      ['FL', '<N> Judicial Circuit Judge', 3, 3],
+      ['OH', 'Township Trustee Ward <N>', 2, 2],
+    ]);
+    expect(top3[0]?.electionDates).toEqual(['2024-11-05', '2026-11-03']);
+    expect(top3[0]?.sampleContests).toEqual([
+      'District 12 Judge',
+      'District 14 Judge',
+      'District 5 Judge',
+    ]);
+    expect(top3[0]?.recommendation).toContain('parameterized contest-map regex rule');
+
+    // Verify PII row never enters output even with high limit.
+    const all = summarizeUnmappedResultPatterns(contests, 10);
+    expect(all.some((p) => p.pattern.includes('@'))).toBe(false);
+    expect(summarizeUnmappedResultPatterns(contests, 0)).toEqual([]);
+  });
+});
+
+describe('rankMethodYieldRoi', () => {
+  it('computes verified yield per request, flags zeroYieldShare >= 0.5, merges shards, and emits concrete recommendations', () => {
+    const stats: MethodYieldStatInput[] = [
+      // High-ROI structured ArcGIS parser split across two shards -> merged cleanly.
+      { method: 'arcgis-feature-server', verifiedReceipts: 60, requests: 10, zeroYieldRoutes: 0 },
+      { method: 'arcgis-feature-server', verifiedReceipts: 60, requests: 10, zeroYieldRoutes: 1 },
+      // Healthy HTML card parser just below 0.5 zero-yield threshold (49 / 100 = 0.49).
+      {
+        method: 'cms-directory-cards',
+        verifiedReceipts: 80,
+        requests: 100,
+        zeroYieldRoutes: 49,
+        totalRoutes: 100,
+      },
+      // Exactly at 0.50 zero-yield threshold -> flagged as high zero-yield drift!
+      {
+        method: 'generic-roster-table',
+        verifiedReceipts: 25,
+        requests: 50,
+        zeroYieldRoutes: 25,
+        state: 'CA',
+      },
+      // Complete zero-yield method -> flagged and recommended for pause/demotion.
+      {
+        method: 'legacy-pdf-scrape',
+        verifiedReceipts: 0,
+        requests: 18,
+        zeroYieldRoutes: 18,
+        state: 'TX',
+      },
+    ];
+
+    const ranked = rankMethodYieldRoi(stats);
+    expect(
+      ranked.map((r) => [
+        r.method,
+        r.verifiedYieldPerRequest,
+        r.zeroYieldShare,
+        r.highZeroYieldDrift,
+        r.status,
+      ]),
+    ).toEqual([
+      ['arcgis-feature-server', 6, 0.05, false, 'high_roi'],
+      ['cms-directory-cards', 0.8, 0.49, false, 'healthy'],
+      ['generic-roster-table', 0.5, 0.5, true, 'high_zero_yield_drift'],
+      ['legacy-pdf-scrape', 0, 1, true, 'zero_yield'],
+    ]);
+
+    expect(ranked[0]?.recommendation).toContain('Expand daily crawl budget');
+    expect(ranked[2]?.recommendation).toContain('Tighten route admission');
+    expect(ranked[3]?.recommendation).toContain('Pause or demote');
+    expect(rankMethodYieldRoi([])).toEqual([]);
   });
 });

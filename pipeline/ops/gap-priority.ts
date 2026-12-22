@@ -1,6 +1,7 @@
 // Auto-prioritized daily gap-closure action queue for self-improving collection operations.
 // Pure and deterministic: emits only state codes, office type IDs, source IDs, hostnames,
 // diagnostic tokens, and aggregate counts — never person names, office slugs, unit keys, or URLs.
+import { looksPersonal } from '@citizenrun/shared';
 
 export type ShadowingKind = 'terms_unread_shadowing' | 'browser_mode_shadowing';
 
@@ -134,10 +135,65 @@ export type GapPriorityQueue = {
   };
 };
 
+export type UnmappedResultContest = {
+  readonly state: string;
+  readonly contestName: string;
+  readonly electionDate?: string | null;
+};
+
+export type UnmappedResultPatternSummary = {
+  readonly state: string;
+  readonly pattern: string;
+  readonly count: number;
+  readonly uniqueContests: number;
+  readonly electionDates: readonly string[];
+  readonly sampleContests: readonly string[];
+  readonly roiScore: number;
+  readonly recommendation: string;
+};
+
+export type MethodYieldStatInput = {
+  readonly method: string;
+  readonly verifiedReceipts: number;
+  readonly requests: number;
+  readonly zeroYieldRoutes: number;
+  readonly totalRoutes?: number;
+  readonly state?: string | null;
+};
+
+export type MethodYieldStatus = 'high_roi' | 'healthy' | 'high_zero_yield_drift' | 'zero_yield';
+
+export type RankedMethodYieldRoi = {
+  readonly method: string;
+  readonly state: string | null;
+  readonly verifiedReceipts: number;
+  readonly requests: number;
+  readonly zeroYieldRoutes: number;
+  readonly totalRoutes: number;
+  readonly verifiedYieldPerRequest: number;
+  readonly zeroYieldShare: number;
+  readonly highZeroYieldDrift: boolean;
+  readonly status: MethodYieldStatus;
+  readonly roiScore: number;
+  readonly recommendation: string;
+};
+
 export const DEFAULT_COVERAGE_GATE = 0.95;
 export const DEFAULT_TOP_CLUSTERS = 20;
+export const DEFAULT_UNMAPPED_PATTERN_LIMIT = 20;
+export const HIGH_ZERO_YIELD_DRIFT_THRESHOLD = 0.5;
 
 const STATE_CODE = /^[A-Z]{2}$/u;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+const LABELED_SEAT_NUMBER =
+  /\b(District|Dist\.?|Ward|Precinct|Pct\.?|Division|Div\.?|Circuit|Department|Dept\.?|Seat|Position|Pos\.?|Place|Post|Zone|Area|Group|Subdistrict|Subcircuit|Trustee\s+Area|Supervisory\s+District|Judicial\s+District|Council\s+District|Commissioner\s+District|Magisterial\s+District)\s*(?:#|No\.?\s*)?(?:\d+[A-Za-z]?)\b/giu;
+const LABELED_SEAT_ROMAN =
+  /\b(District|Division|Circuit|Ward|Seat|Place|Post|Zone|Area|Department|Dept\.?|Precinct)\s+(?:X{0,2}(?:IX|IV|V?I{1,3}))\b/gu;
+const LABELED_SEAT_LETTER =
+  /\b(District|Ward|Division|Seat|Position|Place|Post|Zone|Area|Group|Department|Dept\.?)\s+([A-Z])\b/gu;
+const ORDINAL_NUMBER = /\b\d+(?:st|nd|rd|th)\b/giu;
+const HASH_OR_NO_NUMBER = /(?:#|\bNo\.?\s*)\d+\b/giu;
+const STANDALONE_SMALL_NUMBER = /\b\d{1,3}\b(?!\s*-?\s*(?:year|yr|month|mo)s?\b)/giu;
 const PARTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'party-precinct-committee',
   'party-committee',
@@ -609,6 +665,238 @@ export function buildGapPriorityQueue(input: GapPriorityInput): GapPriorityQueue
       selectorDriftCount: zeroYieldAlerts.filter((a) => a.alertKind === 'selector_drift').length,
     },
   };
+}
+
+/**
+ * Normalizes a certified results contest title into a reusable pattern template by replacing
+ * district/seat numbers, ordinals, Roman numerals, and single-letter seat identifiers with
+ * `<N>` / `<LETTER>` placeholders.
+ */
+export function normalizeUnmappedContestPattern(contestName: string): string {
+  const collapsed = contestName.replace(/\s+/gu, ' ').trim();
+  if (collapsed === '') return '';
+  return collapsed
+    .replace(LABELED_SEAT_NUMBER, '$1 <N>')
+    .replace(LABELED_SEAT_ROMAN, '$1 <N>')
+    .replace(LABELED_SEAT_LETTER, '$1 <LETTER>')
+    .replace(ORDINAL_NUMBER, '<N>')
+    .replace(HASH_OR_NO_NUMBER, '<N>')
+    .replace(STANDALONE_SMALL_NUMBER, '<N>')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Aggregates unmapped certified results contests into reusable `(state, pattern)` templates and
+ * ranks the top-N highest-ROI patterns so daily ops reports pinpoint the exact contest-map regex
+ * rules that will resolve the most unmapped contests.
+ */
+export function summarizeUnmappedResultPatterns(
+  contests: readonly UnmappedResultContest[],
+  limit: number = DEFAULT_UNMAPPED_PATTERN_LIMIT,
+): readonly UnmappedResultPatternSummary[] {
+  const cap = Math.max(0, Math.floor(limit));
+  if (cap === 0 || contests.length === 0) return [];
+
+  const grouped = new Map<
+    string,
+    {
+      readonly state: string;
+      readonly pattern: string;
+      count: number;
+      readonly uniqueContests: Set<string>;
+      readonly electionDates: Set<string>;
+    }
+  >();
+
+  for (const row of contests) {
+    const state = row.state.trim().toUpperCase();
+    const cleanedName = row.contestName.replace(/\s+/gu, ' ').trim();
+    if (!STATE_CODE.test(state) || cleanedName === '' || looksPersonal(cleanedName)) continue;
+
+    const pattern = normalizeUnmappedContestPattern(cleanedName);
+    if (pattern === '' || looksPersonal(pattern)) continue;
+
+    const key = `${state}::${pattern}`;
+    let entry = grouped.get(key);
+    if (entry === undefined) {
+      entry = {
+        state,
+        pattern,
+        count: 0,
+        uniqueContests: new Set<string>(),
+        electionDates: new Set<string>(),
+      };
+      grouped.set(key, entry);
+    }
+    entry.count += 1;
+    entry.uniqueContests.add(cleanedName);
+    const date = row.electionDate?.trim() ?? '';
+    if (ISO_DATE.test(date)) {
+      entry.electionDates.add(date);
+    }
+  }
+
+  const summaries: UnmappedResultPatternSummary[] = [];
+  for (const entry of grouped.values()) {
+    const uniqueCount = entry.uniqueContests.size;
+    const roiScore = round2(entry.count * (1 + Math.min(uniqueCount, 20) * 0.1));
+    const sampleContests = [...entry.uniqueContests].sort(byteOrder).slice(0, 3);
+    const electionDates = [...entry.electionDates].sort(byteOrder);
+    const recommendation =
+      uniqueCount >= 3
+        ? `Add parameterized contest-map regex rule for "${entry.pattern}" in ${entry.state} to map ${String(entry.count)} contests across ${String(uniqueCount)} distinct seats`
+        : `Add contest-map rule for "${entry.pattern}" in ${entry.state} covering ${String(entry.count)} unmapped contest(s)`;
+
+    summaries.push({
+      state: entry.state,
+      pattern: entry.pattern,
+      count: entry.count,
+      uniqueContests: uniqueCount,
+      electionDates,
+      sampleContests,
+      roiScore,
+      recommendation,
+    });
+  }
+
+  return summaries
+    .sort(
+      (a, b) =>
+        b.count - a.count ||
+        b.uniqueContests - a.uniqueContests ||
+        b.roiScore - a.roiScore ||
+        byteOrder(a.state, b.state) ||
+        byteOrder(a.pattern, b.pattern),
+    )
+    .slice(0, cap);
+}
+
+/**
+ * Evaluates per-method collection yield efficiency, flags methods experiencing high zero-yield
+ * drift (`zeroYieldShare >= 0.5`), and emits concrete prioritized engine-tuning recommendations.
+ */
+export function rankMethodYieldRoi(
+  methodStats: readonly MethodYieldStatInput[],
+): readonly RankedMethodYieldRoi[] {
+  if (methodStats.length === 0) return [];
+
+  const merged = new Map<
+    string,
+    {
+      readonly method: string;
+      readonly state: string | null;
+      verifiedReceipts: number;
+      requests: number;
+      zeroYieldRoutes: number;
+      totalRoutes: number;
+      hasExplicitTotalRoutes: boolean;
+    }
+  >();
+
+  for (const stat of methodStats) {
+    const method = stat.method.trim();
+    if (method === '') continue;
+    const rawState = stat.state?.trim().toUpperCase() ?? null;
+    const state = rawState !== null && STATE_CODE.test(rawState) ? rawState : null;
+
+    const verifiedReceipts = Math.max(0, Math.round(stat.verifiedReceipts));
+    const requests = Math.max(0, Math.round(stat.requests));
+    const zeroYieldRoutes = Math.max(0, Math.round(stat.zeroYieldRoutes));
+    const explicitRoutes =
+      stat.totalRoutes !== undefined ? Math.max(0, Math.round(stat.totalRoutes)) : null;
+
+    const key = `${state ?? '*'}::${method}`;
+    const existing = merged.get(key);
+    if (existing === undefined) {
+      merged.set(key, {
+        method,
+        state,
+        verifiedReceipts,
+        requests,
+        zeroYieldRoutes,
+        totalRoutes: explicitRoutes ?? 0,
+        hasExplicitTotalRoutes: explicitRoutes !== null,
+      });
+    } else {
+      existing.verifiedReceipts += verifiedReceipts;
+      existing.requests += requests;
+      existing.zeroYieldRoutes += zeroYieldRoutes;
+      if (explicitRoutes !== null) {
+        existing.totalRoutes += explicitRoutes;
+        existing.hasExplicitTotalRoutes = true;
+      }
+    }
+  }
+
+  const ranked: RankedMethodYieldRoi[] = [];
+  for (const item of merged.values()) {
+    const routeDenominator = item.hasExplicitTotalRoutes
+      ? Math.max(item.totalRoutes, item.zeroYieldRoutes)
+      : Math.max(item.requests, item.zeroYieldRoutes);
+    const verifiedYieldPerRequest =
+      item.requests > 0 ? round4(item.verifiedReceipts / item.requests) : 0;
+    const zeroYieldShare =
+      routeDenominator > 0 ? round4(Math.min(1, item.zeroYieldRoutes / routeDenominator)) : 0;
+    const highZeroYieldDrift = zeroYieldShare >= HIGH_ZERO_YIELD_DRIFT_THRESHOLD;
+
+    let status: MethodYieldStatus;
+    if (item.verifiedReceipts === 0 && (item.requests > 0 || item.zeroYieldRoutes > 0)) {
+      status = 'zero_yield';
+    } else if (highZeroYieldDrift) {
+      status = 'high_zero_yield_drift';
+    } else if (verifiedYieldPerRequest >= 1) {
+      status = 'high_roi';
+    } else {
+      status = 'healthy';
+    }
+
+    const roiScore = round2(verifiedYieldPerRequest * (1 - zeroYieldShare * 0.5));
+    const zeroPct = (zeroYieldShare * 100).toFixed(0);
+    const yprLabel = verifiedYieldPerRequest.toFixed(2);
+    const scope = item.state !== null ? `${item.state} ` : '';
+
+    let recommendation: string;
+    switch (status) {
+      case 'zero_yield':
+        recommendation = `Pause or demote ${scope}"${item.method}" in daily budget; 0 verified receipts across ${String(item.requests)} requests (${zeroPct}% zero-yield share) — inspect selector drift or migrate to structured open-data/GIS feed`;
+        break;
+      case 'high_zero_yield_drift':
+        recommendation = `Tighten route admission and prune zero-yield routes for ${scope}"${item.method}" (${zeroPct}% zero-yield share, ${yprLabel} receipts/req); redirect wasted requests to higher-ROI methods`;
+        break;
+      case 'high_roi':
+        recommendation = `Expand daily crawl budget allocation for ${scope}"${item.method}" (${yprLabel} verified receipts/req, ${zeroPct}% zero-yield share)`;
+        break;
+      case 'healthy':
+        recommendation = `Maintain current budget for ${scope}"${item.method}" (${yprLabel} verified receipts/req, ${zeroPct}% zero-yield share) and monitor route drift`;
+        break;
+    }
+
+    ranked.push({
+      method: item.method,
+      state: item.state,
+      verifiedReceipts: item.verifiedReceipts,
+      requests: item.requests,
+      zeroYieldRoutes: item.zeroYieldRoutes,
+      totalRoutes: routeDenominator,
+      verifiedYieldPerRequest,
+      zeroYieldShare,
+      highZeroYieldDrift,
+      status,
+      roiScore,
+      recommendation,
+    });
+  }
+
+  return ranked.sort(
+    (a, b) =>
+      b.roiScore - a.roiScore ||
+      b.verifiedYieldPerRequest - a.verifiedYieldPerRequest ||
+      b.verifiedReceipts - a.verifiedReceipts ||
+      a.zeroYieldShare - b.zeroYieldShare ||
+      byteOrder(a.method, b.method) ||
+      byteOrder(a.state ?? '', b.state ?? ''),
+  );
 }
 
 /** Renders compact, privacy-safe markdown tables for daily ops reporting. */
