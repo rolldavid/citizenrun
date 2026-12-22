@@ -61,7 +61,7 @@ export const DOWNLOAD_MAX_BYTES = 200_000_000;
 /** Until the response headers arrive. */
 export const HEADERS_TIMEOUT_MS = 15_000;
 /** Maximum opt-in pre-answer response-header timeout for slow dataset CSV exports. */
-export const MAX_HEADERS_TIMEOUT_MS = 45_000;
+export const MAX_HEADERS_TIMEOUT_MS = 120_000;
 /** A whole fetch() request. */
 export const PAGE_TIMEOUT_MS = 120_000;
 

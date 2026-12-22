@@ -2519,14 +2519,14 @@ describe('registered district board rendering', () => {
 
 describe('per-request pre-answer headers timeout', () => {
   it('clamps opt-in headersTimeoutMs safely between 1ms and MAX_HEADERS_TIMEOUT_MS', () => {
-    expect(MAX_HEADERS_TIMEOUT_MS).toBe(45_000);
+    expect(MAX_HEADERS_TIMEOUT_MS).toBe(120_000);
     expect(effectiveHeadersTimeoutMs(undefined)).toBe(HEADERS_TIMEOUT_MS);
     expect(effectiveHeadersTimeoutMs(0)).toBe(HEADERS_TIMEOUT_MS);
     expect(effectiveHeadersTimeoutMs(-500)).toBe(HEADERS_TIMEOUT_MS);
     expect(effectiveHeadersTimeoutMs(Number.NaN)).toBe(HEADERS_TIMEOUT_MS);
     expect(effectiveHeadersTimeoutMs(30_000)).toBe(30_000);
-    expect(effectiveHeadersTimeoutMs(45_000)).toBe(45_000);
-    expect(effectiveHeadersTimeoutMs(120_000)).toBe(MAX_HEADERS_TIMEOUT_MS);
+    expect(effectiveHeadersTimeoutMs(120_000)).toBe(120_000);
+    expect(effectiveHeadersTimeoutMs(240_000)).toBe(MAX_HEADERS_TIMEOUT_MS);
   });
 
   it('honours per-request headersTimeoutMs on slow dataset CSV streams', async () => {

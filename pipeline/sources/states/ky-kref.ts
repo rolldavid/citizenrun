@@ -74,7 +74,7 @@ export const KY_MAX_BYTES = 500_000_000;
  */
 export const KY_TIMEOUT_RETRIES = 2;
 /** Extended pre-answer headers timeout for slow general-election CSV exports on secure.kentucky.gov. */
-export const KY_EXPORT_HEADERS_TIMEOUT_MS = 45_000;
+export const KY_EXPORT_HEADERS_TIMEOUT_MS = 120_000;
 
 /** One covered office: its code in the filer id, and its chamber or statewide office type. */
 export type KyOffice = {

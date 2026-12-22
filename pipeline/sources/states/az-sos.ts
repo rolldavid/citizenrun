@@ -64,7 +64,7 @@ export const AZ_EXPORT_URL = 'https://seethemoney.az.gov/Reporting/ExportReport/
 /** The income export of every office measured 27 to 47 MB a cycle on 2026-12-21. */
 export const AZ_MAX_BYTES = 200_000_000;
 /** Extended pre-answer headers timeout for slow server-side CSV exports on seethemoney.az.gov. */
-export const AZ_EXPORT_HEADERS_TIMEOUT_MS = 45_000;
+export const AZ_EXPORT_HEADERS_TIMEOUT_MS = 120_000;
 /** Default daily request budget per run to stay within the host's 2,000-a-day cap. */
 export const AZ_DAILY_REQUEST_CAP = 2_000;
 /** Retries for a timeout before the server begins answering (zero bytes read). */
