@@ -1,0 +1,159 @@
+// L-public-page-data and the head of the public pages (03e sections 9.5, 10.1, 10.2): the one place
+// that writes a public page's head tags and its JSON data block (INV-55).
+import {
+  OFFICE_USER_CONTENT_KEYS,
+  PERSON_USER_CONTENT_KEYS,
+  PUBLIC_HERO_CSS,
+  PublicPageDataSchema,
+} from '@citizenrun/shared';
+import type {
+  OfficeDetail,
+  OfficeSummary,
+  PersonDetail,
+  PostView,
+  PublicPageData,
+  PublicPageMeta,
+  UserProfile,
+} from '@citizenrun/shared';
+import { escapeHtml, isSafeHref, jsonForScript } from './escape.ts';
+
+/** What a public page's data block is built from (L-public-page-data). */
+export type PublicPageSource =
+  | { route: 'office'; slug: string; data: OfficeDetail }
+  | { route: 'person'; slug: string; data: PersonDetail }
+  | { route: 'user'; handle: string; data: UserProfile }
+  | { route: 'post'; id: string; data: PostView }
+  | { route: 'landing'; offices: readonly OfficeSummary[] };
+
+/** What a public page answers: the filled parts, a redirect, or the not-found shell. */
+export type PublicPageResult =
+  | { kind: 'page'; head: string; body: string; noindexHeader: boolean }
+  | { kind: 'redirect'; status: 301 | 302; location: string }
+  | { kind: 'not_found' };
+
+// A copy of the body without the keys that hold user accounts or user content (D-480).
+function without(body: object, keys: readonly string[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(body).filter(([key]) => !keys.includes(key)));
+}
+
+/**
+ * The page data of a public page (L-public-page-data, D-165): office and candidate pages carry
+ * the logged-out body without its user-content keys as placeholder data; user and post pages the
+ * viewer's own body unchanged as initial data; the landing page its office sample. The result is
+ * parsed with the shape, so a defect throws and the error handler answers 500.
+ */
+export function buildPublicPageData(source: PublicPageSource): PublicPageData {
+  switch (source.route) {
+    case 'office':
+      return PublicPageDataSchema.parse({
+        v: 1,
+        route: 'office',
+        params: { slug: source.slug },
+        mode: 'placeholder',
+        data: without(source.data, OFFICE_USER_CONTENT_KEYS),
+      });
+    case 'person':
+      return PublicPageDataSchema.parse({
+        v: 1,
+        route: 'person',
+        params: { slug: source.slug },
+        mode: 'placeholder',
+        data: without(source.data, PERSON_USER_CONTENT_KEYS),
+      });
+    case 'user':
+      return PublicPageDataSchema.parse({
+        v: 1,
+        route: 'user',
+        params: { handle: source.handle },
+        mode: 'initial',
+        data: source.data,
+      });
+    case 'post':
+      return PublicPageDataSchema.parse({
+        v: 1,
+        route: 'post',
+        params: { id: source.id },
+        mode: 'initial',
+        data: source.data,
+      });
+    case 'landing':
+      return PublicPageDataSchema.parse({
+        v: 1,
+        route: 'landing',
+        params: {},
+        mode: 'initial',
+        data: { offices: source.offices },
+      });
+  }
+}
+
+// One `<meta>` element; the value through escapeHtml (L-html-escape).
+function metaTag(attribute: 'name' | 'property', key: string, content: string): string {
+  return `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
+}
+
+/**
+ * The head tags of 03e section 10.2, in that order, one per line, every value through escapeHtml:
+ * the image tags only with an image, the Smart App Banner only when set, the hero image's preload
+ * only for a safe link, and `PUBLIC_HERO_CSS` written raw so its hash in the policy matches.
+ */
+export function renderHeadTags(
+  meta: PublicPageMeta,
+  appName: string,
+  hero: { preloadSrc: string | null; heroCss: boolean },
+): string {
+  const lines = [
+    `<title>${escapeHtml(meta.title)}</title>`,
+    metaTag('name', 'description', meta.description),
+    `<link rel="canonical" href="${escapeHtml(meta.canonicalUrl)}">`,
+    metaTag('name', 'robots', meta.robots),
+    metaTag('property', 'og:site_name', appName),
+    metaTag('property', 'og:type', meta.ogType),
+    metaTag('property', 'og:title', meta.title),
+    metaTag('property', 'og:description', meta.description),
+    metaTag('property', 'og:url', meta.canonicalUrl),
+    metaTag('property', 'og:locale', meta.locale),
+  ];
+  if (meta.image !== null) {
+    lines.push(
+      metaTag('property', 'og:image', meta.image.url),
+      metaTag('property', 'og:image:width', String(meta.image.width)),
+      metaTag('property', 'og:image:height', String(meta.image.height)),
+      metaTag('property', 'og:image:type', 'image/png'),
+      metaTag('property', 'og:image:alt', meta.image.alt),
+      metaTag('name', 'twitter:image', meta.image.url),
+      metaTag('name', 'twitter:image:alt', meta.image.alt),
+    );
+  }
+  lines.push(
+    metaTag('name', 'twitter:card', meta.twitterCard),
+    metaTag('name', 'twitter:title', meta.title),
+    metaTag('name', 'twitter:description', meta.description),
+  );
+  if (meta.appleItunesApp !== null) {
+    lines.push(metaTag('name', 'apple-itunes-app', meta.appleItunesApp));
+  }
+  if (hero.preloadSrc !== null && isSafeHref(hero.preloadSrc)) {
+    lines.push(
+      `<link rel="preload" as="image" href="${escapeHtml(hero.preloadSrc)}" fetchpriority="high">`,
+    );
+  }
+  if (hero.heroCss) {
+    // A constant, written byte for byte: escaping would break its selectors and its hash.
+    lines.push(`<style>${PUBLIC_HERO_CSS}</style>`);
+  }
+  return lines.join('\n');
+}
+
+/** The head of a not-found page (03e section 10.3): its title and `noindex`, nothing else. */
+export function renderNotFoundHead(meta: PublicPageMeta): string {
+  return [
+    `<title>${escapeHtml(meta.title)}</title>`,
+    '<meta name="robots" content="noindex">',
+  ].join('\n');
+}
+
+/** The data block (INV-55): JSON only through jsonForScript, never executed. */
+export function renderDataBlock(data: PublicPageData): string {
+  return `<script type="application/json" id="os-page-data">${jsonForScript(data)}</script>`;
+}

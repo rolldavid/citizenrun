@@ -94,5 +94,7 @@ export const post = {
   publicPage: {
     title: 'Post by @{{handle}} | {{appName}}',
     description: 'A post by @{{handle}} on {{appName}}.',
+    mediaAlt: 'Photo posted by @{{handle}}',
+    videoAlt: 'Video posted by @{{handle}}',
   },
 } as const;
