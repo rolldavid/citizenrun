@@ -155,6 +155,45 @@ describe('GET /v1/people/:id/service', () => {
     ]);
   });
 
+  it('attendance per term with the excused line', async () => {
+    await attendance(f.bodyId, f.member.id, { key: 's2025', kind: 'session', excused: 2 });
+    await on();
+    const periods = (await service()).attendance;
+    const term = periods.find((p) => p.period.kind === 'term');
+    // O-N: recorded votes present out of roll calls held; no excused line when none is recorded.
+    expect(term?.lines).toEqual([
+      {
+        template: 'record.attendance',
+        values: {
+          present: term?.present ?? -1,
+          count: 200,
+          from: term?.from ?? '',
+          to: '2026-11-01',
+        },
+      },
+    ]);
+    const session = periods.find((p) => p.period.kind === 'session');
+    expect(session?.lines.map((l) => l.template)).toEqual([
+      'record.attendance',
+      'record.attendance_excused',
+    ]);
+    expect(session?.lines[1]?.values).toEqual({ count: 2 });
+    expect(session?.lines[0]?.values['present']).toBe(session?.present);
+  });
+
+  it('committee assignments read as role and committee', async () => {
+    await on();
+    const [ranking, member] = (await service()).committees;
+    expect(ranking?.line).toEqual({
+      template: 'record.committee_ranking',
+      values: { committee: 'Fixture Agriculture' },
+    });
+    expect(member?.line).toEqual({
+      template: 'record.committee_member',
+      values: { committee: 'Fixture Forestry' },
+    });
+  });
+
   it("the route's schema and rate limit", () => {
     expect(getPersonServiceRoute.operationId).toBe('getPersonService');
     expect(getPersonServiceRoute.path).toBe('/people/{id}/service');

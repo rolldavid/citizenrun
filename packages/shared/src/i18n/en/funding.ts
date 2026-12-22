@@ -178,6 +178,21 @@ export const funding = {
       'The itemized payments add up to {{totalCents, money}}, more than the {{secondSourceCents, money}} the report summaries state. Both figures are shown as filed.',
     link_own_spending: "See the payments on the filing agency's site",
     spend_purpose_total: '{{purposePhrase}}: {{amountCents, money}} in total.',
+    spend_heading: 'How the campaign spent, as filed',
+    spend_row: '{{payee}}: {{amountCents, money}} for {{purposePhrase}}, {{date, date}}.',
+    spend_people: 'Payments to people: {{amountCents, money}}.',
+    link_spend_report: 'The payments as filed',
+    lobby_expense:
+      '{{organization}} reported spending {{amountCents, money}} related to {{person}} in {{period}}.',
+    lobby_expense_no_amount:
+      '{{organization}} reported spending related to {{person}} in {{period}}.',
+    lobby_employment: '{{organization}} reported employing {{person}} in {{period}}.',
+    sources_classified: '{{classifiedBp, percent}} of itemized receipts could be classified.',
+    sources_individuals: 'Individuals gave {{amountCents, money}} in total.',
+    sources_group: '{{group}}: {{shareBp, percent}}',
+    sources_smaller: 'Smaller groups together: {{shareBp, percent}}',
+    sources_unclassified: 'Not classified: {{shareBp, percent}}',
+    sources_method: 'Grouped by employer and occupation; some with an AI model.',
   },
   purpose: {
     administrative: 'Staff, salaries and overhead',

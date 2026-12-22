@@ -100,6 +100,19 @@ async function recordReport(targetType: RecordTargetType, targetKey: string): Pr
 }
 
 describe('the minutes source of a roll call', () => {
+  it('minutes source line and quote', async () => {
+    const minutes = await voteRow(f.member.id, measure(0).rollCallKey);
+    expect(minutes.sourceLine).toEqual({
+      template: 'record.from_minutes',
+      values: { date: minutes.date },
+    });
+    expect(minutes.sourceQuote).toBe(MINUTES_QUOTE);
+    // A roll call read from a vote API carries neither.
+    const structured = await voteRow(f.member.id, measure(1).rollCallKey);
+    expect(structured.sourceLine).toBeNull();
+    expect(structured.sourceQuote).toBeNull();
+  });
+
   it('a minutes vote row carries readFrom minutes and its quote', async () => {
     for (const person of [f.member, f.other]) {
       expect(await voteRow(person.id, measure(0).rollCallKey)).toMatchObject({
