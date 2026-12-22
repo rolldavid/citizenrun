@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getI18n } from '@/lib/i18n';
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { clearOncePerItem } from '@/ui/motion';
 import { color, size, space } from '@/ui/tokens';
@@ -58,7 +58,12 @@ const FEED_STATE_NAMES = [
 ] as const;
 
 type FeedStateName = (typeof FEED_STATE_NAMES)[number];
-type StateName = Exclude<keyof typeof STATES, FeedStateName>;
+
+/** The states of a pay known only as its maximum, and of the President. */
+const DEPTH_STATE_NAMES = ['payUpTo', 'president'] as const;
+
+type DepthStateName = (typeof DEPTH_STATE_NAMES)[number];
+type StateName = Exclude<keyof typeof STATES, FeedStateName | DepthStateName>;
 
 const STATE_NAMES = [
   'known',
@@ -72,13 +77,23 @@ const STATE_NAMES = [
   'unopposed',
   'wonByUnofficial',
   'closestSeat',
+  'winLine',
+  'winLineMoneyRecord',
 ] as const;
 
-/** The states with a last result on record. */
-const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial', 'closestSeat'] as const;
+/** The states with a win line: a last result on record, or the clauses of what winning takes. */
+const RESULT_STATE_NAMES = [
+  'wonBy',
+  'unopposed',
+  'wonByUnofficial',
+  'closestSeat',
+  'winLine',
+  'winLineMoneyRecord',
+] as const;
 
 const ALL: Readonly<Record<StateName, OfficeCardProps>> = STATES;
 const FEED: Readonly<Record<FeedStateName, OfficeCardProps>> = STATES;
+const DEPTH: Readonly<Record<DepthStateName, OfficeCardProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const UNKNOWN = 'not known yet';
@@ -209,8 +224,33 @@ describe('OfficeCard', () => {
     }
   });
 
-  it('the fixtures hold the eleven states, then the states of a feed card', () => {
-    expect(Object.keys(STATES)).toEqual([...STATE_NAMES, ...FEED_STATE_NAMES]);
+  it('the fixtures hold the eleven states, then the states of a feed card and of depth', () => {
+    expect(Object.keys(STATES)).toEqual([
+      ...STATE_NAMES,
+      ...FEED_STATE_NAMES,
+      ...DEPTH_STATE_NAMES,
+    ]);
+    for (const state of DEPTH_STATE_NAMES) {
+      expect(DEPTH[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
+      expect(DEPTH[state].actions.testID, state).toBe(
+        `gallery.office-card-${kebab(state)}-actions`,
+      );
+      expect(DEPTH[state].winLine, state).toBeNull();
+    }
+    expect(STATES.payUpTo).toMatchObject({
+      href: '/office/fixture-county-council-district-2',
+      closingLine: CLOSING,
+      costLine: 'Pays up to $12,000 a year. $50 to file.',
+    });
+    expect(STATES.payUpTo.altText).toContain('Pays up to $12,000 a year.');
+    expect(STATES.president).toMatchObject({
+      header: { illustration: 'us-president' },
+      href: '/office/fixture-president',
+      closingLine: 'Filing deadline not known yet. Confirm with your election office.',
+      costLine: null,
+    });
+    expect(STATES.president.altText).toContain('President, Fixture Nation, US.');
+    expect(STATES.president.altText).toContain('Pays $400,000 a year.');
     for (const state of FEED_STATE_NAMES) {
       expect(FEED[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
       expect(FEED[state].actions.testID, state).toBe(`gallery.office-card-${kebab(state)}-actions`);
@@ -263,26 +303,76 @@ describe('OfficeCard', () => {
       score: 45,
       phrase: 'Medium on Property taxes',
     });
-    // Only the four result states carry a result line.
+    // Only the result and win line states carry a win line.
     for (const state of STATE_NAMES) {
       const withResult = (RESULT_STATE_NAMES as readonly string[]).includes(state);
-      expect(ALL[state].resultLine === null, state).toBe(!withResult);
+      expect(ALL[state].winLine === null, state).toBe(!withResult);
     }
     expect(STATES.wonBy).toMatchObject({
-      resultLine: 'Won by 10.4 points (5,400 votes) in 2024.',
+      winLine: 'Won by 10.4 points (5,400 votes) in 2024.',
       costLine: '$50 to file. About $1,200 to run.',
       ease: { score: 72 },
       impact: { score: 45 },
     });
-    expect(STATES.unopposed.resultLine).toBe('The winner ran unopposed in 2024.');
-    expect(STATES.wonByUnofficial.resultLine).toBe(
+    expect(STATES.unopposed.winLine).toBe('The winner ran unopposed in 2024.');
+    expect(STATES.wonByUnofficial.winLine).toBe(
       'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
     );
-    expect(STATES.closestSeat.resultLine).toBe(
+    expect(STATES.closestSeat.winLine).toBe(
       'The closest seat was won by 10.4 points (5,400 votes) in 2024.',
     );
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
+  });
+
+  it('payUpTo and president states render the line', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    /** The words the canvas of a card draws, line by line. */
+    const canvasLines = (testID: string): string[] =>
+      [...canvasOf(testID).querySelectorAll('svg text')].map((line) => line.textContent);
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const state of DEPTH_STATE_NAMES) {
+          const props = DEPTH[state];
+          const card = draw(props, { theme, textScale: scale });
+          const name = `${state} ${theme} ${String(scale)}`;
+          expect(card.getAttribute('role'), name).toBe('group');
+          expect(within(headerOf(card)).getByText(props.header.reason), name).toBeTruthy();
+          const box = screen.getByTestId(`${props.testID}-box`);
+          expect(box.getAttribute('aria-label'), name).toBe(props.altText);
+          expect(box.getAttribute('href'), name).toBe(props.href);
+          const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
+            props.closingLine,
+          );
+          expect(closing.style.color, name).toBe(written(color[theme].text));
+          expect(screen.getByTestId(`${props.testID}-source`), name).toBeTruthy();
+        }
+        // The maximum: the canvas sets "up to" before the figure, and the cost line says it in words.
+        draw(DEPTH.payUpTo, { theme, textScale: scale });
+        const lines = canvasLines(DEPTH.payUpTo.testID);
+        expect(lines).toContain('up to');
+        expect(lines.indexOf('up to') + 1).toBe(lines.indexOf('$12,000'));
+        // One line of words in the cost line's own role and color: "up to" is no tag and no color.
+        const cost = screen.getByTestId(`${DEPTH.payUpTo.testID}-cost`);
+        expect(cost.textContent).toBe('Pays up to $12,000 a year. $50 to file.');
+        expect(cost.children).toHaveLength(0);
+        expect(cost.style.color).toBe(written(color[theme].text));
+        expect(parseFloat(cost.style.fontSize)).toBeCloseTo(
+          (typography.caption.style.fontSize ?? 0) * scale,
+        );
+        // The President: the pay is the figure, and a card with no fee known has no cost line.
+        draw(DEPTH.president, { theme, textScale: scale });
+        expect(canvasLines(DEPTH.president.testID)).toContain('$400,000');
+        expect(canvasLines(DEPTH.president.testID)).not.toContain('up to');
+        expect(screen.queryByTestId(`${DEPTH.president.testID}-cost`)).toBeNull();
+      }
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
   });
 
   it('has a label and a role', () => {
@@ -434,7 +524,7 @@ describe('OfficeCard', () => {
         const name = `${theme} ${String(scale)}`;
         const impact = screen.getByTestId('gallery.office-card-won-by-impact');
         const closing = screen.getByTestId('gallery.office-card-won-by-closing');
-        const result = screen.getByTestId('gallery.office-card-won-by-result');
+        const result = screen.getByTestId('gallery.office-card-won-by-win');
         const cost = screen.getByTestId('gallery.office-card-won-by-cost');
         const source = screen.getByTestId('gallery.office-card-won-by-source');
         // The five meta rows: the meters, the closing line, the result, the cost, the source.
@@ -470,14 +560,48 @@ describe('OfficeCard', () => {
     // Every form of the sentence is drawn whole, "unofficial" as a word of it.
     for (const state of RESULT_STATE_NAMES) {
       draw(ALL[state]);
-      const result = screen.getByTestId(`${ALL[state].testID}-result`);
-      expect(result.textContent, state).toBe(ALL[state].resultLine);
+      const result = screen.getByTestId(`${ALL[state].testID}-win`);
+      expect(result.textContent, state).toBe(ALL[state].winLine);
       expect(before(screen.getByTestId(`${ALL[state].testID}-closing`), result), state).toBe(true);
       expect(before(result, screen.getByTestId(`${ALL[state].testID}-cost`)), state).toBe(true);
     }
-    expect(screen.getByTestId('gallery.office-card-closest-seat-result').textContent).not.toMatch(
-      /…/,
+    draw(STATES.closestSeat);
+    expect(screen.getByTestId('gallery.office-card-closest-seat-win').textContent).not.toMatch(/…/);
+  });
+
+  it('winLine states', () => {
+    expect(STATES.winLine.winLine).toBe(
+      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by Friday, November 27, 2026 · $50 fee · 0 signatures',
     );
+    expect(STATES.winLineMoneyRecord.winLine).toBe(
+      'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000) · Voted yes on Fixture Ord. 2026-14 (Housing costs)',
+    );
+    for (const state of ['winLine', 'winLineMoneyRecord'] as const) {
+      for (const [width, height] of [
+        [360, 740],
+        [430, 932],
+      ] as const) {
+        for (const scale of [1, 1.3]) {
+          setViewport(width, height);
+          draw(STATES[state], { textScale: scale });
+          const name = `${state} ${String(width)} ${String(scale)}`;
+          const line = screen.getByTestId(`${STATES[state].testID}-win`);
+          // Every clause is drawn whole, in the order it was sent: the line wraps and is never cut.
+          expect(line.textContent, name).toBe(STATES[state].winLine);
+          expect(window.getComputedStyle(line).whiteSpace, name).not.toBe('nowrap');
+          expect(line.style.webkitLineClamp, name).toBe('');
+          expect(line.style.textOverflow, name).toBe('');
+          // It stands where the last result stood, between the closing line and the cost line.
+          const closing = screen.getByTestId(`${STATES[state].testID}-closing`);
+          const cost = screen.getByTestId(`${STATES[state].testID}-cost`);
+          expect(before(closing, line), name).toBe(true);
+          expect(before(line, cost), name).toBe(true);
+          // The money and record clauses are words of the line: no tag, no tint, no color of their own.
+          expect(line.children, name).toHaveLength(0);
+          expect(line.style.color, name).toBe(cost.style.color);
+        }
+      }
+    }
   });
 
   it('no result, no row', () => {
@@ -486,7 +610,7 @@ describe('OfficeCard', () => {
         continue;
       }
       draw(ALL[state]);
-      expect(screen.queryByTestId(`${ALL[state].testID}-result`), state).toBeNull();
+      expect(screen.queryByTestId(`${ALL[state].testID}-win`), state).toBeNull();
     }
     // A scored card with no result has its four rows and nothing else in the meta block.
     const meta = draw(STATES.withMeters).lastElementChild;
@@ -494,7 +618,7 @@ describe('OfficeCard', () => {
     expect(meta?.textContent).not.toMatch(/Won by|unopposed|unofficial/);
     // The same card with a result has one row more, and loses it again without one.
     expect(draw(STATES.wonBy).lastElementChild?.children).toHaveLength(5);
-    expect(draw({ ...STATES.wonBy, resultLine: null }).lastElementChild?.children).toHaveLength(4);
+    expect(draw({ ...STATES.wonBy, winLine: null }).lastElementChild?.children).toHaveLength(4);
   });
 
   it('two meters side by side', () => {
@@ -642,7 +766,7 @@ describe('OfficeCard', () => {
       // Header, row and meta rows exactly as for the office's own card.
       expect(within(headerOf(card)).getByText(MATCH), state).toBeTruthy();
       const closing = screen.getByTestId(`${props.testID}-closing`);
-      const result = screen.getByTestId(`${props.testID}-result`);
+      const result = screen.getByTestId(`${props.testID}-win`);
       const cost = screen.getByTestId(`${props.testID}-cost`);
       const source = screen.getByTestId(`${props.testID}-source`);
       expect(before(screen.getByTestId(props.actions.testID), closing), state).toBe(true);

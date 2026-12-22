@@ -11,7 +11,7 @@ const KNOWN = {
   illustration: 'county-treasurer',
   title: 'County Treasurer',
   line: 'Fixture Wren County, ZZ · pays $52,900 a year',
-  result: null,
+  win: null,
   deadline: 'closes Fri, Nov 27',
   flag: null,
   tag: null,
@@ -106,19 +106,50 @@ export const STATES = {
   // A last general on record: one more line under the row line.
   wonBy: {
     ...KNOWN,
-    result: 'Won by 10.4 points (5,400 votes) in 2024.',
+    win: 'Won by 10.4 points (5,400 votes) in 2024.',
     testID: 'gallery.office-row-won-by',
   },
   unopposed: {
     ...KNOWN,
-    result: 'The winner ran unopposed in 2024.',
+    win: 'The winner ran unopposed in 2024.',
     testID: 'gallery.office-row-unopposed',
   },
   // A count that is not certified yet says so in the sentence, which wraps and is never cut.
   wonByUnofficial: {
     ...KNOWN,
-    result: 'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
+    win: 'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
     testID: 'gallery.office-row-won-by-unofficial',
+  },
+  // The win line where the last result stood: what winning took and takes, in whole clauses.
+  win: {
+    ...KNOWN,
+    win: 'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · File by Friday, November 27, 2026 · $50 fee · 0 signatures',
+    testID: 'gallery.office-row-win',
+  },
+  // The holder's money beside the last result, as the API sends it (D-948).
+  winMoney: {
+    ...KNOWN,
+    win: 'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
+    testID: 'gallery.office-row-win-money',
+  },
+  // The pay itself is not known: the line says the most the law allows, after "up to" (D-317).
+  payUpTo: {
+    ...KNOWN,
+    illustration: 'city-council',
+    title: 'County Council, District 2',
+    line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
+    href: '/office/fixture-county-council-district-2',
+    testID: 'gallery.office-row-pay-up-to',
+  },
+  // The President of an invented nation: the pay is known, and no filing date is.
+  president: {
+    ...KNOWN,
+    illustration: 'us-president',
+    title: 'President',
+    line: 'Fixture Nation, US · pays $400,000 a year',
+    deadline: 'filing deadline not known yet',
+    href: '/office/fixture-president',
+    testID: 'gallery.office-row-president',
   },
 } as const satisfies Readonly<Record<string, OfficeRowProps>>;
 

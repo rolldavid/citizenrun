@@ -10,6 +10,7 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import type { PersonEntry } from '@/lib/view-models/common.types';
+import type { PartyFacts } from '@/lib/view-models/depth.types';
 
 import { presentPersonRow } from './present-person-row';
 
@@ -40,6 +41,11 @@ const CAROL: PersonSummary = {
   retiredAt: null,
   viewer: { following: false },
 };
+
+/** The person's own party label for a party key, or the label of a person no source gives one. */
+function labelOf(key: string | null): PersonSummary['partyLabel'] {
+  return { ...CAROL.partyLabel, kind: key === null ? 'unknown' : 'party', key };
+}
 
 function entryOf(over: Partial<PersonSummary> = {}, href: string | null = '/c/carol-wynn') {
   const entry: PersonEntry = { person: { ...CAROL, ...over }, href, onToggleFollow: null };
@@ -101,6 +107,8 @@ describe('presentPersonRow', () => {
       name: 'Carol Wynn',
       handle: null,
       line: 'Holder since 2019',
+      tags: [{ text: 'Democratic', variant: 'neutral' }],
+      note: null,
       tag: { label: 'Democratic', variant: 'outline' },
       action: null,
       href: '/c/carol-wynn',
@@ -110,7 +118,7 @@ describe('presentPersonRow', () => {
     const other = presentPersonRow(
       {
         kind: 'holder',
-        entry: entryOf({ party: 'working_families' }),
+        entry: entryOf({ party: 'working_families', partyLabel: labelOf('working_families') }),
         partisan: true,
         since: null,
         seatLabel: null,
@@ -119,15 +127,18 @@ describe('presentPersonRow', () => {
       t,
       ctx,
     );
+    expect(other.tags).toEqual([{ text: 'working families', variant: 'neutral' }]);
     expect(other.tag).toEqual({ label: 'working families', variant: 'outline' });
   });
 
+  // A seat on a nonpartisan ballot says so on the row, whatever the holder's own party (D-944):
+  // before, such a row carried no tag.
   it('holder in a nonpartisan office', () => {
     const row = (partisan: boolean | null, party: string | null) =>
       presentPersonRow(
         {
           kind: 'holder',
-          entry: entryOf({ party }),
+          entry: entryOf({ party, partyLabel: labelOf(party) }),
           partisan,
           since: '2019-01-01',
           seatLabel: null,
@@ -136,10 +147,167 @@ describe('presentPersonRow', () => {
         t,
         ctx,
       );
-    expect(row(false, 'democratic').tag).toBeNull();
-    // Not known to be partisan is not partisan, and no party is no tag.
-    expect(row(null, 'democratic').tag).toBeNull();
-    expect(row(true, null).tag).toBeNull();
+    const nonpartisan = row(false, 'democratic');
+    expect(nonpartisan.tags).toEqual([{ text: 'Nonpartisan', variant: 'neutral' }]);
+    expect(nonpartisan.note).toBeNull();
+    // A partisan seat whose holder's party no source gives says so once: the unknown tag, no note.
+    const unknown = row(true, null);
+    expect(unknown.tags).toEqual([{ text: 'Party not known yet', variant: 'unknown' }]);
+    expect(unknown.note).toBeNull();
+    // The one-tag form has no unknown look, so it carries none.
+    expect(unknown.tag).toBeNull();
+  });
+
+  it('a holder in a partisan seat', () => {
+    const holder = (partisan: boolean | null, seat: boolean | null) =>
+      presentPersonRow(
+        {
+          kind: 'holder',
+          entry: entryOf(),
+          partisan: seat,
+          since: '2019-01-01',
+          seatLabel: null,
+          testID: 'probe.holder',
+        },
+        t,
+        ctx,
+        ...(partisan === null ? [] : [partisan]),
+      );
+    // The office's own reading of its ballot.
+    expect(holder(null, true).tags).toEqual([{ text: 'Democratic', variant: 'neutral' }]);
+    // A reading given for the row wins over the office's.
+    expect(holder(false, true).tags).toEqual([{ text: 'Nonpartisan', variant: 'neutral' }]);
+    expect(holder(true, null).tags).toEqual([{ text: 'Democratic', variant: 'neutral' }]);
+  });
+
+  it('a candidate with a status and a party', () => {
+    const row = presentPersonRow(
+      {
+        kind: 'candidate',
+        entry: entryOf({ party: 'republican', partyLabel: labelOf('republican') }),
+        candidacy: candidacy('filed', '2026-11-05'),
+        testID: 'probe.candidate',
+      },
+      t,
+      ctx,
+      true,
+    );
+    // The status first, then the party.
+    expect(row.tags).toEqual([
+      { text: 'Filed', variant: 'solid' },
+      { text: 'Republican', variant: 'neutral' },
+    ]);
+    expect(row.note).toBeNull();
+    // The one-tag form keeps the status, as a candidate's row always read.
+    expect(row.tag).toEqual({ label: 'Filed', variant: 'solid' });
+    // A race on a nonpartisan ballot says so beside the status.
+    const nonpartisan = presentPersonRow(
+      {
+        kind: 'candidate',
+        entry: entryOf(),
+        candidacy: candidacy('qualified', null),
+        testID: 'probe.candidate',
+      },
+      t,
+      ctx,
+      false,
+    );
+    expect(nonpartisan.tags).toEqual([
+      { text: 'Qualified', variant: 'solid' },
+      { text: 'Nonpartisan', variant: 'neutral' },
+    ]);
+  });
+
+  it('the party facts of the page win over the person', () => {
+    // What the page read of the seat: two sources that differ, and what each says.
+    const facts: PartyFacts = {
+      party: 'democratic',
+      fusion: [],
+      partisan: true,
+      proof: {
+        meta: null,
+        derivedFrom: null,
+        cadence: null,
+        conflict: [
+          {
+            value: 'independent',
+            sourceUrl: 'https://voters.zz.example/officials',
+            checkedAt: '2026-10-12T15:00:00.000Z',
+          },
+        ],
+        asOf: '2026-11-09',
+        stale: false,
+      },
+      disputed: true,
+      sourceUrl: 'https://elections.wrencounty.example/results-2024',
+    };
+    const holder = presentPersonRow(
+      {
+        kind: 'holder',
+        entry: entryOf(),
+        partisan: null,
+        since: '2019-01-01',
+        seatLabel: null,
+        party: facts,
+        testID: 'probe.holder',
+      },
+      t,
+      ctx,
+    );
+    // Both words, each its own tag, and the note: nothing picks one.
+    expect(holder.tags).toEqual([
+      { text: 'Democratic', variant: 'neutral' },
+      { text: 'Independent', variant: 'neutral' },
+    ]);
+    expect(holder.note).toBe('Sources differ on party.');
+    // The one-tag form names no party where the sources differ.
+    expect(holder.tag).toBeNull();
+    const candidate = presentPersonRow(
+      {
+        kind: 'candidate',
+        entry: entryOf(),
+        candidacy: candidacy('filed', null),
+        party: { ...facts, party: 'democratic', fusion: ['working_families'], disputed: false },
+        testID: 'probe.candidate',
+      },
+      t,
+      ctx,
+    );
+    expect(candidate.tags).toEqual([
+      { text: 'Filed', variant: 'solid' },
+      { text: 'Democratic, working families', variant: 'neutral' },
+    ]);
+    expect(candidate.note).toBeNull();
+  });
+
+  it('no seat reading', () => {
+    // Nothing says how the seat's ballot reads: the row names no party, as before.
+    const holder = presentPersonRow(
+      {
+        kind: 'holder',
+        entry: entryOf(),
+        partisan: null,
+        since: '2019-01-01',
+        seatLabel: null,
+        testID: 'probe.holder',
+      },
+      t,
+      ctx,
+    );
+    expect(holder.tags).toEqual([]);
+    expect(holder.note).toBeNull();
+    expect(holder.tag).toBeNull();
+    const candidate = presentPersonRow(
+      {
+        kind: 'candidate',
+        entry: entryOf(),
+        candidacy: candidacy('filed', null),
+        testID: 'probe.candidate',
+      },
+      t,
+      ctx,
+    );
+    expect(candidate.tags).toEqual([{ text: 'Filed', variant: 'solid' }]);
   });
 
   it('holder with no start year', () => {
@@ -199,8 +367,9 @@ describe('presentPersonRow', () => {
       ctx,
     );
     expect(filed.line).toBe('Filed Nov 5 · created from public filings');
-    // A candidate's row never carries a party tag, only the status.
+    // With no reading of the race's ballot the row carries the status alone.
     expect(filed.tag?.label).toBe('Filed');
+    expect(filed.tags).toEqual([{ text: 'Filed', variant: 'solid' }]);
     const undated = presentPersonRow(
       {
         kind: 'candidate',
@@ -301,6 +470,9 @@ describe('presentPersonRow', () => {
       name: 'Ames Fixture',
       handle: 'test_ames',
       line: "Says they're running, not verified",
+      // The not-verified tag alone: a declared run names no party.
+      tags: [{ text: 'Not verified', variant: 'neutral' }],
+      note: null,
       tag: { label: 'Not verified', variant: 'outline' },
       action: null,
       href: null,
@@ -385,6 +557,8 @@ describe('presentPersonRow', () => {
       handle: 'test_ames',
       // An account has no line of its own, no tag and no action: the caller adds its button.
       line: null,
+      tags: [],
+      note: null,
       tag: null,
       action: null,
       href: '/u/test_ames',
@@ -450,6 +624,8 @@ describe('presentPersonRow', () => {
       name: 'Carol Wynn',
       handle: null,
       line: null,
+      tags: [],
+      note: null,
       tag: null,
       action: null,
       href: '/c/carol-wynn',
@@ -489,6 +665,7 @@ describe('presentPersonRow', () => {
     expect(withPhoto.href).toBeNull();
     // A party is known of this person, and the row still carries no tag: a result says no party.
     expect(withPhoto.tag).toBeNull();
+    expect(withPhoto.tags).toEqual([]);
     expect(withPhoto.line).toBeNull();
   });
 });

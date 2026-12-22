@@ -34,10 +34,25 @@ export function asSuffix(value: string | null): Suffix | null {
   return value !== null && SUFFIXES.has(value) ? (value as Suffix) : null;
 }
 
+/** The allow-listed name and party fields an unmatched_filings row keeps in `raw`. */
+export type FilingNameRaw = {
+  name: string;
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  suffix: string | null;
+  party: string | null;
+};
+
 /** The filing's name keys from the database (L-name-key-mirror: its key is canonical) and its parts. */
 export async function filingName(db: Db | Tx, row: StagedFiling): Promise<FilingName> {
-  const first = row.raw.first_name;
-  const last = row.raw.last_name;
+  return filingNameFromRaw(db, row.raw);
+}
+
+/** The same FilingName as filingName, from the allow-listed row an unmatched_filings record keeps. */
+export async function filingNameFromRaw(db: Db | Tx, raw: FilingNameRaw): Promise<FilingName> {
+  const first = raw.first_name;
+  const last = raw.last_name;
   const [keys] = await db.execute<{
     key: string | null;
     last_key: string | null;
@@ -54,12 +69,12 @@ export async function filingName(db: Db | Tx, row: StagedFiling): Promise<Filing
     lastKey: keys?.last_key ?? '',
     firstKey: keys?.first_key ?? '',
     first,
-    middle: row.raw.middle_name,
+    middle: raw.middle_name,
     last,
-    suffix: asSuffix(row.raw.suffix),
-    nickname: parseName(row.raw.name).nickname,
-    rawName: row.raw.name,
-    party: row.raw.party,
+    suffix: asSuffix(raw.suffix),
+    nickname: parseName(raw.name).nickname,
+    rawName: raw.name,
+    party: raw.party,
   };
 }
 
@@ -75,6 +90,7 @@ export async function loadNicknamePairs(db: Db | Tx): Promise<NicknamePairs> {
 type PoolRow = {
   id: string;
   same_office: boolean;
+  same_jurisdiction: boolean;
   name_sim: number | null;
   last_sim: number | null;
   first_sim: number | null;
@@ -89,13 +105,22 @@ function initialOf(key: string | null): string | null {
   return key === null ? null : key.charAt(0);
 }
 
-/** The pool of L-filing-match-pool as MatchCandidates, with aliases and split pairs read in one batch each. */
+/**
+ * The pool of L-filing-match-pool as MatchCandidates, with aliases and split pairs read in one batch
+ * each. `extraPersonIds` adds people outside the pool (E-ADM-56, D-493): each one not already
+ * in it joins with its own seats and candidacies on the office and in the office's jurisdiction.
+ */
 export async function poolCandidates(
   db: Db | Tx,
-  input: { officeId: string; name: FilingName; pairs: NicknamePairs },
+  input: {
+    officeId: string;
+    name: FilingName;
+    pairs: NicknamePairs;
+    extraPersonIds?: readonly string[];
+  },
 ): Promise<readonly MatchCandidate[]> {
   const { officeId, name, pairs } = input;
-  const pool = await db.execute<PoolRow>(
+  const poolRows = await db.execute<Omit<PoolRow, 'same_jurisdiction'>>(
     sql`-- L-filing-match-pool
         with j as (select jurisdiction_id from offices where id = ${officeId}::uuid),
         pool as (
@@ -123,6 +148,13 @@ export async function poolCandidates(
         -- index: offices_jurisdiction, elections_contest_key, candidacies_election, officeholders_office`,
     'objects',
   );
+  const pool: PoolRow[] = poolRows.map((p) => ({ ...p, same_jurisdiction: true }));
+  const inPool = new Set(pool.map((p) => p.id));
+  const extraIds = [...new Set(input.extraPersonIds ?? [])].filter((id) => !inPool.has(id));
+  if (extraIds.length > 0) {
+    pool.push(...(await extraRows(db, { officeId, name, ids: extraIds })));
+    pool.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
   if (pool.length === 0) {
     return [];
   }
@@ -167,7 +199,7 @@ export async function poolCandidates(
     return {
       personId: p.id,
       sameOffice: p.same_office,
-      sameJurisdiction: true,
+      sameJurisdiction: p.same_jurisdiction,
       nameSim: p.name_sim ?? 0,
       lastSim: p.last_sim ?? 0,
       firstSim: p.first_sim ?? 0,
@@ -181,4 +213,41 @@ export async function poolCandidates(
       notSamePerson: splitAway.has(p.id),
     };
   });
+}
+
+/** People outside the pool, with L-filing-match-pool's columns read for each one alone. */
+async function extraRows(
+  db: Db | Tx,
+  input: { officeId: string; name: FilingName; ids: readonly string[] },
+): Promise<PoolRow[]> {
+  const { officeId, name, ids } = input;
+  return db.execute<PoolRow>(
+    sql`with j as (select jurisdiction_id from offices where id = ${officeId}::uuid)
+        select p.id,
+               (exists (select 1 from candidacies c
+                        join elections e on e.id = c.election_id
+                        where c.person_id = p.id and e.office_id = ${officeId}::uuid)
+                or exists (select 1 from officeholders oh
+                           where oh.person_id = p.id and oh.office_id = ${officeId}::uuid))
+                 as same_office,
+               (exists (select 1 from candidacies c
+                        join elections e on e.id = c.election_id
+                        join offices o on o.id = e.office_id
+                        where c.person_id = p.id
+                          and o.jurisdiction_id = (select jurisdiction_id from j))
+                or exists (select 1 from officeholders oh
+                           join offices o on o.id = oh.office_id
+                           where oh.person_id = p.id
+                             and o.jurisdiction_id = (select jurisdiction_id from j)))
+                 as same_jurisdiction,
+               similarity(p.name_key, ${name.key}::text) as name_sim,
+               similarity(os_name_key(null, p.last_name), ${name.lastKey}::text) as last_sim,
+               similarity(os_name_key(p.first_name, null), ${name.firstKey}::text) as first_sim,
+               p.first_name, p.middle_name, p.last_name, p.suffix, p.party
+        from people p
+        where p.id = any(${sql.param(ids)}::uuid[])
+        order by p.id
+        -- index: people primary key, candidacies_person_election_key, elections primary key, officeholders_person`,
+    'objects',
+  );
 }

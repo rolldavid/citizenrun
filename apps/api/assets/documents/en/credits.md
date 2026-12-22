@@ -1,0 +1,318 @@
+---
+version: 2026-12-21
+title: Data and credits
+description: Where the public data in this app comes from, and the credits its sources ask for.
+---
+
+This app is not affiliated with and does not represent any government or political entity.
+
+The offices, deadlines, filing rules, election results, records and money figures shown here come from public records. Each source is credited below.
+
+## Data licence and attribution
+
+The compiled data in this bundle is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode. The legal code is also in the file data/LICENSE of the source repository.
+
+- U.S. Census Bureau: https://www2.census.gov/
+- National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
+- Open States: https://open.pluralpolicy.com/
+- The unitedstates project, congress-legislators: https://unitedstates.github.io/
+- U.S. Energy Information Administration: https://www.eia.gov/
+- Internal Revenue Service: https://www.irs.gov/
+- Internal Revenue Service: https://apps.irs.gov/
+- Open States (Plural Policy): https://github.com/
+- Wikimedia Foundation: https://query.wikidata.org/
+- Carlton Northern: https://raw.githubusercontent.com/
+- Office of the Federal Register and U.S. Government Publishing Office: https://www.govinfo.gov/
+- MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1: https://doi.org/
+- MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8: https://doi.org/
+- MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5: https://doi.org/
+- MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1: https://doi.org/
+- MIT Election Data and Science Lab, "2016 and 2018 Primary Precinct Returns", https://github.com/MEDSL/primary-precinct-returns: https://github.com/
+- MIT Election Data and Science Lab, 2022, "Local Precinct-Level Returns 2018", https://doi.org/10.7910/DVN/CHYXUP, Harvard Dataverse, V1: https://doi.org/
+- OpenElections: https://github.com/
+- North Carolina General Assembly: https://www.ncleg.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Federal Election Commission: https://docquery.fec.gov/
+- Federal Election Commission: https://efilingapps.fec.gov/
+- openFEC API: https://api.open.fec.gov/
+- Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov: https://disclosurespreview.house.gov/
+- Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk: https://stjosephmo.api.civicclerk.com/
+- City of Austin Open Data Portal: https://datahub.austintexas.gov/
+- City of Dallas: https://www.dallasopendata.com/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- Virginia Department of Elections: https://apps.elections.virginia.gov/
+- North Carolina State Board of Elections: https://cf.ncsbe.gov/
+- Louisiana Board of Ethics: https://www.ethics.la.gov/
+- U.S. Census Bureau: https://www.census.gov/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Office of the Clerk, U.S. House of Representatives: https://clerk.house.gov/
+- U.S. Senate: https://www.senate.gov/
+- Office of the Federal Register, FederalRegister.gov: https://www.federalregister.gov/
+- U.S. Immigration and Customs Enforcement: https://www.ice.gov/
+- U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
+- Open States: https://data.openstates.org/
+- Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0: https://doi.org/
+- MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
+- California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Massachusetts Office of the Comptroller, CTHRU Statewide Payroll: https://cthru.data.socrata.com/
+- Massachusetts Office of Campaign and Political Finance: https://ocpf2.blob.core.windows.net/
+- North Carolina State Board of Elections: https://s3.amazonaws.com/
+- Washington Secretary of State: https://results.vote.wa.gov/
+- Louisiana Secretary of State: https://voterportal.sos.la.gov/
+- Virginia Department of Elections: https://historical.elections.virginia.gov/
+- Arkansas Secretary of State: https://arkansas.tally-enr.com/
+- Idaho county election clerks, Secretary of State and Office of Information Technology Services: https://the-idaho-map-open-data-idaho.hub.arcgis.com/
+- Idaho Secretary of State: https://voteidaho.gov/
+- North Dakota Secretary of State: https://results.sos.nd.gov/
+- North Dakota Secretary of State: https://resultsnd.sos.nd.gov/
+- South Carolina State Election Commission: https://www.enr-scvotes.org/
+- Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY: https://data.capitol.texas.gov/
+- Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
+- The unitedstates project, images: https://unitedstates.github.io/
+- Library of Congress: https://api.congress.gov/
+- Wikimedia Foundation: https://en.wikipedia.org/
+- Wikimedia Foundation: https://commons.wikimedia.org/
+- Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display): https://data.capitol.texas.gov/
+- Washington Secretary of State, 2026 general election precincts: https://www.sos.wa.gov/
+- Colorado Department of Local Affairs: https://storage.googleapis.com/
+- Arkansas GIS Office: https://gis.arkansas.gov/
+- California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services: https://services1.arcgis.com/
+- Montana State Library: https://gisservice.mt.gov/
+- Oregon State Fire Marshal: https://services.arcgis.com/
+- Oregon Department of Agriculture: https://maps.oda.oregon.gov/
+- RGIS; New Mexico Department of Agriculture: https://services2.arcgis.com/
+- Missouri Department of Natural Resources: https://gis.dnr.mo.gov/
+- North Dakota State Water Commission: https://services1.arcgis.com/
+- Nebraska Public Service Commission: https://gis.ne.gov/
+- Association of Arkansas Counties, 2026 County Government Salary Survey: https://www.arcounties.org/
+- New Hampshire Association of Counties, 2026 County Salary Survey: https://www.nhcounties.org/
+- New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2027 column: https://www.nhcounties.org/
+- New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2028 column: https://www.nhcounties.org/
+- Iowa State Association of Counties, Salary Survey: https://ss.iowacounties.org/
+- Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
+- City of Cambridge: https://data.cambridgema.gov/
+- Macoupin County: https://data.macoupincountyil.gov/
+- California State Controller's Office: https://publicpay.ca.gov/
+- Office of the Clerk, U.S. House of Representatives: https://disclosures-clerk.house.gov/
+- Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives: https://ethics.house.gov/
+- Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/
+- New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
+- NYS Joint Commission on Public Ethics: https://data.ny.gov/
+- NYS Office of Information Technology Services: https://data.ny.gov/
+- Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/
+- Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
+- Multnomah County Elections: https://services5.arcgis.com/
+- U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
+- Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
+- Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- Arizona Secretary of State: https://seethemoney.az.gov/
+- Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
+- Kansas Secretary of State: https://www.kssos.org/
+- Kentucky Registry of Election Finance: https://secure.kentucky.gov/
+- North Dakota Secretary of State: https://cfrs.sos.nd.gov/
+- Utah Lieutenant Governor: https://disclosures.utah.gov/
+- Vermont Secretary of State: https://campaignfinance.vermont.gov/
+- Wisconsin Ethics Commission: https://campaignfinance.wi.gov/
+- Wyoming Secretary of State: https://www.wycampaignfinance.gov/
+- Alabama Secretary of State: https://fcpa.alabamavotes.gov/
+- New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
+- Oklahoma Ethics Commission: https://guardian.ok.gov/
+- Rhode Island Board of Elections: https://ricampaignfinance.com/
+- South Carolina State Ethics Commission: https://ethicsfiling.sc.gov/
+- South Dakota Secretary of State: https://sdcfr.sdsos.gov/
+- New York City Campaign Finance Board: https://www.nyccfb.info/
+- Los Angeles City Ethics Commission: https://data.lacity.org/
+- San Francisco Ethics Commission: https://data.sf.gov/
+- Office of Campaign Finance: https://maps2.dcgis.dc.gov/
+
+## Sources
+
+- [U.S. Census Bureau](https://www2.census.gov/)
+- [National Center for Education Statistics, Common Core of Data](https://nces.ed.gov/)
+- [Open States](https://open.pluralpolicy.com/)
+- [The unitedstates project, congress-legislators](https://unitedstates.github.io/)
+- [U.S. Energy Information Administration](https://www.eia.gov/)
+- [Internal Revenue Service](https://www.irs.gov/)
+- [Internal Revenue Service](https://apps.irs.gov/)
+- [Open States (Plural Policy)](https://github.com/)
+- [Wikimedia Foundation](https://query.wikidata.org/)
+- [Carlton Northern](https://raw.githubusercontent.com/)
+- [Office of the Federal Register and U.S. Government Publishing Office](https://www.govinfo.gov/)
+- [MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1](https://doi.org/)
+- [MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8](https://doi.org/)
+- [MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5](https://doi.org/)
+- [MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1](https://doi.org/)
+- [MIT Election Data and Science Lab, "2016 and 2018 Primary Precinct Returns", https://github.com/MEDSL/primary-precinct-returns](https://github.com/)
+- [MIT Election Data and Science Lab, 2022, "Local Precinct-Level Returns 2018", https://doi.org/10.7910/DVN/CHYXUP, Harvard Dataverse, V1](https://doi.org/)
+- [OpenElections](https://github.com/)
+- [North Carolina General Assembly](https://www.ncleg.gov/)
+- [Federal Election Commission](https://www.fec.gov/)
+- [Federal Election Commission](https://docquery.fec.gov/)
+- [Federal Election Commission](https://efilingapps.fec.gov/)
+- [openFEC API](https://api.open.fec.gov/)
+- [Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov](https://disclosurespreview.house.gov/)
+- [Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk](https://stjosephmo.api.civicclerk.com/)
+- [City of Austin Open Data Portal](https://datahub.austintexas.gov/)
+- [City of Dallas](https://www.dallasopendata.com/)
+- [Washington State Public Disclosure Commission](https://data.wa.gov/)
+- [Texas Ethics Commission](https://prd.tecprd.ethicsefile.com/)
+- [Virginia Department of Elections](https://apps.elections.virginia.gov/)
+- [North Carolina State Board of Elections](https://cf.ncsbe.gov/)
+- [Louisiana Board of Ethics](https://www.ethics.la.gov/)
+- [U.S. Census Bureau](https://www.census.gov/)
+- [Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database](https://voteview.com/)
+- [Office of the Clerk, U.S. House of Representatives](https://clerk.house.gov/)
+- [U.S. Senate](https://www.senate.gov/)
+- [Office of the Federal Register, FederalRegister.gov](https://www.federalregister.gov/)
+- [U.S. Immigration and Customs Enforcement](https://www.ice.gov/)
+- [U.S. Government Publishing Office, GovInfo](https://www.govinfo.gov/)
+- [Open States](https://data.openstates.org/)
+- [Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0](https://doi.org/)
+- [MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20](https://doi.org/)
+- [California Secretary of State](https://campaignfinance.cdn.sos.ca.gov/)
+- [Massachusetts Office of the Comptroller, CTHRU Statewide Payroll](https://cthru.data.socrata.com/)
+- [Massachusetts Office of Campaign and Political Finance](https://ocpf2.blob.core.windows.net/)
+- [North Carolina State Board of Elections](https://s3.amazonaws.com/)
+- [Washington Secretary of State](https://results.vote.wa.gov/)
+- [Louisiana Secretary of State](https://voterportal.sos.la.gov/)
+- [Virginia Department of Elections](https://historical.elections.virginia.gov/)
+- [Arkansas Secretary of State](https://arkansas.tally-enr.com/)
+- [Idaho county election clerks, Secretary of State and Office of Information Technology Services](https://the-idaho-map-open-data-idaho.hub.arcgis.com/)
+- [Idaho Secretary of State](https://voteidaho.gov/)
+- [North Dakota Secretary of State](https://results.sos.nd.gov/)
+- [North Dakota Secretary of State](https://resultsnd.sos.nd.gov/)
+- [South Carolina State Election Commission](https://www.enr-scvotes.org/)
+- [Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY](https://data.capitol.texas.gov/)
+- [Local governments' meeting and vote records, through the Granicus Legistar Web API](https://webapi.legistar.com/)
+- [The unitedstates project, images](https://unitedstates.github.io/)
+- [Library of Congress](https://api.congress.gov/)
+- [Wikimedia Foundation](https://en.wikipedia.org/)
+- [Wikimedia Foundation](https://commons.wikimedia.org/)
+- [Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)](https://data.capitol.texas.gov/)
+- [Washington Secretary of State, 2026 general election precincts](https://www.sos.wa.gov/)
+- [Colorado Department of Local Affairs](https://storage.googleapis.com/)
+- [Arkansas GIS Office](https://gis.arkansas.gov/)
+- [California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services](https://services1.arcgis.com/)
+- [Montana State Library](https://gisservice.mt.gov/)
+- [Oregon State Fire Marshal](https://services.arcgis.com/)
+- [Oregon Department of Agriculture](https://maps.oda.oregon.gov/)
+- [RGIS; New Mexico Department of Agriculture](https://services2.arcgis.com/)
+- [Missouri Department of Natural Resources](https://gis.dnr.mo.gov/)
+- [North Dakota State Water Commission](https://services1.arcgis.com/)
+- [Nebraska Public Service Commission](https://gis.ne.gov/)
+- [Association of Arkansas Counties, 2026 County Government Salary Survey](https://www.arcounties.org/)
+- [New Hampshire Association of Counties, 2026 County Salary Survey](https://www.nhcounties.org/)
+- [New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2027 column](https://www.nhcounties.org/)
+- [New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2028 column](https://www.nhcounties.org/)
+- [Iowa State Association of Counties, Salary Survey](https://ss.iowacounties.org/)
+- [Florida Legislature, Office of Economic and Demographic Research](https://edr.state.fl.us/)
+- [City of Cambridge](https://data.cambridgema.gov/)
+- [Macoupin County](https://data.macoupincountyil.gov/)
+- [California State Controller's Office](https://publicpay.ca.gov/)
+- [Office of the Clerk, U.S. House of Representatives](https://disclosures-clerk.house.gov/)
+- [Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives](https://ethics.house.gov/)
+- [Select Committee on Ethics, U.S. Senate](https://www.ethics.senate.gov/)
+- [New York State Commission on Ethics and Lobbying in Government](https://data.ny.gov/)
+- [NYS Joint Commission on Public Ethics](https://data.ny.gov/)
+- [NYS Office of Information Technology Services](https://data.ny.gov/)
+- [Marion County GIS and Elections (open data, provided as is)](https://services1.arcgis.com/)
+- [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
+- [Multnomah County Elections](https://services5.arcgis.com/)
+- [U.S. Fire Administration, National Fire Department Registry](https://apps.usfa.fema.gov/)
+- [Minnesota Campaign Finance and Public Disclosure Board](https://cfb.mn.gov/)
+- [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
+- [Arizona Secretary of State](https://seethemoney.az.gov/)
+- [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
+- [Kansas Secretary of State](https://www.kssos.org/)
+- [Kentucky Registry of Election Finance](https://secure.kentucky.gov/)
+- [North Dakota Secretary of State](https://cfrs.sos.nd.gov/)
+- [Utah Lieutenant Governor](https://disclosures.utah.gov/)
+- [Vermont Secretary of State](https://campaignfinance.vermont.gov/)
+- [Wisconsin Ethics Commission](https://campaignfinance.wi.gov/)
+- [Wyoming Secretary of State](https://www.wycampaignfinance.gov/)
+- [Alabama Secretary of State](https://fcpa.alabamavotes.gov/)
+- [New Mexico Secretary of State](https://login.cfis.sos.state.nm.us/)
+- [Oklahoma Ethics Commission](https://guardian.ok.gov/)
+- [Rhode Island Board of Elections](https://ricampaignfinance.com/)
+- [South Carolina State Ethics Commission](https://ethicsfiling.sc.gov/)
+- [South Dakota Secretary of State](https://sdcfr.sdsos.gov/)
+- [New York City Campaign Finance Board](https://www.nyccfb.info/)
+- [Los Angeles City Ethics Commission](https://data.lacity.org/)
+- [San Francisco Ethics Commission](https://data.sf.gov/)
+- [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
+
+## Government websites
+
+- [U.S. Census Bureau](https://www2.census.gov/)
+- [National Center for Education Statistics, Common Core of Data](https://nces.ed.gov/)
+- [U.S. Energy Information Administration](https://www.eia.gov/)
+- [Internal Revenue Service](https://www.irs.gov/)
+- [Internal Revenue Service](https://apps.irs.gov/)
+- [Office of the Federal Register and U.S. Government Publishing Office](https://www.govinfo.gov/)
+- [North Carolina General Assembly](https://www.ncleg.gov/)
+- [Federal Election Commission](https://www.fec.gov/)
+- [Federal Election Commission](https://docquery.fec.gov/)
+- [Federal Election Commission](https://efilingapps.fec.gov/)
+- [openFEC API](https://api.open.fec.gov/)
+- [Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov](https://disclosurespreview.house.gov/)
+- [City of Austin Open Data Portal](https://datahub.austintexas.gov/)
+- [Washington State Public Disclosure Commission](https://data.wa.gov/)
+- [Virginia Department of Elections](https://apps.elections.virginia.gov/)
+- [North Carolina State Board of Elections](https://cf.ncsbe.gov/)
+- [Louisiana Board of Ethics](https://www.ethics.la.gov/)
+- [U.S. Census Bureau](https://www.census.gov/)
+- [Office of the Clerk, U.S. House of Representatives](https://clerk.house.gov/)
+- [U.S. Senate](https://www.senate.gov/)
+- [Office of the Federal Register, FederalRegister.gov](https://www.federalregister.gov/)
+- [U.S. Immigration and Customs Enforcement](https://www.ice.gov/)
+- [U.S. Government Publishing Office, GovInfo](https://www.govinfo.gov/)
+- [California Secretary of State](https://campaignfinance.cdn.sos.ca.gov/)
+- [Washington Secretary of State](https://results.vote.wa.gov/)
+- [Louisiana Secretary of State](https://voterportal.sos.la.gov/)
+- [Virginia Department of Elections](https://historical.elections.virginia.gov/)
+- [Idaho Secretary of State](https://voteidaho.gov/)
+- [North Dakota Secretary of State](https://results.sos.nd.gov/)
+- [North Dakota Secretary of State](https://resultsnd.sos.nd.gov/)
+- [Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY](https://data.capitol.texas.gov/)
+- [Library of Congress](https://api.congress.gov/)
+- [Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)](https://data.capitol.texas.gov/)
+- [Washington Secretary of State, 2026 general election precincts](https://www.sos.wa.gov/)
+- [Arkansas GIS Office](https://gis.arkansas.gov/)
+- [Montana State Library](https://gisservice.mt.gov/)
+- [Oregon Department of Agriculture](https://maps.oda.oregon.gov/)
+- [Missouri Department of Natural Resources](https://gis.dnr.mo.gov/)
+- [Nebraska Public Service Commission](https://gis.ne.gov/)
+- [City of Cambridge](https://data.cambridgema.gov/)
+- [Macoupin County](https://data.macoupincountyil.gov/)
+- [California State Controller's Office](https://publicpay.ca.gov/)
+- [Office of the Clerk, U.S. House of Representatives](https://disclosures-clerk.house.gov/)
+- [Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives](https://ethics.house.gov/)
+- [Select Committee on Ethics, U.S. Senate](https://www.ethics.senate.gov/)
+- [New York State Commission on Ethics and Lobbying in Government](https://data.ny.gov/)
+- [NYS Joint Commission on Public Ethics](https://data.ny.gov/)
+- [NYS Office of Information Technology Services](https://data.ny.gov/)
+- [Lane County GIS, election precincts (provided as is, official county publications take precedence)](https://lcgispubags.lanecountyor.gov/)
+- [U.S. Fire Administration, National Fire Department Registry](https://apps.usfa.fema.gov/)
+- [Minnesota Campaign Finance and Public Disclosure Board](https://cfb.mn.gov/)
+- [Iowa Ethics and Campaign Disclosure Board](https://data.iowa.gov/)
+- [Arizona Secretary of State](https://seethemoney.az.gov/)
+- [Arkansas Secretary of State](https://ethics-disclosures.sos.arkansas.gov/)
+- [Kentucky Registry of Election Finance](https://secure.kentucky.gov/)
+- [North Dakota Secretary of State](https://cfrs.sos.nd.gov/)
+- [Utah Lieutenant Governor](https://disclosures.utah.gov/)
+- [Vermont Secretary of State](https://campaignfinance.vermont.gov/)
+- [Wisconsin Ethics Commission](https://campaignfinance.wi.gov/)
+- [Wyoming Secretary of State](https://www.wycampaignfinance.gov/)
+- [Alabama Secretary of State](https://fcpa.alabamavotes.gov/)
+- [Oklahoma Ethics Commission](https://guardian.ok.gov/)
+- [South Carolina State Ethics Commission](https://ethicsfiling.sc.gov/)
+- [South Dakota Secretary of State](https://sdcfr.sdsos.gov/)
+- [San Francisco Ethics Commission](https://data.sf.gov/)
+- [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
+
+## Maps
+
+- [OpenFreeMap](https://openfreemap.org)
+- [OpenMapTiles](https://openmaptiles.org)
+- [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)

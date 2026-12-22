@@ -15,6 +15,8 @@ import type {
 } from '@/features/profile/view-models/person.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { personDepthOf } from '@/lib/view-models/depth';
+import { motion } from '@/ui/motion';
 import { color } from '@/ui/tokens';
 
 import { PersonScreenView } from './person-screen';
@@ -207,7 +209,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(41);
+    expect(Object.keys(FIXTURES)).toHaveLength(50);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -227,10 +229,11 @@ describe('PersonScreenView', () => {
     expect(within(header).queryByRole('img')).toBeNull();
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'Carol Wynn',
+      'Facts',
       'Offices held',
     ]);
     expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
-      'County Treasurer. Since 2019',
+      'County Treasurer · since 2019',
       'Deputy Treasurer. Until 2018',
     ]);
     // The website is the header's one link, shown as its domain.
@@ -367,6 +370,7 @@ describe('PersonScreenView', () => {
     // After the offices held, and named for the person: these are not the person's own posts.
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'Carol Wynn',
+      'Facts',
       'Offices held',
       'Posts that tag Carol Wynn',
     ]);
@@ -400,12 +404,208 @@ describe('PersonScreenView', () => {
     expect(screen.queryByText('No posts tag this person yet.')).toBeNull();
   });
 
-  it('party only where the view-model says so', () => {
+  it('the party of a holder is a word in a tag beside the name', () => {
     setViewport(...COMPACT);
     draw(fixtures.personNoPhoto);
     expect(dataOf(fixtures.personNoPhoto).person.party).toBe('democratic');
-    expect(screen.queryByText('Democratic')).toBeNull();
+    const header = screen.getByTestId('person.header');
+    const tags = within(header).getByTestId('person.party-tags');
+    expect(tags.textContent.trim()).toBe('Democratic');
+    // Nothing says where it was read, so the tag is no target and opens nothing.
+    expect(tags.getAttribute('role')).toBeNull();
+    expect(pressableIds(header)).not.toContain('person.party-tags');
     expect(screen.queryByTestId('person.header-link')).toBeNull();
+  });
+
+  it('the party tag opens the proof sheet', () => {
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    draw(fixtures.personPartyKnown);
+    const header = screen.getByTestId('person.header');
+    const tags = within(header).getByTestId('person.party-tags');
+    expect(tags.getAttribute('role')).toBe('button');
+    expect(nameOf(tags)).toBe('Party: Democratic');
+    expect(tags.textContent.trim()).toBe('Democratic');
+    // The sheet waits for the press.
+    expect(screen.queryByTestId('common.field-proof-sheet')).toBeNull();
+    tags.focus();
+    fireEvent.click(tags);
+    const sheet = screen.getByTestId('common.field-proof-sheet');
+    expect(within(sheet).getByText('Party')).toBeTruthy();
+    expect(within(sheet).getByRole('heading', { name: 'Democratic' })).toBeTruthy();
+    const source = within(sheet).getByRole('link', { name: /wrencounty\.example/u });
+    expect(source.getAttribute('href')).toBe('https://wrencounty.example/officials/roster');
+    expect(sheet.textContent).toContain('Carol Wynn (Democratic), County Treasurer.');
+    expect(sheet.textContent).toContain('Checked Nov 9, 2026');
+    expect(sheet.textContent).toContain('High confidence');
+    // The page has one sheet, whatever opened it.
+    expect(screen.getAllByTestId('common.field-proof-sheet')).toHaveLength(1);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyUp(document, { key: 'Escape' });
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.sheet);
+    });
+    expect(screen.queryByTestId('common.field-proof-sheet')).toBeNull();
+    // Closed, focus is back on the tag that opened it.
+    expect(document.activeElement).toBe(tags);
+    vi.useRealTimers();
+  });
+
+  it('sources that differ: every party is a tag, one line says so, and the sheet names both', () => {
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    draw(fixtures.personPartyConflict);
+    const header = screen.getByTestId('person.header');
+    const tags = within(header).getByTestId('person.party-tags');
+    expect(tags.textContent.trim()).toBe('Democratic Independent');
+    expect(nameOf(tags)).toBe('Party: Democratic and Independent');
+    const note = within(header).getByTestId('person.party-note');
+    expect(note.textContent).toBe('Sources differ on party.');
+    // A plain line: no notice says it, and neither tag is the dashed "not known yet".
+    expect(note.closest('[role="status"], [role="alert"]')).toBeNull();
+    expect(header.textContent).not.toMatch(/not known yet/iu);
+    fireEvent.click(tags);
+    const sheet = screen.getByTestId('common.field-proof-sheet');
+    expect(sheet.textContent).toContain(
+      'These sources disagree. We show both until one is corrected.',
+    );
+    expect(within(sheet).getAllByRole('link')).toHaveLength(2);
+    expect(within(sheet).getByTestId('common.field-proof-sheet-source-1').textContent).toContain(
+      'Democratic',
+    );
+    expect(within(sheet).getByTestId('common.field-proof-sheet-source-2').textContent).toContain(
+      'Independent',
+    );
+    vi.useRealTimers();
+  });
+
+  it('a party word is never a color: every party tag is the same neutral pill', () => {
+    setViewport(...COMPACT);
+    const grounds = new Set<string>();
+    for (const vm of [
+      fixtures.personPartyKnown,
+      fixtures.personPresident,
+      fixtures.personNonpartisanJudge,
+      fixtures.personFusion,
+    ]) {
+      draw(vm);
+      const tags = screen.getByTestId('person.party-tags');
+      const pill = [...tags.querySelectorAll<HTMLElement>('*')].find(
+        (each) => each.style.backgroundColor !== '',
+      );
+      grounds.add(pill?.style.backgroundColor ?? 'none');
+    }
+    expect([...grounds]).toHaveLength(1);
+    expect([...grounds][0]).not.toBe('none');
+    draw(fixtures.personNonpartisanJudge);
+    expect(screen.getByTestId('person.party-tags').textContent.trim()).toBe('Nonpartisan');
+    draw(fixtures.personFusion);
+    expect(screen.getByTestId('person.party-tags').textContent.trim()).toBe(
+      'Democratic, working families',
+    );
+  });
+
+  it('a long party tag stands under the words on a phone and beside the name on a wide screen', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personFusion);
+    const follows = (before: Element, after: Element): boolean =>
+      (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    // On a phone the tag has the card's whole measure, under the followers.
+    expect(
+      follows(screen.getByTestId('person.header-stats'), screen.getByTestId('person.party-tags')),
+    ).toBe(true);
+    setViewport(...EXPANDED);
+    draw(fixtures.personFusion);
+    expect(
+      follows(screen.getByTestId('person.party-tags'), screen.getByTestId('person.header-stats')),
+    ).toBe(true);
+    // A short word stays beside the name on a phone too.
+    setViewport(...COMPACT);
+    draw(fixtures.personPartyKnown);
+    expect(
+      follows(screen.getByTestId('person.party-tags'), screen.getByTestId('person.header-stats')),
+    ).toBe(true);
+  });
+
+  it('the facts group: tiles two to a row, each one tap from its footing', () => {
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    draw(fixtures.personTermEnds);
+    const facts = screen.getByTestId('person.facts');
+    expect(within(facts).getByRole('heading', { level: 2, name: 'Facts' })).toBeTruthy();
+    // After the header and before the offices held.
+    const position = (other: Element): number => facts.compareDocumentPosition(other);
+    expect(
+      position(screen.getByTestId('person.header')) & Node.DOCUMENT_POSITION_PRECEDING,
+    ).not.toBe(0);
+    expect(
+      position(screen.getByTestId('person.seat-county-treasurer-wren')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    expect(nameOf(screen.getByTestId('person.facts-party'))).toBe('Party: Democratic');
+    expect(screen.getByTestId('person.facts-since').textContent).toContain('2019');
+    expect(screen.getByTestId('person.facts-termEnds').textContent).toContain('Jan 4, 2027');
+    const next = screen.getByTestId('person.facts-nextElection');
+    expect(nameOf(next)).toBe('Next election for this seat: Apr 6, 2027');
+    // A tile with a footing is a button; one without is plain.
+    expect(next.getAttribute('role')).toBe('button');
+    expect(screen.getByTestId('person.facts-party').getAttribute('role')).toBe('button');
+    expect(screen.getByTestId('person.facts-since').getAttribute('role')).toBeNull();
+    expect(screen.getByTestId('person.facts-termEnds').getAttribute('role')).toBeNull();
+    fireEvent.click(next);
+    const sheet = screen.getByTestId('common.field-proof-sheet');
+    expect(within(sheet).getByRole('heading', { name: 'Apr 6, 2027' })).toBeTruthy();
+    expect(sheet.textContent).toContain('The general election is April 6, 2027.');
+    expect(
+      within(sheet)
+        .getByRole('link', { name: /wrencounty\.example/u })
+        .getAttribute('href'),
+    ).toBe('https://wrencounty.example/elections/calendar');
+    // Another tile takes the same sheet over.
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.keyUp(document, { key: 'Escape' });
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.sheet);
+    });
+    fireEvent.click(screen.getByTestId('person.facts-party'));
+    expect(
+      within(screen.getByTestId('common.field-proof-sheet')).getByRole('heading', {
+        name: 'Democratic',
+      }),
+    ).toBeTruthy();
+    expect(screen.getAllByTestId('common.field-proof-sheet')).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  it('what no source gives is the dashed tag in its tile, and a seat row says its term', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personOfficeholder);
+    expect(screen.getByTestId('person.facts-termEnds').textContent).toMatch(/not known yet/iu);
+    expect(screen.getByTestId('person.facts-nextElection').textContent).toMatch(/not known yet/iu);
+    draw(fixtures.personTermEnds);
+    expect(screen.getAllByTestId(/^person\.seat-/u).map((row) => nameOf(row))).toEqual([
+      'County Treasurer · since 2019, term ends Jan 4, 2027',
+      'Deputy Treasurer. Until 2018',
+    ]);
+    const row = screen.getByTestId('person.seat-county-treasurer-wren');
+    expect(within(row).getByText('County Treasurer')).toBeTruthy();
+    const term = within(row).getByText('Since 2019 · term ends Jan 4, 2027');
+    // The term wraps on a phone: nothing cuts it at one line.
+    expect(term.style.whiteSpace).not.toBe('nowrap');
+    expect(term.style.textOverflow).toBe('');
+  });
+
+  it('no seat and no race: no facts and no party tag', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personNoCurrentSeat);
+    expect(dataOf(fixtures.personNoCurrentSeat).person.party).toBe('democratic');
+    expect(screen.queryByTestId('person.facts')).toBeNull();
+    expect(screen.queryByTestId('person.party-tags')).toBeNull();
+    expect(screen.queryByText('Democratic')).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Offices held',
+    ]);
   });
 
   it('photo and its credit', () => {
@@ -444,10 +644,27 @@ describe('PersonScreenView', () => {
     expect(nameOf(screen.getByTestId('person.seat-county-treasurer-wren'))).toBe(
       'County Treasurer. Start year not known yet',
     );
-    expect(screen.queryByText('Democratic')).toBeNull();
     expect(screen.queryByTestId('person.header-link')).toBeNull();
+    // The start is said once, by the seat's row: no tile repeats it.
+    expect(screen.queryByTestId('person.facts-since')).toBeNull();
 
     const data = dataOf(fixtures.personAllUnknown);
+    // With no party in any label and no reading of the ballot, no party is drawn or guessed.
+    const noParty = { ...data.person.partyLabel, kind: 'unknown' as const, key: null };
+    const person = {
+      ...data.person,
+      partyLabel: noParty,
+      seats: data.person.seats.map((each) => ({ ...each, partyLabel: noParty })),
+    };
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, person, depth: personDepthOf(person) },
+    });
+    expect(screen.queryByText('Democratic')).toBeNull();
+    expect(screen.queryByTestId('person.party-tags')).toBeNull();
+    expect(screen.queryByTestId('person.facts-party')).toBeNull();
     draw({
       status: 'ready',
       refreshing: false,
@@ -598,6 +815,7 @@ describe('Funding on the person page', () => {
     // Its heading is one more level 2 heading of the page, after "Offices held".
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'Carol Wynn',
+      'Facts',
       'Offices held',
       'Funding',
     ]);
@@ -658,6 +876,7 @@ describe('Funding on the person page', () => {
     // Nothing is kept for it: the page ends with the offices held, as before.
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'Carol Wynn',
+      'Facts',
       'Offices held',
     ]);
     // A page whose Funding is on with no section to draw keeps no room for one either.
@@ -749,6 +968,7 @@ describe('The Record on the person page', () => {
     // Each under its own level 2 heading, in that order.
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'Carol Wynn',
+      'Facts',
       'Offices held',
       'Record',
       'Funding',
@@ -817,6 +1037,7 @@ describe('The Record on the person page', () => {
     expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'Carol Wynn',
+      'Facts',
       'Offices held',
       'Record',
     ]);
@@ -831,6 +1052,7 @@ describe('The Record on the person page', () => {
     expect(screen.queryAllByTestId(/^record\./u)).toEqual([]);
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'Carol Wynn',
+      'Facts',
       'Offices held',
     ]);
     // A page whose Record is on with no section to draw keeps no room for one either.
@@ -1726,5 +1948,167 @@ describe('The candidate profile', () => {
     draw(fixtures.personUnclaimed);
     const title = screen.getByRole('heading', { level: 1, name: 'Carol Wynn' });
     expect(screen.getByTestId('person.header').contains(title)).toBe(false);
+  });
+});
+
+describe('On your issues and the campaign links', () => {
+  /** True when `after` stands later on the page than `before`. */
+  function follows(before: Element, after: Element): boolean {
+    return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  const QUOTE = 'Fixture words on keeping assessments fair for renters.';
+
+  it('a summary opens its quotes', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personPositions);
+    // The group stands after the facts and before the offices held, under its own heading.
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Facts',
+      'On your issues',
+      'Offices held',
+    ]);
+    const group = screen.getByTestId('person.positions');
+    expect(follows(screen.getByTestId('person.facts'), group)).toBe(true);
+    const [firstSeat] = screen.getAllByTestId(/^person\.seat-/u);
+    expect(firstSeat !== undefined && follows(group, firstSeat)).toBe(true);
+    // One summary to an issue, the starred one first.
+    const ids = ['property-taxes', 'rent-housing', 'corporate-subsidies'].map(
+      (issue) => `person.position-${issue}`,
+    );
+    const [taxes, housing, breaks] = ids.map((id) => within(group).getByTestId(id));
+    if (taxes === undefined || housing === undefined || breaks === undefined) {
+      throw new Error('the group draws three summaries');
+    }
+    expect(follows(taxes, housing)).toBe(true);
+    expect(follows(housing, breaks)).toBe(true);
+    expect(within(housing).getByText('Housing costs')).toBeTruthy();
+    expect(
+      within(housing).getByText('Voted for each of the 3 fixture resolutions on this issue.'),
+    ).toBeTruthy();
+    expect(within(housing).getByText('Based on 3 votes and 1 statement.')).toBeTruthy();
+    expect(
+      within(housing).getByText('Summarized by an AI model from the record. Medium confidence.'),
+    ).toBeTruthy();
+    expect(within(taxes).getByText('Written from the record by a fixed rule.')).toBeTruthy();
+    // The words a summary rests on are closed at first, behind one quiet button.
+    expect(screen.queryByText(new RegExp(QUOTE, 'u'))).toBeNull();
+    const button = screen.getByTestId('person.position-rent-housing-quotes');
+    expect(nameOf(button)).toBe('What it is based on');
+    expect(button.getAttribute('role') ?? button.tagName.toLowerCase()).toBe('button');
+    fireEvent.click(button);
+    expect(within(housing).getByText(`“${QUOTE}”`)).toBeTruthy();
+    expect(within(housing).getByText('Statement, Oct 1, 2026')).toBeTruthy();
+    const page = screen.getByTestId('person.position-rent-housing-quote-1');
+    expect(page.getAttribute('href')).toBe('https://example.test/fixture-words/carol-wynn');
+    expect(page.getAttribute('target')).toBe('_blank');
+    expect(nameOf(page)).toBe('example.test, opens in your browser');
+    // Pressed again, they close. A summary that quotes nothing has no button to press.
+    fireEvent.click(screen.getByTestId('person.position-rent-housing-quotes'));
+    expect(screen.queryByText(`“${QUOTE}”`)).toBeNull();
+    expect(screen.queryByTestId('person.position-property-taxes-quotes')).toBeNull();
+    expect(screen.queryByTestId('person.position-corporate-subsidies-quotes')).toBeNull();
+  });
+
+  it('a summary is the same card whoever wrote it, and never a verdict', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personPositions);
+    const model = screen.getByTestId('person.position-corporate-subsidies');
+    const rule = screen.getByTestId('person.position-property-taxes');
+    // The same lines in the same type, on the same card: only the words differ.
+    const typeOf = (root: Element): string[] =>
+      [...root.querySelectorAll('[dir="auto"]')].map((each) => (each as HTMLElement).style.cssText);
+    expect(typeOf(model)).toEqual(typeOf(rule));
+    expect(model.parentElement?.style.cssText).toBe(rule.parentElement?.style.cssText);
+    // Nothing in the group judges: no tag, and no word of support or opposition.
+    const group = screen.getByTestId('person.positions');
+    expect(group.textContent).not.toMatch(/\b(supports?|opposes?|for it|against it)\b/iu);
+    expect(group.querySelectorAll('[role="img"]')).toHaveLength(0);
+  });
+
+  it('with nothing to summarize the group says so once, and switched off it is not drawn', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personPositionsNone);
+    const group = screen.getByTestId('person.positions');
+    expect(within(group).getByRole('heading', { level: 2, name: 'On your issues' })).toBeTruthy();
+    expect(screen.getByTestId('person.positions-none').textContent).toBe(
+      'No summary yet: there are no votes, bills or statements on your issues to summarize.',
+    );
+    expect(screen.queryAllByTestId(/^person\.position-/u)).toEqual([]);
+    // No summaries sent: no heading and no room kept.
+    draw(fixtures.personOfficeholder);
+    expect(dataOf(fixtures.personOfficeholder).positions).toBeNull();
+    expect(screen.queryByTestId('person.positions')).toBeNull();
+    expect(screen.queryByText('On your issues')).toBeNull();
+  });
+
+  it("the campaign's own pages are plain links under the header's actions", () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personSupportLinks);
+    const header = screen.getByTestId('person.header');
+    const block = screen.getByTestId('person.support');
+    // In the header's card, after its words and its actions.
+    expect(header.parentElement?.contains(block)).toBe(true);
+    expect(follows(header, block)).toBe(true);
+    const campaign = 'https://example.test/fixture-campaign/carol-wynn';
+    const expected = [
+      ['person.support-site', 'Campaign site', campaign],
+      ['person.support-donate', "Donate on the campaign's site", `${campaign}/donate`],
+      ['person.support-volunteer', 'Volunteer with the campaign', `${campaign}/volunteer`],
+    ] as const;
+    for (const [id, words, href] of expected) {
+      const link = within(block).getByTestId(id);
+      expect(link.textContent, id).toBe(words);
+      expect(link.getAttribute('role'), id).toBe('link');
+      expect(link.getAttribute('href'), id).toBe(href);
+      expect(link.getAttribute('target'), id).toBe('_blank');
+      expect(link.getAttribute('rel'), id).toContain('noopener');
+      expect(nameOf(link), id).toBe(`${words}, opens in your browser`);
+    }
+    // Each with the site it opens, then where the links were read and when, with that page.
+    expect(within(block).getAllByText('example.test')).toHaveLength(3);
+    expect(within(block).getByText('Links from public records, checked Nov 9, 2026.')).toBeTruthy();
+    const source = within(block).getByTestId('person.support-source-1');
+    expect(source.textContent).toBe('Source: example.test');
+    expect(source.getAttribute('href')).toBe(
+      'https://example.test/fixture-state-finance/carol-wynn',
+    );
+    // The block reads as words apart, not run together.
+    expect(block.textContent).toContain('Campaign site example.test');
+    expect(block.textContent).toContain('2026. Source: example.test');
+    // A person whose campaign publishes none has no block.
+    draw(fixtures.personUnclaimed);
+    expect(screen.queryByTestId('person.support')).toBeNull();
+  });
+
+  it("a claimed profile's own Donate and Volunteer are not offered twice", () => {
+    setViewport(...COMPACT);
+    const base = dataOf(fixtures.personClaimed);
+    const link = (url: string | null): NonNullable<PersonReadyData['support']>['site'] =>
+      url === null
+        ? null
+        : {
+            url,
+            host: 'example.test',
+            sourceKind: 'campaign_site',
+            sourceUrl: url,
+            checkedAt: '2026-11-09T12:00:00.000Z',
+            reachable: true,
+          };
+    draw(
+      withData(fixtures.personClaimed, {
+        support: {
+          site: link(base.person.website),
+          donate: link(base.person.donateUrl),
+          volunteer: link(base.person.volunteerUrl),
+        },
+      }),
+    );
+    // The header's link and its two buttons stay as they are, and nothing repeats them.
+    expect(screen.getByTestId('person.donate')).toBeTruthy();
+    expect(screen.getByTestId('person.volunteer')).toBeTruthy();
+    expect(screen.getByTestId('person.website')).toBeTruthy();
+    expect(screen.queryByTestId('person.support')).toBeNull();
   });
 });

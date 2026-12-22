@@ -17,6 +17,7 @@ import { useShareMenu } from '@/lib/share-menu';
 import type { ItemMenu } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { runStateFor } from '@/lib/view-models/run-state';
+import type { WinPartKey } from '@/lib/view-models/win.types';
 import { links } from '@/platform/links';
 
 import { useOfficePostPages } from '../data/office-posts';
@@ -48,14 +49,31 @@ function pageMenu(onShare: () => void): ItemMenu {
 const NO_RUNNERS: readonly PublicDeclarationView[] = [];
 
 /** What the viewer chose on this office's page; it starts over when the slug changes. */
-type Choice = { slug: string; issueId: string | null; showAll: boolean };
+type Choice = {
+  slug: string;
+  issueId: string | null;
+  showAll: boolean;
+  openPart: WinPartKey | null;
+  openPerson: string | null;
+};
 
 /** SCR-office-slug. */
 export function useOfficeViewModel(slug: string): OfficeViewModel {
-  const [choice, setChoice] = useState<Choice>({ slug, issueId: null, showAll: false });
+  const [choice, setChoice] = useState<Choice>({
+    slug,
+    issueId: null,
+    showAll: false,
+    openPart: null,
+    openPerson: null,
+  });
   const ownChoice = choice.slug === slug;
   const issueId = ownChoice ? choice.issueId : null;
   const showAll = ownChoice && choice.showAll;
+  const openPart = ownChoice ? choice.openPart : null;
+  const openPerson = ownChoice ? choice.openPerson : null;
+  const choose = (next: Partial<Omit<Choice, 'slug'>>): void => {
+    setChoice({ slug, issueId, showAll, openPart, openPerson, ...next });
+  };
 
   const office = useOffice(slug, issueId);
   const issues = useIssues();
@@ -158,10 +176,17 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     // A row offers the follow only to a signed-in viewer (buildCandidates).
     onToggleFollowPerson: toggleFollowPerson,
     onShowAll: () => {
-      setChoice({ slug, issueId, showAll: true });
+      choose({ showAll: true });
     },
     onSelectIssue: (id: string) => {
-      setChoice({ slug, issueId: id, showAll });
+      choose({ issueId: id });
+    },
+    // One part and one row open at a time; pressing the open one closes it.
+    onTogglePart: (key: WinPartKey) => {
+      choose({ openPart: openPart === key ? null : key });
+    },
+    onTogglePerson: (personId: string) => {
+      choose({ openPerson: openPerson === personId ? null : personId });
     },
     onOpenSource: (url: string) => {
       void links.openExternal(url);
@@ -215,6 +240,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
           signedIn,
           allCandidates: candidates.items,
           fieldReport: report,
+          open: { part: openPart, person: openPerson },
           declaredRunners,
           callbacks,
         }),

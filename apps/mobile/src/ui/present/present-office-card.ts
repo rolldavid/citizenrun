@@ -16,8 +16,8 @@ import type { ClosingInput } from '@/ui/components/deadline-line';
 import type { OfficeCardProps } from '@/ui/components/office-card';
 
 import { issueShortName } from './issue-short-name';
+import { officePayMaximum, officeWinLine, WIN_LINE_BUDGET } from './office-row-parts';
 import { deadlineDate } from './present-deadline-block';
-import { presentLastResult } from './present-last-result';
 import { presentRunSlot } from './present-run-slot';
 
 /** What a card's caller knows that the office entry does not hold. */
@@ -117,8 +117,40 @@ function closingLine(office: OfficeSummary, t: TFunction, ctx: CardContext): str
   );
 }
 
-/** What it costs to file and to run; null when the fee is not known. The cost to run is always an estimate. */
+/** The pay of an office known only as its maximum, as a sentence; null when the pay is known or no maximum is. */
+function payMaximumSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const max = officePayMaximum(office);
+  if (max === null) {
+    return null;
+  }
+  const amount = formatMoney(max.cents, ctx.locale);
+  switch (max.period) {
+    case 'year':
+      return t('cards:deal.payUpToYear', { amount });
+    case 'month':
+      return t('cards:deal.payUpToMonth', { amount });
+    case 'meeting':
+      return t('cards:deal.payUpToMeeting', { amount });
+    case 'day':
+      return t('cards:deal.payUpToDay', { amount });
+    default:
+      return assertNever(max.period);
+  }
+}
+
+/**
+ * The cost line: the most the law lets the office pay, where that is all that is known of the pay,
+ * then what it costs to file and to run. Null when neither is known.
+ */
 function costLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
+  const parts = [payMaximumSentence(office, t, ctx), filingCostLine(office, t, ctx)].filter(
+    (part): part is string => part !== null,
+  );
+  return parts.length === 0 ? null : parts.join(' ');
+}
+
+/** What it costs to file and to run; null when the fee is not known. The cost to run is always an estimate. */
+function filingCostLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
   const { filingFeeCents, costToRunCents, signaturesRequired } = office;
   if (filingFeeCents === null) {
     return null;
@@ -153,10 +185,15 @@ function sourceText(confidence: Confidence | null, t: TFunction): string {
   }
 }
 
-/** The lowest confidence among the proofs the card's canvas shows: pay and the filing deadline. */
+/**
+ * The lowest confidence among the proofs the card's canvas shows: pay, or its maximum where that
+ * stands in the pay's place, and the filing deadline.
+ */
 function lowestConfidence(office: OfficeSummary): Confidence | null {
   const proofs = [
-    office.fieldMeta.payAnnualCents ?? office.fieldMeta.payAmountCents,
+    officePayMaximum(office) === null
+      ? (office.fieldMeta.payAnnualCents ?? office.fieldMeta.payAmountCents)
+      : office.fieldMeta.payMaxCents,
     office.fieldMeta.filingDeadline,
   ];
   let lowest: Confidence | null = null;
@@ -173,7 +210,7 @@ function lowestConfidence(office: OfficeSummary): Confidence | null {
 
 /**
  * C-OfficeCard's props for an office in a list or the feed: the header's two lines, the action
- * row, the two meters once the office is scored, the closing line, the last result, the cost line
+ * row, the two meters once the office is scored, the closing line, the win line, the cost line
  * and the source row. The caller builds the canvas and fills `card`.
  */
 export function presentOfficeCard(
@@ -220,7 +257,7 @@ export function presentOfficeCard(
       ? meter(t('office:meter.impactName'), office.impact, impactPhrase(office, t))
       : null,
     closingLine: closingLine(office, t, ctx),
-    resultLine: presentLastResult(office, t, ctx),
+    winLine: officeWinLine(office, t, ctx, WIN_LINE_BUDGET.card),
     costLine: costLine(office, t, ctx),
     source: {
       confidence,

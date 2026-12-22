@@ -1,14 +1,23 @@
+import type { OfficeSummary } from '@citizenrun/shared';
+import { winLineText } from '@citizenrun/shared/win-path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   FIXTURE_CTX,
   FIXTURE_OFFICE,
   RUN_AGAINST_FIXTURES,
+  runAgainstHolderNonpartisan,
+  runAgainstHolderParty,
+  runAgainstPayUpTo,
+  runAgainstPresident,
 } from '../__fixtures__/office.fixtures.ts';
-import { setStrictGlyphs } from '../layout-text.ts';
+import { CANVAS } from '../canvas.ts';
+import { measureText, setStrictGlyphs } from '../layout-text.ts';
+import { runAgainstFitProblems } from '../regions/fit.ts';
 import { dataOf, deadlineOn, modelOf, officeWith, t } from '../regions/testing/support.ts';
 import { officeSourceLines } from '../text/source-line.ts';
 import { runForKicker } from './office-text.ts';
-import { altText, altTextSentences, buildRunAgainstModel } from './run-against.ts';
+import { altText, altTextSentences, buildRunAgainstModel, WIN_LINE_STYLE } from './run-against.ts';
+import type { RunAgainstData } from './run-against.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
@@ -59,6 +68,7 @@ describe('buildRunAgainstModel', () => {
         },
       ],
       sources: [PAY_LINE, FILING_LINE],
+      winLine: null,
     });
   });
 
@@ -173,6 +183,140 @@ describe('buildRunAgainstModel', () => {
   });
 });
 
+/** An invented card line: an unopposed win, the turnout, the votes to win and the way onto the ballot. */
+const CIVIC_LINE: OfficeSummary['winLine'] = {
+  result: { kind: 'unopposed', year: 2024, certified: true },
+  turnout: { rateBp: 3100, baseKind: 'registered' },
+  votes: { votesToWin: 2100, estimated: true },
+  ballot: {
+    deadline: { date: '2026-11-27', time: '17:00', timezone: 'America/Los_Angeles' },
+    feeCents: 5000,
+    signatures: 0,
+  },
+  money: null,
+  record: null,
+  notKnown: [],
+};
+
+const WIN_PROOF = {
+  sourceUrl: 'https://example.test/fixture-source',
+  checkedAt: '2026-11-09T15:00:00.000Z',
+};
+
+/** The same line with the holder's money and record clauses, as the API sends them. */
+const MONEY_RECORD_LINE: OfficeSummary['winLine'] = {
+  ...CIVIC_LINE,
+  money: {
+    personId: '01890000-0000-7000-8000-000000000b01',
+    name: 'Dana Okafor',
+    cycle: 2026,
+    totalReceiptsCents: 15_200_000,
+    largestKind: 'individuals',
+    benchmarkCents: 9_800_000,
+    proof: WIN_PROOF,
+  },
+  record: {
+    personId: '01890000-0000-7000-8000-000000000b01',
+    name: 'Dana Okafor',
+    issueId: 'rent-housing',
+    topicName: 'Housing costs',
+    listedCount: 7,
+    latest: {
+      kind: 'vote',
+      identifier: 'Fixture Ord. 2026-14',
+      option: 'yes',
+      date: '2026-01-08',
+      itemUrl: 'https://example.test/fixture-roll-call-2026-14',
+    },
+    proof: WIN_PROOF,
+  },
+};
+
+const SEPARATOR = ' · ';
+
+function winLineOf(winLine: OfficeSummary['winLine']): string | null | undefined {
+  return modelOf(dataOf(officeWith({ winLine }))).winLine;
+}
+
+describe('the win line', () => {
+  it('the win line under the holder block', () => {
+    // The clauses the API sends, worded by L-win-path, as far as one line of the measure holds.
+    const short = winLineOf({ ...CIVIC_LINE, turnout: null, ballot: null });
+    expect(short).toBe('Unopposed in 2024 · About 2,100 votes to win');
+    expect(short).toBe(
+      winLineText({ ...CIVIC_LINE, turnout: null, ballot: null }, 1, t, FIXTURE_CTX.locale),
+    );
+    // Nothing else of the model changes with it.
+    const { winLine: _line, ...withLine } = modelOf(
+      dataOf(officeWith({ winLine: { ...CIVIC_LINE, turnout: null, ballot: null } })),
+    );
+    const { winLine: _none, ...without } = modelOf(RUN_AGAINST_FIXTURES.known);
+    expect(withLine).toEqual(without);
+    // The money clause is drawn as it is sent, where the line has room for it.
+    const { money } = MONEY_RECORD_LINE;
+    expect(
+      winLineOf({
+        ...MONEY_RECORD_LINE,
+        result: null,
+        turnout: null,
+        votes: null,
+        ballot: null,
+        record: null,
+        money: money === null ? null : { ...money, benchmarkCents: null },
+      }),
+    ).toBe('Dana Okafor raised $152,000');
+  });
+
+  it('a long line leaves out whole clauses from the end', () => {
+    const whole = winLineText(MONEY_RECORD_LINE, 1, t, FIXTURE_CTX.locale) ?? '';
+    const clauses = whole.split(SEPARATOR);
+    const drawn = winLineOf(MONEY_RECORD_LINE) ?? '';
+    const kept = drawn.split(SEPARATOR);
+    expect(measureText(whole, WIN_LINE_STYLE)).toBeGreaterThan(CANVAS.measure);
+    expect(measureText(drawn, WIN_LINE_STYLE)).toBeLessThanOrEqual(CANVAS.measure);
+    // What is drawn is the line's first clauses, each whole: nothing is cut and nothing reordered.
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept).toEqual(clauses.slice(0, kept.length));
+    expect(drawn).not.toMatch(/…|\.\.\./u);
+    // One more clause would leave the measure.
+    const next = clauses.slice(0, kept.length + 1).join(SEPARATOR);
+    expect(measureText(next, WIN_LINE_STYLE)).toBeGreaterThan(CANVAS.measure);
+    // A clause too wide to stand alone leaves the canvas without a line: it is never cut to fit.
+    const wide = winLineOf({
+      ...MONEY_RECORD_LINE,
+      result: null,
+      turnout: null,
+      votes: null,
+      ballot: null,
+      money: null,
+      record:
+        MONEY_RECORD_LINE.record === null
+          ? null
+          : {
+              ...MONEY_RECORD_LINE.record,
+              topicName: 'Property taxes, fair assessment and the county appraisal district',
+            },
+    });
+    expect(wide).toBeNull();
+  });
+
+  it('no win line draws nothing', () => {
+    // Every clause null: the model has no line.
+    expect(modelOf(RUN_AGAINST_FIXTURES.known).winLine).toBeNull();
+    expect(
+      winLineOf({
+        ...CIVIC_LINE,
+        result: null,
+        turnout: null,
+        votes: null,
+        ballot: null,
+      }),
+    ).toBeNull();
+    // Money and record sent null are never drawn.
+    expect(winLineOf(CIVIC_LINE)).not.toMatch(/raised|Voted/u);
+  });
+});
+
 describe('altText', () => {
   it('alt text sentences', () => {
     expect(altText(RUN_AGAINST_FIXTURES.known, t, FIXTURE_CTX)).toBe(KNOWN_ALT);
@@ -219,7 +363,9 @@ describe('altText', () => {
     expect(altTextSentences(RUN_AGAINST_FIXTURES.lowConfidence, t, FIXTURE_CTX)[2]).toBe(
       'Pays about $52,900 a year.',
     );
-    expect(sentences({ featuredHolderSince: null })[1]).toBe('Held by Carol Wynn.');
+    // The fixture seat is on a nonpartisan ballot: without a year the canvas says so, and so does this.
+    expect(sentences({ featuredHolderSince: null })[1]).toBe('Carol Wynn, Nonpartisan, holds it.');
+    expect(sentences({ featuredHolderSince: null, partisan: null })[1]).toBe('Held by Carol Wynn.');
     expect(
       sentences({
         payAnnualCents: null,
@@ -256,5 +402,106 @@ describe('altText', () => {
     expect(sentences({ filingDeadline: null, filingStatus: 'no_election' }).at(-1)).toBe(
       'No election is scheduled.',
     );
+  });
+});
+
+describe('the depth cases', () => {
+  const sentencesOf = (data: RunAgainstData): string[] => altTextSentences(data, t, FIXTURE_CTX);
+  /** The data of a fixture with its office changed. */
+  const withOffice = (
+    data: RunAgainstData,
+    overrides: Partial<RunAgainstData['office']>,
+  ): RunAgainstData => ({ ...data, office: { ...data.office, ...overrides } });
+
+  it('alt text names the party', () => {
+    // Where the canvas's holder line names the party, the holder sentence does, in the same words.
+    const noYear = withOffice(runAgainstHolderParty, { featuredHolderSince: null });
+    expect(modelOf(noYear).top.holder?.line2).toBe('Democratic · holder');
+    expect(sentencesOf(noYear)[1]).toBe('Carol Wynn, Democratic, holds it.');
+
+    const green: RunAgainstData['office']['featuredHolderParty'] = {
+      kind: 'party',
+      key: 'green',
+      name: 'Green',
+      lines: [],
+      sourceUrl: 'https://elections.wrencounty.example/roster',
+      asOf: '2026-11-09',
+      stale: false,
+      conflict: false,
+    };
+    const withYear = withOffice(runAgainstHolderParty, { featuredHolderParty: green });
+    expect(modelOf(withYear).top.holder?.line2).toBe('Green · holder since 2019');
+    expect(sentencesOf(withYear)[1]).toBe('Carol Wynn, Green, has held it since 2019.');
+
+    // Where the line has no room for the party, neither names it.
+    expect(modelOf(runAgainstHolderParty).top.holder?.line2).toBe('holder since 2019');
+    expect(sentencesOf(runAgainstHolderParty)[1]).toBe('Held by Carol Wynn since 2019.');
+    expect(modelOf(runAgainstHolderNonpartisan).top.holder?.line2).toBe('holder since 2019');
+    expect(sentencesOf(runAgainstHolderNonpartisan)[1]).toBe('Held by Carol Wynn since 2019.');
+    // A party that sources differ on is said on the page only.
+    const disputed = withOffice(noYear, { featuredHolderParty: { ...green, conflict: true } });
+    expect(sentencesOf(disputed)[1]).toBe('Held by Carol Wynn.');
+  });
+
+  it('a pay known only as its maximum', () => {
+    const model = modelOf(runAgainstPayUpTo);
+    expect(model.big).toEqual({
+      kind: 'figure',
+      value: '$12,000',
+      aboutWord: 'up to',
+      caption: 'a year · about 20 hours a week',
+    });
+    expect(model.facts.map((fact) => fact.label)).toEqual(['Votes to win', 'Days to file']);
+    expect(runAgainstFitProblems(model)).toEqual([]);
+    expect(sentencesOf(runAgainstPayUpTo)[2]).toBe('Pays up to $12,000 a year.');
+    const perMeeting = withOffice(runAgainstPayUpTo, {
+      payMaxCents: 15000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: null,
+    });
+    expect(modelOf(perMeeting).big).toMatchObject({ value: '$150', aboutWord: 'up to' });
+    expect(sentencesOf(perMeeting)[2]).toBe('Pays up to $150 a meeting.');
+    expect(sentencesOf(withOffice(perMeeting, { payMaxPeriod: 'month' }))[2]).toBe(
+      'Pays up to $150 a month.',
+    );
+    expect(sentencesOf(withOffice(perMeeting, { payMaxPeriod: 'day' }))[2]).toBe(
+      'Pays up to $150 per day of service.',
+    );
+  });
+
+  it("president's figure", () => {
+    // With the pay not known the votes take the figure tile: the electoral count under its words.
+    const noPay = withOffice(runAgainstPresident, {
+      payAnnualCents: null,
+      payKind: null,
+      payAmountCents: null,
+      payPeriod: null,
+      fieldMeta: {},
+    });
+    const model = modelOf(noPay);
+    expect(model.big).toEqual({
+      kind: 'figure',
+      value: '270',
+      aboutWord: null,
+      caption: 'electoral votes win it',
+    });
+    expect(model.facts[0]).toMatchObject({ kind: 'phrase', label: 'Pay' });
+    expect(runAgainstFitProblems(model, { kickerHoldsData: true })).toEqual([]);
+    expect(sentencesOf(noPay)).toContain('270 electoral votes win it.');
+    expect(sentencesOf(noPay)).not.toContain('Votes to win not known yet.');
+
+    // The President's pay is known, so the pay is the figure and the votes are a fact. A fact
+    // tile's label has no room for the catalog's words, so the tile keeps the votes to win: the
+    // canvas never draws a line cut, and the alt text says what the canvas shows.
+    const president = modelOf(runAgainstPresident);
+    expect(president.big).toMatchObject({ value: '$400,000', caption: 'a year · full time' });
+    expect(president.facts[0]).toEqual({
+      kind: 'phrase',
+      phrase: 'not known yet',
+      label: 'Votes to win',
+      dateLine: null,
+    });
+    expect(runAgainstFitProblems(president, { kickerHoldsData: true })).toEqual([]);
+    expect(sentencesOf(runAgainstPresident)).toContain('Votes to win not known yet.');
   });
 });

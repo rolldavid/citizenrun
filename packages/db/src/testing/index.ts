@@ -134,3 +134,9 @@ export {
 } from './money-surface-fixture.ts';
 export type { MoneySurfaceFixture } from './money-surface-fixture.ts';
 export * from './m16-bundles.ts';
+export { fixtureFiling, stageFilings, zzElection } from '../bundle/match.fixtures.ts';
+export type {
+  FixtureFilingOverrides,
+  ZzElection,
+  ZzElectionOptions,
+} from '../bundle/match.fixtures.ts';

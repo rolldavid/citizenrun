@@ -41,6 +41,8 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per source row of the sources section. */
   sourcesOpen: 'office.sources-open',
   sourcesSheet: 'office.sources-sheet',
+  /** Base: one id per wash panel that opens its figure's footing. */
+  proofOpen: 'office.proof-open',
   /** Around the words that say how complete the record is, in the head of the sources section. */
   recordMark: 'office.record-mark',
   /** Base: one id per power. */
@@ -73,6 +75,16 @@ export const OFFICE_TEST_IDS = {
   postsMore: 'office.posts-more',
   stepsOpen: 'office.steps-open',
   stepsSheet: 'office.steps-sheet',
+  /** The next step onto the ballot, under the filing tiles. */
+  runNextStep: 'office.run-next-step',
+  /** Base: one id per step of the steps sheet, by its place from 1. */
+  runStep: 'office.run-step',
+  /** Around the reports due after filing: their head and their rows. */
+  afterFiling: 'office.after-filing',
+  /** Base: one id per report due after filing, by its place from 1. */
+  obligation: 'office.obligation',
+  /** Around the holder's record in the Impact panel. */
+  impactRecord: 'office.impact-record',
   reportOpen: 'office.report-open',
   reportSheet: 'office.report-sheet',
   reportField: 'office.report-field',

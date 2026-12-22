@@ -53,6 +53,8 @@ export const JOB_NAMES = [
   // m8
   'filings.poll',
   'filings.match',
+  // m9
+  'sitemap.build',
   // m14
   'money.poll',
   'money.load',
@@ -122,6 +124,7 @@ export const JOB_POLICIES = {
   'partitions.ensure': 'stately',
   'filings.poll': 'singleton',
   'filings.match': 'singleton',
+  'sitemap.build': 'stately',
   'money.poll': 'singleton',
   'money.load': 'singleton',
   'record-reports.export': 'stately',
@@ -505,6 +508,7 @@ export const JOB_PAYLOADS = {
   'filings.poll': Empty,
   // approved: the bundle's load was approved by an admin, so the new-candidacy hold is skipped.
   'filings.match': z.object({ bundleId: Id, approved: z.boolean() }).strict(),
+  'sitemap.build': Empty,
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
   'record-reports.export': Empty,

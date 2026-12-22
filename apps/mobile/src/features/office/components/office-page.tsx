@@ -12,6 +12,7 @@ import { OfficeBudget } from '@/features/office/components/office-budget';
 import { OfficeControls } from '@/features/office/components/office-controls';
 import { OfficeDeal } from '@/features/office/components/office-deal';
 import { OfficeEffort } from '@/features/office/components/office-effort';
+import { OfficeElectoral } from '@/features/office/components/office-electoral';
 import { OfficeFiling } from '@/features/office/components/office-filing';
 import { OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
@@ -25,6 +26,7 @@ import { OfficeResults } from '@/features/office/components/office-results';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OfficeSheets } from '@/features/office/components/office-sheets';
 import { OfficeSources } from '@/features/office/components/office-sources';
+import { OfficeWin } from '@/features/office/components/office-win';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
 import { presentActions } from '@/features/office/components/present-office';
@@ -165,6 +167,7 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   const controls = useRef<ViewInstance>(null);
   const holders = useRef<ViewInstance>(null);
   const filing = useRef<ViewInstance>(null);
+  const win = useRef<ViewInstance>(null);
   const shortcuts = [
     { id: 'controls', icon: 'layers', target: controls, label: t('office:jump.controls') },
     { id: 'holders', icon: 'people', target: holders, label: t('office:jump.holders') },
@@ -196,8 +199,16 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
     [scrollToBlock],
   );
 
+  // The deal's votes sentence lands on the block that says what winning takes.
+  const openWin = useCallback((): void => {
+    if (win.current !== null) focusTarget(win.current);
+    scrollToBlock('win');
+  }, [scrollToBlock]);
+
   const { data, stale } = vm;
   const { office } = data;
+  // An office whose every part is switched off has no such block.
+  const hasWin = data.win.parts.length > 0;
   const block = { data, t, ctx };
   const lean = presentLean(office, t);
   const compact = layout.breakpoint === 'compact';
@@ -254,12 +265,22 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
                 />
               ))}
             </View>
-            <OfficeDeal {...block} onOpenPanel={openPanel} />
+            <OfficeDeal {...block} onOpenPanel={openPanel} onOpenWin={hasWin ? openWin : null} />
           </Block>
-          <Block id="where" enter={3} style={SECTION} onPlace={place}>
+          {data.depth.electoral === null ? null : (
+            <Block id="electoral" style={SECTION} onPlace={place}>
+              <OfficeElectoral {...block} />
+            </Block>
+          )}
+          {hasWin ? (
+            <Block id="win" target={win} enter={3} style={SECTION} onPlace={place}>
+              <OfficeWin {...block} />
+            </Block>
+          ) : null}
+          <Block id="where" enter={4} style={SECTION} onPlace={place}>
             <OfficeWhere data={data} t={t} />
           </Block>
-          <Block id="pay" enter={4} style={SECTION} onPlace={place}>
+          <Block id="pay" enter={5} style={SECTION} onPlace={place}>
             <OfficePay {...block} />
           </Block>
           <Block id="controls" target={controls} style={SECTION} onPlace={place}>
@@ -281,7 +302,7 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
           </Block>
           {office.boardControl === null ? null : (
             <Block id="board" style={SECTION} onPlace={place}>
-              <OfficeBoard data={data} t={t} />
+              <OfficeBoard {...block} />
             </Block>
           )}
           <Block id="filing" target={filing} style={SECTION} onPlace={place}>

@@ -25,6 +25,11 @@ const TITLES = {
   terms: 'Terms of use',
   'content-policy': 'Content policy',
 };
+// The three policies with a version; forms.int.test.ts covers the six information pages.
+const POLICY_PAGES = LEGAL_PAGES.filter(
+  (page): page is Extract<(typeof LEGAL_PAGES)[number], { versionKey: string }> =>
+    'versionKey' in page,
+);
 // web_page allows 240 a minute per address, held in memory at half per replica (D-240).
 const PAGE_PER_REPLICA = 120;
 const MINUTE_MS = 60_000;
@@ -55,7 +60,7 @@ function directives(policy: string): Map<string, string[]> {
 describe('the legal pages', () => {
   it('each page answers 200 logged out with its effective date', async () => {
     const testApp = await createTestApp();
-    for (const page of LEGAL_PAGES) {
+    for (const page of POLICY_PAGES) {
       const response = await send(testApp, 'GET', page.path);
       expect(response.status, page.path).toBe(200);
       expect(response.headers.get('content-type'), page.path).toBe('text/html; charset=utf-8');
@@ -73,11 +78,21 @@ describe('the legal pages', () => {
 
   it('each page links to the others from the footer', async () => {
     const testApp = await createTestApp();
-    for (const page of LEGAL_PAGES) {
+    for (const page of POLICY_PAGES) {
       const body = await (await send(testApp, 'GET', page.path)).text();
       const footer = /<footer>([\s\S]*)<\/footer>/.exec(body)?.[1] ?? '';
       const hrefs = [...footer.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]);
-      expect(hrefs, page.path).toEqual(['/privacy', '/terms', '/content-policy']);
+      expect(hrefs, page.path).toEqual([
+        '/privacy',
+        '/terms',
+        '/content-policy',
+        '/child-safety',
+        '/delete-account',
+        '/dmca',
+        '/support',
+        '/report-intimate-image',
+        '/credits',
+      ]);
       expect(footer, page.path).toContain(`<a href="${page.path}" aria-current="page">`);
       expect(footer.split('aria-current').length - 1, page.path).toBe(1);
     }
@@ -86,7 +101,7 @@ describe('the legal pages', () => {
   it('with every contact null each page still renders and the API starts', async () => {
     expect(BRAND.contacts.supportEmail).toBeNull();
     const testApp = await createTestApp();
-    for (const page of LEGAL_PAGES) {
+    for (const page of POLICY_PAGES) {
       const response = await send(testApp, 'GET', page.path);
       expect(response.status, page.path).toBe(200);
       const body = await response.text();
@@ -121,7 +136,7 @@ describe('the legal pages', () => {
 
   it('HEAD works', async () => {
     const testApp = await createTestApp();
-    for (const page of LEGAL_PAGES) {
+    for (const page of POLICY_PAGES) {
       const get = await send(testApp, 'GET', page.path);
       const head = await send(testApp, 'HEAD', page.path);
       expect(head.status, page.path).toBe(get.status);
@@ -156,7 +171,7 @@ describe('the legal pages', () => {
   it('the policy hashes the stylesheet', async () => {
     const testApp = await createTestApp();
     const hash = `'sha256-${createHash('sha256').update(DOCUMENT_PAGE_CSS, 'utf8').digest('base64')}'`;
-    for (const page of LEGAL_PAGES) {
+    for (const page of POLICY_PAGES) {
       const response = await send(testApp, 'GET', page.path);
       expect(response.headers.get('content-security-policy'), page.path).toBeNull();
       const policy = response.headers.get('content-security-policy-report-only') ?? '';
@@ -169,7 +184,7 @@ describe('the legal pages', () => {
 
   it('a non-production response is not indexable', async () => {
     const testApp = await createTestApp();
-    for (const page of LEGAL_PAGES) {
+    for (const page of POLICY_PAGES) {
       const response = await send(testApp, 'GET', page.path);
       expect(response.headers.get('x-robots-tag'), page.path).toBe('noindex');
     }
@@ -198,7 +213,7 @@ describe('the legal pages', () => {
     }
     const robots = routes.findIndex((route) => route.path === '/robots.txt');
     expect(staticFiles).toBeGreaterThan(robots);
-    for (const page of LEGAL_PAGES) {
+    for (const page of POLICY_PAGES) {
       const at = routes.findIndex((route) => route.method === 'GET' && route.path === page.path);
       expect(at, page.path).toBeGreaterThan(robots);
       expect(at, page.path).toBeLessThan(staticFiles);
@@ -212,7 +227,7 @@ describe('the legal pages', () => {
     testApp.deps.clock.set(new Date(Math.ceil(now.getTime() / MINUTE_MS) * MINUTE_MS + 5_000));
     const ip = { 'x-real-ip': '203.0.113.31' };
     for (let n = 1; n <= PAGE_PER_REPLICA; n += 1) {
-      const response = await send(testApp, 'GET', LEGAL_PAGES[n % 3]?.path ?? '/privacy', ip);
+      const response = await send(testApp, 'GET', POLICY_PAGES[n % 3]?.path ?? '/privacy', ip);
       expect(response.status, `request ${String(n)}`).toBe(200);
     }
     const refused = await send(testApp, 'GET', '/terms', ip);

@@ -17,7 +17,7 @@ import { useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { radius, size, space, rule } from '@/ui/tokens';
 
-import { ExploreChipRow } from '../components/explore-chip-row';
+import { ExploreChipRow, ExploreSortChips } from '../components/explore-chip-row';
 import { ExploreFilters } from '../components/explore-filters';
 import { ExploreGrid } from '../components/explore-grid';
 import { ExploreLoading } from '../components/explore-loading';
@@ -62,6 +62,8 @@ const CUT: ViewStyle = { overflow: 'hidden' };
 // A tablet's rows and its grid keep to the feed's measure, in the middle of the screen.
 const COLUMN: ViewStyle = { width: size.feedColumn, maxWidth: '100%', alignSelf: 'center' };
 const STATE: ViewStyle = { flex: 1, justifyContent: 'center' };
+// The sort chips under the issue chips, a row of their own.
+const SORT_ROW: ViewStyle = { paddingTop: space.x2 };
 
 const TOP_ROW: ViewStyle = {
   flexDirection: 'row',
@@ -165,6 +167,12 @@ function NarrowLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.
               <View style={compact ? bleed : null}>
                 <ExploreChipRow data={data} />
               </View>
+              {/* The sorts order the grid; the map has no order to change. */}
+              {showMap ? null : (
+                <View style={[SORT_ROW, compact ? bleed : null]}>
+                  <ExploreSortChips data={data} />
+                </View>
+              )}
               <ExploreResultsBar data={data} headingRef={headingRef} />
             </>
           )}
@@ -188,14 +196,16 @@ function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.El
     mapShown &&
     layout.mainWidth - 2 * layout.gutter < size.filterPanel + MIN_GRID + MIN_MAP + 2 * space.x6;
 
+  // A selected place puts its offices in the column, in the map's own order.
+  const placeShown = mapShown && map.sheet !== null;
   let results: JSX.Element;
   if (search.active) {
     results = <ExploreSearchResults search={search} field={field} ctx={ctx} />;
   } else {
     results = (
       <>
-        <ExploreResultsHead data={data} headingRef={headingRef} />
-        {mapShown && map.sheet !== null ? (
+        <ExploreResultsHead data={data} headingRef={headingRef} sortable={!placeShown} />
+        {placeShown && map.sheet !== null ? (
           <ExploreSheet
             sheet={map.sheet}
             issueId={mapIssueOf(map, data.selectedIssueId)}

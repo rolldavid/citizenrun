@@ -6,6 +6,7 @@ import {
   formatMoney,
   formatNumber,
   leanLabel,
+  partyLabel,
 } from '@citizenrun/shared';
 import type {
   DealInput,
@@ -17,6 +18,9 @@ import type {
 } from '@citizenrun/shared';
 import { createElement } from 'react';
 
+import { dealDepthOf } from '@/features/office/view-models/office.build';
+import { DEPTH_TEST_IDS, officeDepthOf } from '@/lib/view-models/depth';
+import type { OfficeDepth, ResultDepth } from '@/lib/view-models/depth.types';
 import type { DealLineProps } from '@/ui/components/deal-line';
 import type { LeanBarProps } from '@/ui/components/lean-bar';
 import type { MeterInputsProps } from '@/ui/components/meter-inputs';
@@ -26,9 +30,10 @@ import type { DisplayValue } from '@/ui/display-value';
 import { formatList, sourceDomain, sourceLine } from '@/ui/present';
 import { size, space } from '@/ui/tokens';
 
-import { OfficeResultYear } from './office-result-year';
+import { OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { dealPayAndHours, issueName, payOf } from './present-office';
+import { dealPayAndHours, issueName, payOf, plainProof } from './present-office';
+import type { OfficePageActions } from './present-office';
 
 // SCR-office-slug: the wording of the blocks that state the office's scores, its lean and its past
 // results. Each turns the office into the props its block lays out; none reads a clock or a hook.
@@ -135,19 +140,25 @@ function dealPart(
 /**
  * The deal in whole sentences (L-deal-line, D-517): pay, hours, the impact on the headline issue
  * and the votes it takes to win. Pay opens the pay section; impact and votes open the panel their
- * score is worked out in. A sentence whose value is not known opens nothing.
+ * score is worked out in. A sentence whose value is not known opens nothing. Where only the most
+ * the law allows is known the pay sentence says "up to"; an office won by electoral votes states
+ * them, and that sentence opens the block that says how it is won.
  */
 export function presentDealParts(
   office: OfficeDetail,
   issues: readonly Issue[],
   t: TFunction,
   ctx: CardContext,
-  open: { pay: () => void; impact: () => void; votes: () => void },
+  open: { pay: () => void; impact: () => void; votes: () => void; electoral?: () => void },
+  depth: OfficeDepth = officeDepthOf(office),
 ): DealLineProps['parts'] {
   const impact = dealImpact(office, issues, t);
+  const { payMax, electoral } = dealDepthOf(depth);
   const sentences = dealLine(
     {
       ...dealPayAndHours(office),
+      payMax,
+      electoral,
       impact,
       votes: { value: office.votesToWin, about: office.votesEstimated === true },
     },
@@ -158,6 +169,8 @@ export function presentDealParts(
   const ids: DealPart['id'][] =
     impact === null ? ['pay', 'hours', 'votes'] : ['pay', 'hours', 'impact', 'votes'];
   const pay = payOf(office);
+  // The figure the pay sentence states: the pay, else the most the law allows.
+  const payCents = pay.cents ?? payMax?.cents ?? null;
   const parts: DealPart[] = [];
   sentences.forEach((text, index) => {
     const id = ids[index];
@@ -167,7 +180,7 @@ export function presentDealParts(
           dealPart(
             id,
             text,
-            pay.cents === null ? null : formatMoney(pay.cents, ctx.locale),
+            payCents === null ? null : formatMoney(payCents, ctx.locale),
             open.pay,
           ),
         );
@@ -187,12 +200,19 @@ export function presentDealParts(
         break;
       case 'votes':
         parts.push(
-          dealPart(
-            id,
-            text,
-            office.votesToWin === null ? null : formatNumber(office.votesToWin, ctx.locale),
-            open.votes,
-          ),
+          electoral === null
+            ? dealPart(
+                id,
+                text,
+                office.votesToWin === null ? null : formatNumber(office.votesToWin, ctx.locale),
+                open.votes,
+              )
+            : dealPart(
+                id,
+                text,
+                formatNumber(electoral.votesToWin, ctx.locale),
+                open.electoral ?? open.votes,
+              ),
         );
         break;
       case undefined:
@@ -233,45 +253,138 @@ function resultYear(result: ResultView, t: TFunction): string {
   }
 }
 
-/** Who won, by the names the result was sent with: a name is data and is never translated. */
-function resultWinner(result: ResultView, t: TFunction): DisplayValue {
+/** The names of who won, as the result was sent: a name is data and is never translated. */
+function winnerNames(result: ResultView, t: TFunction): string | null {
   const winners = (result.candidates ?? []).filter((candidate) => candidate.winner);
   return winners.length === 0
-    ? UNKNOWN
-    : words(
-        formatList(
-          winners.map((candidate) => candidate.name),
-          t,
-        ),
+    ? null
+    : formatList(
+        winners.map((candidate) => candidate.name),
+        t,
       );
 }
 
 /**
+ * How a vote to keep the holder came out: the yes and the no votes, and whether the holder was
+ * kept. Never "won" or "lost": nobody ran against anybody. Null where the counts are not known.
+ */
+function retentionWords(
+  retention: NonNullable<ResultDepth['retention']>,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  if (retention.yes === null || retention.no === null) {
+    return null;
+  }
+  const counts = {
+    yes: formatNumber(retention.yes, ctx.locale),
+    no: formatNumber(retention.no, ctx.locale),
+  };
+  if (retention.retained === null) {
+    return t('office:results.retentionCounts', counts);
+  }
+  return retention.retained
+    ? t('office:results.retained', counts)
+    : t('office:results.notRetained', counts);
+}
+
+/** Turnout as a rate with what it is a rate of, in words: never a bare percentage (D-942 O-G). */
+function turnoutWords(turnout: NonNullable<ResultDepth['turnout']>, t: TFunction): string {
+  switch (turnout.basis) {
+    case 'registered':
+      return t('office:results.turnoutRegistered', { rateBp: turnout.rateBp });
+    case 'adults':
+      return t('office:results.turnoutAdults', { rateBp: turnout.rateBp });
+    default:
+      return assertNever(turnout.basis);
+  }
+}
+
+/** Words of a result that stand whole in their cell: they wrap, and are never cut. */
+function whole(text: string, testID?: string): ReturnType<typeof createElement> {
+  return createElement(OfficeResultWords, testID === undefined ? { text } : { text, testID });
+}
+
+/**
  * The past results as a table, newest first as sent: the year, who won, by how many votes and how
- * many were cast. A result that is not certified says so beside its year (D-322). A row with a
- * source opens it. Null for an office with no result loaded.
+ * many were cast. A result that is not certified says so beside its year (D-322). In a partisan
+ * contest the winner's party stands after the name, as a word. A vote to keep the holder states
+ * its yes and no votes in the margin's place. Where a result's turnout is known the table gains a
+ * last column that states it with its basis. A row with a source opens the result's footing.
+ * Null for an office with no result loaded.
  */
 export function presentResults(
   office: OfficeDetail,
   t: TFunction,
   ctx: CardContext,
-  onOpenSource: (url: string) => void,
+  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+  depth: OfficeDepth = officeDepthOf(office),
 ): TableProps | null {
   if (office.results.length === 0) {
     return null;
   }
   const count = (value: number | null): DisplayValue =>
     value === null ? UNKNOWN : words(formatNumber(value, ctx.locale));
+  const depthOf = (result: ResultView, index: number): ResultDepth | undefined => {
+    const placed = depth.results[index];
+    return placed !== undefined && placed.resultId === result.id
+      ? placed
+      : depth.results.find((each) => each.resultId === result.id);
+  };
+  const withTurnout = office.results.some(
+    (result, index) => (depthOf(result, index)?.turnout ?? null) !== null,
+  );
+  // A vote to keep the holder states its margin in words, so the column reads as words do.
+  const marginInWords = office.results.some((result) => result.kind === 'retention');
   return {
     columns: [
       { id: 'year', header: t('office:results.colYear'), width: YEAR_WIDTH },
       { id: 'winner', header: t('office:results.colWinner'), width: WORDS_WIDTH },
-      { id: 'margin', header: t('office:results.colMargin'), numeric: true, width: WORDS_WIDTH },
+      {
+        id: 'margin',
+        header: t('office:results.colMargin'),
+        numeric: !marginInWords,
+        width: WORDS_WIDTH,
+      },
       { id: 'votes', header: t('office:results.colVotes'), numeric: true },
+      ...(withTurnout
+        ? [{ id: 'turnout', header: t('office:results.turnout'), width: WORDS_WIDTH }]
+        : []),
     ],
-    rows: office.results.map((result) => {
+    rows: office.results.map((result, index) => {
       const year = resultYear(result, t);
       const { sourceUrl } = result;
+      const each = depthOf(result, index);
+      const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
+      const kept = retention === null ? null : retentionWords(retention, t, ctx);
+      const names = winnerNames(result, t);
+      const party = each?.winnerParty ?? null;
+      // The party is a word after the name, and only where the ballot named parties.
+      const winner =
+        names !== null && party !== null && office.partisan === true
+          ? t('office:results.winnerParty', { name: names, party: partyLabel(party, t) })
+          : names;
+      let winnerCell: TableProps['rows'][number]['cells'][string];
+      if (result.kind === 'retention') {
+        // Nobody wins a vote to keep the holder: the cell says what kind of vote it was.
+        winnerCell = words(t('office:results.retentionVote'));
+      } else if (winner === null) {
+        winnerCell = UNKNOWN;
+      } else {
+        winnerCell = winner === names ? words(winner) : whole(winner);
+      }
+      let marginCell: TableProps['rows'][number]['cells'][string];
+      if (result.kind === 'retention') {
+        marginCell = kept === null ? UNKNOWN : whole(kept, DEPTH_TEST_IDS.officeResultRetention);
+      } else {
+        marginCell =
+          result.contested === false
+            ? words(t('office:results.uncontested'))
+            : count(result.marginVotes);
+      }
+      const turnout = each?.turnout ?? null;
+      // What the result's footing states as its value: the outcome, in the words of its cells.
+      const outcome = kept ?? winner ?? t('common:notKnownYet');
       return {
         id: result.id,
         cells: {
@@ -281,18 +394,37 @@ export function presentResults(
                 year,
                 unofficial: t('office:results.unofficial'),
               }),
-          winner: resultWinner(result, t),
-          margin:
-            result.contested === false
-              ? words(t('office:results.uncontested'))
-              : count(result.marginVotes),
+          winner: winnerCell,
+          margin: marginCell,
           votes: count(result.totalVotes),
+          ...(withTurnout
+            ? {
+                turnout:
+                  turnout === null
+                    ? UNKNOWN
+                    : whole(turnoutWords(turnout, t), DEPTH_TEST_IDS.officeResultTurnout),
+              }
+            : {}),
         },
         ...(sourceUrl === null
           ? {}
           : {
               onPress: () => {
-                onOpenSource(sourceUrl);
+                page.openProof(
+                  plainProof(
+                    {
+                      label: year,
+                      value: outcome,
+                      sourceUrl,
+                      quote: null,
+                      checkedAt: result.checkedAt,
+                      confidence: null,
+                    },
+                    t,
+                    ctx,
+                    page.proofBind(null),
+                  ),
+                );
               },
             }),
       };

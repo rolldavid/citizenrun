@@ -1,5 +1,6 @@
-import { insertMoneySurfaceFixture } from '@citizenrun/db/testing';
-import { describe, expect, it } from 'vitest';
+import { gzipSync } from 'node:zlib';
+import { insertMoneySurfaceFixture, putTestObject, resetStorage } from '@citizenrun/db/testing';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resetRecordContextCache } from '../services/records/context.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
@@ -11,7 +12,7 @@ const DEPLOYED_FIXTURE_VALUES = {
   EMAIL_FROM: 'Fixture <alerts@mail.example.test>',
   ADMIN_EMAILS: 'admin@example.test',
 };
-const PRODUCTION_ROBOTS = [
+const PRODUCTION_DISALLOWS = [
   'User-agent: *',
   'Disallow: /v1/',
   'Disallow: /admin',
@@ -26,6 +27,10 @@ const PRODUCTION_ROBOTS = [
 ]
   .map((line) => `${line}\n`)
   .join('');
+// The production text ends with the sitemap of the environment's own origin.
+function productionRobots(publicUrl: string): string {
+  return `${PRODUCTION_DISALLOWS}\nSitemap: ${publicUrl}/sitemap.xml\n`;
+}
 const DISALLOW_ALL = 'User-agent: *\nDisallow: /\n';
 // web_seo allows 120 a minute, held at half per replica (D-240).
 const ROBOTS_PER_REPLICA = 60;
@@ -58,7 +63,7 @@ describe('robots and indexing', () => {
     expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
     expect(response.headers.get('cache-control')).toBe('public, max-age=3600');
     const text = await response.text();
-    expect(text).toBe(PRODUCTION_ROBOTS);
+    expect(text).toBe(productionRobots(testApp.deps.env.PUBLIC_URL));
     expect(text.split('\n').filter((line) => line.startsWith('Disallow: '))).toHaveLength(10);
     expect(text).not.toContain('Disallow: /\n');
     expect(response.headers.get('x-robots-tag')).toBeNull();
@@ -124,5 +129,181 @@ describe('the record pages and indexing', () => {
       expect(html, path).not.toContain('noindex');
       expect(html, path).toContain('<link rel="canonical"');
     }
+  });
+});
+
+describe('the robots sitemap line', () => {
+  it('the production robots text names the sitemap', async () => {
+    const testApp = await deployedApp('production');
+    const text = await (await robots(testApp, '203.0.113.35')).text();
+    const lines = text.split('\n');
+    expect(lines.slice(0, 11)).toEqual(PRODUCTION_DISALLOWS.split('\n').slice(0, 11));
+    expect(lines.slice(11)).toEqual([
+      '',
+      `Sitemap: ${testApp.deps.env.PUBLIC_URL}/sitemap.xml`,
+      '',
+    ]);
+    expect(text.endsWith('/sitemap.xml\n')).toBe(true);
+    expect(text).not.toContain('Disallow: /u/');
+    expect(text).not.toContain('Disallow: /p/');
+  });
+
+  it('staging is never indexable', async () => {
+    const testApp = await createTestApp();
+    const response = await robots(testApp, '203.0.113.36');
+    const text = await response.text();
+    expect(text).toBe(DISALLOW_ALL);
+    expect(text).not.toContain('Sitemap');
+    expect(response.headers.get('x-robots-tag')).toBe('noindex');
+  });
+});
+
+// A sitemap index over two parts, long enough for the compressor to take it.
+function storedIndex(publicUrl: string): Uint8Array {
+  const parts = Array.from(
+    { length: 40 },
+    (_, n) =>
+      `<sitemap><loc>${publicUrl}/sitemaps/offices-${String(n + 1).padStart(4, '0')}.xml.gz</loc><lastmod>2027-03-01</lastmod></sitemap>\n`,
+  );
+  return new TextEncoder().encode(
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      parts.join('') +
+      '</sitemapindex>\n',
+  );
+}
+
+async function bytesOf(response: TestResponse | Response): Promise<Uint8Array> {
+  if (response instanceof Response) {
+    return new Uint8Array(await response.arrayBuffer());
+  }
+  return new TextEncoder().encode(await response.text());
+}
+
+describe('the sitemap routes', () => {
+  beforeEach(async () => {
+    await resetStorage();
+  });
+
+  // The bucket is shared by the files of this test worker; no index outlives this file.
+  afterEach(async () => {
+    await resetStorage();
+  });
+
+  it('the stored index is served unchanged', async () => {
+    const testApp = await createTestApp();
+    const stored = storedIndex(testApp.deps.env.PUBLIC_URL);
+    await putTestObject('media', 'sitemaps/sitemap.xml', stored, 'application/xml');
+
+    const plain = await testApp.request.get('/sitemap.xml', { client: null, ip: '203.0.113.40' });
+    expect(plain.status).toBe(200);
+    expect(plain.headers.get('content-type')).toBe('application/xml; charset=utf-8');
+    expect(plain.headers.get('cache-control')).toBe('public, max-age=3600');
+    expect(plain.headers.get('content-encoding')).toBeNull();
+    expect(await bytesOf(plain)).toEqual(stored);
+
+    const zipped = await testApp.request.get('/sitemap.xml', {
+      client: null,
+      ip: '203.0.113.40',
+      headers: { 'Accept-Encoding': 'gzip' },
+    });
+    expect(zipped.status).toBe(200);
+    expect(zipped.headers.get('content-encoding')).toBe('gzip');
+    expect(zipped.headers.get('content-type')).toBe('application/xml; charset=utf-8');
+  });
+
+  it('404 before the first build', async () => {
+    const testApp = await createTestApp();
+    const response = await testApp.request.get('/sitemap.xml', {
+      client: null,
+      ip: '203.0.113.41',
+    });
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.text()).toBe('Not found');
+  });
+
+  it('the index is kept 600 seconds', async () => {
+    const testApp = await createTestApp();
+    const stored = storedIndex(testApp.deps.env.PUBLIC_URL);
+    await putTestObject('media', 'sitemaps/sitemap.xml', stored, 'application/xml');
+    const get = (): Promise<TestResponse> =>
+      testApp.request.get('/sitemap.xml', { client: null, ip: '203.0.113.42' });
+
+    expect((await get()).status).toBe(200);
+    await resetStorage();
+    testApp.deps.clock.advance(599_000);
+    const kept = await get();
+    expect(kept.status).toBe(200);
+    expect(await bytesOf(kept)).toEqual(stored);
+    testApp.deps.clock.advance(2_000);
+    expect((await get()).status).toBe(404);
+  });
+
+  it('a part is streamed', async () => {
+    const testApp = await createTestApp();
+    const part = gzipSync(
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n',
+    );
+    await putTestObject('media', 'sitemaps/offices-0001.xml.gz', part, 'application/gzip');
+
+    const response = await testApp.app.request(
+      new URL('/sitemaps/offices-0001.xml.gz', testApp.deps.env.PUBLIC_URL).toString(),
+      { headers: { 'x-real-ip': '203.0.113.43', 'Accept-Encoding': 'gzip' } },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('application/gzip');
+    expect(response.headers.get('cache-control')).toBe('public, max-age=3600');
+    expect(response.headers.get('content-encoding')).toBeNull();
+    expect(await bytesOf(response)).toEqual(new Uint8Array(part));
+  });
+
+  it('only part names are served', async () => {
+    const testApp = await createTestApp();
+    const bytes = gzipSync('fixture');
+    await putTestObject('media', 'sitemaps/users-0001.xml.gz', bytes, 'application/gzip');
+    await putTestObject('media', 'og/x', bytes, 'application/gzip');
+    for (const path of [
+      '/sitemaps/users-0001.xml.gz',
+      '/sitemaps/offices-1.xml.gz',
+      '/sitemaps/../og/x',
+      '/sitemaps/%2E%2E%2Fog%2Fx',
+      '/sitemaps/people-0009.xml.gz',
+    ]) {
+      const response = await testApp.request.get(path, { client: null, ip: '203.0.113.44' });
+      expect(response.status, path).toBe(404);
+      expect(response.headers.get('content-type') ?? '', path).toMatch(/^text\/plain/);
+    }
+  });
+
+  it('head works', async () => {
+    const testApp = await createTestApp();
+    const stored = storedIndex(testApp.deps.env.PUBLIC_URL);
+    await putTestObject('media', 'sitemaps/sitemap.xml', stored, 'application/xml');
+    const response = await testApp.app.request(
+      new URL('/sitemap.xml', testApp.deps.env.PUBLIC_URL).toString(),
+      { method: 'HEAD', headers: { 'x-real-ip': '203.0.113.45' } },
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('application/xml; charset=utf-8');
+    expect((await response.arrayBuffer()).byteLength).toBe(0);
+  });
+
+  it('rate-limited', async () => {
+    const testApp = await createTestApp();
+    for (let n = 1; n <= ROBOTS_PER_REPLICA; n += 1) {
+      const response = await testApp.request.get('/sitemap.xml', {
+        client: null,
+        ip: '203.0.113.46',
+      });
+      expect(response.status, `request ${String(n)}`).toBe(404);
+    }
+    const refused = await testApp.request.get('/sitemaps/offices-0001.xml.gz', {
+      client: null,
+      ip: '203.0.113.46',
+    });
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
   });
 });

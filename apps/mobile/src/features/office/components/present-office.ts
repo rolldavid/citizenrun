@@ -1,7 +1,9 @@
 import { buildOfficeHeroModel } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import {
+  FIELD_REPORT_FIELDS,
   assertNever,
+  daysUntil,
   filingWindowState,
   formatCompact,
   formatDate,
@@ -27,6 +29,9 @@ import type { ReactElement } from 'react';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
 import type { PersonEntry } from '@/lib/view-models/common.types';
+import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
+import type { HolderDepth, OfficeDepth, PartyFacts, Proof } from '@/lib/view-models/depth.types';
+import type { BallotStepView, ObligationView, RunDepth } from '@/lib/view-models/win.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
 import type { BigNumberProps } from '@/ui/components/big-number';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
@@ -34,6 +39,7 @@ import { closingLineText } from '@/ui/components/deadline-line';
 import type { ClosingInput } from '@/ui/components/deadline-line';
 import type { FactRowProps } from '@/ui/components/fact-row';
 import type { FactTileProps } from '@/ui/components/fact-tile';
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { IssueChipProps } from '@/ui/components/issue-chip';
 import type { MeterProps } from '@/ui/components/meter';
 import { miniMapText } from '@/ui/components/mini-map-still';
@@ -50,24 +56,30 @@ import {
   formatList,
   issueShortName,
   presentDeadlineBlock,
+  presentFactMark,
+  presentFieldProof,
+  presentPartyProof,
   presentPersonRow,
   presentRunSlot,
   presentSources,
   sourceDomain,
   sourceLine,
 } from '@/ui/present';
-import type { SourceEntry } from '@/ui/present';
+import type { FieldProofBind, SourceEntry } from '@/ui/present';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 
 // SCR-office-slug: one presenter per block of the page. Each turns the office into the props its
-// block lays out; none reads a clock, a hook or the screen.
+// block lays out; none reads a clock, a hook or the screen. The depth facts (D-944) are read from
+// the page's `depth`, which a presenter works out from the office where it is not given.
 
 /** The blocks of the page a control can scroll to. */
 export type OfficeBlockId =
   | 'hero'
   | 'notices'
   | 'deal'
+  | 'electoral'
+  | 'win'
   | 'where'
   | 'pay'
   | 'controls'
@@ -85,13 +97,30 @@ export type OfficeBlockId =
 /** What a block can open or move on the page. */
 export type OfficePageActions = {
   openSources: (title: string, sources: readonly SourceEntry[]) => void;
+  /** Opens the page's one field proof sheet on the footing of a value (C-FieldProofSheet). */
+  openProof: (proof: FieldProofProps) => void;
+  /**
+   * What a proof is bound to on this page: how it closes, and how a mistake in it is reported. The
+   * report opens on `field`, or on the office as a whole where the field is not one a report names.
+   */
+  proofBind: (field: FieldReportField | null) => FieldProofBind;
   openSteps: () => void;
   openReport: () => void;
   scrollToBlock: (id: OfficeBlockId) => void;
 };
 
-/** A fact row with the key it is listed by. */
-export type Fact = FactRowProps & { key: string };
+/** The one caption a value carries: how it was worked out, that its sources differ, or its age. */
+type FactMark = NonNullable<FactTileProps['mark']>;
+
+/**
+ * A fact row with the key it is listed by. With a `proof` the tile opens the value's footing, and
+ * `mark` is the one caption under a value that is worked out, disputed or past its target (D-945).
+ */
+export type Fact = FactRowProps & {
+  key: string;
+  mark?: FactMark | null;
+  proof?: FieldProofProps | null;
+};
 
 type Proofs = Readonly<Record<string, FieldMeta | undefined>>;
 type Confidence = FieldMeta['confidence'];
@@ -112,6 +141,7 @@ const CENTS_PER_DOLLAR = 100;
 const PAGE_FIELDS = [
   'payAmountCents',
   'payAnnualCents',
+  'payMaxCents',
   'payKind',
   'payPeriod',
   'benefits',
@@ -202,6 +232,16 @@ export function fieldLabel(field: string, t: TFunction): string {
       return t('office:field.partySelection');
     case 'electorateCount':
       return t('office:field.electorateCount');
+    case 'payMaxCents':
+      return t('office:field.payMaxCents');
+    case 'party':
+      return t('office:field.party');
+    case 'holder':
+      return t('office:field.holder');
+    case 'electoral':
+      return t('office:field.electoral');
+    case 'power':
+      return t('office:field.power');
     default:
       return field;
   }
@@ -328,15 +368,87 @@ function sourceRows(
   }));
 }
 
-/** A fact row of the page. A known value with a proof opens that proof. */
+/** What a value with a proof of its own carries: its one caption, its footing, and the way to it. */
+type Footing = { mark: FactMark | null; proof: FieldProofProps; onPress: () => void };
+
+/** The field a report names for a field of the page (L-field-report-fields); null for any other. */
+function reportFieldOf(field: string): FieldReportField | null {
+  const stored = field.replaceAll(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+  return FIELD_REPORT_FIELDS.find((each) => each === stored) ?? null;
+}
+
+/** A value as it is said: "about" before an estimate. Null for a value nobody knows. */
+function saidOf(value: DisplayValue, t: TFunction): string | null {
+  if (value.text === null) {
+    return null;
+  }
+  return value.about ? t('common:aboutValue', { value: value.text }) : value.text;
+}
+
+/**
+ * How a disagreeing source's value is worded where the value is a number: as the page words its
+ * own. A value that is not a whole number is printed as sent.
+ */
+function claimAs(format: (value: number) => string): (sent: string | null) => string | null {
+  return (sent) => (sent !== null && /^\d+$/u.test(sent) ? format(Number(sent)) : sent);
+}
+
+/**
+ * The footing of a value with a proof of its own (D-943 item 5): the caption under it and the
+ * sheet one tap away. Null for a value nobody knows and for one with no proof. `claim` words what
+ * a disagreeing source says where the value is stored as a number.
+ */
+function footingOf(
+  field: string,
+  label: string,
+  shown: string | null,
+  proof: Proof | null | undefined,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+  claim?: (sent: string | null) => string | null,
+): Footing | null {
+  if (shown === null || proof === null || proof === undefined) {
+    return null;
+  }
+  const bind = page.proofBind(reportFieldOf(field));
+  const sheet =
+    claim === undefined
+      ? presentFieldProof(label, shown, proof, t, ctx, bind)
+      : presentFieldProof(
+          label,
+          shown,
+          proof,
+          t,
+          ctx,
+          bind,
+          (sent) => claim(sent) ?? t('common:notKnownYet'),
+        );
+  return {
+    mark: presentFactMark(proof, t, ctx),
+    proof: sheet,
+    onPress: () => {
+      page.openProof(sheet);
+    },
+  };
+}
+
+/**
+ * A fact row of the page. A known value with a proof of its own opens that proof; one that stands
+ * on several opens the sheet that lists them.
+ */
 function fact(
   field: string,
   label: string,
   value: DisplayValue,
   sources: readonly SourceEntry[],
   page: OfficePageActions,
+  footing: Footing | null = null,
 ): Fact {
   const row = { key: field, label, value, testID: `${OFFICE_TEST_IDS.field}-${field}` };
+  if (footing !== null) {
+    return { ...row, ...footing };
+  }
   if (value.text === null || sources.length === 0) {
     return row;
   }
@@ -346,6 +458,65 @@ function fact(
       page.openSources(label, sources);
     },
   };
+}
+
+/**
+ * The footing of something that carries a link and a day but no proof of its own: a power, a past
+ * result. One source, with its quote where it has one; the confidence only where it is sent.
+ */
+export function plainProof(
+  input: {
+    label: string;
+    value: string;
+    sourceUrl: string | null;
+    quote: string | null;
+    checkedAt: string | null;
+    confidence: Confidence | null;
+  },
+  t: TFunction,
+  ctx: CardContext,
+  bind: FieldProofBind,
+): FieldProofProps {
+  const host = sourceDomain(input.sourceUrl);
+  return {
+    label: input.label,
+    value: input.value,
+    sources: [
+      {
+        publisher: host ?? t('common:proof.noSource'),
+        url: host === null ? null : input.sourceUrl,
+        quote: input.quote,
+        checked:
+          input.checkedAt === null
+            ? t('office:sources.checkedNotKnown')
+            : t('common:proof.checked', {
+                date: formatDate(input.checkedAt.slice(0, 10), ctx.locale, 'medium'),
+              }),
+        value: null,
+      },
+    ],
+    confidence: input.confidence === null ? null : confidenceWords(input.confidence, t),
+    ...(input.confidence === null ? {} : { confidenceLevel: input.confidence }),
+    cadence: null,
+    derived: null,
+    ruleCitation: null,
+    disputed: null,
+    stale: null,
+    ...bind,
+  };
+}
+
+function confidenceWords(confidence: Confidence, t: TFunction): string {
+  switch (confidence) {
+    case 'high':
+      return t('common:ui.confidence.high');
+    case 'medium':
+      return t('common:ui.confidence.medium');
+    case 'low':
+      return t('common:ui.confidence.low');
+    default:
+      return assertNever(confidence);
+  }
 }
 
 function unique(fields: readonly string[]): string[] {
@@ -388,13 +559,31 @@ function placeLine(office: OfficeDetail, t: TFunction): string | null {
     : t('cards:place.inState', { place: name, state: office.jurisdiction.state });
 }
 
-/** The pay tile: the amount with its period under it, or the word for an unpaid office. */
-function payTile(office: OfficeDetail, t: TFunction, ctx: CardContext): HeroTile {
+/**
+ * The pay tile: the amount with its period under it, or the word for an unpaid office. Where only
+ * the most the law allows is known, that figure with "up to" before it: never as the pay (D-317).
+ */
+function payTile(
+  office: OfficeDetail,
+  depth: OfficeDepth,
+  t: TFunction,
+  ctx: CardContext,
+): HeroTile {
   const tile = { key: 'pay', label: t('cards:fact.pay'), icon: 'coins' } as const;
   if (office.payKind === 'none') {
     return { ...tile, value: words(t('office:pay.unpaid')), valueRole: 'heading', line: null };
   }
   const pay = payOf(office);
+  const max = payMaxOf(depth);
+  if (pay.cents === null && max !== null) {
+    return {
+      ...tile,
+      value: { text: formatPayFigure(max.cents, t, ctx), about: false },
+      valueRole: 'numeral',
+      qualifier: 'upTo',
+      line: max.period === null ? null : payPeriodLabel(max.period, t),
+    };
+  }
   const value = toDisplayValue({ value: pay.cents, meta: pay.proof }, (cents) =>
     formatPayFigure(cents, t, ctx),
   );
@@ -448,12 +637,13 @@ function deadlineTile(office: OfficeDetail, t: TFunction, ctx: CardContext): Her
  * three facts a person asks first as tiles over its edge; the holder; and the tiles' sources.
  */
 export function presentHero(
-  data: Pick<OfficeReadyData, 'office' | 'officeholders'>,
+  data: Pick<OfficeReadyData, 'office' | 'officeholders'> & { depth?: OfficeDepth },
   t: TFunction,
   ctx: CardContext,
   page: OfficePageActions,
 ): HeroProps {
   const { office, officeholders } = data;
+  const depth = data.depth ?? officeDepthOf(office);
   const featured = office.featuredOfficeholder;
   // The top of the office's canvas says the same things, so its words are read from the same model.
   const model = buildOfficeHeroModel(
@@ -497,28 +687,31 @@ export function presentHero(
           }
         : {
             kind: 'person',
-            row: presentPersonRow(
-              {
-                kind: 'holder',
-                entry: listed.entry,
-                partisan: office.partisan,
-                since: listed.holder.since,
-                seatLabel: listed.holder.seatLabel,
-                testID: OFFICE_TEST_IDS.heroHolder,
-              },
+            // The same words as the holder's row in "Who holds it": the party, the dates, the note.
+            row: holderParts(
+              office,
+              listed,
+              holderDepthOf(depth, officeholders, listed.holder),
+              OFFICE_TEST_IDS.heroHolder,
               t,
               ctx,
-            ),
+            ).row,
           };
   }
 
   const pay = payOf(office);
+  const { electoral } = depth;
   // The votes it takes have no proof of their own: they are counted from results, or estimated.
   const votes: DisplayValue = {
     text: office.votesToWin === null ? null : formatNumber(office.votesToWin, ctx.locale),
     about: office.votesToWin !== null && office.votesEstimated === true,
   };
-  const payField = office.payKind === 'none' ? 'payKind' : pay.field;
+  let payField: string = pay.field;
+  if (office.payKind === 'none') {
+    payField = 'payKind';
+  } else if (pay.cents === null && payMaxOf(depth) !== null) {
+    payField = 'payMaxCents';
+  }
   // One entry per distinct source of the pay and of the deadline, each naming what it stands behind.
   const entries = entriesFor(pageFieldMeta(office), unique([payField, 'filingDeadline']), t, ctx);
   return {
@@ -527,15 +720,27 @@ export function presentHero(
     lines: [...(place === null ? [] : [place]), ...(election === null ? [] : [election])],
     illustrationId: model.illustrationId,
     tiles: [
-      payTile(office, t, ctx),
-      {
-        key: 'votes',
-        label: t('cards:fact.votesToWin'),
-        icon: 'people',
-        value: votes,
-        valueRole: 'numeral',
-        line: null,
-      },
+      payTile(office, depth, t, ctx),
+      // An office won by electoral votes states them, never a count of votes cast (D-943).
+      electoral === null
+        ? {
+            key: 'votes',
+            label: t('cards:fact.votesToWin'),
+            icon: 'people',
+            value: votes,
+            valueRole: 'numeral',
+            line: null,
+          }
+        : {
+            key: 'votes',
+            label: fieldLabel('electoral', t),
+            icon: 'people',
+            value: words(formatNumber(electoral.votesToWin, ctx.locale)),
+            valueRole: 'numeral',
+            line: t('office:electoral.ofTotalShort', {
+              total: formatNumber(electoral.total, ctx.locale),
+            }),
+          },
       deadlineTile(office, t, ctx),
     ],
     holder,
@@ -624,11 +829,15 @@ export function presentMinimalNotice(office: OfficeDetail, t: TFunction): Minima
   };
 }
 
-/** The notices that stand under the hero, in their fixed order. */
+/**
+ * The notices that stand under the hero, in their fixed order. A party's precinct seat says last
+ * who elects it (D-942 O-F).
+ */
 export function presentNotices(
   office: OfficeDetail,
   t: TFunction,
   onOpenSource: (url: string) => void,
+  partySeat: OfficeDepth['partySeat'] = officeDepthOf(office).partySeat,
 ): OfficeNotice[] {
   const notices: OfficeNotice[] = [];
   const idOf = (kind: string): string => `${OFFICE_TEST_IDS.notice}-${kind}`;
@@ -680,6 +889,17 @@ export function presentNotices(
       testID: idOf('closed'),
     });
   }
+  if (partySeat !== null) {
+    notices.push({
+      key: 'party-seat',
+      kind: 'info',
+      text: t('office:notice.partySeat', {
+        party: partyLabel(partySeat.party, t),
+        precinct: partySeat.precinctLabel,
+      }),
+      testID: DEPTH_TEST_IDS.officeNoticePartySeat,
+    });
+  }
   return notices;
 }
 
@@ -718,6 +938,14 @@ export function payOf(office: OfficeDetail): Pay {
     };
   }
   return { cents: null, period: null, field: 'payAmountCents', proof: null };
+}
+
+/** The most the law allows the office to be paid, where that is known (D-942 O-C). */
+export function payMaxOf(
+  depth: OfficeDepth,
+): { cents: number; period: PayPeriod | null; proof: Proof | null } | null {
+  const { max, maxPeriod } = depth.pay;
+  return max.value === null ? null : { cents: max.value, period: maxPeriod, proof: max.proof };
 }
 
 /** The pay and the hours of the deal, as its sentences are built from them (L-deal-line). */
@@ -802,9 +1030,21 @@ export function presentWhere(
 // ---------------------------------------------------------------------------------------------------
 // Block 5: pay and time
 
+/** What a wash panel carries besides its figure: its one caption and the footing it opens. */
+type PanelFooting = { mark: FactMark | null; proof: FieldProofProps | null; onPress?: () => void };
+
+/**
+ * The pay of the section, stated large once on the wash: the figure, the word for an unpaid
+ * office, or, where only the most the law allows is known, that figure as a wash tile with "up to"
+ * before it. Each opens its footing where it has one.
+ */
+export type PayFigure =
+  | ({ kind: 'unpaid'; text: string; testID: string } & PanelFooting)
+  | ({ kind: 'number'; number: BigNumberProps } & PanelFooting)
+  | { kind: 'upTo'; tile: FactTileProps & { testID: string } };
+
 export type PayProps = {
-  figure:
-    { kind: 'unpaid'; text: string; testID: string } | { kind: 'number'; number: BigNumberProps };
+  figure: PayFigure;
   rows: Fact[];
   sources: SourceLinkProps[];
 };
@@ -842,6 +1082,30 @@ function payPeriodLabel(period: PayPeriod | null, t: TFunction): string {
       return t('office:pay.periodDay');
     case null:
       return t('office:pay.label');
+    default:
+      return assertNever(period);
+  }
+}
+
+/** A sum with the period it is paid by: "$60,000 a year"; the sum alone where no period is known. */
+function amountWithPeriod(
+  cents: number,
+  period: PayPeriod | null,
+  t: TFunction,
+  ctx: CardContext,
+): string {
+  const amount = formatMoney(cents, ctx.locale);
+  switch (period) {
+    case 'year':
+      return t('office:pay.amountYear', { amount });
+    case 'month':
+      return t('office:pay.amountMonth', { amount });
+    case 'meeting':
+      return t('office:pay.amountMeeting', { amount });
+    case 'day':
+      return t('office:pay.amountDay', { amount });
+    case null:
+      return amount;
     default:
       return assertNever(period);
   }
@@ -897,33 +1161,40 @@ function meetingWord(time: MeetingTime, t: TFunction): string {
   }
 }
 
-/** Whether the office fits around a job, with when it meets where that is known. */
-function fitsText(fits: FitsDayJob, times: readonly MeetingTime[] | null, t: TFunction): string {
-  if (times === null || times.length === 0) {
-    switch (fits) {
-      case 'yes':
-        return t('office:pay.fits.yes');
-      case 'likely':
-        return t('office:pay.fits.likely');
-      case 'no':
-        return t('office:pay.fits.no');
-      default:
-        return assertNever(fits);
-    }
+/** The same part of the day, as the first word of a value. */
+function meetingWordFirst(time: MeetingTime, t: TFunction): string {
+  switch (time) {
+    case 'daytime':
+      return t('office:pay.meetsFirst.daytime');
+    case 'evenings':
+      return t('office:pay.meetsFirst.evenings');
+    case 'weekends':
+      return t('office:pay.meetsFirst.weekends');
+    default:
+      return assertNever(time);
   }
-  const said = {
-    times: formatList(
-      times.map((time) => meetingWord(time, t)),
-      t,
-    ),
-  };
+}
+
+/** When the office meets, as one value: "In the evenings and on weekends". */
+function meetsText(times: readonly MeetingTime[], t: TFunction): string {
+  return formatList(
+    times.map((time, index) => (index === 0 ? meetingWordFirst(time, t) : meetingWord(time, t))),
+    t,
+  );
+}
+
+/**
+ * Whether the office fits around a job, as one word. When it meets is a fact of its own, on the
+ * tile beside this one, so it is said once.
+ */
+function fitsText(fits: FitsDayJob, t: TFunction): string {
   switch (fits) {
     case 'yes':
-      return t('office:pay.fitsWith.yes', said);
+      return t('office:pay.fits.yes');
     case 'likely':
-      return t('office:pay.fitsWith.likely', said);
+      return t('office:pay.fits.likely');
     case 'no':
-      return t('office:pay.fitsWith.no', said);
+      return t('office:pay.fits.no');
     default:
       return assertNever(fits);
   }
@@ -941,26 +1212,86 @@ function benefitsText(benefits: readonly Benefit[] | null, t: TFunction): string
       );
 }
 
-/** Pay and time: the pay stated large once, then the facts, then the section's sources. */
+/**
+ * Pay and time: the pay stated large once, then the facts, then the section's sources. Where only
+ * the most the law allows is known the figure is that, with "up to" before it (D-317); where both
+ * are known the maximum is a plain tile. Every value with a proof of its own opens it.
+ */
 export function presentPay(
   office: OfficeDetail,
   t: TFunction,
   ctx: CardContext,
   page: OfficePageActions,
+  depth: OfficeDepth = officeDepthOf(office),
 ): PayProps {
   const proofs = pageFieldMeta(office);
   const meta = office.fieldMeta;
   const pay = payOf(office);
+  const max = payMaxOf(depth);
   const unpaid = office.payKind === 'none';
   const figureId = `${OFFICE_TEST_IDS.field}-payAmountCents`;
+  const payLabel = t('office:pay.label');
+  const money = claimAs((cents) => formatMoney(cents, ctx.locale));
 
-  let figure: PayProps['figure'];
+  /** A panel's caption and footing, from the footing of its value. */
+  const panel = (footing: Footing | null): PanelFooting => ({
+    mark: footing?.mark ?? null,
+    proof: footing?.proof ?? null,
+    ...(footing === null ? {} : { onPress: footing.onPress }),
+  });
+
+  let figure: PayFigure;
+  /** The field whose proof stands behind the figure. */
+  let figureField: string;
   if (unpaid) {
-    figure = { kind: 'unpaid', text: t('office:pay.unpaid'), testID: figureId };
+    figureField = 'payKind';
+    const text = t('office:pay.unpaid');
+    figure = {
+      kind: 'unpaid',
+      text,
+      testID: figureId,
+      ...panel(footingOf('payKind', payLabel, text, depth.proofs['payKind'], t, ctx, page)),
+    };
+  } else if (pay.cents === null && max !== null) {
+    figureField = 'payMaxCents';
+    const footing = footingOf(
+      'payMaxCents',
+      payLabel,
+      t('common:qualifier.upToValue', {
+        value: amountWithPeriod(max.cents, max.period, t, ctx),
+      }),
+      max.proof,
+      t,
+      ctx,
+      page,
+      money,
+    );
+    const mark = footing?.mark ?? null;
+    figure = {
+      kind: 'upTo',
+      tile: {
+        // The caption names the period; where a mark takes the caption's place, the label does.
+        label: mark === null || max.period === null ? payLabel : payPeriodLabel(max.period, t),
+        value: { text: formatPayFigure(max.cents, t, ctx), about: false },
+        valueRole: 'numeral',
+        form: 'wash',
+        qualifier: 'upTo',
+        line:
+          max.period === null
+            ? t('office:pay.upToCaptionNoPeriod')
+            : t('office:pay.upToCaption', { period: payPeriodLabel(max.period, t) }),
+        mark,
+        proof: footing?.proof ?? null,
+        ...(footing === null ? {} : { onPress: footing.onPress }),
+        testID: figureId,
+      },
+    };
   } else {
+    figureField = pay.field;
     const value = toDisplayValue({ value: pay.cents, meta: pay.proof }, (cents) =>
       formatPayFigure(cents, t, ctx),
     );
+    const sentence = paySentence(pay.period, value, t);
     figure = {
       kind: 'number',
       number: {
@@ -968,22 +1299,58 @@ export function presentPay(
         label: payPeriodLabel(pay.period, t),
         size: 'hero',
         itemKey: `office:${office.id}:pay`,
-        accessibilityLabel: paySentence(pay.period, value, t),
+        accessibilityLabel: sentence,
         testID: figureId,
       },
+      // The footing states the pay as the sentence a screen reader hears.
+      ...panel(
+        footingOf(
+          pay.field,
+          payLabel,
+          value.text === null ? null : sentence,
+          depth.proofs[pay.field],
+          t,
+          ctx,
+          page,
+          money,
+        ),
+      ),
     };
   }
 
   // The fields whose proofs the section stands on, in the order its rows are drawn.
-  const used: string[] = [unpaid ? 'payKind' : pay.field];
+  const used: string[] = [figureField];
   const rows: Fact[] = [];
-  const add = (field: string, value: DisplayValue, proofFields: readonly string[]): void => {
+  const add = (
+    field: string,
+    value: DisplayValue,
+    proofFields: readonly string[],
+    claim?: (sent: string | null) => string | null,
+    label: string = fieldLabel(field, t),
+  ): void => {
     used.push(...proofFields);
-    rows.push(
-      fact(field, fieldLabel(field, t), value, entriesFor(proofs, proofFields, t, ctx), page),
-    );
+    const [own] = proofFields;
+    // A value with one proof of its own opens it; one worked out from several lists them.
+    const footing =
+      own === undefined || proofFields.length !== 1
+        ? null
+        : footingOf(own, label, saidOf(value, t), depth.proofs[own], t, ctx, page, claim);
+    rows.push(fact(field, label, value, entriesFor(proofs, proofFields, t, ctx), page, footing));
   };
 
+  // The pay is the one large figure: the most it can rise to is a plain tile.
+  if (!unpaid && pay.cents !== null && max !== null) {
+    add(
+      'payMaxCents',
+      {
+        text: amountWithPeriod(max.cents, max.period, t, ctx),
+        about: isAbout(max.cents, max.proof?.meta ?? null, null),
+      },
+      ['payMaxCents'],
+      money,
+      t('office:pay.max'),
+    );
+  }
   if (office.fullTime === true) {
     add('hoursPerWeek', words(t('office:pay.fullTime')), ['fullTime']);
   } else {
@@ -993,6 +1360,7 @@ export function presentPay(
         t('office:pay.hoursValue', { count }),
       ),
       ['hoursPerWeek'],
+      claimAs((count) => t('office:pay.hoursValue', { count })),
     );
   }
   add(
@@ -1001,14 +1369,25 @@ export function presentPay(
       t('office:pay.termValue', { count }),
     ),
     ['termYears'],
+    claimAs((count) => t('office:pay.termValue', { count })),
   );
   add('benefits', words(benefitsText(office.benefits, t)), ['benefits']);
   // Derived from the hours and the meeting times, whose proofs are its own.
-  add(
-    'fitsDayJob',
-    words(office.fitsDayJob === null ? null : fitsText(office.fitsDayJob, office.meetingTimes, t)),
-    ['hoursPerWeek', 'meetingTimes'],
-  );
+  add('fitsDayJob', words(office.fitsDayJob === null ? null : fitsText(office.fitsDayJob, t)), [
+    'hoursPerWeek',
+    'meetingTimes',
+  ]);
+  // When it meets, as a fact of its own with its own footing.
+  const meetings = depth.meetings.value;
+  if (meetings !== null && meetings.length > 0) {
+    add(
+      'meetingTimes',
+      words(meetsText(meetings, t)),
+      ['meetingTimes'],
+      undefined,
+      t('office:pay.meets'),
+    );
+  }
   add(
     'termPayCents',
     toDisplayValue(
@@ -1035,6 +1414,7 @@ export function presentPay(
       t('office:pay.termLimitValue', { count }),
     ),
     ['termLimitTerms'],
+    claimAs((count) => t('office:pay.termLimitValue', { count })),
   );
 
   return {
@@ -1054,6 +1434,8 @@ export type PowerRow = {
   relevance: string | null;
   description: string;
   tiles: { issueId: string; label: string }[];
+  /** The power's footing, which the row opens (C-FieldProofSheet). */
+  proof: FieldProofProps;
   onPress: () => void;
   testID: string;
 };
@@ -1073,44 +1455,28 @@ function relevanceWords(relevance: Power['relevance'], t: TFunction): string | n
   }
 }
 
-/** The sheet entry of one power: its quote and its link. */
-function powerSource(power: Power, t: TFunction, ctx: CardContext): SourceEntry {
-  const domain = sourceDomain(power.sourceUrl);
-  // A power checked at no known time has no date to print: its line names the source alone.
-  const line =
-    power.checkedAt === null
-      ? (domain ?? power.name)
-      : sourceLine(
-          {
-            sourceUrl: power.sourceUrl,
-            quote: power.quote,
-            confidence: power.confidence,
-            checkedAt: power.checkedAt,
-            ruleCitation: null,
-          },
-          t,
-          ctx,
-        );
-  return {
-    id: power.powerId,
-    covers: power.name,
-    line,
-    confidence: power.confidence,
-    quote: power.quote,
-    url: domain === null ? null : power.sourceUrl,
-    domain,
-  };
-}
-
 export function presentControls(
   office: OfficeDetail,
   issues: readonly Issue[],
   t: TFunction,
   ctx: CardContext,
-  page: Pick<OfficePageActions, 'openSources'>,
+  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
 ): ControlsProps {
   const rows = office.powers.map((power): PowerRow => {
-    const source = powerSource(power, t, ctx);
+    // The power's own footing: the text it was read from, its link and the day it was checked.
+    const proof = plainProof(
+      {
+        label: fieldLabel('power', t),
+        value: power.name,
+        sourceUrl: power.sourceUrl,
+        quote: power.quote,
+        checkedAt: power.checkedAt,
+        confidence: power.confidence,
+      },
+      t,
+      ctx,
+      page.proofBind(null),
+    );
     return {
       key: power.powerId,
       title: power.name,
@@ -1120,8 +1486,9 @@ export function presentControls(
         issueId,
         label: issueName(issueId, issues, t),
       })),
+      proof,
       onPress: () => {
-        page.openSources(power.name, [source]);
+        page.openProof(proof);
       },
       testID: `${OFFICE_TEST_IDS.power}-${power.powerId}`,
     };
@@ -1132,13 +1499,53 @@ export function presentControls(
 // ---------------------------------------------------------------------------------------------------
 // Block 7: the budget
 
-export type BudgetProps = { number: BigNumberProps; sources: SourceLinkProps[] };
+export type BudgetProps = {
+  number: BigNumberProps;
+  /** What the sum counts, as its source names it: "Census of Governments". Null when not sent. */
+  caption: string | null;
+  /** The one caption that takes the caption's place: disputed, past its target, or worked out. */
+  mark: FactMark | null;
+  /** The figure's footing; with it the whole panel is one target. */
+  proof: FieldProofProps | null;
+  onPress?: () => void;
+  sources: SourceLinkProps[];
+};
+
+type BudgetBasis = OfficeDepth['budget']['basis'];
+
+/** What the budget figure counts, by the name of the survey it is from. */
+function budgetBasisName(basis: BudgetBasis, t: TFunction): string | null {
+  switch (basis) {
+    case 'census_total_expenditure':
+      return t('office:budget.basis.censusTotalExpenditure');
+    case 'school_total_expenditure':
+      return t('office:budget.basis.schoolTotalExpenditure');
+    case null:
+      return null;
+    default:
+      return assertNever(basis);
+  }
+}
+
+/** The figure's label: the budget, or total spending where the figure is a survey's total. */
+function budgetLabel(year: number | null, basis: BudgetBasis, t: TFunction): string {
+  // A year is a name, not a count: it is printed as written.
+  if (basis === null) {
+    return year === null
+      ? t('office:budget.labelNoYear')
+      : t('office:budget.label', { year: String(year) });
+  }
+  return year === null
+    ? t('office:budget.labelBasisNoYear')
+    : t('office:budget.labelBasis', { year: String(year) });
+}
 
 export function presentBudget(
   office: OfficeDetail,
   t: TFunction,
   ctx: CardContext,
   page: OfficePageActions,
+  depth: OfficeDepth = officeDepthOf(office),
 ): BudgetProps {
   const { budget } = office;
   const value = toDisplayValue({ value: budget.cents, meta: budget.meta }, (cents) =>
@@ -1152,65 +1559,342 @@ export function presentBudget(
       ? t('office:budget.a11y_about', { amount: value.text })
       : t('office:budget.a11y', { amount: value.text });
   }
+  const label = budgetLabel(depth.budget.year, depth.budget.basis, t);
+  const footing = footingOf(
+    'budget',
+    label,
+    saidOf(value, t),
+    depth.budget.cents.proof,
+    t,
+    ctx,
+    page,
+    claimAs((cents) => formatBudgetFigure(cents, t, ctx)),
+  );
   return {
     number: {
       value,
-      // A year is a name, not a count: it is printed as written.
-      label:
-        budget.year === null
-          ? t('office:budget.labelNoYear')
-          : t('office:budget.label', { year: String(budget.year) }),
+      label,
       size: 'display',
       itemKey: `office:${office.id}:budget`,
       accessibilityLabel: said,
       testID: `${OFFICE_TEST_IDS.field}-budget`,
     },
+    caption: value.text === null ? null : budgetBasisName(depth.budget.basis, t),
+    mark: footing?.mark ?? null,
+    proof: footing?.proof ?? null,
+    ...(footing === null ? {} : { onPress: footing.onPress }),
     sources: sourceRows(entriesFor(pageFieldMeta(office), ['budget'], t, ctx), 'budget', t, page),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 3b: how it is won
+
+export type ElectoralProps = {
+  number: BigNumberProps;
+  proof: FieldProofProps | null;
+  onPress?: () => void;
+  /** The Vice President's line: elected on one ticket with the President. */
+  jointTicket: { text: string; href: string | null } | null;
+};
+
+/** The office type of the Vice President, who is elected on the President's ticket. */
+const VICE_PRESIDENT = 'us-vice-president';
+
+/**
+ * Block 3b: the electoral votes that win the office, of how many (D-943). Null for every office
+ * that is not won by electoral votes. The Vice President's page says the two are elected on one
+ * ticket, and links to the President where the office is sent.
+ */
+export function presentElectoral(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+  depth: OfficeDepth = officeDepthOf(office),
+): ElectoralProps | null {
+  const { electoral } = depth;
+  if (electoral === null) {
+    return null;
+  }
+  const count = formatNumber(electoral.votesToWin, ctx.locale);
+  const total = formatNumber(electoral.total, ctx.locale);
+  const said = t('office:electoral.a11y', { count, total });
+  const footing = footingOf(
+    'electoral',
+    fieldLabel('electoral', t),
+    said,
+    electoral.proof,
+    t,
+    ctx,
+    page,
+  );
+  const ticket = electoral.jointTicketWith;
+  return {
+    number: {
+      value: words(count),
+      label: t('office:electoral.ofTotal', { total }),
+      size: 'display',
+      itemKey: `office:${office.id}:electoral`,
+      accessibilityLabel: said,
+      testID: DEPTH_TEST_IDS.officeElectoral,
+    },
+    proof: footing?.proof ?? null,
+    ...(footing === null ? {} : { onPress: footing.onPress }),
+    jointTicket:
+      office.officeTypeId === VICE_PRESIDENT
+        ? {
+            text: t('office:electoral.jointTicket'),
+            href: ticket === null ? null : `/office/${ticket.slug}`,
+          }
+        : null,
   };
 }
 
 // ---------------------------------------------------------------------------------------------------
 // Blocks 10 and 11: who holds it, and the board
 
-type Holder = OfficeReadyData['officeholders'][number]['holder'];
-type HolderRow = { person: PersonRowProps; term: SourceLinkProps | null };
+type HolderItem = OfficeReadyData['officeholders'][number];
+type Holder = HolderItem['holder'];
+
+export type HolderRow = {
+  person: PersonRowProps;
+  /** The row under the holder that names the source of the dates and opens their footing. */
+  source: SourceLinkProps | null;
+  /** The footing of what the row says of the holder: the party, the day they took the seat, the term's end. */
+  proof: FieldProofProps | null;
+  /** "Faces a retention vote on Nov 7, 2028."; null where the holder faces none. */
+  retention: string | null;
+};
 export type HoldersProps = { rows: HolderRow[]; none: string | null };
 
-/** Keep the term attached to the particular seat. A term never comes from the next election. */
-function holderTerm(
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** The depth facts of one holder: the entry at the holder's place, else the one of the same person. */
+function holderDepthOf(
+  depth: OfficeDepth,
+  officeholders: OfficeReadyData['officeholders'],
   holder: Holder,
+): HolderDepth | undefined {
+  const index = officeholders.findIndex((each) => each.holder === holder);
+  const placed = depth.holders[index];
+  return placed !== undefined && placed.personId === holder.person.id
+    ? placed
+    : depth.holders.find((each) => each.personId === holder.person.id);
+}
+
+/**
+ * The day the holder's term ends, where the row states it. The term stays attached to the seat: a
+ * date before the holder took the seat is not this term's. A date that was worked out is stated
+ * with the words that say so; any other is stated only on a source a person can open.
+ */
+function shownTermEnd(each: HolderDepth | undefined): string | null {
+  if (each === undefined) {
+    return null;
+  }
+  const { value, proof } = each.termEndsOn;
+  const meta = proof?.meta ?? null;
+  if (value === null || proof === null || meta === null) {
+    return null;
+  }
+  if (each.since.value !== null && value < each.since.value) {
+    return null;
+  }
+  if (
+    proof.derivedFrom === null &&
+    (meta.confidence === 'low' || sourceDomain(meta.sourceUrl) === null)
+  ) {
+    return null;
+  }
+  return value;
+}
+
+/** The first source of a proof says what it stands behind, where it does not say a value already. */
+function saying(part: FieldProofProps, said: string): FieldProofProps {
+  const [own, ...others] = part.sources;
+  return own === undefined || own.value !== null
+    ? part
+    : { ...part, sources: [{ ...own, value: said }, ...others] };
+}
+
+/**
+ * The footing of a holder's row as one sheet: the party, the day the holder took the seat and the
+ * day the term ends, each with its own source and what that source says. The confidence is the
+ * least sure of them. Null where none of the three has a proof.
+ */
+function holderProof(
+  name: string,
+  each: HolderDepth,
+  termEnd: string | null,
   t: TFunction,
   ctx: CardContext,
-  page: OfficePageActions,
-): { date: string; source: SourceLinkProps } | null {
-  const { termEnd, fieldMeta } = holder;
-  const proof = fieldMeta.termEnd;
-  if (
-    termEnd === null ||
-    proof === undefined ||
-    proof.stale ||
-    proof.conflict !== null ||
-    proof.derived !== undefined ||
-    proof.confidence === 'low' ||
-    sourceDomain(proof.sourceUrl) === null ||
-    (holder.since !== null && termEnd < holder.since)
-  )
+  page: Pick<OfficePageActions, 'proofBind'>,
+): FieldProofProps | null {
+  const bind = page.proofBind(null);
+  const day = (sent: string | null): string =>
+    sent === null
+      ? t('common:notKnownYet')
+      : ISO_DATE.test(sent)
+        ? formatDate(sent, ctx.locale, 'medium')
+        : sent;
+  const parts: FieldProofProps[] = [];
+  const partyName = fieldLabel('party', t);
+  const holderName = fieldLabel('holder', t);
+  const party = presentPartyProof(partyName, each.party, t, ctx, bind);
+  if (party !== null) {
+    parts.push(
+      saying(party, t('common:ui.factRow.label', { label: partyName, value: party.value })),
+    );
+  }
+  if (each.since.value !== null && each.since.proof !== null) {
+    const said = t('office:holder.sinceDate', { date: day(each.since.value) });
+    parts.push(
+      saying(presentFieldProof(holderName, said, each.since.proof, t, ctx, bind, day), said),
+    );
+  }
+  if (termEnd !== null && each.termEndsOn.proof !== null) {
+    const said = t('office:holder.until', { end: day(termEnd) });
+    parts.push(
+      saying(presentFieldProof(holderName, said, each.termEndsOn.proof, t, ctx, bind, day), said),
+    );
+  }
+  const [first] = parts;
+  if (first === undefined) {
     return null;
-  const date = formatDate(termEnd, ctx.locale, 'medium');
-  const label = t('office:holder.termSource', { name: holder.person.name, date });
-  const sources = presentSources({ termEnd: proof }, [{ field: 'termEnd', label }], t, ctx);
-  const [source] = sources;
-  if (source === undefined) return null;
+  }
+  let least: FieldProofProps | null = null;
+  for (const part of parts) {
+    if (
+      part.confidenceLevel !== undefined &&
+      (least?.confidenceLevel === undefined ||
+        CONFIDENCE_ORDER[part.confidenceLevel] < CONFIDENCE_ORDER[least.confidenceLevel])
+    ) {
+      least = part;
+    }
+  }
+  const firstOf = (read: (part: FieldProofProps) => string | null): string | null =>
+    parts.map(read).find((text) => text !== null) ?? null;
+  const derived = unique(
+    parts.map((part) => part.derived).filter((text): text is string => text !== null),
+  );
   return {
-    date,
-    source: {
-      confidence: source.confidence,
-      text: source.line,
-      onPress: () => {
-        page.openSources(t('office:holder.termTitle'), sources);
-      },
-      testID: `${OFFICE_TEST_IDS.sourceLink}-term-${holder.person.id}`,
+    label: holderName,
+    value: name,
+    sources: parts.flatMap((part) => part.sources),
+    confidence: least?.confidence ?? null,
+    ...(least?.confidenceLevel === undefined ? {} : { confidenceLevel: least.confidenceLevel }),
+    cadence: firstOf((part) => part.cadence),
+    derived: derived.length === 0 ? null : derived.join(' '),
+    // The sheet prints the citation with its first source, so only that source's is kept.
+    ruleCitation: first.ruleCitation,
+    disputed: firstOf((part) => part.disputed),
+    stale: firstOf((part) => part.stale),
+    ...bind,
+  };
+}
+
+/** The line of the row under a holder: the source of the dates, else where the party was read. */
+function holderSourceLine(
+  each: HolderDepth,
+  termEnd: string | null,
+  t: TFunction,
+  ctx: CardContext,
+): Pick<SourceLinkProps, 'confidence' | 'text'> | null {
+  const metas: Record<string, FieldMeta> = {};
+  const since = each.since.value === null ? null : (each.since.proof?.meta ?? null);
+  if (since !== null) {
+    metas['since'] = since;
+  }
+  const term = termEnd === null ? null : (each.termEndsOn.proof?.meta ?? null);
+  if (term !== null) {
+    metas['termEnd'] = term;
+  }
+  const [entry] = presentSources(
+    metas,
+    [
+      { field: 'since', label: fieldLabel('holder', t) },
+      { field: 'termEnd', label: fieldLabel('holder', t) },
+    ],
+    t,
+    ctx,
+  );
+  if (entry !== undefined) {
+    return { confidence: entry.confidence, text: entry.line };
+  }
+  const { sourceUrl, proof } = each.party;
+  const asOf = proof?.asOf ?? null;
+  if (sourceDomain(sourceUrl) === null || asOf === null) {
+    return null;
+  }
+  // A party read from a roster carries its source and its day, and no confidence.
+  return {
+    confidence: null,
+    text: sourceLine(
+      { sourceUrl, quote: null, confidence: 'high', checkedAt: asOf, ruleCitation: null },
+      t,
+      ctx,
+    ),
+  };
+}
+
+/**
+ * One holder as the page words them, in the hero and in "Who holds it" alike (D-944): the party as
+ * tags, the year the holder took the seat and the day the term ends on one line, and one note where
+ * the sources differ on the party or a date is worked out, disputed or past its target.
+ */
+function holderParts(
+  office: OfficeDetail,
+  item: HolderItem,
+  each: HolderDepth | undefined,
+  testID: string,
+  t: TFunction,
+  ctx: CardContext,
+): { row: PersonRowProps; termEnd: string | null } {
+  const { holder, entry } = item;
+  const row = presentPersonRow(
+    {
+      kind: 'holder',
+      entry,
+      partisan: office.partisan,
+      since: holder.since,
+      seatLabel: holder.seatLabel,
+      ...(each === undefined ? {} : { party: each.party }),
+      testID,
     },
+    t,
+    ctx,
+  );
+  const termEnd = shownTermEnd(each);
+  const end = termEnd === null ? null : formatDate(termEnd, ctx.locale, 'medium');
+  const year = holder.since === null ? null : holder.since.slice(0, 4);
+  let line: string;
+  if (holder.seatLabel !== null && holder.seatLabel !== '') {
+    const seat =
+      year === null
+        ? holder.seatLabel
+        : t('office:holder.seatSince', {
+            seat: holder.seatLabel,
+            since: t('office:holder.since', { year }),
+          });
+    line = end === null ? seat : t('office:holder.term', { holder: seat, date: end });
+  } else if (year !== null) {
+    line =
+      end === null
+        ? t('office:holder.since', { year })
+        : t('office:holder.sinceUntil', { since: year, end });
+  } else {
+    line = end === null ? t('office:holder.current') : t('office:holder.until', { end });
+  }
+  // One caption for the dates: the term's where the row states it, else the day the seat was taken.
+  const mark =
+    presentFactMark(termEnd === null ? null : (each?.termEndsOn.proof ?? null), t, ctx) ??
+    presentFactMark(holder.since === null ? null : (each?.since.proof ?? null), t, ctx);
+  const notes = [row.note ?? null, mark?.text ?? null].filter(
+    (text): text is string => text !== null,
+  );
+  return {
+    row: { ...row, line, note: notes.length === 0 ? null : notes.join(' ') },
+    termEnd,
   };
 }
 
@@ -1221,52 +1905,89 @@ export function presentHolders(
   t: TFunction,
   ctx: CardContext,
   page: OfficePageActions,
+  depth: OfficeDepth = officeDepthOf(office),
 ): HoldersProps {
-  const rows = officeholders.map(({ holder, entry }) => {
-    const row = presentPersonRow(
-      {
-        kind: 'holder',
-        entry,
-        partisan: office.partisan,
-        since: holder.since,
-        seatLabel: holder.seatLabel,
-        testID: `${OFFICE_TEST_IDS.holder}-${holder.person.id}`,
-      },
+  const rows = officeholders.map((item): HolderRow => {
+    const { holder } = item;
+    const each = holderDepthOf(depth, officeholders, holder);
+    const { row, termEnd } = holderParts(
+      office,
+      item,
+      each,
+      `${OFFICE_TEST_IDS.holder}-${holder.person.id}`,
       t,
       ctx,
     );
-    const term = holderTerm(holder, t, ctx, page);
-    const detail = row.line ?? t('office:holder.current');
-    const base =
-      holder.seatLabel && holder.since !== null
-        ? t('office:holder.seatSince', { seat: holder.seatLabel, since: detail })
-        : detail;
-    const line = term === null ? base : t('office:holder.term', { holder: base, date: term.date });
-    return { person: { ...row, line }, term: term?.source ?? null };
+    const proof =
+      each === undefined ? null : holderProof(holder.person.name, each, termEnd, t, ctx, page);
+    const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
+    const retentionNext = each?.retentionNext ?? null;
+    return {
+      person: row,
+      source:
+        proof === null || line === null
+          ? null
+          : {
+              ...line,
+              onPress: () => {
+                page.openProof(proof);
+              },
+              // Every holder's row of this kind has the same id.
+              testID: DEPTH_TEST_IDS.officeHolderTerm,
+            },
+      proof,
+      retention:
+        retentionNext === null
+          ? null
+          : t('office:holder.retentionNext', {
+              date: formatDate(retentionNext, ctx.locale, 'medium'),
+            }),
+    };
   });
   return { rows, none: rows.length === 0 ? t('office:holder.none') : null };
 }
 
 /** The board's seats, its majority and its split by party; null for an office that is no board. */
-export function presentBoard(office: OfficeDetail, t: TFunction): Fact[] | null {
+export function presentBoard(
+  office: OfficeDetail,
+  t: TFunction,
+  /** With the page and its clock, the seats that are up open their footing. */
+  footed: { ctx: CardContext; page: OfficePageActions; depth?: OfficeDepth } | null = null,
+): Fact[] | null {
   const board = office.boardControl;
   if (board === null) {
     return null;
   }
   const idOf = (part: string): string => `${OFFICE_TEST_IDS.field}-${part}`;
   const { bodySize } = board;
+  const seatsUpLabel = t('office:board.seatsUpLabel');
+  const seatsUp = toDisplayValue(
+    { value: board.seatsUpNext, meta: office.fieldMeta.seatsUpNext ?? null },
+    (up) =>
+      bodySize === null
+        ? t('office:board.seatsUpNoSize', { up })
+        : t('office:board.seatsUp', { up, size: bodySize }),
+  );
+  const seatsUpFooting =
+    footed === null
+      ? null
+      : footingOf(
+          'seatsUpNext',
+          seatsUpLabel,
+          saidOf(seatsUp, t),
+          (footed.depth ?? officeDepthOf(office)).proofs['seatsUpNext'],
+          t,
+          footed.ctx,
+          footed.page,
+          claimAs((up) => t('office:board.seatsUpNoSize', { up })),
+        );
   const rows: Fact[] = [
     {
       key: 'seatsUpNext',
-      label: t('office:board.seatsUpLabel'),
-      value: toDisplayValue(
-        { value: board.seatsUpNext, meta: office.fieldMeta.seatsUpNext ?? null },
-        (up) =>
-          bodySize === null
-            ? t('office:board.seatsUpNoSize', { up })
-            : t('office:board.seatsUp', { up, size: bodySize }),
-      ),
+      label: seatsUpLabel,
+      value: seatsUp,
       testID: idOf('seatsUpNext'),
+      ...(seatsUpFooting ?? {}),
     },
     {
       key: 'majority',
@@ -1352,8 +2073,29 @@ export function presentFiling(
   t: TFunction,
   ctx: CardContext,
   page: OfficePageActions,
+  depth: OfficeDepth = officeDepthOf(office),
 ): FilingProps {
   const proofs = pageFieldMeta(office);
+  /** A filing fact with a proof of its own opens it. */
+  const filed = (
+    field: string,
+    value: DisplayValue,
+    proof: Proof | null | undefined,
+    claim?: (sent: string | null) => string | null,
+  ): Fact => {
+    const label = fieldLabel(field, t);
+    return fact(
+      field,
+      label,
+      value,
+      entriesFor(proofs, [field], t, ctx),
+      page,
+      footingOf(field, label, saidOf(value, t), proof, t, ctx, page, claim),
+    );
+  };
+  /** A fee as the page words it: no fee is a known value, and reads as words. */
+  const fee = (cents: number): string =>
+    cents === 0 ? t('office:filing.noFee') : formatMoney(cents, ctx.locale);
   const meta = office.fieldMeta;
   const election = office.nextElectionDetail;
   const partySeat = partySeatOf(office, t, ctx, page);
@@ -1391,47 +2133,40 @@ export function presentFiling(
   }
 
   const electionDate = office.nextElection?.electionDate ?? null;
+  const electionDay =
+    electionDate === null ? null : formatDate(electionDate, ctx.locale, 'weekday');
+  let electionDayWords: string | null = null;
+  if (electionDay !== null) {
+    // A date that stands alone is still a catalog string, so a language can set it its own way. A
+    // vote to keep the holder is named as one: nobody files against a judge who stands for it.
+    electionDayWords =
+      office.nextElection?.kind === 'retention'
+        ? t('office:filing.retentionDay', { date: electionDay })
+        : t('office:filing.electionDay', { date: electionDay });
+  }
   const rows: Fact[] = [
-    fact(
+    filed(
       'filingFeeCents',
-      fieldLabel('filingFeeCents', t),
-      toDisplayValue({ value: office.filingFeeCents, meta: meta.filingFeeCents ?? null }, (cents) =>
-        // No fee is a known value, and reads as words.
-        cents === 0 ? t('office:filing.noFee') : formatMoney(cents, ctx.locale),
-      ),
-      entriesFor(proofs, ['filingFeeCents'], t, ctx),
-      page,
+      toDisplayValue({ value: office.filingFeeCents, meta: meta.filingFeeCents ?? null }, fee),
+      depth.proofs['filingFeeCents'],
+      claimAs(fee),
     ),
-    fact(
+    filed(
       'signaturesRequired',
-      fieldLabel('signaturesRequired', t),
       toDisplayValue(
         { value: office.signaturesRequired, meta: meta.signaturesRequired ?? null },
         (count) => formatNumber(count, ctx.locale),
       ),
-      entriesFor(proofs, ['signaturesRequired'], t, ctx),
-      page,
+      depth.proofs['signaturesRequired'],
+      claimAs((count) => formatNumber(count, ctx.locale)),
     ),
-    fact(
-      'whereToFile',
-      fieldLabel('whereToFile', t),
-      words(office.whereToFile),
-      entriesFor(proofs, ['whereToFile'], t, ctx),
-      page,
-    ),
-    fact(
+    filed('whereToFile', words(office.whereToFile), depth.proofs['whereToFile']),
+    filed(
       'electionDate',
-      fieldLabel('electionDate', t),
-      // A date that stands alone is still a catalog string, so a language can set it its own way.
-      words(
-        electionDate === null
-          ? null
-          : t('office:filing.electionDay', {
-              date: formatDate(electionDate, ctx.locale, 'weekday'),
-            }),
-      ),
-      entriesFor(proofs, ['electionDate'], t, ctx),
-      page,
+      words(electionDayWords),
+      proofOf(office.nextElectionDetail?.electionDateMeta),
+      (sent) =>
+        sent !== null && ISO_DATE.test(sent) ? formatDate(sent, ctx.locale, 'weekday') : sent,
     ),
     // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
     {
@@ -1622,6 +2357,225 @@ export function presentTracks(
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Block 12: how to run: every step onto the ballot, and what is due after filing (D-945)
+
+export type RunStepProps = {
+  key: string;
+  title: string;
+  /** "Due Nov 27, 2026"; null for a step with no date. */
+  due: string | null;
+  /** The fee, the signatures and the place, each only where the step states it. */
+  rows: Fact[];
+  /** The step's official form, where it has one an app may open. */
+  form: { label: string; url: string; host: string; testID: string } | null;
+  source: SourceLinkProps | null;
+  testID: string;
+};
+
+export type RunProps = {
+  /** The first step that is not yet due; null where no step is sent or every one is past. */
+  nextStep: { head: string; step: RunStepProps } | null;
+  /** Every step in the order sent; none where the API sends none. */
+  steps: RunStepProps[];
+  /** "See all 6 steps", which opens the steps sheet; null with no step to list. */
+  allSteps: { label: string; onPress: () => void; testID: string } | null;
+  /** The reports due after filing: null where none is sent, which draws nothing. */
+  afterFiling: { head: string; rows: Fact[]; none: string | null } | null;
+};
+
+/** The catalog's title of a run-plan step; null for a step this build has no words for. */
+function runStepTitle(key: string, t: TFunction): string | null {
+  const name = key.replaceAll(/_([a-z0-9])/g, (_match, letter: string) => letter.toUpperCase());
+  const id = `run:steps.${name}.title`;
+  const text = t(id);
+  return text === id || text === id.slice(id.indexOf(':') + 1) ? null : text;
+}
+
+function runStep(
+  step: BallotStepView,
+  title: string,
+  index: number,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openProof' | 'proofBind'>,
+): RunStepProps {
+  const testID = `${OFFICE_TEST_IDS.runStep}-${String(index + 1)}`;
+  const due =
+    step.dueOn === null
+      ? null
+      : t('office:run.due', { date: formatDate(step.dueOn, ctx.locale, 'medium') });
+  const rows: Fact[] = [];
+  if (step.feeCents !== null) {
+    rows.push({
+      key: 'feeCents',
+      label: t('office:trackField.feeCents'),
+      value: words(
+        step.feeCents === 0 ? t('office:filing.noFee') : formatMoney(step.feeCents, ctx.locale),
+      ),
+    });
+  }
+  if (step.signatures !== null) {
+    rows.push({
+      key: 'signatures',
+      label: t('office:trackField.signatures'),
+      value: words(formatNumber(step.signatures, ctx.locale)),
+    });
+  }
+  if (step.place !== null) {
+    rows.push({
+      key: 'whereToFile',
+      label: t('office:trackField.whereToFile'),
+      value: words(step.place),
+    });
+  }
+  const host = sourceDomain(step.formUrl);
+  const meta = step.proof?.meta ?? null;
+  let source: SourceLinkProps | null = null;
+  if (step.proof !== null && meta !== null) {
+    const sheet = presentFieldProof(title, due ?? title, step.proof, t, ctx, page.proofBind(null));
+    source = {
+      confidence: meta.confidence,
+      text: sourceLine(meta, t, ctx),
+      onPress: () => {
+        page.openProof(sheet);
+      },
+      testID: `${testID}-source`,
+    };
+  }
+  return {
+    key: step.key,
+    title,
+    due,
+    rows,
+    form:
+      host === null || step.formUrl === null
+        ? null
+        : { label: t('office:run.form'), url: step.formUrl, host, testID: `${testID}-form` },
+    source,
+    testID,
+  };
+}
+
+/** A report due after filing: its name, the day it is due, and the statute and calendar it rests on. */
+function obligationRow(
+  report: ObligationView,
+  index: number,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openSources'>,
+): Fact {
+  const id = `obligation-${String(index + 1)}`;
+  const { confidence, checkedAt } = report;
+  const domain = sourceDomain(report.sourceUrl);
+  const entries: SourceEntry[] = [
+    {
+      id,
+      covers: report.name,
+      line: sourceLine(
+        {
+          sourceUrl: report.sourceUrl,
+          quote: report.quote,
+          confidence,
+          checkedAt,
+          ruleCitation: report.citation,
+        },
+        t,
+        ctx,
+      ),
+      confidence,
+      quote: report.quote,
+      url: domain === null ? null : report.sourceUrl,
+      domain,
+    },
+  ];
+  // The agency's published calendar is the second source of the same day.
+  const calendar = sourceDomain(report.calendarSourceUrl);
+  if (calendar !== null) {
+    entries.push({
+      id: `${id}-calendar`,
+      covers: report.name,
+      line: sourceLine(
+        {
+          sourceUrl: report.calendarSourceUrl,
+          quote: null,
+          confidence,
+          checkedAt,
+          ruleCitation: null,
+        },
+        t,
+        ctx,
+      ),
+      confidence,
+      quote: null,
+      url: report.calendarSourceUrl,
+      domain: calendar,
+    });
+  }
+  return {
+    key: id,
+    label: report.name,
+    value: words(t('office:run.due', { date: formatDate(report.dueOn, ctx.locale, 'medium') })),
+    // The calendar and the statute give different days (D-944).
+    mark: report.disputed ? { kind: 'disputed', text: t('common:mark.disputed') } : null,
+    onPress: () => {
+      page.openSources(report.name, entries);
+    },
+    testID: `${OFFICE_TEST_IDS.obligation}-${String(index + 1)}`,
+  };
+}
+
+/**
+ * How to run, after the deadline and the tiles: the next step onto the ballot and the way to every
+ * step, then the reports a candidate files afterwards. Steps are drawn only as sent, in the order
+ * sent: an office the API sends none for has no next step, and a step this build has no title for
+ * leaves the list undrawn rather than short. The next step is the first whose day has not passed
+ * in the office's own zone; a step with no day is not past.
+ */
+export function presentRun(
+  run: RunDepth,
+  office: Pick<OfficeDetail, 'jurisdiction'>,
+  t: TFunction,
+  ctx: CardContext,
+  page: Pick<OfficePageActions, 'openSources' | 'openProof' | 'proofBind' | 'openSteps'>,
+): RunProps {
+  const sent = run.steps ?? [];
+  const titles = sent.map((step) => runStepTitle(step.key, t));
+  const steps: RunStepProps[] = [];
+  if (titles.every((title) => title !== null)) {
+    sent.forEach((step, index) => {
+      steps.push(runStep(step, titles[index] ?? '', index, t, ctx, page));
+    });
+  }
+  const zone = office.jurisdiction.timezone;
+  const nextAt =
+    steps.length === 0
+      ? -1
+      : sent.findIndex((step) => step.dueOn === null || daysUntil(step.dueOn, zone, ctx.now) >= 0);
+  const next = steps[nextAt];
+  const { afterFiling } = run;
+  return {
+    nextStep: next === undefined ? null : { head: t('office:run.nextStep'), step: next },
+    steps,
+    allSteps:
+      steps.length === 0
+        ? null
+        : {
+            label: t('office:run.allSteps', { count: steps.length }),
+            onPress: page.openSteps,
+            testID: OFFICE_TEST_IDS.stepsOpen,
+          },
+    afterFiling:
+      afterFiling === null
+        ? null
+        : {
+            head: t('office:run.afterFiling'),
+            rows: afterFiling.map((report, index) => obligationRow(report, index, t, ctx, page)),
+            none: afterFiling.length === 0 ? t('office:run.afterFilingNone') : null,
+          },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------
 // Blocks 14 and 15: the sources, and who is running
 
 export type RecordMark = { kind: 'record'; level: NonNullable<OfficeDetail['completeness']> };
@@ -1697,12 +2651,16 @@ function presentDeclared(
   };
 }
 
-/** One filed candidate as C-PersonRow props. `menu` is the row's report control, or null for a visitor. */
+/**
+ * One filed candidate as C-PersonRow props. `menu` is the row's report control, or null for a
+ * visitor. With `party`, the party as the race's ballot reads it stands beside the status (D-944).
+ */
 export function presentCandidateRow(
   item: { candidacy: CandidacyView; entry: PersonEntry },
   t: TFunction,
   ctx: CardContext,
   menu: ReactElement | null,
+  party?: PartyFacts,
 ): PersonRowProps {
   return {
     ...presentPersonRow(
@@ -1710,6 +2668,7 @@ export function presentCandidateRow(
         kind: 'candidate',
         entry: item.entry,
         candidacy: item.candidacy,
+        ...(party === undefined ? {} : { party }),
         testID: OFFICE_TEST_IDS.candidateRow,
       },
       t,
@@ -1717,6 +2676,18 @@ export function presentCandidateRow(
     ),
     action: menu,
   };
+}
+
+/**
+ * The party of each filed candidate as the race's ballot reads it: from the page's depth facts,
+ * and for a candidate of a later page, from the person's own party under the same ballot.
+ */
+export function candidatePartyOf(
+  office: OfficeDetail,
+  depth: OfficeDepth,
+): (candidacy: CandidacyView) => PartyFacts {
+  const known = new Map(depth.candidates.map((each) => [each.candidacyId, each.party]));
+  return (candidacy) => known.get(candidacy.id) ?? partyFactsOf(candidacy.person, office.partisan);
 }
 
 /**
@@ -1729,13 +2700,14 @@ export function presentRunning(
   t: TFunction,
   ctx: CardContext,
   menuOf: (candidacy: CandidacyView) => ReactElement | null = () => null,
+  partyOf: (candidacy: CandidacyView) => PartyFacts | undefined = () => undefined,
 ): RunningProps {
   const count = formatNumber(candidates.total, ctx.locale);
   const { onShowAll } = candidates;
   return {
     count: formatNumber(candidates.total + declaredRunners.total, ctx.locale),
     rows: candidates.entries.map((item) =>
-      presentCandidateRow(item, t, ctx, menuOf(item.candidacy)),
+      presentCandidateRow(item, t, ctx, menuOf(item.candidacy), partyOf(item.candidacy)),
     ),
     showAll:
       onShowAll === null

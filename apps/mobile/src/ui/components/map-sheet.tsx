@@ -46,8 +46,8 @@ export type MapSheetProps = {
     title: string;
     /** Place and pay, wrapping as needed. */
     line: string;
-    /** How the last general election went, in words, under `line`; null draws nothing. */
-    result: string | null;
+    /** The win line (D-943, D-948) under `line`, wrapping as needed; null draws nothing. */
+    win: string | null;
     /** The closing text, with the flag label at seven days or fewer; null draws no closing line. */
     deadline: { flagLabel: string | null; text: string } | null;
     href: string;
@@ -240,7 +240,7 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID }: RowProps): JSX.E
       <Pressable
         role="link"
         href={office.href}
-        // The row's name is its own text: the title, the line, the last result, the flag, the date.
+        // The row's name is its own text: the title, the line, the win line, the flag, the date.
         label=""
         hover="fill"
         feedback="moveAndFill"
@@ -257,10 +257,10 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID }: RowProps): JSX.E
               <Text role="caption" tone="secondary">
                 {office.line}
               </Text>
-              {office.result === null ? null : (
+              {office.win === null ? null : (
                 // It wraps: a figure is never cut with an ellipsis.
                 <Text role="caption" tone="secondary">
-                  {office.result}
+                  {office.win}
                 </Text>
               )}
               {office.deadline === null ? null : (

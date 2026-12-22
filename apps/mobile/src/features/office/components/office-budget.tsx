@@ -5,19 +5,37 @@ import { BigNumber } from '@/ui/components/big-number';
 import { SectionHeader } from '@/ui/components/section-header';
 import { SourceLink } from '@/ui/components/source-link';
 
-import { SOURCES, WashFigure } from './office-facts';
+import { SOURCES, WashFigure, saidWith } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
+import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentBudget } from './present-office';
 
-/** Block 7: the money the office answers for, on the wash, with the year it is of and its source. */
+/**
+ * Block 7: the money the office answers for, on the wash, with the year it is of and its source.
+ * Under the figure one caption: what the sum counts, by the name of the survey it is from, or the
+ * words that say it is disputed or past its target (D-945). The panel opens the figure's footing.
+ */
 export function OfficeBudget({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
-  const budget = presentBudget(data.office, t, ctx, page);
+  const budget = presentBudget(data.office, t, ctx, page, data.depth);
+  const caption = budget.mark?.text ?? budget.caption;
   return (
     <View>
       <SectionHeader label={t('office:section.budget')} />
-      <WashFigure>
+      <WashFigure
+        caption={caption}
+        press={
+          budget.onPress === undefined
+            ? null
+            : {
+                label: saidWith(budget.number.accessibilityLabel, caption),
+                hint: t('common:proof.hint'),
+                onPress: budget.onPress,
+                testID: `${OFFICE_TEST_IDS.proofOpen}-budget`,
+              }
+        }
+      >
         <BigNumber {...budget.number} />
       </WashFigure>
       {budget.sources.length === 0 ? null : (

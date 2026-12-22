@@ -3,9 +3,28 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
-import { insertUser } from '@citizenrun/db/testing';
-import { brandVariant, routeClassOf } from '@citizenrun/shared';
-import { afterEach, describe, expect, it } from 'vitest';
+import { offices } from '@citizenrun/db';
+import {
+  insertCandidacy,
+  insertDeclaration,
+  insertElection,
+  insertJurisdiction,
+  insertOffice,
+  insertPerson,
+  insertPost,
+  insertUser,
+} from '@citizenrun/db/testing';
+import type { OfficeRow } from '@citizenrun/db';
+import {
+  PUBLIC_HERO_CSS,
+  PublicPageDataSchema,
+  STATE_CODES,
+  brandVariant,
+  routeClassOf,
+} from '@citizenrun/shared';
+import type { PublicPageData } from '@citizenrun/shared';
+import { eq } from 'drizzle-orm';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app.ts';
 import { sha256Source } from '../config/csp.ts';
 import { defineRoute, registerRoute } from '../router.ts';
@@ -14,6 +33,7 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
+import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
   HEAD_MARKER,
@@ -42,9 +62,22 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 // The app's route files, read from disk; nothing is imported from the app.
 const MOBILE_APP_DIR = fileURLToPath(new URL('../../../mobile/app/', import.meta.url));
 
+// The public pages' summary switch through its module seam: null reads it as committed.
+const summary = vi.hoisted(() => ({ on: null as boolean | null }));
+
+vi.mock('./public-pages/summary.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof Summary>();
+  return {
+    get PUBLIC_HERO_SUMMARY_ON(): boolean {
+      return summary.on ?? actual.PUBLIC_HERO_SUMMARY_ON;
+    },
+  };
+});
+
 let temporaryDirs: string[] = [];
 
 afterEach(() => {
+  summary.on = null;
   for (const dir of temporaryDirs) {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -205,7 +238,10 @@ function errorCodes(testApp: TestApp): unknown[] {
 describe('the web shell and static files', () => {
   it('serves the shell for / and an app route', async () => {
     const testApp = await createTestApp();
-    await expectShell(await send(testApp, 'GET', '/'));
+    // A logged-out `/` is the landing page; the signed-in home is the plain shell.
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    await expectShell(await send(testApp, 'GET', '/', cookieHeader(auth.token)));
     await expectShell(await send(testApp, 'GET', '/welcome?x=1'));
   });
 
@@ -434,7 +470,7 @@ describe('the web shell and static files', () => {
       .map((line) => line.parsed['route']);
     expect(new Set(routes)).toEqual(new Set(['/*']));
     // The same address still gets the shell: the /v1 requests took nothing from web_page.
-    await expectShell(await send(testApp, 'GET', '/', { 'x-real-ip': '203.0.113.122' }));
+    await expectShell(await send(testApp, 'GET', '/welcome', { 'x-real-ip': '203.0.113.122' }));
 
     // A /v1 route mounted after the registry is not gzipped by the catch-all row. It declares a
     // policy above the shell's, so its 121 requests from one address all pass.
@@ -579,11 +615,17 @@ describe('logged-out redirects and route classes', () => {
     await expectShell(await send(testApp, 'GET', '/sign-in'));
   });
 
-  it('/ logged out answers the shell', async () => {
+  it('/ logged out answers the landing page', async () => {
     const testApp = await createTestApp();
-    await expectShell(await send(testApp, 'GET', '/'));
-    // A public path other than / gets the plain shell until its page is dispatched.
-    await expectShell(await send(testApp, 'GET', '/office/fixture-office'));
+    const response = await send(testApp, 'GET', '/');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-cache');
+    const body = await response.text();
+    expect(body).toContain('id="os-page-data"');
+    expect(body).not.toContain(HEAD_MARKER);
+    expect(body).not.toContain(BODY_MARKER);
+    // A public path other than / is its page: no such office is the not-found shell.
+    await expectNotFoundShell(await send(testApp, 'GET', '/office/fixture-office'));
   });
 
   it('/nope answers 404 with noindex and the not-found title', async () => {
@@ -698,5 +740,188 @@ describe('the shell template', () => {
       sha256Source('two()'),
       sha256Source('three()'),
     ]);
+  });
+});
+
+// E-WEB-05's landing data and the dispatch to the public pages.
+const DATA_BLOCK = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
+const HOUR_MS = 60 * MINUTE_MS;
+
+function pageDataOf(html: string): PublicPageData {
+  const block = DATA_BLOCK.exec(html)?.[1];
+  if (block === undefined) {
+    throw new Error('The page holds no data block.');
+  }
+  return PublicPageDataSchema.parse(JSON.parse(block));
+}
+
+function landingOffices(html: string): { id: string; viewer: Record<string, unknown> }[] {
+  const data = pageDataOf(html);
+  if (data.route !== 'landing') {
+    throw new Error(`Not the landing data: ${data.route}`);
+  }
+  return data.data.offices;
+}
+
+/** A scored office of a fixture jurisdiction in the given state. */
+async function scoredOffice(
+  testApp: TestApp,
+  state: string,
+  rankBase: string | null,
+  overrides: Parameters<typeof insertOffice>[1] = {},
+): Promise<OfficeRow> {
+  const jurisdiction = await insertJurisdiction(testApp.deps.db, {
+    state,
+    name: `Fixture County ${state}`,
+  });
+  return insertOffice(testApp.deps.db, {
+    jurisdictionId: jurisdiction.id,
+    state,
+    rankBase,
+    ...overrides,
+  });
+}
+
+/** Thirteen states, each with two scored offices; the first office of state i ranks 100 - i. */
+async function thirteenStates(testApp: TestApp): Promise<OfficeRow[]> {
+  const best: OfficeRow[] = [];
+  for (const [index, state] of STATE_CODES.slice(0, 13).entries()) {
+    best.push(await scoredOffice(testApp, state, String(100 - index)));
+    await scoredOffice(testApp, state, String(10 - index / 100));
+  }
+  return best;
+}
+
+describe('the landing page and the public pages', () => {
+  it('landing data has 12 offices and no post', async () => {
+    const testApp = await createTestApp();
+    const best = await thirteenStates(testApp);
+    const first = STATE_CODES[0];
+    await scoredOffice(testApp, first, '1000', { placeholder: true });
+    await scoredOffice(testApp, first, '1001', { retiredAt: testApp.deps.clock.now() });
+    await scoredOffice(testApp, 'ZZ', null);
+    const marker = await insertUser(testApp.deps.db, { handle: 'test_marker_handle' });
+    await insertPost(testApp.deps.db, { authorId: marker.id });
+    await insertDeclaration(testApp.deps.db, {
+      userId: marker.id,
+      officeId: best[0]?.id ?? '',
+      public: true,
+    });
+
+    const response = await send(testApp, 'GET', '/');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    const appName = displayName();
+    expect(html).toContain(
+      `<title>${escapeHtml(`${appName}: find an office you could run for`)}</title>`,
+    );
+    expect(html).toContain('<link rel="canonical" href="https://app.example.test/">');
+    expect(html).toContain('<meta name="robots" content="index">');
+    expect(html).toMatch(
+      /<meta property="og:image" content="https:\/\/app\.example\.test\/og\/default\/site\.png\?v=[0-9a-f]{16}">/,
+    );
+    expect(html).toContain(
+      '<meta property="og:image:alt" content="See the offices you could run for.">',
+    );
+    expect(html).not.toContain('os-hero');
+    expect(html).not.toContain(PUBLIC_HERO_CSS);
+    expect(html).not.toContain('test_marker_handle');
+
+    const sample = landingOffices(html);
+    expect(sample.map((office) => office.id)).toEqual(best.slice(0, 12).map((office) => office.id));
+    for (const office of sample) {
+      expect(office.viewer).toEqual({
+        following: false,
+        bookmarked: false,
+        running: false,
+        declarationId: null,
+      });
+    }
+  });
+
+  it('the sample is cached for one hour', async () => {
+    const testApp = await createTestApp();
+    const best = await thirteenStates(testApp);
+    const firstIds = landingOffices(await (await send(testApp, 'GET', '/')).text()).map(
+      (office) => office.id,
+    );
+    const thirteenth = best[12];
+    if (thirteenth === undefined) {
+      throw new Error('thirteen states were made');
+    }
+    await testApp.deps.db
+      .update(offices)
+      .set({ rankBase: '5000' })
+      .where(eq(offices.id, thirteenth.id));
+
+    testApp.fakes.clock.advance(HOUR_MS - 1_000);
+    const cached = landingOffices(await (await send(testApp, 'GET', '/')).text());
+    expect(cached.map((office) => office.id)).toEqual(firstIds);
+
+    testApp.fakes.clock.advance(2_000);
+    const rebuilt = landingOffices(await (await send(testApp, 'GET', '/')).text());
+    expect(rebuilt[0]?.id).toBe(thirteenth.id);
+    expect(rebuilt).toHaveLength(12);
+  });
+
+  it('fewer states give a shorter sample', async () => {
+    const testApp = await createTestApp();
+    const one = await scoredOffice(testApp, 'CA', '30');
+    const two = await scoredOffice(testApp, 'TX', '40');
+    const html = await (await send(testApp, 'GET', '/')).text();
+    expect(landingOffices(html).map((office) => office.id)).toEqual([two.id, one.id]);
+  });
+
+  it('the signed-in home is the plain shell', async () => {
+    const testApp = await createTestApp();
+    await scoredOffice(testApp, 'CA', '30');
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    const response = await send(testApp, 'GET', '/', cookieHeader(auth.token));
+    await expectShell(response);
+  });
+
+  it('public paths reach their pages', async () => {
+    const testApp = await createTestApp();
+    const { db } = testApp.deps;
+    const office = await scoredOffice(testApp, 'ZZ', '10');
+    const election = await insertElection(db, { officeId: office.id });
+    const person = await insertPerson(db);
+    await insertCandidacy(db, { personId: person.id, electionId: election.id });
+    const author = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    const paths = [
+      `/office/${office.slug}`,
+      `/c/${person.slug}`,
+      `/u/${author.handle ?? ''}`,
+      `/p/${post.id}`,
+    ];
+    // As committed, the summary is held back and the page data is written.
+    for (const path of paths) {
+      const response = await send(testApp, 'GET', path);
+      expect(response.status, path).toBe(200);
+      const html = await response.text();
+      expect(html, path).not.toContain('id="os-hero"');
+      expect(html, path).not.toContain(PUBLIC_HERO_CSS);
+      expect(html, path).toContain('id="os-page-data"');
+    }
+    summary.on = true;
+    for (const path of paths) {
+      const response = await send(testApp, 'GET', path);
+      expect(response.status, path).toBe(200);
+      const html = await response.text();
+      expect(html, path).toContain('id="os-hero"');
+      expect(html, path).toContain(`<style>${PUBLIC_HERO_CSS}</style>`);
+      expect(html, path).toContain('id="os-page-data"');
+    }
+    expectRedirect(await send(testApp, 'GET', '/explore'), '/?next=%2Fexplore');
+  });
+
+  it('the hero stylesheet is in the policy', async () => {
+    const testApp = await createTestApp();
+    const response = await send(testApp, 'GET', '/welcome');
+    const policy = directives(response.headers.get('content-security-policy-report-only') ?? '');
+    expect(policy.get('style-src')).toContain(sha256Source(PUBLIC_HERO_CSS));
+    expect(response.headers.get('content-security-policy')).toBeNull();
   });
 });

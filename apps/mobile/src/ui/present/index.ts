@@ -13,6 +13,15 @@ export {
 export type { DeadlineInput } from './present-deadline-block';
 export { presentPersonRow } from './present-person-row';
 export type { PersonRowInput } from './present-person-row';
+export {
+  partyClaimText,
+  presentPartyFacts,
+  presentPartyProof,
+  presentPartyTags,
+} from './present-party';
+export type { PartyTags, PartyTagsInput } from './present-party';
+export { presentFactMark, presentFieldProof } from './present-field-proof';
+export type { FieldProofBind } from './present-field-proof';
 export { presentLastResult } from './present-last-result';
 export { presentOfficeCard } from './present-office-card';
 export type { OfficeCardContext } from './present-office-card';
@@ -21,3 +30,7 @@ export { presentOfficeRow } from './present-office-row';
 export { presentRowCard } from './present-row-card';
 export { presentMapSheetOffice } from './present-map-sheet-office';
 export type { MapSheetOffice } from './present-map-sheet-office';
+export { presentWinLine, presentWinPath } from './present-win';
+export type { WinContext, WinPathBind } from './present-win';
+export { presentPosition } from './present-position';
+export type { PositionBind, PositionContext } from './present-position';

@@ -1,4 +1,6 @@
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
+import type { PersonDepth } from '@/lib/view-models/depth.types';
+import type { PositionView, SupportLinks } from '@/lib/view-models/win.types';
 import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
@@ -85,6 +87,7 @@ export type PersonReadyData = {
     { status: 'loading' } | { status: 'ready'; officeTitle: string; map: DistrictMapModel } | null;
 
   person: PersonDetail;
+  depth: PersonDepth; // personDepthOf(person, the current seat's office): party, seats and facts with their proofs (D-944)
   showParty: boolean; // the current office is partisan and the party is known
   claimedProfile: { bio: string | null; link: string | null; linkDomain: string | null } | null; // SCR-c-slug: the owner's bio and link from E-USR-01; null while that read loads or fails
   onToggleFollow: (() => void) | null; // null with no session and for the owner
@@ -100,6 +103,8 @@ export type PersonReadyData = {
   soliciting: boolean; // showsSolicitingControl
   record: { href: Href; section: PersonRecordSection | null } | null; // null when person.record is null, or the person is retired, merged or roster-only; section is null when soliciting
   funding: { href: Href; section: PersonFundingSection | null } | null; // null when person.funding is null or the person is retired; section is null when soliciting
+  positions: readonly PositionView[] | null; // "On your issues": starred first; null while the Record section does not show, [] when no issue has a summary
+  support: SupportLinks | null; // the campaign's own site, donation and volunteer pages (D-948); null when it publishes none
   posts: Paged<PostCell> | null; // E-PPL-02, the posts that tag the person; null while its first page loads or has failed
   share: (() => void) | null;
   shareMenu: ShareMenuViewModel; // SCR-c-slug: the share menu (PM-share)

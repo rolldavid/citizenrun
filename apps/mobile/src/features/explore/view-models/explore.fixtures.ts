@@ -304,6 +304,31 @@ const BY_EASE: readonly OfficeSummary[] = FIXTURE_EXPLORE_OFFICES.filter(
   (office) => office.ease !== null,
 ).sort((a, b) => (b.ease ?? 0) - (a.ease ?? 0));
 
+/** The offices with the value `read` gives, highest first: the grid as that sort orders it. */
+function sortedBy(
+  read: (office: OfficeSummary) => number | null,
+  offices: readonly OfficeSummary[] = FIXTURE_EXPLORE_OFFICES,
+): readonly OfficeSummary[] {
+  return offices
+    .filter((office) => read(office) !== null)
+    .sort((a, b) => (read(b) ?? 0) - (read(a) ?? 0));
+}
+
+/** The grid sorted by one of the three chips, with nothing else filtered. */
+function sortedData(
+  sort: 'ease' | 'impact' | 'pay',
+  offices: readonly OfficeSummary[],
+): ExploreReadyData {
+  return {
+    ...GRID_DATA,
+    filters: { ...DEFAULT_EXPLORE_FILTERS, sort },
+    activeFilterCount: 1,
+    sortChip: { selected: sort, onSelect: noop },
+    grid: { ...GRID_DATA.grid, items: cellsOf(offices), source: 'offices' },
+    total: offices.length,
+  };
+}
+
 /** A state's public outer box at a zoom that shows county districts. */
 const STATE_BOX: MapProps['sessionViewport'] = {
   bounds: [-84.33, 33.84, -75.46, 36.59],
@@ -367,6 +392,7 @@ const GRID_DATA: ExploreReadyData = {
   selectedIssueId: null,
   filters: DEFAULT_EXPLORE_FILTERS,
   activeFilterCount: 0,
+  sortChip: { selected: null, onSelect: noop },
   grid: {
     items: cellsOf(FIXTURE_EXPLORE_OFFICES),
     status: 'ready',
@@ -476,6 +502,7 @@ export const exploreGridFiltered = ready({
   ...GRID_DATA,
   filters: { ...DEFAULT_EXPLORE_FILTERS, sort: 'ease', minPayCents: 4000000 },
   activeFilterCount: 2,
+  sortChip: { selected: 'ease', onSelect: noop },
   grid: { ...GRID_DATA.grid, items: cellsOf(BY_EASE.slice(0, 5)), source: 'offices' },
   total: 38,
 }) satisfies ExploreViewModel;
@@ -484,6 +511,7 @@ export const exploreNoResults = ready({
   ...GRID_DATA,
   filters: { ...DEFAULT_EXPLORE_FILTERS, sort: 'ease', minPayCents: 8000000, fitsDayJob: true },
   activeFilterCount: 3,
+  sortChip: { selected: 'ease', onSelect: noop },
   grid: { ...GRID_DATA.grid, items: [], status: 'end', source: 'offices' },
   total: 0,
 }) satisfies ExploreViewModel;
@@ -616,3 +644,46 @@ export const exploreMapClearedFromOffice = ready(
     { clearedSeq: 1 },
   ),
 );
+
+// The three sorts under the issue chips (D-943 item 4): each orders the office list by its score.
+export const exploreSortEasiest = ready(
+  sortedData(
+    'ease',
+    sortedBy((office) => office.ease),
+  ),
+) satisfies ExploreViewModel;
+
+export const exploreSortImpact = ready(
+  sortedData(
+    'impact',
+    sortedBy((office) => office.impact),
+  ),
+) satisfies ExploreViewModel;
+
+/** An office with the pay the pay sort reads (L-pay-rank): its annual pay, else its yearly maximum. */
+function withPaySort(office: OfficeSummary): OfficeSummary {
+  if (office.paySort.cents !== null) return office;
+  if (office.payAnnualCents !== null) {
+    return { ...office, paySort: { cents: office.payAnnualCents, basis: 'annual' } };
+  }
+  if (office.payMaxAnnualCents !== null) {
+    return { ...office, paySort: { cents: office.payMaxAnnualCents, basis: 'up_to' } };
+  }
+  return office;
+}
+
+export const exploreSortPay = ready(
+  sortedData(
+    'pay',
+    sortedBy((office) => office.paySort.cents, FIXTURE_EXPLORE_OFFICES.map(withPaySort)),
+  ),
+) satisfies ExploreViewModel;
+
+// A viewer with no issues: the impact chip reads "Most impact" and Impact's single-issue rule applies.
+export const exploreSortImpactNoIssues = ready({
+  ...sortedData(
+    'impact',
+    sortedBy((office) => office.impact),
+  ),
+  viewerIssueIds: [],
+}) satisfies ExploreViewModel;

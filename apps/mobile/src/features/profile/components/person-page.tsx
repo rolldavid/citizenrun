@@ -6,13 +6,23 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { MenuAnchor } from '@/features/profile/components/menu-anchor';
 import { PostGrid } from '@/features/profile/components/post-grid';
-import { presentPersonHeader, presentSeatRow } from '@/features/profile/components/present-person';
+import {
+  presentPersonFacts,
+  presentPersonHeader,
+  presentPersonPartyProof,
+  presentPersonSupport,
+  presentSeat,
+} from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
+import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import { EmptyState } from '@/ui/components/empty-state';
 import { WordSpace } from '@/ui/components/fact-row';
+import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import { GroupCard } from '@/ui/components/group-card';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Menu } from '@/ui/components/menu';
@@ -21,9 +31,10 @@ import { ProfileHeader } from '@/ui/components/profile-header';
 import { RowIcon } from '@/ui/components/row-icon';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
-import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
+import type { FieldProofBind } from '@/ui/present/present-field-proof';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 import { CandidacyTimeline } from './candidacy-timeline';
@@ -31,9 +42,12 @@ import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
 import { personActions } from './person-actions';
 import { PersonNotices } from './person-notices';
+import { PersonPositionsGroup } from './person-positions';
+import { PersonSupportLinks } from './person-support';
+import { PersonTags, PersonTagsLine, useTagsUnder } from './person-tags';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import { PersonWhere } from './person-where';
-import type { PresentCtx } from './present-person';
+import type { PersonFact, PresentCtx, PresentedSeat } from './present-person';
 import { usePersonLocale, usePersonT } from './use-person-t';
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
@@ -54,6 +68,87 @@ function nothing(): void {
 }
 // The offices held, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };
+
+/**
+ * The Facts group: the dated, sourced facts of a holder or a candidate as tiles, two to a row. A
+ * tile with a footing is one target that opens it. Nothing is drawn for a person with no facts.
+ */
+function PersonFacts({
+  facts,
+  label,
+  onOpen,
+}: {
+  facts: readonly PersonFact[];
+  label: string;
+  onOpen: (proof: FieldProofProps) => void;
+}): JSX.Element | null {
+  if (facts.length === 0) {
+    return null;
+  }
+  return (
+    <View style={SECTION} testID={DEPTH_TEST_IDS.personFacts}>
+      <SectionHeader label={label} />
+      <FactTiles>
+        {facts.map(({ id, proof, ...tile }) => (
+          <FactTile
+            key={id}
+            {...tile}
+            proof={proof}
+            {...(proof === null
+              ? {}
+              : {
+                  onPress: () => {
+                    onOpen(proof);
+                  },
+                })}
+          />
+        ))}
+      </FactTiles>
+    </View>
+  );
+}
+
+/**
+ * One office held, as a row card that opens the office. A term with its end is longer than a line
+ * on a phone, so it wraps and is never cut, and a date that was worked out says so under it.
+ */
+function SeatRow({ seat, current }: { seat: PresentedSeat; current: boolean }): JSX.Element {
+  const t = usePersonT();
+  const { row, line, note } = seat;
+  const leading = <RowIcon name={current ? 'pin' : 'clock'} />;
+  if (line === null) {
+    return <ListRow {...row} leading={leading} form="floating" />;
+  }
+  return (
+    <RowNameContext.Provider
+      value={
+        note === null ? line : t('common:ui.factTile.withCaption', { name: line, caption: note })
+      }
+    >
+      <ListRow
+        {...row}
+        subtitle={
+          <>
+            <WordSpace />
+            <Text role="caption" tone="secondary">
+              {row.subtitle}
+            </Text>
+            {note === null ? null : (
+              <>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {note}
+                </Text>
+              </>
+            )}
+          </>
+        }
+        leading={leading}
+        form="floating"
+      />
+    </RowNameContext.Provider>
+  );
+}
 
 /** The full explanation travels with each link, including on narrow screens at large text. */
 function EvidenceEntry({
@@ -180,9 +275,11 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
 const AT = '@';
 
 /**
- * The page itself: the header every person gets with its actions, what the page has to say under
- * it, the filing timeline, the offices held, each a way to its office, then the Record and
- * Funding, then the posts that tag the person. The posts never hold the page back:
+ * The page itself: the header every person gets with its actions and the campaign's own links,
+ * what the page has to say under it, the facts of a holder or a candidate, where they stand on the
+ * viewer's issues, the filing timeline, the offices held, each a way to its office, then the
+ * Record and Funding, then the posts that tag the person. One sheet shows the
+ * footing of whichever fact was pressed (D-943 item 5). The posts never hold the page back:
  * until their first page answers the page ends at Funding, and from then on their grid scrolls the
  * page. The screen loads this module on demand (D-1058).
  */
@@ -196,7 +293,33 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const { data, stale } = vm;
   const { person, seats, posts, claim, owner } = data;
   const linksSheet = useLinksSheet(owner);
-  const { tag, ...header } = presentPersonHeader(data, t);
+  const layout = useBreakpoint();
+  // The footing on show: the one sheet of the page, for the party's tags and for every tile.
+  const [proof, setProof] = useState<FieldProofProps | null>(null);
+  const bind = useMemo<FieldProofBind>(
+    () => ({
+      // A person's page has no report of one field: the sheet offers none.
+      onReport: null,
+      onClose: () => {
+        setProof(null);
+      },
+    }),
+    [],
+  );
+  const { tags, ...header } = presentPersonHeader(data, t);
+  const partyProof = presentPersonPartyProof(data, t, ctx, bind);
+  const facts = presentPersonFacts(data, t, ctx, bind, layout.breakpoint === 'compact');
+  const support = presentPersonSupport(data, t, ctx);
+  const tagsUnder = useTagsUnder(tags);
+  const tagProps = {
+    tags,
+    onOpenParty:
+      partyProof === null
+        ? null
+        : (): void => {
+            setProof(partyProof);
+          },
+  };
   // A person is no account: the menu names none, so it never offers a block.
   const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
   const page = (
@@ -204,20 +327,31 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       <GroupCard>
         <ProfileHeader
           {...header}
-          tag={tag === null ? null : <Tag label={tag.label} variant={tag.variant} />}
-          actions={personActions(data, t, {
-            onClaim: claim === null ? nothing : claim.onOpen,
-            onEditLinks: linksSheet.onOpen,
-            stale,
-          })}
+          tag={tags.length === 0 || tagsUnder ? null : <PersonTags {...tagProps} />}
+          actions={[
+            // The row under the header's words: tags too long for the name's line stand first
+            // there, on a line of their own, then the actions.
+            ...(tags.length > 0 && tagsUnder ? [<PersonTagsLine key="tags" {...tagProps} />] : []),
+            ...personActions(data, t, {
+              onClaim: claim === null ? nothing : claim.onOpen,
+              onEditLinks: linksSheet.onOpen,
+              stale,
+            }),
+          ]}
           testID={PERSON_TEST_IDS.header}
         />
+        {/* The campaign's own pages stand under the header's words and its actions, so Follow
+            keeps its place on every person's page. */}
+        {support === null ? null : <PersonSupportLinks support={support} />}
       </GroupCard>
       <PersonNotices
         data={data}
         onTryPhotoAgain={owner === null ? nothing : owner.onChoosePhoto}
         t={t}
       />
+      <PersonFacts facts={facts} label={t('profile:section.facts')} onOpen={setProof} />
+      {/* Another person's page starts with every summary closed. */}
+      <PersonPositionsGroup key={`positions:${person.id}`} data={data} t={t} ctx={ctx} />
       <CandidacyTimeline data={data} t={t} ctx={ctx} />
       <View style={SECTION}>
         <SectionHeader label={t('profile:person.seats')} />
@@ -229,11 +363,10 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
           <View style={ROWS}>
             {seats.map((item, index) => (
               // A person may have held one office twice, so the place in the list is in the key.
-              <ListRow
+              <SeatRow
                 key={`${item.seat.office.id}-${String(index)}`}
-                {...presentSeatRow(item, t)}
-                leading={<RowIcon name={item.seat.current ? 'pin' : 'clock'} />}
-                form="floating"
+                seat={presentSeat(item, data.depth.seats[index] ?? null, t, ctx)}
+                current={item.seat.current}
               />
             ))}
           </View>
@@ -341,6 +474,7 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
       {owner === null ? null : (
         <LinksSheet owner={owner} person={person} state={linksSheet} t={t} />
       )}
+      <FieldProofSheet proof={proof} testID={DEPTH_TEST_IDS.fieldProofSheet} />
       <SafetyOverlays report={data.report} block={data.block} />
     </>
   );
