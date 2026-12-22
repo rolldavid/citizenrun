@@ -922,4 +922,8 @@ export const SELECTORS = {
   nudge: {
     dismiss: 'nudge.dismiss',
   },
+  // The list of active shortcuts that `?` opens.
+  shortcuts: {
+    dialog: 'shortcuts.dialog',
+  },
 } as const;

@@ -12,6 +12,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { loadKeyRing, signToken } from '@citizenrun/shared/crypto';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { z } from 'zod';
 import { mapEnvFor, startMapFixtureServer } from './e2e-map-server.ts';
@@ -441,6 +442,71 @@ export function seedFactScript(sql: string, paramCount: number): string {
   ].join('\n');
 }
 
+/** The seed account whose deadline reminder email the `unsubscribeToken` fact turns off. */
+const UNSUBSCRIBE_SEED_HANDLE = 'seed_user_03';
+/** An `unsubscribe` token's life: 365 days (the signed-token registry). */
+const UNSUBSCRIBE_TOKEN_TTL_S = 31_536_000;
+
+/** The statements of the two account facts (TC-33), each returning one JSON value or no row. */
+export const ACCOUNT_FACT_QUERIES = {
+  unsubscribeUser: `
+    select to_json(u.id)
+    from users u
+    where u.handle = '${UNSUBSCRIBE_SEED_HANDLE}'`,
+  // The last active seed user numbered 31 to 49, by handle, with no notification and no office
+  // follow, so no deadline reminder reaches it during the run.
+  userEmptyActivity: `
+    select to_json(u.handle)
+    from users u
+    where u.handle ~ '^seed_user_(3[1-9]|4[0-9])$'
+      and u.status = 'active'
+      and not exists (select 1 from notifications n where n.user_id = u.id)
+      and not exists (select 1 from follows f where f.follower_id = u.id and f.target_type = 'office')
+    order by u.handle desc
+    limit 1`,
+} as const;
+
+export type AccountFacts = { unsubscribeToken: string; userEmptyActivity: string };
+
+/** A string fact's value from psql's output, or a clear stop naming what it needs. */
+function accountFactValue(key: string, output: string, needs: string): string {
+  const value: unknown = output === '' ? null : JSON.parse(output);
+  if (typeof value !== 'string' || value === '') {
+    throw stackError(`seed fact ${key} not found: ${needs}`);
+  }
+  return value;
+}
+
+/**
+ * The two account facts: an `unsubscribe` token for the deadline reminder email of
+ * `seed_user_03`, signed with the key ring of the `APP_SECRET` the stack gives the API, and the
+ * handle of a seed user whose Activity stays empty. The token is a bearer link: never printed.
+ */
+export async function readAccountFacts(
+  read: (sql: string) => Promise<string>,
+  appSecret: string,
+  now: Date,
+): Promise<AccountFacts> {
+  const userId = accountFactValue(
+    'unsubscribeToken',
+    await read(ACCOUNT_FACT_QUERIES.unsubscribeUser),
+    `the seed account ${UNSUBSCRIBE_SEED_HANDLE}`,
+  );
+  const userEmptyActivity = accountFactValue(
+    'userEmptyActivity',
+    await read(ACCOUNT_FACT_QUERIES.userEmptyActivity),
+    'an active seed user numbered 31 to 49 with no notification and no office follow',
+  );
+  const unsubscribeToken = signToken(
+    loadKeyRing(appSecret, null),
+    'unsubscribe',
+    { u: userId, t: 'deadline_reminder' },
+    UNSUBSCRIBE_TOKEN_TTL_S,
+    now,
+  );
+  return { unsubscribeToken, userEmptyActivity };
+}
+
 const BUILT_FILES = [
   'apps/mobile/dist/index.html',
   'apps/api/dist/server.js',
@@ -804,6 +870,14 @@ async function writeSeedFacts(root: string, base: Env): Promise<void> {
     facts[fact.key] = value;
   }
   Object.assign(facts, await readSeedFacts(seededQuery(root, base)));
+  Object.assign(
+    facts,
+    await readAccountFacts(
+      (sql) => psql(root, base, sql, stackDatabaseUrl('seeded', base)),
+      LOCAL_APP_SECRET,
+      new Date(),
+    ),
+  );
   if (facts['claimedPerson'] === null) {
     console.error(
       'seed fact claimedPerson is null: the sample holds no candidacy (OI-local-fetches)',

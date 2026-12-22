@@ -3,8 +3,8 @@ import { DOCUMENT_PAGE_CSS, PUBLIC_HERO_CSS } from '@citizenrun/shared';
 import type { ApiEnv } from '../env.ts';
 import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 
-/** Whether the shell's policy is enforced; report-only until then (D-232). */
-export const CSP_ENFORCED: boolean = false; // D-232
+/** Whether the shell's policy is enforced (D-232). */
+export const CSP_ENFORCED: boolean = true; // D-232
 
 /** The policy of every `/v1` response (L-security-headers, D-446). */
 export const V1_CSP = "default-src 'none'; frame-ancestors 'none'"; // L-security-headers, D-446
@@ -41,6 +41,13 @@ const GOOGLE_GSI = 'https://accounts.google.com/gsi/';
 const GOOGLE_GSI_CLIENT = 'https://accounts.google.com/gsi/client';
 const GOOGLE_GSI_STYLE = 'https://accounts.google.com/gsi/style';
 const APPLE_JS = 'https://appleid.cdn-apple.com';
+
+/**
+ * The style sources. React Native Web adds a style element at run time and fills it through the
+ * object model, which no hash can name, so style-src allows inline styles and lists no hash: a
+ * browser ignores 'unsafe-inline' beside a hash. script-src keeps every hash (D-232).
+ */
+const STYLE_SOURCES: readonly string[] = ["'self'", "'unsafe-inline'", GOOGLE_GSI_STYLE]; // D-232
 
 /** The media bucket's origin: virtual-hosted unless path style is forced (D-248). */
 export function mediaOrigin(env: ApiEnv): string {
@@ -106,7 +113,7 @@ export function buildShellCsp(inputs: CspInputs): string {
       ...inputs.scriptHashes,
       ...pageHashes.scripts,
     ],
-    ['style-src', "'self'", GOOGLE_GSI_STYLE, ...inputs.styleHashes, ...pageHashes.styles],
+    ['style-src', ...STYLE_SOURCES],
     ['img-src', "'self'", 'data:', 'blob:', inputs.mediaOrigin],
     ['media-src', "'self'", 'blob:', inputs.mediaOrigin],
     ['font-src', "'self'", 'data:'],
@@ -126,7 +133,7 @@ export function buildShellCsp(inputs: CspInputs): string {
   return directives.map((parts) => parts.join(' ')).join('; ');
 }
 
-/** The header the shell's policy is sent in: report-only while it is not enforced. */
+/** The header the shell's policy is sent in: enforced, or report-only while it is not. */
 export function shellCspHeaderName():
   'Content-Security-Policy' | 'Content-Security-Policy-Report-Only' {
   return CSP_ENFORCED ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';

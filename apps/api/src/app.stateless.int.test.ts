@@ -85,8 +85,8 @@ describe('a stateless API', () => {
     const bodyA = await fromA.text();
     expect(bodyA.length).toBeGreaterThan(0);
     expect(await fromB.text()).toBe(bodyA);
-    expect(fromB.headers.get('content-security-policy-report-only')).toBe(
-      fromA.headers.get('content-security-policy-report-only'),
+    expect(fromB.headers.get('content-security-policy')).toBe(
+      fromA.headers.get('content-security-policy'),
     );
   });
 

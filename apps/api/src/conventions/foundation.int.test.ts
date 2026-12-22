@@ -219,10 +219,16 @@ describe('TEST-api-foundation', () => {
       expect(response.headers.get('cross-origin-resource-policy'), path).toBe('same-origin');
       const isV1 = path.startsWith('/v1/');
       const isShell = path === '/';
-      expect(response.headers.get('content-security-policy'), path).toBe(isV1 ? V1_CSP : null);
-      expect(response.headers.get('content-security-policy-report-only') !== null, path).toBe(
-        isShell,
-      );
+      const policy = response.headers.get('content-security-policy');
+      if (isV1) {
+        expect(policy, path).toBe(V1_CSP);
+      } else if (isShell) {
+        expect(policy, path).toContain("frame-ancestors 'none'");
+        expect(policy, path).not.toBe(V1_CSP);
+      } else {
+        expect(policy, path).toBeNull();
+      }
+      expect(response.headers.get('content-security-policy-report-only'), path).toBeNull();
     }
     expect(V1_CSP).toBe("default-src 'none'; frame-ancestors 'none'");
   });
