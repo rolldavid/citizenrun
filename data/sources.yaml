@@ -47256,3 +47256,126 @@
   notes: 'Verified 2026-12-22: robots.txt on council.nola.gov answered 404 (every path allowed). Reads only seat and name headings across all 7 sitting councilmembers (2 At-Large and Districts A-E); emails, phones, faxes, and room addresses are never parsed.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-boe-central-committees-batch7
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (17 counties)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official public government records of sitting county central committee members (Ohio R.C. § 3517.03) published by seventeen Ohio county boards of elections on lookup.boe.ohio.gov. No terms of use page found in the 2026-12-22 review. Reads only precinct, party, sitting member name, and current term dates; drops all contact divs at parse time.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/auglaize/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/carroll/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/clinton/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/fayette/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/fulton/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/guernsey/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/hocking/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/holmes/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/monroe/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/noble/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/paulding/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/pike/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/seneca/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/union/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/vanwert/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: lookup.boe.ohio.gov/robots.txt answered 404 (no crawl restriction). Reads only single-seat county central committee reports mapped to reviewed actual 2020 voting districts; drops all address and phone divs at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-dallas-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Dallas County Democrats | Precinct Chairs'
+  publisher: 'Dallas County Democratic Party'
+  url: https://www.dallasdemocrats.org/party/precinct-chairs/
+  terms_url: https://www.dallasdemocrats.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; privacy policy reviewed 2026-12-22 states no reading or reuse restriction. Reads only Precinct Number, PC status flag, First Name, and Last Name; skips foster captains and vacancies and drops all address, phone, and email columns at parse time.'
+  licence_spdx: null
+  attribution: 'Dallas County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [www.dallasdemocrats.org, docs.google.com]
+  robots_decisions:
+    - { url: 'https://www.dallasdemocrats.org/party/precinct-chairs/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://docs.google.com/spreadsheets/d/1KoyJWAzTuES_I9KYMKAvmBqugcH1K2XSG1CU4IpJlO4/export?format=csv', decision: allowed, rule: 'Allow: /spreadsheet', checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: www.dallasdemocrats.org/robots.txt answered 404 and docs.google.com/robots.txt explicitly grants Allow: /spreadsheet. Streams the linked CSV transiently and drops all personal contact columns before row construction.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-fort-bend-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs FBCGOP - Fort Bend County Republican Party'
+  publisher: 'Fort Bend County Republican Party'
+  url: https://fbcgop.org/precinct-chairs-fbcgop/
+  terms_url: https://fbcgop.org/privacy-policy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; privacy policy reviewed 2026-12-22 covers cookies and analytics with no reading or reuse restriction. Drops all anchor href email links at parse time.'
+  licence_spdx: null
+  attribution: 'Fort Bend County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [fbcgop.org]
+  robots_decisions:
+    - { url: 'https://fbcgop.org/precinct-chairs-fbcgop/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: fbcgop.org/robots.txt answered 200 with empty body (no restrictions). Reads only precinct numbers and sitting chair names from the four-column table; skips vacant placeholder rows and discards all anchor href attributes.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-kitsap-democratic-pcos
+  kind: crawl_host
+  name: 'Kitsap County Democrats Precinct Committee Officers'
+  publisher: 'Kitsap County Democrats'
+  url: https://kitsapdemocrats.org/pcos/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party roster of sitting Kitsap County Democratic Precinct Committee Officers (RCW 29A.80.051, 2026-2028 term). No website terms of use found in the 2026-12-22 review. Published PDF contains only Precinct, First, Last Name, and Legislative District with zero contact fields.'
+  licence_spdx: null
+  attribution: 'Kitsap County Democrats'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [kitsapdemocrats.org]
+  robots_decisions:
+    - { url: 'https://kitsapdemocrats.org/pcos/', decision: allowed, rule: null, checked_on: 2026-12-22 }
+    - { url: 'https://kitsapdemocrats.org/meeptees/2026/04/2026-Kitsap-County-Democrats-PCO-List-Sheet1.pdf', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: kitsapdemocrats.org/robots.txt disallows only /calendar-2/ paths and allows /pcos/ and /meeptees/. Maps filled sitting PCO rows to actual 2020 Kitsap County voting districts and skips vacant precincts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-calvert-republican-central-committee
+  kind: crawl_host
+  name: 'Calvert County Republican Central Committee Members'
+  publisher: 'Calvert County Republican Central Committee'
+  url: https://www.calvertgop.org/central-committee
+  terms_url: https://www.calvertgop.org/terms-of-service
+  terms_read_on: 2026-12-22
+  basis: 'Official county party central committee roster listing the nine sitting members of the statutory committee (Md. Code, Election Law § 4-203(d), 2026-2030 term). Terms of Service reviewed 2026-12-22 require only lawful website use and cover SMS opt-in, with no automated access, reuse, or indemnification restriction.'
+  licence_spdx: null
+  attribution: 'Calvert County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [www.calvertgop.org]
+  robots_decisions:
+    - { url: 'https://www.calvertgop.org/central-committee', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: www.calvertgop.org/robots.txt allows /central-committee under User-agent *. Reads only member names and committee titles from h3/strong pairs and strips all mailto links and email addresses at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
