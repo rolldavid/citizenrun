@@ -351,6 +351,7 @@ export function record(
     minutesUrl: null,
     bodies: [],
     topics: [],
+    executive: null,
     footers: [...FOOTERS],
     itemUrl: `/c/${person.slug}/record`,
     ...rest,

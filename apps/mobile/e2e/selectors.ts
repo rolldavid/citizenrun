@@ -643,6 +643,10 @@ export const SELECTORS = {
     noCommitteeMoneyReport: 'funding.no-committee-money-report',
     notShown: 'funding.not-shown',
     footer: 'funding.footer',
+    // The campaign's own spending as filed, the state lobbying reports and where the money comes from.
+    groupSpending: 'funding.group-spending',
+    groupLobbying: 'funding.group-lobbying',
+    sources: 'funding.sources',
     underReview: 'funding.under-review',
     // A row's detail sheet: its links by position, its committee page, its report and its share.
     detail: 'funding.detail',
@@ -756,7 +760,8 @@ export const SELECTORS = {
           | 'money-line-detail'
           | 'money-line-detail-list'
           | 'money-line-list'
-          | 'money-line-report'}`,
+          | 'money-line-report'
+          | 'actions'}`,
       ) => {
         const [n = '', part = ''] = at.split(':');
         return `record.topic-${n}-${part}`;
@@ -774,6 +779,18 @@ export const SELECTORS = {
         return `record.topic-${n}-family-${m}-${part}`;
       },
     ),
+    // The lens over the topics: "Your issues" or "All topics".
+    lens: 'record.lens',
+    // Under each body, by position from 0: its attendance lines and its committee seats.
+    bodyAttendance: derived('record.body', (n: string) => `record.body-${n}-attendance`),
+    bodyCommittees: derived('record.body', (n: string) => `record.body-${n}-committees`),
+    // The executive block, its latest actions by position from 0, and its "See all".
+    executive: 'record.executive',
+    executiveRow: derived('record.executive-row', (n: string) => `record.executive-row-${n}`),
+    executiveAll: 'record.executive-all',
+    // The disclosures and ethics records, each by position from 0.
+    documents: 'record.documents',
+    document: derived('record.document', (n: string) => `record.document-${n}`),
     // The owner's reply editor and the dialog that confirms a removal.
     replyEditor: 'record.reply-editor',
     replyEditorPart: derived(
@@ -807,12 +824,18 @@ export const SELECTORS = {
     issueMoneyLine: 'record.issue-money-line',
     vote: derived('record.vote', (n: string) => `record.vote-${n}`),
     voteReceipt: derived('record.vote', (n: string) => `record.vote-${n}-receipt`),
+    // Where a vote row was read: its marker, by position from 0.
+    voteSource: derived('record.vote-source', (n: string) => `record.vote-source-${n}`),
     voteDetail: 'record.vote-detail',
     voteDetailPart: derived(
       'record.vote-detail',
       (part: 'source' | 'measure' | 'report-vote' | 'report-label' | 'share') =>
         `record.vote-detail-${part}`,
     ),
+  },
+  // A person's executive actions on a page of their own.
+  actions: {
+    list: 'actions.list',
   },
   measure: {
     screen: 'measure.screen',

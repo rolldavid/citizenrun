@@ -1,21 +1,24 @@
 import type { RecordTopic } from '@citizenrun/shared';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 
 import { usePersonRecordQuery } from '../data/person-record';
+import { usePersonDocumentsQuery, usePersonServiceQuery } from '../data/service';
+import { useViewerIssueIds } from '../data/viewer-issues';
 import { useRecordLinkShare } from '../data/share';
 
 import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
-import { fundingTopicHref } from './record-section.build';
-import type { RecordSectionModel } from './record-section.types';
+import { fundingTopicHref, lensShown, lensTopics } from './record-section.build';
+import type { RecordLens, RecordLensValue, RecordSectionModel } from './record-section.types';
 import type { ItemFocus, ReceiptShare } from './shared.types';
 import { useQuoteHistory } from './use-quote-history';
 import { useRecordReportFlow } from './use-record-report-flow';
 import { useReplyEditor } from './use-reply-editor';
 
 const NO_TOPICS: readonly RecordTopic[] = [];
+const NO_ISSUES: readonly string[] = [];
 
 function answeredNotFound(error: unknown): boolean {
   const failure = readApiFailure(error);
@@ -24,9 +27,10 @@ function answeredNotFound(error: unknown): boolean {
 
 /**
  * The Record section of one person (E-REC-01, with E-REC-08 for a topic's quote history and, for the
- * claimed owner, E-REC-09, E-REC-10 and E-REC-04). Returns null and fetches nothing while `shown` is
- * false or the person is not known. The record is the server's: nothing here sorts, sums, filters or
- * words it.
+ * claimed owner, E-REC-09, E-REC-10 and E-REC-04), with the person's committee seats and attendance
+ * and their documents as sent. Returns null and fetches nothing while `shown` is false or the person
+ * is not known. The record is the server's: nothing here sorts, sums or words it; the lens only
+ * hides the topics that are not the viewer's, in the order sent.
  */
 export function useRecordSection(input: {
   personId: string | null;
@@ -43,6 +47,38 @@ export function useRecordSection(input: {
   const share = useRecordLinkShare();
   const quotes = useQuoteHistory(personId, active);
   const record = active ? recordQuery.data : undefined;
+  const serviceQuery = usePersonServiceQuery(personId, active);
+  const documentsQuery = usePersonDocumentsQuery(personId, active);
+  const issues = useViewerIssueIds();
+  // A new list only when the ids change, so the topics are not filtered again on every render.
+  const issuesKey = issues.join(',');
+  const viewerIssueIds = useMemo(
+    () => (issuesKey === '' ? NO_ISSUES : issuesKey.split(',')),
+    [issuesKey],
+  );
+  // The lens belongs to one person: another person starts at "All topics".
+  const [lensChoice, setLensChoice] = useState<{
+    personId: string | null;
+    value: RecordLensValue;
+  }>({ personId, value: 'all' });
+  const shownLens = lensShown(viewerIssueIds);
+  const lensValue: RecordLensValue =
+    shownLens && lensChoice.personId === personId ? lensChoice.value : 'all';
+  const onLensChange = useCallback(
+    (value: RecordLensValue) => {
+      setLensChoice({ personId, value });
+    },
+    [personId],
+  );
+  const lens = useMemo<RecordLens>(
+    () => ({ value: lensValue, onChange: onLensChange, shown: shownLens }),
+    [lensValue, onLensChange, shownLens],
+  );
+  const allTopics = record?.topics ?? NO_TOPICS;
+  const topics = useMemo(
+    () => lensTopics(allTopics, viewerIssueIds, lensValue),
+    [allTopics, viewerIssueIds, lensValue],
+  );
 
   const { refetch: refetchRecordQuery } = recordQuery;
   const refetchRecord = useCallback(() => {
@@ -102,6 +138,12 @@ export function useRecordSection(input: {
     status: 'ready',
     data: {
       record,
+      topics,
+      lens,
+      actionsHref: record.executive?.href ?? null,
+      // Each family's own read: a failure or a 404 leaves it out, never the section.
+      service: serviceQuery.data ?? null,
+      documents: documentsQuery.data ?? null,
       personName,
       fundingHref,
       topicListHref,

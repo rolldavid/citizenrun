@@ -26,6 +26,7 @@ import {
 import {
   measureFixtures,
   personRecordFixtures,
+  recordActionsFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
 } from '@/features/record/fixtures';
@@ -342,6 +343,7 @@ describe('the registry', () => {
       'record-section': Object.keys(recordSectionFixtures).sort(),
       'c-slug-record-issue': Object.keys(recordIssueFixtures).sort(),
       'measures-slug': Object.keys(measureFixtures).sort(),
+      'c-slug-record-actions': Object.keys(recordActionsFixtures).sort(),
       create: Object.keys(createFixtures).sort(),
       'p-id': Object.keys(postFixtures).sort(),
       'u-handle': Object.keys(userProfileFixtures).sort(),

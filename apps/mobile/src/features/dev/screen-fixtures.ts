@@ -57,12 +57,14 @@ import {
 import {
   MeasureScreenView,
   PersonRecordScreenView,
+  RecordActionsScreenView,
   RecordIssueScreenView,
   RecordSectionScreenView,
 } from '@/features/record';
 import {
   measureFixtures,
   personRecordFixtures,
+  recordActionsFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
 } from '@/features/record/fixtures';
@@ -545,6 +547,11 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     active: null,
   }),
   'measures-slug': defineScreen(MeasureScreenView, measureFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // A person's executive actions: a pushed page, no navigation item lit.
+  'c-slug-record-actions': defineScreen(RecordActionsScreenView, recordActionsFixtures, {
     mode: 'app',
     active: null,
   }),
