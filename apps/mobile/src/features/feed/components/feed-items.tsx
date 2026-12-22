@@ -118,7 +118,7 @@ export function Suggestions({
     />
   );
 }
-type Props = {
+export type FeedItemViewProps = {
   row: Row;
   offline: boolean;
   data: HomeData;
@@ -127,6 +127,8 @@ type Props = {
   ctx: Context;
   canvases: ReturnType<typeof useFeedCanvases>;
   onSources: (o: OfficeSummary) => void;
+  /** Told the page a carousel came to show, before the feed is. */
+  onCarouselPage?: (index: number) => void;
 };
 function PostMedia({
   entry,
@@ -184,7 +186,8 @@ export function FeedItemView({
   ctx,
   canvases,
   onSources,
-}: Props): JSX.Element | null {
+  onCarouselPage,
+}: FeedItemViewProps): JSX.Element | null {
   const key = rowKey(row);
   const onOpenMenu = () => {
     data.onOpenMenu(key);
@@ -343,7 +346,10 @@ export function FeedItemView({
         row.item.type === 'nationwide_story' ? 'nation' : row.item.scope,
         t,
       )}
-      onPageChange={row.onPageChange}
+      onPageChange={(index) => {
+        onCarouselPage?.(index);
+        row.onPageChange(index);
+      }}
       onOpenPage={(index) => {
         const page = row.offices[index - 1];
         if (page) data.onOpenItem(key, page.office.id);

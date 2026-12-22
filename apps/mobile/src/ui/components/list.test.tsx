@@ -1806,6 +1806,47 @@ describe('C-List keyboard items', () => {
     expect(document.activeElement).toBe(cells[0]);
   });
 
+  it('the cell draws the ring only for its own focus', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      draw(<Cells />, { theme });
+      const target = cell(1);
+      expect(target.style.outlineStyle, theme).toBe('');
+      act(() => {
+        target.focus();
+      });
+      // The ring of every control, with square corners: the cells' boxes have none.
+      expect(target.style.outlineStyle, theme).toBe('solid');
+      expect(target.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
+      expect(target.style.outlineColor, theme).toBe(written(color[theme].focusRing));
+      expect(target.style.outlineOffset, theme).toBe(`${String(rule.focusGap)}px`);
+      expect(target.style.borderTopLeftRadius, theme).toBe('0px');
+      expect(target.style.borderBottomRightRadius, theme).toBe('0px');
+      // Nothing else about the cell changes, and no other cell is ringed.
+      expect(target.style.backgroundColor, theme).toBe('');
+      expect(target.style.paddingTop, theme).toBe('');
+      expect(cell(0).style.outlineStyle, theme).toBe('');
+      expect(cell(2).style.outlineStyle, theme).toBe('');
+      // Focus on a control inside the cell is that control's to show.
+      act(() => {
+        screen.getByTestId('probe.inner-b').focus();
+      });
+      expect(focusOf('b'), theme).toBe('within');
+      expect(target.style.outlineStyle, theme).toBe('');
+      act(() => {
+        screen.getByTestId('probe.inner-b').blur();
+      });
+      expect(target.style.outlineStyle, theme).toBe('');
+    }
+    // A list that answers no key still shows where the focus is.
+    draw(<Cells active={false} />);
+    act(() => {
+      cell(0).focus();
+    });
+    expect(focusOf('a')).toBe('null');
+    expect(cell(0).style.outlineStyle).toBe('solid');
+    expect(cell(1).style.outlineStyle).toBe('');
+  });
+
   it('an inactive list keeps its cells and answers no key', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
