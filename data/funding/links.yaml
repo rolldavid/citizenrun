@@ -44026,3 +44026,237 @@
   state_filer_id: "208038450"
   link_kind: campaign
   decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-1-2:eunisses hernandez
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1441240-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-1-2:eunisses hernandez
+  scope: CA-LAC
+  decision: link
+  cycle: 2026
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1479285-2026"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-10-2:heather hutt
+  scope: CA-LAC
+  decision: link
+  cycle: 2024
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1458184-2024"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-11-2:traci park
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1439296-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-11-2:traci park
+  scope: CA-LAC
+  decision: link
+  cycle: 2026
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1477137-2026"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-12-2:john lee
+  scope: CA-LAC
+  decision: link
+  cycle: 2019
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1415064-2019"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-12-2:john lee
+  scope: CA-LAC
+  decision: link
+  cycle: 2020
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1420547-2020"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-12-2:john lee
+  scope: CA-LAC
+  decision: link
+  cycle: 2024
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1453331-2024"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-13-2:hugo soto martinez
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1439172-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-13-2:hugo soto martinez
+  scope: CA-LAC
+  decision: link
+  cycle: 2026
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1480108-2026"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-14-2:ysabel jurado
+  scope: CA-LAC
+  decision: link
+  cycle: 2024
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1457034-2024"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-15-2:tim mcosker
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1437071-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-15-2:tim mcosker
+  scope: CA-LAC
+  decision: link
+  cycle: 2026
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1477992-2026"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-2-2:adrin nazarian
+  scope: CA-LAC
+  decision: link
+  cycle: 2024
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1453755-2024"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-3-2:bob blumenfield
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1436172-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-4-2:nithya raman
+  scope: CA-LAC
+  decision: link
+  cycle: 2020
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1420143-2020"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-4-2:nithya raman
+  scope: CA-LAC
+  decision: link
+  cycle: 2024
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1425985-2024"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-5-2:katy yaroslavsky
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1431870-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-5-2:katy yaroslavsky
+  scope: CA-LAC
+  decision: link
+  cycle: 2026
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1477341-2026"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-6-2:imelda padilla
+  scope: CA-LAC
+  decision: link
+  cycle: 2023
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1456180-2023"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-6-2:imelda padilla
+  scope: CA-LAC
+  decision: link
+  cycle: 2024
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1461560-2024"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-7-2:monica rodriguez
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1434391-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-7-2:monica rodriguez
+  scope: CA-LAC
+  decision: link
+  cycle: 2026
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1483719-2026"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-8-2:marqueece harris dawson
+  scope: CA-LAC
+  decision: link
+  cycle: 2020
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1410980-2020"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-8-2:marqueece harris dawson
+  scope: CA-LAC
+  decision: link
+  cycle: 2024
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1456093-2024"
+  link_kind: campaign
+  decided_on: 2026-12-22
+- person: roster:ca-los-angeles-city-council-member-district-9-2:curren price
+  scope: CA-LAC
+  decision: link
+  cycle: 2022
+  fec_candidate_id: null
+  fec_committee_id: null
+  state_filer_id: "1432433-2022"
+  link_kind: campaign
+  decided_on: 2026-12-22
