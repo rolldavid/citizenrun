@@ -706,6 +706,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-filing-timeline',
+    path: '/dev/gallery?only=filing-timeline',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-big-number',
     path: '/dev/gallery?only=big-number',
     auth: 'none',
@@ -1658,6 +1664,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-stat-row-x130',
     path: '/dev/gallery?only=stat-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-filing-timeline-x130',
+    path: '/dev/gallery?only=filing-timeline&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
