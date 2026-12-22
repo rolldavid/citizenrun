@@ -79,7 +79,6 @@ government_types:
             quote: "(a)(1) Mayors in cities of the first class and second class and incorporated towns shall have the power to appoint and remove all department heads, including city and town marshals when an ordinance has been passed making city and town marshals appointed, unless the city or town council shall vote by a two-thirds majority of the total membership of the council to override the mayor's action."
             citation: 'Ark. Code § 14-42-110(a)(1)'
         pay:
-
           local: true
         pay_range: null
         benefits: null
@@ -166,7 +165,6 @@ government_types:
             quote: 'recertification or by a majority vote of the entire membership may adopt'
             citation: 'Ark. Code § 14-56-422(4), as amended by Act 203 of 2023'
         pay:
-
           local: true
         pay_range: null
         benefits: null
@@ -468,7 +466,6 @@ government_types:
             quote: "(a)(1) Mayors in cities of the first class and second class and incorporated towns shall have the power to appoint and remove all department heads, including city and town marshals when an ordinance has been passed making city and town marshals appointed, unless the city or town council shall vote by a two-thirds majority of the total membership of the council to override the mayor's action."
             citation: 'Ark. Code § 14-42-110(a)(1)'
         pay:
-
           local: true
         pay_range: null
         benefits: null
@@ -555,7 +552,6 @@ government_types:
             quote: 'recertification or by a majority vote of the entire membership may adopt'
             citation: 'Ark. Code § 14-56-422(4), as amended by Act 203 of 2023'
         pay:
-
           local: true
         pay_range: null
         benefits: null
@@ -857,7 +853,6 @@ government_types:
             quote: "(a)(1) Mayors in cities of the first class and second class and incorporated towns shall have the power to appoint and remove all department heads, including city and town marshals when an ordinance has been passed making city and town marshals appointed, unless the city or town council shall vote by a two-thirds majority of the total membership of the council to override the mayor's action."
             citation: 'Ark. Code § 14-42-110(a)(1)'
         pay:
-
           local: true
         pay_range: null
         benefits: null
@@ -939,7 +934,6 @@ government_types:
             quote: 'recertification or by a majority vote of the entire membership may adopt'
             citation: 'Ark. Code § 14-56-422(4), as amended by Act 203 of 2023'
         pay:
-
           local: true
         pay_range: null
         benefits: null
@@ -1171,7 +1165,6 @@ government_types:
             quote: "(a)(1) Mayors in cities of the first class and second class and incorporated towns shall have the power to appoint and remove all department heads, including city and town marshals when an ordinance has been passed making city and town marshals appointed, unless the city or town council shall vote by a two-thirds majority of the total membership of the council to override the mayor's action."
             citation: 'Ark. Code § 14-42-110(a)(1)'
         pay:
-
           local: true
         pay_range: null
         benefits: null
@@ -1253,7 +1246,6 @@ government_types:
             quote: 'recertification or by a majority vote of the entire membership may adopt'
             citation: 'Ark. Code § 14-56-422(4), as amended by Act 203 of 2023'
         pay:
-
           local: true
         pay_range: null
         benefits: null
