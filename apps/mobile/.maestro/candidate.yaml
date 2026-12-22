@@ -1,0 +1,61 @@
+# TEST-maestro-candidate: the claimed person's page opened by link shows the status tag; "I'll help"
+# records the offer and opens the thread; Donate leaves the app for the system browser, so bringing
+# the app forward again shows the profile. The account is ${HELPER_EMAIL}, one per platform, none of
+# whom made a help offer in the seed. Targets are found by id; text finds only the system's prompt.
+appId: ${APP_ID}
+tags:
+  - m08
+  - candidate
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: ${HELPER_EMAIL}
+- extendedWaitUntil:
+    visible:
+      id: 'feed.list'
+    timeout: 30000
+- openLink: ${APP_SCHEME}://c/${claimedPerson}
+# The iOS simulator asks before it opens a link in the app.
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'person.badge'
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: 'person.help-button'
+- tapOn:
+    id: 'person.help-button'
+- extendedWaitUntil:
+    visible:
+      id: 'messages.thread'
+    timeout: 10000
+# Back to the profile by link: Maestro's back works on Android only.
+- openLink: ${APP_SCHEME}://c/${claimedPerson}
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'person.badge'
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: 'person.donate'
+- tapOn:
+    id: 'person.donate'
+- waitForAnimationToEnd:
+    timeout: 4000
+# The system browser covers the app; an in-app browser view would stay on top inside it.
+- assertNotVisible:
+    id: 'person.donate'
+- launchApp:
+    stopApp: false
+- assertVisible:
+    id: 'person.donate'
