@@ -318,6 +318,8 @@ function useOptimisticFailureToast(): void {
           return t('ui.optimistic.repost');
         case 'unrepost':
           return t('ui.optimistic.unrepost');
+        case 'metricsRefresh':
+          return t('common:ui.optimistic.metricsRefresh');
         default:
           return assertNever(action);
       }

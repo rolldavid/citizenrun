@@ -1,7 +1,10 @@
+import { brandVariant, goHost } from '@citizenrun/shared';
+import type * as Shared from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MockInstance } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 
 import type { AppEnv } from '@/lib/env';
+import { fixtureOfficeSummary, officeSummaryPayUpTo } from '@/lib/view-models/__fixtures__/civic';
 import { storage } from '@/platform/storage';
 import { links as fakeLinks, linksFake } from '@/test/platform/links';
 
@@ -38,15 +41,53 @@ const env = vi.hoisted(() => {
   return state;
 });
 
+/** The app config's extra, read by the web file's app targets. */
+const constants = vi.hoisted(() => {
+  const state: { extra: unknown } = { extra: { variant: 'staging' } };
+  return state;
+});
+
+/** The variant's host as the tests set it; undefined keeps brand.json's own. */
+const brandHost = vi.hoisted(() => {
+  const state: { value: string | null | undefined } = { value: undefined };
+  return state;
+});
+
 vi.mock('react-native', () => rn);
 vi.mock('@/lib/env', () => ({ getAppEnv: (): AppEnv => env.value }));
+vi.mock('expo-constants', () => ({
+  default: {
+    get expoConfig() {
+      return { extra: constants.extra };
+    },
+  },
+}));
+vi.mock('@citizenrun/shared', async (importOriginal) => {
+  const actual = await importOriginal<typeof Shared>();
+  const hostOf = (name: Shared.BrandVariantName): string | null =>
+    brandHost.value === undefined ? actual.brandVariant(name).host : brandHost.value;
+  return {
+    ...actual,
+    brandVariant: vi.fn((name: Shared.BrandVariantName) => ({
+      ...actual.brandVariant(name),
+      host: hostOf(name),
+    })),
+    goHost: vi.fn((name: Shared.BrandVariantName) => {
+      const host = hostOf(name);
+      if (host === null) {
+        throw new Error('fixture: goHost needs a host');
+      }
+      return 'go.' + host;
+    }),
+  };
+});
 
 const { links: phone } = await vi.importActual<typeof NativeIndex>('./index.native');
 const { links: web } = await vi.importActual<typeof WebIndex>('./index.web');
 
 const page = {
   open: vi.fn((_url: string, _target: string, _features: string): null => null),
-  location: { reload: vi.fn(), href: '' },
+  location: { reload: vi.fn(), assign: vi.fn((_url: string) => undefined), href: '' },
 };
 
 function httpsUrl(length: number): string {
@@ -74,6 +115,7 @@ beforeEach(async () => {
   openSettings = vi.spyOn(rn.Linking, 'openSettings').mockResolvedValue(undefined);
   page.open.mockReset().mockReturnValue(null);
   page.location.reload.mockReset();
+  page.location.assign.mockReset();
   page.location.href = '';
   vi.stubGlobal('window', page);
   await storage.hydrate();
@@ -303,5 +345,355 @@ describe('links', () => {
     expect(phone.reloadOnce('chunk_error')).toBe(false);
     expect(phone.reloadOnce('upgrade_required')).toBe(false);
     expect(page.location.reload).toHaveBeenCalledTimes(2);
+  });
+});
+
+// The user agents of L-ua-target's tests.
+const IPHONE_SAFARI =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const ANDROID_CHROME =
+  'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
+const DESKTOP_CHROME =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+const MAC_SAFARI =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15';
+
+const OFFICE_PATH = '/office/wren-county-clerk';
+const APPLE_STORE = 'https://store.example.test/apple-app';
+const GOOGLE_STORE = 'https://store.example.test/google-app';
+
+const browser = {
+  navigator: { userAgent: DESKTOP_CHROME } as { userAgent: string; sendBeacon?: unknown },
+  location: { host: 'localhost:8080' },
+  fetch: vi.fn((_url: string, _init: RequestInit) => Promise.resolve(new Response(null))),
+  getElementById: vi.fn((_id: string): unknown => null),
+};
+
+function stubBrowser(): void {
+  vi.stubGlobal('navigator', browser.navigator);
+  vi.stubGlobal('location', browser.location);
+  vi.stubGlobal('fetch', browser.fetch);
+  vi.stubGlobal('document', { getElementById: browser.getElementById });
+}
+
+function withAgent(agent: string): void {
+  browser.navigator.userAgent = agent;
+}
+
+/** A fresh copy of the web file, so its once-per-page-load state starts over. */
+async function freshWeb(): Promise<typeof web> {
+  vi.resetModules();
+  return (await vi.importActual<typeof WebIndex>('./index.web')).links;
+}
+
+/** An element as getElementById answers it: its text and a remove spy. */
+function element(text: string): { textContent: string; remove: Mock<() => void> } {
+  return { textContent: text, remove: vi.fn<() => void>() };
+}
+
+function pageWith(id: string, el: unknown): void {
+  browser.getElementById.mockImplementation((asked: string) => (asked === id ? el : null));
+}
+
+const LANDING_DATA = {
+  v: 1,
+  route: 'landing',
+  params: {},
+  mode: 'initial',
+  data: { offices: [fixtureOfficeSummary(), officeSummaryPayUpTo] },
+} satisfies Shared.PublicPageData;
+
+describe('app hand-over', () => {
+  beforeEach(() => {
+    constants.extra = { variant: 'staging' };
+    brandHost.value = 'example.test';
+    browser.navigator = { userAgent: DESKTOP_CHROME };
+    browser.location.host = 'localhost:8080';
+    browser.fetch.mockReset().mockResolvedValue(new Response(null));
+    browser.getElementById.mockReset().mockReturnValue(null);
+    vi.mocked(goHost).mockClear();
+    stubBrowser();
+  });
+
+  it('app targets', () => {
+    const pkg = brandVariant('staging').androidPackage;
+    withAgent(IPHONE_SAFARI);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'link',
+      href: 'https://go.example.test/office/wren-county-clerk',
+      device: 'ios',
+    });
+    withAgent(ANDROID_CHROME);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'link',
+      href:
+        'intent://example.test/office/wren-county-clerk#Intent;scheme=https;package=' +
+        pkg +
+        ';S.browser_fallback_url=https%3A%2F%2Fexample.test%2Foffice%2Fwren-county-clerk;end',
+      device: 'android',
+    });
+    withAgent(DESKTOP_CHROME);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'qr',
+      qrValue: 'https://go.example.test/office/wren-county-clerk',
+      appStoreUrl: null,
+      playStoreUrl: null,
+      device: 'desktop',
+    });
+  });
+
+  it('app targets with store URLs', () => {
+    env.value = { appStoreUrl: APPLE_STORE, playStoreUrl: GOOGLE_STORE, ...NO_SIGN_IN };
+    const pkg = brandVariant('staging').androidPackage;
+    withAgent(ANDROID_CHROME);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'link',
+      href:
+        'intent://example.test/office/wren-county-clerk#Intent;scheme=https;package=' +
+        pkg +
+        ';S.browser_fallback_url=' +
+        encodeURIComponent(GOOGLE_STORE) +
+        ';end',
+      device: 'android',
+    });
+    withAgent(DESKTOP_CHROME);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'qr',
+      qrValue: 'https://go.example.test/office/wren-county-clerk',
+      appStoreUrl: APPLE_STORE,
+      playStoreUrl: GOOGLE_STORE,
+      device: 'desktop',
+    });
+    withAgent(IPHONE_SAFARI);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'link',
+      href: 'https://go.example.test/office/wren-county-clerk',
+      device: 'ios',
+    });
+  });
+
+  it('app targets without a host', () => {
+    brandHost.value = null;
+    const pkg = brandVariant('staging').androidPackage;
+    withAgent(IPHONE_SAFARI);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'link',
+      href: 'https://localhost:8080/office/wren-county-clerk',
+      device: 'ios',
+    });
+    withAgent(ANDROID_CHROME);
+    expect(web.appTarget(OFFICE_PATH)).toStrictEqual({
+      kind: 'link',
+      href:
+        'intent://localhost:8080/office/wren-county-clerk#Intent;scheme=https;package=' +
+        pkg +
+        ';S.browser_fallback_url=https%3A%2F%2Flocalhost%3A8080%2Foffice%2Fwren-county-clerk;end',
+      device: 'android',
+    });
+    withAgent(DESKTOP_CHROME);
+    expect(web.appTarget(OFFICE_PATH)).toMatchObject({
+      kind: 'qr',
+      qrValue: 'https://localhost:8080/office/wren-county-clerk',
+      device: 'desktop',
+    });
+    expect(goHost).not.toHaveBeenCalled();
+  });
+
+  it('an absent or unknown variant is development', () => {
+    brandHost.value = undefined; // brand.json's own hosts: development has none
+    const devPackage = brandVariant('development').androidPackage;
+    for (const extra of [undefined, {}, { variant: 'fixture-variant' }, { variant: 3 }]) {
+      constants.extra = extra;
+      withAgent(ANDROID_CHROME);
+      expect(web.appTarget('/x')).toStrictEqual({
+        kind: 'link',
+        href:
+          'intent://localhost:8080/x#Intent;scheme=https;package=' +
+          devPackage +
+          ';S.browser_fallback_url=https%3A%2F%2Flocalhost%3A8080%2Fx;end',
+        device: 'android',
+      });
+    }
+    expect(goHost).not.toHaveBeenCalled();
+  });
+
+  it('app target paths are made safe', () => {
+    for (const path of ['//evil.example/x', 'office/x', '']) {
+      withAgent(IPHONE_SAFARI);
+      expect(web.appTarget(path)).toStrictEqual({
+        kind: 'link',
+        href: 'https://go.example.test/',
+        device: 'ios',
+      });
+      withAgent(DESKTOP_CHROME);
+      expect(web.appTarget(path)).toMatchObject({ qrValue: 'https://go.example.test/' });
+      withAgent(ANDROID_CHROME);
+      expect(web.appTarget(path)).toMatchObject({
+        href: expect.stringMatching(/^intent:\/\/example\.test\/#Intent;/) as unknown,
+      });
+    }
+  });
+
+  it('an iPad with a desktop agent is desktop', () => {
+    withAgent(MAC_SAFARI);
+    expect(web.appTarget(OFFICE_PATH)).toMatchObject({ kind: 'qr', device: 'desktop' });
+  });
+
+  it('page data read once', async () => {
+    const fresh = await freshWeb();
+    const el = element(JSON.stringify(LANDING_DATA));
+    pageWith('os-page-data', el);
+    expect(fresh.readPublicPageData()).toEqual(LANDING_DATA);
+    expect(el.remove).toHaveBeenCalledTimes(1);
+    browser.getElementById.mockClear();
+    expect(fresh.readPublicPageData()).toBeNull();
+    expect(browser.getElementById).not.toHaveBeenCalled();
+  });
+
+  it('invalid page data answers null', async () => {
+    const notJson = element('not json');
+    pageWith('os-page-data', notJson);
+    expect((await freshWeb()).readPublicPageData()).toBeNull();
+    expect(notJson.remove).toHaveBeenCalledTimes(1);
+
+    const wrongVersion = element(JSON.stringify({ ...LANDING_DATA, v: 2 }));
+    pageWith('os-page-data', wrongVersion);
+    expect((await freshWeb()).readPublicPageData()).toBeNull();
+    expect(wrongVersion.remove).toHaveBeenCalledTimes(1);
+
+    pageWith('os-page-data', null);
+    expect((await freshWeb()).readPublicPageData()).toBeNull();
+    expect(browser.getElementById).toHaveBeenLastCalledWith('os-page-data');
+  });
+
+  it('remove the hero', () => {
+    const hero = element('');
+    pageWith('os-hero', hero);
+    web.removePublicHero();
+    expect(hero.remove).toHaveBeenCalledTimes(1);
+    pageWith('os-hero', null);
+    expect(() => {
+      web.removePublicHero();
+    }).not.toThrow();
+    expect(hero.remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('beacon', async () => {
+    const sendBeacon = vi.fn((_url: string, _body: Blob) => true);
+    browser.navigator.sendBeacon = sendBeacon;
+    web.sendBeacon('after_run', 'desktop');
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
+    const [url, body] = sendBeacon.mock.calls[0] ?? [];
+    expect(url).toBe('/r/after_run');
+    expect(body).toBeInstanceOf(Blob);
+    expect(body?.type).toBe('application/json');
+    const text = (await body?.text()) ?? '';
+    expect(text).toBe('{"target":"desktop"}');
+    expect(text.length).toBeLessThanOrEqual(200);
+    expect(browser.fetch).not.toHaveBeenCalled();
+
+    web.sendBeacon('public_page', null);
+    expect(await sendBeacon.mock.calls[1]?.[1].text()).toBe('{}');
+    expect(browser.fetch).not.toHaveBeenCalled();
+  });
+
+  it('beacon falls back to fetch', async () => {
+    const setups: (() => void)[] = [
+      () => {
+        delete browser.navigator.sendBeacon;
+      },
+      () => {
+        browser.navigator.sendBeacon = vi.fn(() => {
+          throw new TypeError('fixture: blob type refused');
+        });
+      },
+      () => {
+        browser.navigator.sendBeacon = vi.fn(() => false);
+      },
+    ];
+    for (const setup of setups) {
+      setup();
+      browser.fetch.mockClear();
+      web.sendBeacon('public_page', 'ios');
+      expect(browser.fetch).toHaveBeenCalledTimes(1);
+      expect(browser.fetch).toHaveBeenCalledWith('/r/public_page', {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: '{"target":"ios"}',
+      });
+    }
+    browser.fetch.mockRejectedValue(new TypeError('fixture: network down'));
+    expect(() => {
+      web.sendBeacon('public_page', 'android');
+    }).not.toThrow();
+    // the rejection is dropped: nothing reaches the test as an unhandled rejection
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  it('follow a link target', () => {
+    web.followAppTarget({ kind: 'link', href: 'https://go.example.test/office/x' });
+    expect(page.location.assign).toHaveBeenCalledWith('https://go.example.test/office/x');
+    web.followAppTarget({ kind: 'link', href: '/terms' });
+    expect(page.location.assign).toHaveBeenLastCalledWith('/terms');
+  });
+
+  it('phones hand nothing over', () => {
+    const sendBeacon = vi.fn(() => true);
+    browser.navigator.sendBeacon = sendBeacon;
+    const hero = element('');
+    pageWith('os-hero', hero);
+    expect(phone.appPromotionSupported).toBe(false);
+    expect(phone.appTarget('/office/x')).toBeNull();
+    expect(phone.readPublicPageData()).toBeNull();
+    phone.followAppTarget({ kind: 'link', href: 'https://go.example.test/office/x' });
+    phone.removePublicHero();
+    phone.sendBeacon('after_run', 'ios');
+    expect(page.location.assign).not.toHaveBeenCalled();
+    expect(browser.getElementById).not.toHaveBeenCalled();
+    expect(hero.remove).not.toHaveBeenCalled();
+    expect(sendBeacon).not.toHaveBeenCalled();
+    expect(browser.fetch).not.toHaveBeenCalled();
+    expect(web.appPromotionSupported).toBe(true);
+  });
+
+  it('the fake hands over what it is scripted with', () => {
+    expect(fakeLinks.appPromotionSupported).toBe(false);
+    expect(fakeLinks.storeListingSupported).toBe(false);
+    expect(fakeLinks.appTarget('/office/x')).toBeNull();
+    expect(fakeLinks.readPublicPageData()).toBeNull();
+
+    linksFake.appPromotionSupported = true;
+    linksFake.storeListingSupported = true;
+    expect(fakeLinks.appPromotionSupported).toBe(true);
+    expect(fakeLinks.storeListingSupported).toBe(true);
+    const target = { kind: 'link', href: 'https://go.example.test/x', device: 'ios' } as const;
+    linksFake.scriptAppTarget(target);
+    expect(fakeLinks.appTarget('/x')).toBe(target);
+    const asked: string[] = [];
+    linksFake.scriptAppTarget((path) => {
+      asked.push(path);
+      return null;
+    });
+    expect(fakeLinks.appTarget('/office/y')).toBeNull();
+    expect(asked).toEqual(['/office/y']);
+    linksFake.scriptPublicPageData(LANDING_DATA);
+    expect(fakeLinks.readPublicPageData()).toBe(LANDING_DATA);
+
+    fakeLinks.followAppTarget({ kind: 'link', href: '/terms' });
+    fakeLinks.sendBeacon('after_post', null);
+    fakeLinks.removePublicHero();
+    expect(linksFake.calls).toEqual([
+      { op: 'followAppTarget', href: '/terms' },
+      { op: 'sendBeacon', nudgeId: 'after_post', target: null },
+      { op: 'removePublicHero' },
+    ]);
+
+    linksFake.reset();
+    expect(fakeLinks.appPromotionSupported).toBe(false);
+    expect(fakeLinks.storeListingSupported).toBe(false);
+    expect(fakeLinks.appTarget('/x')).toBeNull();
+    expect(fakeLinks.readPublicPageData()).toBeNull();
+    expect(linksFake.calls).toEqual([]);
   });
 });

@@ -14,7 +14,10 @@
     "apps/mobile/src/features/post/components/post-ready.tsx",
     "apps/mobile/src/features/profile/components/person-page.tsx",
     "apps/mobile/src/features/office/components/office-page.tsx",
-    "apps/mobile/src/features/profile/components/user-page.tsx"
+    "apps/mobile/src/features/profile/components/user-page.tsx",
+    "apps/mobile/src/ui/components/qr-code.tsx",
+    "apps/mobile/src/features/nudges/data/qr-matrix.ts",
+    "packages/shared/src/web/qr.ts"
   ],
   "baseline": {
     "(tabs)/index": {

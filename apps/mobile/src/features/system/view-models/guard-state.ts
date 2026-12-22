@@ -14,6 +14,7 @@ import {
 } from '@/lib/navigation';
 import type { GuardInput, GuardResult } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
+import { links } from '@/platform/links';
 import type { SessionPresence } from '@/platform/session';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
@@ -66,7 +67,7 @@ export function useGuardState(): GuardState {
     rememberedNext: peekRememberedNext(),
     session: guardSessionOf(presence, me),
     upgradeBlocked,
-    landingPageSupported: false,
+    landingPageSupported: links.appPromotionSupported,
     revealShowing,
     breakpoint,
     devRoutesAllowed: variant !== 'production',

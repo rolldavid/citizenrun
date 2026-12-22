@@ -1,4 +1,21 @@
 // The feature's fixtures, for the screen registry, other fixtures and tests only: no screen,
 // view-model or other production module imports this file, so no fixture reaches a route's
 // bundle (D-1053).
+import {
+  landingFontsPending,
+  landingNext,
+  landingNoSample,
+  landingNoStores,
+  landingSample,
+} from './view-models/landing.fixtures';
+
 export * as homeFixtures from './view-models/home.fixtures';
+
+/** SCR-landing's five states, by name; the module's shared offices are no state of the screen. */
+export const landingFixtures = {
+  landingSample,
+  landingNoSample,
+  landingNoStores,
+  landingNext,
+  landingFontsPending,
+};
