@@ -584,7 +584,7 @@ describe('votesToWin from a measured turnout (rule 6a)', () => {
     expect(out.turnout).toEqual({ rateBp: 2_000, baseKind: 'adults', measured: true });
   });
 
-  it("registered voters are never a co-op's or a party's electorate (R-037)", () => {
+  it("registered voters are never a co-op's or a party's electorate", () => {
     const party = votesToWin(
       input({
         target: election('midterm_general'),

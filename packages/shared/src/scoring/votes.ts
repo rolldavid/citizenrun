@@ -119,7 +119,7 @@ function measuredBase(input: VotesInput, adultBase: number | null): number | nul
     return adultBase;
   }
   // A registered-voter count is the electorate of a public office only; a co-op's or a party's
-  // electorate keeps rule 5 (R-037).
+  // electorate keeps rule 5.
   if (input.electorateKind !== 'public' || input.electorateCount !== null) {
     return null;
   }
