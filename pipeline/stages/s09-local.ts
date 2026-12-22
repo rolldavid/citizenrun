@@ -527,6 +527,37 @@ import {
   readNycCouncilTerms,
 } from '../sources/state-local-rosters/nyc-council-terms.ts';
 import { NYC_COUNCIL, readNycCouncil } from '../sources/state-local-rosters/nyc-council.ts';
+import {
+  NYC_POLICYMAKERS,
+  nycPolicymakersOfficeTitle,
+  readNycPolicymakers,
+} from '../sources/state-local-rosters/ny-nyc-policymakers.ts';
+import {
+  CA_SF_OFFICIALS,
+  readSfOfficials,
+} from '../sources/state-local-rosters/ca-sf-officials.ts';
+import {
+  CA_LA_OFFICIALS,
+  laCityOfficeTitle,
+  readLaCityOfficials,
+} from '../sources/state-local-rosters/ca-la-officials.ts';
+import {
+  AZ_MARICOPA_SUPERVISORS,
+  readMaricopaSupervisors,
+} from '../sources/state-local-rosters/az-maricopa-supervisors.ts';
+import {
+  AZ_TUCSON_COUNCIL,
+  readTucsonCouncil,
+} from '../sources/state-local-rosters/az-tucson-council.ts';
+import {
+  NV_CLARK_COMMISSION,
+  readClarkCommission,
+} from '../sources/state-local-rosters/nv-clark-commission.ts';
+import {
+  GA_FULTON_COMMISSION,
+  fultonCommissionOfficeTitle,
+  readFultonCommission,
+} from '../sources/state-local-rosters/ga-fulton-commission.ts';
 import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
 import {
   officialPartyLabel,
@@ -1701,6 +1732,9 @@ const exactTitles = new Map<
     NYC_COUNCIL.key,
     (unit, title, seat) => (seat === null ? null : unit + ' ' + title + ', ' + seat),
   ],
+  [NYC_POLICYMAKERS.key, (unit, title) => nycPolicymakersOfficeTitle(unit, title)],
+  [CA_LA_OFFICIALS.key, laCityOfficeTitle],
+  [GA_FULTON_COMMISSION.key, fultonCommissionOfficeTitle],
   ...ohioCommitteeSources.map((s) => [s.key, ohioCommitteeTitle] as const),
   [DC_ANC.key, (_unitName, title) => title],
   [MO_MANUAL.key, manualOfficeTitle],
@@ -4892,10 +4926,16 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   AK: [[AK_COUNCILS.key, readAkCouncils]],
   AL: [[AL_COUNTY_OFFICERS.key, (ctx) => readAlabamaCountyOfficers(ctx)]],
+  AZ: [
+    [AZ_MARICOPA_SUPERVISORS.key, readMaricopaSupervisors],
+    [AZ_TUCSON_COUNCIL.key, readTucsonCouncil],
+  ],
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     [CA_COUNTY_ELECTIONS.key, (ctx) => readCaCountyElections(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
+    [CA_SF_OFFICIALS.key, readSfOfficials],
+    [CA_LA_OFFICIALS.key, readLaCityOfficials],
   ],
   CO: [
     [CO_COURTS.key, readCoCourts],
@@ -4911,6 +4951,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_SHERIFFS.key, readGaSheriffs],
     [GA_CLERKS.key, readGaClerks],
     [GA_TAX.key, readGaTax],
+    [GA_FULTON_COMMISSION.key, readFultonCommission],
   ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   ID: [
@@ -4959,10 +5000,12 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NC_COUNTY_WEBSITES.key, (ctx) => readNorthCarolinaCountyWebsites(ctx)],
   ],
   NM: [[NM_COUNTY_CLERKS.key, (ctx) => readNewMexicoCountyClerks(ctx)]],
+  NV: [[NV_CLARK_COMMISSION.key, readClarkCommission]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
     [NY_LOCALITY_WEBSITES.key, (ctx) => readNewYorkLocalityWebsites(ctx)],
     [NYC_COUNCIL.key, readNycCouncil],
+    [NYC_POLICYMAKERS.key, readNycPolicymakers],
   ],
   NJ: [
     [NJ_DCA, readNjMayors],
