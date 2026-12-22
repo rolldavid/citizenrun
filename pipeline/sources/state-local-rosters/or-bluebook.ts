@@ -140,7 +140,7 @@ function stripPrintHyphens(text: string): string {
 /** Canonical Oregon county officer title for exact placement against Oregon county templates. */
 export function oregonBlueBookTitle(unitName: string, role: string): string | null {
   if (!COUNTY_LABEL_RE.test(unitName)) return null;
-  const suffix = CANONICAL_TITLE_SUFFIX[role as CanonicalOrRole];
+  const suffix = (CANONICAL_TITLE_SUFFIX as Partial<Record<string, string>>)[role];
   if (suffix === undefined) return null;
   return `${unitName} ${suffix}`;
 }

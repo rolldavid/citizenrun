@@ -144,12 +144,12 @@ function byteOrder(a: string, b: string): number {
 export function parseLouisianaMunicipalMayors(csv: string, readOn: string): DirectoryRead {
   let records: string[][];
   try {
-    records = parse(csv, {
+    records = parse<string[]>(csv, {
       bom: true,
       relax_column_count: true,
       skip_empty_lines: true,
       trim: true,
-    }) as string[][];
+    });
   } catch {
     return { kind: 'format', directory: LA_MUNICIPAL_MAYORS.key, url: LA_MAYORS_URL };
   }

@@ -173,7 +173,7 @@ export function parseMontanaDistrictPage(
   let unread = 0;
 
   for (const child of body.children().toArray()) {
-    const tag = child.tagName?.toLowerCase() ?? '';
+    const tag = child.tagName.toLowerCase();
     if (tag === 'h3' || tag === 'h4' || tag === 'h5') {
       const matched = matchCountyFromHeading($(child).text(), expectedByKey);
       if (matched !== null) {
