@@ -193,6 +193,11 @@ describe('DistrictRevealMap', () => {
     });
   });
 
+  it('the reveal map passes the render mode the container check chose', () => {
+    draw();
+    expect(rendered.at(-1)?.renderMode).toBe('default');
+  });
+
   it('no gestures', () => {
     draw();
     expect(mapFake.lastProps()?.interactiveLayerIds).toEqual([]);

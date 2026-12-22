@@ -24,6 +24,7 @@ import type {
   MapGeoJsonFeature,
   MapHandle,
   MapStatus,
+  MapSurfaceProps,
   MapVectorSource,
 } from '@/platform/map';
 import { usePulse } from '@/ui/motion';
@@ -78,6 +79,7 @@ const COVER_BOTTOM: ViewStyle = {
   height: size.target,
 };
 const NO_LAYERS: readonly string[] = [];
+const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
 
 /** Where the surface was created: what the camera framed, and the bounds it was given for that. */
 type Opening = { target: LngLatBounds; initialBounds: LngLatBounds };
@@ -227,7 +229,7 @@ export function DistrictRevealMap({
             focusable={true}
             attributionButton={true}
             webStyle={webStyle}
-            renderMode="default"
+            renderMode={MAP_RENDER_MODE}
             accessibilityLabel={t('explore:map.label')}
             testID={testID}
             handleRef={surface}

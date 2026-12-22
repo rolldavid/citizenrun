@@ -33,6 +33,7 @@ import type {
   MapHandle,
   MapHit,
   MapStatus,
+  MapSurfaceProps,
 } from '@/platform/map';
 import { Button } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
@@ -94,6 +95,7 @@ const PIN_HIT_LAYER = 'cr-pins-hit';
 const BUBBLE_HIT_LAYER = 'cr-bubbles-hit';
 const DISTRICTS_SOURCE_LAYER = 'districts';
 const HOVER_STATE = 'hover';
+const MAP_RENDER_MODE: MapSurfaceProps['renderMode'] = 'default'; // D-203
 /** The sprite's names: one per pin glyph, plus the dot and the You tag's box. */
 const SPRITE_NAMES: readonly string[] = [...OFFICE_ART_IDS, 'map-dot', 'map-box'];
 
@@ -780,7 +782,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             focusable={true}
             attributionButton={!map.ownAttribution}
             webStyle={webStyle}
-            renderMode="default"
+            renderMode={MAP_RENDER_MODE}
             accessibilityLabel={t('explore:map.label')}
             testID={testID}
             handleRef={surface}

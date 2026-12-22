@@ -218,6 +218,11 @@ describe('OfficeMap', () => {
     expect(props.accessibilityLabel).toBe('Map of districts and offices');
   });
 
+  it('the Explore map passes the render mode the container check chose', () => {
+    draw();
+    expect(lastProps().renderMode).toBe('default');
+  });
+
   it('builds no hover layer where the surface has no pointer', () => {
     mapFake.setSupport({ hover: false, keyboard: false });
     draw();
