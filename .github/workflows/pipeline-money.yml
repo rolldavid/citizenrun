@@ -471,7 +471,8 @@ jobs:
 
   # New electronic filings daily (D-945): the Form 3 reports of covered campaign committees that the
   # operating expenditures file does not hold yet, read from their posted files; the own-spending
-  # lines rebuilt alone, every other file of the build kept; then money-bundle.
+  # lines rebuilt alone, every other file of the build kept; then money-bundle. Last, the day's
+  # Form 6 and Form 24 notices into the raw output.
   own-spending:
     needs: reports-pull
     # A skipped reports-pull (no production yet) must not skip this job.
@@ -522,6 +523,11 @@ jobs:
           path: ${{ runner.temp }}/money-artifact
           retention-days: 1
           if-no-files-found: error
+      # The day's Form 6 and Form 24 notices, kept in the raw output beside its other files. Last in
+      # the job, so a failed read holds nothing back; the last notices stay.
+      - id: notices
+        if: ${{ !cancelled() }}
+        run: pnpm run pipeline money-raw --notices
 
   dispatch:
     if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
