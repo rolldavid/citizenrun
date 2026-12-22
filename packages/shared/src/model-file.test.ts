@@ -5,7 +5,9 @@ import specs from './model-specs.json' with { type: 'json' };
 import { compileGbdt, featureVector, predict, predictRaw } from './gbdt.ts';
 import { linearPredict, linearRaw } from './linear-model.ts';
 import { FEED_RANKER_INPUTS } from './feed/ranker.ts';
+import { EASE_WEIGHTS } from './scoring/ease-weights.ts';
 import { TURNOUT_TABLE } from './scoring/turnout.ts';
+import { VOTES_MODEL_CODES, VOTES_MODEL_FEATURES } from './scoring/votes-model.ts';
 import {
   GbdtModelFileSchema,
   MODEL_MAX_BYTES,
@@ -59,8 +61,14 @@ function pick<T>(random: () => number, choices: readonly T[]): T {
   return choice;
 }
 
-/** 200 rows of fixture features with missing values, zeros, and negative, unseen and fractional codes. */
-function fixtureRows(names: readonly string[]): Record<string, number | string>[] {
+/**
+ * 200 rows of fixture features with missing values, zeros, and negative, unseen and fractional codes.
+ * Any other name of `categories` takes one of its category strings or an unseen one (ML-parity step 5).
+ */
+function fixtureRows(
+  names: readonly string[],
+  categories: Readonly<Record<string, readonly string[]>> = {},
+): Record<string, number | string>[] {
   const random = seededRandom(PARITY_SEED);
   return Array.from({ length: PARITY_ROWS }, () => {
     const features: Record<string, number | string> = {};
@@ -68,6 +76,7 @@ function fixtureRows(names: readonly string[]): Record<string, number | string>[
       if (random() < 0.15) {
         continue;
       }
+      const values = Object.hasOwn(categories, name) ? categories[name] : undefined;
       if (name === 'x_zero') {
         features[name] = pick(random, [0, 1e-36, -1e-36, random() * 4 - 2]);
       } else if (name === 'x_cat') {
@@ -81,6 +90,8 @@ function fixtureRows(names: readonly string[]): Record<string, number | string>[
           -0.5,
           2.7,
         ]);
+      } else if (values !== undefined) {
+        features[name] = pick(random, [...values, 'not_a_value']);
       } else {
         features[name] = random() * 3 - 1;
       }
@@ -95,7 +106,7 @@ function gbdtParity(model: GbdtModelFile): ParityFile {
   return {
     format: 'parity-v1',
     model: { name: model.name, version: model.version },
-    rows: fixtureRows(model.feature_names).map((features) => {
+    rows: fixtureRows(model.feature_names, model.categories).map((features) => {
       const x = featureVector(compiled, features);
       return { features, raw: predictRaw(compiled, x), prediction: predict(compiled, x) };
     }),
@@ -539,8 +550,88 @@ describe('validateModel', () => {
   });
 });
 
+/** The launch signs of the Ease weights, in weights order (D-290). */
+const EASE_SIGNS: Readonly<Record<string, -1 | 1>> = {
+  votes_to_win: -1,
+  uncontested: 1,
+  open_seat: 1,
+  margin: 1,
+  incumbent_cash: -1,
+  cash_advantage: -1,
+  ballot_cost: -1,
+  deadline_pressure: -1,
+};
+
+/** A hand-built votes model: a categorical split on office_type, then a numerical split on log10_electorate. */
+function votesModel(name: string, objective: string, alpha: number | null): GbdtModelFile {
+  return GbdtModelFileSchema.parse({
+    format: 'gbdt-v1',
+    name,
+    version: '20281120-1a2b3c4',
+    lightgbm_version: '4.7.0',
+    objective,
+    sigmoid: null,
+    quantile_alpha: alpha,
+    num_tree_per_iteration: 1,
+    average_output: false,
+    feature_names: [...VOTES_MODEL_FEATURES],
+    categories: {
+      office_type: [...VOTES_MODEL_CODES.office_type],
+      state: [...VOTES_MODEL_CODES.state],
+      turnout_class: [...VOTES_MODEL_CODES.turnout_class],
+    },
+    trees: [
+      {
+        split_feature: 0,
+        decision_type: '==',
+        threshold: [3],
+        default_left: false,
+        missing_type: 'NaN',
+        left_child: { leaf_value: 0.05 },
+        right_child: { leaf_value: 0.12 },
+      },
+      {
+        split_feature: 3,
+        decision_type: '<=',
+        threshold: 4.0,
+        default_left: true,
+        missing_type: 'NaN',
+        left_child: { leaf_value: 0.01 },
+        right_child: { leaf_value: -0.02 },
+      },
+    ],
+  });
+}
+
+/** A linear model of `features` named `name`, with mean 0 and scale 1. */
+function linearModel(
+  name: string,
+  features: readonly { name: string; coef: number; sign: -1 | 0 | 1 }[],
+): LinearModelFile {
+  return {
+    format: 'linear-v1',
+    name,
+    version: '20281120-1a2b3c4',
+    link: 'logit',
+    intercept: 0.3,
+    features: features.map((feature) => ({ ...feature, mean: 0, scale: 1 })),
+    metrics: {},
+  };
+}
+
+/** An Ease calibration model in weights order: each coefficient on its launch sign's side, open_seat at 0. */
+function easeModel(): LinearModelFile {
+  return linearModel(
+    'ease_calibration',
+    Object.keys(EASE_WEIGHTS.weights).map((key) => {
+      const sign = EASE_SIGNS[key] ?? 0;
+      return { name: key, coef: key === 'open_seat' ? 0.0 : sign * 0.4, sign };
+    }),
+  );
+}
+
 describe('expected inputs by name', () => {
-  it('knows the three feed ranker models', () => {
+  it('knows the eight model names', () => {
     for (const name of ['feed_engage', 'feed_deep', 'feed_hide']) {
       const expected = expectedOf(name);
       expect(expected.format).toBe('gbdt-v1');
@@ -552,28 +643,57 @@ describe('expected inputs by name', () => {
         'platform',
       ]);
     }
+    for (const name of ['votes_share', 'votes_share_q10', 'votes_share_q90']) {
+      const expected = expectedOf(name);
+      expect(expected.format).toBe('gbdt-v1');
+      expect(expected.featureNames).toEqual(VOTES_MODEL_FEATURES);
+      expect(Object.keys(expected.categories)).toEqual(['office_type', 'state', 'turnout_class']);
+      expect(expected.categories.office_type).toEqual(VOTES_MODEL_CODES.office_type);
+      expect(expected.categories.state).toEqual(VOTES_MODEL_CODES.state);
+      expect(expected.categories.turnout_class).toEqual(VOTES_MODEL_CODES.turnout_class);
+    }
+    expect(expectedOf('ease_calibration')).toEqual({
+      format: 'linear-v1',
+      featureNames: [
+        'votes_to_win',
+        'uncontested',
+        'open_seat',
+        'margin',
+        'incumbent_cash',
+        'cash_advantage',
+        'ballot_cost',
+        'deadline_pressure',
+      ],
+      categories: {},
+    });
+    expect(expectedOf('ease_calibration').featureNames).toEqual(Object.keys(EASE_WEIGHTS.weights));
+    expect(expectedOf('filing_matcher')).toEqual({
+      format: 'linear-v1',
+      featureNames: ['name_sim', 'same_office', 'same_place', 'alias_hit', 'party_match'],
+      categories: {},
+    });
   });
 
   it('gives null for every other name', () => {
-    for (const name of [
-      'votes_share',
-      'votes_share_q10',
-      'votes_share_q90',
-      'ease_calibration',
-      'filing_matcher',
-      'search_rerank',
-      'votes_point',
-      'constructor',
-    ]) {
+    for (const name of ['votes_point', 'search_rerank', 'constructor', 'feed', '']) {
       expect(expectedModel(name), name).toBeNull();
     }
   });
 });
 
 describe('model-specs mirrors the constants', () => {
-  it('lists the feed models with their expected inputs', () => {
+  it('lists the eight models with their expected inputs', () => {
     expect(specs.format).toBe('model-specs-v1');
-    expect(Object.keys(specs.models)).toEqual(['feed_engage', 'feed_deep', 'feed_hide']);
+    expect(Object.keys(specs.models)).toEqual([
+      'feed_engage',
+      'feed_deep',
+      'feed_hide',
+      'votes_share',
+      'votes_share_q10',
+      'votes_share_q90',
+      'ease_calibration',
+      'filing_matcher',
+    ]);
     for (const [name, spec] of Object.entries(specs.models)) {
       const expected = expectedOf(name);
       expect(spec.feature_names, name).toEqual(expected.featureNames);
@@ -589,5 +709,77 @@ describe('model-specs mirrors the constants', () => {
         entry.sharePct,
       );
     }
+  });
+});
+
+describe('the models of the later trainers register', () => {
+  it('a votes model with the expected inputs registers', () => {
+    const expected = expectedOf('votes_share');
+    const model = votesModel('votes_share', 'regression', null);
+    const parity = gbdtParity(model);
+    // The parity rows carry category strings, and some take the categorical split's code 3.
+    expect(VOTES_MODEL_CODES.office_type[3]).toBe('city-officer');
+    expect(parity.rows.some((row) => row.features.office_type === 'city-officer')).toBe(true);
+    expect(checkGbdt(model, { expected })).toBeNull();
+
+    const reversed = {
+      ...model,
+      categories: { ...model.categories, state: [...VOTES_MODEL_CODES.state].reverse() },
+    };
+    expect(checkGbdt(reversed, { expected, parity })).toBe('categories_mismatch');
+
+    const fourInputs = { ...model, feature_names: [...VOTES_MODEL_FEATURES].slice(0, 4) };
+    expect(checkGbdt(fourInputs, { expected, parity })).toBe('feature_mismatch');
+  });
+
+  it('a range model keeps its alpha', () => {
+    const expected = expectedOf('votes_share_q10');
+    const model = votesModel('votes_share_q10', 'quantile', 0.1);
+    expect(checkGbdt(model, { expected })).toBeNull();
+    expect(
+      checkGbdt({ ...model, quantile_alpha: null }, { expected, parity: gbdtParity(model) }),
+    ).toBe('bad_format');
+  });
+
+  it('an Ease calibration model registers with its signs', () => {
+    const expected = expectedOf('ease_calibration');
+    const model = easeModel();
+    expect(checkLinear(model, { expected })).toBeNull();
+
+    const wrongSide = {
+      ...model,
+      features: model.features.map((feature) =>
+        feature.name === 'open_seat' ? { ...feature, coef: -0.2 } : feature,
+      ),
+    };
+    expect(checkLinear(wrongSide, { expected })).toBe('sign_violation');
+
+    const swapped = [...model.features];
+    const margin = swapped.findIndex((feature) => feature.name === 'margin');
+    const openSeat = swapped.findIndex((feature) => feature.name === 'open_seat');
+    const marginFeature = swapped[margin];
+    const openSeatFeature = swapped[openSeat];
+    if (marginFeature === undefined || openSeatFeature === undefined) {
+      throw new Error('no margin or open_seat feature');
+    }
+    swapped[margin] = openSeatFeature;
+    swapped[openSeat] = marginFeature;
+    expect(checkLinear({ ...model, features: swapped }, { expected })).toBe('feature_mismatch');
+  });
+
+  it('a filing matcher model registers', () => {
+    const expected = expectedOf('filing_matcher');
+    const model = linearModel(
+      'filing_matcher',
+      ['name_sim', 'same_office', 'same_place', 'alias_hit', 'party_match'].map((name, index) => ({
+        name,
+        coef: 0.5 - index * 0.2,
+        sign: 0,
+      })),
+    );
+    expect(checkLinear(model, { expected })).toBeNull();
+
+    const asTrees = votesModel('filing_matcher', 'regression', null);
+    expect(checkGbdt(asTrees, { expected, parity: gbdtParity(asTrees) })).toBe('bad_format');
   });
 });

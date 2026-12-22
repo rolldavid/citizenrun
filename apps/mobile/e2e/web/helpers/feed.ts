@@ -1,14 +1,21 @@
-import { FeedPageSchema } from '@citizenrun/shared';
-import type { FeedItem, FeedPage, FeedReasonView, TFunction } from '@citizenrun/shared';
+import { FeedPageSchema, ListSuggestionsResponseSchema } from '@citizenrun/shared';
+import type {
+  FeedItem,
+  FeedPage,
+  FeedReasonView,
+  Page,
+  SuggestionView,
+  TFunction,
+} from '@citizenrun/shared';
 import { expect } from '@playwright/test';
-import type { APIResponse, Locator, Page } from '@playwright/test';
+import type { APIResponse, Locator, Page as PwPage } from '@playwright/test';
 
 import { SELECTORS } from '../../selectors.ts';
 import { apiHeaders } from './api.ts';
 import { t } from './catalog.ts';
 
 export async function nextFeedPage(
-  page: Page,
+  page: PwPage,
   match: { cursor: boolean; refresh?: boolean },
 ): Promise<FeedPage> {
   const response = await page.waitForResponse((r) => {
@@ -54,10 +61,10 @@ export function reasonSentence(reason: FeedReasonView): string {
   return label(reason, t as unknown as TFunction);
 }
 const TOO_MANY_REQUESTS = 429;
-async function getFeed(page: Page, params: Record<string, string>): Promise<APIResponse> {
+async function getFeed(page: PwPage, params: Record<string, string>): Promise<APIResponse> {
   return page.request.get('/v1/feed', { headers: await apiHeaders(page), params });
 }
-export async function readFeed(page: Page, params: Record<string, string>): Promise<FeedPage> {
+export async function readFeed(page: PwPage, params: Record<string, string>): Promise<FeedPage> {
   const result = await getFeed(page, params);
   expect(result.status(), 'E-FEED-01 answers a page').toBe(200);
   return FeedPageSchema.parse(await result.json());
@@ -70,7 +77,7 @@ export async function readFeed(page: Page, params: Record<string, string>): Prom
  * request limit answers 429 too, and then for every read until its minute ends: a first page is
  * read to tell the two apart, and the journey fails when that is refused as well.
  */
-async function pageAfter(page: Page, first: FeedPage, cursor: string): Promise<FeedPage | null> {
+async function pageAfter(page: PwPage, first: FeedPage, cursor: string): Promise<FeedPage | null> {
   const result = await getFeed(page, { cursor });
   if (result.status() === TOO_MANY_REQUESTS) {
     await readFeed(page, {});
@@ -92,7 +99,7 @@ async function pageAfter(page: Page, first: FeedPage, cursor: string): Promise<F
  * it; null when none of them holds one, or when the snapshot ends before.
  */
 export async function findInSnapshot(
-  page: Page,
+  page: PwPage,
   first: FeedPage,
   matches: (item: FeedItem) => boolean,
   maxPages: number,
@@ -155,7 +162,7 @@ const REFRESH_PAGES = 25;
  * the poll outwaits that rule without a fixed sleep.
  */
 export async function refreshUntil(
-  page: Page,
+  page: PwPage,
   predicate: (found: FeedItem | null) => boolean,
   matches: (item: FeedItem) => boolean,
 ): Promise<FeedPage> {
@@ -195,7 +202,7 @@ const TURN_EVERY_MS = 150;
  * later step can scroll as far again.
  */
 export async function scrollFeedUntilVisible(
-  page: Page,
+  page: PwPage,
   locator: Locator,
   turns: number,
 ): Promise<number> {
@@ -222,9 +229,57 @@ export async function scrollFeedUntilVisible(
 }
 
 /** Turns the mouse wheel over the feed's list `turns` times, as `scrollFeedUntilVisible` does. */
-export async function turnFeed(page: Page, turns: number): Promise<void> {
+export async function turnFeed(page: PwPage, turns: number): Promise<void> {
   await page.getByTestId(SELECTORS.feed.list).hover();
   for (let turn = 0; turn < turns; turn += 1) {
     await page.mouse.wheel(0, WHEEL_TURN_PX);
   }
+}
+
+/** A suggestion of an office. */
+export type OfficeSuggestion = Extract<SuggestionView, { targetType: 'office' }>;
+
+/** Resolves with the JSON of the next GET /v1/suggestions answer. Set it up before the action that sends the request. */
+export async function nextSuggestions(page: PwPage): Promise<Page<SuggestionView>> {
+  const response = await page.waitForResponse(
+    (r) => new URL(r.url()).pathname === '/v1/suggestions' && r.request().method() === 'GET',
+  );
+  expect(response.status(), 'E-FEED-04 answers the suggestions').toBe(200);
+  return ListSuggestionsResponseSchema.parse(await response.json());
+}
+
+/** The English of an office suggestion's row: its title and its line (the feed catalog). */
+export function officeSuggestionText(view: OfficeSuggestion): { name: string; line: string } {
+  const translate = t as unknown as TFunction;
+  return {
+    name: translate('feed:suggestion.officeName', {
+      office: view.office.title,
+      place: view.office.jurisdiction.name,
+    }),
+    line: translate('feed:suggestion.similarOffice'),
+  };
+}
+
+/** The English title of a suggestions module that holds an office row. */
+export function mixedSuggestionsTitle(): string {
+  return (t as unknown as TFunction)('feed:suggestion.mixedTitle');
+}
+
+/** C-SuggestedFollows' derived id of a row under the right column's module. */
+export function asideRowId(targetId: string): string {
+  return `${SELECTORS.feed.asidePeople}-row-${targetId}`;
+}
+
+/** C-SuggestedFollows' derived id of a row's Follow button under the right column's module. */
+export function asideFollowId(targetId: string): string {
+  return `${SELECTORS.feed.asidePeople}-${targetId}`;
+}
+
+/** C-FollowButton's two labels in English: idle ("Follow") and done ("Following"). */
+export function followButtonLabels(): { idle: string; done: string } {
+  const translate = t as unknown as TFunction;
+  return {
+    idle: translate('common:ui.actions.follow'),
+    done: translate('common:ui.actions.following'),
+  };
 }

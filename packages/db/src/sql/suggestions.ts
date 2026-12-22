@@ -17,6 +17,10 @@ export const SUGGESTION_RULES = {
   candidateIssueFactor: 0.5,
   postsWindowDays: 30,
   perUser: 30,
+  similarOfficeMinRelevance: 2, // a seed's top issue and a candidate's match need relevance of at least 2
+  similarOfficeSameState: 0.55, // the candidate is in the state of one of the viewer's live seeds
+  similarOfficeOtherState: 0.3,
+  similarOfficePerUser: 10, // at most 10 office suggestions per viewer
 } as const; // J-suggestions.build (Plan choices)
 
 const DAY_MS = 86_400_000;
@@ -33,12 +37,99 @@ type SuggestionOut = {
 // J-suggestions.build's statement, its numbers bound from SUGGESTION_RULES. `user_districts` and
 // `user_issues` are read for the viewers of the batch only (voff, cand_issue), and a user target
 // comes only from a public signal: a follow, a public declaration or a live post (INV-47).
+// `bookmarks` and office follows seed `similar_office` for the viewers of the batch only (oseed).
 function suggestionsStatement(viewerIds: readonly string[], now: Date): SQL {
   const r = SUGGESTION_RULES;
   const today = now.toISOString().slice(0, 10);
   const postsFloor = uuidFloor(new Date(now.getTime() - r.postsWindowDays * DAY_MS));
   return sql`
     with v as (select unnest(${sql.param(viewerIds)}::uuid[]) as viewer),
+    oseed as (                -- the viewer's own office bookmarks and office follows; viewer side only (INV-47)
+      select b.user_id as viewer, b.office_id
+      from bookmarks b join v on v.viewer = b.user_id
+      union
+      select f.follower_id, f.target_id
+      from follows f join v on v.viewer = f.follower_id
+      where f.target_type = 'office'
+    ),
+    lseed as (                -- the live seeds, with their type and state
+      select s.viewer, o.id as office_id, o.office_type_id, o.state
+      from oseed s join offices o on o.id = s.office_id and o.retired_at is null
+    ),
+    vstate as (               -- the viewer's seed states: a candidate in any of them scores $same
+      select distinct ls.viewer, ls.state from lseed ls
+    ),
+    seed_top as (             -- (viewer, type, top issue) of every live seed
+      select distinct ls.viewer, ls.office_type_id, oi.issue_id
+      from lseed ls
+      join (select x.office_id, x.issue_id, x.relevance,
+                   max(x.relevance) over (partition by x.office_id) as top_rel
+            from office_issues x
+            where x.office_id in (select office_id from lseed)) oi
+        on oi.office_id = ls.office_id and oi.relevance = oi.top_rel
+          and oi.top_rel >= ${r.similarOfficeMinRelevance}::int
+    ),
+    nex as (                  -- per viewer and type: how many offices of that type the viewer bookmarks or follows
+      select s.viewer, o.office_type_id, count(*)::int as n
+      from oseed s join offices o on o.id = s.office_id
+      group by s.viewer, o.office_type_id
+    ),
+    tkey as (                 -- each (type, issue) once per batch, with how many of its best offices to keep
+      select st.office_type_id, st.issue_id, (${r.similarOfficePerUser}::int + max(nx.n))::int as take
+      from seed_top st
+      join nex nx on nx.viewer = st.viewer and nx.office_type_id = st.office_type_id
+      group by st.office_type_id, st.issue_id
+    ),
+    skey as (                 -- each (type, issue, seed state) once per batch
+      select distinct st.office_type_id, st.issue_id, vs.state
+      from seed_top st join vstate vs on vs.viewer = st.viewer
+    ),
+    kcand as (
+      -- per (type, issue, seed state): the best \`take\` matching offices in that state
+      select k.office_type_id, k.issue_id, c.id as office_id, c.state, c.rank_base
+      from skey k
+      join tkey t on t.office_type_id = k.office_type_id and t.issue_id = k.issue_id
+      cross join lateral (
+        select o.id, o.state, o.rank_base
+        from offices o
+        join office_issues ci on ci.office_id = o.id and ci.issue_id = k.issue_id
+          and ci.relevance >= ${r.similarOfficeMinRelevance}::int
+        where o.state = k.state and o.office_type_id = k.office_type_id
+          and o.retired_at is null and not o.placeholder
+        order by o.rank_base desc nulls last, o.id
+        limit t.take
+      ) c
+      union
+      -- per (type, issue): the best \`take\` matching offices in any state
+      select t.office_type_id, t.issue_id, c.id, c.state, c.rank_base
+      from tkey t
+      cross join lateral (
+        select o.id, o.state, o.rank_base
+        from offices o
+        join office_issues ci on ci.office_id = o.id and ci.issue_id = t.issue_id
+          and ci.relevance >= ${r.similarOfficeMinRelevance}::int
+        where o.office_type_id = t.office_type_id and o.retired_at is null and not o.placeholder
+        order by o.rank_base desc nulls last, o.id
+        limit t.take
+      ) c
+    ),
+    sim as (                  -- per viewer and office: one row, scored by the viewer's own seed states
+      select distinct st.viewer, kc.office_id, kc.rank_base,
+             case when exists (select 1 from vstate vs where vs.viewer = st.viewer and vs.state = kc.state)
+                  then ${r.similarOfficeSameState}::numeric
+                  else ${r.similarOfficeOtherState}::numeric end as score
+      from seed_top st
+      join kcand kc on kc.office_type_id = st.office_type_id and kc.issue_id = st.issue_id
+      where not exists (select 1 from oseed s3 where s3.viewer = st.viewer and s3.office_id = kc.office_id)
+    ),
+    similar_office as (
+      select r.viewer, 'office'::text as target_type, r.office_id as target_id, r.score,
+             'similar_office'::text as reason
+      from (select sim.*, row_number() over (partition by sim.viewer
+              order by sim.score desc, sim.rank_base desc nulls last, sim.office_id) as rn
+            from sim) r
+      where r.rn <= ${r.similarOfficePerUser}::int
+    ),
     basis as (
       select f.follower_id as viewer, f.target_type, f.target_id
       from follows f join v on v.viewer = f.follower_id
@@ -110,6 +201,7 @@ function suggestionsStatement(viewerIds: readonly string[], now: Date): SQL {
     all_c (viewer, target_type, target_id, score, reason) as (
       select * from co_follow union all select * from declared union all select * from posts_in
       union all select * from cand_district union all select * from cand_issue
+      union all select * from similar_office
     ),
     best as (
       select distinct on (viewer, target_type, target_id) *
@@ -153,6 +245,7 @@ export async function buildSuggestionsFor(
   }
   // index: follows_follower, follows_target, offices_district, declarations_office_public,
   // post_tags_target, candidacies_election, office_issues_pkey, user_issues_pkey
+  // index: bookmarks_user, follows_follower, office_issues pkey, offices_office_type, offices_state_rank
   const found = await tx.execute<SuggestionOut>(suggestionsStatement(viewerIds, now), 'objects');
   await tx.execute(
     sql`delete from suggestions where user_id = any(${sql.param(viewerIds)}::uuid[])`,
