@@ -1,0 +1,28 @@
+# .github/workflows/uptime.yml
+name: uptime
+on:
+  schedule: [{ cron: '3-59/10 * * * *' }]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: vars.RAILWAY_PRODUCTION_READY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: brand.json, sparse-checkout-cone-mode: false }
+      - name: Probe production readiness
+        run: |
+          host="$(jq -r '.variants.production.host' brand.json)"
+          for attempt in 1 2 3; do
+            code="$(curl -sS -o body.json -w '%{http_code}' --max-time 20 "https://${host}/readyz" || true)"
+            if [ "$code" = "200" ] && jq -e '.db == "ok" and .worker == "ok"' body.json > /dev/null; then exit 0; fi
+            sleep 30
+          done
+          echo "readyz failed: status ${code}"
+          exit 1
