@@ -323,6 +323,11 @@ export const common = {
     libertarian: 'Libertarian',
     green: 'Green',
     independent: 'Independent',
+    nonpartisan: 'Nonpartisan',
+    unknown: 'Party not known yet',
+    noneListed: 'No party listed',
+    sourcesDiffer: 'Sources differ on party.',
+    fusionJoin: ', ',
   },
   proof: {
     hint: 'Shows the source',
