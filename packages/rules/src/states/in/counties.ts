@@ -297,7 +297,7 @@ function writeInTrack(
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: divisionFiler
       ? computed('Indiana Election Division', DIVISION_WRITE_IN)

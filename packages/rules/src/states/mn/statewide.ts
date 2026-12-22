@@ -446,7 +446,7 @@ function writeInTrack(general: IsoDate, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, close.citation),
     alternatives: [],
     whereToFile: computed('the filing office for the office sought', WRITE_IN_WHERE),
     withdrawalDeadline: null,

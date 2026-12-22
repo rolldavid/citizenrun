@@ -264,6 +264,7 @@ function writeIn(general: IsoDate, primary: IsoDate): TrackOut {
     opensOn: computed(daysBefore(primary, 84), rule.citation),
     closesOn: computed(daysBefore(general, rule.lastDayBefore), rule.citation),
     closesTime: computed('17:00', WRITE_IN_HOUR),
+    signatures: computed<SignatureRule>({ kind: 'none' }, rule.citation),
     whereToFile: computed('the filing office for the office sought', WRITE_IN_WHERE),
   });
 }

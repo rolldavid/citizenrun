@@ -167,7 +167,7 @@ function declarationTrack(primary: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, DECLARATION_WINDOW),
     alternatives: [],
     whereToFile: computed('County election board', COUNTY_ELECTION_BOARD),
     withdrawalDeadline: computed(
