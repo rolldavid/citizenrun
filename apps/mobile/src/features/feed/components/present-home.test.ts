@@ -111,6 +111,28 @@ function suggestedPerson(
   };
 }
 
+it('suggestion lines', () => {
+  expect(
+    (
+      [
+        'co_follow',
+        'declared_in_district',
+        'posts_in_district',
+        'candidate_in_district',
+        'candidate_on_issue',
+        'similar_office',
+      ] as const
+    ).map((reason) => suggestionLine(reason, t)),
+  ).toEqual([
+    'Followed by people you follow',
+    "Says they're running for an office near you",
+    'Posts about offices near you',
+    'Candidate for an office near you',
+    'Candidate for an office on your issues',
+    'Like offices you follow or bookmark',
+  ]);
+});
+
 it('gives a suggested person a follow control only where the entry can follow', () => {
   const open = suggestedPerson(1);
   const followed = suggestedPerson(2, { following: true });

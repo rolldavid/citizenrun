@@ -7,6 +7,7 @@ export const feed = {
     postsInDistrict: 'Posts about offices near you',
     candidateInDistrict: 'Candidate for an office near you',
     candidateOnIssue: 'Candidate for an office on your issues',
+    similarOffice: 'Like offices you follow or bookmark',
   },
   prompt: {
     useDevice: 'Use my location',

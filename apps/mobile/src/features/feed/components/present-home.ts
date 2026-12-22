@@ -137,7 +137,7 @@ export function suggestionLine(reason: SuggestionEntry['reason'], t: TFunction):
     case 'candidate_on_issue':
       return t('feed:suggestion.candidateOnIssue');
     case 'similar_office':
-      return t('feed:why.suggestions');
+      return t('feed:suggestion.similarOffice');
   }
 }
 export function suggestionRows(

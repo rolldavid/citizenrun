@@ -337,6 +337,52 @@ describe('applyFeedPatch', () => {
   });
 });
 
+describe('the office suggestion patch', () => {
+  it('patches an office suggestion in the module and the list', () => {
+    const client = new QueryClient();
+    const user = fixtureFeedUser(120);
+    const userView = userSuggestion(user);
+    const module = suggestedFollowsItem(1, [userView, officeSuggestion(OFFICE)]);
+    const before = runAgainstItem(0, OTHER);
+    const after = setLocationItem(2);
+    const feed = fixtureFeedData([fixtureFeedPage([before, module, after])]);
+    const otherView = officeSuggestion(OTHER);
+    const list: Page<SuggestionView> = {
+      items: [userView, officeSuggestion(OFFICE), otherView],
+      nextCursor: null,
+    };
+    client.setQueryData(feedQueryKey(), feed);
+    client.setQueryData(getListSuggestionsQueryKey({ limit: 30 }), list);
+    const snapshot = snapshotFeedCaches(client);
+
+    applyFeedPatch(client, FOLLOW);
+
+    const items = client.getQueryData<FeedInfiniteData>(feedQueryKey())?.pages[0]?.items ?? [];
+    const patchedModule = items[1];
+    if (patchedModule?.type !== 'suggested_follows') throw new Error('expected the module');
+    const moduleOffice = patchedModule.suggestions[1];
+    expect(moduleOffice?.targetType === 'office' && moduleOffice.office.viewer.following).toBe(
+      true,
+    );
+    // The user view and every other item keep their identity.
+    expect(patchedModule.suggestions[0]).toBe(userView);
+    expect(items[0]).toBe(before);
+    expect(items[2]).toBe(after);
+
+    const page = client.getQueryData<Page<SuggestionView>>(
+      getListSuggestionsQueryKey({ limit: 30 }),
+    );
+    const listOffice = page?.items[1];
+    expect(listOffice?.targetType === 'office' && listOffice.office.viewer.following).toBe(true);
+    expect(page?.items[0]).toBe(userView);
+    expect(page?.items[2]).toBe(otherView);
+
+    restoreFeedCaches(client, snapshot);
+    expect(client.getQueryData(feedQueryKey())).toEqual(feed);
+    expect(client.getQueryData(getListSuggestionsQueryKey({ limit: 30 }))).toEqual(list);
+  });
+});
+
 describe('feedCachePlaces', () => {
   it('feedCachePlaces gives the feed and the suggestions as two places', () => {
     const { client } = cachedClient();
