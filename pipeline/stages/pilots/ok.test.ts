@@ -622,3 +622,256 @@ describe('Oklahoma, the merged template', () => {
     }
   });
 });
+
+describe('Oklahoma statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed in a value (the party
+  // fragment gained only an explicit null term start, which no expanded row carries), each
+  // reading on the merged expansion over that family's saved units the power rows the family
+  // wrote, worked by hand from its fragment and the section it quotes.
+  const TITLES = 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/';
+  const BARE_TITLES = 'https://oklegislature.gov/OK_Statutes/CompleteTitles/';
+  const LAND_OFFICE =
+    'The Governor, Lieutenant Governor, State Auditor and Inspector, Superintendent of Public Instruction, and the President of the State Board of Agriculture shall constitute the Commissioners of the Land Office. The Commissioners of the Land Office shall have charge of the sale, exchange, rental, disposal, and management of the school lands and other public lands of the state and of the funds and proceeds derived from the lands.';
+  const ZONING =
+    'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.';
+  const DISTRICT_COURT: PowerRow[] = [
+    [
+      'assessment-appeals',
+      2,
+      'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.',
+      `${BARE_TITLES}os68.pdf`,
+    ],
+    [
+      'bail-and-sentencing',
+      3,
+      'Every judicial district may, upon the order of the presiding judge for the district, establish a pretrial bail schedule for felony or misdemeanor offenses',
+      `${BARE_TITLES}os22.pdf`,
+    ],
+    [
+      'housing-court',
+      3,
+      'The district court shall have jurisdiction to try all actions for the forcible entry and detention, or detention only, of real property',
+      `${BARE_TITLES}os12.pdf`,
+    ],
+  ];
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  it('statewide: the Corporation Commission fixes utility rates and the Treasurer invests', () => {
+    // 17 O.S. §§ 905, 52(A)(1), 152(A), 286(C)(1): the Commission decides each, 3.
+    const commission = powersOf('statewide', STATE, 'Corporation Commissioner');
+    expect(commission.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['large-load-contracts', 3, `${TITLES}os17.pdf`],
+      ['oil-gas-permits', 3, `${TITLES}os17.pdf`],
+      ['utility-rates', 3, `${TITLES}os17.pdf`],
+      ['utility-resource-plans', 3, `${TITLES}os17.pdf`],
+    ]);
+    expect(commission.find((r) => r[0] === 'utility-rates')?.[2]).toBe(
+      'The Commission shall have general supervision over all public utilities, with power to fix and establish rates and to prescribe and promulgate rules, requirements and regulations, affecting their services, operation, and the management and conduct of their business;',
+    );
+    // 62 O.S. § 89.2(A), 3; an OPERS trustee, 74 O.S. § 905(1), 2.
+    expect(
+      powersOf('statewide', STATE, 'State Treasurer of Oklahoma').map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['pension-investment', 2, `${TITLES}os74.pdf`],
+      ['public-fund-investment', 3, `${TITLES}os62.pdf`],
+    ]);
+    // The casting vote, art. VI, § 15, 1; one of five Commissioners of the Land Office, 2.
+    expect(powersOf('statewide', STATE, 'Lieutenant Governor of Oklahoma')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'The Commissioners of the Land Office shall be responsible for the investment of the permanent school funds, other educational funds, and public building funds solely in the best interests of the current and future beneficiaries.',
+        `${TITLES}os64.pdf`,
+      ],
+      ['state-land-leasing', 2, LAND_OFFICE, `${TITLES}os64.pdf`],
+      [
+        'state-legislation',
+        1,
+        'He shall be president of the Senate, but shall have only a casting vote therein, and also in joint vote of both houses.',
+        `${TITLES}oc6.pdf`,
+      ],
+    ]);
+  });
+
+  it('counties: the board estimates the levy, the assessor values, the district attorney prosecutes', () => {
+    // 68 O.S. § 3002(A), 19 O.S. §§ 339(A)(3), 180.62(B), 865.58, 57 O.S. § 41 at 2; the county
+    // board of health's appointment, 63 O.S. § 1-201(d), 1.
+    expect(
+      powersOf('counties', OKLAHOMA_COUNTY, 'Oklahoma County Commissioner, District 1').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['local-transport-funding', 2, `${BARE_TITLES}os19.pdf`],
+      ['police-jail-budget', 2, `${BARE_TITLES}os57.pdf`],
+      ['property-tax-levy', 2, `${BARE_TITLES}os68.pdf`],
+      ['public-employee-bargaining', 2, `${BARE_TITLES}os19.pdf`],
+      ['public-health-programs', 1, `${BARE_TITLES}os63.pdf`],
+      ['zoning-land-use', 2, `${BARE_TITLES}os19.pdf`],
+    ]);
+    // 68 O.S. § 2829(A), 3.
+    expect(powersOf('counties', OKLAHOMA_COUNTY, 'Oklahoma County Assessor')).toEqual([
+      [
+        'property-assessment',
+        3,
+        'Each county assessor, in order to comply with the provisions of Section 17 of this act requiring the annual valuation of all taxable real and personal property within the county, shall establish the fair cash value of such taxable property using an accepted mass appraisal methodology.',
+        `${BARE_TITLES}os68.pdf`,
+      ],
+    ]);
+    // The clerk's list stays empty, so the type's defaults stand, unquoted; the court clerk's
+    // type has none.
+    expect(powersOf('counties', OKLAHOMA_COUNTY, 'Oklahoma County Clerk')).toEqual([
+      ['election-administration', 3, null, null],
+      ['election-rules-enforcement', 3, null, null],
+    ]);
+    expect(powersOf('counties', OKLAHOMA_COUNTY, 'Oklahoma County Court Clerk')).toEqual([]);
+    // 19 O.S. § 215.4, 3, on District 21's union of Cleveland, Garvin and McClain counties.
+    expect(powersOf('courts', STATE, 'District Attorney, District 21')).toEqual([
+      [
+        'charging-decisions',
+        3,
+        'The district attorney, assistant district attorneys, or special assistant district attorneys authorized by subsection C of Section 215.37M of this title, shall appear in all trial courts and prosecute all actions for crime committed in the district, whether the venue is changed or not',
+        `${BARE_TITLES}os19.pdf`,
+      ],
+    ]);
+  });
+
+  it("municipal: Oklahoma City's council zones and fixes water charges", () => {
+    // 11 O.S. §§ 43-101 and 37-109 at 3 (the mayor sits on the council of nine); §§ 14-107,
+    // 22-120, 36-114, 51-102 at 2.
+    const ward = powersOf('municipal', OKLAHOMA_CITY, 'Oklahoma City city Council, Ward 1');
+    expect(ward.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['building-energy-codes', 2, `${TITLES}os11.pdf`],
+      ['local-transport-funding', 2, `${TITLES}os11.pdf`],
+      ['public-employee-bargaining', 2, `${TITLES}os11.pdf`],
+      ['public-health-programs', 2, `${TITLES}os11.pdf`],
+      ['water-supply-rates', 3, `${TITLES}os11.pdf`],
+      ['zoning-land-use', 3, `${TITLES}os11.pdf`],
+    ]);
+    expect([ward[4]?.[2], ward[5]?.[2]]).toEqual([
+      'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.',
+      ZONING,
+    ]);
+    expect(
+      powersOf('municipal', OKLAHOMA_CITY, 'Oklahoma City city Mayor').map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['public-employee-bargaining', 2],
+      ['zoning-land-use', 3],
+    ]);
+    // A council on the placeholder entry and a town's board of trustees expand no power row.
+    expect(powersOf('municipal', MIDWEST_CITY, 'Midwest City city City Council')).toEqual([]);
+    expect(powersOf('municipal', JONES, 'Jones town Board of Trustees')).toEqual([]);
+  });
+
+  it('schools: an elementary board governs its district and the State Superintendent sits on the Land Office', () => {
+    // 70 O.S. § 5-106(A), 3; Const. art. X, § 9(c) and § 5-117(A)(14), 2; 62 O.S. § 855(A), 1.
+    const board = powersOf('schools', ROBIN_HILL, 'Robin Hill Public School Board of Education');
+    expect(board.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['property-tax-levy', 2, `${TITLES}oc10.pdf`],
+      ['public-employee-bargaining', 2, `${TITLES}os70.pdf`],
+      ['school-governance', 3, `${TITLES}os70.pdf`],
+      ['school-tax-abatements', 1, `${TITLES}os62.pdf`],
+    ]);
+    expect(board[0]?.[2]).toBe(
+      'Upon certification of a need therefor by the board of education of any school district an additional tax of not to exceed fifteen (15) mills on the dollar valuation of all taxable property in the district shall be levied for the benefit of the schools of such district.',
+    );
+    // An independent district's board is on a placeholder entry, which expands no power row.
+    expect(powersOf('schools', NORMAN_SCHOOLS, 'Norman Public Schools Board of Education')).toEqual(
+      [],
+    );
+    // 70 O.S. §§ 1-105(C), 17-106(2)(a); 64 O.S. §§ 1001(A), 1013(A); 2 each.
+    const superintendent = powersOf(
+      'statewide',
+      STATE,
+      'State Superintendent of Public Instruction',
+    );
+    expect(superintendent.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['pension-investment', 2, `${TITLES}os70.pdf`],
+      ['public-fund-investment', 2, `${TITLES}os64.pdf`],
+      ['state-education-policy', 2, `${TITLES}os70.pdf`],
+      ['state-land-leasing', 2, `${TITLES}os64.pdf`],
+    ]);
+    expect(superintendent[3]?.[2]).toBe(LAND_OFFICE);
+  });
+
+  it('special districts: a fire board levies its assessment and conservation directors plan', () => {
+    // 19 O.S. § 901.19(B)(1), 3 (up to seven mills alone); § 901.7(A)(7), 2.
+    expect(
+      powersOf(
+        'special-districts',
+        GOOSENECK_BEND_FIRE,
+        'Gooseneck Bend Fire Protection District Director',
+      ).map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['property-tax-levy', 3, `${TITLES}os19.pdf`],
+      ['public-employee-bargaining', 2, `${TITLES}os19.pdf`],
+    ]);
+    // 27A O.S. § 3-3-105(A)(8), 2 (the Commission adopts the plans); § 3-3-103(A), 3.
+    expect(
+      powersOf(
+        'special-districts',
+        MUSKOGEE_CONSERVATION,
+        'Muskogee County Conservation District Director, Position 2',
+      ),
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        3,
+        'A. The directors of a district may employ a secretary, technical experts and other employees as necessary and determine their duties and compensation.',
+        `${TITLES}os27A.pdf`,
+      ],
+      [
+        'soil-water-conservation',
+        2,
+        '8. Develop resource conservation programs and annual work plans as provided in the Conservation District Act;',
+        `${TITLES}os27A.pdf`,
+      ],
+    ]);
+  });
+
+  it('courts: district judges set bail, try evictions and hear assessment appeals', () => {
+    // 22 O.S. § 1105.2(C), 3; 12 O.S. § 1148.1, 3 (the default's 2 raised); 68 O.S. § 2880.1(A),
+    // 2. The same rows on a union's judge, a one-county district's judge and an associate judge
+    // (20 O.S. § 91.3).
+    expect(powersOf('courts', STATE, 'District Judge, District 21, Office 1')).toEqual(
+      DISTRICT_COURT,
+    );
+    expect(powersOf('counties', OKLAHOMA_COUNTY, 'District Judge, District 7, Office 5')).toEqual(
+      DISTRICT_COURT,
+    );
+    expect(
+      powersOf('counties', OKLAHOMA_COUNTY, 'Oklahoma County Associate District Judge'),
+    ).toEqual(DISTRICT_COURT);
+    // Const. art. IX, § 20 and 68 O.S. § 2880.1(C), 2; 21 O.S. § 701.13(A), 2; the Court of
+    // Civil Appeals decides what the Supreme Court assigns it (20 O.S. § 30.1): none.
+    expect(
+      powersOf('statewide', STATE, 'Justice of the Supreme Court, District 1').map((r) => [
+        r[0],
+        r[1],
+        r[3],
+      ]),
+    ).toEqual([
+      ['assessment-appeals', 2, `${BARE_TITLES}os68.pdf`],
+      ['utility-rates', 2, `${TITLES}oc9.pdf`],
+    ]);
+    expect(
+      powersOf('statewide', STATE, 'Judge of the Court of Criminal Appeals, District 1').map(
+        (r) => [r[0], r[1]],
+      ),
+    ).toEqual([['bail-and-sentencing', 2]]);
+    expect(
+      powersOf('statewide', STATE, 'Judge of the Court of Civil Appeals, District 1, Office 1'),
+    ).toEqual([]);
+  });
+});
