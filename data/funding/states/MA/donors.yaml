@@ -182,15 +182,15 @@ donors:
       - North Atlantic States Regional Council of Carpenters Political Action Committee
     decided_on: 2026-12-22
   - key: state:MA:pipefitters-local-537-pol-action-comm
-    name: "Pipefitters Local #537 Pol Action Comm"
+    name: 'Pipefitters Local #537 Pol Action Comm'
     spellings:
-      - "Pipefitters Local #537 Pol Action Comm"
+      - 'Pipefitters Local #537 Pol Action Comm'
     decided_on: 2026-12-22
   - key: state:MA:plumbers-union-local-12-pac
-    name: "Plumbers Union Local #12 PAC"
+    name: 'Plumbers Union Local #12 PAC'
     spellings:
-      - "Plumbers Union Local #12 PAC"
-      - "Plumbers Union Local #12"
+      - 'Plumbers Union Local #12 PAC'
+      - 'Plumbers Union Local #12'
       - Plumbers Union Local 12 Pac Fund
     decided_on: 2026-12-22
   - key: state:MA:professional-fire-fighters-of-ma-political-action-committee
