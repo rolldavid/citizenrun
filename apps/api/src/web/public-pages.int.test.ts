@@ -61,8 +61,7 @@ const DEPLOYED_FIXTURE_VALUES = {
 };
 
 // The summary switch through its module seam: null reads it as committed. The cases read the pages
-// with the summary on, as they are written once the app removes it after it takes over;
-// `the summary is held back by default` reads them as committed.
+// with the summary on, as committed; `the summary is written by default` also reads them with it off.
 const summary = vi.hoisted(() => ({ on: null as boolean | null }));
 
 vi.mock('./public-pages/summary.ts', async (importOriginal) => {
@@ -814,10 +813,10 @@ describe('the post page', () => {
 });
 
 describe('every page', () => {
-  it('the summary is held back by default', async () => {
+  it('the summary is written by default', async () => {
     const committed = await vi.importActual<typeof Summary>('./public-pages/summary.ts');
-    expect(committed.PUBLIC_HERO_SUMMARY_ON).toBe(false);
-    summary.on = null;
+    expect(committed.PUBLIC_HERO_SUMMARY_ON).toBe(true);
+    summary.on = false;
     const db = testApp.deps.db;
     const { office } = await liveOffice();
     const { person } = await candidateOf('filed', {
@@ -853,7 +852,7 @@ describe('every page', () => {
       metaContent((await page(`/office/${office.slug}`)).html, 'property', 'og:image'),
     ).toMatch(new RegExp(`^${ORIGIN}/og/office/${office.id}\\.png\\?v=[0-9a-f]{16}$`));
 
-    summary.on = true;
+    summary.on = null;
     for (const [path, route] of paths) {
       const shown = await page(path);
       expect(shown.status, path).toBe(200);
