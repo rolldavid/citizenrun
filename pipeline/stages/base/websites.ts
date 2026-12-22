@@ -8,6 +8,7 @@ import { websiteRequestUrl } from '../../crawlers/website-validate.ts';
 import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
 import type { DotgovRow } from '../../sources/dotgov.ts';
 import type { OfficialWebsite } from '../../sources/wikidata-websites.ts';
+import type { UnitKind } from './listing.ts';
 
 export const DISCOVERY_COUNTERS = [
   'website_discovered:dotgov',
@@ -28,6 +29,8 @@ export type DiscoveryUnit = {
   readonly pid6: string;
   /** The jurisdiction's name, which the name key and the home page check read. */
   readonly name: string;
+  /** The unit's Census kind when known; used to prevent cross-type registry collisions. */
+  readonly kind?: UnitKind;
   /** The TIGER feature the unit owns, or null (special districts, unmatched units). */
   readonly feature: UnitFeature | null;
   /**
@@ -99,26 +102,215 @@ function pushTo<K, V>(map: Map<K, V[]>, key: K, value: V): void {
   else list.push(value);
 }
 
+type DomainFamily = 'County' | 'City' | 'School District' | 'Special District';
+
+type UnitDesignator =
+  | 'county'
+  | 'parish'
+  | 'borough'
+  | 'city'
+  | 'town'
+  | 'village'
+  | 'township'
+  | 'municipality'
+  | 'plantation';
+
+const COUNTY_FRONT = /^(?:the )?(county|parish|borough) of (.+)$/u;
+const COUNTY_END = /^(.+) (county|parish|borough)$/u;
+const CITY_CHARTER_FRONT = /^(?:the )?charter (township) of (.+)$/u;
+const CITY_CHARTER_END = /^(.+) charter (township)$/u;
+const CITY_FRONT =
+  /^(?:the )?(city|town|village|township|borough|municipality|plantation) of (.+)$/u;
+const CITY_END = /^(.+) (city|town|village|township|borough|municipality|plantation)$/u;
+const SCHOOL_NAME =
+  /\b(?:school district|schools|unified school|consolidated school|isd|usd|csd)\b/u;
+
+function normalizeLabel(name: string): string {
+  return name
+    .toLowerCase()
+    .replaceAll('&', ' and ')
+    .replace(/[.'’]/gu, '')
+    .replace(/[-,]/gu, ' ')
+    .replace(/[^a-z0-9 ]/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function extractCountyDesignator(
+  normalized: string,
+): { readonly designator: UnitDesignator; readonly base: string } | null {
+  const front = COUNTY_FRONT.exec(normalized);
+  if (front !== null) {
+    const designator = front[1] as UnitDesignator;
+    const base = (front[2] ?? '').trim();
+    return base !== '' && /[a-z0-9]/u.test(base) ? { designator, base } : null;
+  }
+  const end = COUNTY_END.exec(normalized);
+  if (end !== null) {
+    const base = (end[1] ?? '').trim();
+    const designator = end[2] as UnitDesignator;
+    return base !== '' && /[a-z0-9]/u.test(base) ? { designator, base } : null;
+  }
+  return null;
+}
+
+function extractCityDesignator(
+  normalized: string,
+): { readonly designator: UnitDesignator; readonly base: string } | null {
+  for (const pattern of [CITY_CHARTER_FRONT, CITY_FRONT]) {
+    const front = pattern.exec(normalized);
+    if (front !== null) {
+      const designator = front[1] as UnitDesignator;
+      const base = (front[2] ?? '').trim();
+      return base !== '' && /[a-z0-9]/u.test(base) ? { designator, base } : null;
+    }
+  }
+  for (const pattern of [CITY_CHARTER_END, CITY_END]) {
+    const end = pattern.exec(normalized);
+    if (end !== null) {
+      const base = (end[1] ?? '').trim();
+      const designator = end[2] as UnitDesignator;
+      return base !== '' && /[a-z0-9]/u.test(base) ? { designator, base } : null;
+    }
+  }
+  return null;
+}
+
+function dotgovFamily(domainType: string): DomainFamily | null {
+  switch (domainType) {
+    case 'County':
+      return 'County';
+    case 'City':
+      return 'City';
+    case 'School District':
+      return 'School District';
+    case 'Special District':
+    case 'Independent Intercity':
+      return 'Special District';
+    default:
+      return null;
+  }
+}
+
+function unitFamily(unit: DiscoveryUnit, normalized: string): DomainFamily | null {
+  if (unit.kind !== undefined) {
+    switch (unit.kind) {
+      case 'county':
+        return 'County';
+      case 'city':
+      case 'township':
+        return 'City';
+      case 'school_district':
+        return 'School District';
+      case 'special_district':
+        return 'Special District';
+    }
+  }
+  switch (unit.feature?.layer) {
+    case 'county':
+      return 'County';
+    case 'place':
+    case 'concity':
+    case 'cousub':
+      return 'City';
+    case 'unsd':
+    case 'elsd':
+    case 'scsd':
+      return 'School District';
+    case undefined:
+      break;
+  }
+  const county = extractCountyDesignator(normalized);
+  if (county !== null && county.designator !== 'borough') return 'County';
+  const city = extractCityDesignator(normalized);
+  if (city !== null && city.designator !== 'borough') return 'City';
+  if (SCHOOL_NAME.test(normalized)) return 'School District';
+  return null;
+}
+
+function typedIdentity(
+  family: DomainFamily,
+  name: string,
+): { readonly typedKey: string | null; readonly designator: UnitDesignator | null } {
+  const normalized = normalizeLabel(name);
+  if (normalized === '') return { typedKey: null, designator: null };
+  if (family === 'County') {
+    const parsed = extractCountyDesignator(normalized);
+    return parsed === null
+      ? { typedKey: null, designator: null }
+      : {
+          typedKey: `${family}:${parsed.designator}:${parsed.base}`,
+          designator: parsed.designator,
+        };
+  }
+  if (family === 'City') {
+    const parsed = extractCityDesignator(normalized);
+    return parsed === null
+      ? { typedKey: null, designator: null }
+      : {
+          typedKey: `${family}:${parsed.designator}:${parsed.base}`,
+          designator: parsed.designator,
+        };
+  }
+  return { typedKey: `${family}:${normalized}`, designator: null };
+}
+
+function designatorsConflict(a: UnitDesignator | null, b: UnitDesignator | null): boolean {
+  return a !== null && b !== null && a !== b && a !== 'municipality' && b !== 'municipality';
+}
+
 /** Each unit's candidates in order: the registry's domains, then its item's website. */
 function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
-  const byKey = new Map<string, string[]>();
+  const byTypedKey = new Map<string, string[]>();
+  const byFamilyAndKey = new Map<string, string[]>();
+  const byUnknownFamilyKey = new Map<string, string[]>();
+  const unitDesignators = new Map<string, UnitDesignator | null>();
   for (const unit of input.units) {
+    const normalized = normalizeLabel(unit.name);
+    const family = unitFamily(unit, normalized);
+    const identity =
+      family === null ? { typedKey: null, designator: null } : typedIdentity(family, unit.name);
+    unitDesignators.set(unit.pid6, identity.designator);
+    if (identity.typedKey !== null) pushTo(byTypedKey, identity.typedKey, unit.pid6);
     const key = unitNameKey(unit.name);
-    if (key !== '') pushTo(byKey, key, unit.pid6);
+    if (key !== '') {
+      if (family !== null) pushTo(byFamilyAndKey, `${family}:${key}`, unit.pid6);
+      else pushTo(byUnknownFamilyKey, key, unit.pid6);
+    }
   }
   const wanted = new Set(input.units.filter((unit) => !unit.listed).map((unit) => unit.pid6));
   const out = new Map<string, Candidate[]>();
 
-  // (a) The .gov registry: a local row of the state whose organization keys to exactly one unit.
+  // (a) The .gov registry: pass 1 preserves domainType and explicit kind words; pass 2 falls back
+  // to a unique domainType-compatible unitNameKey match without cross-type or conflicting designators.
   if (input.dotgov !== null) {
     const { sourceUrl } = input.dotgov;
     const rows = input.dotgov.rows
       .filter((row) => row.state === input.state)
       .sort((a, b) => byText(a.domain, b.domain));
     for (const row of rows) {
-      const matched = byKey.get(unitNameKey(row.organization)) ?? [];
-      const [pid6] = matched;
-      if (matched.length !== 1 || pid6 === undefined || !wanted.has(pid6)) continue;
+      const family = dotgovFamily(row.domainType);
+      if (family === null) continue;
+      const rowId = typedIdentity(family, row.organization);
+      let pid6: string | undefined;
+      if (rowId.typedKey !== null) {
+        const typedMatches = byTypedKey.get(rowId.typedKey) ?? [];
+        if (typedMatches.length > 1) continue;
+        if (typedMatches.length === 1) [pid6] = typedMatches;
+      }
+      if (pid6 === undefined) {
+        const key = unitNameKey(row.organization);
+        if (key === '') continue;
+        const matched = [
+          ...(byFamilyAndKey.get(`${family}:${key}`) ?? []),
+          ...(byUnknownFamilyKey.get(key) ?? []),
+        ];
+        const [only] = matched;
+        if (matched.length !== 1 || only === undefined) continue;
+        if (designatorsConflict(rowId.designator, unitDesignators.get(only) ?? null)) continue;
+        pid6 = only;
+      }
+      if (!wanted.has(pid6)) continue;
       pushTo(out, pid6, {
         address: `https://${row.domain}`,
         source: 'dotgov',

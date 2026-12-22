@@ -50,7 +50,9 @@ export function resolveNcBoardPrimary(
   if (
     !office ||
     office.placeholder ||
-    (office.officeTypeId !== 'county-commission' && office.officeTypeId !== 'school-board') ||
+    (office.officeTypeId !== 'county-commission' &&
+      office.officeTypeId !== 'school-board' &&
+      office.officeTypeId !== 'city-council') ||
     office.seats === null ||
     magnitude > office.seats
   )

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isQuoteGrounded, textKeys } from '../../../extract/grounding.ts';
 import { extractHtmlText } from '../../text-html.ts';
 import { readBodyPage } from './index.ts';
+import { schoolList } from './school.ts';
 
 const names = [
   'Avery Sample',
@@ -195,5 +196,113 @@ describe('expanded district-wide school board layouts', () => {
     ]);
     // Unsafe comma inside a name (not a generational suffix) is still rejected.
     expect(read(html.replace('Jordan Fixture', 'Fixture, Jordan'), 3)).toEqual([]);
+  });
+
+  it('reads multi-column tables, pipe separators, Clerk officers, and term ranges while guarding staff titles', () => {
+    const table3 = `<main><table>
+      <tr><th>Board Member</th><th>Position</th><th>Term</th></tr>
+      <tr><td>Avery Sample</td><td>President</td><td>2024–2028</td></tr>
+      <tr><td>Casey Example</td><td>Vice President</td><td>2024–2028</td></tr>
+      <tr><td>Jordan Fixture</td><td>Clerk</td><td>2025–2029</td></tr>
+      <tr><td>Remy Example</td><td>Trustee</td><td>2025–2029</td></tr>
+      <tr><td>Skyler Sample</td><td>Trustee</td><td>2024–2028</td></tr>
+    </table></main>`;
+    const rows = read(table3, 5);
+    expect(rows.map((r) => [r.name.full, r.title, r.termStart, r.termEnd, r.family])).toEqual([
+      ['Avery Sample', 'President', '2024', '2028', 'school_board'],
+      ['Casey Example', 'Vice President', '2024', '2028', 'school_board'],
+      ['Jordan Fixture', 'Clerk', '2025', '2029', 'school_board'],
+      ['Remy Example', 'Trustee', '2025', '2029', 'school_board'],
+      ['Skyler Sample', 'Trustee', '2024', '2028', 'school_board'],
+    ]);
+    // Rejects expired range or inverted range in schoolList (never upgrades to school_board).
+    for (const badTable of [
+      table3.replace('2024–2028', '2022–2026'),
+      table3.replace('2024–2028', '2029–2025'),
+    ]) {
+      const badText = extractHtmlText(badTable);
+      expect(schoolList(badText, textKeys(badText), 5, '2026-12-21', badTable)).toEqual([]);
+      expect(
+        readBodyPage({
+          url: 'https://district.example.org/board',
+          role: 'home',
+          today: '2026-12-21',
+          html: badTable,
+          schoolBoard: { seats: 5, districtNumber: false },
+        }).family,
+      ).not.toBe('school_board');
+    }
+
+    // 2-column Name | Role table without term column.
+    const table2 = `<main><table>
+      <tr><th>Trustees</th><th>Role</th></tr>
+      <tr><td>Avery Sample</td><td>President</td></tr>
+      <tr><td>Casey Example</td><td>Vice President</td></tr>
+      <tr><td>Jordan Fixture</td><td>Trustee</td></tr>
+    </table></main>`;
+    expect(read(table2, 3).map((r) => [r.name.full, r.title])).toEqual([
+      ['Avery Sample', 'President'],
+      ['Casey Example', 'Vice President'],
+      ['Jordan Fixture', 'Trustee'],
+    ]);
+
+    // Pipe inline separator and Clerk under explicit membership heading.
+    const piped = `<main><h2>Board of Education Members</h2>
+      <ul>
+        <li>Avery Sample | President</li>
+        <li>Casey Example | Vice President</li>
+        <li>Jordan Fixture | Clerk</li>
+      </ul>
+    </main>`;
+    expect(read(piped, 3).map((r) => [r.name.full, r.title])).toEqual([
+      ['Avery Sample', 'President'],
+      ['Casey Example', 'Vice President'],
+      ['Jordan Fixture', 'Clerk'],
+    ]);
+    // Clerk without explicit membership heading is rejected to avoid staff.
+    expect(read(piped.replace('Board of Education Members', 'Board of Education'), 3)).toEqual([]);
+    // Staff titles inside a table or list remain strictly rejected.
+    expect(read(piped.replace('Clerk', 'Superintendent'), 3)).toEqual([]);
+    expect(read(piped.replace('Clerk', 'Business Manager'), 3)).toEqual([]);
+  });
+
+  it('reads wrapped alphabetically ordered panels and boardCards with terms and zero PII', () => {
+    const wrappedPanel = `<main><section>
+      <h2>School Board Members</h2>
+      <div class="staff-grid">
+        <article class="staff-card"><p>Avery Sample</p><h4>Board Member</h4><p>omit1@example.org</p></article>
+        <article class="staff-card"><p>Casey Example</p><h4>Board President</h4><p>omit2@example.org</p></article>
+        <article class="staff-card"><p>Jordan Fixture</p><h4>Board Member</h4><p>omit3@example.org</p></article>
+        <article class="staff-card"><p>Remy Example</p><h4>Board Vice President</h4><p>omit4@example.org</p></article>
+        <article class="staff-card"><p>Skyler Sample</p><h4>Board Member</h4><p>omit5@example.org</p></article>
+        <article class="staff-card"><p>Payton Example</p><h4>Business Manager</h4><p>staff1@example.org</p></article>
+        <article class="staff-card"><p>Taylor Fixture</p><h4>Administrative Assistant</h4><p>staff2@example.org</p></article>
+      </div>
+    </section></main>`;
+    const panelRows = read(wrappedPanel, 5);
+    expect(panelRows.map((r) => [r.name.full, r.title])).toEqual([
+      ['Avery Sample', 'Board Member'],
+      ['Casey Example', 'Board President'],
+      ['Jordan Fixture', 'Board Member'],
+      ['Remy Example', 'Board Vice President'],
+      ['Skyler Sample', 'Board Member'],
+    ]);
+    expect(JSON.stringify(panelRows)).not.toMatch(/payton|taylor|business|administrative|omit|@/i);
+
+    const cardsWithTerms = `<main><p>Welcome to our school board</p>
+      <p>Avery Sample</p><p>Board of Trustees President</p><p>Term: 2024–2028</p><p>omit1@example.org</p>
+      <p>Casey Example</p><p>Board of Trustees Vice President</p><p>Term: 2024–2028</p><p>omit2@example.org</p>
+      <p>Jordan Fixture</p><p>Board of Trustees Member</p><p>Term: 2025–2029</p><p>omit3@example.org</p>
+    </main>`;
+    const cardRows = read(cardsWithTerms, 3);
+    expect(cardRows.map((r) => [r.name.full, r.termStart, r.termEnd, r.family])).toEqual([
+      ['Avery Sample', '2024', '2028', 'school_board'],
+      ['Casey Example', '2024', '2028', 'school_board'],
+      ['Jordan Fixture', '2025', '2029', 'school_board'],
+    ]);
+    expect(JSON.stringify(cardRows)).not.toMatch(/omit|@/i);
+    // Rejects inconsistent or expired terms on board cards.
+    expect(read(cardsWithTerms.replace('<p>Term: 2025–2029</p>', ''), 3)).toEqual([]);
+    expect(read(cardsWithTerms.replace('Term: 2025–2029', 'Term: 2022–2026'), 3)).toEqual([]);
   });
 });

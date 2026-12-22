@@ -483,7 +483,9 @@ describe('Montana statute pass, court', () => {
       ['housing-court', 2, 'MCA 70-27-101(2)'],
     ]);
     const justice = mergedOffice('state:MT', 'Montana Supreme Court Justice No. 4');
-    expect(powersOf(justice.slug)).toEqual([]);
+    expect(powersOf(justice.slug).map((p) => [p.power_id, p.relevance])).toEqual([
+      ['bail-and-sentencing', 2],
+    ]);
   });
 
   it('terms start as the law says', () => {

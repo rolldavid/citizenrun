@@ -182,6 +182,7 @@ function canonicalCountyOfficeText(text: string): string {
     .replace(/\bCO CLERK\b/u, 'COUNTY CLERK')
     .replace(/\bCO SHERIFF\b/u, 'COUNTY SHERIFF')
     .replace(/\bCO TREASURER\b/u, 'COUNTY TREASURER')
+    .replace(/\bCO TAX ASSESSOR\b/u, 'COUNTY TAX ASSESSOR')
     .replace(/\bCO (?:ATTORNEY|ATTY)\b/u, 'COUNTY ATTORNEY')
     .replace(/\bCO SURVEYOR\b/u, 'COUNTY SURVEYOR')
     .replace(/\bCRIM DIST (?:ATTY|ATTORNEY)\b/u, 'CRIMINAL DISTRICT ATTORNEY')
@@ -407,11 +408,27 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'district-attorney',
     test: rx(
-      `(?:(?:DIST(?:RICT)? (?:ATTORNEY|ATTY)|DA)(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: JUDICIAL DISTRICT)?)?|0*(?<n2>\\d{1,3})(?:ST|ND|RD|TH) (?:JUDICIAL )?DIST(?:RICT)? (?:ATTORNEY|ATTY))${PARTY_TAIL}`,
+      `(?:(?:DIST(?:RICT)? (?:ATTORNEY|ATTY)|DA)(?: 0*(?<n>\\d{1,3})(?:ST|ND|RD|TH)?(?: AND 0*(?<second>\\d{1,3})(?:ST|ND|RD|TH)?)?(?: JUDICIAL DISTRICTS?)?| FOR (?<counties>KLEBERG AND KENEDY COUNTIES))?|0*(?<n2>\\d{1,3})(?:ST|ND|RD|TH)(?: AND 0*(?<pre2>\\d{1,3})(?:ST|ND|RD|TH)?)? (?:JUDICIAL )?DIST(?:RICT)? (?:ATTORNEY|ATTY))${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
+      const counties = group(m, 'counties');
+      if (counties !== '') {
+        return statewideByTitle(
+          'district-attorney',
+          `district attorney for ${counties.toLowerCase()}`,
+        )(m, row, parse);
+      }
       const n = readNumber(m, row, 'n', 'n2');
       if (n === null || n < 1 || n > 600) return null;
+      const secondRaw = group(m, 'second') || group(m, 'pre2');
+      if (secondRaw !== '') {
+        const second = Number(secondRaw);
+        if (!Number.isSafeInteger(second) || second < 1 || second > 600) return null;
+        return statewideByTitle(
+          'district-attorney',
+          `district attorney, ${ordinal(n)} and ${ordinal(second)} judicial districts`,
+        )(m, row, parse);
+      }
       return statewideByTitle(
         'district-attorney',
         `district attorney, ${ordinal(n)} judicial district`,
@@ -421,7 +438,7 @@ export const TX_RESULTS_CONTEST_RULES: readonly TxResultsContestRule[] = [
   {
     id: 'county-office',
     test: rx(
-      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*[1-4]| 0*[1-4])?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:COUNTY|CO) TREASURER|(?:COUNTY|CO) (?:ATTORNEY|ATTY)|(?:(?:COUNTY|CO) )?CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|(?:COUNTY|CO) SURVEYOR|(?:COUNTY|CO) COURT AT LAW JUDGE|(?:COUNTY|CO) PROBATE COURT JUDGE)${PARTY_TAIL}`,
+      `(?:.+? (?:COUNTY|CO) |.+? )?(?:(?:COUNTY|CO) JUDGE|(?:COUNTY|CO) COMM(?:ISSIONER)?(?: (?:PCT|PRECINCT|DIST|DISTRICT) 0*[1-4]| 0*[1-4])?|(?:COUNTY|CO) CLERK|(?:(?:COUNTY|CO) )?DIST(?:RICT)? CLERK|(?:(?:COUNTY|CO) )?SHERIFF|(?:(?:COUNTY|CO) )?TAX ASSESSOR(?: AND)? COLLECTOR|(?:(?:COUNTY|CO) )?TREASURER|(?:COUNTY|CO) (?:ATTORNEY|ATTY)|(?:(?:COUNTY|CO) )?CRIM(?:INAL)? DIST(?:RICT)? (?:ATTORNEY|ATTY)|(?:COUNTY|CO) SURVEYOR|(?:COUNTY|CO) COURT AT LAW JUDGE|(?:COUNTY|CO) PROBATE COURT JUDGE)${PARTY_TAIL}`,
     ),
     resolve: (_m, row, parse) => {
       const county = countyForRow(row, parse);

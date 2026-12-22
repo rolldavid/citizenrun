@@ -40,7 +40,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2029, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2029 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(3)'
     pay_range: null
     benefits: null
     eligibility:
@@ -122,7 +128,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2027, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2027 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(2)'
     pay_range: null
     benefits: null
     eligibility:
@@ -286,7 +298,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2027, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2027 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(2)'
     pay_range: null
     benefits: null
     eligibility:
@@ -368,7 +386,13 @@ statewide:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-178.html'
         quote: 'bail may be allowed by the district court or any judge thereof, by the Court of Appeals or any judge thereof or by the Supreme Court or a justice thereof.'
         citation: 'NRS 178.488(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17000000
+      period: 'year'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-002.html'
+      quote: 'Until the first Monday in January 2029, the justices of the Supreme Court whose terms of office expire on the first Monday in January 2029 are entitled to receive an annual base salary of $170,000.'
+      citation: 'NRS 2.050(3)'
     pay_range: null
     benefits: null
     eligibility:

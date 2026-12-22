@@ -114,7 +114,12 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
       quote: 'All Justices of the Supreme Court and the Judges of the Court of Appeals shall be elected on a nonpartisan basis for a term of six years.'
       citation: 'Ga. Const. Art. VI, Sec. VII, Para. I(a)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Court of Appeals shall be a court of review and shall exercise appellate and certiorari jurisdiction in all cases not reserved to the Supreme Court or conferred on other courts by law.'
+        citation: 'Ga. Const. art. VI, § V, ¶ III'
     pay: null
     pay_range: null
     benefits: null

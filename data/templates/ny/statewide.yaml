@@ -78,7 +78,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/ENV3-0103/'
         quote: 'The head of the department shall be the Commissioner of Environmental Conservation, who shall be appointed by the Governor, by and with the advice and consent of the Senate'
         citation: 'N.Y. Environmental Conservation Law § 3-0103'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 25000000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/files/retirement/resources/pdf/actuarial-assumptions-2025.pdf'
+      quote: 'When calculating a Tier 6 member’s FAS, each year’s salary is capped at the Governor’s salary, which increased to $250,000 in 2021. While it has not increased since 2021'
+      citation: 'Office of the New York State Comptroller, Annual Report to the Comptroller on Actuarial Assumptions (2025)'
     pay_range: null
     benefits: null
     eligibility:
@@ -137,7 +143,12 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110/'
       quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
       citation: 'N.Y. Election Law § 6-110'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA4S6/'
+        quote: 'The lieutenant-governor shall be the president of the senate but shall have only a casting vote therein.'
+        citation: 'N.Y. Const. art. IV, § 6'
     pay: null
     pay_range: null
     benefits: null

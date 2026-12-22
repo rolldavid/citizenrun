@@ -888,4 +888,28 @@ export const SELECTORS = {
     changes: 'measure.changes',
     notFound: 'measure.not-found',
   },
+  // The landing page a visitor with no session sees on the web.
+  landing: {
+    signUp: 'landing.sign-up',
+    sampleCard: 'landing.sample-card',
+    storeApple: 'landing.store-apple',
+    storeGoogle: 'landing.store-google',
+  },
+  // The footer of the public pages and the landing page, for a visitor with no session.
+  public: {
+    footer: 'public.footer',
+    signUp: 'public.sign-up',
+    openInApp: 'public.open-in-app',
+    qr: 'public.qr',
+  },
+  // The announcement bar above every web page.
+  appbar: {
+    close: 'appbar.close',
+    getApp: 'appbar.get-app',
+    qr: 'appbar.qr',
+  },
+  // An inline nudge's close button.
+  nudge: {
+    dismiss: 'nudge.dismiss',
+  },
 } as const;

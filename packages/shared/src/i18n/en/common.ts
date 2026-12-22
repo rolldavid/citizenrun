@@ -515,6 +515,7 @@ export const common = {
       run: 'Run did not go through. Try again.',
       repost: 'Repost did not go through. Try again.',
       unrepost: 'Repost was not removed. Try again.',
+      metricsRefresh: 'The figures were not counted again. Try again.',
     },
     nav: {
       main: 'Main',

@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native';
 
 import { Link } from '@/ui/components/link';
 import { Text } from '@/ui/components/text';
+import { UnderReview } from '@/ui/components/under-review';
 import type { CommitteeListProps } from '@/ui/present/present-record';
 import { size, space } from '@/ui/tokens';
 
@@ -30,7 +31,8 @@ const CONTROL: ViewStyle = { alignItems: 'flex-start' };
  * the order sent, every one in the same type; under it the committee a subcommittee belongs to,
  * each source that lists the seat as a link that opens outside the app, and "Report a problem"
  * where the seat can be reported. A chair's seat and a member's seat look alike: the role is in
- * the sentence, and no seat carries a tag, a mark or a tint.
+ * the sentence, and no seat carries a tag, a mark or a tint. A held seat is the notice and nothing
+ * of the seat.
  */
 export function CommitteeList({ title, seats, testID }: CommitteeListProps): JSX.Element {
   return (
@@ -39,6 +41,13 @@ export function CommitteeList({ title, seats, testID }: CommitteeListProps): JSX
       <View role="list" aria-label={title} style={SEATS}>
         {seats.map((seat, index) => {
           const id = `${testID}-seat-${String(index)}`;
+          if (seat.underReview !== null) {
+            return (
+              <View key={seat.key} role="listitem" testID={id}>
+                <UnderReview text={seat.underReview} testID={`${id}-under-review`} />
+              </View>
+            );
+          }
           return (
             <View key={seat.key} role="listitem" testID={id}>
               <Text role="body" selectable={true}>

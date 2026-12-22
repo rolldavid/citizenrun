@@ -28,6 +28,7 @@ import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
 import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
 import { resolveOffice as resolveDe } from './contest-maps/de.ts';
+import { resolveOffice as resolveHi } from './contest-maps/hi.ts';
 import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
@@ -52,6 +53,7 @@ import { resolveVaGeneral } from './contest-maps/va.ts';
 import { resolveNdMayor } from './whole-place.ts';
 import { resolveCtGeneral } from './ct-map.ts';
 import { resolveOffice as resolveRi, resolveRiGeneral } from './contest-maps/ri.ts';
+import { hiElectionOf } from './hi.ts';
 import { resolveLegislativeContest } from './legislative-contest.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
@@ -91,6 +93,7 @@ const CONTEST_MAPS: Readonly<
   CA: resolveCa,
   CO: resolveCo,
   DE: resolveDe,
+  HI: resolveHi,
   IA: resolveIa,
   ID: resolveId,
   KS: resolveKs,
@@ -108,9 +111,25 @@ const CONTEST_MAPS: Readonly<
   WY: resolveWy,
 };
 
+const HI_PARTY_CODES: Readonly<Record<string, string | null>> = {
+  D: 'democratic',
+  R: 'republican',
+  L: 'libertarian',
+  G: 'green',
+  N: null,
+};
+
+function contestPartyOf(state: ResultsState, partyText: string | null): string | null {
+  if (state === 'HI' && partyText !== null) {
+    const code = partyText.trim().toUpperCase();
+    if (code in HI_PARTY_CODES) return HI_PARTY_CODES[code] ?? null;
+  }
+  return filingParty(partyText);
+}
+
 /** The AllowedFilingRow a state's contest map reads, built from a tally: office_text = contestName, district_text = districtText, jurisdiction_text = jurisdictionText, party = filingParty(partyText), name = the tally's first non-write-in candidate, status = 'filed' (any valid value; the maps never read it), election_date = the date, source_url = the export's URL, filed_on and name parts null. Only the office, district and jurisdiction fields are read by the maps. */
 export function contestRow(
-  _state: ResultsState,
+  state: ResultsState,
   tally: ContestTally,
   electionDate: string,
   sourceUrl: string,
@@ -125,7 +144,7 @@ export function contestRow(
     office_text: tally.contestName,
     district_text: tally.districtText,
     jurisdiction_text: tally.jurisdictionText,
-    party: filingParty(tally.partyText),
+    party: contestPartyOf(state, tally.partyText),
     filed_on: null,
     status: 'filed',
     election_date: electionDate,
@@ -218,6 +237,11 @@ export function kindFromSource(
       parse,
     );
     return resolved?.kind ?? laStatutoryKind(electionDate);
+  }
+  if (state === 'HI') {
+    const labelled = kindFromLabel(tally.electionLabel);
+    if (labelled !== null || tally.electionLabel !== null) return labelled;
+    return hiElectionOf(electionDate);
   }
   // Virginia and every other source name the election, or the kind is not known.
   return kindFromLabel(tally.electionLabel);
@@ -439,7 +463,7 @@ export function resolveResultContest(
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;
   }
-  const party = filingParty(tally.partyText);
+  const party = contestPartyOf(state, tally.partyText);
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );

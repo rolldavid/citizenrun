@@ -61,6 +61,20 @@ export const STATES = {
       testID: 'gallery.sticky-footer-secondary-only-clear',
     },
   },
+  // A public page: "Open in app" at its own width, then the sign-up link across the rest.
+  publicPage: {
+    primary: {
+      label: 'Sign up',
+      href: '/sign-in?next=%2Foffice%2Fwren-county-clerk',
+      testID: 'public.sign-up',
+    },
+    secondary: {
+      label: 'Open in app',
+      onPress: press,
+      variant: 'secondary',
+      testID: 'public.open-in-app',
+    },
+  },
 } as const satisfies Readonly<Record<string, StickyFooterProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

@@ -554,22 +554,24 @@ describe('Missouri statute pass, court', () => {
     }
     expect(Object.fromEntries(lists)).toEqual({
       'supreme-court-judge bail-and-sentencing:2:RSMo 565.035.1': 1,
-      'court-of-appeals-eastern-district-judge ': 1,
-      'court-of-appeals-southern-district-judge ': 1,
-      'court-of-appeals-western-district-judge ': 1,
+      'court-of-appeals-eastern-district-judge bail-and-sentencing:2:Mo. Const. art. V, § 3': 1,
+      'court-of-appeals-southern-district-judge bail-and-sentencing:2:Mo. Const. art. V, § 3': 1,
+      'court-of-appeals-western-district-judge bail-and-sentencing:2:Mo. Const. art. V, § 3': 1,
       'circuit bail-and-sentencing:3:Mo. Const. art. V, sec. 14(a) housing-court:2:RSMo 534.060': 81,
       'associate bail-and-sentencing:2:RSMo 544.455.1 housing-court:3:RSMo 534.060': 27,
     });
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The appellate type has no default, and no id covers the Court of Appeals' general appellate
-    // jurisdiction (Mo. Const. art. V, sec. 3): no rows.
+    // The Court of Appeals carries general appellate jurisdiction under Mo. Const. art. V, § 3.
     for (const title of [
       'Judge, Missouri Court of Appeals, Eastern District',
       'Judge, Missouri Court of Appeals, Western District',
     ]) {
-      expect(powersOf(STATE_KEY, title), title).toEqual([]);
+      expect(
+        powersOf(STATE_KEY, title).map((p) => [p.power_id, p.relevance]),
+        title,
+      ).toEqual([['bail-and-sentencing', 2]]);
     }
     // No court office of the saved units (nine of the state, one of each county) keeps an
     // unquoted default.

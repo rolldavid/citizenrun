@@ -69,7 +69,7 @@ const types = new Map([
 // Idaho's own contest map also names the county clerk as Clerk of the District Court.
 // The primary export carries both a party suffix and a separate party column.
 const idTitle =
-  /^(County (?:Assessor|Coroner|Treasurer|Clerk|Sheriff|Prosecuting Attorney|Prosecutor)|Clerk of the District Court|Prosecuting Attorney)(?: *- *(Republican|REP|Democratic|DEM|Libertarian|LIB|Constitution|CON))?$/u;
+  /^(County (?:Assessor|Coroner|Treasurer|Clerk|Sheriff|Prosecuting Attorney|Prosecutor)|Clerk of the District Court|Prosecuting Attorney|Sheriff)(?: *- *(Republican|REP|Democratic|DEM|Libertarian|LIB|Constitution|CON))?$/u;
 const waTitle =
   /^(?:County )?(Assessor|Treasurer|Coroner|Clerk|Sheriff|Auditor|Prosecuting Attorney)$/u;
 

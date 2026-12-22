@@ -29,8 +29,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -102,8 +113,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -164,8 +186,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -237,8 +270,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -299,8 +343,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -372,8 +427,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -434,8 +500,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -507,8 +584,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -569,8 +657,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -642,8 +741,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 4'
+    pay:
+      kind: 'salary'
+      amount_cents: 29891000
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Supreme Court justice annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -704,8 +814,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -777,8 +898,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -839,8 +971,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -912,8 +1055,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -974,8 +1128,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1047,8 +1212,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1109,8 +1285,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1182,8 +1369,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1244,8 +1442,19 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1317,8 +1526,19 @@ statewide:
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+        quote: 'Except when a circuit court’s decision may be appealed directly to the Illinois Supreme Court, a person has the right to appeal the decision to the Illinois Appellate Court.'
+        citation: 'Office of the Illinois Courts, Ill. Const. art. VI, § 6'
+    pay:
+      kind: 'salary'
+      amount_cents: 28133100
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Appellate Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1390,7 +1610,13 @@ statewide:
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/073500050K9-106.htm'
         quote: 'On complaint by the party or parties entitled to the possession of such premises being filed in the circuit court for the county where such premises are situated, stating that such party is entitled to the possession of such premises (describing the same with reasonable certainty), and that the defendant (naming the defendant) unlawfully withholds the possession thereof from him, her or them, the clerk of the court shall issue a summons.'
         citation: '735 ILCS 5/9-106(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 25815800
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Circuit Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1473,7 +1699,13 @@ statewide:
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/073500050K9-106.htm'
         quote: 'On complaint by the party or parties entitled to the possession of such premises being filed in the circuit court for the county where such premises are situated, stating that such party is entitled to the possession of such premises (describing the same with reasonable certainty), and that the defendant (naming the defendant) unlawfully withholds the possession thereof from him, her or them, the clerk of the court shall issue a summons.'
         citation: '735 ILCS 5/9-106(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 25815800
+      period: 'year'
+      source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+      quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+      citation: 'Administrative Office of the Illinois Courts, Circuit Court judge annual salary effective July 1, 2025'
     pay_range: null
     benefits: null
     eligibility:
@@ -1687,7 +1919,13 @@ government_types:
             source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/073500050K9-106.htm'
             quote: 'On complaint by the party or parties entitled to the possession of such premises being filed in the circuit court for the county where such premises are situated, stating that such party is entitled to the possession of such premises (describing the same with reasonable certainty), and that the defendant (naming the defendant) unlawfully withholds the possession thereof from him, her or them, the clerk of the court shall issue a summons.'
             citation: '735 ILCS 5/9-106(a)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 25815800
+          period: 'year'
+          source_url: 'https://www.illinoiscourts.gov/public/state-and-local-funding-for-the-illinois-courts/'
+          quote: 'Effective July 1, 2025, judicial salaries, as determined by the legislature, were: Supreme Court justices, $298,910; appellate court judges, $281,331; circuit court judges, $258,158; and associate judges, $245,250.'
+          citation: 'Administrative Office of the Illinois Courts, Circuit Court judge annual salary effective July 1, 2025'
         pay_range: null
         benefits: null
         eligibility:

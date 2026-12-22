@@ -894,6 +894,11 @@ describe('the person service shapes', () => {
     conflict: true,
     checkedAt: '2026-11-01T06:43:00.000Z',
     line: line('record.committee_ranking', { committee: 'Fixture Subcommittee' }),
+    underReview: false,
+    reportTarget: {
+      targetType: 'committee_assignment',
+      targetKey: 'congress-committee:HSAG15|bioguide:X000001',
+    },
   };
   const PERIOD = {
     bodyKey: 'us-house',
@@ -1021,7 +1026,17 @@ describe('the executive action row (E-REC-12, E-REC-13)', () => {
     ],
     checkedAt: '2026-12-01T12:00:00.000Z',
     line: line('record.exec_order', { number: '99001', title: 'Fixture order' }),
+    underReview: false,
+    reportTarget: { targetType: 'executive_action', targetKey: 'exec:US:executive_order:99001' },
   } as const;
+
+  it('a row without its report target or its under-review flag is refused', () => {
+    const { ExecutiveActionRowSchema } = record;
+    for (const field of ['reportTarget', 'underReview']) {
+      const partial = Object.fromEntries(Object.entries(ROW).filter(([key]) => key !== field));
+      expect(ExecutiveActionRowSchema.safeParse(partial).success, field).toBe(false);
+    }
+  });
 
   it('a row parses, with the holder unknown and with a measure', () => {
     const { ExecutiveActionRowSchema } = record;
@@ -1104,6 +1119,8 @@ describe('the issue lens (GET /v1/people/:id/issues)', () => {
       agency: 'Fixture agreement',
       signed: '2025-02-03',
     }),
+    underReview: false,
+    reportTarget: { targetType: 'executive_action', targetKey: 'exec:ZZ:agreement_287g:fixture' },
   };
   const SPONSORED = {
     measureKey: 'congress:119:hr:9001',
@@ -1207,6 +1224,8 @@ describe('the record depth shapes', () => {
       agency: "Fixture County Sheriff's Office",
       signed: '2025-03-04',
     }),
+    underReview: true,
+    reportTarget: { targetType: 'executive_action', targetKey: 'exec:ZZ:agreement_287g:county' },
   };
 
   it('an executive block parses with its summary, latest acts and path', () => {

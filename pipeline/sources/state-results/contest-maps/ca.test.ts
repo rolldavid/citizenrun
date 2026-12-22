@@ -542,4 +542,167 @@ describe('California Statement of Vote results contest map', () => {
       ),
     ).toBeNull();
   });
+
+  it('resolves CA county clerk/recorder/coroner, city controller/ward, school trustee area, and fire/transit districts', () => {
+    const countyUnit = {
+      key: 'census:060670',
+      kind: 'county' as const,
+      name: 'Sacramento County',
+      folded: 'sacramento county',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const cityUnit = {
+      key: 'census:060671',
+      kind: 'city' as const,
+      name: 'Sacramento city',
+      folded: 'sacramento city',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const schoolUnit = {
+      key: 'census:060672',
+      kind: 'school_district' as const,
+      name: 'Elk Grove Unified School District',
+      folded: 'elk grove unified school district',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const fireUnit = {
+      key: 'census:060673',
+      kind: 'special_district' as const,
+      name: 'Metro Fire Protection District',
+      folded: 'metro fire protection district',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const transitUnit = {
+      key: 'census:060674',
+      kind: 'special_district' as const,
+      name: 'Sacramento Regional Transit District',
+      folded: 'sacramento regional transit district',
+      countyGeoids: ['06067'],
+      active: true,
+    };
+    const parse: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ca-sac-clerk',
+          title: 'Sacramento County Clerk',
+          jurisdictionKey: countyUnit.key,
+          districtKey: 'tiger:county:06067',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sac-coroner',
+          title: 'Sacramento County Coroner',
+          jurisdictionKey: countyUnit.key,
+          districtKey: 'tiger:county:06067',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sac-city-controller',
+          title: 'Sacramento City Controller',
+          jurisdictionKey: cityUnit.key,
+          districtKey: 'tiger:place:0664000',
+          officeTypeId: 'city-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sac-council-ward-4',
+          title: 'Sacramento City Council Member, Ward 4',
+          jurisdictionKey: cityUnit.key,
+          districtKey: `parent_fallback:${cityUnit.key}:ward-4`,
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-egusd-area-3',
+          title: 'Elk Grove Unified School District Governing Board Member, Trustee Area 3',
+          jurisdictionKey: schoolUnit.key,
+          districtKey: `parent_fallback:${schoolUnit.key}:trustee-area-3`,
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-metro-fire',
+          title: 'Metro Fire Protection District Director',
+          jurisdictionKey: fireUnit.key,
+          districtKey: `county_approx:${fireUnit.key}`,
+          officeTypeId: 'special-district-other',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sac-rt-district-2',
+          title: 'Sacramento Regional Transit District Director, District 2',
+          jurisdictionKey: transitUnit.key,
+          districtKey: `parent_fallback:${transitUnit.key}:district-2`,
+          officeTypeId: 'transit-board',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const inv: InventoryResolveContext = {
+      rules: [],
+      units: [countyUnit, cityUnit, schoolUnit, fireUnit, transitUnit],
+      offices: [],
+    };
+    const countySource = {
+      id: 'enhanced-voting' as const,
+      resolver: 'inventory' as const,
+      severalPerDate: true,
+    };
+    const resolve = (contestName: string, date = '2024-11-05') =>
+      resolveResultContest(
+        'CA',
+        {
+          contestName,
+          districtText: null,
+          jurisdictionText: 'Sacramento County',
+          partyText: null,
+          electionLabel: 'Presidential General Election',
+          magnitude: 1,
+          candidates: [
+            { name: 'Alex Fixture', partyText: null, votes: 220, writeIn: false },
+            { name: 'Blair Fixture', partyText: null, votes: 180, writeIn: false },
+          ],
+          writeInTotal: 0,
+        },
+        date,
+        URL_OF,
+        parse,
+        countySource,
+        inv,
+      )?.officeSlug ?? null;
+
+    expect(resolve('County Clerk-Recorder')).toBe('ca-sac-clerk');
+    expect(resolve('County Coroner')).toBe('ca-sac-coroner');
+    expect(resolve('City of Sacramento City Controller')).toBe('ca-sac-city-controller');
+    expect(resolve('City of Sacramento Councilmember, Ward 4')).toBe('ca-sac-council-ward-4');
+    expect(
+      resolve('Elk Grove Unified School District Governing Board Member, Trustee Area 3'),
+    ).toBe('ca-egusd-area-3');
+    // Pre-2022 districted trustee area must be rejected.
+    expect(
+      resolve(
+        'Elk Grove Unified School District Governing Board Member, Trustee Area 3',
+        '2020-11-03',
+      ),
+    ).toBeNull();
+    expect(resolve('Metro Fire Protection District Director')).toBe('ca-metro-fire');
+    expect(resolve('Sacramento Regional Transit District Director, District 2')).toBe(
+      'ca-sac-rt-district-2',
+    );
+  });
 });

@@ -378,18 +378,19 @@ describe('Utah statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // A city mayor's powers turn on the city's form (10-3b-104, 10-3b-202, 10-3b-302, 10-3b-402),
-    // which no source read gives, so the entry has no powers and its office keeps the type's
-    // defaults (data/relevance-defaults.yaml, mayor) with no quote.
-    expect(entry('city-mayor').powers).toEqual([]);
+    // Utah Code § 10-3b-104 sets the mayor's executive and law-enforcement powers, replacing the
+    // unquoted national defaults with grounded quotes.
+    expect(entry('city-mayor').powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['public-employee-bargaining', 2, 'Utah Code § 10-3b-104(1)(a)'],
+      ['police-jail-budget', 2, 'Utah Code § 10-3b-104(1)(b)(i)'],
+    ]);
     const slug = mergedOffice(HOLLADAY, 'Holladay city Mayor').slug;
-    expect(powerRows(slug)).toEqual([
-      ['public-employee-bargaining', 2, ''],
-      ['rent-tenant-rules', 3, ''],
-      ['zoning-land-use', 3, ''],
+    expect(powerRows(slug).map((r) => [r[0], r[1]])).toEqual([
+      ['police-jail-budget', 2],
+      ['public-employee-bargaining', 2],
     ]);
     for (const row of powersOf(slug)) {
-      expect(row.quote, row.power_id).toBeNull();
+      expect(row.quote, row.power_id).not.toBeNull();
     }
   });
 

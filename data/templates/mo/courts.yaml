@@ -152,7 +152,12 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=V++++3&bid=31870&constit=y'
+        quote: 'The court of appeals shall have general appellate jurisdiction in all cases except those within the exclusive jurisdiction of the supreme court.'
+        citation: 'Mo. Const. art. V, § 3'
     pay: null
     pay_range: null
     benefits: null
@@ -245,7 +250,12 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=V++++3&bid=31870&constit=y'
+        quote: 'The court of appeals shall have general appellate jurisdiction in all cases except those within the exclusive jurisdiction of the supreme court.'
+        citation: 'Mo. Const. art. V, § 3'
     pay: null
     pay_range: null
     benefits: null
@@ -338,7 +348,12 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=V++++3&bid=31870&constit=y'
+        quote: 'The court of appeals shall have general appellate jurisdiction in all cases except those within the exclusive jurisdiction of the supreme court.'
+        citation: 'Mo. Const. art. V, § 3'
     pay: null
     pay_range: null
     benefits: null

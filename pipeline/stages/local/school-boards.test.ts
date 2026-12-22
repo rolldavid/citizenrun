@@ -152,6 +152,58 @@ describe('complete school boards on the district site', () => {
     }
     const dotgovHtml = page.replace('<h2>Board Members</h2>', '<h2>Governing Board Members</h2>');
     expect(read(dotgovHtml, {}, [entry], { ...body, found_via: 'dotgov' })).toHaveLength(7);
+
+    // Accepts Member suffix variants and New England /school-committee URL paths while blocking subcommittees.
+    const neUnit = jurisdiction('census:880025', {
+      state: 'MA',
+      kind: 'school_district',
+      name: 'Fixture MA Public Schools',
+      census_active: true,
+    });
+    const neOffice = office('ma-fixture-school-committee', {
+      title: `${neUnit.name} School Committee Member`,
+      office_type_id: 'school-board',
+      jurisdiction_key: neUnit.source_key,
+      district_key: 'tiger:unsd:2500123',
+      seats: 5,
+      body_size: 5,
+    });
+    const neRef = officeRef(neOffice.slug, {
+      jurisdiction_kind: 'school_district',
+      jurisdiction_key: neUnit.source_key,
+      district_key: neOffice.district_key,
+      office_type_id: 'school-board',
+      template_key: 'school-committee',
+      seats: 5,
+      body_size: 5,
+      template_seats: 5,
+    });
+    expect(schoolBoardOffice('MA', neRef, neOffice, neUnit)).toBe(true);
+    const scUrl = site + 'school-committee';
+    const scHtml =
+      '<main><h2>School Committee Members</h2>' +
+      names
+        .slice(0, 5)
+        .map((n, i) => `<p>${n}, ${i === 0 ? 'Chair' : i === 1 ? 'Vice Chair' : 'Member'}</p>`)
+        .join('') +
+      '</main>';
+    const scBody: GoverningBodyRow = {
+      ...body,
+      unit_key: neUnit.source_key,
+      name: 'School Committee',
+      pages: [{ url: scUrl, role: 'members', page_kind: 'roster' }],
+    };
+    const scEntry: BodyOffice = { ...bodyOfficeOf(neOffice), schoolBoard: true };
+    expect(
+      read(scHtml, { checkedUnit: neUnit.source_key, url: scUrl }, [scEntry], scBody),
+    ).toHaveLength(5);
+    const financeUrl = site + 'finance-committee';
+    expect(
+      read(scHtml, { checkedUnit: neUnit.source_key, url: financeUrl }, [scEntry], {
+        ...scBody,
+        pages: [{ url: financeUrl, role: 'members', page_kind: 'roster' }],
+      }),
+    ).toHaveLength(0);
   });
   it('reads standalone, inline and mixed titled and untitled names with grounded proof', () => {
     for (const html of [

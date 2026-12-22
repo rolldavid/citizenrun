@@ -33,7 +33,12 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/Constitution/5-7.html'
       quote: 'Retention of each Supreme Court justice shall, in the manner provided by law, be subject to approval or rejection on a nonpolitical ballot'
       citation: 'S.D. Const. art. V, sec. 7'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
+        quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
+        citation: 'SDCL § 23A-32-2'
     pay: null
     pay_range: null
     benefits: null
@@ -99,7 +104,12 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/Constitution/5-7.html'
       quote: 'Retention of each Supreme Court justice shall, in the manner provided by law, be subject to approval or rejection on a nonpolitical ballot'
       citation: 'S.D. Const. art. V, sec. 7'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
+        quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
+        citation: 'SDCL § 23A-32-2'
     pay: null
     pay_range: null
     benefits: null
@@ -165,7 +175,12 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/Constitution/5-7.html'
       quote: 'Retention of each Supreme Court justice shall, in the manner provided by law, be subject to approval or rejection on a nonpolitical ballot'
       citation: 'S.D. Const. art. V, sec. 7'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
+        quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
+        citation: 'SDCL § 23A-32-2'
     pay: null
     pay_range: null
     benefits: null
@@ -231,7 +246,12 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/Constitution/5-7.html'
       quote: 'Retention of each Supreme Court justice shall, in the manner provided by law, be subject to approval or rejection on a nonpolitical ballot'
       citation: 'S.D. Const. art. V, sec. 7'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
+        quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
+        citation: 'SDCL § 23A-32-2'
     pay: null
     pay_range: null
     benefits: null
@@ -297,7 +317,12 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/Constitution/5-7.html'
       quote: 'Retention of each Supreme Court justice shall, in the manner provided by law, be subject to approval or rejection on a nonpolitical ballot'
       citation: 'S.D. Const. art. V, sec. 7'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/23A-32-2.html'
+        quote: 'An appeal to the Supreme Court may be taken by the defendant from final judgment of conviction.'
+        citation: 'SDCL § 23A-32-2'
     pay: null
     pay_range: null
     benefits: null

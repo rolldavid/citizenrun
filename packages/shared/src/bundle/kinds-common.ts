@@ -109,6 +109,8 @@ export const OverrideValueRowSchema = z.union([
   z.strictObject({ target_type: z.literal('member_vote'), action: z.literal('withdraw') }),
   z.strictObject({ target_type: z.literal('person_quote'), action: z.literal('withdraw') }),
   z.strictObject({ target_type: z.literal('person_document'), action: z.literal('withdraw') }),
+  z.strictObject({ target_type: z.literal('committee_assignment'), action: z.literal('withdraw') }),
+  z.strictObject({ target_type: z.literal('executive_action'), action: z.literal('withdraw') }),
   z.strictObject({ target_type: z.literal('topic_line'), action: z.literal('under_review') }),
   z.strictObject({ target_type: z.literal('entity_topic_link'), action: z.literal('withdraw') }),
 ]);
@@ -232,6 +234,8 @@ export const RecordTargetTypeSchema = z.enum([
   'entity_platform',
   'finance_link',
   'person_document',
+  'committee_assignment',
+  'executive_action',
 ]);
 
 export const BOverrideResolutionSchema = z

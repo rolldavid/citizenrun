@@ -4,6 +4,7 @@ import type { OFFICE_USER_CONTENT_KEYS, PERSON_USER_CONTENT_KEYS } from './civic
 import { CommitteeDetailSchema, MoneyMethodSchema, PersonMoneySchema } from './funding.ts';
 import {
   CorrectionsPageSchema,
+  ExecutiveActionRowPageSchema,
   MeasureDetailSchema,
   PersonRecordSchema,
   RecordVoteRowPageSchema,
@@ -124,7 +125,7 @@ export const PublicPageDataSchema = z.discriminatedUnion('route', [
 export type PublicPageData = z.infer<typeof PublicPageDataSchema>;
 
 /**
- * The JSON in `#os-page-data` of a record page (E-RWEB-01 to E-RWEB-07, D-949): the exact
+ * The JSON in `#os-page-data` of a record page (E-RWEB-01 to E-RWEB-08, D-949): the exact
  * logged-out body of the `/v1` read the screen makes, under the switches, holds and overrides in
  * force. These are the record-page members of the public pages' data union.
  */
@@ -172,6 +173,14 @@ export const RecordPageDataSchema = z
       params: z.object({ slug: z.string(), issueId: z.string() }),
       mode: z.literal('placeholder'),
       data: RecordVoteRowPageSchema,
+    }),
+    // E-RWEB-08: the first page of E-REC-12.
+    z.object({
+      v: z.literal(1),
+      route: z.literal('person_record_actions'),
+      params: z.object({ slug: z.string() }),
+      mode: z.literal('placeholder'),
+      data: ExecutiveActionRowPageSchema,
     }),
     z.object({
       v: z.literal(1),

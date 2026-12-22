@@ -474,16 +474,21 @@ describe('Idaho statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The appellate type has no default, and no power of 1-203 or 1-204 has an id: no rows.
-    expect(powersOf(STATE, 'Justice of the Idaho Supreme Court')).toEqual([]);
-    expect(powersOf(STATE, 'Judge of the Idaho Court of Appeals')).toEqual([]);
+    // Both appellate courts carry appellate review under Idaho Const. art. V, § 9 and Idaho Code
+    // § 1-2406.
+    expect(powersOf(STATE, 'Justice of the Idaho Supreme Court').map((p) => p.power_id)).toEqual([
+      'bail-and-sentencing',
+    ]);
+    expect(powersOf(STATE, 'Judge of the Idaho Court of Appeals').map((p) => p.power_id)).toEqual([
+      'bail-and-sentencing',
+    ]);
     expect(
       template.statewide
         .filter((e) => e.office_type === 'state-appellate-judge')
-        .map((e) => [e.key, e.powers]),
+        .map((e) => [e.key, e.powers.map((p) => p.power)]),
     ).toEqual([
-      ['supreme-court-justice', []],
-      ['court-of-appeals-judge', []],
+      ['supreme-court-justice', ['bail-and-sentencing']],
+      ['court-of-appeals-judge', ['bail-and-sentencing']],
     ]);
   });
 

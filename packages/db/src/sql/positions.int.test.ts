@@ -1,5 +1,6 @@
-import { ISSUE_IDS } from '@citizenrun/shared';
+import { ISSUE_IDS, newId } from '@citizenrun/shared';
 import type { MemberVoteOption } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import {
@@ -18,6 +19,7 @@ import {
   insertPositionSummary,
   insertRecordBody,
   insertRecordHold,
+  insertRecordOverride,
   insertRollCall,
 } from '../testing/index.ts';
 import type { FamilyRef, RecordRef } from '../testing/index.ts';
@@ -128,6 +130,59 @@ async function sponsor(s: Setup, family: FamilyRef, date: string): Promise<{ key
 
 function personOf(s: Setup, person: RecordRef = s.person, ownWords = true): PositionPerson {
   return { personId: person.id, bodyIds: [s.body.id], executiveScopes: [], ownWords };
+}
+
+/**
+ * Three bills of the body labelled on the family's issue, each signed by the person as a federal
+ * executive: one plain, one under an active hold and one an active override withdraws.
+ */
+async function signedActs(
+  s: Setup,
+  family: FamilyRef,
+): Promise<{ plain: string; held: string; withdrawn: string }> {
+  const office = await insertOffice(s.db, { officeTypeId: 'us-president' });
+  const signed = async (date: string): Promise<{ id: string; key: string }> => {
+    const measure = await insertMeasure(s.db, { bodyId: s.body.id });
+    const version = await insertMeasureVersion(s.db, {
+      measure: { id: measure.id, sourceKey: measure.sourceKey },
+    });
+    await insertMeasureLabel(s.db, {
+      version: { id: version.id, sourceKey: version.sourceKey, measureId: measure.id },
+      family,
+    });
+    const id = newId();
+    const key = `exec:US:bill_signed:${measure.sourceKey}`;
+    await s.db.execute(
+      sql`insert into executive_actions (
+            id, source_key, kind, scope, office_id, person_id, holder_basis, holder_conflict,
+            measure_key, measure_id, identifier, title, action_date, action_text, source_url,
+            checked_at)
+          values (
+            ${id}::uuid, ${key}, 'bill_signed', 'US', ${office.id}::uuid, ${s.person.id}::uuid,
+            'term_dates', false, ${measure.sourceKey}, ${measure.id}::uuid, null,
+            'Fixture act', ${date}::date, 'Fixture words', 'https://fixture.example.gov/acts/',
+            '2026-12-01T12:00:00Z'::timestamptz)`,
+    );
+    return { id, key };
+  };
+  const plain = await signed('2025-01-10');
+  const held = await signed('2025-02-10');
+  const withdrawn = await signed('2025-03-10');
+  await insertRecordHold(s.db, {
+    targetType: 'executive_action',
+    targetKey: held.key,
+    targetId: held.id,
+    personId: s.person.id,
+  });
+  await insertRecordOverride(s.db, {
+    targetType: 'executive_action',
+    targetKey: withdrawn.key,
+    targetId: withdrawn.id,
+    personId: s.person.id,
+    action: 'withdraw',
+    value: { target_type: 'executive_action', action: 'withdraw' },
+  });
+  return { plain: plain.key, held: held.key, withdrawn: withdrawn.key };
 }
 
 describe('personPositionRows', () => {
@@ -274,6 +329,24 @@ describe('personPositionRows', () => {
     const rows = await personPositionRows(s.db, { people: [personOf(s)], issueIds: [ISSUE_A] });
     expect(rows.facts).toMatchObject([
       { issueId: ISSUE_A, listedCount: 0, votes: 0, bills: 0, latest: null },
+    ]);
+  });
+
+  it('an executive act under a hold or a withdrawal is neither counted nor a resolved cite', async () => {
+    const s = await setup();
+    const acts = await signedActs(s, familyOf(s, ISSUE_A));
+    await insertPositionSummary(s.db, {
+      person: s.person,
+      issueId: ISSUE_A,
+      cites: [acts.plain, acts.held, acts.withdrawn],
+    });
+    const rows = await personPositionRows(s.db, {
+      people: [{ ...personOf(s), executiveScopes: ['US'] }],
+      issueIds: [ISSUE_A],
+    });
+    expect(rows.facts).toMatchObject([{ issueId: ISSUE_A, votes: 0, bills: 1 }]);
+    expect(rows.summaries[0]?.cites.map((cite) => [cite.key, cite.kind, cite.scope])).toEqual([
+      [acts.plain, 'executive', 'US'],
     ]);
   });
 

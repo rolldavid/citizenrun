@@ -873,7 +873,7 @@ export async function runClientHead(ctx: RunContext, c: ClientInput): Promise<Cl
 // --- the backfill ---
 
 /**
- * The backfill (CONTRACT GAP 10): for a client whose head pass completed and whose backfill is not
+ * The backfill: for a client whose head pass completed and whose backfill is not
  * done, the main body's meetings one calendar month at a time, newest first, from `backfill_before`
  * (at first the head window's first day) back to the body's window start, or to the source's
  * first day where the source starts later. `backfill_before` moves only when a whole month was

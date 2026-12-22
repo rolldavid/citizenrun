@@ -1293,6 +1293,31 @@ export const CA_RUN_PLANS: RunPlanTable = [
       template('2005-07-19', { prepare_declaration: { note: DISTRICT_DECLARATION_NOTE } }, true),
     ),
   },
+  // The county offices, the county superintendent of schools and the appellate courts are
+  // nonpartisan (art. II, § 6(a)), not voter-nominated: their ballot-line step cites § 6(a), as the
+  // Superintendent of Public Instruction's does below.
+  {
+    officeTypes: [
+      'county-commission',
+      'county-executive',
+      'sheriff',
+      'district-attorney',
+      'county-assessor',
+      'county-clerk',
+      'county-treasurer',
+      'county-row-other',
+      'school-superintendent',
+      'state-appellate-judge',
+    ],
+    tracks: ['nonpartisan'],
+    versions: only(
+      template(
+        NOMINATION_TEXT_FROM,
+        { ...PRIMARY_CHANGES, choose_ballot_line: { note: NONPARTISAN_OFFICE_LINE } },
+        true,
+      ),
+    ),
+  },
   {
     officeTypes: ['trial-judge'],
     tracks: ['nonpartisan'],

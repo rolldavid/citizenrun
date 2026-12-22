@@ -6,8 +6,10 @@ import {
   insertPerson,
   insertRateCounter,
   insertRecordBody,
+  insertRecordOverride,
+  insertUser,
 } from '@citizenrun/db/testing';
-import { PersonServiceSchema, newId } from '@citizenrun/shared';
+import { PersonServiceSchema, RecordReportCreatedSchema, newId } from '@citizenrun/shared';
 import type { PersonService } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -24,9 +26,10 @@ import {
   turnRecordSwitches,
 } from '../../services/records/testing/record-fixture.ts';
 import type { RecordFixture } from '../../services/records/testing/record-fixture.ts';
+import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
+import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 import { buildOpenApiDocument } from '../../openapi.ts';
 import { getPersonServiceRoute } from './get-person-service.ts';
 
@@ -43,6 +46,7 @@ const FIXTURE_URL = 'https://fixture.example.test/source';
 let testApp: TestApp;
 let db: Db;
 let f: RecordFixture;
+let agId: string;
 
 type CommitteeInput = {
   key: string;
@@ -123,6 +127,7 @@ beforeEach(async () => {
     conflict: true,
   });
   await seat(agSub, f.member.id);
+  agId = ag;
   await attendance(f.bodyId, f.member.id, { key: 'term', kind: 'term' });
   await attendance(f.bodyId, f.member.id, { key: 'c119', kind: 'congress' });
 });
@@ -443,5 +448,109 @@ describe('GET /v1/people/:id/service', () => {
     await on();
     const person = await insertPerson(db);
     await expectEnvelope(await get(person.id), 'not_found');
+  });
+});
+
+describe('a dispute on a committee seat (E-REC-05)', () => {
+  const DAY_MS = 24 * 60 * MINUTE_MS;
+  const seatKey = (): string => `congress-committee:HSAG|${f.member.key}`;
+
+  /** A finished user a month old, signed in by bearer. */
+  async function reporter(): Promise<TestAuth> {
+    const createdAt = new Date(testApp.deps.clock.now().getTime() - 30 * DAY_MS);
+    const row = await insertUser(db, { createdAt, onboardedAt: createdAt });
+    return signIn(db, row, 'bearer');
+  }
+
+  async function dispute(sourceUrl: string, reason = 'wrong_value'): Promise<TestResponse> {
+    return testApp.request.post('/v1/record-reports', {
+      auth: await reporter(),
+      body: { targetType: 'committee_assignment', targetKey: seatKey(), reason, sourceUrl },
+    });
+  }
+
+  it('each seat is sent with its own report target, not under review', async () => {
+    await on();
+    const seats = (await service()).committees;
+    expect(seats.map((s) => [s.reportTarget, s.underReview])).toEqual([
+      [{ targetType: 'committee_assignment', targetKey: seatKey() }, false],
+      [
+        {
+          targetType: 'committee_assignment',
+          targetKey: `congress-committee:HSAG15|${f.member.key}`,
+        },
+        false,
+      ],
+    ]);
+  });
+
+  it("a report from the seat's own source holds the seat at once", async () => {
+    await on();
+    const response = await dispute('https://clerk.house.gov/xml/lists/MemberData.xml');
+    const text = await response.text();
+    expect(response.status, text).toBe(201);
+    expect(RecordReportCreatedSchema.parse(JSON.parse(text)).held).toBe(true);
+    const holds = await db.execute<{ target_id: string; person_id: string; status: string }>(
+      sql`select target_id, person_id, status from record_holds
+          where target_type = 'committee_assignment' and target_key = ${seatKey()}`,
+      'objects',
+    );
+    expect(holds).toEqual([{ target_id: agId, person_id: f.member.id, status: 'active' }]);
+    // The next read sends the seat as the under-review line; the other seat is as it was.
+    const [heldSeat, other] = (await service()).committees;
+    expect(heldSeat).toMatchObject({
+      underReview: true,
+      line: { template: 'record.under_review', values: {} },
+    });
+    expect(other?.underReview).toBe(false);
+    expect(other?.line.template).toBe('record.committee_member');
+  });
+
+  it('a seat whose person key holds a pipe is reported and held by its key', async () => {
+    const piped = 'filing:ZZ|fixture|2026-11-03|fixture office|Fixture Member A';
+    await db.execute(sql`update people set source_key = ${piped} where id = ${f.member.id}::uuid`);
+    await on();
+    const targetKey = `congress-committee:HSAG|${piped}`;
+    expect((await service()).committees[0]?.reportTarget).toEqual({
+      targetType: 'committee_assignment',
+      targetKey,
+    });
+    const response = await testApp.request.post('/v1/record-reports', {
+      auth: await reporter(),
+      body: {
+        targetType: 'committee_assignment',
+        targetKey,
+        reason: 'wrong_value',
+        sourceUrl: 'https://clerk.house.gov/xml/lists/MemberData.xml',
+      },
+    });
+    const text = await response.text();
+    expect(response.status, text).toBe(201);
+    expect(RecordReportCreatedSchema.parse(JSON.parse(text)).held).toBe(true);
+    const [heldSeat] = (await service()).committees;
+    expect(heldSeat).toMatchObject({ committeeKey: 'congress-committee:HSAG', underReview: true });
+  });
+
+  it("a link off the seat's own hosts is 422 source_not_official", async () => {
+    await on();
+    await expectEnvelope(
+      await dispute('https://news.example.org/fixture-story'),
+      'source_not_official',
+    );
+  });
+
+  it('a withdraw override leaves the seat out', async () => {
+    await insertRecordOverride(db, {
+      targetType: 'committee_assignment',
+      targetKey: seatKey(),
+      targetId: agId,
+      personId: f.member.id,
+      action: 'withdraw',
+      value: { target_type: 'committee_assignment', action: 'withdraw' },
+    });
+    await on();
+    expect((await service()).committees.map((s) => s.committeeKey)).toEqual([
+      'congress-committee:HSAG15',
+    ]);
   });
 });

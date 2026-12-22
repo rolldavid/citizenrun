@@ -224,6 +224,24 @@ describe('classifyPage', () => {
     expect(role('Board Meetings', 'https://x.example.gov/m')).toBe('meetings');
     expect(role('Council Compensation', 'https://x.example.gov/c')).toBe('compensation');
     expect(role('Contact the Board', 'https://x.example.gov/c2')).toBe('contact');
+    expect(role('Town Officials', 'https://x.example.gov/town-officials')).toBe('members');
+    expect(role('Directory of Officials', 'https://x.example.gov/officials')).toBe('members');
+    expect(role('Village Officials', 'https://x.example.gov/officials')).toBe('members');
+    expect(role('Mayor & Council', 'https://x.example.gov/mayor-council')).toBe('home');
+    expect(role('Mayor/Council', 'https://x.example.gov/mc')).toBe('home');
+    expect(
+      role('Mayor and Board of Aldermen', 'https://x.example.gov/mayor-board-of-aldermen'),
+    ).toBe('home');
+    expect(role('Aldermen', 'https://x.example.gov/aldermen')).toBe('members');
+    expect(role('Township Committee', 'https://x.example.gov/committee')).toBe('home');
+    expect(role('Board of Selectpersons', 'https://x.example.gov/board-of-selectpersons')).toBe(
+      'home',
+    );
+    expect(role('Selectpersons', 'https://x.example.gov/selectpersons')).toBe('members');
+    expect(role('Board of Representatives', 'https://x.example.gov/reps')).toBe('home');
+    expect(role('Board of School Trustees', 'https://x.example.gov/trustees')).toBe('members');
+    expect(role('Borough Council', 'https://x.example.gov/borough-council')).toBe('home');
+    expect(role('Meeting Packets', 'https://x.example.gov/packets')).toBe('meetings');
   });
 
   it('gives no role to other boards, a member page or the site-wide pages', () => {
@@ -237,6 +255,82 @@ describe('classifyPage', () => {
     ).toBeNull();
     expect(role('Contact Us', 'https://x.example.gov/Directory.aspx')).toBeNull();
     expect(role('Pay Online', 'https://x.example.gov/pay')).toBeNull();
+    expect(role('Former Town Officials', 'https://x.example.gov/former-officials')).toBeNull();
+    expect(role('Staff Directory', 'https://x.example.gov/staff-directory')).toBeNull();
+  });
+
+  it('discovers municipal boards via Boards & Commissions hubs, Town/Village Officials pages, and page headings', async () => {
+    const V = 'https://www.fixture-village.example.gov';
+    const { ctx } = harness(
+      {
+        [`${V}/`]: html(
+          htmlPage('Village of Fixture Brook', [
+            ['/officials', 'Village Officials'],
+            ['/boards-and-commissions', 'Boards & Commissions'],
+          ]),
+        ),
+        [`${V}/officials`]: page(
+          'Officials | Village of Fixture Brook',
+          '<h1>Village Officials</h1><h2>Village Board of Trustees</h2>',
+        ),
+        [`${V}/boards-and-commissions`]: html(
+          htmlPage('Boards & Commissions | Village of Fixture Brook', [
+            ['/village-board', 'Village Board'],
+            ['/planning-board', 'Planning Board'],
+          ]),
+        ),
+        [`${V}/village-board`]: page('Village Board | Village of Fixture Brook'),
+      },
+      NOW,
+    );
+    const villageUnit = only(
+      unitsOf([
+        fixtureUnit({
+          source_key: 'census:000110',
+          state: 'ZZ',
+          kind: 'city',
+          name: 'Fixture Brook village',
+          website: `${V}/`,
+        }),
+      ]),
+    );
+    const villageResult = await discoverUnit(ctx, 'ZZ', villageUnit, REGISTERS);
+    expect(villageResult.unit.outcome).toBe('body');
+    expect(villageResult.body?.name).toBe('Village Board');
+    expect(villageResult.body?.pages).toEqual([
+      { url: `${V}/village-board`, page_kind: 'site', role: 'home' },
+      { url: `${V}/officials`, page_kind: 'roster', role: 'members' },
+    ]);
+
+    // A Township Committee site whose home only links to "Township Officials" derives its name from page headings.
+    const NJ = 'https://www.fixture-twp.example.gov';
+    const { ctx: njCtx } = harness(
+      {
+        [`${NJ}/`]: html(htmlPage('Fixture Township', [['/officials', 'Township Officials']])),
+        [`${NJ}/officials`]: page(
+          'Officials | Fixture Township',
+          '<h1>Township Officials</h1><h2>Township Committee</h2>',
+        ),
+      },
+      NOW,
+    );
+    const twpUnit = only(
+      unitsOf([
+        fixtureUnit({
+          source_key: 'census:000111',
+          state: 'ZZ',
+          kind: 'township',
+          name: 'Fixture township',
+          website: `${NJ}/`,
+        }),
+      ]),
+    );
+    const twpResult = await discoverUnit(njCtx, 'ZZ', twpUnit, REGISTERS);
+    expect(twpResult.unit.outcome).toBe('body');
+    expect(twpResult.body?.name).toBe('Township Committee');
+    expect(twpResult.body?.pages).toEqual([
+      { url: `${NJ}/officials`, page_kind: 'roster', role: 'members' },
+    ]);
   });
 });
 
