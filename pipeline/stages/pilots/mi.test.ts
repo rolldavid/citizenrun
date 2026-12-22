@@ -550,3 +550,242 @@ describe('Michigan, the merged template', () => {
     }
   });
 });
+
+describe('Michigan statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed in a value (the party
+  // fragment gained only an explicit null term start, which no expanded row carries), each
+  // reading on the merged expansion over that family's saved units the rows the family wrote,
+  // worked by hand from its fragment and the section it quotes. An entry with no list keeps its
+  // type's defaults, unquoted; a placeholder entry's office takes no powers (PIPE-expand step 2).
+  const MCL = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-';
+  const WAYNE_CHARTER =
+    'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf';
+  const ELECTION_COMMISSIONERS =
+    'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.';
+  const ZONING =
+    'After any proceedings under subsections (1) to (4), the legislative body shall consider and vote upon the adoption of a zoning ordinance, with or without amendments. A zoning ordinance and any amendments shall be approved by a majority vote of the members of the legislative body.';
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(name: Capture, key: string, title: string): PowerRow[] {
+    const run = capture(name);
+    const slug = officeByTitle(run, key, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** The rows without their quotes: [power, relevance, source_url]. */
+  function cited(name: Capture, key: string, title: string) {
+    return powersOf(name, key, title).map((r) => [r[0], r[1], r[3]]);
+  }
+
+  it('statewide: the Secretary of State runs elections and the Governor appoints and signs', () => {
+    // MCL 168.21 and 168.31(1)(a): both type defaults at 3, now quoted.
+    const secretary = powersOf('statewide', STATE, 'Secretary of State of Michigan');
+    expect(secretary.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['election-administration', 3, `${MCL}168-21`],
+      ['election-rules-enforcement', 3, `${MCL}168-31`],
+    ]);
+    expect(secretary[0]?.[2]).toBe(
+      'The secretary of state shall be the chief election officer of the state and shall have supervisory control over local election officials in the performance of their duties under the provisions of this act.',
+    );
+    // Art. IV, § 33 (the default's 2, quoted); the appointments of MCL 168.22(3), 500.202(1) and
+    // 460.1 at 1.
+    expect(cited('statewide', STATE, 'Governor of Michigan')).toEqual([
+      ['election-administration', 1, `${MCL}168-22`],
+      ['insurance-rate-review', 1, `${MCL}500-202`],
+      ['state-legislation', 2, `${MCL}Article-IV-33`],
+      ['utility-rates', 1, `${MCL}460-1`],
+    ]);
+    // MCL 14.28 and 169.215(17); the type's labor-law-enforcement default is not carried.
+    expect(cited('statewide', STATE, 'Attorney General of Michigan')).toEqual([
+      ['charging-decisions', 2, `${MCL}14-28`],
+      ['election-rules-enforcement', 2, `${MCL}169-215`],
+    ]);
+    // Art. XI, § 2: the Governor's term begins on January 1 after the election.
+    const governor = capture('statewide').template.template.statewide.find(
+      (e) => e.key === 'governor',
+    );
+    expect([governor?.term_start?.value, governor?.term_start?.citation]).toEqual([
+      { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      'Mich. Const. 1963, art. XI, § 2',
+    ]);
+  });
+
+  it('counties: the board levies and equalizes, the clerk and the treasurer sit on the election commission', () => {
+    // MCL 211.37, 211.34(2), 46.7, 224.20, 46.11(g), 125.3201(1), 333.2413, each 2.
+    expect(cited('counties', WAYNE, 'Wayne County Commissioner, District 1')).toEqual([
+      ['assessment-appeals', 2, `${MCL}211-34`],
+      ['local-transport-funding', 2, `${MCL}224-20`],
+      ['police-jail-budget', 2, `${MCL}46-7`],
+      ['property-tax-levy', 2, `${MCL}211-37`],
+      ['public-employee-bargaining', 2, `${MCL}46-11`],
+      ['public-health-programs', 2, `${MCL}333-2413`],
+      ['zoning-land-use', 2, `${MCL}125-3201`],
+    ]);
+    // Wayne County Charter §§ 5.121 and 4.323(b).
+    expect(cited('counties', WAYNE, 'Wayne County Executive')).toEqual([
+      ['police-jail-budget', 2, WAYNE_CHARTER],
+      ['public-employee-bargaining', 2, WAYNE_CHARTER],
+    ]);
+    expect(powersOf('counties', WAYNE, 'Wayne County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'The sheriff shall have the charge and custody of the jails of his county, and of the prisoners in the same; and shall keep them himself, or by his deputy or jailer.',
+        `${MCL}51-75`,
+      ],
+    ]);
+    // MCL 168.23(1) for both, the clerk's default 3 lowered to 2 and its rules default dropped;
+    // MCL 129.91(1) for the treasurer's investment.
+    expect(powersOf('counties', WAYNE, 'Wayne County Clerk')).toEqual([
+      ['election-administration', 2, ELECTION_COMMISSIONERS, `${MCL}168-23`],
+    ]);
+    expect(cited('counties', WAYNE, 'Wayne County Treasurer')).toEqual([
+      ['election-administration', 2, `${MCL}168-23`],
+      ['public-fund-investment', 2, `${MCL}129-91`],
+    ]);
+    // `county-row-other` has no default and the register of deeds no list; Keweenaw's board is
+    // on the placeholder entry.
+    expect(powersOf('counties', WAYNE, 'Wayne County Register of Deeds')).toEqual([]);
+    expect(powersOf('counties', KEWEENAW, 'Keweenaw County Board of Commissioners')).toEqual([]);
+  });
+
+  it('municipal: a township board zones and levies, its officers sit on the election commission', () => {
+    // MCL 125.3401(5) 3; 141.436(6), 207.559(2), 247.670, 41.181(1), 41.77(2), 168.662(1) and
+    // the township election commission's seat, 168.674(1), each 2.
+    const supervisor = powersOf('municipal', RAY, 'Ray township Supervisor');
+    expect(supervisor.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['election-administration', 2, `${MCL}168-662`],
+      ['local-transport-funding', 2, `${MCL}247-670`],
+      ['police-jail-budget', 2, `${MCL}41-181`],
+      ['poll-worker-appointments', 2, `${MCL}168-674`],
+      ['property-tax-levy', 2, `${MCL}141-436`],
+      ['public-fund-investment', 2, `${MCL}41-77`],
+      ['tax-abatements', 2, `${MCL}207-559`],
+      ['zoning-land-use', 3, `${MCL}125-3401`],
+    ]);
+    expect(supervisor[7]?.[2]).toBe(ZONING);
+    expect(cited('municipal', RAY, 'Ray township Clerk')).toEqual([
+      ['election-administration', 2, `${MCL}168-497`],
+      ['poll-worker-appointments', 2, `${MCL}168-674`],
+    ]);
+    // A charter township's levy is MCL 42.27(1); a general law township's 141.436(6).
+    const levy = (key: string, title: string) =>
+      cited('municipal', key, title).find((r) => r[0] === 'property-tax-levy');
+    expect(levy(CLINTON, 'Clinton charter township Trustee')).toEqual([
+      'property-tax-levy',
+      2,
+      `${MCL}42-27`,
+    ]);
+    expect(levy(RAY, 'Ray township Trustee')).toEqual(['property-tax-levy', 2, `${MCL}141-436`]);
+    // A general law village's council decides its street tax (MCL 69.2, 3); its clerk keeps the
+    // city-officer default, unquoted; a city no source describes is on the placeholder.
+    expect(
+      powersOf('municipal', ROMEO, 'Romeo village Trustee').find(
+        (r) => r[0] === 'local-transport-funding',
+      ),
+    ).toEqual([
+      'local-transport-funding',
+      3,
+      'The council shall also have power to raise, by general tax upon all real estate and personal property aforesaid, such sum not exceeding 1/2 of 1 per cent of the assessed value of said property, as they shall deem necessary for highway and street purposes.',
+      `${MCL}69-2`,
+    ]);
+    expect(powersOf('municipal', ROMEO, 'Romeo village Clerk')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    expect(powersOf('municipal', STERLING_HEIGHTS, 'Sterling Heights city')).toEqual([]);
+  });
+
+  it('schools: a board employs its superintendent and community college trustees serve unpaid', () => {
+    // MCL 380.1229(1) 3; 380.1231(1), 380.1223(1) 2; Detroit's community district levies no
+    // operating tax where another district does (MCL 380.386), so no levy row.
+    const detroit = powersOf(
+      'schools',
+      DETROIT_SCHOOLS,
+      'Detroit Public Schools Community District Board of Education',
+    );
+    expect(detroit.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['public-employee-bargaining', 2, `${MCL}380-1231`],
+      ['public-fund-investment', 2, `${MCL}380-1223`],
+      ['school-governance', 3, `${MCL}380-1229`],
+    ]);
+    expect(detroit[2]?.[2]).toBe(
+      'Except as otherwise provided in subsection (4), the board of a school district, other than a school district that was organized as a primary school district during the 1995-1996 school year, or of an intermediate school district shall employ a superintendent of schools, who shall meet the requirements of section 1246.',
+    );
+    expect(
+      powersOf('schools', RIVER_ROUGE, 'River Rouge School District Board of Education'),
+    ).toEqual([]);
+    // MCL 389.144(1), 389.123(d), 389.142(1) 2; 389.124(a) 3; MCL 389.112: no pay, no maximum.
+    const college = 'Schoolcraft Community College District Board of Trustees';
+    expect(cited('schools', SCHOOLCRAFT, college)).toEqual([
+      ['property-tax-levy', 2, `${MCL}389-144`],
+      ['public-employee-bargaining', 2, `${MCL}389-123`],
+      ['public-fund-investment', 2, `${MCL}389-142`],
+      ['school-governance', 3, `${MCL}389-124`],
+    ]);
+    const trustees = officeByTitle(capture('schools'), SCHOOLCRAFT, college);
+    expect([
+      trustees.pay_kind,
+      trustees.pay_amount_cents,
+      trustees.pay_period,
+      trustees.pay_max_cents,
+      trustees.pay_max_period,
+    ]).toEqual(['none', 0, 'year', null, null]);
+    // Const. 1963, art. VIII, § 3: the State Board's default, now quoted.
+    expect(cited('schools', STATE, 'Member of the State Board of Education')).toEqual([
+      ['state-education-policy', 2, `${MCL}Article-VIII-3`],
+    ]);
+  });
+
+  it('special districts: conservation directors plan and employ', () => {
+    // MCL 324.9308(1)(j) 2 (the department approves the programs, 324.9304(c)); 324.9307(7) 3.
+    expect(
+      powersOf(
+        'special-districts',
+        WAYNE_CONSERVATION,
+        'Wayne County Conservation District Director',
+      ),
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        3,
+        'The board may employ a secretary, technical experts, and such other officers, agents, and employees, permanent and temporary, as the board may require, and shall determine their qualifications, duties, and compensation.',
+        `${MCL}324-9307`,
+      ],
+      [
+        'soil-water-conservation',
+        2,
+        '(j) To develop comprehensive plans for the conservation of farmland, forestland, and natural resources and for the control and prevention of soil erosion within the district or other conservation districts.',
+        `${MCL}324-9308`,
+      ],
+    ]);
+  });
+
+  it('courts: circuit judges sentence felonies, district judges fix bail, probate judges sit on the election commission', () => {
+    // MCL 600.8311(f) 3 and 600.5753 2 on a circuit; 600.8311(c) 2 and 600.5704 2 on a district.
+    const circuit = powersOf('courts', STATE, 'Circuit Judge, 17th Judicial Circuit');
+    expect(circuit.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['bail-and-sentencing', 3, `${MCL}600-8311`],
+      ['housing-court', 2, `${MCL}600-5753`],
+    ]);
+    expect(circuit[0]?.[2]).toBe(
+      'Sentencing for felony cases and misdemeanor cases not cognizable by the district court shall be conducted by a circuit judge.',
+    );
+    expect(cited('courts', STATE, 'District Judge, 92nd District')).toEqual([
+      ['bail-and-sentencing', 2, `${MCL}600-8311`],
+      ['housing-court', 2, `${MCL}600-5704`],
+    ]);
+    // MCL 168.23(1): both trial-judge defaults dropped (MCL 600.841).
+    expect(powersOf('courts', STATE, 'Judge of Probate, Wayne County')).toEqual([
+      ['election-administration', 2, ELECTION_COMMISSIONERS, `${MCL}168-23`],
+    ]);
+    // MCL 205.753(1) 2; the Supreme Court's entry gives none and its type has no default.
+    expect(cited('courts', STATE, 'Judge of the Court of Appeals, District 3')).toEqual([
+      ['assessment-appeals', 2, `${MCL}205-753`],
+    ]);
+    expect(powersOf('courts', STATE, 'Justice of the Supreme Court')).toEqual([]);
+  });
+});
