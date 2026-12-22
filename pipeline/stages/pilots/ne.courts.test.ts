@@ -430,8 +430,10 @@ describe('Nebraska statute pass, court', () => {
       { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
       { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
     ]);
-    // The appellate type has no default and no statute power an id covers: no rows.
-    expect(powersOf('Chief Justice of the Nebraska Supreme Court')).toEqual([]);
+    // The Supreme Court carries appellate review under Neb. Rev. Stat. § 24-204.
+    expect(
+      powersOf('Chief Justice of the Nebraska Supreme Court').map((p) => [p.power_id, p.relevance]),
+    ).toEqual([['bail-and-sentencing', 2]]);
   });
 
   it('trial courts sit on their county unions', () => {

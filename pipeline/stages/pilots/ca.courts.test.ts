@@ -471,14 +471,34 @@ describe('California statute pass, court', () => {
     for (const office of superior) {
       expect(powersOf(office.slug), office.title).toEqual([BAIL, HOUSING]);
     }
-    // The appellate courts' review of judgments has no power id, and the type has no default: no
-    // rows.
+    // The Supreme Court reviews capital sentences and PUC orders; Courts of Appeal review criminal
+    // convictions.
     const appellate = courtsOf(STATE_KEY).filter(
       (o) => o.office_type_id === 'state-appellate-judge',
     );
     expect(appellate).toHaveLength(5);
     for (const office of appellate) {
-      expect(powersOf(office.slug), office.title).toEqual([]);
+      const rows = powersOf(office.slug);
+      if (office.title === 'Justice of the Supreme Court of California') {
+        expect(
+          rows.map((p) => [p.power_id, p.relevance]),
+          office.title,
+        ).toEqual([
+          ['bail-and-sentencing', 2],
+          ['utility-rates', 1],
+        ]);
+      } else {
+        expect(
+          rows.map((p) => [p.power_id, p.relevance]),
+          office.title,
+        ).toEqual([['bail-and-sentencing', 2]]);
+      }
+      for (const row of rows) {
+        expect(row.quote, office.title).toBeTruthy();
+        expect(row.source_url, office.title).toMatch(
+          /^https:\/\/(?:supreme|appellate)\.courts\.ca\.gov\//,
+        );
+      }
     }
   });
 

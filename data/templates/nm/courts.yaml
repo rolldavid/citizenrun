@@ -50,7 +50,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'Appeals from a judgment of the district court imposing a sentence of death or life imprisonment shall be taken directly to the supreme court.'
+        citation: 'N.M. Const. art. VI, § 2'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://coa.nmcourts.gov/about/our-courts/'
+        quote: 'This court has mandatory appellate jurisdiction over : criminal matters in which the sentence imposed is life in prison or the death penalty, appeals from the Public Regulation Commission'
+        citation: 'New Mexico Courts, Our Court (N.M. Const. art. VI, § 2)'
     pay: null
     pay_range: null
     benefits: null
@@ -127,7 +137,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://coa.nmcourts.gov/about/our-courts/'
+        quote: 'Court of Appeals Ten judges preside, sitting in panels of three. The Court of Appeals has offices in Santa Fe and Albuquerque. This court has mandatory jurisdiction in : civil, non-capital criminal, juvenile cases'
+        citation: 'New Mexico Court of Appeals, Our Court (NMSA 1978, § 34-5-8)'
     pay: null
     pay_range: null
     benefits: null

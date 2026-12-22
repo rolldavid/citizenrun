@@ -148,6 +148,8 @@ export interface StateMoneyAdapter {
   readonly id: StateAdapterId;
   readonly state: StateCode;
   filers(ctx: RunContext): AsyncIterable<StateFiler>;
+  /** Optional hint of every window this run will request, so single-archive adapters can batch them into one stream. */
+  planWindows?(windows: readonly StateWindow[]): void;
   contributions(ctx: RunContext, window: StateWindow): AsyncIterable<StateContributionRow>;
   spending?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSpendingRow>;
   /** The report summaries of the window's filers, each report's latest amendment only (D-944). */

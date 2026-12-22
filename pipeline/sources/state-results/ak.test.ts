@@ -192,10 +192,17 @@ function placed(contestName: string, date = '2026-11-03'): string | null {
 describe('the Alaska results contest map', () => {
   it('writes each contest back as the candidate list’s heading', () => {
     expect(akListHeading('U.S. Senator')).toBe('UNITED STATES SENATOR');
+    expect(akListHeading('United States Senator')).toBe('UNITED STATES SENATOR');
     expect(akListHeading('U.S. Representative')).toBe('UNITED STATES REPRESENTATIVE');
+    expect(akListHeading('United States Representative in Congress')).toBe(
+      'UNITED STATES REPRESENTATIVE',
+    );
     expect(akListHeading('Governor / Lieutenant Governor')).toBe('GOVERNOR');
+    expect(akListHeading('Governor and Lt. Governor')).toBe('GOVERNOR');
     expect(akListHeading('House District 1')).toBe('HOUSE DISTRICT 1');
+    expect(akListHeading('State House District 1')).toBe('HOUSE DISTRICT 1');
     expect(akListHeading('Senate District B')).toBe('SENATE DISTRICT B');
+    expect(akListHeading('State Senate District B')).toBe('SENATE DISTRICT B');
     for (const other of [
       'U.S. President / Vice President',
       'BM#1 23RCF2',

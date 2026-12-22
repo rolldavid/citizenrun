@@ -24,7 +24,7 @@ const NON_MEMBER =
 const DIFFERENT_UNIT =
   /\b(?:hourly|daily|weekly|biweekly|(?:a|an|per|each|every) (?:hour|day|week|session|pay period))\b|\/\s*(?:hr|hour|day|week)\b/i;
 const MEETING_RATE =
-  /\b(?:a|per|each|every) (?:(?:regular|special|attended|board|commission|council) ){0,3}meeting\b|\/\s*meeting\b/i;
+  /\b(?:a|per|each|every) (?:(?:regular|special|attended|board|commission|council|district|committee|trustee|supervisor|school|governing|town|city|county|village|borough|parish|public) ){0,3}meeting\b|\/\s*meeting\b/i;
 
 export function excludesBodyRate(quote: string | null): boolean {
   if (!quote) return false;

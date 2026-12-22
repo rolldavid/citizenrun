@@ -492,14 +492,12 @@ describe('Massachusetts statute pass, school', () => {
 
   it('defaults are replaced only where the statute speaks', () => {
     // Smith Agricultural School's superintendents have "the powers of local trustees elected under
-    // section three" (c. 74, § 24), and § 3 grants only establishing and maintaining the school: no
-    // list is written, so the office keeps the school-board defaults with no quote.
-    expect(entry(SMITH_KEY).powers).toEqual([]);
-    expect(rowsOf('Smith Agricultural School Superintendent')).toEqual([
-      ['property-tax-levy', 2, null, null],
-      ['public-employee-bargaining', 2, null, null],
-      ['school-governance', 3, null, null],
-      ['school-tax-abatements', 2, null, null],
+    // section three" (c. 74, § 24), replacing the unquoted national defaults with school-governance.
+    expect(entry(SMITH_KEY).powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['school-governance', 3, 'M.G.L. c. 74, § 24'],
+    ]);
+    expect(rowsOf('Smith Agricultural School Superintendent').map((r) => [r[0], r[1]])).toEqual([
+      ['school-governance', 3],
     ]);
   });
 

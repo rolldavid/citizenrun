@@ -264,7 +264,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
         quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
         citation: 'HRS § 10-5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10095600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf'
+      quote: 'FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956'
+      citation: 'HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -325,7 +331,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
         quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
         citation: 'HRS § 10-5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10095600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf'
+      quote: 'FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956'
+      citation: 'HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -386,7 +398,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
         quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
         citation: 'HRS § 10-5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10095600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf'
+      quote: 'FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956'
+      citation: 'HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -447,7 +465,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
         quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
         citation: 'HRS § 10-5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10095600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf'
+      quote: 'FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956'
+      citation: 'HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -508,7 +532,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
         quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
         citation: 'HRS § 10-5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10095600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf'
+      quote: 'FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956'
+      citation: 'HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility:
@@ -571,7 +601,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
         quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
         citation: 'HRS § 10-5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10095600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf'
+      quote: 'FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956'
+      citation: 'HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility: []
@@ -627,7 +663,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
         quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
         citation: 'HRS § 10-5(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10095600
+      period: 'year'
+      source_url: 'https://dhrd.hawaii.gov/wp-content/uploads/2025/01/OHA-Salary-Commission-Draft-Report-2025-01-29-3pm.pdf'
+      quote: 'FY 2027 July 1, 2026 June 30, 2027 $110,592 $100,956'
+      citation: 'HRS § 10-9.5, 2024 OHA Salary Commission Report and Recommendations (Jan. 29, 2025), Salary Table 1, annual Trustee salary from July 1, 2026 through June 30, 2027'
     pay_range: null
     benefits: null
     eligibility: []

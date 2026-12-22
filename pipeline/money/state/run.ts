@@ -637,6 +637,7 @@ async function buildState(
   // The individuals' cents by method each window's read added, summed per cycle (category_split).
   const individualCents = new Map<number, CategoryCents>();
   try {
+    adapter.planWindows?.(windows);
     for (const window of windows) {
       const before = adapter.report().categoryCents;
       contributions.push(...(await collect(adapter.contributions(ctx, window))));

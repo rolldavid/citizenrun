@@ -537,13 +537,15 @@ describe('Indiana statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The appellate type has no default, and no page read gives the Court of Appeals a power an id
-    // covers: no rows.
+    // The Court of Appeals carries appellate review of trial court decisions.
     for (const title of [
       'Judge, Court of Appeals of Indiana, Fourth District',
       'Judge, Court of Appeals of Indiana, Fifth District',
     ]) {
-      expect(powersOf(STATE_KEY, title), title).toEqual([]);
+      expect(
+        powersOf(STATE_KEY, title).map((p) => [p.power_id, p.relevance]),
+        title,
+      ).toEqual([['bail-and-sentencing', 2]]);
     }
     // The St. Joseph Probate Court's entry (not in the saved units) keeps the trial judge's
     // national defaults: no page read gives it a power an id covers.

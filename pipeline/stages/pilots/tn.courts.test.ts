@@ -617,13 +617,17 @@ describe('Tennessee statute pass, court', () => {
         { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
       ]);
     }
-    // The appellate type has no default, and no id covers appellate review: no rows.
+    // The civil Court of Appeals has no default and no quoted power; the Supreme Court and Court
+    // of Criminal Appeals carry quoted bail-and-sentencing powers under §§ 16-3-203 and 16-5-108.
+    expect(powersOf('state:TN', 'Judge of the Tennessee Court of Appeals')).toEqual([]);
     for (const title of [
       'Justice of the Tennessee Supreme Court',
-      'Judge of the Tennessee Court of Appeals',
       'Judge of the Tennessee Court of Criminal Appeals',
     ]) {
-      expect(powersOf('state:TN', title), title).toEqual([]);
+      expect(
+        powersOf('state:TN', title).map((p) => [p.power_id, p.relevance, p.quote !== null]),
+        title,
+      ).toEqual([['bail-and-sentencing', 2, true]]);
     }
   });
 

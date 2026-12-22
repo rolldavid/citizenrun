@@ -379,14 +379,20 @@ describe('Minnesota statute pass, court', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The Supreme Court's entries give no powers, and their type has no national default.
+    // The Supreme Court carries appellate writ authority under Minn. Stat. § 480.04.
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
     for (const key of [
       'chief-justice-of-the-supreme-court',
       'associate-justice-of-the-supreme-court',
     ]) {
-      expect(entry(key).powers, key).toEqual([]);
-      expect(powersOf(key), key).toEqual([]);
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual([['bail-and-sentencing', 2]]);
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.relevance]),
+        key,
+      ).toEqual([['bail-and-sentencing', 2]]);
     }
     // A district court's list replaces the trial-judge defaults: housing-court at the statute's 3,
     // not the default's 2, and every row quoted.

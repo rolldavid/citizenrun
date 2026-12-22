@@ -302,6 +302,28 @@ describe('the Kansas results contest map', () => {
     expect(placed('District Magistrate Judge 025-01')).toBe(
       'ks-greeley-county-unified-government-greeley-county-district-magistrate-judge',
     );
+    // Archived and primary U.S. Senate contests resolve by class year when no calendar entry exists.
+    expect(placed('United States Senate', '2020-11-03')).toBe('ks-kansas-u-s-senator-class-2');
+    expect(placed('United States Senate', '2022-11-08')).toBe('ks-kansas-u-s-senator-class-3');
+    expect(placed('United States Senate', '2026-08-04')).toBe('ks-kansas-u-s-senator-class-2');
+    expect(placed('United States Senate', '2024-11-05')).toBeNull();
+    // Common Kansas export phrasing variants normalize to the canonical filing titles.
+    expect(placed('U.S. Senator', '2022-08-02')).toBe('ks-kansas-u-s-senator-class-3');
+    expect(placed('U.S. Representative 3')).toBe(
+      'ks-kansas-u-s-representative-congressional-district-3',
+    );
+    expect(placed('Governor / Lieutenant Governor')).toBe('ks-governor-of-kansas');
+    expect(placed('State Senator 25')).toBe('ks-kansas-state-senate-district-25');
+    expect(placed('State Representative 73')).toBe('ks-kansas-state-house-district-73');
+    expect(placed('State Board of Education 5')).toBe(
+      'ks-kansas-state-board-of-education-district-5',
+    );
+    expect(placed('District Court Judge, District 18, Division 8', '2026-08-04')).toBe(
+      'ks-kansas-district-judge-18th-judicial-district',
+    );
+    expect(placed('District Magistrate Judge, District 25, Position 1')).toBe(
+      'ks-greeley-county-unified-government-greeley-county-district-magistrate-judge',
+    );
   });
 
   it('places a district attorney by its judicial district’s title', () => {
@@ -321,6 +343,9 @@ describe('the Kansas results contest map', () => {
     };
     expect(placed('District Attorney 10', '2026-11-03', parse)).toBe(office.slug);
     expect(placed('District Attorney 010', '2026-11-03', parse)).toBe(office.slug);
+    expect(placed('District Attorney, 10th Judicial District', '2026-11-03', parse)).toBe(
+      office.slug,
+    );
     expect(placed('District Attorney 18', '2026-11-03', parse)).toBeNull();
   });
 

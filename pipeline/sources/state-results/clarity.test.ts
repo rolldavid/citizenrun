@@ -240,11 +240,30 @@ describe('the Clarity detail XML', () => {
     const [only] = parseClarityDetailXml(
       zzCountyXml(
         '<Contest key="1" text="Fixture County Sheriff - Democratic Party" voteFor="1" isQuestion="false">' +
-          '<Choice key="1" text="Fixture Candidate A" party="DEM" totalVotes="5" /></Contest>\r\n',
+          '<Choice key="1" text="Alex Fixture" party="DEM" totalVotes="5" /></Contest>\r\n',
       ),
     );
     expect(only?.partyText).toBe('Democratic Party');
     expect(only?.electionLabel).toBe('2024 Primary');
+
+    const variants = parseClarityDetailXml(
+      zzCountyXml(
+        '<Contest key="1" text="Fixture County Auditor - Republican" voteFor="1" isQuestion="false">' +
+          '<Choice key="1" text="Alex Fixture" totalVotes="5" /></Contest>\r\n' +
+          '<Contest key="2" text="Fixture State Representative (DEM)" voteFor="1" isQuestion="false">' +
+          '<Choice key="2" text="Blair Fixture" totalVotes="7" /></Contest>\r\n' +
+          '<Contest key="3" text="DEM Fixture Tax Collector" voteFor="1" isQuestion="false">' +
+          '<Choice key="3" text="Casey Fixture" totalVotes="9" /></Contest>\r\n' +
+          '<Contest key="4" text="Fixture County Recorder" voteFor="1" isQuestion="false">' +
+          '<Choice key="4" text="Dana Fixture" party="Libertarian" totalVotes="3" /></Contest>\r\n',
+      ),
+    );
+    expect(variants.map((t) => [t.contestName, t.partyText])).toEqual([
+      ['DEM Fixture Tax Collector', 'DEM'],
+      ['Fixture County Auditor - Republican', 'Republican'],
+      ['Fixture County Recorder', 'Libertarian'],
+      ['Fixture State Representative (DEM)', 'DEM'],
+    ]);
   });
 
   it('a joint primary’s contest naming no party takes the one party its candidates carry', () => {
