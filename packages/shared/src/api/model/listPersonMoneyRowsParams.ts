@@ -14,7 +14,7 @@ export type ListPersonMoneyRowsParams = {
   recipientKind: RecipientKind;
   /** @pattern ^fec:C\d{8}(,fec:C\d{8}){0,19}$ */
   committee?: string;
-  /** @pattern ^(federal|[A-Z]{2})$ */
+  /** @pattern ^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$ */
   scope?: string;
   /** @maxLength 512 */
   cursor?: string;

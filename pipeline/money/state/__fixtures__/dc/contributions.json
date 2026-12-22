@@ -1,0 +1,357 @@
+{
+  "displayFieldName": "COMMITTEENAME",
+  "fieldAliases": {
+    "COMMITTEENAME": "Committee Name",
+    "CANDIDATENAME": "Candidate Name",
+    "ELECTIONYEAR": "Eleciton Year",
+    "CONTRIBUTORNAME": "Contributor Name",
+    "CONTRIBUTORTYPE": "Contributor Type",
+    "CONTRIBUTIONTYPE": "Contribution Type",
+    "EMPLOYER": "Employer",
+    "AMOUNT": "Amount",
+    "DATEOFRECEIPT": "Date of Receipt",
+    "OBJECTID": "OBJECTID"
+  },
+  "fields": [
+    {
+      "name": "COMMITTEENAME",
+      "type": "esriFieldTypeString",
+      "alias": "Committee Name",
+      "length": 250
+    },
+    {
+      "name": "CANDIDATENAME",
+      "type": "esriFieldTypeString",
+      "alias": "Candidate Name",
+      "length": 250
+    },
+    {
+      "name": "ELECTIONYEAR",
+      "type": "esriFieldTypeInteger",
+      "alias": "Eleciton Year"
+    },
+    {
+      "name": "CONTRIBUTORNAME",
+      "type": "esriFieldTypeString",
+      "alias": "Contributor Name",
+      "length": 150
+    },
+    {
+      "name": "CONTRIBUTORTYPE",
+      "type": "esriFieldTypeString",
+      "alias": "Contributor Type",
+      "length": 150
+    },
+    {
+      "name": "CONTRIBUTIONTYPE",
+      "type": "esriFieldTypeString",
+      "alias": "Contribution Type",
+      "length": 50
+    },
+    {
+      "name": "EMPLOYER",
+      "type": "esriFieldTypeString",
+      "alias": "Employer",
+      "length": 120
+    },
+    {
+      "name": "AMOUNT",
+      "type": "esriFieldTypeInteger",
+      "alias": "Amount"
+    },
+    {
+      "name": "DATEOFRECEIPT",
+      "type": "esriFieldTypeDate",
+      "alias": "Date of Receipt",
+      "length": 8
+    },
+    {
+      "name": "OBJECTID",
+      "type": "esriFieldTypeOID",
+      "alias": "OBJECTID"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Check",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1746849600000,
+        "OBJECTID": 1
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748404800000,
+        "OBJECTID": 2
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748404800000,
+        "OBJECTID": 3
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748404800000,
+        "OBJECTID": 4
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748404800000,
+        "OBJECTID": 5
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 250,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 6
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 7
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 8
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 9
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 250,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 10
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 50,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 11
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 100,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 12
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 13
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 500,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 14
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy For Ward 6, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 25,
+        "DATEOFRECEIPT": 1748491200000,
+        "OBJECTID": 15
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Abi-Ananiah Prudent for DC Chair",
+        "CANDIDATENAME": "Abi-Ananiah Prudent",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "DC Republican Party",
+        "CONTRIBUTORTYPE": "Republican",
+        "CONTRIBUTIONTYPE": "Check",
+        "EMPLOYER": null,
+        "AMOUNT": 1500,
+        "DATEOFRECEIPT": 1784779200000,
+        "OBJECTID": 16
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Abi-Ananiah Prudent for DC Chair",
+        "CANDIDATENAME": "Abi-Ananiah Prudent",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 50,
+        "DATEOFRECEIPT": 1786766400000,
+        "OBJECTID": 17
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy for Ward 6 DC, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Candidate",
+        "CONTRIBUTIONTYPE": "Check",
+        "EMPLOYER": null,
+        "AMOUNT": 100,
+        "DATEOFRECEIPT": 1761019200000,
+        "OBJECTID": 18
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy for Ward 6 DC, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Individual",
+        "CONTRIBUTIONTYPE": "Credit Card",
+        "EMPLOYER": "Fixture Organisation",
+        "AMOUNT": 100,
+        "DATEOFRECEIPT": 1764565200000,
+        "OBJECTID": 19
+      }
+    },
+    {
+      "attributes": {
+        "COMMITTEENAME": "Murphy for Ward 6 DC, Inc.",
+        "CANDIDATENAME": "Michael Murphy",
+        "ELECTIONYEAR": 2026,
+        "CONTRIBUTORNAME": "Fixture Person",
+        "CONTRIBUTORTYPE": "Candidate",
+        "CONTRIBUTIONTYPE": "InKind",
+        "EMPLOYER": null,
+        "AMOUNT": 543,
+        "DATEOFRECEIPT": 1766725200000,
+        "OBJECTID": 20
+      }
+    }
+  ],
+  "exceededTransferLimit": false
+}

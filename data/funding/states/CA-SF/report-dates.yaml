@@ -1,0 +1,25 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the San Francisco Ethics Commission's Filing Schedule for Candidates for
+# City Elective Office Listed on the November 3, 2026 Ballot, linked from the Commission's
+# committee filing schedules page; no later schedule is published yet. Each quote names the
+# schedule, then its statement's deadline and disclosure period. The 24-hour reports have no fixed
+# date and are not listed.
+state: CA-SF
+source_url: https://sfethics.org/ethics/2026/01/filing-schedule-for-candidates-for-city-elective-office-listed-on-the-november-3-2026-ballot.html
+checked_on: 2026-12-21
+dates:
+  - date: 2026-07-31
+    report: Mid-Year Semi-Annual
+    quote: 'Filing Schedule for Candidates for City Elective Office Listed on the November 3, 2026 Ballot: Mid-Year Semi-Annual | Deadline: July 31, 2026 Disclosure Period: 1/1/26 – 6/30/26 Required Form: 460'
+  - date: 2026-09-24
+    report: 1st Pre-Election
+    quote: 'Filing Schedule for Candidates for City Elective Office Listed on the November 3, 2026 Ballot: 1st Pre-Election Report | Deadline: September 24, 2026 Disclosure Period: 7/1/26 – 9/19/26 Required Form(s): 460 or 470'
+  - date: 2026-10-22
+    report: 2nd Pre-Election
+    quote: 'Filing Schedule for Candidates for City Elective Office Listed on the November 3, 2026 Ballot: 2nd Pre-Election Report | Deadline: October 22, 2026 Disclosure Period: 9/20/26 – 10/17/26 Required Form(s): 460'
+  - date: 2026-10-30
+    report: 3rd Pre-Election
+    quote: 'Filing Schedule for Candidates for City Elective Office Listed on the November 3, 2026 Ballot: 3rd Pre-Election Report | Deadline: October 30, 2026 Disclosure Period: 10/18/26 – 10/28/26 Required Form(s): 460'
+  - date: 2027-02-01
+    report: Year-End Semi-Annual
+    quote: 'Filing Schedule for Candidates for City Elective Office Listed on the November 3, 2026 Ballot: Year-End Semi-Annual | Deadline: February 1, 2027 Disclosure Period: 10/29/26 – 12/31/26 Required Form: 460'

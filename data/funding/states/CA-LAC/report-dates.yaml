@@ -1,0 +1,45 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the Los Angeles City Ethics Commission's 2028 City and LAUSD Elections
+# Campaign Filing Schedule, linked from the Commission's campaigns page. Each quote names the
+# schedule's table, then its row. The 24-hour contribution reports have no fixed date and are not
+# listed. The July 31, 2028 semi-annual statement is printed in both tables and listed once.
+state: CA-LAC
+source_url: https://ethics.lacity.gov/wp-content/uploads/2028-Filing-Schedule.pdf
+checked_on: 2026-12-21
+dates:
+  - date: 2027-01-31
+    report: Semi-Annual
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028: January 31, 2027 Semi-Annual 9/7/26 — 12/31/26 CEFS / First Class Mail Personal Delivery'
+  - date: 2027-07-31
+    report: Semi-Annual
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028: July 31, 2027 Semi-Annual 1/1/27 — 6/30/27 CEFS / First Class Mail Personal Delivery'
+  - date: 2027-10-10
+    report: Quarterly
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028: October 10, 2027 Quarterly 7/1/27 — 9/30/27 CEFS / First Class Mail Personal Delivery'
+  - date: 2028-01-10
+    report: Quarterly
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028: January 10, 2028 Quarterly 10/1/27 — 12/31/27 CEFS / First Class Mail Personal Delivery'
+  - date: 2028-01-27
+    report: 1st Pre-Election
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028: January 27, 2028 1st Pre-Election 1/1/28 — 1/22/28 CEFS / First Class Mail Personal Delivery'
+  - date: 2028-02-24
+    report: 2nd Pre-Election
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028: February 24, 2028 2nd Pre-Election 1/23/28 — 2/19/28 CEFS / Personal Delivery Guaranteed Overnight Service'
+  - date: 2028-03-03
+    report: 3rd Pre-Election
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028: March 3, 2028 3rd Pre-Election 2/20/28 — 3/1/28 CEFS / Personal Delivery Guaranteed Overnight Service'
+  - date: 2028-07-31
+    report: Semi-Annual
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, Primary Election March 7, 2028 and General Election November 7, 2028 (if necessary): July 31, 2028 Semi-Annual 3/2/28 — 6/30/28 CEFS / First Class Mail Personal Delivery'
+  - date: 2028-09-28
+    report: 1st Pre-Runoff
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, General Election November 7, 2028 (if necessary): September 28, 2028 1st Pre-Runoff 7/1/28 — 9/23/28 CEFS / First Class Mail Personal Delivery'
+  - date: 2028-10-26
+    report: 2nd Pre-Runoff
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, General Election November 7, 2028 (if necessary): October 26, 2028 2nd Pre-Runoff 9/24/28 — 10/21/28 CEFS / Personal Delivery Guaranteed Overnight Service'
+  - date: 2028-11-03
+    report: 3rd Pre-Runoff
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, General Election November 7, 2028 (if necessary): November 3, 2028 3rd Pre-Runoff 10/22/28 — 11/1/28 CEFS / Personal Delivery Guaranteed Overnight Service'
+  - date: 2029-01-31
+    report: Semi-Annual
+    quote: '2028 City and LAUSD Elections Campaign Filing Schedule, General Election November 7, 2028 (if necessary): January 31, 2029 Semi-Annual 11/2/28 — 12/31/28 CEFS / First Class Mail Personal Delivery'

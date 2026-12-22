@@ -25,3 +25,9 @@ export function usePersonT(): TFunction {
 export function errorSentence(code: ErrorCode, t: TFunction): string {
   return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
 }
+
+/** The language the page speaks, for the presenters that write a date. */
+export function usePersonLocale(): string {
+  const { i18n } = useTranslation(PERSON_NAMESPACES);
+  return i18n.language;
+}

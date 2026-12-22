@@ -67,7 +67,7 @@ function draw(vm: SettingsPrivacyViewModel): HTMLElement {
 
 describe('SettingsPrivacyScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(13);
+    expect(Object.keys(FIXTURES)).toHaveLength(16);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -366,5 +366,76 @@ describe('SettingsPrivacyScreenView', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
 
     expect(draw(fixtures.privacyOffline).textContent).toContain('No connection.');
+  });
+});
+
+describe('The help switch', () => {
+  it('shows the help switch only when it applies', () => {
+    draw(fixtures.privacyAll);
+    const on = screen.getByTestId('settings.privacy-help');
+    expect(on.getAttribute('role')).toBe('switch');
+    expect(on.getAttribute('aria-checked')).toBe('true');
+    expect(on.textContent).toContain('Let people offer to help my campaign');
+    expect(on.textContent).toContain("Off: the I'll help button does not show on your profile.");
+    // The last control, after who can tag the viewer.
+    expect(follows(screen.getByTestId('settings.privacy-tags'), on)).toBe(true);
+
+    draw(fixtures.privacyHelpOff);
+    expect(screen.getByTestId('settings.privacy-help').getAttribute('aria-checked')).toBe('false');
+
+    for (const vm of [fixtures.privacyNoHelpSwitch, fixtures.privacyM1]) {
+      draw(vm);
+      expect(screen.queryByTestId('settings.privacy-help')).toBeNull();
+      expect(screen.queryByText('Let people offer to help my campaign')).toBeNull();
+    }
+  });
+
+  it('the help switch is busy while saving', () => {
+    const onSetAcceptsHelp = vi.fn();
+    draw({
+      ...fixtures.privacySavingHelp,
+      data: { ...fixtures.privacySavingHelp.data, onSetAcceptsHelp },
+    });
+    const control = screen.getByTestId('settings.privacy-help');
+    expect(control.getAttribute('aria-busy')).toBe('true');
+    // It keeps the profile's own value and takes no other press meanwhile.
+    expect(control.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(control);
+    expect(onSetAcceptsHelp).not.toHaveBeenCalled();
+    // The other controls are not waiting.
+    expect(screen.getByTestId('settings.privacy-personalize').getAttribute('aria-busy')).not.toBe(
+      'true',
+    );
+    draw(fixtures.privacyAll);
+    expect(screen.getByTestId('settings.privacy-help').getAttribute('aria-busy')).not.toBe('true');
+  });
+
+  it('turning it off calls onSetAcceptsHelp with false', () => {
+    const onSetAcceptsHelp = vi.fn();
+    draw({ ...fixtures.privacyAll, data: { ...fixtures.privacyAll.data, onSetAcceptsHelp } });
+    const control = screen.getByTestId('settings.privacy-help');
+    fireEvent.click(control);
+    expect(onSetAcceptsHelp).toHaveBeenCalledExactlyOnceWith(false);
+    // Not optimistic: the switch shows the profile's value until the profile changes.
+    expect(control.getAttribute('aria-checked')).toBe('true');
+
+    const onTurnOn = vi.fn();
+    draw({
+      ...fixtures.privacyHelpOff,
+      data: { ...fixtures.privacyHelpOff.data, onSetAcceptsHelp: onTurnOn },
+    });
+    fireEvent.click(screen.getByTestId('settings.privacy-help'));
+    expect(onTurnOn).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('with no connection the help switch cannot be changed', () => {
+    const onSetAcceptsHelp = vi.fn();
+    draw({
+      ...fixtures.privacyAll,
+      stale: true,
+      data: { ...fixtures.privacyAll.data, onSetAcceptsHelp },
+    });
+    fireEvent.click(screen.getByTestId('settings.privacy-help'));
+    expect(onSetAcceptsHelp).not.toHaveBeenCalled();
   });
 });

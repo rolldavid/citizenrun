@@ -161,3 +161,11 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Rhode Island Board of Elections: https://ricampaignfinance.com/
 - South Carolina State Ethics Commission: https://ethicsfiling.sc.gov/
 - South Dakota Secretary of State: https://sdcfr.sdsos.gov/
+- New York City Campaign Finance Board: https://www.nyccfb.info/
+- New York City Campaign Finance Board: https://www.nyccfb.info/
+- Los Angeles City Ethics Commission: https://data.lacity.org/
+- Los Angeles City Ethics Commission: https://data.lacity.org/
+- San Francisco Ethics Commission: https://data.sf.gov/
+- San Francisco Ethics Commission: https://data.sf.gov/
+- San Francisco Ethics Commission: https://data.sf.gov/
+- Office of Campaign Finance: https://maps2.dcgis.dc.gov/

@@ -21,6 +21,8 @@ function readyWith(
       onSetTagPolicy: noop,
       onSetPersonalize: noop,
       onSetDmPolicy: noop,
+      onSetAcceptsHelp: noop,
+      showAcceptsHelp: false,
       ...rest,
     },
     refreshing: false,
@@ -56,9 +58,28 @@ export const privacyPersonalizeSaving = readyWith({
   saving: 'personalize',
 }) satisfies SettingsPrivacyViewModel;
 
-// Every control, with anyone able to start a conversation
+// Every control, with anyone able to start a conversation and offers of help accepted
 export const privacyAll = readyWith({
-  me: { dmPolicy: 'everyone' },
+  me: { dmPolicy: 'everyone', acceptsHelp: true },
+  showAcceptsHelp: true,
+}) satisfies SettingsPrivacyViewModel;
+
+// The help switch off
+export const privacyHelpOff = readyWith({
+  me: { dmPolicy: 'everyone', acceptsHelp: false },
+  showAcceptsHelp: true,
+}) satisfies SettingsPrivacyViewModel;
+
+export const privacySavingHelp = readyWith({
+  me: { dmPolicy: 'everyone', acceptsHelp: true },
+  showAcceptsHelp: true,
+  saving: 'acceptsHelp',
+}) satisfies SettingsPrivacyViewModel;
+
+// No claimed profile and no public declaration: no help switch
+export const privacyNoHelpSwitch = readyWith({
+  me: { dmPolicy: 'everyone', acceptsHelp: true },
+  showAcceptsHelp: false,
 }) satisfies SettingsPrivacyViewModel;
 
 // "Who can message me" set to the people the viewer follows

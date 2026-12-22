@@ -1,0 +1,11 @@
+{
+  "url": "https://data.sf.gov/resource/pitq-e56w.json?%24select=filer_nid%2Centity_code%2Ctransaction_type%2Cmemo_code%2Ctransaction_amount_1+%3E+0+AS+positive%2Ctransaction_employer%2Ctransaction_occupation%2Csum%28transaction_amount_1%29+AS+amount_sum%2Ccount%28*%29+AS+row_count%2Cmax%28transaction_date%29+AS+last_date%2Cmax%28filing_id_number%29+AS+last_report&%24where=filer_type%3D%27Candidate+or+Officeholder%27+AND+filer_nid+in%28%27155348970%27%2C%27158558556%27%2C%27176729422%27%2C%27211430184%27%29+AND+form_type+in%28%27A%27%2C%27C%27%29+AND+transaction_date+between+%272019-01-01T00%3A00%3A00.000%27+and+%272020-12-31T23%3A59%3A59.999%27+AND+%28entity_code+IS+NULL+OR+entity_code+not+in%28%27COM%27%2C%27OTH%27%2C%27PTY%27%2C%27SCC%27%29+OR+transaction_first_name+IS+NOT+NULL%29&%24group=filer_nid%2Centity_code%2Ctransaction_type%2Cmemo_code%2Cpositive%2Ctransaction_employer%2Ctransaction_occupation&%24order=filer_nid%2Centity_code%2Ctransaction_type%2Cmemo_code%2Cpositive%2Ctransaction_employer%2Ctransaction_occupation&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T20:27:54.385Z",
+  "sha256": "2a78133a779dc9344ac2c42ac007ea8d1ce143ff9b0a3791a39bb04ffaf541a5",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "4c1d613ebba63f48e47cda6b55dd5121407fbb27b6bc1b2380d3cee244ce0419",
+  "transformations": [
+    "cut to 20 of 454 rows: each committee's first contribution sum, the first transfer, memo and returned sum, then contribution sums",
+    "redacted: every transaction_employer and transaction_occupation replaced by Fixture Employer <n> and Fixture Occupation <n>, one number per distinct value"
+  ]
+}

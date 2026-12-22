@@ -1,0 +1,10 @@
+{
+  "url": "https://data.sf.gov/api/views/4c8t-ngau.json",
+  "fetchedAt": "2026-12-21T20:27:54.385Z",
+  "sha256": "3873ea60b14ef0c8277069b9d2dee8a6c74e863fb72b2e87c71503cd17a22875",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "c6bbb167ffdbea28b60714b9840b4e484f32955a1c4c37c43c5044091346dd47",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

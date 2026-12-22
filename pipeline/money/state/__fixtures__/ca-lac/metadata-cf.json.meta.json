@@ -1,0 +1,10 @@
+{
+  "url": "https://data.lacity.org/api/views/m6g2-gc6c.json",
+  "fetchedAt": "2026-12-21T19:31:44.837Z",
+  "sha256": "66078b501f82f9d7c09ea8b7f24841c280284f743539b2459742a5c6100d60f2",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "9a70486e44fa6cf7fbe6d26dcee27aa24a109af563e0f825ad034ababddf5ebe",
+  "transformations": [
+    "cut to the fieldName of every entry of columns; every other key of the metadata removed"
+  ]
+}

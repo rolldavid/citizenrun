@@ -7,7 +7,7 @@ import type { OfficeActions, OfficeEntry, Paged } from '@/lib/view-models/common
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { buildFollowerEntries } from './follow-list.build';
-import { OWN_PROFILE_TABS, bookmarkEntry, runningEntry } from './own-profile.build';
+import { OWN_PROFILE_TABS, bookmarkEntry, runningEntry, supportersFor } from './own-profile.build';
 import type { OwnProfileTab, OwnProfileViewModel, RunningEntry } from './own-profile.types';
 import {
   FOLLOWER_USERS,
@@ -193,6 +193,8 @@ function readyData(overrides: Partial<ReadyData> & { tab: OwnProfileTab }): Read
     tabs: OWN_PROFILE_TABS,
     posts: null,
     running: paged(RUNNING),
+    supporters: null,
+    claimed: null,
     bookmarks: paged(BOOKMARKS.slice(0, 2)),
     followList: null,
     editHref: '/settings/profile',
@@ -315,5 +317,48 @@ export const ownProfileFollowers = ready(
       capped: false,
       onClose: noop,
     },
+  }),
+) satisfies OwnProfileViewModel;
+
+// The viewer owns the person Dana Okafor: the status tag and the link to the public page.
+const CLAIMED_VIEWER: Me = { ...VIEWER, handle: 'test_dana', name: 'Dana Okafor' };
+
+export const ownProfileClaimed = ready(
+  readyData({
+    tab: 'running',
+    me: CLAIMED_VIEWER,
+    profile: {
+      ...ownProfileOf(CLAIMED_VIEWER, COUNTS),
+      claimedPerson: { id: fixtureId(90), slug: 'dana-okafor' },
+    },
+    running: paged([runningEntry(FILED_DECLARATION)]),
+    claimed: { href: '/c/dana-okafor', currentStatus: 'qualified' },
+  }),
+) satisfies OwnProfileViewModel;
+
+// Three offers of help: one with its conversation, one a new pair, one from a claimed candidate.
+const [AMES, CRUZ, DIAZ] = FOLLOWER_USERS;
+
+export const ownProfileSupporters = ready(
+  readyData({
+    tab: 'running',
+    supporters:
+      AMES === undefined || CRUZ === undefined || DIAZ === undefined
+        ? null
+        : supportersFor(
+            {
+              items: [
+                {
+                  user: AMES,
+                  offeredAt: '2027-04-12T15:00:00.000Z',
+                  conversationId: fixtureId(91),
+                },
+                { user: DIAZ, offeredAt: '2027-04-11T15:00:00.000Z', conversationId: null },
+                { user: CRUZ, offeredAt: '2027-04-10T15:00:00.000Z', conversationId: null },
+              ],
+              nextCursor: null,
+            },
+            true,
+          ),
   }),
 ) satisfies OwnProfileViewModel;

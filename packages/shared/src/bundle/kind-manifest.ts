@@ -74,7 +74,7 @@ export const KindManifestSchema = z.strictObject({
   schema_revision: z.int().min(6),
   created_at: IsoInstantSchema,
   git_sha: z.string().regex(/^[0-9a-f]{40}$/),
-  scopes: z.array(z.string().regex(/^(federal|US|[A-Z]{2})$/)).min(1), // money: money scopes; records: record scopes
+  scopes: z.array(z.string().regex(/^(federal|US|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/)).min(1), // money: money scopes; records: record scopes
   bodies: z.array(BodyKeySchema), // records: every body; money: []
   rule_version: z
     .string()

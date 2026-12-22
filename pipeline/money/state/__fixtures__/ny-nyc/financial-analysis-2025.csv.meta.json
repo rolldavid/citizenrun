@@ -1,0 +1,12 @@
+{
+  "url": "https://www.nyccfb.info/datalibrary/EC2025_FinancialAnalysis.csv",
+  "fetchedAt": "2026-12-21T19:41:38.195Z",
+  "sha256": "a9df365e3f16377a11b0dd8621aaaddca1805e99d76389821630dbf8cdb6e447",
+  "contentType": "text/csv",
+  "originalSha256": "a0c7178119ad383db13a423732c640fab73ab9ecb48b20697f1ee008f582ba41",
+  "transformations": [
+    "cut to 3 rows of the 2025 financial analysis: the saved contributions' candidates",
+    "redacted: nothing; the analysis names candidates and their totals only",
+    "every column as filed; lines end in LF"
+  ]
+}

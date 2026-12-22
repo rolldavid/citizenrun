@@ -1,0 +1,6 @@
+{
+  "url": "https://data.sf.gov/resource/pitq-e56w.json?%24select=form_type%2Centity_code%2Ctransaction_type%2Ccount%28*%29+AS+row_count&%24where=filer_type%3D%27Candidate+or+Officeholder%27+AND+form_type+in%28%27A%27%2C%27C%27%29+AND+transaction_date+between+%272018-01-01T00%3A00%3A00.000%27+and+%272026-12-31T23%3A59%3A59.999%27&%24group=form_type%2Centity_code%2Ctransaction_type&%24order=form_type%2Centity_code%2Ctransaction_type&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T20:27:54.385Z",
+  "sha256": "7fb03b22e953d7dfcb271129039a454b32430da41c68f8eec6b44e11b81422ee",
+  "contentType": "application/json;charset=utf-8"
+}

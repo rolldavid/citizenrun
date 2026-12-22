@@ -55,6 +55,8 @@ describe('the own profile fixtures', () => {
         'ownProfilePostsEmpty',
         'ownProfileBioHeld',
         'ownProfileFollowers',
+        'ownProfileClaimed',
+        'ownProfileSupporters',
       ].sort(),
     );
   });

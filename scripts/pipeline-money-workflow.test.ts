@@ -146,7 +146,7 @@ function uploadStep(): YamlMap {
 }
 
 describe('pipeline-money workflow', () => {
-  it('the dispatch command offers money-state and a state input, and its run script reads the state only through env and checks it against ^[A-Z]{2}$', () => {
+  it('the dispatch command offers money-state and a state input, and its run script reads the state only through env and checks it against ^[A-Z]{2}(-[A-Z0-9]{2,8})?$', () => {
     const command = asMap(dispatchInputs().command, 'command input');
     expect(command.options).toContain('money-state');
     expect(asMap(dispatchInputs().state, 'state input')).toEqual({
@@ -159,11 +159,13 @@ describe('pipeline-money workflow', () => {
     expect(asMap(dispatch.env, 'dispatch env').STATE).toBe('${{ inputs.state }}');
     const script = steps(dispatch).map(runOf).join('\n');
     const branch = /^\s*'money-state'\)\n([\s\S]*?);;/m.exec(script)?.[1] ?? '';
-    expect(branch).toContain(`echo "$STATE" | grep -Eq '^[A-Z]{2}$' || {`);
+    expect(branch).toContain(`echo "$STATE" | grep -Eq '^[A-Z]{2}(-[A-Z0-9]{2,8})?$' || {`);
     expect(branch).toContain('exit 2');
     expect(branch).toContain('pnpm run pipeline money-state --state "$STATE"');
     // The check comes before the command, and the state reaches the shell only as "$STATE".
-    expect(branch.indexOf("'^[A-Z]{2}$'")).toBeLessThan(branch.indexOf('money-state --state'));
+    expect(branch.indexOf("'^[A-Z]{2}(-[A-Z0-9]{2,8})?$'")).toBeLessThan(
+      branch.indexOf('money-state --state'),
+    );
     expect(branch).not.toContain('${{');
     const allowList = [...script.matchAll(/^\s*'([^']+)'\)/gm)].map((match) => match[1]);
     expect(allowList).toContain('money-state');
@@ -756,6 +758,33 @@ describe('pipeline-money.yml and state lobbying', () => {
       script.indexOf(`'money-lobbying') p money-lobbying --state "$states" ;;`),
     ).toBeGreaterThan(check);
   });
+
+  it('a dispatch runs money-state for a state code or a local scope, and money-lobbying for state codes only', () => {
+    const run = runOf(steps(job('dispatch')).find((step) => step.id === 'run') ?? {});
+    const dispatch = (command: string, state: string) =>
+      runStep(run, { COMMAND: command, FROM: '', COMMITTEE: '', DRY_RUN: 'false', STATE: state });
+    for (const scope of ['CA', 'ZZ-TOWN', 'CA-NF1234']) {
+      const ran = dispatch('money-state', scope);
+      expect(ran.status, scope).toBe(0);
+      expect(ran.calls, scope).toEqual(['run', 'pipeline', 'money-state', '--state', scope]);
+    }
+    for (const scope of ['', 'zz-town', 'ZZ-', 'ZZ-TOOLONGNAME', 'CA,NY', 'ZZ-TOWN;x']) {
+      const refused = dispatch('money-state', scope);
+      expect(refused.status, scope).toBe(2);
+      expect(refused.calls, scope).toEqual([]);
+    }
+    // The state input of money-lobbying still takes state codes only.
+    expect(dispatch('money-lobbying', 'CA,NY').calls).toEqual([
+      'run',
+      'pipeline',
+      'money-lobbying',
+      '--state',
+      'CA,NY',
+    ]);
+    const lobbying = dispatch('money-lobbying', 'ZZ-TOWN');
+    expect(lobbying.status).toBe(2);
+    expect(lobbying.calls).toEqual([]);
+  });
 });
 
 /**
@@ -987,6 +1016,12 @@ describe('pipeline-money.yml and the state money refresh (D-945)', () => {
     expect(printed.output).toBe('states=["CA","NY"]\n');
     expect(runStep(dueRun, {}, ['states=[]']).output).toBe('states=[]\n');
     expect(runStep(dueRun, {}, ['states=["CA";rm -rf x]']).status).not.toBe(0);
+    // A local scope is printed and passed on as a state code is.
+    const local = runStep(dueRun, {}, ['states=["CA","NY-NYC","ZZ-TOWN"]']);
+    expect(local.status).toBe(0);
+    expect(local.output).toBe('states=["CA","NY-NYC","ZZ-TOWN"]\n');
+    expect(runStep(dueRun, {}, ['states=["ZZ-town"]']).status).not.toBe(0);
+    expect(runStep(dueRun, {}, ['states=["ZZ-TOOLONGNAME"]']).status).not.toBe(0);
 
     // The state step runs money-state for each printed state, and one failure fails the step only
     // after every state has run.
@@ -1006,6 +1041,19 @@ describe('pipeline-money.yml and the state money refresh (D-945)', () => {
       'NY',
     ]);
     expect(runStep(run, { STATES: '["C1"]' }).status).toBe(2);
+    expect(runStep(run, { STATES: '["CA","ZZ-TOWN"]' }).calls).toEqual([
+      'run',
+      'pipeline',
+      'money-state',
+      '--state',
+      'CA',
+      'run',
+      'pipeline',
+      'money-state',
+      '--state',
+      'ZZ-TOWN',
+    ]);
+    expect(runStep(run, { STATES: '["ZZ-"]' }).status).toBe(2);
     expect(runStep(run, { STATES: '["CA","NY"]' }, []).calls.length).toBe(10);
     expect(job('promote').needs).toContain('state-due');
     expect(condition(job('promote'))).toContain("needs.state-due.outputs.version != ''");

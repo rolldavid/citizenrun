@@ -1,4 +1,5 @@
-// The state funding run (PIPE-money-state): stage `s07-money-state`, one state's scope per run.
+// The state funding run (PIPE-money-state): stage `s07-money-state`, one state or local scope per
+// run, written under the scope's own folder; a local scope `<ST>-<LOCAL>` reads its state's inputs.
 // It refuses a state without a registered adapter, a scopes.yaml entry or a reviewed donor table
 // before it reads the bucket or makes a request (PC12B-32), then joins, windows, reads the
 // adapter through one pass of the contributor classifier (D-946), reads the reports' own summaries
@@ -48,11 +49,12 @@ import {
 import type { CycleMethodCents } from '../categories/state.ts';
 import { writeStageRows } from '../inputs.ts';
 import type { BEntityTopicLink } from '../topics.ts';
-import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
-import { loadNicknamePairs, loadStateDonorTable, loadStatePersons } from './inputs.ts';
+import { STATE_ADAPTERS, adapterScope, stateAdapterFor } from './adapters.ts';
+import { loadNicknamePairs, loadScopePersons, loadStateDonorTable } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
-import { USED_LINK_COUNTS, proposeLinks, usedLinks } from './join.ts';
+import { USED_LINK_COUNTS, ambiguousJurisdictionFilers, proposeLinks, usedLinks } from './join.ts';
 import type { StateLinkQueueItem, UsedLink } from './join.ts';
+import { MONEY_STATE_SCOPE_PATTERN, isLocalScope, scopeOrder } from './local.ts';
 import {
   DonorTableConflict,
   buildStateReceipts,
@@ -187,6 +189,7 @@ function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps 
 // The precondition
 
 type Ready = {
+  readonly repoRoot: string;
   readonly entry: StateAdapterEntry;
   readonly scopeEntry: StateScopeEntry;
   readonly table: StateDonorTable & { readonly reviewedOn: string };
@@ -216,6 +219,7 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
     return { reason: 'no_reviewed_table' };
   }
   return {
+    repoRoot: deps.repoRoot,
     entry,
     scopeEntry,
     table: { ...table, reviewedOn: table.reviewedOn },
@@ -224,16 +228,19 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
   };
 }
 
-/** The registered states with a scopes.yaml entry and a reviewed donor table, ascending. */
+/**
+ * The registered scopes with a scopes.yaml entry and a reviewed donor table: the state scopes
+ * ascending, then the local scopes ascending.
+ */
 export function reviewedStates(deps: MoneyStateDeps): string[] {
   return deps.adapters
-    .map((entry) => entry.state)
+    .map((entry) => adapterScope(entry))
     .filter(
       (state) =>
         stateScopeEntry(deps.repoRoot, state) !== null &&
         (loadStateDonorTable(deps.repoRoot, state)?.reviewedOn ?? null) !== null,
     )
-    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    .sort(scopeOrder);
 }
 
 /** A state the stage was asked to run although its precondition refuses it. */
@@ -255,6 +262,7 @@ const QueueItemSchema = z.strictObject({
   kind: z.enum([
     'state_link_proposed',
     'state_given_name_disagrees',
+    'state_office_unconfirmed',
     'state_ambiguous',
     'state_no_filer',
     'state_reviewed_filer_absent',
@@ -272,6 +280,7 @@ const QueueItemSchema = z.strictObject({
         'full_name',
         'name_office_district_unique',
         'office_full_name',
+        'jurisdiction_office_full_name',
       ])
       .nullable(),
     givenNameRule: z.enum(['exact', 'nickname', 'none', 'not_required']).nullable(),
@@ -304,7 +313,8 @@ export type StateAgreementQueueFile = z.infer<typeof StateAgreementQueueFileSche
 
 /** `report-state.json`: counts only; no name, spelling or individual amount. */
 export const StateRunReportSchema = z.strictObject({
-  state: z.string().regex(/^[A-Z]{2}$/),
+  // The run's scope: a state code, or a local scope `<ST>-<LOCAL>`.
+  state: z.string().regex(MONEY_STATE_SCOPE_PATTERN),
   adapter: z.string().min(1).max(40),
   run_id: z.string().min(1).max(64),
   table_sha256: z.string().regex(/^[0-9a-f]{64}$/),
@@ -498,9 +508,14 @@ async function buildState(
     passed('donor_table', `sha256=${table.sha256}; reviewed_on=${table.reviewedOn}`),
   ];
 
-  // Step 2: inputs.
+  // Step 2: inputs, from the outputs of the scope's state.
   const statewide = scopeEntry.statewide === true;
-  const { persons, missing } = await loadStatePersons(ctx, state, { statewide });
+  const {
+    persons,
+    missing,
+    localMissing = [],
+    jurisdictions = [],
+  } = await loadScopePersons(ctx, state, scopeEntry, ready.repoRoot);
   if (missing.includes('s02-known')) {
     return stopped([...checks, failed('input:s02-known', 'no complete output')]);
   }
@@ -517,6 +532,14 @@ async function buildState(
       missing.includes('s09-people')
         ? failed('input:s09-people', 'no complete output; no statewide holders')
         : passed('input:s09-people'),
+    );
+  }
+  if (scopeEntry.local !== undefined) {
+    // The local offices' outputs; without one, the offices and holders the others give.
+    checks.push(
+      localMissing.length > 0
+        ? failed('input:local', `no complete output: ${localMissing.join(',')}`)
+        : passed('input:local'),
     );
   }
   const nicknames = await loadNicknamePairs(ctx);
@@ -559,7 +582,16 @@ async function buildState(
     rule,
     pairs: nicknames.pairs,
     today: ctx.today,
+    jurisdictions,
   });
+  if (profile.localOfficeOf !== undefined) {
+    // Filers whose filed jurisdiction name two jurisdictions share: none is placed, and so none
+    // is linked through the jurisdiction tier.
+    ctx.log.info('money_state.jurisdictions', {
+      state,
+      ambiguousFilers: ambiguousJurisdictionFilers({ filers, profile, jurisdictions }),
+    });
+  }
   const used = usedLinks({
     state,
     rule,
@@ -581,6 +613,10 @@ async function buildState(
       chamberOf: (personKey) => {
         const person = personByKey.get(personKey);
         return person === undefined ? 'house' : person.chamber;
+      },
+      seatGroupOf: (personKey) => {
+        const person = personByKey.get(personKey);
+        return person === undefined ? 'house' : seatGroupOf(person);
       },
       termYears: profile.termYears,
       statewideTermYears: profile.statewideTermYears ?? null,
@@ -838,7 +874,15 @@ async function buildState(
     below_zero: 0,
   };
   let unknownCodes = 0;
-  for (const personCycle of personCycles) {
+  // A local scope's breakdowns are not stored (the breakdown key and table take a state or
+  // federal scope only): its covered person windows are counted as withheld.
+  const breakdownScope = !isLocalScope(state);
+  if (!breakdownScope) {
+    breakdownCounts['withheld_local_scope'] = personCycles.filter(
+      (row) => row.coverage === 'covered',
+    ).length;
+  }
+  for (const personCycle of breakdownScope ? personCycles : []) {
     if (personCycle.coverage !== 'covered') continue;
     const { filerIds, window } = personWindow(personCycle.person_key, personCycle.cycle);
     if (window === undefined) continue;
@@ -964,6 +1008,7 @@ async function buildState(
     proposals: countBy(proposals, (p) => p.outcome, [
       'proposed',
       'given_name_disagrees',
+      'office_unconfirmed',
       'ambiguous',
       'unique_name_match',
     ]),

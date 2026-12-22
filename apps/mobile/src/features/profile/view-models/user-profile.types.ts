@@ -1,4 +1,4 @@
-import type { PostView, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
+import type { ErrorCode, PostView, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 
 import type {
   BlockFlow,
@@ -34,7 +34,12 @@ export type UserProfileViewModel = ViewState<{
   profile: UserProfile;
   onToggleFollow: (() => void) | null; // null when isSelf and with no session
   messageHref: Href | null; // when profile.canMessage: the existing conversation, else '/messages/to-<id>'
-  // SCR-u-handle: help arrives with offers of help
+  help: {
+    offered: boolean;
+    sending: boolean;
+    errorCode: ErrorCode | null; // SCR-u-handle: E-HELP-01's refusal
+    onToggle: () => void;
+  } | null; // null when profile.help is null (isSelf, or the user cannot receive offers)
   running: readonly { entry: ProfileRunningEntry; officeHref: Href }[];
   posts: Paged<PostCell>;
   blockedByViewer: boolean; // the viewer blocked this user during this visit

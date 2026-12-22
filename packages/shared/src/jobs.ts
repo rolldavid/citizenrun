@@ -247,8 +247,8 @@ export type DeadlineChangeField = DeadlineChange['field'];
 
 // A records body's key, as record-notices.send carries it.
 const RecordBodyKey = z.string().regex(/^[a-z0-9:_-]{1,80}$/);
-// A money scope: federal, or a state's two-letter code.
-const MoneyScope = z.string().regex(/^(federal|[A-Z]{2})$/);
+// A money scope: federal, a state's two-letter code, or a local scope `<ST>-<LOCAL>`.
+const MoneyScope = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
 
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [

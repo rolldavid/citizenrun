@@ -191,6 +191,8 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const HOST_LABEL = '[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?';
 const HOST = new RegExp(`^${HOST_LABEL}(\\.${HOST_LABEL})*$`);
 const STATE = /^[A-Z]{2}$/;
+/** A stage output's partition: a state code, or a local money scope `<ST>-<LOCAL>` (D-942). */
+const PARTITION = /^[A-Z]{2}(-[A-Z0-9]{2,8})?$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -240,6 +242,7 @@ function date(value: string): string {
 }
 
 const state = (value: string): string => check(value, STATE, 'state code');
+const partition = (value: string): string => check(value, PARTITION, 'state code');
 const sha = (value: string): string => check(value, SHA256, 'sha256');
 const ext = (value: string): string => check(value, EXT, 'extension');
 const name = (value: string): string => check(value, NAME, 'file name');
@@ -325,12 +328,12 @@ export const bucketKeys = Object.freeze({
   aiQueue: () => 'pipeline-state/ai/queue.ndjson.gz',
   fieldReportsProcessed: () => 'pipeline-state/field-reports/processed.json',
   stageOut: (s: StageId, st: string, file: string) =>
-    `stage-out/${stage(s)}/${state(st)}/${name(file)}`,
+    `stage-out/${stage(s)}/${partition(st)}/${name(file)}`,
   stagePart: (s: StageId, st: string, file: string, run: string) =>
-    `stage-out/${stage(s)}/${state(st)}/${name(file)}.part-${runId(run)}`,
-  stageMeta: (s: StageId, st: string) => `stage-out/${stage(s)}/${state(st)}/_meta.json`,
+    `stage-out/${stage(s)}/${partition(st)}/${name(file)}.part-${runId(run)}`,
+  stageMeta: (s: StageId, st: string) => `stage-out/${stage(s)}/${partition(st)}/_meta.json`,
   stageFailed: (s: StageId, st: string, run: string) =>
-    `stage-out/${stage(s)}/${state(st)}/_failed-${runId(run)}.json`,
+    `stage-out/${stage(s)}/${partition(st)}/_failed-${runId(run)}.json`,
   findings: (textSha256: string, pass: string) =>
     `extract/findings/${sha(textSha256)}/${check(pass, PASS, 'pass')}.json`,
   aiBatchManifest: (id: string) => `ai-batches/${batchId(id)}/manifest.json`,
@@ -496,7 +499,7 @@ export const bucketKeys = Object.freeze({
   aiBatchPendingPrefix: () => 'ai-batches/pending-',
   aiBatchOpenPrefix: () => 'ai-batches/open/',
   aiLedgerRunPrefix: (m: string) => `ai-ledger/${month(m)}/pipeline/`,
-  stageOutPrefix: (s: StageId, st: string) => `stage-out/${stage(s)}/${state(st)}/`,
+  stageOutPrefix: (s: StageId, st: string) => `stage-out/${stage(s)}/${partition(st)}/`,
   bundlesPrefix: () => 'bundles/',
   bundlesIndexPrefix: () => 'bundles/index/',
   assetsPrefix: () => 'assets/',
