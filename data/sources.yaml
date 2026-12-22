@@ -40698,3 +40698,139 @@
   notes: 'Verified 2026-12-21: robots.txt on www.sos.texas.gov answered 200 and allows /elections/election-officials-and-officeholders. Reads only Sheriff (including ex-officio Sheriff/Tax Assessor-Collector under Tex. Const. art. VIII, § 14), County Treasurer, and official county website links. Appointed election roles and all address, phone, fax and email fields are never retained.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-nez-perce-committee
+  kind: crawl_host
+  name: 'Precinct Committeeman'
+  publisher: 'Nez Perce County Elections'
+  url: https://nezpercecountyelections.gov/precinct-committeeman-list/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Nez Perce County Elections directory of sitting Democratic and Republican precinct committeemen. No terms of use or reuse restriction is linked on the site.'
+  licence_spdx: null
+  attribution: 'Nez Perce County Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [nezpercecountyelections.gov]
+  robots_decisions:
+    - {
+        url: 'https://nezpercecountyelections.gov/precinct-committeeman-list/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Current Democratic and Republican precinct committeeman rosters published by Nez Perce County Elections with update stamps. Skips executive chairman headers and vacant rows; requires the complete 32-precinct county set; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-bingham-committee
+  kind: crawl_host
+  name: 'Current Precinct Committeeman'
+  publisher: 'Bingham County Elections'
+  url: https://www.binghamid.gov/PrecinctCommitteeman
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official Bingham County Elections directory of sitting Republican and Democratic precinct committeemen. No terms of use or reuse restriction is linked on the site.'
+  licence_spdx: null
+  attribution: 'Bingham County Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [www.binghamid.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.binghamid.gov/PrecinctCommitteeman',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Current Republican and Democratic precinct committeeman table published by Bingham County Elections. Requires all 28 precincts in both columns and skips vacant entries; zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-henry-central-committee
+  kind: crawl_host
+  name: 'Central Committees'
+  publisher: 'Henry County Board of Elections'
+  url: https://www.henrycountyohio.gov/299/Central-Committees
+  terms_url: https://www.henrycountyohio.gov/privacy
+  terms_read_on: 2026-12-22
+  basis: 'Official Henry County Board of Elections public rosters of current Democratic and Republican precinct central committee members. The privacy and copyright notices impose no automated-reading or factual-reuse restriction.'
+  licence_spdx: null
+  attribution: 'Henry County Board of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [www.henrycountyohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.henrycountyohio.gov/300/Democratic-Central-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.henrycountyohio.gov/301/Republican-Central-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Current Democratic and Republican central committee precinct members published by the Henry County Board of Elections. Drops address and phone columns at parse time and requires the complete 23-precinct county set.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-mchenry-democratic-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons'
+  publisher: 'Democratic Party of McHenry County'
+  url: https://www.mchenrydems.org/precinct_committeepersons_all
+  terms_url: https://www.mchenrydems.org/privacy_policy
+  terms_read_on: 2026-12-22
+  basis: 'The county Democratic Party publishes a public directory of its sitting precinct committeepersons. Its privacy policy governs visitor personal information only and places no restriction on collecting public office facts.'
+  licence_spdx: null
+  attribution: 'Democratic Party of McHenry County'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: IL
+  hosts: [www.mchenrydems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.mchenrydems.org/precinct_committeepersons_all',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Paginated directory of sitting Democratic precinct committeepersons in McHenry County, Illinois. Keeps only the 11 townships whose precinct counts match the 2020 voting district inventory, drops duplicate precinct assignments, and omits all contact and biography fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-carroll-republican-central-committee
+  kind: crawl_host
+  name: 'Carroll County Republican Central Committee Members'
+  publisher: 'Carroll County Republican Central Committee'
+  url: https://www.ccgop.net/ccrcc_members.html
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party central committee page listing the elected 2026-2030 members of the nine-seat statutory committee under Md. Code, Election Law s. 4-203(e). No terms of use or reuse restriction is linked on the site.'
+  licence_spdx: null
+  attribution: 'Carroll County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [www.ccgop.net]
+  robots_decisions:
+    - {
+        url: 'https://www.ccgop.net/ccrcc_members.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Elected 2026-2030 members of the nine-seat Carroll County Republican Central Committee. Excludes non-member officers and drops all email links at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

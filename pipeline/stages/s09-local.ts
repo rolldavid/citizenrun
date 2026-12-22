@@ -442,6 +442,43 @@ import {
   sangamonUnit,
 } from '../sources/state-local-rosters/il-committee.ts';
 import {
+  MCHENRY_DEMOCRATIC_PCS,
+  mchenryPeriod,
+  mchenryTitle,
+  mchenryUnit,
+  readMcHenryDemocraticPcs,
+} from '../sources/state-local-rosters/il-mchenry.ts';
+import {
+  NEZ_PERCE_COMMITTEE,
+  nezPerceDistrict,
+  nezPercePeriod,
+  nezPerceTitle,
+  nezPerceUnit,
+  readNezPerceCommittee,
+} from '../sources/state-local-rosters/id-nez-perce.ts';
+import {
+  BINGHAM_COMMITTEE,
+  binghamDistrict,
+  binghamPeriod,
+  binghamTitle,
+  binghamUnit,
+  readBinghamCommittee,
+} from '../sources/state-local-rosters/id-bingham.ts';
+import {
+  HENRY_OH_COMMITTEE,
+  henryDistrict,
+  henryPeriod,
+  henryTitle,
+  henryUnit,
+  readHenryCommittee,
+} from '../sources/state-local-rosters/oh-henry.ts';
+import {
+  MD_CARROLL_PARTY,
+  carrollPartyPeriod,
+  readCarrollParty,
+} from '../sources/state-local-rosters/md-carroll-party.ts';
+import { carrollPartySeats } from './local/md-carroll-party.ts';
+import {
   KANE_COMMITTEE,
   kaneTitle,
   kaneUnit,
@@ -1674,6 +1711,10 @@ const exactTitles = new Map<
   [WI_COUNTY_OFFICERS.key, wiCountyTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
+  [MCHENRY_DEMOCRATIC_PCS.key, mchenryTitle],
+  [NEZ_PERCE_COMMITTEE.key, nezPerceTitle],
+  [BINGHAM_COMMITTEE.key, binghamTitle],
+  [HENRY_OH_COMMITTEE.key, henryTitle],
   [TWIN_FALLS.key, twinFallsTitle],
   [CLALLAM_PCOS.key, clallamTitle],
   [CLARK_PCOS.key, clarkTitle],
@@ -1704,6 +1745,9 @@ const numberedPrecincts = new Map([
     (s) => [s.key, { fips: s.fips, district: txChairDistrict, unit: txChairUnit }] as const,
   ),
   [TWIN_FALLS.key, { fips: '16083', district: twinFallsDistrict, unit: twinFallsUnit }],
+  [NEZ_PERCE_COMMITTEE.key, { fips: '16069', district: nezPerceDistrict, unit: nezPerceUnit }],
+  [BINGHAM_COMMITTEE.key, { fips: '16011', district: binghamDistrict, unit: binghamUnit }],
+  [HENRY_OH_COMMITTEE.key, { fips: '39069', district: henryDistrict, unit: henryUnit }],
   [CLALLAM_PCOS.key, { fips: '53009', district: clallamDistrict, unit: clallamUnit }],
   [CLARK_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
   [CLARK_DEMOCRATIC_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
@@ -1835,6 +1879,9 @@ export function placeDirectoryRows(input: {
       row.directory !== LA_LOCAL_OFFICIALS.key,
   )
     ? louisianaSeats(input)
+    : null;
+  const carrollParty = input.rows.some((row) => row.directory === MD_CARROLL_PARTY.key)
+    ? carrollPartySeats(input)
     : null;
   const kansas = input.rows.some(
     (row) => row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key,
@@ -2001,6 +2048,7 @@ export function placeDirectoryRows(input: {
     const partyChair = texas || carolina;
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
+    const mchenry = row.directory === MCHENRY_DEMOCRATIC_PCS.key;
     const countySeat =
       orPcp?.get(row) ??
       sussex?.get(row) ??
@@ -2024,6 +2072,7 @@ export function placeDirectoryRows(input: {
       texasDistricts?.get(row) ??
       texasTax?.get(row) ??
       louisiana?.get(row) ??
+      carrollParty?.get(row) ??
       kansas?.get(row) ??
       northDakota?.get(row) ??
       waWinners?.get(row) ??
@@ -2038,6 +2087,7 @@ export function placeDirectoryRows(input: {
         (row.directory.startsWith('la-sos-') &&
           row.directory !== LA_MUNICIPAL_MAYORS.key &&
           row.directory !== LA_LOCAL_OFFICIALS.key) ||
+        row.directory === MD_CARROLL_PARTY.key ||
         (row.directory.startsWith('ks-') && row.directory !== KS_COUNTY_CLERKS.key) ||
         (row.directory.startsWith('nd-') &&
           row.directory !== ND_CITY_WEBSITES.key &&
@@ -2067,7 +2117,8 @@ export function placeDirectoryRows(input: {
     }
     const numbered = numberedPrecincts.get(row.directory);
     const texasPrecinct = txChairSource(row.directory);
-    const precinctCounty = numbered?.fips ?? (sangamon ? '17167' : committee?.fips);
+    const precinctCounty =
+      numbered?.fips ?? (sangamon ? '17167' : mchenry ? '17111' : committee?.fips);
     const districtKey = numbered?.district(row);
     if (
       (texasPrecinct || row.directory === TWIN_FALLS.key) &&
@@ -2089,12 +2140,14 @@ export function placeDirectoryRows(input: {
         ? numbered.unit(row, input.units, input.today)
         : sangamon
           ? sangamonUnit(row, input.units, input.today)
-          : committee
-            ? ohioCommitteeUnit(committee, row, input.units, input.today)
-            : partyChair
-              ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
-              : vaSchool
-                ? vaSchoolUnit(row, input.units)
+          : mchenry
+            ? mchenryUnit(row, input.units, input.today)
+            : committee
+              ? ohioCommitteeUnit(committee, row, input.units, input.today)
+              : partyChair
+                ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
+                : vaSchool
+                  ? vaSchoolUnit(row, input.units)
                 : directoryUnit(row, input.units);
     if (unitKey === null) {
       if (texasPrecinct) {
@@ -2253,6 +2306,7 @@ export function placeDirectoryRows(input: {
       texasDistricts?.has(row) === true ||
       texasTax?.has(row) === true ||
       louisiana?.has(row) === true ||
+      carrollParty?.has(row) === true ||
       kansas?.has(row) === true ||
       northDakota?.has(row) === true ||
       waWinners?.has(row) === true ||
@@ -2434,6 +2488,10 @@ export function placeDirectoryRows(input: {
       nyc ||
       waWinners?.has(row) ||
       row.directory === TWIN_FALLS.key ||
+      row.directory === NEZ_PERCE_COMMITTEE.key ||
+      row.directory === BINGHAM_COMMITTEE.key ||
+      row.directory === HENRY_OH_COMMITTEE.key ||
+      row.directory === MCHENRY_DEMOCRATIC_PCS.key ||
       divisions?.has(row) ||
       sussex?.has(row) ||
       allegheny?.has(row) ||
@@ -2441,7 +2499,7 @@ export function placeDirectoryRows(input: {
         ? row.roster_party
         : null;
     // The Louisiana register states a separate affiliation on the holder's row.
-    const parishParty = louisiana?.get(row)?.party;
+    const parishParty = louisiana?.get(row)?.party ?? carrollParty?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
     const countyParty = singleCounty?.get(row)?.party;
     if (status === 'ok' && countyParty) rosterParty = countyParty;
@@ -2525,6 +2583,10 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     row.directory === SUSSEX_COMMITTEE.key ||
     row.directory === ALLEGHENY_COMMITTEE.key ||
     row.directory === TWIN_FALLS.key ||
+    row.directory === NEZ_PERCE_COMMITTEE.key ||
+    row.directory === BINGHAM_COMMITTEE.key ||
+    row.directory === HENRY_OH_COMMITTEE.key ||
+    row.directory === MCHENRY_DEMOCRATIC_PCS.key ||
     oregonCommittee(row.directory)
       ? row.party
       : (singleCountyParty(row) ?? officialPartyLabel(row));
@@ -3772,6 +3834,8 @@ async function runRosters(
             (ilTownPeriod(ctx.today) &&
               illinoisTownships.some((s) => stored.payload.outcomes[s.key] === undefined)) ||
             stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
+            (mchenryPeriod(ctx.today) &&
+              stored.payload.outcomes[MCHENRY_DEMOCRATIC_PCS.key] === undefined) ||
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'AK' &&
@@ -3785,12 +3849,24 @@ async function runRosters(
           stored?.payload.outcomes[OH_COURTS.key] === undefined) ||
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'OH' &&
+          henryPeriod(ctx.today) &&
+          stored?.payload.outcomes[HENRY_OH_COMMITTEE.key] === undefined) ||
         (state === 'ID' &&
           idahoReview(ctx.today) &&
           idRegisters.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'ID' &&
           twinFallsPeriod(ctx.today) &&
           stored?.payload.outcomes[TWIN_FALLS.key] === undefined) ||
+        (state === 'ID' &&
+          nezPercePeriod(ctx.today) &&
+          stored?.payload.outcomes[NEZ_PERCE_COMMITTEE.key] === undefined) ||
+        (state === 'ID' &&
+          binghamPeriod(ctx.today) &&
+          stored?.payload.outcomes[BINGHAM_COMMITTEE.key] === undefined) ||
+        (state === 'MD' &&
+          carrollPartyPeriod(ctx.today) &&
+          stored?.payload.outcomes[MD_CARROLL_PARTY.key] === undefined) ||
         (state === 'OR' &&
           multnomahPeriod(ctx.today) &&
           stored?.payload.outcomes[MULTNOMAH_PCP.key] === undefined) ||
@@ -4772,14 +4848,19 @@ const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   rockIsland.key,
   ...illinoisTownships.map((s) => s.key),
   SANGAMON_COMMITTEE.key,
+  MCHENRY_DEMOCRATIC_PCS.key,
   KANE_COMMITTEE.key,
   NYC_COUNCIL.key,
   AK_COUNCILS.key,
   IN_AIM.key,
   OH_COURTS.key,
   ...ohioCommitteeSources.map((s) => s.key),
+  HENRY_OH_COMMITTEE.key,
   ...idRegisters.map((s) => s.key),
   TWIN_FALLS.key,
+  NEZ_PERCE_COMMITTEE.key,
+  BINGHAM_COMMITTEE.key,
+  MD_CARROLL_PARTY.key,
   MULTNOMAH_PCP.key,
   MARION_PCP.key,
   LANE_PCP.key,
@@ -4835,6 +4916,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
     [ID_SOS_CLERKS.key, readIdCountyClerks],
+    [NEZ_PERCE_COMMITTEE.key, readNezPerceCommittee],
+    [BINGHAM_COMMITTEE.key, readBinghamCommittee],
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
   ],
   IN: [[IN_AIM.key, readInAim]],
@@ -4847,7 +4930,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [LA_MUNICIPAL_MAYORS.key, (ctx) => readLouisianaMunicipalMayors(ctx)],
     [LA_LOCAL_OFFICIALS.key, (ctx) => readLaLocalOfficials(ctx)],
   ],
-  MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
+  MD: [
+    [MD_MANUAL.key, (ctx) => readMarylandManual(ctx)],
+    [MD_CARROLL_PARTY.key, readCarrollParty],
+  ],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
   MN: [
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -4900,6 +4986,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       s.key,
       (ctx) => readOhioCommittee(ctx, s),
     ]),
+    [HENRY_OH_COMMITTEE.key, readHenryCommittee],
   ],
   OR: [
     [MULTNOMAH_PCP.key, readMultnomah],
@@ -4940,6 +5027,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IL_COOK_WEBSITES.key, readCookMunicipalWebsites],
     [rockIsland.key, (ctx) => readIllinoisRegister(ctx, rockIsland)],
     [SANGAMON_COMMITTEE.key, readSangamon],
+    [MCHENRY_DEMOCRATIC_PCS.key, readMcHenryDemocraticPcs],
     [KANE_COMMITTEE.key, readKane],
   ],
   RI: [[RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)]],
