@@ -8,6 +8,7 @@ export * from './brand.ts';
 export * from './policy/index.ts';
 export * from './text/index.ts';
 export * from './web/index.ts';
+export { encodeQr } from './web/qr.ts';
 // Server only: the preview and share images; off the app entry (D-974).
 export { isPreviewSafeLicense, PREVIEW_SAFE_LICENSES } from './web/preview-licenses.ts';
 export type * from './email/types.ts';

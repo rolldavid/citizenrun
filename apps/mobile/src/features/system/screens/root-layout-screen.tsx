@@ -16,6 +16,8 @@ export type RootLayoutScreenViewProps = {
   systemScreen: ReactElement | null;
   /** Drawn over the visible stack: a system screen that is a sheet, or null. */
   overlay: ReactElement | null;
+  /** Above the whole shell: the announcement bar host on the web, or null. Default null. */
+  topBar?: ReactElement | null;
   /** The shell's banner, above every screen: the suspended banner, or null. Default null. */
   banner?: ReactElement | null;
   /** The root stack. */
@@ -124,6 +126,7 @@ export function RootLayoutScreenView({
   vm,
   systemScreen,
   overlay,
+  topBar = null,
   banner = null,
   children,
 }: RootLayoutScreenViewProps): JSX.Element {
@@ -146,7 +149,7 @@ export function RootLayoutScreenView({
       onReselect={vm.onReselect}
       unread={vm.shell.unread}
       place={vm.shell.place}
-      topBar={null}
+      topBar={topBar}
       banner={banner}
       signedIn={vm.shell.signedIn}
     >
