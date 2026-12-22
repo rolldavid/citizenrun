@@ -862,6 +862,7 @@ describe('the worker smoke', () => {
       'ml.export',
       'models.poll',
       'partitions.ensure',
+      'sitemap.build',
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',

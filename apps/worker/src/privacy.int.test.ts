@@ -20,6 +20,7 @@ import {
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertCandidacy,
   insertDataBundle,
   insertDataExport,
   insertComment,
@@ -39,6 +40,7 @@ import {
   insertModerationFlag,
   insertNotification,
   insertOffice,
+  insertPerson,
   insertPost,
   insertPostMedia,
   insertPostTag,
@@ -125,6 +127,7 @@ import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
 import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
 import { PermanentJobError, RetryableJobError } from './jobs/types.ts';
+import { sitemapBuild } from './jobs/web/sitemap-build.ts';
 import { solidJpeg, truncated } from './lib/media/images.fixtures.ts';
 import type { Bucket } from './lib/storage.ts';
 import { QUEUE_REGISTRY } from './queues.ts';
@@ -2275,6 +2278,42 @@ async function markedObjects(): Promise<string[]> {
   return found.sort();
 }
 
+// An office whose title and a person whose name carry the marker; the sitemap lists their pages
+// and its log line carries counts only.
+async function sitemapBuildPaths(): Promise<void> {
+  const db = getTestDb();
+  const office = await insertOffice(db, { title: `Fixture Office ${marker()}` });
+  const election = await insertElection(db, { officeId: office.id });
+  const person = await insertPerson(db, { name: `Fixture ${marker()}` });
+  await insertCandidacy(db, { personId: person.id, electionId: election.id });
+
+  // Retry: the media bucket does not exist, so the first part's upload throws.
+  const media = await getTestBucket('media');
+  const retried = await runJob(
+    sitemapBuild,
+    {},
+    { media: { client: media.client, bucket: `${media.bucket}_gone` } },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Success: both pages are listed; the log line carries counts only.
+  const done = await runJob(sitemapBuild, {});
+  expect(done.outcome).toBe('completed');
+  const line = captureLogs().lines.find((entry) => entry.parsed.event === 'sitemap.built');
+  expect(line?.parsed.offices).toBe(1);
+  expect(line?.parsed.people).toBe(1);
+
+  // Permanent: a payload that is not empty.
+  const extra: Record<string, unknown> = { x: 1 };
+  const refused = await runJob(sitemapBuild, extra as Record<string, never>);
+  expect(refused.outcome).toBe('permanent');
+
+  await expectNoMarkerOutsideRows();
+  for (const value of [office.id, office.slug, person.id, person.slug]) {
+    expect(anyLineHolds(value), value).toBe(false);
+  }
+}
+
 const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'ops.dead': { covered: true, run: deadLetterPaths },
   'ops.alert': { covered: true, run: opsAlertPaths },
@@ -2423,6 +2462,7 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     reason:
       'reads public filing rows of a bundle; its log lines carry ids and counts only, and the core logs counts and enum values only',
   },
+  'sitemap.build': { covered: true, run: sitemapBuildPaths },
   'money.poll': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads the money pointer and bundle rows only`,
@@ -2620,6 +2660,10 @@ describe('worker privacy', () => {
 
   it('the training export never logs a user, a caption or an item', async () => {
     await runCovered('ml.export');
+  });
+
+  it('the sitemap build never logs an office title or a person name', async () => {
+    await runCovered('sitemap.build');
   });
 
   // TEST-message-privacy's worker cases (D-288, INV-07).
