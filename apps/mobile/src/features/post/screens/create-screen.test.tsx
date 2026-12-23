@@ -289,9 +289,7 @@ describe('CreateScreenView', () => {
       renderWithProviders(screenOf(fixture('createPickDialog')));
       const dialog = screen.getByRole('dialog', { name: 'New post' });
       // The zone's one control is the way to choose: no button of the phone's form is drawn.
-      expect(dialog.contains(screen.getByTestId('post.drop-zone')), String(viewport[0])).toBe(
-        true,
-      );
+      expect(dialog.contains(screen.getByTestId('post.drop-zone')), String(viewport[0])).toBe(true);
       expect(screen.queryByTestId('post.file-input'), String(viewport[0])).toBeNull();
     }
   });
