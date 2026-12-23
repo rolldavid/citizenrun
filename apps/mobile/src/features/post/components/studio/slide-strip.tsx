@@ -12,6 +12,7 @@ import {
   usePanGesture,
   useSimultaneousGestures,
 } from 'react-native-gesture-handler';
+import type { PanGestureActiveEvent } from 'react-native-gesture-handler';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
@@ -298,25 +299,37 @@ export function SlideStrip({
       scheduleOnRN(setPointer, true);
     },
   });
-  const pan = usePanGesture({
-    ...(pointer || wide ? { minDistance: DRAG_FROM } : { activateAfterLongPress: HOLD_MS }),
-    enabled: total > 1,
-    onActivate: (event) => {
-      'worklet';
-      scheduleOnRN(lift, event.x - event.translationX, event.y - event.translationY);
-    },
-    onUpdate: (event) => {
-      'worklet';
-      carriedX.set(carriedX.get() + event.changeX);
-      carriedY.set(carriedY.get() + event.changeY);
-      scheduleOnRN(carry, event.x, event.y);
-    },
-    onFinalize: () => {
-      'worklet';
-      scheduleOnRN(drop);
-    },
+  const atOnce = pointer || wide;
+  const onActivate = (event: PanGestureActiveEvent): void => {
+    'worklet';
+    scheduleOnRN(lift, event.x - event.translationX, event.y - event.translationY);
+  };
+  const onUpdate = (event: PanGestureActiveEvent): void => {
+    'worklet';
+    carriedX.set(carriedX.get() + event.changeX);
+    carriedY.set(carriedY.get() + event.changeY);
+    scheduleOnRN(carry, event.x, event.y);
+  };
+  const onFinalize = (): void => {
+    'worklet';
+    scheduleOnRN(drop);
+  };
+  // Two drags, one of them on: a drag that has once waited for a rest cannot be told not to.
+  const drag = usePanGesture({
+    enabled: total > 1 && atOnce,
+    minDistance: DRAG_FROM,
+    onActivate,
+    onUpdate,
+    onFinalize,
   });
-  const gesture = useSimultaneousGestures(pan, hover);
+  const rested = usePanGesture({
+    enabled: total > 1 && !atOnce,
+    activateAfterLongPress: HOLD_MS,
+    onActivate,
+    onUpdate,
+    onFinalize,
+  });
+  const gesture = useSimultaneousGestures(drag, rested, hover);
 
   // The slide in view is in the row's view too.
   const viewed = cellAt(Math.max(at, 0), perRow, cell).x;
