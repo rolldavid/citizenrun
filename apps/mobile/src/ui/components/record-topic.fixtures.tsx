@@ -11,11 +11,14 @@ const press = (): void => undefined;
 
 // Every person, body, program and committee here is invented.
 const NAME = 'Fixture topic A';
+const LONG_NAME =
+  'Fixture topic of the longest name, on water, roads, transit and the public works of a county';
 const REPORT = { label: 'Report a problem', onPress: press };
 
 function family(testID: string): FamilyLinesProps {
   return {
     body: null,
+    figure: { text: '7 of 9', share: 7 / 9 },
     lines: [
       'Voted for 7 of 9 contested measures that would expand fixture program A. (2023 to 2026, Fixture Senate)',
       'The Fixture Senate passed 6 of these 9.',
@@ -114,6 +117,30 @@ export const STATES = {
     families: [family(`${id}-family-0`)],
     votes: VOTES,
     addReply: { label: 'Add a reply', onPress: press },
+  })),
+  // Two families of measures: each has its own counts, and the topic has none.
+  twoFamilies: state('two-families', (id) => ({
+    families: [
+      family(`${id}-family-0`),
+      {
+        ...family(`${id}-family-1`),
+        body: 'Fixture House',
+        figure: { text: '0 of 3', share: 0 },
+        lines: [
+          'Voted against all 3 contested measures that would expand fixture program A. (2019 to 2022, Fixture House)',
+        ],
+        sideRule: null,
+      },
+    ],
+    votes: VOTES,
+  })),
+  // The longest name and a count of hundreds.
+  long: state('long', (id) => ({
+    name: LONG_NAME,
+    families: [
+      { ...family(`${id}-family-0`), figure: { text: '1,204 of 1,310', share: 1204 / 1310 } },
+    ],
+    votes: VOTES,
   })),
 } as const satisfies Readonly<Record<string, RecordTopicProps>>;
 

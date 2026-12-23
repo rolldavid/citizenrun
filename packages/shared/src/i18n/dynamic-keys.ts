@@ -58,8 +58,6 @@ const AWAITING_READER: readonly string[] = [
   'cards:thumb.captionYears_one',
   'cards:thumb.captionYears_other',
   'cards:thumb.filed',
-  'cards:thumb.candidate',
-  'cards:fact.filingCloses',
   'common:ui.nav.search',
   'common:ui.visitor.prompt',
   'common:ui.visitor.signUp',
@@ -133,9 +131,6 @@ const AWAITING_READER: readonly string[] = [
   'feed:landing.countGapsTitle',
   'feed:landing.countGapsBody',
   'feed:landing.footer',
-  'funding:ui.lead.raised',
-  'funding:ui.lead.fromCommittees',
-  'funding:ui.lead.fromIndividuals',
   'funding:ui.lead.ofTotal',
   'funding:ui.lead.donors_one',
   'funding:ui.lead.donors_other',
@@ -164,7 +159,6 @@ const AWAITING_READER: readonly string[] = [
   'profile:person.tabRecord',
   'profile:person.tabFunding',
   'profile:person.tabFilings',
-  'record:ui.figure.sideCount',
 ];
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [

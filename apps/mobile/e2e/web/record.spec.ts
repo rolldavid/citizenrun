@@ -277,6 +277,15 @@ async function familyIds(page: Page): Promise<string[]> {
   return ids.filter((id) => FAMILY_ID.test(id));
 }
 
+/** The first sentence of a topic's first family, to find it past the counts that lead. */
+function firstSentence(sent: Parameters<typeof firstFamilyTopic>[0], topic: number): string {
+  const [line] = sent.topics[topic]?.families[0]?.lines ?? [];
+  if (line === undefined) {
+    throw new Error('the topic has no sentence');
+  }
+  return lineText(line);
+}
+
 /** The first topic that has a measure family, as its index. */
 function firstFamilyTopic(person: PersonRecord): number {
   const index = person.topics.findIndex((topic) => topic.families.length > 0);
@@ -463,7 +472,10 @@ function registerJourney(topicSteps: boolean): void {
 
           // Case 17: a category sentence looks like every other family line.
           const first = firstFamilyTopic(R);
-          const familyStyle = await ownTextStyle(page.getByTestId(familyId(first, 0)));
+          const familyStyle = await ownTextStyle(
+            page.getByTestId(familyId(first, 0)),
+            firstSentence(R, first),
+          );
           const categoryTexts = R.topics
             .flatMap((topic) => topic.families.flatMap((family) => family.lines))
             .filter(
@@ -920,16 +932,20 @@ function registerJourney(topicSteps: boolean): void {
           await familyPage.goto(`/c/${directed.slug}/record`);
           const familyStyle = await ownTextStyle(
             familyPage.getByTestId(familyId(firstFamilyTopic(D), 0)),
+            firstSentence(D, firstFamilyTopic(D)),
           );
+          // A family's sentences are the caption under their counts; the reply is text to be read:
+          // the same face and weight, and never smaller.
           expect({
-            fontSize: replyStyle.fontSize,
             fontWeight: replyStyle.fontWeight,
             fontFamily: replyStyle.fontFamily,
           }).toEqual({
-            fontSize: familyStyle.fontSize,
             fontWeight: familyStyle.fontWeight,
             fontFamily: familyStyle.fontFamily,
           });
+          expect(parseFloat(replyStyle.fontSize)).toBeGreaterThanOrEqual(
+            parseFloat(familyStyle.fontSize),
+          );
           await expectNoA11yViolations(familyPage);
         });
       } finally {
