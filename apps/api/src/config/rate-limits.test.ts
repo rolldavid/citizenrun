@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RATE_LIMIT_POLICIES } from './rate-limits.ts';
+import { DAILY_READ_LIMITS, RATE_LIMIT_POLICIES, dailyReadsOf } from './rate-limits.ts';
 
 const VISITOR_HOUR = {
   subject: 'ip',
@@ -332,5 +332,26 @@ describe('rate-limit policies', () => {
         }
       }
     }
+  });
+});
+
+describe('the daily limits on reading', () => {
+  it('hold their numbers, an account above a visitor', () => {
+    expect(DAILY_READ_LIMITS).toEqual({
+      list: { action: 'list_day', visitor: 20_000, user: 40_000 },
+      page: { action: 'page_day', visitor: 15_000, user: 30_000 },
+      zip: { action: 'zip_day', visitor: 1_000, user: 2_000 },
+    });
+  });
+
+  it('cover every policy a visitor reads the civic data under, and no other', () => {
+    const visitorPolicies = Object.entries(RATE_LIMIT_POLICIES)
+      .filter(([, rules]) => rules.some((rule) => rule.action === 'visitor_hour'))
+      .map(([name]) => name);
+    expect(visitorPolicies.length).toBeGreaterThan(0);
+    for (const name of Object.keys(RATE_LIMIT_POLICIES)) {
+      expect(dailyReadsOf(name) !== null, name).toBe(visitorPolicies.includes(name));
+    }
+    expect(dailyReadsOf(null)).toBeNull();
   });
 });

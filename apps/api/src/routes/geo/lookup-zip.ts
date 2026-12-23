@@ -47,6 +47,7 @@ export const lookupZipRoute = defineRoute({
     'account_suspended',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 

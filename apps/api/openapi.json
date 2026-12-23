@@ -21958,7 +21958,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -22071,7 +22072,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -23551,7 +23553,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -24234,7 +24237,8 @@
           "unauthenticated",
           "client_header_required",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -24371,7 +24375,8 @@
           "origin_rejected",
           "account_suspended",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -24871,7 +24876,8 @@
           "origin_rejected",
           "account_suspended",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -25119,7 +25125,8 @@
           "client_header_required",
           "unauthenticated",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -25700,7 +25707,8 @@
           "client_header_required",
           "unauthenticated",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -27454,7 +27462,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -27752,7 +27761,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -27824,7 +27834,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28209,7 +28220,8 @@
           "client_header_required",
           "area_too_large",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28505,7 +28517,8 @@
           "payload_too_large",
           "area_too_large",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28626,7 +28639,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -28950,7 +28964,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -29072,7 +29087,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -29186,7 +29202,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -29647,7 +29664,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30071,7 +30089,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30328,7 +30347,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30421,7 +30441,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -30791,7 +30812,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31028,7 +31050,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31140,7 +31163,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31435,7 +31459,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31563,7 +31588,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31704,7 +31730,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -31797,7 +31824,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32238,7 +32266,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32457,7 +32486,8 @@
         "x-errors": [
           "invalid_request",
           "not_found",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -32633,7 +32663,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33527,7 +33558,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33741,7 +33773,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -33812,7 +33845,8 @@
           "unauthenticated",
           "client_header_required",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -34361,7 +34395,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {
@@ -34700,7 +34735,8 @@
           "client_header_required",
           "not_found",
           "upgrade_required",
-          "rate_limited"
+          "rate_limited",
+          "daily_limit_reached"
         ],
         "security": [
           {

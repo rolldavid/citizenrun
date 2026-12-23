@@ -1,6 +1,8 @@
 import type { Context, Env, MiddlewareHandler } from 'hono';
 import { brandVariant, createI18n, landingPageMeta, routeClassOf } from '@citizenrun/shared';
+import { PAGE_READ_UNITS } from '../config/rate-limits.ts';
 import type { Deps } from '../deps.ts';
+import { spendDailyReads } from '../middleware/daily-reads.ts';
 import { isV1Path } from '../middleware/route-meta.ts';
 import {
   SESSION_TOKEN_PATTERN,
@@ -55,7 +57,7 @@ function shellResponse(
   c: Context<RouterEnv>,
   assets: WebAssets,
   html: string,
-  status: 200 | 404,
+  status: 200 | 404 | 429,
   extra: Readonly<Record<string, string>> = {},
 ): Response {
   return c.body(html, status, {
@@ -157,6 +159,38 @@ function publicPageOf(
   }
 }
 
+// `/office/<seg>` and `/c/<seg>`: the public pages that hold civic data.
+const CIVIC_PAGE_PATH = /^\/(office|c)\/[^/]+$/;
+
+/**
+ * The answer of a civic page once the day's reading is used up (D-1088): the plain app with status
+ * 429 and no page data, so the app says what happened and an account keeps working in it; null
+ * while the day has room. A crawler or link preview is counted like anyone: its name proves nothing.
+ */
+async function dailyLimitShell(
+  c: Context<RouterEnv>,
+  deps: Deps,
+  assets: WebAssets,
+  appName: string,
+  viewer: Viewer | null,
+): Promise<Response | null> {
+  const result = await spendDailyReads(
+    deps,
+    { userId: viewer?.userId ?? null, addrHash: c.get('addrHash') },
+    'page',
+    PAGE_READ_UNITS,
+    deps.clock.now(),
+  );
+  if (result.ok) {
+    return null;
+  }
+  c.set('errorCode', 'daily_limit_reached');
+  return shellResponse(c, assets, fillShell(assets.shell, { title: appName }), 429, {
+    'Cache-Control': 'no-store',
+    'Retry-After': String(result.retryAfterSeconds),
+  });
+}
+
 /**
  * Writes a public page's result: the page fills the shell's two markers with status 200, and
  * `X-Robots-Tag: noindex` when the page asks for it (so it holds where the environment indexes);
@@ -221,7 +255,8 @@ async function landingShell(
  * name as its title. `/explore` gets that shell with `noindex`, with or without a session.
  * A `record_page` path gets its page. The four public pages (E-WEB-15 to
  * E-WEB-18) are filled for the cookie's viewer, and `/` without a viewer is the landing page. The
- * query string never reaches `next`, and the shell sets no cookie.
+ * query string never reaches `next`, and the shell sets no cookie. An office, candidate or record
+ * page counts in the day's reading and answers 429 once that is used up.
  */
 export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
@@ -238,7 +273,14 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
     const routeClass = routeClassOf(path);
     const appName = brandVariant(deps.env.variant).displayName;
     if (routeClass === 'public' && path !== '/') {
-      const page = publicPageOf(deps, path, await viewerOf(c, deps));
+      const viewer = await viewerOf(c, deps);
+      const refusal = CIVIC_PAGE_PATH.test(path)
+        ? await dailyLimitShell(c, deps, assets, appName, viewer)
+        : null;
+      if (refusal !== null) {
+        return refusal;
+      }
+      const page = publicPageOf(deps, path, viewer);
       if (page !== null) {
         return publicPageResponse(c, assets, appName, await page);
       }
@@ -265,7 +307,11 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       return landingShell(c, deps, assets);
     }
     if (routeClass === 'record_page') {
-      return recordPageShell(c, deps, assets, appName);
+      const reader = await viewerOf(c, deps);
+      return (
+        (await dailyLimitShell(c, deps, assets, appName, reader)) ??
+        recordPageShell(c, deps, assets, appName)
+      );
     }
     if (routeClass === 'unknown' || (routeClass === 'dev' && !deps.env.devRoutes)) {
       return notFoundShell(c, assets, appName);

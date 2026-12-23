@@ -44,6 +44,7 @@ export const listOfficeDeclarationsRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 

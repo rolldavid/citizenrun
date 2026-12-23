@@ -12,6 +12,7 @@ declare module 'hono' {
     client: { value: ClientValue; raw: string } | null;
     errorCode: string | null;
     retryAfterSeconds: number | null;
+    readUnits: number; // what the answer counts for in the daily limit, 1 unless a handler says more
     viewer: Viewer | null;
     session: { id: string; expiresAt: Date; source: 'bearer' | 'cookie' } | null;
   }
@@ -29,6 +30,7 @@ export function requestVariables(deps: Deps): MiddlewareHandler<RouterEnv> {
     c.set('client', null);
     c.set('errorCode', null);
     c.set('retryAfterSeconds', null);
+    c.set('readUnits', 1);
     c.set('viewer', null);
     c.set('session', null);
     await next();

@@ -9,6 +9,7 @@ import {
 } from '@citizenrun/shared';
 import type { QueryOfficesBody } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -73,6 +74,7 @@ export const queryOfficesRoute = defineRoute({
     'area_too_large',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -100,6 +102,7 @@ export function queryOfficesHandler(deps: Deps): Handler<RouterEnv, string, Quer
         home: zip === null ? null : await zipHome(deps.db, zip),
       },
     );
+    countReadUnits(c, page.items.length);
     return respond(c, OfficeListPageSchema, page);
   };
 }

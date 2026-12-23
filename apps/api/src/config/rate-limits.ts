@@ -233,3 +233,41 @@ export const RATE_LIMIT_POLICIES = {
 } as const satisfies Readonly<Record<string, readonly RateLimitRule[]>>;
 
 export type RateLimitPolicyName = keyof typeof RATE_LIMIT_POLICIES;
+
+/** What a daily limit counts: rows of lists and search, opened pages, or ZIP codes looked up. */
+export type DailyReadKind = 'list' | 'page' | 'zip';
+
+/**
+ * How much of the civic data one address without an account, and one account, reads in a UTC day
+ * (D-1088). A visitor's numbers leave room for a hundred people behind one school or office
+ * address: about ten screens of a list, or six offices and three candidates, for each of them.
+ */
+export const DAILY_READ_LIMITS = {
+  list: { action: 'list_day', visitor: 20_000, user: 40_000 }, // one unit a row, at least one a request
+  page: { action: 'page_day', visitor: 15_000, user: 30_000 }, // PAGE_READ_UNITS a page, one a part of it
+  zip: { action: 'zip_day', visitor: 1_000, user: 2_000 }, // one unit a request
+} as const satisfies Readonly<
+  Record<DailyReadKind, { action: string; visitor: number; user: number }>
+>;
+
+/** What opening an office, a candidate, a record or a funding summary counts for. */
+export const PAGE_READ_UNITS = 5;
+
+const DAILY_READS = {
+  explore_list: 'list',
+  search: 'list',
+  civic_read: 'page',
+  'funding.read': 'page',
+  'record.read': 'page',
+  'social.publicRead': 'page',
+  'geo.zip': 'zip',
+} as const satisfies Readonly<Partial<Record<RateLimitPolicyName, DailyReadKind>>>;
+
+const DAILY_READS_BY_POLICY: ReadonlyMap<string, DailyReadKind> = new Map(
+  Object.entries(DAILY_READS),
+);
+
+/** The daily limit the routes of a policy count in; null for a policy that has none. */
+export function dailyReadsOf(policy: string | null): DailyReadKind | null {
+  return policy === null ? null : (DAILY_READS_BY_POLICY.get(policy) ?? null);
+}

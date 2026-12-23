@@ -7,6 +7,7 @@ import {
 } from '@citizenrun/shared';
 import type { SearchQuery } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -44,6 +45,7 @@ export const searchRoute = defineRoute({
     'client_header_required',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -73,6 +75,7 @@ export function searchHandler(deps: Deps): Handler<RouterEnv, string, SearchInpu
         now: deps.clock.now(),
       },
     );
+    countReadUnits(c, result.items.length);
     return respond(c, SearchResultSchema, result);
   };
 }

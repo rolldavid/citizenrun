@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared';
 import type { ListExploreQuery } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -42,6 +43,7 @@ export const listExploreRoute = defineRoute({
     'client_header_required',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -64,6 +66,7 @@ export function listExploreHandler(deps: Deps): Handler<RouterEnv, string, ListE
       limit: query.limit,
       now: deps.clock.now(),
     });
+    countReadUnits(c, page.items.length);
     return respond(c, ExploreItemPageSchema, page);
   };
 }

@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared';
 import type { QueryExploreBody } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -57,6 +58,7 @@ export const queryExploreRoute = defineRoute({
     'account_suspended',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -79,6 +81,7 @@ export function queryExploreHandler(deps: Deps): Handler<RouterEnv, string, Quer
       limit: body.limit,
       now: deps.clock.now(),
     });
+    countReadUnits(c, page.items.length);
     return respond(c, ExploreItemPageSchema, page);
   };
 }

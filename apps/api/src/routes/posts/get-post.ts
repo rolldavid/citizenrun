@@ -26,7 +26,7 @@ export const getPostRoute = defineRoute({
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'optional', public: true, rateLimit: 'social.publicRead' },
-  errors: ['invalid_request', 'not_found', 'rate_limited'],
+  errors: ['invalid_request', 'not_found', 'rate_limited', 'daily_limit_reached'],
 });
 
 type GetPostInput = {
