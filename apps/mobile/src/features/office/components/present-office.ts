@@ -2130,6 +2130,11 @@ export function presentFiling(
       t,
       ctx,
     );
+    // A window nobody knows is headed by its field's name: the tag under it says it is not known,
+    // and the block says so once.
+    if (deadline.state === 'unknown') {
+      deadline = { ...deadline, headline: deadlineLabel };
+    }
   }
 
   const electionDate = office.nextElection?.electionDate ?? null;
