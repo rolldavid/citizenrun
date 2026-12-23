@@ -217,6 +217,16 @@ describe('the phone map surface', () => {
     expect(mapProp('compass')).toBe(false);
   });
 
+  it('a passive map is given no focus, and any other map keeps it', async () => {
+    const map = await load();
+    const { unmount } = render(<map.Surface {...surfaceProps({ focusable: false })} />);
+    expect(mapProp('focusable')).toBe(false);
+    unmount();
+
+    render(<map.Surface {...surfaceProps({ focusable: true })} />);
+    expect(mapProp('focusable')).toBe(true);
+  });
+
   it('a composited surface draws through a texture view', async () => {
     const map = await load();
     const { unmount } = render(<map.Surface {...surfaceProps({ renderMode: 'composited' })} />);

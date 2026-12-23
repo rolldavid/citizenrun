@@ -245,6 +245,7 @@ overrides:
   plist@<5.0.1: ^5.0.1
 
 patchedDependencies:
+  '@maplibre/maplibre-react-native@11.5.2': e19ad730665311d8d4598043b551f7c334662acc0cd179e003fdcf2edccd0494
   domutils@3.2.2: 3ead42f0a32ece2af973d71e775481f5f3a01a2c44fe2242ae1e469fb2c8b342
 
 importers:
@@ -419,7 +420,7 @@ importers:
         version: 7.1.2
       '@maplibre/maplibre-react-native':
         specifier: ~11.5.2
-        version: 11.5.2(@types/geojson@7946.0.16)(@types/react@19.3.0)(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.13(supports-color@7.2.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@7.2.0))(react@19.3.0)
+        version: 11.5.2(patch_hash=e19ad730665311d8d4598043b551f7c334662acc0cd179e003fdcf2edccd0494)(@types/geojson@7946.0.16)(@types/react@19.3.0)(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.13(supports-color@7.2.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@7.2.0))(react@19.3.0)
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -10172,7 +10173,7 @@ snapshots:
       quickselect: 3.0.0
       tinyqueue: 3.0.0
 
-  '@maplibre/maplibre-react-native@11.5.2(@types/geojson@7946.0.16)(@types/react@19.3.0)(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.13(supports-color@7.2.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@7.2.0))(react@19.3.0)':
+  '@maplibre/maplibre-react-native@11.5.2(patch_hash=e19ad730665311d8d4598043b551f7c334662acc0cd179e003fdcf2edccd0494)(@types/geojson@7946.0.16)(@types/react@19.3.0)(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.13(supports-color@7.2.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@7.2.0))(react@19.3.0)':
     dependencies:
       '@maplibre/maplibre-gl-style-spec': 26.4.4
       '@turf/distance': 7.4.0

@@ -1,0 +1,59 @@
+diff --git a/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt b/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
+index b088909a48c4265219e4e95c529f6c0a63ae7e11..8b5fdb1ff390d2305f056937419580f0dc478e44 100644
+--- a/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
++++ b/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapView.kt
+@@ -118,6 +118,28 @@ open class MLRNMapView(
+         options = null,
+     )
+ 
++    private var takesFocus = true
++
++    /**
++     * The SDK makes the view focusable once its surface exists, and Android then gives it the focus
++     * when nothing else holds it and the last input was a key, which scrolls the page to the map.
++     * A map with `focusable={false}` stays out of the focus order.
++     */
++    fun setReactFocusable(value: Boolean) {
++        takesFocus = value
++        if (!value) {
++            isFocusable = false
++        }
++    }
++
++    override fun setFocusable(focusable: Boolean) {
++        super.setFocusable(focusable && takesFocus)
++    }
++
++    override fun setFocusableInTouchMode(focusableInTouchMode: Boolean) {
++        super.setFocusableInTouchMode(focusableInTouchMode && takesFocus)
++    }
++
+     private val handler: Handler
+     private var lifeCycleListener: LifecycleEventListener? = null
+     private var paused = false
+diff --git a/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt b/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
+index 2179f0b9b5373a2eacd4aa6c18342e04e22d6f36..7e7a573701b3449c2ed7ee759139dc4994b469ac 100644
+--- a/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
++++ b/android/src/main/java/org/maplibre/reactnative/components/mapview/MLRNMapViewManager.kt
+@@ -21,7 +21,20 @@ open class MLRNMapViewManager(
+ ) : ViewGroupManager<MLRNMapView>(context),
+     MLRNMapViewManagerInterface<MLRNMapView> {
+     private val delegate: MLRNMapViewManagerDelegate<MLRNMapView, MLRNMapViewManager> =
+-        MLRNMapViewManagerDelegate(this)
++        object : MLRNMapViewManagerDelegate<MLRNMapView, MLRNMapViewManager>(this) {
++            // React Native sends `focusable` to every view, and only its own view manager reads it.
++            override fun setProperty(
++                view: MLRNMapView,
++                propName: String,
++                value: Any?,
++            ) {
++                if (propName == "focusable") {
++                    view.setReactFocusable(value as? Boolean ?: true)
++                } else {
++                    super.setProperty(view, propName, value)
++                }
++            }
++        }
+ 
+     override fun getDelegate(): ViewManagerDelegate<MLRNMapView> = delegate
+ 

@@ -63,7 +63,10 @@ engineStrict: true
 # release; the 4 line breaks both. The patch brings 4.1's linear removeSubsets() and its outermost-items getFeed() to
 # 3.2.2, so neither advisory applies here. Remove the patch and both audit entries once cheerio and css-select accept
 # domutils 4.
+# MapLibre's Android view takes the focus whatever `focusable` says, and the page scrolls to it; the patch reads the
+# prop. Remove it once the library does.
 patchedDependencies:
+  '@maplibre/maplibre-react-native@11.5.2': patches/@maplibre__maplibre-react-native@11.5.2.patch
   domutils@3.2.2: patches/domutils@3.2.2.patch
 
 auditConfig:

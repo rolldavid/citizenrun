@@ -99,7 +99,7 @@ export type MapSurfaceProps = {
   attributionPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   /** Web: the attribution control starts collapsed. Phones ignore it. */
   attributionCompact: boolean;
-  /** A passive preview is inside a labelled button and adds no keyboard stop. */
+  /** A passive preview is inside a labelled button and adds no keyboard stop, on the web or on Android. */
   focusable: boolean;
   /** False when the caller draws the credit outside the map. */
   attributionButton: boolean;

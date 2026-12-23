@@ -284,6 +284,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     maxZoom,
     attributionPosition,
     attributionButton,
+    focusable,
     handleRef,
     accessibilityLabel,
     testID,
@@ -495,6 +496,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         mapStyle={styleUrl}
         touchRotate={false}
         touchPitch={false}
+        // Android gives a focusable map the focus when a key was the last input, and the page scrolls to it.
+        focusable={focusable}
         attribution={attributionButton}
         attributionPosition={ornamentPosition(attributionPosition)}
         logo={false}
