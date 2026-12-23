@@ -216,7 +216,7 @@ function publicPageResponse(
       return shellResponse(
         c,
         assets,
-        fillShellParts(assets.shell, result.head, result.body),
+        fillShellParts(assets.shell, result.head, result.body, result.heroImage),
         200,
         result.noindexHeader ? { 'X-Robots-Tag': 'noindex' } : {},
       );

@@ -33,6 +33,7 @@ import {
   NO_CATEGORY,
   countColumnReadable,
   organisationProposal,
+  safeOrganisationName,
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
@@ -613,8 +614,7 @@ export function parseTxContribution(
   }
   let organisationName: string | null = null;
   if (category === 'organisation') {
-    const name = (read['contributorNameOrganization'] ?? '').trim();
-    organisationName = name === '' ? null : name;
+    organisationName = safeOrganisationName(read['contributorNameOrganization'] ?? '');
   }
   return {
     kind: 'named',
@@ -1861,8 +1861,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
               }
               let organisationName: string | null = null;
               if (category === 'organisation') {
-                const orgName = (record[idxOrg] ?? '').trim();
-                organisationName = orgName === '' ? null : orgName;
+                organisationName = safeOrganisationName(record[idxOrg] ?? '');
               }
               for (const target of matched) {
                 target.rowsRead += 1;

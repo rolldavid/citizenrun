@@ -59,6 +59,7 @@ describe('the Explore fixtures', () => {
         'exploreSearchLoading',
         'exploreFiltersOpen',
         'exploreAllUnknown',
+        'exploreLongText',
         'exploreError',
         'exploreOffline',
         'exploreStale',

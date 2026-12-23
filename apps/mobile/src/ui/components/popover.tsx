@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ComponentRef, JSX, ReactNode, RefObject } from 'react';
 import { Modal, Pressable as NativePressable, ScrollView, View } from 'react-native';
-import type { HostInstance, ViewStyle } from 'react-native';
+import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
@@ -14,6 +15,8 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
 import { usePresence } from './dialog';
+import { passFocusIntoFrame, tabStopsOf, wrapTab } from './dialog-focus';
+import { isElement } from './focus-rest';
 import { placePopover } from './popover-placement';
 import type { PopoverPlacement, Rect } from './popover-placement';
 
@@ -101,6 +104,36 @@ const PADDED: ViewStyle = { padding: space.x6 };
 // Takes no room and draws no ring: it only gives focus somewhere to stand.
 const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
+/** The surface as the page holds it: the first view of the popover's window. Null on a phone. */
+function surfaceIn(host: unknown): HTMLElement | null {
+  if (!isElement(host)) {
+    return null;
+  }
+  const first = host.firstElementChild;
+  return isElement(first) ? first : null;
+}
+
+/**
+ * A browser lets a script give the focus to a box that scrolls, and the window gives a focus it
+ * wraps to the first view that takes one: over a list too long for the window, that is the box that
+ * scrolls its rows, which is no stop, has no name and draws no ring. The focus goes on from it to
+ * the first stop of the popover. A phone's view is no element, and nothing here does a thing.
+ */
+function passOnFromScroller(surface: unknown, target: unknown): void {
+  if (!isElement(surface) || !isElement(target)) {
+    return;
+  }
+  // A control, and a view the app gave the focus to, say so themselves.
+  if (target.hasAttribute('tabindex') || target.hasAttribute('role') || target.tabIndex >= 0) {
+    return;
+  }
+  // After the window has finished placing the focus: it reads where the focus is as it goes.
+  queueMicrotask(() => {
+    const first = tabStopsOf(surface).find((stop) => stop !== target);
+    first?.focus();
+  });
+}
+
 /**
  * C-Popover: a small surface beside the control that opened it. `surface` with the overlay shadow,
  * rounded as a card, or as a control where it holds a list of rows; no rule, no arrow and no
@@ -130,6 +163,45 @@ export function Popover({
   const [wasOpen, setWasOpen] = useState(open);
   useOnePopover(open, onClose);
   const layer = useShortcutLayer(open);
+  // A popover that holds no control holds the focus itself, with the ring of any stop (DS-focus).
+  const [holdsFocus, setHoldsFocus] = useState(false);
+  const windowRef = useRef<ViewInstance | null>(null);
+  const holdWindow = useCallback((root: ViewInstance | null) => {
+    windowRef.current = root;
+    const host: unknown = root;
+    if (!isElement(host)) {
+      return () => undefined;
+    }
+    // With no control to go to, Tab would leave for the views that only hold the focus.
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) {
+        return;
+      }
+      const surface = surfaceIn(host);
+      if (surface !== null && tabStopsOf(host).length === 0 && wrapTab(host, surface, false)) {
+        event.preventDefault();
+      }
+    };
+    host.addEventListener('keydown', onKey);
+    return () => {
+      host.removeEventListener('keydown', onKey);
+      windowRef.current = null;
+    };
+  }, []);
+  // The window gives a focus it wraps to the last view that takes one, which is the backdrop: the
+  // keyboard never stops there, so the focus goes on to the last stop of the popover.
+  const onBackdropFocus = (): void => {
+    const surface = surfaceIn(windowRef.current);
+    if (surface === null) {
+      return;
+    }
+    // After the window has finished placing the focus: it reads where the focus is as it goes.
+    queueMicrotask(() => {
+      if (surface.ownerDocument.activeElement !== surface) {
+        passFocusIntoFrame(surface);
+      }
+    });
+  };
 
   // Each opening measures its anchor again: the page may have moved it since the last one.
   if (open !== wasOpen) {
@@ -188,7 +260,7 @@ export function Popover({
           measureAnchor(anchor, setAnchorRect);
         }}
       >
-        <View style={ROOT}>
+        <View ref={holdWindow} style={ROOT}>
           {/* The surface comes first, so focus starts inside it. */}
           <Animated.View
             role="dialog"
@@ -197,8 +269,19 @@ export function Popover({
             accessibilityViewIsModal={true}
             onAccessibilityEscape={onClose}
             testID={testID}
+            onFocus={(event) => {
+              if (event.target === event.currentTarget) {
+                setHoldsFocus(true);
+              } else {
+                passOnFromScroller(event.currentTarget, event.target);
+              }
+            }}
+            onBlur={(event) => {
+              if (event.target === event.currentTarget) setHoldsFocus(false);
+            }}
             style={[
               SURFACE,
+              holdsFocus ? focusRingStyle(theme, radius.none) : null,
               {
                 backgroundColor: theme.color.surface,
                 // A box of text is a card; a list of rows takes the control radius.
@@ -242,7 +325,11 @@ export function Popover({
             tabIndex={-1}
             testID={`${testID}-backdrop`}
             style={BACKDROP}
-            onPress={onClose}
+            onFocus={onBackdropFocus}
+            // The caller's function takes nothing: the press event stays here.
+            onPress={() => {
+              onClose();
+            }}
           />
         </View>
       </Modal>

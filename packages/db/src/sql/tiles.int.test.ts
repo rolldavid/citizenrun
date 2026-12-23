@@ -187,6 +187,9 @@ describe('L-tile-districts', () => {
     expect(rowOf(rows, world.districts.county.tileId)).toEqual({
       district_id: world.districts.county.id,
       name: 'Fixture County District',
+      kind: 'other',
+      st: 'ZZ',
+      'n:rent-housing': 1,
       n: 1,
       o: 1,
       e: 1,
@@ -204,6 +207,8 @@ describe('L-tile-districts', () => {
     expect(rowOf(rows, world.districts.village.tileId)).toEqual({
       district_id: world.districts.village.id,
       name: 'Fixture Village District',
+      kind: 'other',
+      st: 'ZZ',
       n: 1,
     });
   });
@@ -213,6 +218,8 @@ describe('L-tile-districts', () => {
     expect(rowOf(rows, world.districts.state.tileId)).toEqual({
       district_id: world.districts.state.id,
       name: 'Fixture State District',
+      kind: 'other',
+      st: 'ZZ',
       n: 0,
     });
   });
@@ -222,6 +229,8 @@ describe('L-tile-districts', () => {
     expect(rowOf(rows, world.districts.township.tileId)).toEqual({
       district_id: world.districts.township.id,
       name: 'Fixture Township District',
+      kind: 'other',
+      st: 'ZZ',
       n: 1,
       d: 20850,
     });
@@ -232,6 +241,10 @@ describe('L-tile-districts', () => {
     expect(rowOf(rows, world.districts.city.tileId)).toEqual({
       district_id: world.districts.city.id,
       name: 'Fixture City District',
+      kind: 'other',
+      st: 'ZZ',
+      'n:wages-workers': 1,
+      'n:rent-housing': 1,
       n: 1,
       o: 3,
       e: 3,
@@ -320,6 +333,7 @@ describe('L-tile-offices', () => {
     );
     expect(county).toEqual({
       cluster: false,
+      st: 'ZZ',
       district_id: world.districts.county.id,
       level: 'county',
       count: 2,
@@ -341,6 +355,7 @@ describe('L-tile-offices', () => {
     const city = rowOf(await officeRows(world.labelPoints.city, 13), world.districts.city.tileId);
     expect(city).toEqual({
       cluster: false,
+      st: 'ZZ',
       district_id: world.districts.city.id,
       level: 'local',
       count: 1,
@@ -369,6 +384,7 @@ describe('L-tile-offices', () => {
     );
     expect(village).toEqual({
       cluster: false,
+      st: 'ZZ',
       district_id: world.districts.village.id,
       level: 'local',
       count: 1,

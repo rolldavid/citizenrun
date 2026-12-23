@@ -6313,6 +6313,54 @@
               "dark"
             ]
           },
+          "baseStyles": {
+            "type": "object",
+            "properties": {
+              "light": {
+                "type": "string",
+                "format": "uri"
+              },
+              "dark": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "light",
+              "dark"
+            ]
+          },
+          "filterKeys": {
+            "type": "object",
+            "properties": {
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 31
+              },
+              "profiles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 5000
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20000
+              }
+            },
+            "required": [
+              "issues",
+              "profiles",
+              "days"
+            ]
+          },
           "sources": {
             "type": "array",
             "items": {
@@ -6326,7 +6374,9 @@
                   "enum": [
                     "offices",
                     "districts",
-                    "mask"
+                    "mask",
+                    "precincts",
+                    "labels"
                   ]
                 },
                 "level": {
@@ -6364,7 +6414,9 @@
                 "maxzoom",
                 "tiles"
               ]
-            }
+            },
+            "minItems": 6,
+            "maxItems": 9
           },
           "clusterBelowZoom": {
             "type": "integer"
@@ -6455,6 +6507,86 @@
           "sources",
           "clusterBelowZoom",
           "legend"
+        ]
+      },
+      "MapPlace": {
+        "type": "object",
+        "properties": {
+          "district": {
+            "$ref": "#/components/schemas/DistrictRef"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "state",
+              "county",
+              "city",
+              "township",
+              "other"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "$ref": "#/components/schemas/Level"
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "approximate": {
+                  "type": "integer"
+                },
+                "types": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "officeTypeId": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer"
+                      },
+                      "approximate": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "officeTypeId",
+                      "count",
+                      "approximate"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "level",
+                "count",
+                "approximate",
+                "types"
+              ]
+            }
+          }
+        },
+        "required": [
+          "district",
+          "kind",
+          "state",
+          "complete",
+          "total",
+          "groups"
         ]
       },
       "MarkConversationReadBody": {
@@ -25258,6 +25390,214 @@
         }
       }
     },
+    "/v1/map/places/{districtId}": {
+      "get": {
+        "operationId": "getMapPlace",
+        "tags": [
+          "map"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "explore_list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "districtId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$"
+            },
+            "required": false,
+            "name": "issue",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(local|county|state|federal|special)(,(local|county|state|federal|special)){0,4}$"
+            },
+            "required": false,
+            "name": "level",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$"
+            },
+            "required": false,
+            "name": "officeType",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(state|county|city|township|school_district|special_district|coop|party|nation)(,(state|county|city|township|school_district|special_district|coop|party|nation)){0,7}$"
+            },
+            "required": false,
+            "name": "jurisdictionKind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "required": false,
+            "name": "minPay",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "fitsDayJob",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 80
+            },
+            "required": false,
+            "name": "maxHours",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 365
+            },
+            "required": false,
+            "name": "deadlineWithin",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "minImpact",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "required": false,
+            "name": "minEase",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The place, and its offices by level: its own, those inside it and those of the districts that overlap it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapPlace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such district.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -28279,6 +28619,15 @@
             },
             "required": false,
             "name": "includeContained",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "name": "place",
             "in": "query"
           },
           {

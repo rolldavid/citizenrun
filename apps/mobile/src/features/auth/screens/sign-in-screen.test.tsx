@@ -137,7 +137,7 @@ describe('SignInScreenView', () => {
       [820, 1180],
       [1440, 900],
     ] as const)('at %i by %i', (width, height) => {
-      expect(Object.keys(FIXTURES)).toHaveLength(23);
+      expect(Object.keys(FIXTURES)).toHaveLength(24);
       setViewport(width, height);
       for (const [name, vm] of Object.entries(FIXTURES)) {
         for (const theme of ['light', 'dark'] as const) {

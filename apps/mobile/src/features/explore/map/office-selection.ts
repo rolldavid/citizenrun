@@ -15,12 +15,14 @@ export function selectionForOffice(
   seq: number,
 ): { selection: MapSelection; cameraRequest: MapCameraRequest | null; level: MapLevel | null } {
   const { district, outline } = office;
+  // A special district's tiles start at a high zoom: its outline is drawn from the office's own.
   const drawnByTiles = district.geometryQuality === 'exact' && district.level !== 'special';
   const selection: MapSelection = {
     kind: 'district',
     districtId: district.id,
     tileId: district.tileId,
     level: district.level,
+    districtKind: null,
     name: district.name,
     officeCount: null,
     outline: drawnByTiles ? null : outline,

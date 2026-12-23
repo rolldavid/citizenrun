@@ -18,6 +18,8 @@ import { HeroSourceScope, HeroSourceView, useHeroSource } from './source';
 import { HeroPage, HeroTarget, useHeroBack } from './target';
 import type {
   Frame,
+  HeroHistoryStep,
+  HeroKind,
   HeroSourceBinding,
   HeroViewTransitionOutcome,
   HeroViewTransitionRequest,
@@ -98,6 +100,25 @@ const HERO: Frame = { x: 0, y: 48, width: 390, height: 231 };
 
 const push = vi.fn<(href: string) => void>();
 const release = vi.fn<(href: string) => void>();
+const preload = vi.fn<(kind: HeroKind) => void>();
+/** The listeners of the browser's history, as PM-links keeps them. */
+const historyListeners = new Set<(step: HeroHistoryStep) => boolean>();
+function subscribeHistoryStep(listener: (step: HeroHistoryStep) => boolean): () => void {
+  historyListeners.add(listener);
+  return () => {
+    historyListeners.delete(listener);
+  };
+}
+/** The browser went a step through its history and the address shows `pathname`; true when the step was held. */
+function historyStep(pathname: string, proceed: () => void): boolean {
+  let held = false;
+  act(() => {
+    for (const listener of [...historyListeners]) {
+      held = listener({ pathname, proceed }) || held;
+    }
+  });
+  return held;
+}
 const onBack = vi.fn<() => void>();
 const onGrant = vi.fn<() => void>();
 const runViewTransition =
@@ -182,6 +203,8 @@ function Harness(props: HarnessProps): JSX.Element {
       <HeroTransitionProvider
         push={push}
         release={release}
+        preload={preload}
+        subscribeHistoryStep={subscribeHistoryStep}
         pathname={pathname}
         viewTransitionsSupported={viewTransitions}
         runViewTransition={runViewTransition}
@@ -321,6 +344,7 @@ beforeEach(() => {
     overlayDrawnAtPush.push(find('transition.overlay') !== null);
   });
   release.mockReset();
+  preload.mockReset();
   onBack.mockReset();
   onGrant.mockReset();
   runViewTransition.mockReset();
@@ -503,6 +527,124 @@ describe('HeroTransitionProvider', () => {
     });
     expect(runtime().getState().records).toEqual([]);
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("the browser's Back goes the way home of a View Transition", async () => {
+    runViewTransition.mockImplementation(async (request) => {
+      await request.update();
+      return 'transitioned';
+    });
+    const view = render(<Harness viewTransitions />);
+    placeAt('fixture.card-hero', CARD);
+    pressCard();
+    view.rerender(<Harness viewTransitions pathname={OFFICE} page />);
+    placeAt('fixture.hero', HERO);
+    settle();
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(runtime().getState().records).toMatchObject([{ phase: 'landed', reversible: true }]);
+
+    let settleBack: (outcome: HeroViewTransitionOutcome) => void = () => undefined;
+    runViewTransition.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          settleBack = resolve;
+        }),
+    );
+    const proceed = vi.fn<() => void>();
+    // A step to some other entry of the history is the router's alone.
+    expect(historyStep('/explore', proceed)).toBe(false);
+    expect(runViewTransition).toHaveBeenCalledTimes(1);
+
+    // Back to where the card was pressed: the step is held, and the hero is what goes home.
+    const hero = byTestId('fixture.hero');
+    expect(historyStep('/', proceed)).toBe(true);
+    expect(runViewTransition).toHaveBeenCalledTimes(2);
+    const request = runViewTransition.mock.calls[1]?.[0];
+    if (request === undefined) throw new Error('no request was made');
+    expect(request.source).toBe(hero);
+    expect(proceed).not.toHaveBeenCalled();
+    // The page's own back has nothing to do with it.
+    expect(onBack).not.toHaveBeenCalled();
+    // The step the router's own back makes while the page is on its way is not held.
+    expect(historyStep('/', proceed)).toBe(false);
+
+    let returned: Promise<unknown> = Promise.resolve();
+    act(() => {
+      returned = request.update();
+    });
+    // The router hears of the step inside the transition's update, once.
+    expect(proceed).toHaveBeenCalledTimes(1);
+    view.rerender(<Harness viewTransitions />);
+    await expect(returned).resolves.toBe(byTestId('fixture.card-hero'));
+    await act(async () => {
+      settleBack('transitioned');
+      await Promise.resolve();
+    });
+    expect(runtime().getState().records).toEqual([]);
+    expect(proceed).toHaveBeenCalledTimes(1);
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
+  it("the browser's Back is the router's alone where no View Transition can take it", () => {
+    const proceed = vi.fn<() => void>();
+    // No transition at all.
+    const none = render(<Harness />);
+    expect(historyStep('/', proceed)).toBe(false);
+    none.unmount();
+
+    // The overlay's transition, landed: the browser's Back is a plain step.
+    const view = render(<Harness />);
+    toLanded(view);
+    expect(historyStep('/', proceed)).toBe(false);
+    expect(runtime().getState().records).toMatchObject([{ phase: 'landed' }]);
+    view.unmount();
+
+    // Reduced motion: the page crossfaded in, and leaves with the router.
+    const reduced = render(<Harness viewTransitions reducedMotion />);
+    placeAt('fixture.card-hero', CARD);
+    pressCard();
+    reduced.rerender(<Harness viewTransitions reducedMotion pathname={OFFICE} page />);
+    settle();
+    expect(historyStep('/', proceed)).toBe(false);
+    reduced.unmount();
+    expect(proceed).not.toHaveBeenCalled();
+    expect(runViewTransition).not.toHaveBeenCalled();
+    // Gone with its provider.
+    expect(historyListeners.size).toBe(0);
+  });
+
+  it("a browser's Back whose transition never runs still reaches the router", async () => {
+    runViewTransition.mockImplementation(async (request) => {
+      await request.update();
+      return 'transitioned';
+    });
+    const view = render(<Harness viewTransitions />);
+    placeAt('fixture.card-hero', CARD);
+    pressCard();
+    view.rerender(<Harness viewTransitions pathname={OFFICE} page />);
+    placeAt('fixture.hero', HERO);
+    settle();
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // The browser refuses the transition before its update runs.
+    runViewTransition.mockRejectedValue(new Error('refused'));
+    const refused = vi.fn<() => void>();
+    let held = false;
+    await act(async () => {
+      for (const listener of [...historyListeners]) {
+        held = listener({ pathname: '/', proceed: refused }) || held;
+      }
+      await Promise.resolve();
+    });
+    expect(held).toBe(true);
+    expect(refused).toHaveBeenCalledTimes(1);
+    expect(runtime().getState().records).toEqual([]);
   });
 
   it('a transition the browser refuses still navigates', async () => {
@@ -1010,6 +1152,171 @@ describe('HeroTransitionProvider', () => {
       vi.advanceTimersByTime(1000);
     });
     expect(release).not.toHaveBeenCalled();
+  });
+
+  it('a source asks for the code of its page as it is drawn, before any press', () => {
+    const view = render(<Harness />);
+    expect(preload.mock.calls).toEqual([['cardToPage']]);
+    expect(push).not.toHaveBeenCalled();
+
+    // Drawn again, it asks again: the root layout loads nothing twice.
+    view.rerender(<Harness source={false} />);
+    view.rerender(<Harness />);
+    expect(preload.mock.calls).toEqual([['cardToPage'], ['cardToPage']]);
+
+    // A press asks for nothing more, and is the same transition.
+    toPushed();
+    expect(preload).toHaveBeenCalledTimes(2);
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it('no source, no code asked for', () => {
+    render(<Harness source={false} />);
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(preload).not.toHaveBeenCalled();
+  });
+
+  it('a path that never arrives gives the transition up, and the next press is taken', () => {
+    render(<Harness />);
+    toPushed();
+    expect(push).toHaveBeenCalledTimes(1);
+    // The router never shows the page. While the record waits, a second press starts nothing.
+    expect(pressCard()).toBe(true);
+    settle();
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(runtime().getState().records).toMatchObject([{ id: 1, phase: 'waiting' }]);
+
+    // Ten waits after the push it gives way: the copy fades and the route's mark is dropped.
+    act(() => {
+      vi.advanceTimersByTime(10 * motion.duration.cardToPage - 3);
+    });
+    expect(runtime().getState().records).toMatchObject([{ id: 1, phase: 'waiting' }]);
+    expect(release).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(3);
+    });
+    expect(runtime().getState().records).toEqual([]);
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledWith(OFFICE);
+    expect(last(overlayFades())).toMatchObject({ to: 0, duration: 'fade' });
+    act(() => {
+      last(overlayFades()).onDone?.(true);
+    });
+    expect(find('transition.overlay')).toBeNull();
+
+    // The next press is a transition again.
+    pressCard();
+    settle();
+    expect(push).toHaveBeenCalledTimes(2);
+    expect(runtime().getState().records).toMatchObject([{ id: 2, phase: 'waiting' }]);
+  });
+
+  it('a source that never answers its measurement still opens its page', () => {
+    render(<Harness />);
+    // The card's view never answers: the press is taken, and nothing is pushed.
+    const card = byTestId('fixture.card-hero');
+    const measure = vi.spyOn(card, 'getBoundingClientRect').mockImplementation(() => {
+      throw new Error('the view is gone');
+    });
+    act(() => {
+      handles.binding?.open();
+      try {
+        vi.advanceTimersByTime(1);
+      } catch {
+        // the measurement failed inside its own turn, as a view that left does
+      }
+    });
+    measure.mockRestore();
+    expect(push).not.toHaveBeenCalled();
+    expect(runtime().getState().records).toMatchObject([{ phase: 'measuring', mode: 'overlay' }]);
+
+    act(() => {
+      vi.advanceTimersByTime(10 * motion.duration.cardToPage);
+    });
+    // The page is not lost: it opens as any page does, and its route's mark is dropped.
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith(OFFICE);
+    expect(release).toHaveBeenCalledTimes(1);
+    expect(release).toHaveBeenCalledWith(OFFICE);
+    expect(runtime().getState().records).toEqual([]);
+    expect(find('transition.overlay')).toBeNull();
+  });
+
+  it('a web transition that never settles still navigates, and gives way', async () => {
+    // The platform call never runs the update and never answers.
+    runViewTransition.mockImplementation(() => new Promise(() => undefined));
+    render(<Harness viewTransitions />);
+    placeAt('fixture.card-hero', CARD);
+    pressCard();
+    expect(push).not.toHaveBeenCalled();
+    expect(runtime().getState().records).toMatchObject([{ phase: 'waiting' }]);
+    // Every later press is dropped while it stands.
+    pressCard();
+    expect(runViewTransition).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      vi.advanceTimersByTime(10 * motion.duration.cardToPage);
+    });
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledWith(OFFICE);
+    expect(release).toHaveBeenCalledWith(OFFICE);
+    expect(runtime().getState().records).toEqual([]);
+
+    // The next press asks for a transition again.
+    runViewTransition.mockImplementation(async (request) => {
+      await request.update();
+      return 'transitioned';
+    });
+    pressCard();
+    expect(runViewTransition).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(push).toHaveBeenCalledTimes(2);
+  });
+
+  it('a way back that never ends lets the page leave', async () => {
+    runViewTransition.mockImplementation(async (request) => {
+      await request.update();
+      return 'transitioned';
+    });
+    const view = render(<Harness viewTransitions />);
+    placeAt('fixture.card-hero', CARD);
+    pressCard();
+    view.rerender(<Harness viewTransitions pathname={OFFICE} page />);
+    placeAt('fixture.hero', HERO);
+    settle();
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(runtime().getState().records).toMatchObject([{ phase: 'landed' }]);
+
+    // The way back's transition never runs its update and never answers.
+    runViewTransition.mockImplementation(() => new Promise(() => undefined));
+    pressBack();
+    expect(onBack).not.toHaveBeenCalled();
+    // A second press while it stands does nothing.
+    pressBack();
+    expect(runViewTransition).toHaveBeenCalledTimes(2);
+    act(() => {
+      vi.advanceTimersByTime(10 * motion.duration.cardToPage);
+    });
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(runtime().getState().records).toEqual([]);
+  });
+
+  it('a transition that takes its turn in time is never told it stalled', () => {
+    const view = render(<Harness />);
+    toLanded(view);
+    act(() => {
+      vi.advanceTimersByTime(20 * motion.duration.cardToPage);
+    });
+    expect(runtime().getState().records).toMatchObject([{ phase: 'landed', reversible: true }]);
+    expect(release).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledTimes(1);
   });
 
   it('a hero that is not ready holds the overlay until it is', () => {

@@ -12,6 +12,7 @@ import type {
 } from '@citizenrun/shared';
 
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_BELL_ID,
   FIXTURE_CRUZ_PERSON_ID,
@@ -32,6 +33,8 @@ import type {
   ExploreCell,
   ExploreMap,
   ExploreMapSheet,
+  ExplorePlace,
+  ExplorePlaceGroup,
   ExploreReadyData,
   ExploreSearch,
   ExploreViewModel,
@@ -339,21 +342,27 @@ const STATE_BOX: MapProps['sessionViewport'] = {
 const MAP_PROPS: MapProps = {
   meta: FIXTURE_LIVE_MAP_META,
   coverage: FIXTURE_LIVE_COVERAGE,
-  issues: ISSUES,
   officeTypes: [],
-  viewerIssueIds: VIEWER_ISSUE_IDS,
-  viewerDistricts: [],
   homeBounds: null,
   sessionViewport: STATE_BOX,
   level: 'county',
-  colorBy: { issueId: null, metric: 'opportunity' },
+  filter: {
+    issueId: null,
+    level: null,
+    minPayCents: null,
+    fitsDayJob: false,
+    maxHours: null,
+    minEase: null,
+    deadlineWithin: null,
+  },
+  impactFilterSet: false,
+  myIssuesSet: false,
   selection: null,
   highlight: null,
   cameraRequest: null,
   isOffline: false,
   firstOpenSequence: false,
   onLevelChange: noop,
-  onMetricChange: noop,
   onSelectionChange: noop,
   onNearMe: noop,
   onViewportChange: noop,
@@ -439,6 +448,7 @@ const SELECTION: MapSelection = {
   districtId: '01890000-0000-7000-8000-000000000421',
   tileId: 4001,
   level: 'county',
+  districtKind: 'county',
   name: 'Fixture County',
   officeCount: 6,
   outline: null,
@@ -446,6 +456,8 @@ const SELECTION: MapSelection = {
 
 const SHEET: ExploreMapSheet = {
   place: { name: 'Fixture County', officeCount: 6, position: 1, of: 6 },
+  byLevel: null,
+  filtered: false,
   offices: {
     items: FIXTURE_EXPLORE_OFFICES.slice(0, 6).map(entryOf),
     status: 'end',
@@ -453,9 +465,56 @@ const SHEET: ExploreMapSheet = {
     onRetryMore: noop,
   },
   errorCode: null,
+  onRetry: noop,
   onSwipePlace: noop,
   onHoverOffice: noop,
   onClose: noop,
+};
+
+/** One level's group of the county's panel: closed, with no row read. */
+function groupOf(level: ExplorePlaceGroup['level'], count: number): ExplorePlaceGroup {
+  return {
+    level,
+    count,
+    approximate: 0,
+    open: false,
+    offices: [],
+    loading: false,
+    failed: false,
+    more: null,
+    onToggle: noop,
+    onMore: noop,
+    onRetry: noop,
+  };
+}
+
+/**
+ * The county's offices by level (D-1087): its own level first and open on its first three rows,
+ * then the levels inside it, then the levels it lies in.
+ */
+const BY_LEVEL: ExplorePlace = {
+  status: 'ready',
+  errorCode: null,
+  onRetry: noop,
+  level: 'county',
+  total: 19,
+  complete: true,
+  groups: [
+    {
+      ...groupOf('county', 6),
+      open: true,
+      offices: FIXTURE_EXPLORE_OFFICES.slice(0, 3).map(entryOf),
+      more: 'all',
+    },
+    {
+      ...groupOf('local', 2),
+      open: true,
+      offices: FIXTURE_EXPLORE_OFFICES.slice(3, 5).map(entryOf),
+    },
+    groupOf('special', 4),
+    groupOf('state', 5),
+    groupOf('federal', 2),
+  ],
 };
 
 /** A county selected, with its sheet changed as given. */
@@ -529,14 +588,25 @@ export const exploreMapLoading = ready(
 
 export const exploreMap = ready(mapData({})) satisfies ExploreViewModel;
 
-export const exploreMapSelected = ready(selectedData()) satisfies ExploreViewModel;
-
-export const exploreMapSheetLoading = ready(
-  selectedData({ offices: { ...NO_ROWS, status: 'loading' } }),
+export const exploreMapSelected = ready(
+  selectedData({ byLevel: BY_LEVEL }),
 ) satisfies ExploreViewModel;
 
+export const exploreMapSheetLoading = ready(
+  selectedData({
+    byLevel: { ...BY_LEVEL, status: 'loading', level: null, total: 0, groups: [] },
+    offices: { ...NO_ROWS, status: 'loading' },
+  }),
+) satisfies ExploreViewModel;
+
+// The filters leave the county no office: the panel says so, and the map shows no pin there.
 export const exploreMapSheetEmpty = ready(
-  selectedData({ offices: NO_ROWS, errorCode: null }),
+  selectedData({
+    byLevel: { ...BY_LEVEL, total: 0, groups: [] },
+    filtered: true,
+    offices: NO_ROWS,
+    errorCode: null,
+  }),
 ) satisfies ExploreViewModel;
 
 export const exploreMapSheetTooLarge = ready(
@@ -615,6 +685,84 @@ export const exploreFiltersOpen = ready({
 export const exploreAllUnknown = ready({
   ...GRID_DATA,
   grid: { ...GRID_DATA.grid, items: cellsOf(ALL_UNKNOWN) },
+}) satisfies ExploreViewModel;
+
+// exploreGrid with every name, caption and figure at its longest.
+
+/** A figure at its longest where the office has one; a value not known stays not known. */
+function longFigure(value: number | null, long: number): number | null {
+  return value === null ? null : long;
+}
+
+/** The office with every name and figure a card draws of it at its longest. */
+function longOffice(office: OfficeSummary): OfficeSummary {
+  return {
+    ...office,
+    title: LONG_TEXT.officeTitle,
+    jurisdiction: { ...office.jurisdiction, name: LONG_TEXT.placeName },
+    district: { ...office.district, name: LONG_TEXT.placeName },
+    payAnnualCents: longFigure(office.payAnnualCents, LONG_NUMBERS.moneyCents),
+    payAmountCents: longFigure(office.payAmountCents, LONG_NUMBERS.moneyCents),
+    payMaxCents: longFigure(office.payMaxCents, LONG_NUMBERS.moneyCents),
+    payMaxAnnualCents: longFigure(office.payMaxAnnualCents, LONG_NUMBERS.moneyCents),
+    paySort: {
+      ...office.paySort,
+      cents: longFigure(office.paySort.cents, LONG_NUMBERS.moneyCents),
+    },
+    filingFeeCents: longFigure(office.filingFeeCents, LONG_NUMBERS.moneyCents),
+    costToRunCents: longFigure(office.costToRunCents, LONG_NUMBERS.moneyCents),
+    votesToWin: longFigure(office.votesToWin, LONG_NUMBERS.votes),
+    votesLow: longFigure(office.votesLow, LONG_NUMBERS.votes),
+    votesHigh: longFigure(office.votesHigh, LONG_NUMBERS.votes),
+  };
+}
+
+/** The user with a name and a handle at their limits. */
+function longUser(user: UserSummary): UserSummary {
+  return { ...user, name: LONG_TEXT.personName, handle: LONG_TEXT.handle };
+}
+
+/** The post with its author, caption and counts at their longest. */
+function longPost(value: PostView): PostView {
+  return {
+    ...value,
+    author: longUser(value.author),
+    caption: LONG_TEXT.caption,
+    counts: {
+      likes: LONG_NUMBERS.count,
+      comments: LONG_NUMBERS.count,
+      reposts: LONG_NUMBERS.count,
+    },
+  };
+}
+
+function longCandidate(cell: CandidateCell): CandidateCell {
+  const { candidacy } = cell;
+  return {
+    ...cell,
+    office: longOffice(cell.office),
+    candidacy: {
+      ...candidacy,
+      person: { ...candidacy.person, name: LONG_TEXT.personName },
+      office: {
+        ...candidacy.office,
+        title: LONG_TEXT.officeTitle,
+        jurisdictionName: LONG_TEXT.placeName,
+      },
+    },
+  };
+}
+
+export const exploreLongText = ready({
+  ...GRID_DATA,
+  grid: {
+    ...GRID_DATA.grid,
+    items: mixed(
+      FIXTURE_EXPLORE_OFFICES.map(longOffice),
+      GRID_POSTS.map(longPost),
+      CANDIDATES.map(longCandidate),
+    ),
+  },
 }) satisfies ExploreViewModel;
 
 export const exploreError = {

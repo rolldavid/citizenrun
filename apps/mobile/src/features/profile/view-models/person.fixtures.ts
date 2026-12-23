@@ -17,6 +17,7 @@ import {
   fixturePositionModel,
   fixturePositionTemplate,
 } from '@/lib/view-models/__fixtures__/civic';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_AMES_ID,
   fixtureBlockFlow,
@@ -302,6 +303,27 @@ export const personLongName: PersonViewModel = ready(longNameData);
 
 // The same page as personLongName; its capture draws the text 30% larger.
 export const personTextScale: PersonViewModel = ready(longNameData);
+
+// personOfficeholder with every name, place, link and count at its longest.
+export const personLongText: PersonViewModel = ready(
+  dataOf(
+    {
+      ...CAROL_WYNN,
+      name: LONG_TEXT.personName,
+      website: LONG_TEXT.url,
+      followerCount: LONG_NUMBERS.count,
+      seats: CAROL_WYNN.seats.map((seat) => ({
+        ...seat,
+        office: {
+          ...seat.office,
+          title: LONG_TEXT.officeTitle,
+          jurisdictionName: LONG_TEXT.placeName,
+        },
+      })),
+    },
+    true,
+  ),
+);
 
 // Six posts by an invented account that tag Carol Wynn.
 export const personPosts: PersonViewModel = ready({

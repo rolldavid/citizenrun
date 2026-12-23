@@ -1,14 +1,15 @@
 import { expression, featureFilter, latest } from '@maplibre/maplibre-gl-style-spec';
 import type { Feature, StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
-import { MAP_LEGEND, mapThemeTokens } from '@citizenrun/shared';
+import { mapThemeTokens } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { StyleExpression } from '@/platform/map';
-import { color, mapRamp } from '@/ui/tokens';
+import { level as levelColor } from '@/ui/tokens';
 import type { ThemeName } from '@/ui/tokens';
 
-import { fixtureDeps } from './__fixtures__/layer-states.fixtures';
+import { NO_FILTER, RENT_PAID, fixtureMatch } from './__fixtures__/layer-states.fixtures';
 import {
+  FIXTURE_FILTER_KEYS,
   FIXTURE_OFFICE_TYPES,
   FIXTURE_SPRITE_NAMES,
   FIXTURE_TODAY,
@@ -19,24 +20,24 @@ import {
   bubbleFilter,
   bubbleRadiusExpression,
   bubbleTextExpression,
-  bucketOf,
-  colorExpression,
-  countExpression,
+  dayExpression,
   idSetFilter,
-  noDataFilter,
+  kindFilter,
+  pinColorExpression,
   pinFilter,
-  pinIconColorExpression,
   pinIconExpression,
   pinIconSizeExpression,
+  pinLevelOf,
   pinRadiusExpression,
   pinSizeFor,
-  rampFor,
   ringFilter,
-  valueExpression,
 } from './expressions';
-import type { PinSize } from './expressions';
-import type { ColorSlot, MapColorMode, MapMetric } from './layers';
-import { COHORTS } from './map-constants';
+import type { PinOfficeTypes, PinSize } from './expressions';
+import { LEVEL_ORDER } from './layer-ids';
+import type { MapLevel } from './layer-ids';
+import { mapLevelTokens } from './level-tokens';
+import { COHORTS, NO_DAY } from './map-constants';
+import { matchCountOf } from './match-count';
 
 // The motion entry loads Reanimated, which a test without a DOM cannot import. The layer module reads
 // only its duration tokens, so the entry is replaced by those tokens alone.
@@ -80,11 +81,7 @@ async function expectGolden(name: string, actual: string): Promise<void> {
 
 const GLOBALS = { zoom: 14 };
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
-const METRICS: readonly MapMetric[] = ['opportunity', 'ease', 'pay', 'deadline'];
-const MINE: MapColorMode = { kind: 'mine', issueIds: ['rent-housing', 'climate', 'schools'] };
-const ALL: MapColorMode = { kind: 'all' };
-const RING_SIZES: readonly PinSize[] = ['small', 'medium', 'large'];
-const T_DAYS = MAP_LEGEND.deadlineDays;
+const RING_SIZES: readonly PinSize[] = ['medium', 'large'];
 
 const NUMBER_SPEC: StylePropertySpecification = {
   type: 'number',
@@ -93,12 +90,11 @@ const NUMBER_SPEC: StylePropertySpecification = {
   transition: false,
 };
 const SPECS = {
-  fillColor: latest.paint_fill['fill-color'],
+  circleColor: latest.paint_circle['circle-color'],
   circleRadius: latest.paint_circle['circle-radius'],
   textField: latest.layout_symbol['text-field'],
   iconImage: latest.layout_symbol['icon-image'],
   iconSize: latest.layout_symbol['icon-size'],
-  iconColor: latest.paint_symbol['icon-color'],
 } as const;
 
 function feature(properties: Properties, type: 1 | 3 = 3, id = 1): Feature {
@@ -114,7 +110,7 @@ function fixtureFeature(fixture: TilePropertyFixture, extra: Properties = {}): F
 }
 
 /** Evaluates an expression with the style specification's evaluator, as both map libraries would. */
-function evaluate(value: StyleExpression, spec: unknown, at: Feature): unknown {
+function evaluate(value: string | StyleExpression, spec: unknown, at: Feature): unknown {
   const parsed = expression.createExpression(value, 'test', spec as StylePropertySpecification);
   if (parsed.result !== 'success') {
     throw new Error(parsed.value.map((error) => `${error.key}: ${error.message}`).join('; '));
@@ -149,250 +145,208 @@ function imageName(value: unknown): string {
   return (value as { name: string }).name;
 }
 
-function issueMode(issueId: string): MapColorMode {
-  return { kind: 'issue', issueId };
+const NONE = fixtureMatch(NO_FILTER);
+const FILTERED = fixtureMatch(RENT_PAID);
+const TYPES: PinOfficeTypes = FIXTURE_OFFICE_TYPES;
+
+function typeOf(level: MapLevel): string {
+  const type = TYPES.find((each) => each.level === level);
+  if (type === undefined) throw new Error(`no fixture office type of level ${level}`);
+  return type.id;
 }
 
-function colorOf(slot: ColorSlot, theme: ThemeName, at: Feature): string {
-  return hex(
-    evaluate(colorExpression(slot, fixtureDeps(theme, true), FIXTURE_TODAY), SPECS.fillColor, at),
+function fixtureSet(set: number): TilePropertyFixture {
+  const fixture = TILE_PROPERTY_FIXTURES.find((entry) => entry.set === set);
+  if (!fixture) throw new Error(`set ${String(set)} is missing`);
+  return fixture;
+}
+
+/** What the map draws of a pin, for the golden file. */
+function pinEntry(properties: Properties, chosen: MapLevel): Record<string, unknown> {
+  const at = feature(properties, 1, 7);
+  const tokens = mapThemeTokens('light');
+  const ring = RING_SIZES.filter((size) =>
+    passes(ringFilter(size, TYPES, chosen, NONE, null, FIXTURE_TODAY, null), at),
   );
-}
-
-function metricEntry(mode: MapColorMode, at: Feature): Record<string, unknown> {
-  const entry: Record<string, unknown> = {};
-  for (const metric of METRICS) {
-    const slot: ColorSlot = { mode, metric };
-    entry[metric] = {
-      value: evaluate(valueExpression(metric, mode, FIXTURE_TODAY, T_DAYS), NUMBER_SPEC, at),
-      light: colorOf(slot, 'light', at),
-      dark: colorOf(slot, 'dark', at),
-      noData: passes(noDataFilter(slot, FIXTURE_TODAY, T_DAYS), at),
-    };
-  }
-  return entry;
-}
-
-function modesOf(fixture: TilePropertyFixture): Record<'issue' | 'mine' | 'all', MapColorMode> {
-  return { issue: issueMode(fixture.issueId), mine: MINE, all: ALL };
-}
-
-function goldenEntry(fixture: TilePropertyFixture): Record<string, unknown> {
-  const at = fixtureFeature(fixture);
-  const modes = modesOf(fixture);
-  const entry: Record<string, unknown> = { set: fixture.set };
-  for (const [name, mode] of Object.entries(modes)) entry[name] = metricEntry(mode, at);
-  const cohort = fixture.id % COHORTS;
-  if (fixture.kind === 'cluster') {
-    const bubble: Record<string, unknown> = {};
-    for (const [name, mode] of Object.entries(modes)) {
-      const n = countExpression(mode);
-      bubble[name] = {
-        visible: passes(bubbleFilter(mode, cohort), at),
-        text: text(evaluate(bubbleTextExpression(n, 'K'), SPECS.textField, at)),
-        radius: evaluate(
-          bubbleRadiusExpression(n, mapThemeTokens('light').dims),
-          SPECS.circleRadius,
-          at,
-        ),
-      };
-    }
-    entry.bubble = bubble;
-  }
-  if (fixture.kind === 'place') {
-    const pin: Record<string, unknown> = {};
-    for (const [name, mode] of Object.entries(modes)) {
-      const vo = valueExpression('opportunity', mode, FIXTURE_TODAY, T_DAYS);
-      const tokens = mapThemeTokens('light');
-      const ring = RING_SIZES.filter((size) =>
-        passes(ringFilter(size, mode, FIXTURE_TODAY, null), at),
-      );
-      pin[name] = {
-        visible: passes(pinFilter(mode, cohort, null), at),
-        radius: evaluate(pinRadiusExpression(vo, tokens.pin), SPECS.circleRadius, at),
-        icon: imageName(
-          evaluate(
-            pinIconExpression(vo, FIXTURE_OFFICE_TYPES, FIXTURE_SPRITE_NAMES),
-            SPECS.iconImage,
-            at,
-          ),
-        ),
-        iconSize: evaluate(pinIconSizeExpression(vo, tokens.pin), SPECS.iconSize, at),
-        iconColor: {
-          light: hex(
-            evaluate(pinIconColorExpression(vo, mapThemeTokens('light')), SPECS.iconColor, at),
-          ),
-          dark: hex(
-            evaluate(pinIconColorExpression(vo, mapThemeTokens('dark')), SPECS.iconColor, at),
-          ),
-        },
-        ring: ring.length === 1 ? ring[0] : ring.length === 0 ? null : ring,
-      };
-    }
-    entry.pin = pin;
-  }
-  return entry;
+  return {
+    chosen,
+    level: pinLevelOf(properties, TYPES),
+    light: hex(
+      evaluate(pinColorExpression(TYPES, mapLevelTokens('light').color), SPECS.circleColor, at),
+    ),
+    dark: hex(
+      evaluate(pinColorExpression(TYPES, mapLevelTokens('dark').color), SPECS.circleColor, at),
+    ),
+    radius: evaluate(pinRadiusExpression(TYPES, chosen, tokens.pin), SPECS.circleRadius, at),
+    icon: imageName(evaluate(pinIconExpression(TYPES, FIXTURE_SPRITE_NAMES), SPECS.iconImage, at)),
+    iconSize: evaluate(pinIconSizeExpression(TYPES, chosen, tokens.pin), SPECS.iconSize, at),
+    ring: ring.length === 1 ? ring[0] : ring.length === 0 ? null : ring,
+  };
 }
 
 describe('expressions', () => {
-  it("07b's worked values", () => {
-    const wages = issueMode('wages-workers');
-    const opportunity: ColorSlot = { mode: wages, metric: 'opportunity' };
-    const deadline: ColorSlot = { mode: wages, metric: 'deadline' };
-    const light = color.light;
-    const ramp = mapRamp['wages-workers'].light;
-    const neutral = mapRamp.neutral.light;
-
-    const scored = feature({ 'o:wages-workers': 3, o: 4, n: 6 });
-    expect(colorOf(opportunity, 'light', scored)).toBe(ramp[3]);
-    expect(passes(noDataFilter(opportunity, FIXTURE_TODAY, T_DAYS), scored)).toBe(false);
-
-    const otherIssue = feature({ o: 2, n: 4 });
-    expect(colorOf(opportunity, 'light', otherIssue)).toBe(light.mapLand);
-    expect(passes(noDataFilter(opportunity, FIXTURE_TODAY, T_DAYS), otherIssue)).toBe(false);
-
-    const noData = feature({ n: 3 });
-    expect(colorOf(opportunity, 'light', noData)).toBe(light.mapNoData);
-    expect(passes(noDataFilter(opportunity, FIXTURE_TODAY, T_DAYS), noData)).toBe(true);
-
-    expect(colorOf({ mode: ALL, metric: 'opportunity' }, 'light', feature({ o: 4, n: 6 }))).toBe(
-      neutral[4],
-    );
-
-    const sevenDays = feature({ 'd:wages-workers': 20889, d: 20885 });
-    expect(
-      evaluate(valueExpression('deadline', wages, FIXTURE_TODAY, T_DAYS), NUMBER_SPEC, sevenDays),
-    ).toBe(4);
-    expect(colorOf(deadline, 'light', sevenDays)).toBe(ramp[4]);
-    const eightDays = feature({ 'd:wages-workers': 20890, d: 20885 });
-    expect(
-      evaluate(valueExpression('deadline', wages, FIXTURE_TODAY, T_DAYS), NUMBER_SPEC, eightDays),
-    ).toBe(3);
-    expect(colorOf(deadline, 'light', eightDays)).toBe(ramp[3]);
-    const passed = feature({ 'd:wages-workers': 20881, d: 20881 });
-    expect(colorOf(deadline, 'light', passed)).toBe(light.mapLand);
-
-    const mineEase: ColorSlot = {
-      mode: { kind: 'mine', issueIds: ['climate', 'schools'] },
-      metric: 'ease',
-    };
-    expect(colorOf(mineEase, 'light', feature({ 'e:climate': 1, 'e:schools': 4, e: 4 }))).toBe(
-      neutral[4],
-    );
-  });
-
-  it('expressions agree on fixture properties', async () => {
-    expect(TILE_PROPERTY_FIXTURES).toHaveLength(30);
-    const actual = { today: FIXTURE_TODAY, sets: TILE_PROPERTY_FIXTURES.map(goldenEntry) };
-    await expectGolden('map-expressions.json', `${JSON.stringify(actual, null, 2)}\n`);
-  });
-
-  it('the TypeScript mirror agrees', () => {
-    const radiusOf: Record<number, PinSize> = { 10: 'small', 14: 'medium', 18: 'large' };
-    const pin = mapThemeTokens('light').pin;
-    for (const fixture of TILE_PROPERTY_FIXTURES) {
-      const at = fixtureFeature(fixture);
-      for (const mode of Object.values(modesOf(fixture))) {
-        for (const metric of METRICS) {
-          const evaluated = evaluate(
-            valueExpression(metric, mode, FIXTURE_TODAY, T_DAYS),
-            NUMBER_SPEC,
-            at,
-          );
-          expect(
-            bucketOf(fixture.properties, metric, mode, FIXTURE_TODAY, T_DAYS),
-            `${String(fixture.set)} ${metric}`,
-          ).toBe(evaluated);
-        }
-        const vo = valueExpression('opportunity', mode, FIXTURE_TODAY, T_DAYS);
-        const radius = evaluate(pinRadiusExpression(vo, pin), SPECS.circleRadius, at) as number;
-        expect(pinSizeFor(fixture.properties, mode)).toBe(radiusOf[radius]);
-      }
-    }
-    const place = TILE_PROPERTY_FIXTURES.find((fixture) => fixture.set === 30);
-    expect(place && pinSizeFor(place.properties, issueMode('rent-housing'))).toBe('medium');
-  });
-
-  it('deadline buckets at every edge', () => {
-    const daysLeft = [-1, 0, 7, 8, 14, 15, 30, 31, 60, 61, 400];
-    const buckets = [-1, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0];
-    daysLeft.forEach((left, index) => {
-      const properties = { d: FIXTURE_TODAY + left, 'd:climate': FIXTURE_TODAY + left };
-      for (const mode of [ALL, issueMode('climate')]) {
-        const value = evaluate(
-          valueExpression('deadline', mode, FIXTURE_TODAY, T_DAYS),
-          NUMBER_SPEC,
-          feature(properties),
+  it('a pin takes the color of its level, in both themes', () => {
+    for (const theme of THEMES) {
+      const colors = mapLevelTokens(theme).color;
+      for (const level of LEVEL_ORDER) {
+        const at = feature({ cluster: false, top_type: typeOf(level) }, 1);
+        expect(hex(evaluate(pinColorExpression(TYPES, colors), SPECS.circleColor, at))).toBe(
+          theme === 'light' ? levelColor[level].light : levelColor[level].dark,
         );
-        expect(value, `${String(left)} days`).toBe(buckets[index]);
-        expect(bucketOf(properties, 'deadline', mode, FIXTURE_TODAY, T_DAYS)).toBe(buckets[index]);
       }
-    });
-    for (const mode of [ALL, issueMode('climate'), MINE]) {
-      const missing = feature({ n: 1 });
-      expect(
-        evaluate(valueExpression('deadline', mode, FIXTURE_TODAY, T_DAYS), NUMBER_SPEC, missing),
-      ).toBe(-1);
-      expect(bucketOf({ n: 1 }, 'deadline', mode, FIXTURE_TODAY, T_DAYS)).toBe(-1);
     }
   });
 
-  it('pin sizes', () => {
+  it('a pin of a type this build does not know takes the first level it holds an office of', () => {
+    const colors = mapLevelTokens('light').color;
+    const cases: readonly [Properties, MapLevel][] = [
+      [{ top_type: 'not-a-type', 'l:f': 1, 'l:l': 4 }, 'federal'],
+      [{ top_type: 'not-a-type', 'l:s': 2, 'l:c': 1 }, 'state'],
+      [{ top_type: 'not-a-type', 'l:c': 1, 'l:x': 3 }, 'county'],
+      [{ top_type: 'not-a-type', 'l:l': 1 }, 'local'],
+      [{ top_type: 'not-a-type', 'l:x': 2 }, 'special'],
+      [{ top_type: 'not-a-type' }, 'special'],
+      [{}, 'special'],
+    ];
+    for (const [properties, level] of cases) {
+      expect(pinLevelOf(properties, TYPES), JSON.stringify(properties)).toBe(level);
+      expect(
+        hex(evaluate(pinColorExpression(TYPES, colors), SPECS.circleColor, feature(properties, 1))),
+        JSON.stringify(properties),
+      ).toBe(levelColor[level].light);
+    }
+    // With no office type at all, only the counts by level tell.
+    expect(
+      hex(evaluate(pinColorExpression([], colors), SPECS.circleColor, feature({ 'l:c': 1 }, 1))),
+    ).toBe(levelColor.county.light);
+  });
+
+  it('pin sizes: large on the chosen level, medium on any other', () => {
     const tokens = mapThemeTokens('light');
-    const vo: StyleExpression = ['get', 'vo'];
-    const radii = [10, 10, 10, 14, 14, 18];
-    const sizes = [0.5, 0.5, 0.5, 0.7, 0.7, 0.9];
-    [-1, 0, 1, 2, 3, 4].forEach((bucket, index) => {
-      const at = feature({ vo: bucket }, 1);
-      expect(evaluate(pinRadiusExpression(vo, tokens.pin), SPECS.circleRadius, at)).toBe(
-        radii[index],
+    for (const chosen of LEVEL_ORDER) {
+      for (const level of LEVEL_ORDER) {
+        const properties = { top_type: typeOf(level) };
+        const at = feature(properties, 1);
+        const px = level === chosen ? tokens.pin.large : tokens.pin.medium;
+        expect(
+          evaluate(pinRadiusExpression(TYPES, chosen, tokens.pin), SPECS.circleRadius, at),
+          `${chosen} ${level}`,
+        ).toBe(px / 2);
+        expect(
+          evaluate(pinIconSizeExpression(TYPES, chosen, tokens.pin), SPECS.iconSize, at),
+        ).toBeCloseTo((px * tokens.pin.glyphShare) / 24, 10);
+        expect(pinSizeFor(properties, TYPES, chosen)).toBe(level === chosen ? 'large' : 'medium');
+      }
+    }
+    expect(tokens.pin.large / 2).toBe(18);
+    expect(tokens.pin.medium / 2).toBe(14);
+  });
+
+  it("the deadline ring: 0 to 14 days away, on the ring of the pin's size", () => {
+    const local = typeOf('local');
+    const ringsOf = (properties: Properties, chosen: MapLevel, id = 7): PinSize[] =>
+      RING_SIZES.filter((size) =>
+        passes(
+          ringFilter(size, TYPES, chosen, NONE, null, FIXTURE_TODAY, null),
+          feature(properties, 1, id),
+        ),
       );
-      expect(evaluate(pinIconSizeExpression(vo, tokens.pin), SPECS.iconSize, at)).toBeCloseTo(
-        sizes[index] ?? Number.NaN,
-        10,
-      );
+    const pin = (days: number | null): Properties => ({
+      cluster: false,
+      top_type: local,
+      ...(days === null ? {} : { d: FIXTURE_TODAY + days }),
     });
+    expect(ringsOf(pin(0), 'local')).toEqual(['large']);
+    expect(ringsOf(pin(14), 'local')).toEqual(['large']);
+    expect(ringsOf(pin(14), 'county')).toEqual(['medium']);
+    expect(ringsOf(pin(15), 'local')).toEqual([]);
+    expect(ringsOf(pin(-1), 'local')).toEqual([]);
+    expect(ringsOf(pin(null), 'local')).toEqual([]);
+    expect(ringsOf({ ...pin(3), cluster: true }, 'local')).toEqual([]);
+
+    // The chosen issue's own day is read in place of the place's.
+    const issue = { ...pin(40), 'd:rent-housing': FIXTURE_TODAY + 5 };
+    const at = feature(issue, 1, 7);
+    expect(
+      passes(ringFilter('large', TYPES, 'local', NONE, 'rent-housing', FIXTURE_TODAY, null), at),
+    ).toBe(true);
+    expect(passes(ringFilter('large', TYPES, 'local', NONE, null, FIXTURE_TODAY, null), at)).toBe(
+      false,
+    );
+    expect(evaluate(dayExpression('climate'), NUMBER_SPEC, at)).toBe(NO_DAY);
+
+    // The selected place has a marker of its own, and a place the filters leave out has no ring.
+    expect(passes(ringFilter('large', TYPES, 'local', NONE, null, FIXTURE_TODAY, 7), at)).toBe(
+      false,
+    );
+    const matching = { ...pin(3), 'c:l2112.1': 2 };
+    expect(
+      passes(
+        ringFilter('large', TYPES, 'local', FILTERED, null, FIXTURE_TODAY, null),
+        feature(matching, 1, 7),
+      ),
+    ).toBe(true);
+    expect(
+      passes(
+        ringFilter('large', TYPES, 'local', FILTERED, null, FIXTURE_TODAY, null),
+        feature(pin(3), 1, 7),
+      ),
+    ).toBe(false);
   });
 
   it('bubble text', () => {
     const dims = mapThemeTokens('light').dims;
-    const n: StyleExpression = ['get', 'count'];
     const counts = [7, 99, 100, 999, 1000, 12499, 12500];
     const texts = ['7', '99', '100', '999', '1K', '12K', '13K'];
     const radii = [12, 12, 14, 14, 17, 17, 17];
     counts.forEach((count, index) => {
       const at = feature({ count }, 1);
-      expect(text(evaluate(bubbleTextExpression(n, 'K'), SPECS.textField, at))).toBe(texts[index]);
-      expect(evaluate(bubbleRadiusExpression(n, dims), SPECS.circleRadius, at)).toBe(radii[index]);
+      expect(text(evaluate(bubbleTextExpression(NONE.office, 'K'), SPECS.textField, at))).toBe(
+        texts[index],
+      );
+      expect(evaluate(bubbleRadiusExpression(NONE.office, dims), SPECS.circleRadius, at)).toBe(
+        radii[index],
+      );
     });
   });
 
-  it('glyph names', () => {
-    const place = TILE_PROPERTY_FIXTURES.find((fixture) => fixture.set === 30);
-    if (!place) throw new Error('set 30 is missing');
-    const vo = valueExpression('opportunity', issueMode('rent-housing'), FIXTURE_TODAY, T_DAYS);
-    const at = fixtureFeature(place);
-    const iconOf = (types: readonly { id: string; illustration: string }[]): string =>
-      imageName(evaluate(pinIconExpression(vo, types, FIXTURE_SPRITE_NAMES), SPECS.iconImage, at));
+  it('a bubble under a filter counts the offices that pass it', () => {
+    const cluster = fixtureSet(29);
+    // Only the local profile with pay of the second band and the rent issue passes.
+    const properties = { ...cluster.properties, 'c:l0000.1': 300, 'c:l2112.1': 41, 'c:c1101.2': 9 };
+    const at = feature(properties, 1, cluster.id);
+    expect(FILTERED.active).toBe(true);
+    expect(text(evaluate(bubbleTextExpression(FILTERED.office, 'K'), SPECS.textField, at))).toBe(
+      '41',
+    );
+    expect(matchCountOf(properties, RENT_PAID, FIXTURE_FILTER_KEYS, FIXTURE_TODAY)).toBe(41);
+    expect(text(evaluate(bubbleTextExpression(NONE.office, 'K'), SPECS.textField, at))).toBe('13K');
+    expect(matchCountOf(properties, NO_FILTER, FIXTURE_FILTER_KEYS, FIXTURE_TODAY)).toBe(12500);
+  });
 
-    expect(iconOf(FIXTURE_OFFICE_TYPES)).toBe('city-council');
-    expect(iconOf([{ id: 'city-council', illustration: 'not-in-the-sprite' }])).toBe('map-dot');
-    const none = pinIconExpression(vo, [], FIXTURE_SPRITE_NAMES);
-    expect(none[4]).toBe('map-dot');
-    expect(iconOf([])).toBe('map-dot');
+  it('glyph names', () => {
+    const at = fixtureFeature(fixtureSet(30));
+    const iconOf = (types: PinOfficeTypes): string =>
+      imageName(evaluate(pinIconExpression(types, FIXTURE_SPRITE_NAMES), SPECS.iconImage, at));
+
+    expect(iconOf(TYPES)).toBe('city-council');
+    expect(
+      iconOf([{ id: 'city-council', illustration: 'not-in-the-sprite', level: 'local' }]),
+    ).toBe('map-dot');
+    expect(pinIconExpression([], FIXTURE_SPRITE_NAMES)).toBe('map-dot');
 
     // Grouped by illustration, groups and ids sorted, only illustrations the sprite holds.
-    const grouped = pinIconExpression(
-      vo,
-      [
-        { id: 'b-office', illustration: 'mayor' },
-        { id: 'z-office', illustration: 'congress' },
-        { id: 'a-office', illustration: 'mayor' },
-        { id: 'x-office', illustration: 'not-in-the-sprite' },
-      ],
-      FIXTURE_SPRITE_NAMES,
-    );
-    expect(grouped[4]).toEqual([
+    expect(
+      pinIconExpression(
+        [
+          { id: 'b-office', illustration: 'mayor', level: 'local' },
+          { id: 'z-office', illustration: 'congress', level: 'federal' },
+          { id: 'a-office', illustration: 'mayor', level: 'local' },
+          { id: 'x-office', illustration: 'not-in-the-sprite', level: 'county' },
+        ],
+        FIXTURE_SPRITE_NAMES,
+      ),
+    ).toEqual([
       'match',
       ['get', 'top_type'],
       ['z-office'],
@@ -401,40 +355,56 @@ describe('expressions', () => {
       'mayor',
       'map-dot',
     ]);
-    // A small pin draws the dot whatever its office type.
-    expect(
-      imageName(
-        evaluate(
-          pinIconExpression(vo, FIXTURE_OFFICE_TYPES, FIXTURE_SPRITE_NAMES),
-          SPECS.iconImage,
-          feature({ top_type: 'city-council', 'o:rent-housing': 1 }, 1),
-        ),
-      ),
-    ).toBe('map-dot');
   });
 
-  it('issue mode hides pins and bubbles elsewhere', () => {
-    const fixture = TILE_PROPERTY_FIXTURES.find((entry) => entry.set === 25);
-    if (!fixture) throw new Error('set 25 is missing');
+  it('with no filter every pin and bubble is drawn; under one, only those with a match', () => {
+    const fixture = fixtureSet(25);
     const cohort = fixture.id % COHORTS;
     const asBubble = fixtureFeature(fixture, { cluster: true });
     const asPin = fixtureFeature(fixture, { cluster: false });
-    const rent = issueMode('rent-housing');
 
-    expect(passes(bubbleFilter(rent, cohort), asBubble)).toBe(false);
-    expect(passes(bubbleFilter(rent, null), asBubble)).toBe(false);
-    expect(passes(pinFilter(rent, cohort, null), asPin)).toBe(false);
-    expect(passes(pinFilter(rent, null, null), asPin)).toBe(false);
-    expect(passes(pinFilter(MINE, cohort, null), asPin)).toBe(false);
+    expect(passes(bubbleFilter(NONE, cohort), asBubble)).toBe(true);
+    expect(passes(bubbleFilter(NONE, null), asBubble)).toBe(true);
+    expect(passes(bubbleFilter(NONE, cohort), asPin)).toBe(false);
+    expect(passes(pinFilter(NONE, cohort, null), asPin)).toBe(true);
+    expect(passes(pinFilter(NONE, null, null), asPin)).toBe(true);
+    expect(passes(pinFilter(NONE, cohort, null), asBubble)).toBe(false);
+    // Another cohort and the selected place are left out; the hit layer keeps the selected place.
+    expect(passes(pinFilter(NONE, (cohort + 1) % COHORTS, null), asPin)).toBe(false);
+    expect(passes(pinFilter(NONE, cohort, fixture.id), asPin)).toBe(false);
+    expect(passes(pinFilter(NONE, null, fixture.id), asPin)).toBe(true);
 
-    expect(passes(bubbleFilter(ALL, cohort), asBubble)).toBe(true);
-    expect(passes(bubbleFilter(ALL, null), asBubble)).toBe(true);
-    expect(passes(pinFilter(ALL, cohort, null), asPin)).toBe(true);
-    expect(passes(pinFilter(ALL, null, null), asPin)).toBe(true);
-    // Another cohort and the selected place are left out.
-    expect(passes(pinFilter(ALL, (cohort + 1) % COHORTS, null), asPin)).toBe(false);
-    expect(passes(pinFilter(ALL, cohort, fixture.id), asPin)).toBe(false);
-    expect(passes(pinFilter(ALL, null, fixture.id), asPin)).toBe(true);
+    expect(passes(bubbleFilter(FILTERED, cohort), asBubble)).toBe(false);
+    expect(passes(bubbleFilter(FILTERED, null), asBubble)).toBe(false);
+    expect(passes(pinFilter(FILTERED, cohort, null), asPin)).toBe(false);
+    expect(passes(pinFilter(FILTERED, null, null), asPin)).toBe(false);
+    const match = { 'c:l2112.1': 1 };
+    expect(
+      passes(bubbleFilter(FILTERED, cohort), fixtureFeature(fixture, { cluster: true, ...match })),
+    ).toBe(true);
+    expect(
+      passes(
+        pinFilter(FILTERED, cohort, null),
+        fixtureFeature(fixture, { cluster: false, ...match }),
+      ),
+    ).toBe(true);
+    expect(
+      passes(
+        pinFilter(FILTERED, null, null),
+        fixtureFeature(fixture, { cluster: false, ...match }),
+      ),
+    ).toBe(true);
+  });
+
+  it('kinds: the kinds named, and a feature of a tile made before kinds were written', () => {
+    const counties = kindFilter(['county']);
+    expect(passes(counties, feature({ kind: 'county' }))).toBe(true);
+    expect(passes(counties, feature({}))).toBe(true);
+    expect(passes(counties, feature({ kind: 'court' }))).toBe(false);
+    expect(passes(counties, feature({ kind: 'other' }))).toBe(false);
+    const places = kindFilter(['city', 'township']);
+    expect(passes(places, feature({ kind: 'township' }))).toBe(true);
+    expect(passes(places, feature({ kind: 'school' }))).toBe(false);
   });
 
   it('id sets', () => {
@@ -447,17 +417,11 @@ describe('expressions', () => {
     expect(passes(idSetFilter([]), feature({}, 3, 101))).toBe(false);
   });
 
-  it('an unknown issue uses the neutral ramp', () => {
-    for (const theme of THEMES) {
-      const tokens = mapThemeTokens(theme);
-      expect(rampFor({ kind: 'issue', issueId: 'not-an-issue' }, tokens)).toBe(tokens.neutralRamp);
-      expect(rampFor(issueMode('climate'), tokens)).toBe(tokens.ramp.climate);
-      expect(rampFor(MINE, tokens)).toBe(tokens.neutralRamp);
-      expect(rampFor(ALL, tokens)).toBe(tokens.neutralRamp);
-      const at = feature({ 'o:not-an-issue': 2, o: 2 });
-      expect(colorOf({ mode: issueMode('not-an-issue'), metric: 'opportunity' }, theme, at)).toBe(
-        mapRamp.neutral[theme][2],
-      );
-    }
+  it('golden pins', async () => {
+    const entries = LEVEL_ORDER.flatMap((level) => [
+      pinEntry({ cluster: false, top_type: typeOf(level), d: FIXTURE_TODAY + 3 }, 'county'),
+      pinEntry({ cluster: false, top_type: typeOf(level) }, level),
+    ]);
+    await expectGolden('map-expressions.json', `${JSON.stringify(entries, null, 2)}\n`);
   });
 });

@@ -61,19 +61,19 @@ describe('parseTileParams', () => {
     ).toEqual({ y: 'out_of_range' });
   });
 
-  it('special is not a district layer', () => {
+  it('a level is one of the five', () => {
     expect(
       fieldsOf(() =>
         parseTileParams('districts', {
           version: VERSION,
-          level: 'special',
+          level: 'galactic',
           z: '9',
           x: '1',
           y: '1.mvt',
         }),
       ),
     ).toEqual({ level: 'invalid_value' });
-    expect(TILE_DISTRICT_LEVELS).toEqual(['federal', 'state', 'county', 'local']);
+    expect(TILE_DISTRICT_LEVELS).toEqual(['federal', 'state', 'county', 'local', 'special']);
   });
 
   it('zoom 0 is valid', () => {

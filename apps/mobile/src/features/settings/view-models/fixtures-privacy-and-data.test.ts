@@ -127,11 +127,13 @@ describe('the privacy and data fixtures', () => {
     expect(namesOf(blockedFixtures)).toEqual(
       [
         'blockedList',
+        'blockedLongText',
         'blockedEmpty',
         'blockedUnblocking',
         'blockedLoading',
         'blockedError',
         'blockedOffline',
+        'blockedStale',
       ].sort(),
     );
     const list = blockedFixtures.blockedList.data.blocked;
@@ -191,6 +193,7 @@ describe('the privacy and data fixtures', () => {
       [
         'deleteInfo',
         'deleteConfirm',
+        'deleteLongText',
         'deleteReauth',
         'deleteDeleting',
         'deleteError',

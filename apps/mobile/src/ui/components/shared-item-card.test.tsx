@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
@@ -374,7 +374,15 @@ describe('SharedItemCard', () => {
         <SharedItemCard {...STATES.office} />
       </SharedItemLongPressContext.Provider>,
     );
-    expect(target()?.onLongPress).toBe(onLongPress);
+    // The press target hands its handler the event of the long press: the holder is given none.
+    const longPress = target()?.onLongPress;
+    if (typeof longPress !== 'function') {
+      throw new Error('the card takes no long press');
+    }
+    act(() => {
+      longPress({ nativeEvent: { pageX: 1, pageY: 1 } });
+    });
+    expect(onLongPress.mock.calls).toEqual([[]]);
     // Anywhere else a long press is no gesture of the card's.
     drawn.targets = [];
     draw(STATES.office);

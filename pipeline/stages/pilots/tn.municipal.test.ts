@@ -125,9 +125,13 @@ describe('Tennessee municipal family', () => {
   it('each saved unit expands to its offices', () => {
     // The election commission's lists give the mayor and the aldermen's positions of the five
     // municipalities that elect with the regular November election and of Arlington, which elects
-    // with the August election. Memphis's council and Lakeland's commission (whose size no list
-    // gives) take the governing body's placeholder.
-    expect(rows(MEMPHIS)).toEqual([['Memphis city Governing Body', 'city-council', 1, true]]);
+    // with the August election. Memphis (whose charter has not been modeled here) takes the
+    // municipal governing body and mayor placeholders, while Lakeland takes the governing body
+    // placeholder alongside its modeled mayor.
+    expect(rows(MEMPHIS)).toEqual([
+      ['Memphis city Governing Body', 'city-council', 1, true],
+      ['Memphis city Mayor', 'mayor', 1, true],
+    ]);
     expect(rows(BARTLETT)).toEqual([
       ['Bartlett city Board of Aldermen', 'city-council', 6, false],
       ['Bartlett city Mayor', 'mayor', 1, false],
@@ -176,6 +180,7 @@ describe('Tennessee municipal family', () => {
     ]);
     // A charter's election day gives the placeholder no election.
     expect(datesOf(MEMPHIS, 'city-council')).toEqual([]);
+    expect(datesOf(MEMPHIS, 'mayor')).toEqual([]);
     expect(datesOf(LAKELAND, 'city-council')).toEqual([]);
   });
 
@@ -206,9 +211,11 @@ describe('Tennessee municipal family', () => {
     expect(tracksOf(run, election?.source_key ?? '')).toEqual([]);
   });
 
-  it('the placeholder governing body has no seat count and no proof', () => {
+  it('the placeholder governing body and mayor have no seat count and no proof', () => {
     const body = officeTyped(MEMPHIS, 'city-council');
     expect([body?.placeholder, body?.seats, body?.term_years]).toEqual([true, 1, null]);
+    const mayor = officeTyped(MEMPHIS, 'mayor');
+    expect([mayor?.placeholder, mayor?.seats, mayor?.term_years]).toEqual([true, 1, null]);
   });
 });
 
@@ -358,6 +365,11 @@ describe('Tennessee statute pass, municipal', () => {
       ['property-tax-levy', 3],
     ]);
     expect(powerRows(MEMPHIS, 'city-council')).toEqual([]);
+    expect(entry('municipal-mayor')?.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['police-jail-budget', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    expect(powerRows(MEMPHIS, 'mayor')).toEqual([]);
   });
 
   it('terms start as the law says', () => {

@@ -3,6 +3,7 @@ import type { NudgeId, PublicPageData } from '@citizenrun/shared';
 import type {
   AppTarget,
   BeaconTarget,
+  HistoryStep,
   Links,
   OpenOutcome,
   PageFontFace,
@@ -23,15 +24,18 @@ export type LinksFakeCall =
   | { op: 'followAppTarget'; href: string }
   | { op: 'sendBeacon'; nudgeId: NudgeId; target: BeaconTarget | null }
   | { op: 'removePublicHero' }
-  | { op: 'runViewTransition'; name: string | null };
+  | { op: 'runViewTransition'; name: string | null }
+  | { op: 'subscribeHistoryStep' };
 
 /** A scripted app target: one answer for every path, or a function of the path the code passed. */
 export type ScriptedAppTarget = AppTarget | null | ((path: string) => AppTarget | null);
 
 type KeyListener = (event: PageKeyEvent) => void;
+type HistoryStepListener = (step: HistoryStep) => boolean;
 
 const calls: LinksFakeCall[] = [];
 const keyListeners = new Set<KeyListener>();
+const historyStepListeners = new Set<HistoryStepListener>();
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
@@ -130,6 +134,13 @@ export const links: Links = {
     }
     return supported ? 'transitioned' : 'unsupported';
   },
+  subscribeHistoryStep: (listener) => {
+    calls.push({ op: 'subscribeHistoryStep' });
+    historyStepListeners.add(listener);
+    return () => {
+      historyStepListeners.delete(listener);
+    };
+  },
 };
 
 export const linksFake = {
@@ -139,6 +150,16 @@ export const linksFake = {
     for (const listener of [...keyListeners]) {
       listener(event);
     }
+  },
+  /**
+   * Offers a step through the browser's history to the listeners of subscribeHistoryStep, in order,
+   * until one holds it; answers whether one did.
+   */
+  emitHistoryStep: (step: HistoryStep): boolean => {
+    for (const listener of [...historyStepListeners]) {
+      if (listener(step)) return true;
+    }
+    return false;
   },
   setAppSettingsSupported: (value: boolean): void => {
     state.appSettingsSupported = value;
@@ -189,6 +210,7 @@ export const linksFake = {
   reset: (): void => {
     calls.length = 0;
     keyListeners.clear();
+    historyStepListeners.clear();
     reloaded.clear();
     scriptedReloads.clear();
     state.appSettingsSupported = true;

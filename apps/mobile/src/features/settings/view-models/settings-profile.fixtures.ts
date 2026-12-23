@@ -6,6 +6,7 @@ import {
   fixtureMe,
   noop,
 } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import type { SettingsProfileViewModel } from './settings-profile.types';
 
@@ -39,6 +40,16 @@ function readyWith(overrides: Partial<ProfileData> = {}): Ready {
 }
 
 export const profileEdit = readyWith() satisfies SettingsProfileViewModel;
+
+/** Every field at the longest value it takes. */
+export const profileEditLongText = readyWith({
+  me: meWith({
+    name: LONG_TEXT.personName,
+    handle: LONG_TEXT.handle,
+    bio: LONG_TEXT.bio,
+    link: LONG_TEXT.url,
+  }),
+}) satisfies SettingsProfileViewModel;
 
 // The typed text is the screen's own state
 export const profileEditDirty = readyWith({

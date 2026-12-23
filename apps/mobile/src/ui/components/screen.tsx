@@ -48,6 +48,7 @@ import { useTheme } from '@/ui/theme';
 import { gutter, radius, rule, size, space, z } from '@/ui/tokens';
 
 import { BannerSlotContext } from './banner-slot';
+import { isElement } from './focus-rest';
 import { Notice } from './notice';
 
 export type ScreenProps = {
@@ -123,12 +124,21 @@ function isFocusHost(host: unknown): host is FocusHost {
  * True while the screen's scroll area itself has the focus, which on the web a keyboard gives it as
  * it gives any Tab stop (DS-focus). A phone's scroll view hears no such event and stays as it is.
  */
-function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>, on: boolean): boolean {
+function useScrollAreaFocus(
+  scrollRef: RefObject<ScrollViewInstance | null>,
+  on: boolean,
+  label: string,
+): boolean {
   const [focused, setFocused] = useState(false);
   useLayoutEffect(() => {
     if (!on) return undefined;
     const host: unknown = scrollRef.current?.getScrollableNode();
     if (!isFocusHost(host)) return undefined;
+    // A Tab stop says what it is: the area is a named group, as the scroll element of a list is.
+    if (isElement(host)) {
+      host.setAttribute('role', 'group');
+      host.setAttribute('aria-label', label);
+    }
     const focus = (): void => {
       setFocused(true);
     };
@@ -142,7 +152,7 @@ function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>, on:
       host.removeEventListener('blur', blur);
       setFocused(false);
     };
-  }, [scrollRef, on]);
+  }, [scrollRef, on, label]);
   return focused;
 }
 
@@ -436,7 +446,7 @@ export function Screen({
   const visit = useVisit();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const contentRef = useRef<HostInstance>(null);
-  const scrollFocused = useScrollAreaFocus(scrollRef, scroll);
+  const scrollFocused = useScrollAreaFocus(scrollRef, scroll, t('ui.screen.scroll'));
   // MO-tab-restore: the tab this screen belongs to is the one that was active when it first drew.
   const [tab] = useState(shell.active);
   const [footerHeight, setFooterHeight] = useState(0);

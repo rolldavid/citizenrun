@@ -13,10 +13,12 @@ import { ChevronRightIcon } from './chevron-right';
 import { ClockIcon } from './clock';
 import { CloseIcon } from './close';
 import { CoinsIcon } from './coins';
+import { CollapseIcon } from './collapse';
 import { CommentIcon } from './comment';
 import type { IconComponent } from './draw';
 import { EditIcon } from './edit';
 import { ErrorIcon } from './error';
+import { ExpandIcon } from './expand';
 import { ExploreIcon } from './explore';
 import { ExploreFilledIcon } from './explore-filled';
 import { FilterIcon } from './filter';
@@ -112,6 +114,8 @@ export const ICONS = {
   near: NearIcon,
   pin: PinIcon,
   globe: GlobeIcon,
+  expand: ExpandIcon,
+  collapse: CollapseIcon,
   calendar: CalendarIcon,
   // Fact tiles
   clock: ClockIcon,

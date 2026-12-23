@@ -123,6 +123,7 @@ describe('GET /tiles/:version/offices/:z/:x/:y.mvt', () => {
       district_id: world.districts.city.id,
       level: 'local',
       count: 1,
+      st: 'ZZ',
       top_type: world.offices.city.officeTypeId,
       office_id: world.offices.city.id,
       slug: world.offices.city.slug,
@@ -153,6 +154,7 @@ describe('GET /tiles/:version/offices/:z/:x/:y.mvt', () => {
       district_id: world.districts.county.id,
       level: 'county',
       count: 2,
+      st: 'ZZ',
       top_type: world.offices.special.officeTypeId,
       o: 2,
       e: 4,
@@ -183,6 +185,7 @@ describe('GET /tiles/:version/offices/:z/:x/:y.mvt', () => {
       office_id: world.offices.village.id,
       slug: world.offices.village.slug,
       title: 'Fixture village office',
+      st: 'ZZ',
     });
   });
 

@@ -1,7 +1,8 @@
-import type { ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
+import type { OfficeSummary, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import {
   FIXTURE_BELL_ID,
   fixtureBlockFlow,
@@ -134,6 +135,49 @@ export const userRunning = ready(
   readyData({
     profile: { ...BELL, running: RUNNING },
     running: RUNNING.map((entry) => ({ entry, officeHref: `/office/${entry.office.slug}` })),
+  }),
+) satisfies UserProfileViewModel;
+
+/** An office's facts when no source gives any of them. */
+const UNKNOWN_FACTS = {
+  completeness: null,
+  partisan: null,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  paySort: { cents: null, basis: null },
+  hoursPerWeek: null,
+  fitsDayJob: null,
+  fullTime: null,
+  filingFeeCents: null,
+  ease: null,
+  easeConfidence: null,
+  impact: null,
+  opportunity: null,
+  overall: null,
+  nextElection: null,
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  headlineIssueId: null,
+  issues: [],
+  lastResult: null,
+  fieldMeta: {},
+} satisfies Partial<OfficeSummary>;
+
+const RUNNING_UNKNOWN: ProfileRunningEntry[] = RUNNING.map((entry) => ({
+  ...entry,
+  office: { ...entry.office, ...UNKNOWN_FACTS },
+}));
+
+// Two public declarations on offices nobody has any fact of.
+export const userAllUnknown = ready(
+  readyData({
+    profile: { ...BELL, running: RUNNING_UNKNOWN },
+    running: RUNNING_UNKNOWN.map((entry) => ({
+      entry,
+      officeHref: `/office/${entry.office.slug}`,
+    })),
   }),
 ) satisfies UserProfileViewModel;
 
@@ -310,21 +354,24 @@ export const userOffline = {
 
 export const userStale = ready(readyData(), true) satisfies UserProfileViewModel;
 
-// A 50-character name, a 160-character bio, a long link domain and counts in the millions.
-const LONG_NAME = 'Bellamy Fixture-Ashworth With A Long Name Wrapping';
-const LONG_BIO =
-  'Fixture account with a long bio for wrapping checks. Notes on the county board, the schools, the parks and the roads, posted every week and sometimes twice too.';
+// The name, handle and bio at their limits, a long link domain (the part of a link the header draws)
+// and counts in the millions.
 const LONG_DOMAIN = 'a-very-long-subdomain-for-wrapping-checks.fixture-county-notes.example.test';
 
 export const userLongText = ready(
   readyData({
     profile: {
       ...BELL,
-      name: LONG_NAME,
-      bio: LONG_BIO,
+      name: LONG_TEXT.personName,
+      handle: LONG_TEXT.handle,
+      bio: LONG_TEXT.bio,
       link: `https://${LONG_DOMAIN}/notes`,
       linkDomain: LONG_DOMAIN,
-      counts: { posts: 1_048_576, followers: 3_456_789, following: 2_222_222 },
+      counts: {
+        posts: LONG_NUMBERS.count,
+        followers: LONG_NUMBERS.count,
+        following: LONG_NUMBERS.count,
+      },
     },
   }),
 ) satisfies UserProfileViewModel;

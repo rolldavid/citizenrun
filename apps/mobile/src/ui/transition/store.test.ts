@@ -987,6 +987,140 @@ describe('heroReducer', () => {
     expect(expired.state.overlay).toBe(state.overlay);
   });
 
+  it('a source that never says where it stands gives way, and its page opens as any page does', () => {
+    // Pressed, and no measurement ever answered.
+    const measuring = heroReducer(EMPTY, open()).state;
+    const second = open({ sourceId: 'card-2', href: '/office/other', heroKey: '/office/other' });
+    expect(heroReducer(measuring, second).state).toBe(measuring);
+
+    const stalled = heroReducer(measuring, { type: 'stalled', recordId: 1 });
+    // The page is not lost: it is pushed now, and its route keeps the navigator's own animation.
+    expect(stalled.effects).toEqual([
+      { kind: 'push', href: OFFICE },
+      { kind: 'pageShow', heroKey: OFFICE },
+      { kind: 'release', href: OFFICE },
+    ]);
+    expect(stalled.state.records).toEqual([]);
+    // The next press is taken.
+    expect(heroReducer(stalled.state, second).state.records).toHaveLength(1);
+  });
+
+  it('an overlay that was measured and never drawn gives way with its record', () => {
+    const { state: measured } = play(EMPTY, [
+      { type: 'sourceRegistered', sourceId: 'card-1', heroKey: OFFICE },
+      open(),
+      { type: 'sourceMeasured', recordId: 1, frame: CARD, window: WINDOW },
+    ]);
+    expect(measured.records[0]?.phase).toBe('measuring');
+    const stalled = heroReducer(measured, { type: 'stalled', recordId: 1 });
+    expect(stalled.effects).toEqual([
+      { kind: 'push', href: OFFICE },
+      { kind: 'fadeOverlay' },
+      { kind: 'pageShow', heroKey: OFFICE },
+      { kind: 'release', href: OFFICE },
+    ]);
+    expect(stalled.state.records).toEqual([]);
+    expect(stalled.state.overlay?.phase).toBe('leaving');
+    // A late report that the overlay was drawn pushes nothing again.
+    const late = heroReducer(stalled.state, { type: 'pushed', recordId: 1 });
+    expect(late.effects).toEqual([]);
+    expect(late.state).toBe(stalled.state);
+  });
+
+  it('a path that never arrives gives the wait up, in every mode, and the next press is taken', () => {
+    const second = open({ sourceId: 'card-2', href: '/office/other', heroKey: '/office/other' });
+    const cases: readonly [string, HeroState, readonly HeroEffect[]][] = [
+      [
+        'overlay',
+        play(EMPTY, TO_WAITING).state,
+        [
+          { kind: 'fadeOverlay' },
+          { kind: 'pageShow', heroKey: OFFICE },
+          { kind: 'release', href: OFFICE },
+        ],
+      ],
+      [
+        'crossfade',
+        heroReducer(EMPTY, open({ reducedMotion: true })).state,
+        [
+          { kind: 'pageShow', heroKey: OFFICE },
+          { kind: 'release', href: OFFICE },
+        ],
+      ],
+      [
+        'viewTransition',
+        heroReducer(EMPTY, open({ viewTransitionsSupported: true })).state,
+        [
+          { kind: 'pageShow', heroKey: OFFICE },
+          { kind: 'release', href: OFFICE },
+        ],
+      ],
+    ];
+    for (const [mode, waiting, effects] of cases) {
+      expect(waiting.records[0], mode).toMatchObject({ mode, phase: 'waiting' });
+      // Until it gives way, every other press is dropped.
+      expect(heroReducer(waiting, second).state, mode).toBe(waiting);
+      const stalled = heroReducer(waiting, { type: 'stalled', recordId: 1 });
+      expect(stalled.effects, mode).toEqual(effects);
+      expect(stalled.state.records, mode).toEqual([]);
+      expect(stalled.state.hiddenTargets, mode).toEqual([]);
+      const next = heroReducer(stalled.state, second);
+      expect(next.state.records, mode).toHaveLength(1);
+      expect(next.state.records[0]?.heroKey, mode).toBe('/office/other');
+    }
+  });
+
+  it('a way back that never ends runs the back and drops its record', () => {
+    const left = [
+      { kind: 'pageShow', heroKey: OFFICE },
+      { kind: 'release', href: OFFICE },
+    ];
+    // The overlay: the hero's measurement never answered, so nothing has gone back yet.
+    const { state: asked } = play(EMPTY, [
+      ...TO_LANDED,
+      { type: 'back', recordId: 1, reducedMotion: false, window: WINDOW },
+    ]);
+    expect(asked.records[0]?.phase).toBe('returning');
+    const stalled = heroReducer(asked, { type: 'stalled', recordId: 1 });
+    expect(stalled.effects).toEqual([{ kind: 'callBack', recordId: 1 }, ...left]);
+    expect(stalled.state.records).toEqual([]);
+
+    // With its copy on the target: the copy fades, and the source and the target show again.
+    const returning = play(EMPTY, TO_RETURNING).state;
+    expect(returning.sources['card-1']?.hidden).toBe(true);
+    const cut = heroReducer(returning, { type: 'stalled', recordId: 1 });
+    expect(cut.effects).toEqual([
+      { kind: 'callBack', recordId: 1 },
+      { kind: 'fadeOverlay' },
+      ...left,
+    ]);
+    expect(cut.state.records).toEqual([]);
+    expect(cut.state.overlay?.phase).toBe('leaving');
+    expect(cut.state.sources['card-1']?.hidden).toBe(false);
+    expect(cut.state.hiddenTargets).toEqual([]);
+
+    // The web's transition that never settled.
+    const { state: web } = play(EMPTY, [
+      open({ viewTransitionsSupported: true }),
+      { type: 'viewTransitionDone', recordId: 1, direction: 'forward', nodeReturned: true },
+      { type: 'back', recordId: 1, reducedMotion: false, window: WINDOW },
+    ]);
+    const webStalled = heroReducer(web, { type: 'stalled', recordId: 1 });
+    expect(webStalled.effects).toEqual([{ kind: 'callBack', recordId: 1 }, ...left]);
+    expect(webStalled.state.records).toEqual([]);
+  });
+
+  it('a record that is not waiting for anything is left as it is when told it stalled', () => {
+    for (const events of [TO_FLYING, TO_LANDED]) {
+      const { state } = play(EMPTY, events);
+      const told = heroReducer(state, { type: 'stalled', recordId: 1 });
+      expect(told.effects).toEqual([]);
+      expect(told.state).toBe(state);
+    }
+    const unknown = heroReducer(EMPTY, { type: 'stalled', recordId: 7 });
+    expect(unknown.state).toBe(EMPTY);
+  });
+
   it('the registries keep the order of registration', () => {
     const { state } = play(EMPTY, [
       { type: 'sourceRegistered', sourceId: 'card-1', heroKey: OFFICE },

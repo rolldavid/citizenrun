@@ -196,6 +196,7 @@ describe('WA pilot expansion', () => {
     const placeholders: string[] = [];
     const none: string[] = [];
     const courtPlaceholders: string[] = [];
+    const cityPlaceholders: string[] = [];
     for (const unit of census) {
       const offices = officesOf(run, unit.source_key);
       if (offices.length === 0) {
@@ -204,21 +205,24 @@ describe('WA pilot expansion', () => {
         // A county's own offices stand beside its district court placeholder (RCW 3.34.010 and
         // 3.34.020: each county sets its number of district judges above the statute's least).
         courtPlaceholders.push(...offices.filter((o) => o.placeholder).map((o) => o.title));
+      } else if (unit.kind === 'city' && offices.some((o) => o.placeholder)) {
+        if (offices.every((o) => o.placeholder)) {
+          cityPlaceholders.push(unit.name);
+        }
       } else if (offices.some((o) => o.placeholder)) {
         expect(offices).toHaveLength(1);
         placeholders.push(unit.name);
       }
     }
     expect(none.sort()).toEqual(NOT_ELECTED);
-    expect(placeholders.sort()).toEqual(
-      [...CITY_PLACEHOLDERS, ...SPECIAL_DISTRICT_PLACEHOLDERS].sort(),
-    );
+    expect(cityPlaceholders.sort()).toEqual([...CITY_PLACEHOLDERS].sort());
+    expect(placeholders.sort()).toEqual([...SPECIAL_DISTRICT_PLACEHOLDERS].sort());
     expect(courtPlaceholders.sort()).toEqual([
       'Mason County District Court Judge',
       'Thurston County District Court Judge',
     ]);
     expect(placeholderCount(run, 'county')).toBe(2);
-    expect(placeholderCount(run, 'city')).toBe(2);
+    expect(placeholderCount(run, 'city')).toBe(9);
     expect(placeholderCount(run, 'school_district')).toBe(0);
     expect(placeholderCount(run, 'special_district')).toBe(26);
     // The fire, water-sewer, port, park and cemetery blocks place their districts by function and name.
@@ -253,9 +257,14 @@ describe('WA pilot expansion', () => {
       'Yelm city',
     ]) {
       expect(
-        officesByName(name).map((o) => [o.office_type_id, o.seats, o.placeholder]),
+        officesByName(name)
+          .map((o) => [o.office_type_id, o.seats, o.placeholder])
+          .sort(),
         name,
-      ).toEqual([['city-council', 7, false]]);
+      ).toEqual([
+        ['city-council', 7, false],
+        ['mayor', 1, true],
+      ]);
     }
   });
 
@@ -313,6 +322,8 @@ describe('WA pilot expansion', () => {
       'town-mayor': 1,
       'town-treasurer': 1,
       'code-city-council': 5,
+      'municipal-council': 2,
+      'municipal-mayor': 7,
       'port-commissioner': 18,
       'pud-commissioner': 9,
     };
@@ -329,7 +340,7 @@ describe('WA pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(83);
+    expect(run.expand.counts['election_years_unknown']).toBe(92);
     const [director] = officesByName('Olympia School District');
     expect(director?.title).toBe('Olympia School District Director');
     expect(electionsOf(run, director?.slug ?? '')).toEqual([]);

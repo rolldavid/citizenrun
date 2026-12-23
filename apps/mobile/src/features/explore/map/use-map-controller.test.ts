@@ -3,14 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { LngLatBounds, MapCamera } from '@/platform/map';
 
-import type { ColorSlot, MapLevel } from './layers';
-import type { MapViewerDistrict, MapViewport, OutlineInput } from './office-map.types';
+import { NO_FILTER, RENT_PAID } from './__fixtures__/layer-states.fixtures';
+import { FIXTURE_FILTER_KEYS } from './__fixtures__/tile-properties.fixtures';
+import type { MapLevel } from './layers';
+import type { MapFilter } from './match-count';
+import type { MapViewport, OutlineInput } from './office-map.types';
 import {
   SAME_CAMERA_DEGREE_EPSILON,
   SAME_CAMERA_ZOOM_EPSILON,
   TODAY_TICK_MS,
   VIEWPORT_THROTTLE_MS,
-  colorModeFor,
   createMapControllerCore,
   firstOpenReduce,
   firstOpenShows,
@@ -33,17 +35,8 @@ vi.mock('@/ui/motion', async () => {
   return { motion: tokens };
 });
 
-const RENT: ColorSlot = { mode: { kind: 'issue', issueId: 'rent-housing' }, metric: 'opportunity' };
-const EASE: ColorSlot = { mode: { kind: 'issue', issueId: 'rent-housing' }, metric: 'ease' };
-const PAY: ColorSlot = { mode: { kind: 'issue', issueId: 'rent-housing' }, metric: 'pay' };
-const CLIMATE: ColorSlot = { mode: { kind: 'issue', issueId: 'climate' }, metric: 'opportunity' };
-const SLOTS: readonly ColorSlot[] = [
-  EASE,
-  PAY,
-  { mode: { kind: 'all' }, metric: 'opportunity' },
-  { mode: { kind: 'mine', issueIds: ['climate', 'schools'] }, metric: 'deadline' },
-  CLIMATE,
-];
+const RENT: MapFilter = { ...NO_FILTER, issueId: 'rent-housing' };
+const CLIMATE: MapFilter = { ...NO_FILTER, issueId: 'climate' };
 
 /** The clock of these tests: frames are zero-delay timeouts and now reads the fake time. */
 const clock = {
@@ -56,16 +49,15 @@ const clock = {
 function input(change: Partial<ControllerInput> = {}): ControllerInput {
   return {
     level: 'federal',
-    slot: RENT,
+    filter: NO_FILTER,
+    filterKeys: FIXTURE_FILTER_KEYS,
     selection: null,
     selectionLabel: null,
-    viewerDistricts: [],
     area: 'lower48',
     zoom: null,
     focused: true,
     reducedMotion: false,
     clusterBelowZoom: 13,
-    youLabel: 'You',
     firstOpenSequence: false,
     homeBounds: null,
     ...change,
@@ -96,24 +88,6 @@ function outlineOf([west, south, east, north]: LngLatBounds): OutlineInput {
   return { svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z', bbox: [minX, minY, maxX, maxY] };
 }
 
-function viewer(
-  tileId: number,
-  level: MapLevel,
-  box: LngLatBounds,
-  exact: boolean,
-  labelPoint: readonly [number, number] | null = null,
-): MapViewerDistrict {
-  return {
-    districtId: `fixture-district-${String(tileId)}`,
-    tileId,
-    name: `Fixture district ${String(tileId)}`,
-    level,
-    exact,
-    outline: outlineOf(box),
-    labelPoint,
-  };
-}
-
 let cores: MapControllerCore[] = [];
 
 function make(change: Partial<ControllerInput> = {}): MapControllerCore {
@@ -133,36 +107,23 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('colorModeFor', () => {
-  it('turns colorBy into a mode', () => {
-    expect(colorModeFor({ issueId: 'climate', metric: 'pay' }, ['schools'])).toEqual({
-      kind: 'issue',
-      issueId: 'climate',
-    });
-    expect(colorModeFor({ issueId: null, metric: 'pay' }, ['schools'])).toEqual({
-      kind: 'mine',
-      issueIds: ['schools'],
-    });
-    expect(colorModeFor({ issueId: null, metric: 'pay' }, [])).toEqual({ kind: 'all' });
-  });
-});
-
 describe('MAP-controller', () => {
   it('start', () => {
     const core = make();
-    const { layerState, activeSlot, surfaceKey, tooltip, overlay } = core.getSnapshot();
+    const { layerState, surfaceKey, tooltip, overlay } = core.getSnapshot();
     expect(layerState.levels).toEqual({
       federal: { visible: true, shown: true },
       state: { visible: false, shown: false },
-      local: { visible: false, shown: false },
       county: { visible: false, shown: false },
+      local: { visible: false, shown: false },
+      special: { visible: false, shown: false },
     });
-    expect(layerState.slots).toEqual({ a: RENT, b: RENT, active: 'a' });
-    expect(activeSlot).toEqual(RENT);
+    expect(layerState.chosen).toBe('federal');
+    expect(layerState.match.active).toBe(false);
+    expect(layerState.issueId).toBeNull();
     expect(layerState.pinsShown).toBe(true);
     expect(layerState.pulse).toBe('high');
     expect(layerState.today).toBe(20882);
-    expect(layerState.dimmed).toBe(false);
     expect(surfaceKey).toBe('motion');
     expect(tooltip).toBeNull();
     expect(overlay.features).toEqual([]);
@@ -171,7 +132,7 @@ describe('MAP-controller', () => {
   it('keeps the same snapshot until something changes', () => {
     const core = make();
     const first = core.getSnapshot();
-    core.update(input({ slot: { ...RENT }, viewerDistricts: [] }));
+    core.update(input({ filter: { ...NO_FILTER }, filterKeys: { ...FIXTURE_FILTER_KEYS } }));
     expect(core.getSnapshot()).toBe(first);
   });
 
@@ -222,46 +183,51 @@ describe('MAP-controller', () => {
     expect(levelsOf(core).county.shown).toBe(true);
   });
 
-  it('a color change during a crossfade is applied after it', () => {
-    const core = make();
-    const [first, second] = [EASE, PAY];
-    core.update(input({ slot: first }));
-    expect(core.getSnapshot().activeSlot).toEqual(RENT);
-    vi.advanceTimersByTime(0);
-    expect(core.getSnapshot().activeSlot).toEqual(first);
-    vi.advanceTimersByTime(50);
-    const seen = record(core);
-    core.update(input({ slot: second }));
-    vi.advanceTimersByTime(249);
-    expect(core.getSnapshot().activeSlot).toEqual(first);
-    vi.advanceTimersByTime(1);
-    // The first crossfade has ended: the second slot is in the hidden slot, waiting for a frame.
-    const { slots } = core.getSnapshot().layerState;
-    expect(slots[slots.active === 'a' ? 'b' : 'a']).toBe(second);
-    expect(core.getSnapshot().activeSlot).toEqual(first);
-    // One more frame (the fake clock runs a zero-delay timer set inside a timer one millisecond later).
-    vi.advanceTimersToNextTimer();
-    expect(core.getSnapshot().activeSlot).toEqual(second);
-    const written = seen.findIndex(
-      (s) => s.layerState.slots.a === second || s.layerState.slots.b === second,
-    );
-    expect(seen[written]?.activeSlot).toEqual(first);
-    expect(seen[written + 1]?.activeSlot).toEqual(second);
+  it('the special level is a level like the others', () => {
+    const core = make({ level: 'local' });
+    core.update(input({ level: 'special' }));
+    vi.advanceTimersByTime(1000);
+    expect(visibleLevels(core)).toEqual(['special']);
+    expect(core.getSnapshot().layerState.chosen).toBe('special');
   });
 
-  it('five color changes in one crossfade apply only the last', () => {
-    const core = make();
+  it('a filter is applied at once: the map shows what matches it', () => {
+    const core = make({ level: 'local' });
     const seen = record(core);
-    for (const slot of SLOTS) {
-      core.update(input({ slot }));
-      vi.advanceTimersByTime(10);
-    }
-    vi.advanceTimersByTime(2000);
-    const actives = seen
-      .map((s) => s.activeSlot)
-      .filter((slot, i, all) => i === 0 || slot !== all[i - 1]);
-    expect(actives).toEqual([RENT, EASE, CLIMATE]);
-    expect(core.getSnapshot().activeSlot).toEqual(CLIMATE);
+    const before = core.getSnapshot().layerState.levels;
+    const timers = vi.getTimerCount();
+    core.update(input({ level: 'local', filter: RENT }));
+    expect(seen).toHaveLength(1);
+    const { layerState } = core.getSnapshot();
+    expect(layerState.match.active).toBe(true);
+    expect(layerState.issueId).toBe('rent-housing');
+    // The level and the pins are left as they were: nothing is recolored and nothing crossfades.
+    expect(layerState.levels).toEqual(before);
+    expect(vi.getTimerCount()).toBe(timers);
+
+    core.update(input({ level: 'local', filter: RENT_PAID }));
+    expect(seen).toHaveLength(2);
+    expect(core.getSnapshot().layerState.match).not.toEqual(layerState.match);
+    core.update(input({ level: 'local', filter: CLIMATE }));
+    expect(core.getSnapshot().layerState.issueId).toBe('climate');
+    core.update(input({ level: 'local', filter: NO_FILTER }));
+    expect(core.getSnapshot().layerState.match.active).toBe(false);
+    expect(seen).toHaveLength(4);
+  });
+
+  it('the same filter again builds nothing new', () => {
+    const core = make({ filter: RENT_PAID });
+    const first = core.getSnapshot();
+    core.update(input({ filter: { ...RENT_PAID } }));
+    expect(core.getSnapshot()).toBe(first);
+    expect(core.getSnapshot().layerState.match).toBe(first.layerState.match);
+  });
+
+  it('a tile version made before the filter keys fades and hides nothing', () => {
+    const core = make({ filter: RENT_PAID, filterKeys: undefined });
+    expect(core.getSnapshot().layerState.match.active).toBe(false);
+    core.update(input({ filter: RENT_PAID, filterKeys: FIXTURE_FILTER_KEYS }));
+    expect(core.getSnapshot().layerState.match.active).toBe(true);
   });
 
   it('the pulse', () => {
@@ -329,27 +295,44 @@ describe('MAP-controller', () => {
       districtId: 'fixture-district-5',
       tileId: 5,
       level: 'local' as const,
+      districtKind: 'city',
       name: 'Fixture district 5',
       officeCount: 3,
       outline: null,
     };
     core.update(input({ level: 'local', selection: district }));
     let { layerState, overlay } = core.getSnapshot();
-    expect(layerState.selectedDistrict).toEqual({ level: 'local', tileId: 5 });
-    expect(layerState.dimmed).toBe(true);
+    expect(layerState.selectedDistrict).toEqual({ source: 'local', tileId: 5 });
     expect(overlay.features).toEqual([]);
 
     const outline = outlineOf([-78.7, 35.7, -78.5, 35.9]);
     core.update(input({ level: 'local', selection: { ...district, outline } }));
     ({ layerState, overlay } = core.getSnapshot());
     expect(layerState.selectedDistrict).toBeNull();
-    expect(layerState.dimmed).toBe(false);
     expect(overlay.features.map((f) => [f.properties.kind, f.geometry.type])).toEqual([
       ['outline', 'MultiLineString'],
     ]);
 
-    core.update(input({ level: 'local', selection: { ...district, level: 'county' } }));
-    expect(core.getSnapshot().layerState.selectedDistrict).toBeNull();
+    // A district of another level than the chosen one (a name was pressed) is drawn from its own tiles.
+    core.update(
+      input({
+        level: 'local',
+        selection: { ...district, level: 'county', districtKind: 'county' },
+      }),
+    );
+    expect(core.getSnapshot().layerState.selectedDistrict).toEqual({ source: 'county', tileId: 5 });
+    expect(core.getSnapshot().layerState.chosen).toBe('local');
+    // A precinct is drawn from the precinct tiles.
+    core.update(
+      input({
+        level: 'local',
+        selection: { ...district, level: 'special', districtKind: 'precinct' },
+      }),
+    );
+    expect(core.getSnapshot().layerState.selectedDistrict).toEqual({
+      source: 'precinct',
+      tileId: 5,
+    });
 
     core.update(
       input({
@@ -360,17 +343,17 @@ describe('MAP-controller', () => {
           tileId: 6,
           point: [-78.6, 35.8],
           officeCount: 2,
-          issueOfficeCount: null,
+          matchCount: null,
           officeSlug: null,
           topType: 'mayor',
-          sizeBucket: 'small',
+          level: 'local',
+          sizeBucket: 'large',
         },
       }),
     );
     ({ layerState } = core.getSnapshot());
     expect(layerState.selectedPlaceTileId).toBe(6);
     expect(layerState.selectedDistrict).toBeNull();
-    expect(layerState.dimmed).toBe(false);
 
     core.update(
       input({
@@ -389,45 +372,13 @@ describe('MAP-controller', () => {
     ]);
   });
 
-  it('your districts', () => {
-    const big = viewer(21, 'local', [-79.0, 35.5, -78.0, 36.5], true);
-    const small = viewer(22, 'local', [-78.7, 35.7, -78.6, 35.8], true, [-78.65, 35.75]);
-    const approximate = viewer(23, 'local', [-78.69, 35.71, -78.68, 35.72], false);
-    const core = make({ level: 'local', viewerDistricts: [big, small, approximate] });
-    const { layerState, overlay } = core.getSnapshot();
-    expect(layerState.viewerTileIds).toEqual({
-      local: [21, 22],
-      county: [],
-      state: [],
-      federal: [],
-    });
-    expect(overlay.features).toEqual([
-      {
-        type: 'Feature',
-        id: null,
-        geometry: { type: 'Point', coordinates: [-78.65, 35.75] },
-        properties: { kind: 'you', label: 'You' },
-      },
-    ]);
-
-    core.update(input({ level: 'county', viewerDistricts: [big, small, approximate] }));
-    const after = core.getSnapshot();
-    expect(after.layerState.viewerTileIds).toEqual({
-      local: [],
-      county: [],
-      state: [],
-      federal: [],
-    });
-    expect(after.overlay.features).toEqual([]);
-  });
-
-  it('puts the You tag at the outline’s centre when there is no label point', () => {
-    const only = viewer(24, 'county', [-80, 34, -78, 36], true);
-    const core = make({ level: 'county', viewerDistricts: [only] });
-    const [feature] = core.getSnapshot().overlay.features;
-    if (feature?.geometry.type !== 'Point') throw new Error('Expected the You tag.');
-    expect(feature.geometry.coordinates[0]).toBeCloseTo(-79, 9);
-    expect(feature.geometry.coordinates[1]).toBeCloseTo(35, 9);
+  it('nothing on the map marks the viewer: the overlay holds only the selection', () => {
+    const core = make({ level: 'local' });
+    expect(core.getSnapshot().overlay.features).toEqual([]);
+    core.update(input({ level: 'county' }));
+    vi.advanceTimersByTime(1000);
+    expect(core.getSnapshot().overlay.features).toEqual([]);
+    expect(Object.keys(core.getSnapshot().layerState)).not.toContain('viewerTileIds');
   });
 
   it('reduced motion', () => {
@@ -445,20 +396,20 @@ describe('MAP-controller', () => {
 
   it('background', () => {
     const core = make({ zoom: 13 });
-    core.update(input({ zoom: 13, level: 'state', slot: EASE }));
+    core.update(input({ zoom: 13, level: 'state', filter: RENT }));
     vi.advanceTimersByTime(100);
-    core.update(input({ zoom: 13, level: 'state', slot: PAY, focused: false }));
+    core.update(input({ zoom: 13, level: 'state', filter: CLIMATE, focused: false }));
     expect(visibleLevels(core)).toEqual(['state']);
     expect(levelsOf(core).state.shown).toBe(true);
-    expect(core.getSnapshot().activeSlot).toEqual(PAY);
+    expect(core.getSnapshot().layerState.issueId).toBe('climate');
     expect(core.getSnapshot().layerState.pulse).toBe('high');
     expect(vi.getTimerCount()).toBe(0);
 
-    core.update(input({ zoom: 13, level: 'local', slot: PAY, focused: false }));
+    core.update(input({ zoom: 13, level: 'local', filter: CLIMATE, focused: false }));
     expect(visibleLevels(core)).toEqual(['local']);
     expect(vi.getTimerCount()).toBe(0);
 
-    core.update(input({ zoom: 13, level: 'local', slot: PAY, focused: true }));
+    core.update(input({ zoom: 13, level: 'local', filter: CLIMATE, focused: true }));
     expect(vi.getTimerCount()).toBe(2);
   });
 
@@ -485,7 +436,13 @@ describe('MAP-controller', () => {
 
   it('tooltip delay', () => {
     const core = make();
-    const target = { kind: 'district' as const, name: 'Fixture district 5', count: 3 };
+    const target = {
+      kind: 'district' as const,
+      name: 'Fixture district 5',
+      count: 3,
+      level: 'local' as const,
+      own: false,
+    };
     core.hover(target, { x: 10, y: 20 });
     vi.advanceTimersByTime(499);
     expect(core.getSnapshot().tooltip).toBeNull();
@@ -619,28 +576,21 @@ describe('MAP-first-open-sequence, the reducer', () => {
 
   it('what each phase shows', () => {
     const shows = (phase: FirstOpenPhase) => firstOpenShows(phase);
-    expect(shows('waiting')).toEqual({ level: false, pins: false, viewer: false });
-    expect(shows('flying')).toEqual({ level: false, pins: false, viewer: false });
-    expect(shows('districts')).toEqual({ level: true, pins: false, viewer: true });
-    expect(shows('done')).toEqual({ level: true, pins: true, viewer: true });
-    expect(shows('off')).toEqual({ level: true, pins: true, viewer: true });
+    expect(shows('waiting')).toEqual({ level: false, pins: false });
+    expect(shows('flying')).toEqual({ level: false, pins: false });
+    expect(shows('districts')).toEqual({ level: true, pins: false });
+    expect(shows('done')).toEqual({ level: true, pins: true });
+    expect(shows('off')).toEqual({ level: true, pins: true });
   });
 });
 
 describe('MAP-first-open-sequence, the core', () => {
   const HOME: LngLatBounds = [-79.0, 35.9, -78.8, 36.05];
-  const VIEWER: readonly MapViewerDistrict[] = [
-    viewer(101, 'local', [-79.0, 35.9, -78.8, 36.05], true),
-    viewer(102, 'local', [-78.95, 35.95, -78.9, 36.0], true),
-    viewer(103, 'local', [-79.2, 35.8, -78.7, 36.1], false),
-    viewer(104, 'county', [-79.1, 35.85, -78.7, 36.25], true),
-  ];
 
   /** The input of a map asked for its first open; a later update passes the same with a change. */
   function firstOpen(change: Partial<ControllerInput> = {}): ControllerInput {
     return input({
       level: 'local',
-      viewerDistricts: VIEWER,
       firstOpenSequence: true,
       homeBounds: HOME,
       ...change,
@@ -661,22 +611,18 @@ describe('MAP-first-open-sequence, the core', () => {
     return core.getSnapshot().firstOpen.phase;
   }
 
-  function youFeatures(snapshot: ControllerSnapshot) {
-    return snapshot.overlay.features.filter((feature) => feature.properties['kind'] === 'you');
-  }
-
   it('first open: the layers start with nothing drawn', () => {
     const core = open();
     expect(phaseOf(core)).toBe('waiting');
     expect(levelsOf(core)).toEqual({
       federal: { visible: false, shown: false },
       state: { visible: false, shown: false },
-      local: { visible: true, shown: false },
       county: { visible: false, shown: false },
+      local: { visible: true, shown: false },
+      special: { visible: false, shown: false },
     });
     expect(stateOf(core).pinsShown).toBe(false);
-    expect(stateOf(core).viewerTileIds).toEqual({ federal: [], state: [], local: [], county: [] });
-    expect(youFeatures(core.getSnapshot())).toEqual([]);
+    expect(core.getSnapshot().overlay.features).toEqual([]);
   });
 
   it('first open: districts at the idle, pins one crossfade later', () => {
@@ -687,11 +633,10 @@ describe('MAP-first-open-sequence, the core', () => {
     const seen = record(core);
 
     expect(core.idle(C1)).toBe(true);
-    // One publish shows the level and cuts the viewer's outline and tag in with it.
+    // One publish shows the level; nothing marks the home area on the map.
     expect(seen).toHaveLength(1);
     expect(seen[0]?.layerState.levels.local).toEqual({ visible: true, shown: true });
-    expect(seen[0]?.layerState.viewerTileIds.local).toEqual([101, 102]);
-    expect(seen[0] === undefined ? [] : youFeatures(seen[0])).toHaveLength(1);
+    expect(seen[0]?.overlay.features).toEqual([]);
     expect(seen[0]?.layerState.pinsShown).toBe(false);
     expect(seen[0]?.firstOpen.phase).toBe('districts');
 
@@ -723,7 +668,6 @@ describe('MAP-first-open-sequence, the core', () => {
     expect(levelsOf(core).local.shown).toBe(false);
     vi.advanceTimersByTime(1);
     expect(levelsOf(core).local.shown).toBe(true);
-    expect(stateOf(core).viewerTileIds.local).toEqual([101, 102]);
     expect(stateOf(core).pinsShown).toBe(false);
     vi.advanceTimersByTime(299);
     expect(stateOf(core).pinsShown).toBe(false);
@@ -770,8 +714,6 @@ describe('MAP-first-open-sequence, the core', () => {
     core.idle(C1);
     expect(levelsOf(core).county).toEqual({ visible: true, shown: true });
     expect(visibleLevels(core)).toEqual(['county']);
-    expect(stateOf(core).viewerTileIds.county).toEqual([104]);
-    expect(stateOf(core).viewerTileIds.local).toEqual([]);
   });
 
   it('first open: a level switch after the districts crossfades as usual', () => {
@@ -797,7 +739,6 @@ describe('MAP-first-open-sequence, the core', () => {
     expect(core.getSnapshot().firstOpen.jumpOnReady).toBe(false);
     expect(levelsOf(core).local).toEqual({ visible: true, shown: true });
     expect(stateOf(core).pinsShown).toBe(true);
-    expect(stateOf(core).viewerTileIds.local).toEqual([101, 102]);
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -828,7 +769,6 @@ describe('MAP-first-open-sequence, the core', () => {
     expect(phaseOf(core)).toBe('off');
     expect(levelsOf(core).local).toEqual({ visible: true, shown: true });
     expect(stateOf(core).pinsShown).toBe(true);
-    expect(stateOf(core).viewerTileIds.local).toEqual([101, 102]);
   });
 
   it('first open does not run without a home area', () => {

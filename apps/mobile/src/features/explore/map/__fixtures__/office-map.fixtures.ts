@@ -3,14 +3,21 @@
 import { ISSUE_IDS, MAP_LEGEND } from '@citizenrun/shared';
 import type { Coverage, Issue, MapMeta, OfficeType } from '@citizenrun/shared';
 
-import type { MapViewerDistrict, OfficeMapProps } from '../office-map.types';
-import { FIXTURE_OFFICE_TYPES as FIXTURE_GLYPH_TYPES } from './tile-properties.fixtures';
+import type { OfficeMapProps } from '../office-map.types';
+import { NO_FILTER } from './layer-states.fixtures';
+import {
+  FIXTURE_FILTER_KEYS,
+  FIXTURE_OFFICE_TYPES as FIXTURE_GLYPH_TYPES,
+} from './tile-properties.fixtures';
 
 const FIXTURE_TILE_VERSION = 't0abcdef0001';
 const FIXTURE_TILES = `http://api.test/tiles/${FIXTURE_TILE_VERSION}`;
 
-/** E-TILE-05 as a fixture: the six sources in the order the API lists them, not the order the surface takes. */
-export const FIXTURE_MAP_META: MapMeta = {
+/**
+ * E-TILE-05 of a tile version made before the levels: the six sources in the order the API lists
+ * them, not the order the surface takes, and neither a base style without names nor filter keys.
+ */
+export const FIXTURE_MAP_META_OLD: MapMeta = {
   tileVersion: FIXTURE_TILE_VERSION,
   styles: {
     light: 'http://api.test/map/style-light.json',
@@ -75,6 +82,47 @@ export const FIXTURE_MAP_META: MapMeta = {
   },
 };
 
+/** E-TILE-05 as a fixture: the nine sources, the base styles without place names and the filter keys. */
+export const FIXTURE_MAP_META: MapMeta = {
+  ...FIXTURE_MAP_META_OLD,
+  baseStyles: {
+    light: 'http://api.test/map/base-light.json',
+    dark: 'http://api.test/map/base-dark.json',
+  },
+  sources: [
+    ...FIXTURE_MAP_META_OLD.sources,
+    {
+      id: 'cr-districts-special',
+      layer: 'districts',
+      level: 'special',
+      minzoom: 9,
+      maxzoom: 12,
+      tiles: `${FIXTURE_TILES}/districts/special/{z}/{x}/{y}.mvt`,
+    },
+    {
+      id: 'cr-precincts',
+      layer: 'precincts',
+      level: null,
+      minzoom: 12,
+      maxzoom: 12,
+      tiles: `${FIXTURE_TILES}/precincts/{z}/{x}/{y}.mvt`,
+    },
+    {
+      id: 'cr-labels',
+      layer: 'labels',
+      level: null,
+      minzoom: 3,
+      maxzoom: 13,
+      tiles: `${FIXTURE_TILES}/labels/{z}/{x}/{y}.mvt`,
+    },
+  ],
+  filterKeys: {
+    issues: [...FIXTURE_FILTER_KEYS.issues],
+    profiles: [...FIXTURE_FILTER_KEYS.profiles],
+    days: [...FIXTURE_FILTER_KEYS.days],
+  },
+};
+
 export const FIXTURE_COVERAGE_ONE: Coverage = { states: ['ZZ'], areas: ['lower48'] };
 export const FIXTURE_COVERAGE_TWO: Coverage = { states: ['ZZ'], areas: ['lower48', 'hawaii'] };
 
@@ -89,39 +137,11 @@ export const FIXTURE_OFFICE_TYPES: readonly OfficeType[] = FIXTURE_GLYPH_TYPES.m
   (type, index) => ({
     id: type.id,
     name: `Fixture office type ${String(index + 1)}`,
-    level: 'local',
+    level: type.level,
     illustration: type.illustration,
     electorate: 'public',
   }),
 );
-
-/** Two exact local districts drawn as rectangles; the second is the smaller, so it carries the You tag. */
-export const FIXTURE_VIEWER_DISTRICTS: readonly MapViewerDistrict[] = [
-  {
-    districtId: 'd_fixture_city',
-    tileId: 101,
-    name: 'Fixture City',
-    level: 'local',
-    exact: true,
-    outline: {
-      svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
-      bbox: [-8_910_000, 4_225_000, -8_890_000, 4_245_000],
-    },
-    labelPoint: null,
-  },
-  {
-    districtId: 'd_fixture_ward_3',
-    tileId: 102,
-    name: 'Fixture Ward 3',
-    level: 'local',
-    exact: true,
-    outline: {
-      svg: 'M0 0 L1000 0 L1000 750 L0 750 Z',
-      bbox: [-8_905_000, 4_230_000, -8_897_000, 4_236_000],
-    },
-    labelPoint: null,
-  },
-];
 
 function nothing(): void {
   // A callback no test reads.
@@ -132,14 +152,14 @@ export function officeMapProps(overrides?: Partial<OfficeMapProps>): OfficeMapPr
   return {
     meta: FIXTURE_MAP_META,
     coverage: FIXTURE_COVERAGE_ONE,
-    issues: FIXTURE_ISSUES,
     officeTypes: FIXTURE_OFFICE_TYPES,
-    viewerIssueIds: [],
-    viewerDistricts: [],
     homeBounds: null,
     sessionViewport: null,
     level: 'federal',
-    colorBy: { issueId: null, metric: 'opportunity' },
+    filter: NO_FILTER,
+    impactFilterSet: false,
+    myIssuesSet: false,
+    wide: null,
     selection: null,
     highlight: null,
     cameraRequest: null,
@@ -148,7 +168,6 @@ export function officeMapProps(overrides?: Partial<OfficeMapProps>): OfficeMapPr
     firstOpenSequence: false,
     testID: 'explore.map',
     onLevelChange: nothing,
-    onMetricChange: nothing,
     onSelectionChange: nothing,
     onNearMe: nothing,
     onViewportChange: nothing,
