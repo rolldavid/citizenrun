@@ -1,14 +1,19 @@
 import { Tabs } from 'expo-router';
 
-import { RootTabBar } from '@/features/system';
+import { RootTabBar, useTabsBack } from '@/features/system';
 
 /**
  * The tabs navigator: C-TabBar through RootTabBar, each tab mounted on first focus and kept. The
  * router shows only the tab screens a layout declares, so each tab route is listed here.
  */
 export default function TabsLayout() {
+  const backBehavior = useTabsBack();
   return (
-    <Tabs tabBar={() => <RootTabBar />} screenOptions={{ headerShown: false, lazy: true }}>
+    <Tabs
+      backBehavior={backBehavior}
+      tabBar={() => <RootTabBar />}
+      screenOptions={{ headerShown: false, lazy: true }}
+    >
       <Tabs.Screen name="index" />
       <Tabs.Screen name="explore" />
       <Tabs.Screen name="create" />
