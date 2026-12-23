@@ -288,6 +288,8 @@ describe('the command line', () => {
         'collect-local',
         'collect',
         'housekeeping',
+        'daily-plan',
+        'adapter-health',
         'results-rekey',
         'home-copy',
         'datasets seed',
@@ -3904,5 +3906,199 @@ describe('money-categories', { timeout: 30_000 }, () => {
     // Nothing is stored in the fixture bucket, so every quote fails to ground.
     expect(await main(['money-categories', '--check'], deps)).toBe(1);
     expect(events(lines, 'categories.check')).toMatchObject([{ grounded: 0 }]);
+  });
+});
+
+describe('daily-plan and adapter-health commands', () => {
+  function noEnvDeps(overrides: Partial<CliDeps> = {}) {
+    return fixtureDeps({
+      loadEnv: () => {
+        throw new Error('read-only diagnostic commands read no environment');
+      },
+      ...overrides,
+    });
+  }
+
+  it('daily-plan prints JSON by default and Markdown with --summary without reading env', async () => {
+    const fakePlan = {
+      targetFloor: 0.95,
+      laneSummaries: [
+        {
+          lane: 'state-results' as const,
+          totalUnits: 51,
+          coveredUnits: 26,
+          openGaps: 25,
+          coverageRatio: 0.5098,
+          targetFloor: 0.95,
+          gapToFloor: 23,
+          meetsFloor: false,
+        },
+      ],
+      filingBasics: {
+        statesScanned: 51,
+        statesBelowFloor: 0,
+        totalSlots: 100,
+        nullSlots: 0,
+        coverageRatio: 1,
+        byState: [],
+      },
+      templates: {
+        statesScanned: 51,
+        totalOffices: 100,
+        missingPowers: 0,
+        missingPay: 0,
+        statesWithOpenPowersGap: [],
+        statesWithOpenPayGap: [],
+        powersCoverageRatio: 1,
+        payCoverageRatio: 1,
+        byState: [],
+      },
+      fundingDonors: {
+        registeredAdapters: 20,
+        liveReviewed: 16,
+        draftUnreviewed: 2,
+        missingDonorTable: 2,
+        activationRatio: 0.8,
+        byScope: [],
+      },
+      ownerSaves: {
+        total: 10,
+        open: 2,
+        closed: 8,
+        closureRatio: 0.8,
+        byCategory: [],
+        byState: [],
+      },
+      stateResults: {
+        totalStates: 51,
+        fullParsers: 26,
+        stubParsers: 14,
+        missingStates: 11,
+        coverageRatio: 0.5098,
+        stubStateCodes: ['OH'],
+        missingStateCodes: ['GA'],
+        byState: [],
+      },
+      stateAdapters: {
+        totalStates: 51,
+        totalAdapterEntries: 309,
+        statesMeetingMinimum: 35,
+        minAdaptersPerState: 4,
+        coverageRatio: 0.6863,
+        lowestCoveredStates: [
+          {
+            state: 'DC',
+            adapterCount: 1,
+            crawlHostAdapterCount: 0,
+            activeAdapterCount: 1,
+            meetsMinimum: false,
+            adaptersNeeded: 3,
+          },
+        ],
+        byState: [],
+      },
+      workQueue: [
+        {
+          rank: 1,
+          lane: 'state-results' as const,
+          scope: 'OH',
+          state: 'OH',
+          currentCoverage: 0,
+          targetFloor: 0.95,
+          shortfallRatio: 0.95,
+          openGaps: 1,
+          itemsToFloor: 1,
+          projectedLaneLift: 0.0196,
+          priorityScore: 12.34,
+          action: 'Replace robots stub with certified results parser for OH',
+          targets: ['pipeline/sources/state-results/oh.ts'],
+        },
+      ],
+    };
+
+    const { deps } = noEnvDeps({ dailyPlan: () => Promise.resolve(fakePlan) });
+    expect(await main(['daily-plan'], deps)).toBe(0);
+    const parsedJson = JSON.parse(printed.join('\n')) as typeof fakePlan;
+    expect(parsedJson.stateResults.fullParsers).toBe(26);
+    expect(parsedJson.stateAdapters.totalAdapterEntries).toBe(309);
+
+    printed.length = 0;
+    expect(await main(['daily-plan', '--summary', '--top', '5', '--floor', '0.9'], deps)).toBe(0);
+    const md = printed.join('\n');
+    expect(md).toContain('### Lane Scorecard');
+    expect(md).toContain('### Certified State Results Parser Coverage');
+    expect(md).toContain('### Statewide Open-Data & Party Adapter Coverage');
+
+    // Invalid arguments exit 2.
+    expect(await main(['daily-plan', '--state', 'TX'], deps)).toBe(2);
+    expect(await main(['daily-plan', '--top', '0'], deps)).toBe(2);
+    expect(await main(['daily-plan', '--floor', '0.2'], deps)).toBe(2);
+    expect(await main(['daily-plan', '--dry-run'], deps)).toBe(2);
+  });
+
+  it('adapter-health reads --input JSON, emits silent zero-row and failure-streak alerts, and supports --summary', async () => {
+    const metricsFile = join(dir, 'metrics.json');
+    await writeFile(
+      metricsFile,
+      JSON.stringify([
+        {
+          current: {
+            sourceKey: 'ga-sos-roster',
+            state: 'GA',
+            lane: 'local',
+            observedOn: '2026-12-22',
+            outcome: 'ok',
+            rowCount: 0,
+          },
+        },
+        {
+          current: {
+            sourceKey: 'fl-party-roster',
+            state: 'FL',
+            lane: 'local',
+            observedOn: '2026-12-22',
+            outcome: 'error',
+            consecutiveFailures: 4,
+            rowCount: 0,
+          },
+        },
+      ]),
+      'utf8',
+    );
+
+    const { deps } = noEnvDeps({
+      adapterHealthDefaultPath: () => join(dir, 'absent-default.json'),
+    });
+
+    // Without --input and with no local metrics file, exits 0 with 0 sources.
+    expect(await main(['adapter-health'], deps)).toBe(0);
+    expect(JSON.parse(printed.join('\n'))).toMatchObject({
+      summary: { totalSources: 0, totalIssues: 0 },
+    });
+
+    // With --input JSON, reports both alerts as JSON.
+    printed.length = 0;
+    expect(await main(['adapter-health', '--input', metricsFile], deps)).toBe(0);
+    const report = JSON.parse(printed.join('\n')) as {
+      summary: { totalSources: number; byCategory: Record<string, number> };
+    };
+    expect(report.summary.totalSources).toBe(2);
+    expect(report.summary.byCategory['silent_zero_rows']).toBe(1);
+    expect(report.summary.byCategory['failure_streak']).toBe(1);
+
+    // With --summary, outputs concise Markdown.
+    printed.length = 0;
+    expect(await main(['adapter-health', '--input', metricsFile, '--summary'], deps)).toBe(0);
+    const md = printed.join('\n');
+    expect(md).toContain('### Adapter drift & failure classification');
+    expect(md).toContain('ga-sos-roster');
+    expect(md).toContain('fl-party-roster');
+
+    // Missing or malformed --input file exits 2.
+    expect(await main(['adapter-health', '--input', join(dir, 'missing.json')], deps)).toBe(2);
+    const badFile = join(dir, 'bad.json');
+    await writeFile(badFile, '{not json', 'utf8');
+    expect(await main(['adapter-health', '--input', badFile], deps)).toBe(2);
+    expect(await main(['adapter-health', '--state', 'TX'], deps)).toBe(2);
   });
 });

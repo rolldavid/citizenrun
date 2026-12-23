@@ -559,6 +559,8 @@ export function afterFetch(result: FetchResult, attempts: number): FetchStep {
       switch (result.reason) {
         case 'too_large':
           return { next: 'failed', reason: 'too_large', attempts };
+        case 'unexpected_payload':
+          return { next: 'failed', reason: 'http_status', attempts };
         case 'redirect_refused':
           return { next: 'redirect_host' };
         case 'http_status':

@@ -18,6 +18,7 @@ import { parseCron } from './lib/cron.ts';
 import { loadSources } from './lib/data-files.ts';
 import { readSources, scheduleBelowTarget } from './lib/freshness.ts';
 import { repoRoot } from './lib/paths.ts';
+import { findCadenceScheduleViolations } from './lib/sources-audit.ts';
 import { DOCUMENT_SCOPES } from './records/documents.ts';
 import { RESULTS_STATES, STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
 import { CANVASS_HOUR, resultsDue } from './stages/s07-results-plan.ts';
@@ -3084,6 +3085,20 @@ describe('the schedules of data/sources.yaml', () => {
     expect(below.map((entry) => entry.id)).toEqual([]);
   });
 
+  it('every hourly_in_filing_window, daily, and weekly read source matches its declared workflow cadence', async () => {
+    const sources = await loadSources();
+    expect(findCadenceScheduleViolations(sources)).toEqual([]);
+
+    const hourlyFilingSources = (await readSources()).filter(
+      (entry) => entry.cadence === 'hourly_in_filing_window' && 'cron' in entry.schedule,
+    );
+    expect(hourlyFilingSources.length).toBeGreaterThan(0);
+    for (const entry of hourlyFilingSources) {
+      if (!('cron' in entry.schedule)) continue;
+      // Every hourly filing window source must run every hour (24 firing hours per day).
+      expect(parseCron(entry.schedule.cron).hours.size, entry.id).toBe(24);
+    }
+  });
   it('a job that names other crons does not admit this one', () => {
     expect(admits(job(base, 'coops').if, DAILY)).toBe(false);
     expect(admits(job(base, 'known').if, DAILY)).toBe(true);

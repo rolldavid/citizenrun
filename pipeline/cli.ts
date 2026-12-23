@@ -343,6 +343,13 @@ import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { buildDailyPlan, renderDailyPlanMarkdown } from './ops/daily-plan.ts';
+import type { DailyGapPlan, DailyPlanOptions } from './ops/daily-plan.ts';
+import {
+  classifyAdapterHealth,
+  parseAdapterHealthInput,
+  renderAdapterHealthMarkdown,
+} from './ops/adapter-health.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import {
   EditionIncompatible,
@@ -520,6 +527,10 @@ export type CliDeps = {
   readonly stateLobbying?: () => StateLobbyingDeps;
   /** `money-lobbying --draft`: the draft's inputs unless a test gives others. */
   readonly lobbyingDraft?: () => LobbyingDraftDeps;
+  /** `daily-plan`: cross-lane planner unless a test injects another. */
+  readonly dailyPlan?: (opts: DailyPlanOptions) => Promise<DailyGapPlan>;
+  /** `adapter-health`: default local metrics path when `--input` is omitted. */
+  readonly adapterHealthDefaultPath?: () => string;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -1715,6 +1726,137 @@ const formsFieldsCommand: Command = {
 const WAVES_USAGE = 'waves [--json]';
 /** The one switch of `waves`, which takes no value. */
 const JSON_SWITCH = 'json';
+/** The switch of `daily-plan` and `adapter-health` that prints a human-readable summary. */
+const SUMMARY_SWITCH = 'summary';
+
+const DAILY_PLAN_USAGE = 'daily-plan [--summary] [--top <n>] [--floor <0.5-1.0>]';
+const DAILY_PLAN_FLAGS = new Set([SUMMARY_SWITCH, 'top', 'floor']);
+
+/** `daily-plan`: cross-lane coverage metrics, bottlenecks, and ranked next gap-closing priorities. */
+function dailyPlanCommand(deps: CliDeps): Command {
+  return {
+    name: 'daily-plan',
+    usage: DAILY_PLAN_USAGE,
+    description:
+      'Cross-lane coverage metrics, bottlenecks, and ranked gap-closing priorities (local read-only).',
+    needsFetcher: () => false,
+    run() {
+      return Promise.reject(new Error('daily-plan runs without the environment'));
+    },
+    async runWithoutEnv(args) {
+      const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      if (
+        args.states !== null ||
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => !DAILY_PLAN_FLAGS.has(flag)) ||
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${DAILY_PLAN_USAGE}`);
+        return 2;
+      }
+      const topRaw = args.flags.get('top');
+      let top: number | undefined;
+      if (topRaw !== undefined) {
+        if (!/^\d+$/.test(topRaw)) {
+          console.error(`usage: pnpm run pipeline ${DAILY_PLAN_USAGE}`);
+          return 2;
+        }
+        const parsedTop = Number(topRaw);
+        if (!Number.isInteger(parsedTop) || parsedTop < 1 || parsedTop > 500) {
+          console.error(`usage: pnpm run pipeline ${DAILY_PLAN_USAGE}`);
+          return 2;
+        }
+        top = parsedTop;
+      }
+      const floorRaw = args.flags.get('floor');
+      let targetFloor: number | undefined;
+      if (floorRaw !== undefined) {
+        const parsedFloor = Number(floorRaw);
+        if (!Number.isFinite(parsedFloor) || parsedFloor < 0.5 || parsedFloor > 1) {
+          console.error(`usage: pnpm run pipeline ${DAILY_PLAN_USAGE}`);
+          return 2;
+        }
+        targetFloor = parsedFloor;
+      }
+
+      const planner = deps.dailyPlan ?? buildDailyPlan;
+      const plan = await planner({
+        ...(top !== undefined ? { maxWorkItems: top } : {}),
+        ...(targetFloor !== undefined ? { targetFloor } : {}),
+      });
+      if (summaryFlag !== undefined) {
+        console.log(
+          renderDailyPlanMarkdown(plan, top !== undefined ? { topQueue: top } : {}).trimEnd(),
+        );
+      } else {
+        console.log(JSON.stringify(plan, null, 2));
+      }
+      return 0;
+    },
+  };
+}
+
+const ADAPTER_HEALTH_USAGE = 'adapter-health [--input <path>] [--summary]';
+const ADAPTER_HEALTH_FLAGS = new Set([SUMMARY_SWITCH, 'input']);
+
+/** `adapter-health`: read-only drift, silent zero-row, and failure-streak diagnostics. */
+function adapterHealthCommand(deps: CliDeps): Command {
+  return {
+    name: 'adapter-health',
+    usage: ADAPTER_HEALTH_USAGE,
+    description:
+      'Classify adapter drift, silent zero-row runs, and failure streaks from local metrics or JSON.',
+    needsFetcher: () => false,
+    run() {
+      return Promise.reject(new Error('adapter-health runs without the environment'));
+    },
+    runWithoutEnv(args) {
+      const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      if (
+        args.states !== null ||
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => !ADAPTER_HEALTH_FLAGS.has(flag)) ||
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${ADAPTER_HEALTH_USAGE}`);
+        return Promise.resolve(2);
+      }
+
+      const explicitInput = args.flags.get('input');
+      const defaultPath =
+        deps.adapterHealthDefaultPath?.() ??
+        join(repoRoot(), 'pipeline-state', 'adapter-health.json');
+      const targetPath = explicitInput ?? (existsSync(defaultPath) ? defaultPath : null);
+
+      let comparisons: ReturnType<typeof parseAdapterHealthInput>['comparisons'] = [];
+      let thresholds: ReturnType<typeof parseAdapterHealthInput>['thresholds'] = {};
+      if (targetPath !== null) {
+        if (!existsSync(targetPath)) {
+          console.error(`adapter-health: input file not found: ${targetPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          const parsedJson: unknown = JSON.parse(readFileSync(targetPath, 'utf8'));
+          const normalized = parseAdapterHealthInput(parsedJson);
+          comparisons = normalized.comparisons;
+          thresholds = normalized.thresholds;
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`adapter-health: invalid input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+
+      const report = classifyAdapterHealth(comparisons, thresholds);
+      if (summaryFlag !== undefined) {
+        console.log(renderAdapterHealthMarkdown(report).trimEnd());
+      } else {
+        console.log(JSON.stringify(report, null, 2));
+      }
+      return Promise.resolve(0);
+    },
+  };
+}
 
 /** `waves`: the waves of data/wave-dates.yaml (PIPE-wave-plan); no request, bucket or environment. */
 const wavesCommand: Command = {
@@ -6048,6 +6190,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         return 0;
       },
     },
+    dailyPlanCommand(deps),
+    adapterHealthCommand(deps),
     {
       // One time: the shared results sources' stored exports move under their states' keys.
       name: 'results-rekey',
@@ -7222,7 +7366,9 @@ export async function main(
   const chartersOnly =
     ownSpendingOnlySwitch === null ? null : takeSwitch(ownSpendingOnlySwitch.argv, CHARTERS_ONLY);
   const noticesSwitch = chartersOnly === null ? null : takeSwitch(chartersOnly.argv, NOTICES);
-  const replayState = noticesSwitch === null ? null : takeReplayState(noticesSwitch.argv);
+  const summarySwitch =
+    noticesSwitch === null ? null : takeSwitch(noticesSwitch.argv, SUMMARY_SWITCH);
+  const replayState = summarySwitch === null ? null : takeReplayState(summarySwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -7256,6 +7402,7 @@ export async function main(
     ownSpendingOnlySwitch === null ||
     chartersOnly === null ||
     noticesSwitch === null ||
+    summarySwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7321,6 +7468,7 @@ export async function main(
       [ownSpendingOnlySwitch.on, OWN_SPENDING_ONLY],
       [chartersOnly.on, CHARTERS_ONLY],
       [noticesSwitch.on, NOTICES],
+      [summarySwitch.on, SUMMARY_SWITCH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

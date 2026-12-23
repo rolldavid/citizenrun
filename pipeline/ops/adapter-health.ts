@@ -2,6 +2,7 @@
 // Compares current and previous run snapshots across local roster, crawl, money, and results
 // lanes to surface silent regressions, access blocks, schema drift, stale editions, and placement
 // spikes. Privacy-safe: emits only source keys, state codes, lane/category tokens, and counts.
+import { z } from 'zod';
 import type { CrawlReport } from '../crawl/report.ts';
 import type { StageMeta } from '../lib/runner.ts';
 import type { RosterRead, StoredDirectories } from '../stages/local/state.ts';
@@ -13,6 +14,8 @@ export type AdapterLane = 'local' | 'crawl' | 'money' | 'results';
 
 export type AdapterDriftCategory =
   | 'row_drop_drift'
+  | 'silent_zero_rows'
+  | 'failure_streak'
   | 'url_moved_or_gone'
   | 'waf_or_access_change'
   | 'schema_or_column_drift'
@@ -24,6 +27,7 @@ export type DriftSeverity = 'critical' | 'high' | 'medium' | 'low';
 
 export type RemediationAction =
   | 'investigate-row-drop'
+  | 'investigate-failure-streak'
   | 'update-source-url'
   | 'review-access-policy'
   | 'repair-schema-parser'
@@ -49,6 +53,7 @@ export type AdapterSnapshot = {
   readonly contestsTotal?: number | null;
   readonly contestsUnmapped?: number | null;
   readonly parseErrors?: number | null;
+  readonly consecutiveFailures?: number | null;
   readonly missingHeaders?: readonly string[];
   readonly dropReasons?: Readonly<Record<string, number>>;
 };
@@ -75,6 +80,8 @@ export type AdapterHealthThresholds = {
   readonly minUnplacedRows?: number;
   /** Minimum unplaced share of collected rows to flag unplaced_row_spike (default 0.2). */
   readonly minUnplacedRowRatio?: number;
+  /** Minimum consecutive failures to flag failure_streak (default 2). */
+  readonly minFailureStreak?: number;
   /** Default refresh cadence in days by lane when snapshot omits expectedCadenceDays. */
   readonly defaultCadenceDays?: Readonly<Partial<Record<AdapterLane, number>>>;
 };
@@ -128,6 +135,8 @@ const SEVERITY_ORDER: Readonly<Record<DriftSeverity, number>> = {
 
 const CATEGORY_REMEDIATION: Readonly<Record<AdapterDriftCategory, RemediationAction>> = {
   row_drop_drift: 'investigate-row-drop',
+  silent_zero_rows: 'investigate-row-drop',
+  failure_streak: 'investigate-failure-streak',
   url_moved_or_gone: 'update-source-url',
   waf_or_access_change: 'review-access-policy',
   schema_or_column_drift: 'repair-schema-parser',
@@ -135,6 +144,8 @@ const CATEGORY_REMEDIATION: Readonly<Record<AdapterDriftCategory, RemediationAct
   unmapped_contest_spike: 'expand-contest-map',
   unplaced_row_spike: 'repair-seat-placement',
 };
+
+const SILENT_OK_OUTCOMES = new Set(['ok', 'written', 'loaded']);
 
 const WAF_ACCESS_TOKENS = new Set([
   'refused',
@@ -278,6 +289,7 @@ function classifySingleComparison(
   );
   const minUnplacedRows = Math.max(1, Math.floor(thresholds.minUnplacedRows ?? 5));
   const minUnplacedRowRatio = Math.min(1, Math.max(0, thresholds.minUnplacedRowRatio ?? 0.2));
+  const minFailureStreak = Math.max(2, Math.floor(thresholds.minFailureStreak ?? 2));
 
   const outcome = cleanToken(current.outcome);
   const accessReason = cleanToken(current.accessReason);
@@ -430,6 +442,21 @@ function classifySingleComparison(
         dropRatio: roundMetric(dropRatio),
       });
     }
+  } else if (prevRows === null && currRows === 0 && SILENT_OK_OUTCOMES.has(outcome)) {
+    // 4b. Silent zero-row run: adapter reported success with zero rows and no prior baseline.
+    pushIssue('silent_zero_rows', 'high', 0, null, {
+      outcome,
+      currentRows: 0,
+    });
+  }
+
+  // 4c. Failure streak (repeated consecutive failures across runs).
+  const streak = Math.max(0, Math.floor(current.consecutiveFailures ?? 0));
+  if (streak >= minFailureStreak) {
+    const severity: DriftSeverity = streak >= 5 ? 'critical' : streak >= 3 ? 'high' : 'medium';
+    const evidence: Record<string, string | number> = { consecutiveFailures: streak };
+    if (outcome) evidence['outcome'] = outcome;
+    pushIssue('failure_streak', severity, baselineLost, null, evidence);
   }
 
   // 5. Stale edition (edition unchanged past expected refresh cadence).
@@ -559,6 +586,8 @@ export function classifyAdapterHealth(
 
   const byCategory: Record<AdapterDriftCategory, number> = {
     row_drop_drift: 0,
+    silent_zero_rows: 0,
+    failure_streak: 0,
     url_moved_or_gone: 0,
     waf_or_access_change: 0,
     schema_or_column_drift: 0,
@@ -975,4 +1004,97 @@ export function renderAdapterHealthMarkdown(
     lines.push('', `Showing top ${String(maxIssues)} of ${String(issues.length)} issues.`);
   }
   return lines.join('\n') + '\n';
+}
+
+const AdapterLaneSchema = z.enum(['local', 'crawl', 'money', 'results']);
+
+const AdapterSnapshotSchema = z.object({
+  sourceKey: z.string().min(1).max(200),
+  state: z.string().min(2).max(16),
+  lane: AdapterLaneSchema,
+  observedOn: z.string().regex(ISO_DAY, 'observedOn must be YYYY-MM-DD'),
+  edition: z.string().nullable().optional(),
+  lastChangedOn: z.string().nullable().optional(),
+  expectedCadenceDays: z.number().positive().optional(),
+  outcome: z.string().nullable().optional(),
+  httpStatus: z.number().int().min(100).max(599).nullable().optional(),
+  accessReason: z.string().nullable().optional(),
+  rowCount: z.number().int().min(0).nullable().optional(),
+  collectedRows: z.number().int().min(0).nullable().optional(),
+  placedRows: z.number().int().min(0).nullable().optional(),
+  unplacedRows: z.number().int().min(0).nullable().optional(),
+  contestsTotal: z.number().int().min(0).nullable().optional(),
+  contestsUnmapped: z.number().int().min(0).nullable().optional(),
+  parseErrors: z.number().int().min(0).nullable().optional(),
+  consecutiveFailures: z.number().int().min(0).nullable().optional(),
+  missingHeaders: z.array(z.string()).optional(),
+  dropReasons: z.record(z.string(), z.number()).optional(),
+});
+
+const AdapterComparisonSchema = z.object({
+  current: AdapterSnapshotSchema,
+  previous: AdapterSnapshotSchema.nullable().optional(),
+});
+
+const AdapterHealthThresholdsSchema = z.object({
+  rowDropRatioThreshold: z.number().min(0.01).max(1).optional(),
+  minBaselineRowsForRelativeDrop: z.number().int().min(1).optional(),
+  parseErrorSpikeCount: z.number().int().min(1).optional(),
+  parseErrorSpikeRatio: z.number().min(0).max(1).optional(),
+  minUnmappedContests: z.number().int().min(1).optional(),
+  minUnmappedContestRatio: z.number().min(0).max(1).optional(),
+  minUnplacedRows: z.number().int().min(1).optional(),
+  minUnplacedRowRatio: z.number().min(0).max(1).optional(),
+  minFailureStreak: z.number().int().min(2).optional(),
+  defaultCadenceDays: z.partialRecord(AdapterLaneSchema, z.number().positive()).optional(),
+});
+
+const AdapterHealthInputSchema = z.union([
+  z.array(AdapterComparisonSchema),
+  z.object({
+    comparisons: z.array(AdapterComparisonSchema),
+    thresholds: AdapterHealthThresholdsSchema.optional(),
+  }),
+  z.object({
+    snapshots: z.array(AdapterSnapshotSchema),
+    previousSnapshots: z.array(AdapterSnapshotSchema).optional(),
+    thresholds: AdapterHealthThresholdsSchema.optional(),
+  }),
+]);
+
+/**
+ * Parses and normalizes JSON metrics input for the `adapter-health` CLI command.
+ * Accepts either an array of comparisons, `{ comparisons, thresholds }`, or
+ * `{ snapshots, previousSnapshots, thresholds }` (paired by lane, state, and sourceKey).
+ */
+export function parseAdapterHealthInput(raw: unknown): {
+  readonly comparisons: readonly AdapterComparison[];
+  readonly thresholds: AdapterHealthThresholds;
+} {
+  const parsed = AdapterHealthInputSchema.parse(raw);
+  if (Array.isArray(parsed)) {
+    return { comparisons: parsed as readonly AdapterComparison[], thresholds: {} };
+  }
+  if ('comparisons' in parsed) {
+    return {
+      comparisons: parsed.comparisons as readonly AdapterComparison[],
+      thresholds: (parsed.thresholds ?? {}) as AdapterHealthThresholds,
+    };
+  }
+  const prevMap = new Map<string, AdapterSnapshot>();
+  for (const snap of parsed.previousSnapshots ?? []) {
+    const key = `${snap.lane}|${snap.state}|${snap.sourceKey}`;
+    prevMap.set(key, snap as AdapterSnapshot);
+  }
+  const comparisons: AdapterComparison[] = parsed.snapshots.map((snap) => {
+    const key = `${snap.lane}|${snap.state}|${snap.sourceKey}`;
+    return {
+      current: snap as AdapterSnapshot,
+      previous: prevMap.get(key) ?? null,
+    };
+  });
+  return {
+    comparisons,
+    thresholds: (parsed.thresholds ?? {}) as AdapterHealthThresholds,
+  };
 }

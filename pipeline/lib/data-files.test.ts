@@ -8,6 +8,7 @@ import { parse, stringify } from 'yaml';
 import type { z } from 'zod';
 import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
 import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
+import { findDuplicateAdapterUrls } from './sources-audit.ts';
 import {
   DATA_FILE_LOADERS,
   ExecutiveActionIssuesFileSchema,
@@ -3283,5 +3284,12 @@ describe('the finance calendars', () => {
       `${FINANCE_CALENDARS_FILE} [2].source_id: a source of another state`,
       `${FINANCE_CALENDARS_FILE} [3].source_id: not a read source of sources.yaml`,
     ]);
+  });
+});
+
+describe('crawl_host adapter primary URL uniqueness', () => {
+  it('committed data/sources.yaml has no unallowlisted duplicate crawl_host adapter primary URLs', async () => {
+    const sources = await loadSources();
+    expect(findDuplicateAdapterUrls(sources)).toEqual([]);
   });
 });
