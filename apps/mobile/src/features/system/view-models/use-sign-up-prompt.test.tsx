@@ -127,7 +127,11 @@ describe('useSignUpPrompt', () => {
       setViewport(...EXPANDED);
       const button = draw(FOLLOW);
       press(button);
-      await screen.findByTestId('sign-up-prompt');
+      const prompt = await screen.findByTestId('sign-up-prompt');
+      // The keyboard is in the prompt before it can press a key there.
+      await waitFor(() => {
+        expect(prompt.contains(document.activeElement)).toBe(true);
+      });
       if (way === 'close') {
         fireEvent.click(screen.getByTestId('sign-up-prompt-close'));
       } else {
