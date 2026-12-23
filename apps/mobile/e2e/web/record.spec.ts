@@ -934,18 +934,15 @@ function registerJourney(topicSteps: boolean): void {
             familyPage.getByTestId(familyId(firstFamilyTopic(D), 0)),
             firstSentence(D, firstFamilyTopic(D)),
           );
-          // A family's sentences are the caption under their counts; the reply is text to be read:
-          // the same face and weight, and never smaller.
           expect({
+            fontSize: replyStyle.fontSize,
             fontWeight: replyStyle.fontWeight,
             fontFamily: replyStyle.fontFamily,
           }).toEqual({
+            fontSize: familyStyle.fontSize,
             fontWeight: familyStyle.fontWeight,
             fontFamily: familyStyle.fontFamily,
           });
-          expect(parseFloat(replyStyle.fontSize)).toBeGreaterThanOrEqual(
-            parseFloat(familyStyle.fontSize),
-          );
           await expectNoA11yViolations(familyPage);
         });
       } finally {

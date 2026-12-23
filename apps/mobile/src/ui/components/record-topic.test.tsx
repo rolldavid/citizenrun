@@ -339,15 +339,12 @@ describe('RecordTopic', () => {
           ).toBeTruthy();
         }
       }
-      // The reply is in the face of a family's sentences, never heavier, and never smaller: the
-      // sentences are the caption under their counts, and the reply is text to be read.
+      // The reply is in the type and ink of a family's sentences: no larger and no heavier.
       const reply = screen.getByText(parts.reply.text);
       const sentence = screen.getByText(fixture.families[0]?.lines[0] ?? '');
-      expect(parseFloat(reply.style.fontSize), theme).toBeGreaterThanOrEqual(
-        parseFloat(sentence.style.fontSize),
-      );
+      expect(reply.style.fontSize, theme).toBe(sentence.style.fontSize);
       expect(reply.style.fontFamily, theme).toBe(sentence.style.fontFamily);
-      expect(reply.style.color, theme).toBe(written(color[theme].text));
+      expect(reply.style.color, theme).toBe(sentence.style.color);
     }
     // The same order whatever the props' own order, and whoever the topic is about.
     const turned: RecordTopicProps = {

@@ -27,7 +27,7 @@ const LINE_BREAK = '\n';
 
 /**
  * C-ReplyBlock: a person's reply on a topic, as readers see it. Whose it is in the secondary
- * caption, the text in the type of every other sentence of the record whatever its length, and
+ * caption, the text in the type of a family's sentences whatever its length, never larger or heavier, and
  * the date it was last changed. The text is printed as written, with its line breaks: C-Text
  * turns nothing in it into a link, a phone number or an address on any platform. Each line is its
  * own run inside the one text, because a line break is not a glyph: a reply of several lines
@@ -41,11 +41,15 @@ export function ReplyBlock({ label, text, updated, edit, testID }: ReplyBlockPro
         {label}
       </Text>
       <View style={UNDER}>
-        <Text role="body" selectable={true}>
+        <Text role="caption" tone="secondary" selectable={true}>
           {text.split(LINE_BREAK).map((line, index) => (
             <Fragment key={index}>
               {index === 0 ? null : LINE_BREAK}
-              {line === '' ? null : <Text role="body">{line}</Text>}
+              {line === '' ? null : (
+                <Text role="caption" tone="secondary">
+                  {line}
+                </Text>
+              )}
             </Fragment>
           ))}
         </Text>
