@@ -2551,7 +2551,8 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
       <Table {...fixture} />
     </WindowFrame>
   )),
-  section('C-Tag', 'tag', 'narrow', Tag, tagFixtures),
+  // A tag is one line that is never cut: its longest label needs more than a narrow cell.
+  section('C-Tag', 'tag', 'wide', Tag, tagFixtures),
   section('C-Flag', 'flag', 'narrow', Flag, flagFixtures),
   section(
     'C-ConfidenceBadge',
