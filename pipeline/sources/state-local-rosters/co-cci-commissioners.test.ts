@@ -36,29 +36,29 @@ function mockContext(bytesByUrl: Readonly<Record<string, Uint8Array>>): RunConte
 describe('co-cci-commissioners', () => {
   it('assigns sitting commissioners to their counties, rejoins split tokens, and skips consolidated sidebars', async () => {
     const page: PdfItem[] = [
-      { str: '202', x: 259, y: 588 },
-      { str: '6', x: 282, y: 588 },
-      { str: 'COLORADO COUNTY COMMISSIONERS', x: 294, y: 588 },
+      { str: '202', x: 259, y: 588, width: 12 },
+      { str: '6', x: 282, y: 588, width: 6 },
+      { str: 'COLORADO COUNTY COMMISSIONERS', x: 294, y: 588, width: 150 },
       // Consolidated Denver sidebar (x < 35) must be excluded.
-      { str: 'DENVER', x: 24, y: 587 },
-      { str: 'Taylor Brooks', x: 24, y: 577 },
+      { str: 'DENVER', x: 24, y: 587, width: 30 },
+      { str: 'Taylor Brooks', x: 24, y: 577, width: 50 },
       // Normal county with split kerning tokens.
-      { str: 'BACA', x: 707, y: 81 },
-      { str: 'Sh', x: 699, y: 71 },
-      { str: 'iloh', x: 705, y: 71 },
-      { str: 'Rivera', x: 717, y: 71 },
-      { str: 'Morgan', x: 692, y: 60 },
-      { str: 'Ellis', x: 710, y: 60 },
+      { str: 'BACA', x: 707, y: 81, width: 20 },
+      { str: 'Sh', x: 699, y: 71, width: 8 },
+      { str: 'iloh', x: 705, y: 71, width: 14 },
+      { str: 'Rivera', x: 717, y: 71, width: 24 },
+      { str: 'Morgan', x: 692, y: 60, width: 26 },
+      { str: 'Ellis', x: 710, y: 60, width: 16 },
       // Two-line county heading (SAN + MIGUEL) with side-by-side commissioners.
-      { str: 'SAN', x: 47, y: 174 },
-      { str: 'MIGUEL', x: 41, y: 163 },
-      { str: 'Avery Chen', x: 76, y: 180 },
-      { str: 'Jordan Patel', x: 72, y: 170 },
+      { str: 'SAN', x: 47, y: 174, width: 18 },
+      { str: 'MIGUEL', x: 41, y: 163, width: 32 },
+      { str: 'Avery Chen', x: 76, y: 180, width: 42 },
+      { str: 'Jordan Patel', x: 72, y: 170, width: 46 },
       // Adjacent same-baseline commissioners in Gilpin & Jefferson must never merge.
-      { str: 'GILPIN', x: 384, y: 427 },
-      { str: 'Casey Reed', x: 381, y: 400 },
-      { str: 'JEFFERSON', x: 412, y: 411 },
-      { str: 'Quinn Morales', x: 414, y: 400 },
+      { str: 'GILPIN', x: 384, y: 427, width: 28 },
+      { str: 'Casey Reed', x: 381, y: 400, width: 44 },
+      { str: 'JEFFERSON', x: 412, y: 411, width: 44 },
+      { str: 'Quinn Morales', x: 414, y: 400, width: 52 },
     ];
 
     const parsed = parseCoCciCommissioners([page], {

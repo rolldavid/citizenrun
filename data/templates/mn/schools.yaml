@@ -336,7 +336,7 @@ government_types:
           - power: 'public-employee-bargaining'
             relevance: 2
             source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.20'
-            quote: 'A contract between a school board and an exclusive representative of teachers shall contain the teachers'' compensation including fringe benefits for the entire two-year term and shall not contain a wage reopening clause or any other provision for the renegotiation of the teachers'' compensation.'
+            quote: "A contract between a school board and an exclusive representative of teachers shall contain the teachers' compensation including fringe benefits for the entire two-year term and shall not contain a wage reopening clause or any other provision for the renegotiation of the teachers' compensation."
             citation: 'Minn. Stat. § 179A.20, subd. 3'
           - power: 'school-tax-abatements'
             relevance: 2

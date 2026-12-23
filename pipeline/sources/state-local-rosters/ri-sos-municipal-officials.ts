@@ -254,7 +254,7 @@ export async function readRiSosMunicipalOfficials(ctx: RunContext): Promise<Dire
 
   const allRows: DirectoryRow[] = [];
   const allUnread: string[] = [];
-  const failed: { url: string; reason: string }[] = [];
+  const failed: string[] = [];
   let fetched = 1;
   let parsedMunis = 0;
 
@@ -265,7 +265,7 @@ export async function readRiSosMunicipalOfficials(ctx: RunContext): Promise<Dire
       state: 'RI',
     });
     if (file.kind !== 'ok') {
-      failed.push({ url: muni.url, reason: file.kind });
+      failed.push(muni.url);
       continue;
     }
     fetched += 1;
@@ -276,7 +276,7 @@ export async function readRiSosMunicipalOfficials(ctx: RunContext): Promise<Dire
       readOn: ctx.today,
     });
     if (parsed === null || parsed.rows.length === 0) {
-      failed.push({ url: file.finalUrl, reason: 'format' });
+      failed.push(file.finalUrl);
       continue;
     }
     parsedMunis += 1;

@@ -1427,7 +1427,7 @@ government_types:
           - power: 'public-fund-investment'
             relevance: 1
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-2209'
-            quote: 'The clerk of the district court shall keep records, to be maintained on the court''s electronic case management system, called the register of actions, the trial docket, the judge''s docket notes, the financial record, the general index, the judgment index, and the case file.'
+            quote: "The clerk of the district court shall keep records, to be maintained on the court's electronic case management system, called the register of actions, the trial docket, the judge's docket notes, the financial record, the general index, the judgment index, and the case file."
             citation: 'Neb. Rev. Stat. § 25-2209(1)'
         pay:
           local: true

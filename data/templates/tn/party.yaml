@@ -60,7 +60,7 @@ party_committee:
         - power: 'party-nominations'
           relevance: 3
           source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
-          quote: 'If the office is to be filled by the voters of the entire state, the party''s state executive committee shall determine the method of nomination.'
+          quote: "If the office is to be filled by the voters of the entire state, the party's state executive committee shall determine the method of nomination."
           citation: 'Tenn. Code Ann. § 2-13-204(b)(1)'
       pay: null
       pay_range: null
@@ -120,7 +120,7 @@ party_committee:
         - power: 'party-nominations'
           relevance: 3
           source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
-          quote: 'If the office is to be filled by the voters of the entire state, the party''s state executive committee shall determine the method of nomination.'
+          quote: "If the office is to be filled by the voters of the entire state, the party's state executive committee shall determine the method of nomination."
           citation: 'Tenn. Code Ann. § 2-13-204(b)(1)'
       pay: null
       pay_range: null

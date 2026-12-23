@@ -860,7 +860,7 @@ government_types:
           - power: 'public-fund-investment'
             relevance: 1
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
-            quote: 'It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party''s agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk''s hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk''s office.'
+            quote: "It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party's agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk's hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk's office."
             citation: 'Tenn. Code Ann. § 18-2-102'
         pay:
           local: true

@@ -759,7 +759,7 @@ statewide:
       - power: 'pension-investment'
         relevance: 3
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-135.03.htm'
-        quote: 'To establish rules and regulations and formulate policy for proper operation of the system and the transaction of its business; to prescribe rules for the determination of the value of maintenance, board, lodging, laundry, and other allowances to employees in lieu of money; to maintain a separate account on each member''s contribution, and submit a statement of account to each member annually.'
+        quote: "To establish rules and regulations and formulate policy for proper operation of the system and the transaction of its business; to prescribe rules for the determination of the value of maintenance, board, lodging, laundry, and other allowances to employees in lieu of money; to maintain a separate account on each member's contribution, and submit a statement of account to each member annually."
         citation: '40 ILCS 5/14-135.03'
     pay:
       kind: 'none'
@@ -808,7 +808,7 @@ statewide:
       - power: 'pension-investment'
         relevance: 3
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-135.03.htm'
-        quote: 'To establish rules and regulations and formulate policy for proper operation of the system and the transaction of its business; to prescribe rules for the determination of the value of maintenance, board, lodging, laundry, and other allowances to employees in lieu of money; to maintain a separate account on each member''s contribution, and submit a statement of account to each member annually.'
+        quote: "To establish rules and regulations and formulate policy for proper operation of the system and the transaction of its business; to prescribe rules for the determination of the value of maintenance, board, lodging, laundry, and other allowances to employees in lieu of money; to maintain a separate account on each member's contribution, and submit a statement of account to each member annually."
         citation: '40 ILCS 5/14-135.03'
     pay:
       kind: 'none'
@@ -955,7 +955,7 @@ statewide:
       - power: 'pension-investment'
         relevance: 3
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K2-134.htm'
-        quote: 'The Board shall certify to the Governor on or before December 15 of each year until December 15, 2011 the amount of the required State contribution to the System for the next fiscal year and shall specifically identify the System''s projected State normal cost for that fiscal year.'
+        quote: "The Board shall certify to the Governor on or before December 15 of each year until December 15, 2011 the amount of the required State contribution to the System for the next fiscal year and shall specifically identify the System's projected State normal cost for that fiscal year."
         citation: '40 ILCS 5/2-134(a)'
       - power: 'pension-investment'
         relevance: 3
@@ -965,7 +965,7 @@ statewide:
       - power: 'pension-investment'
         relevance: 2
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22A-109.htm'
-        quote: 'The board shall consist of the following members: (1) Five trustees appointed by the Governor with the advice and consent of the Senate who may not hold an elective State office. (2) The Treasurer. (3) The Comptroller, who shall represent the State Employees'' Retirement System of Illinois. (4) The Chairperson of the General Assembly Retirement System.'
+        quote: "The board shall consist of the following members: (1) Five trustees appointed by the Governor with the advice and consent of the Senate who may not hold an elective State office. (2) The Treasurer. (3) The Comptroller, who shall represent the State Employees' Retirement System of Illinois. (4) The Chairperson of the General Assembly Retirement System."
         citation: '40 ILCS 5/22A-109'
     pay:
       kind: 'none'

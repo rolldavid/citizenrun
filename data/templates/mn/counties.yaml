@@ -700,7 +700,7 @@ government_types:
           - power: 'property-tax-levy'
             relevance: 1
             source_url: 'https://www.revisor.mn.gov/statutes/cite/287.241'
-            quote: 'The county recorder or registrar of titles shall record any deed or instrument when the statement sets forth that the transfer is tax exempt, or when documentary stamps or the treasurer''s receipt appear for the amount of deed tax recited in the statement.'
+            quote: "The county recorder or registrar of titles shall record any deed or instrument when the statement sets forth that the transfer is tax exempt, or when documentary stamps or the treasurer's receipt appear for the amount of deed tax recited in the statement."
             citation: 'Minn. Stat. § 287.241, subd. 1'
         pay:
           local: true

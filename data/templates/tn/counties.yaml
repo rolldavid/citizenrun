@@ -588,7 +588,7 @@ government_types:
           - power: 'public-fund-investment'
             relevance: 2
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
-            quote: 'List in a book provided for that purpose all appropriations and allowances made by the county legislative body, all claims of jurors and officers for attendance, or other claim chargeable against the county, setting forth the character, description and for what purpose made, including the date and amount of the allowance, and the book and page of the minutes where the order may be found; Issue orders or certificates to the parties entitled and endorse on the orders or certificates that they have been registered in the county clerk''s office. The endorsement shall be necessary to authorize the county mayor to issue the county mayor''s warrant for the amount;'
+            quote: "List in a book provided for that purpose all appropriations and allowances made by the county legislative body, all claims of jurors and officers for attendance, or other claim chargeable against the county, setting forth the character, description and for what purpose made, including the date and amount of the allowance, and the book and page of the minutes where the order may be found; Issue orders or certificates to the parties entitled and endorse on the orders or certificates that they have been registered in the county clerk's office. The endorsement shall be necessary to authorize the county mayor to issue the county mayor's warrant for the amount;"
             citation: 'Tenn. Code Ann. § 18-6-105'
         pay:
           local: true
@@ -989,7 +989,7 @@ government_types:
           - power: 'public-fund-investment'
             relevance: 1
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
-            quote: 'It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party''s agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk''s hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk''s office.'
+            quote: "It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party's agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk's hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk's office."
             citation: 'Tenn. Code Ann. § 18-2-102'
         pay:
           local: true
@@ -1058,7 +1058,7 @@ government_types:
           - power: 'public-fund-investment'
             relevance: 1
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
-            quote: 'It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party''s agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk''s hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk''s office.'
+            quote: "It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party's agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk's hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk's office."
             citation: 'Tenn. Code Ann. § 18-2-102'
         pay:
           local: true
@@ -1465,7 +1465,7 @@ government_types:
           - power: 'public-fund-investment'
             relevance: 2
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
-            quote: 'List in a book provided for that purpose all appropriations and allowances made by the county legislative body, all claims of jurors and officers for attendance, or other claim chargeable against the county, setting forth the character, description and for what purpose made, including the date and amount of the allowance, and the book and page of the minutes where the order may be found; Issue orders or certificates to the parties entitled and endorse on the orders or certificates that they have been registered in the county clerk''s office. The endorsement shall be necessary to authorize the county mayor to issue the county mayor''s warrant for the amount;'
+            quote: "List in a book provided for that purpose all appropriations and allowances made by the county legislative body, all claims of jurors and officers for attendance, or other claim chargeable against the county, setting forth the character, description and for what purpose made, including the date and amount of the allowance, and the book and page of the minutes where the order may be found; Issue orders or certificates to the parties entitled and endorse on the orders or certificates that they have been registered in the county clerk's office. The endorsement shall be necessary to authorize the county mayor to issue the county mayor's warrant for the amount;"
             citation: 'Tenn. Code Ann. § 18-6-105'
         pay:
           local: true

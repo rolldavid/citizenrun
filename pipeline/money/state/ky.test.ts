@@ -15,7 +15,13 @@ import { hostAllowed } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
 import { SourceEntrySchema, loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
-import type { FetchRequest, FetchResult, Fetcher, StreamResult } from '../../lib/fetch/types.ts';
+import type {
+  FetchRequest,
+  FetchResult,
+  Fetcher,
+  StreamMeta,
+  StreamResult,
+} from '../../lib/fetch/types.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -1043,9 +1049,12 @@ describe('the ky-kref entry, the saved files and the contributor classifier', ()
     );
     const base = fakeFetcher({ exports: only(group, [row]) });
     const seenUrls: string[] = [];
-    const chunkedFetcher: Fetcher = {
-      fetch: (req) => base.fetch(req),
-      stream: async (req, consume) => {
+    const chunkedFetcher = {
+      ...base,
+      stream: async (
+        req: FetchRequest,
+        consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>,
+      ): Promise<StreamResult> => {
         seenUrls.push(req.url);
         if (req.url.includes('/ExportContributors?') && !req.url.includes('MinimalDate=')) {
           return { kind: 'error', status: 504, reason: 'http_status' };
@@ -1054,8 +1063,22 @@ describe('the ky-kref entry, the saved files and the contributor classifier', ()
           return base.stream({ ...req, url: req.url.replace(/&MinimalDate=.*$/u, '') }, consume);
         }
         if (req.url.includes('/ExportContributors?')) {
-          await consume(Readable.from([`${HEADER.join(',')}\r\n`]));
-          return { kind: 'streamed', status: 200, finalUrl: req.url, value: 'done' };
+          const line = `${HEADER.join(',')}\r\n`;
+          await consume(Readable.from([line]), {
+            status: 200,
+            contentType: 'text/csv',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: line.length,
+          });
+          return {
+            kind: 'streamed',
+            status: 200,
+            finalUrl: req.url,
+            bytes: line.length,
+            aborted: false,
+          };
         }
         return base.stream(req, consume);
       },

@@ -487,7 +487,7 @@ government_types:
           - power: 'jail-and-patrol'
             relevance: 1
             source_url: 'https://sdlegislature.gov/api/Statutes/7-12-6.html'
-            quote: 'If the sheriff is sued, the coroner shall serve the papers on the sheriff. The return on all papers served by the coroner has the same credit as the sheriff''s return.'
+            quote: "If the sheriff is sued, the coroner shall serve the papers on the sheriff. The return on all papers served by the coroner has the same credit as the sheriff's return."
             citation: 'SDCL § 7-12-6'
         pay:
           local: true

@@ -36,30 +36,30 @@ function mockContext(bytes: Uint8Array | null): RunContext {
 
 const SAMPLE_PAGES: PdfItem[][] = [
   [
-    { str: 'Alphabetical Listing', x: 244, y: 744 },
-    { str: 'Name', x: 38, y: 713 },
-    { str: 'Title', x: 246, y: 713 },
-    { str: 'District', x: 536, y: 713 },
-    { str: 'Sample, Jordan', x: 38, y: 695 },
-    { str: 'Chairman', x: 246, y: 695 },
-    { str: 'Prairie Creek Conservation District', x: 390, y: 695 },
-    { str: 'Example Jr., Taylor', x: 38, y: 671 },
-    { str: 'Vice Chairman', x: 246, y: 671 },
-    { str: 'Meadow County Conservation District', x: 383, y: 671 },
-    { str: 'Fictional, Avery', x: 38, y: 646 },
-    { str: 'Supervisor', x: 246, y: 646 },
-    { str: 'Meadow County Conservation District', x: 383, y: 646 },
-    { str: 'Staffer, Casey', x: 38, y: 621 },
-    { str: 'Employee', x: 246, y: 621 },
-    { str: 'Meadow County Conservation District', x: 383, y: 621 },
-    { str: 'Advisorperson, Morgan', x: 38, y: 596 },
-    { str: 'Advisor', x: 246, y: 596 },
-    { str: 'Prairie Creek Conservation District', x: 390, y: 596 },
-    { str: 'Conserver, Riley', x: 38, y: 571 },
-    { str: 'DC', x: 246, y: 571 },
-    { str: 'Prairie Creek Conservation District', x: 390, y: 571 },
-    { str: 'Printed:', x: 38, y: 30 },
-    { str: '12/22/2026', x: 85, y: 30 },
+    { str: 'Alphabetical Listing', x: 244, y: 744, width: 90 },
+    { str: 'Name', x: 38, y: 713, width: 30 },
+    { str: 'Title', x: 246, y: 713, width: 24 },
+    { str: 'District', x: 536, y: 713, width: 36 },
+    { str: 'Sample, Jordan', x: 38, y: 695, width: 65 },
+    { str: 'Chairman', x: 246, y: 695, width: 42 },
+    { str: 'Prairie Creek Conservation District', x: 390, y: 695, width: 150 },
+    { str: 'Example Jr., Taylor', x: 38, y: 671, width: 80 },
+    { str: 'Vice Chairman', x: 246, y: 671, width: 60 },
+    { str: 'Meadow County Conservation District', x: 383, y: 671, width: 155 },
+    { str: 'Fictional, Avery', x: 38, y: 646, width: 65 },
+    { str: 'Supervisor', x: 246, y: 646, width: 45 },
+    { str: 'Meadow County Conservation District', x: 383, y: 646, width: 155 },
+    { str: 'Staffer, Casey', x: 38, y: 621, width: 60 },
+    { str: 'Employee', x: 246, y: 621, width: 42 },
+    { str: 'Meadow County Conservation District', x: 383, y: 621, width: 155 },
+    { str: 'Advisorperson, Morgan', x: 38, y: 596, width: 90 },
+    { str: 'Advisor', x: 246, y: 596, width: 36 },
+    { str: 'Prairie Creek Conservation District', x: 390, y: 596, width: 150 },
+    { str: 'Conserver, Riley', x: 38, y: 571, width: 70 },
+    { str: 'DC', x: 246, y: 571, width: 16 },
+    { str: 'Prairie Creek Conservation District', x: 390, y: 571, width: 150 },
+    { str: 'Printed:', x: 38, y: 30, width: 32 },
+    { str: '12/22/2026', x: 85, y: 30, width: 46 },
   ],
 ];
 
@@ -137,7 +137,7 @@ describe('South Dakota DANR Conservation District Supervisors adapter', () => {
   it('fails closed when the PDF header is missing', async () => {
     const ctx = mockContext(new Uint8Array([1, 2, 3]));
     const res = await readSdConservation(ctx, {
-      pdfItems: () => Promise.resolve([[{ str: 'Unexpected Document', x: 38, y: 700 }]]),
+      pdfItems: () => Promise.resolve([[{ str: 'Unexpected Document', x: 38, y: 700, width: 90 }]]),
     });
     expect(res).toEqual({
       kind: 'format',

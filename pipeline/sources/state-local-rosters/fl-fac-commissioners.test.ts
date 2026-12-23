@@ -40,24 +40,24 @@ function mockStreamContext(status: number, bytes: Uint8Array): RunContext {
 
 describe('Florida FAC 2026 County Directory adapter', () => {
   const samplePage: PdfItem[] = [
-    { x: 210, y: 738, str: 'Alachua County' },
-    { x: 88, y: 686, str: 'POPULATION: 284,030' },
-    { x: 88, y: 644, str: 'COMMISSIONER CONTACT INFORMATION:' },
-    { x: 88, y: 626, str: '12 Main St, Gainesville, FL 32601' },
-    { x: 88, y: 608, str: '(352) 555-0100 (P)' },
-    { x: 88, y: 570, str: 'COMMISSION MEETS:' },
-    { x: 178, y: 570, str: '2nd & 4th Tuesday @ 11:30 am EST' },
-    { x: 88, y: 513, str: 'COUNTY DISTRICTING: At Large' },
-    { x: 88, y: 475, str: 'WEBSITE: alachuacounty.us' },
-    { x: 36, y: 356, str: 'COMMISSIONERS' },
-    { x: 112, y: 320, str: 'Jordan Patel' },
-    { x: 112, y: 310, str: 'District 1' },
-    { x: 112, y: 301, str: 'jpatel@alachuacounty.us' },
-    { x: 360, y: 320, str: 'Morgan Reyes' },
-    { x: 360, y: 310, str: 'District 2' },
-    { x: 360, y: 301, str: 'mreyes@alachuacounty.us' },
-    { x: 112, y: 230, str: 'VACANT' },
-    { x: 112, y: 221, str: 'District 3' },
+    { x: 210, y: 738, str: 'Alachua County', width: 60 },
+    { x: 88, y: 686, str: 'POPULATION: 284,030', width: 80 },
+    { x: 88, y: 644, str: 'COMMISSIONER CONTACT INFORMATION:', width: 120 },
+    { x: 88, y: 626, str: '12 Main St, Gainesville, FL 32601', width: 110 },
+    { x: 88, y: 608, str: '(352) 555-0100 (P)', width: 70 },
+    { x: 88, y: 570, str: 'COMMISSION MEETS:', width: 80 },
+    { x: 178, y: 570, str: '2nd & 4th Tuesday @ 11:30 am EST', width: 120 },
+    { x: 88, y: 513, str: 'COUNTY DISTRICTING: At Large', width: 100 },
+    { x: 88, y: 475, str: 'WEBSITE: alachuacounty.us', width: 100 },
+    { x: 36, y: 356, str: 'COMMISSIONERS', width: 70 },
+    { x: 112, y: 320, str: 'Jordan Patel', width: 50 },
+    { x: 112, y: 310, str: 'District 1', width: 40 },
+    { x: 112, y: 301, str: 'jpatel@alachuacounty.us', width: 80 },
+    { x: 360, y: 320, str: 'Morgan Reyes', width: 55 },
+    { x: 360, y: 310, str: 'District 2', width: 40 },
+    { x: 360, y: 301, str: 'mreyes@alachuacounty.us', width: 80 },
+    { x: 112, y: 230, str: 'VACANT', width: 35 },
+    { x: 112, y: 221, str: 'District 3', width: 40 },
   ];
 
   it('parses county websites, meeting schedules, and sitting commissioners while dropping contact PII', () => {
@@ -97,7 +97,7 @@ describe('Florida FAC 2026 County Directory adapter', () => {
       parseFlFacDirectoryPages([samplePage], { sourceUrl: FL_FAC_PDF_URL, readOn: 'not-a-date' }),
     ).toBeNull();
     expect(
-      parseFlFacDirectoryPages([[{ x: 50, y: 500, str: 'Cover Page' }]], {
+      parseFlFacDirectoryPages([[{ x: 50, y: 500, str: 'Cover Page', width: 50 }]], {
         sourceUrl: FL_FAC_PDF_URL,
         readOn: '2026-12-23',
       }),

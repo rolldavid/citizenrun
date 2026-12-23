@@ -260,7 +260,7 @@ government_types:
           - power: 'public-fund-investment'
             relevance: 1
             source_url: 'https://mca.legmt.gov/bills/mca/title_0250/chapter_0080/part_0010/section_0030/0250-0080-0010-0030.html'
-            quote: 'Whenever money is paid into or deposited in court, the money must be delivered to the clerk in person or to the clerk''s deputies who are specially authorized by the deputy''s appointment in writing to receive the money.'
+            quote: "Whenever money is paid into or deposited in court, the money must be delivered to the clerk in person or to the clerk's deputies who are specially authorized by the deputy's appointment in writing to receive the money."
             citation: 'MCA § 25-8-103(1)'
         pay:
           local: true

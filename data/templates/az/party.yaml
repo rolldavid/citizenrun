@@ -75,7 +75,7 @@ party_committee:
         - power: 'party-nominations'
           relevance: 3
           source_url: 'https://www.azleg.gov/ars/16/00343.htm'
-          quote: 'In the case of a vacancy for the office of United States representative or the legislature, the party precinct committeemen of that congressional or legislative district shall nominate a candidate of the party''s choice and shall file a nomination paper and declaration complying with the requirements of section 16-311.'
+          quote: "In the case of a vacancy for the office of United States representative or the legislature, the party precinct committeemen of that congressional or legislative district shall nominate a candidate of the party's choice and shall file a nomination paper and declaration complying with the requirements of section 16-311."
           citation: 'A.R.S. § 16-343(A)(2)'
         - power: 'party-nominations'
           relevance: 3

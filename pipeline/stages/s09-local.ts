@@ -7019,7 +7019,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_FSA_SHERIFFS.key, readFlFsaSheriffs],
     [FL_FSE_SUPERVISORS.key, readFlFseSupervisors],
     [FL_DOR_WEBSITES.key, readFlDorWebsites],
-    [FL_FAC_COMMISSIONERS.key, readFlFacCommissioners],
+    [FL_FAC_COMMISSIONERS.key, (ctx) => readFlFacCommissioners(ctx)],
   ],
   ID: [
     [TWIN_FALLS.key, readTwinFalls],
@@ -7394,7 +7394,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_CIRCUIT.key, readVaCircuit],
     [VA_SHERIFFS.key, readVaSheriffs],
     [VA_GOV_WEBSITES.key, readVaWebsites],
-    [VA_DCR_SWCD_DIRECTORS.key, readVaDcrSwcdDirectors],
+    [VA_DCR_SWCD_DIRECTORS.key, (ctx) => readVaDcrSwcdDirectors(ctx)],
     [VA_VASWCD_WEBSITES.key, readVaVaswcdWebsites],
     [VA_FAIRFAX_SUPERVISORS.key, readFairfaxSupervisors],
     [VA_CASC_ATTORNEYS.key, readVaCascAttorneys],
