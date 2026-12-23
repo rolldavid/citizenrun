@@ -54,7 +54,27 @@ function controlsOf(root: HTMLElement): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>('a, button, [role="button"], [role="link"]')];
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('SystemUpdateScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(fixtures))('%s', (name, vm) => {
+      draw(vm);
+      expectNamedControls(name);
+    });
+  });
+
   it('renders every fixture', () => {
     expect(Object.keys(fixtures).sort()).toEqual(Object.keys(FIXTURES).sort());
     for (const viewport of VIEWPORTS) {

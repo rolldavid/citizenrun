@@ -50,6 +50,8 @@ const PRIVACY: ViewStyle = { marginTop: space.x4 };
  * The controls both location screens draw: the device's own position, or a typed address with
  * suggestions, and the sentence that says the location is used once. The typed text lives here and
  * nowhere else. Only the control that sent a request waits; the others take no press until it ends.
+ * A request sent by picking a suggestion waits on the Find button, which stands under the field
+ * for as long as the request runs.
  */
 export function LocationControlsView({
   flow,
@@ -65,7 +67,9 @@ export function LocationControlsView({
   const locating = device.status !== 'idle';
   const running = locating || sending;
   const deviceBusy = locating || (sending && pressed === 'device');
-  const findBusy = sending && pressed === 'find';
+  // A picked suggestion leaves with its list, so the request it sent waits on Find: every request
+  // on its way shows on one control.
+  const findBusy = sending && !deviceBusy;
 
   const askDevice = (): void => {
     setPressed('device');
@@ -116,7 +120,7 @@ export function LocationControlsView({
   const nothingToPick =
     suggestions.status === 'unavailable' ||
     (suggestions.status === 'ready' && suggestions.items.length === 0);
-  const findShown = text.trim().length >= ADDRESS_MIN && nothingToPick;
+  const findShown = findBusy || (text.trim().length >= ADDRESS_MIN && nothingToPick);
 
   return (
     <View>

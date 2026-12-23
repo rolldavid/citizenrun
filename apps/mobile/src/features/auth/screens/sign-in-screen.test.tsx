@@ -128,7 +128,28 @@ afterEach(() => {
   setViewport(390, 844);
 });
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('SignInScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(FIXTURES))('%s', (name, vm) => {
+      cleanup();
+      renderWithProviders(<SignInScreenView vm={vm} />);
+      expectNamedControls(name);
+    });
+  });
+
   // One case per window size: each draws every fixture in both themes.
   describe('renders every fixture', () => {
     it.each([
