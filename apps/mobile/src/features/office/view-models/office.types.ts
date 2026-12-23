@@ -42,6 +42,7 @@ export type OfficeFieldReport = {
 export type OfficeReadyData = {
   office: OfficeDetail; // unchanged; every nullable key stays null until drawn
   depth: OfficeDepth; // officeDepthOf(office): the depth facts with their proofs (D-944)
+  sections: OfficeSections; // what the page holds and lacks, section by section
   win: OfficeWin; // block 3c "What it takes to win" (D-943, D-948)
   positions: Readonly<Record<string, readonly PositionView[]>>; // blocks 10 and 15: by person id, on the viewer's issues; a person with none is absent
   run: RunDepth; // block 12 "How to run" (D-945 item 3)
@@ -75,6 +76,102 @@ export type OfficeReadyData = {
   repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenSource: (url: string) => void; // links.openExternal
   onRefresh: () => void;
+};
+
+/** A section of facts: one with nothing is named once, at the end of the page. */
+export type OfficeSectionId =
+  | 'holders'
+  | 'pay'
+  | 'filing'
+  | 'lean'
+  | 'results'
+  | 'win'
+  | 'controls'
+  | 'budget'
+  | 'board'
+  | 'effort';
+
+/** A fact a section holds, by the name its tile carries. */
+export type OfficeFactKey =
+  | 'officeholders'
+  | 'vacant'
+  | 'payAmountCents'
+  | 'payMaxCents'
+  | 'hoursPerWeek'
+  | 'termYears'
+  | 'benefits'
+  | 'fitsDayJob'
+  | 'meetingTimes'
+  | 'termPayCents'
+  | 'effectiveHourlyCents'
+  | 'payChangeNote'
+  | 'termLimitTerms'
+  | 'partySelection'
+  | 'filingDeadline'
+  | 'filingFeeCents'
+  | 'signaturesRequired'
+  | 'whereToFile'
+  | 'electionDate'
+  | 'costToRunCents'
+  | 'runSteps'
+  | 'lean'
+  | 'results'
+  | WinPartKey
+  | 'powers'
+  | 'budget'
+  | 'seatsUpNext'
+  | 'majority'
+  | 'partySplit'
+  | 'ease'
+  | 'impact'
+  | 'effort';
+
+/** Something the page lacks and names in plain words (`office:missing.item.*`). */
+export type OfficeMissingItem =
+  | 'holder'
+  | 'pay'
+  | 'hours'
+  | 'term'
+  | 'benefits'
+  | 'meetingTimes'
+  | 'termLimit'
+  | 'filingDeadline'
+  | 'filingFee'
+  | 'signatures'
+  | 'whereToFile'
+  | 'electionDay'
+  | 'lean'
+  | 'results'
+  | 'votesToWin'
+  | 'campaignMoney'
+  | 'holderRecord'
+  | 'powers'
+  | 'budget'
+  | 'seatsUpNext'
+  | 'boardSize'
+  | 'ease'
+  | 'campaignCost';
+
+/** A fact the page can lead with. */
+export type OfficeLeadFact = 'pay' | 'votes' | 'term' | 'hours';
+
+/** A sentence of the deal. */
+export type OfficeDealPart = 'pay' | 'hours' | 'impact' | 'votes';
+
+export type OfficeSection = {
+  id: OfficeSectionId;
+  known: readonly OfficeFactKey[];
+  missing: readonly OfficeMissingItem[];
+};
+
+export type OfficeSections = {
+  /** The strongest facts held, two at most; [] draws no lead tile. */
+  lead: readonly OfficeLeadFact[];
+  /** The sentences of the deal that can be written. */
+  deal: readonly OfficeDealPart[];
+  byId: Readonly<Record<OfficeSectionId, OfficeSection>>;
+  /** The sections with nothing, in the page's order; one that does not apply is in neither. */
+  empty: readonly OfficeSectionId[];
 };
 
 /** Block 3c: the win path's facts and which part is open. */

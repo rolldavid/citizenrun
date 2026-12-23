@@ -1,0 +1,236 @@
+import type { OfficeDetail } from '@citizenrun/shared';
+
+import type { OfficeDepth } from '@/lib/view-models/depth.types';
+import type { RunDepth, WinFacts, WinPartKey } from '@/lib/view-models/win.types';
+
+import type {
+  OfficeDealPart,
+  OfficeFactKey,
+  OfficeLeadFact,
+  OfficeMissingItem,
+  OfficeSection,
+  OfficeSectionId,
+  OfficeSections,
+} from './office.types';
+
+// What the office page holds and what it does not, section by section. The screen draws the known
+// facts, names the missing ones once under them, and names the sections with nothing once at the
+// end. It does no checking of its own.
+
+/** The order the sections stand in on the page, and so the order the empty ones are named in. */
+export const OFFICE_SECTION_ORDER: readonly OfficeSectionId[] = [
+  'holders',
+  'pay',
+  'filing',
+  'lean',
+  'results',
+  'win',
+  'controls',
+  'budget',
+  'board',
+  'effort',
+];
+
+/** The lead tiles, strongest first: the page leads with the first two it holds. */
+const LEAD_ORDER: readonly OfficeLeadFact[] = ['pay', 'votes', 'term', 'hours'];
+const LEAD_COUNT = 2;
+
+/** One fact or gap of a section; `null` where it is neither held nor named as missing. */
+type Entry = {
+  known: OfficeFactKey | null;
+  missing: OfficeMissingItem | null;
+};
+
+/** A fact by whether it is held. `item` is null for a fact whose absence is not worth naming. */
+function entry(held: boolean, key: OfficeFactKey, item: OfficeMissingItem | null): Entry {
+  return held ? { known: key, missing: null } : { known: null, missing: item };
+}
+
+function section(id: OfficeSectionId, entries: readonly Entry[]): OfficeSection {
+  return {
+    id,
+    known: entries.flatMap(({ known }) => (known === null ? [] : [known])),
+    missing: entries.flatMap(({ missing }) => (missing === null ? [] : [missing])),
+  };
+}
+
+/** Whether the page can state what the office pays: an amount, its maximum, or that it is unpaid. */
+function payHeld(office: OfficeDetail): boolean {
+  return (
+    office.payKind === 'none' ||
+    office.payAmountCents !== null ||
+    office.payAnnualCents !== null ||
+    office.payMaxCents !== null
+  );
+}
+
+function hoursHeld(office: OfficeDetail): boolean {
+  return office.fullTime === true || office.hoursPerWeek !== null;
+}
+
+/** A seat filled at a caucus or a meeting has no filing window, so it lacks none. */
+function filledWithoutFiling(office: OfficeDetail): boolean {
+  return office.partySelection === 'caucus' || office.partySelection === 'party_meeting';
+}
+
+function paySection(office: OfficeDetail): OfficeSection {
+  const amountHeld = office.payAmountCents !== null || office.payAnnualCents !== null;
+  return section('pay', [
+    entry(payHeld(office), 'payAmountCents', 'pay'),
+    entry(
+      office.payKind !== 'none' && amountHeld && office.payMaxCents !== null,
+      'payMaxCents',
+      null,
+    ),
+    entry(hoursHeld(office), 'hoursPerWeek', 'hours'),
+    entry(office.termYears !== null, 'termYears', 'term'),
+    entry(office.benefits !== null, 'benefits', 'benefits'),
+    // Worked out from the hours and the meeting times, which are named themselves.
+    entry(office.fitsDayJob !== null, 'fitsDayJob', null),
+    entry((office.meetingTimes?.length ?? 0) > 0, 'meetingTimes', 'meetingTimes'),
+    entry(office.termPayCents !== null, 'termPayCents', null),
+    entry(office.effectiveHourlyCents !== null, 'effectiveHourlyCents', null),
+    // Most offices have no pending change, so its absence is not a gap.
+    entry(office.payChangeNote !== null, 'payChangeNote', null),
+    entry(office.termLimitTerms !== null, 'termLimitTerms', 'termLimit'),
+  ]);
+}
+
+function filingSection(office: OfficeDetail, run: RunDepth): OfficeSection {
+  // With no election there is no window to know, and a seat filled at a meeting never has one.
+  const hasWindow = office.filingStatus !== 'no_election' && !filledWithoutFiling(office);
+  const closesOn = (office.nextElectionDetail?.filingDeadline ?? null) !== null;
+  return section('filing', [
+    entry(office.partySelection !== null, 'partySelection', null),
+    entry(hasWindow && closesOn, 'filingDeadline', hasWindow ? 'filingDeadline' : null),
+    entry(office.filingFeeCents !== null, 'filingFeeCents', 'filingFee'),
+    entry(office.signaturesRequired !== null, 'signaturesRequired', 'signatures'),
+    entry(office.whereToFile !== null, 'whereToFile', 'whereToFile'),
+    entry(
+      office.nextElection !== null,
+      'electionDate',
+      office.filingStatus === 'no_election' ? null : 'electionDay',
+    ),
+    entry((office.effort?.costCents ?? null) !== null, 'costToRunCents', null),
+    entry((run.steps?.length ?? 0) > 0, 'runSteps', null),
+  ]);
+}
+
+/** A nonpartisan office with no lean has no gap there: nothing is said of it. */
+function leanSection(office: OfficeDetail): OfficeSection {
+  return section('lean', [
+    entry(office.lean.points !== null, 'lean', office.partisan === false ? null : 'lean'),
+  ]);
+}
+
+/**
+ * What it takes to win. A part the API does not show is no gap. The last result and the ballot
+ * steps are named by the sections that hold them, so they are not named a second time here.
+ */
+function winSection(win: WinFacts): OfficeSection {
+  const named: Readonly<Record<WinPartKey, OfficeMissingItem | null>> = {
+    last_result: null,
+    votes_to_win: 'votesToWin',
+    money: 'campaignMoney',
+    record: 'holderRecord',
+    ballot: null,
+  };
+  return section(
+    'win',
+    win.parts.map((part) => entry(part.state === 'known', part.key, named[part.key])),
+  );
+}
+
+/** An office held by one person has no board, and so no gap. */
+function boardSection(office: OfficeDetail): OfficeSection {
+  const board = office.boardControl;
+  return section(
+    'board',
+    board === null
+      ? []
+      : [
+          entry(board.seatsUpNext !== null, 'seatsUpNext', 'seatsUpNext'),
+          entry(board.majority !== null, 'majority', 'boardSize'),
+          entry((board.partySplit?.length ?? 0) > 0, 'partySplit', null),
+        ],
+  );
+}
+
+/** The holders. A seat known to be vacant is a fact, not a gap. */
+function holdersSection(office: OfficeDetail): OfficeSection {
+  return section('holders', [
+    entry(office.officeholders.length > 0, 'officeholders', null),
+    entry(
+      office.openSeat === 'vacant',
+      'vacant',
+      office.officeholders.length > 0 ? null : 'holder',
+    ),
+  ]);
+}
+
+/** How hard, how much. Impact depends on the viewer's issues, so its absence is not a gap. */
+function effortSection(office: OfficeDetail): OfficeSection {
+  return section('effort', [
+    entry(office.ease !== null, 'ease', 'ease'),
+    entry(office.impact !== null, 'impact', null),
+    entry(office.effort !== null, 'effort', 'campaignCost'),
+  ]);
+}
+
+/** The lead tiles the page holds, strongest first, two at most. */
+function leadFactsOf(office: OfficeDetail, depth: OfficeDepth): OfficeLeadFact[] {
+  const held: Readonly<Record<OfficeLeadFact, boolean>> = {
+    pay: payHeld(office),
+    votes: office.votesToWin !== null || depth.electoral !== null,
+    term: office.termYears !== null,
+    hours: hoursHeld(office),
+  };
+  return LEAD_ORDER.filter((fact) => held[fact]).slice(0, LEAD_COUNT);
+}
+
+/** The sentences of the deal that can be written (L-deal-line); an amount needs its period. */
+function dealPartsOf(office: OfficeDetail, depth: OfficeDepth): OfficeDealPart[] {
+  const amount = office.payAmountCents !== null || office.payAnnualCents !== null;
+  const pay =
+    office.payKind === 'none' ||
+    office.payAnnualCents !== null ||
+    (office.payAmountCents !== null && office.payPeriod !== null) ||
+    (!amount && depth.pay.max.value !== null && depth.pay.maxPeriod !== null);
+  const parts: readonly [OfficeDealPart, boolean][] = [
+    ['pay', pay],
+    ['hours', hoursHeld(office)],
+    ['impact', true], // its sentence is written only where the office has an impact to state
+    ['votes', office.votesToWin !== null || depth.electoral !== null],
+  ];
+  return parts.flatMap(([part, held]) => (held ? [part] : []));
+}
+
+/** What the page holds and lacks, by section, with the sections it has nothing for. */
+export function officeSectionsOf(input: {
+  office: OfficeDetail;
+  depth: OfficeDepth;
+  win: WinFacts;
+  run: RunDepth;
+}): OfficeSections {
+  const { office, depth, win, run } = input;
+  const byId: Readonly<Record<OfficeSectionId, OfficeSection>> = {
+    holders: holdersSection(office),
+    pay: paySection(office),
+    filing: filingSection(office, run),
+    lean: leanSection(office),
+    results: section('results', [entry(office.results.length > 0, 'results', 'results')]),
+    win: winSection(win),
+    controls: section('controls', [entry(office.powers.length > 0, 'powers', 'powers')]),
+    budget: section('budget', [entry(office.budget.cents !== null, 'budget', 'budget')]),
+    board: boardSection(office),
+    effort: effortSection(office),
+  };
+  return {
+    lead: leadFactsOf(office, depth),
+    deal: dealPartsOf(office, depth),
+    byId,
+    empty: OFFICE_SECTION_ORDER.filter(
+      (id) => byId[id].known.length === 0 && byId[id].missing.length > 0,
+    ),
+  };
+}

@@ -43,6 +43,7 @@ import type { RepostFlow } from '@/features/post';
 
 import { buildCandidates, declaredRunnerEntry, officeWinOf } from './office.build';
 import type { OfficeOpenState } from './office.build';
+import { officeSectionsOf } from './office-sections';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
@@ -654,17 +655,26 @@ const REPOST_CLOSED: RepostFlow = {
 };
 
 /** The ready data every fixture but the generic states starts from. */
+// ready() builds these again from the fixture's own office, issues and candidates.
+const officeDepth = officeDepthOf(OFFICE);
+const officeWinPath = officeWinOf({
+  office: OFFICE,
+  issues: [],
+  candidates: [],
+  open: { part: null, person: null },
+  onTogglePart: noop,
+  onTogglePerson: noop,
+});
+
 const officeReadyData: OfficeReadyData = {
   office: OFFICE,
-  depth: officeDepthOf(OFFICE),
-  // ready() builds these again from the fixture's own office, issues and candidates.
-  ...officeWinOf({
+  depth: officeDepth,
+  ...officeWinPath,
+  sections: officeSectionsOf({
     office: OFFICE,
-    issues: [],
-    candidates: [],
-    open: { part: null, person: null },
-    onTogglePart: noop,
-    onTogglePerson: noop,
+    depth: officeDepth,
+    win: officeWinPath.win,
+    run: officeWinPath.run,
   }),
   actions: {
     ...runStateFor(OFFICE, true),
@@ -728,20 +738,28 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
         : { styleUrl: FIXTURE_LIVE_STYLE_URL, styleUrlDark: FIXTURE_LIVE_STYLE_URL, sources: [] },
   };
   const open: OfficeOpenState = { part: data.win.openPart, person: data.openPerson.id };
+  const depth = officeDepthOf(data.office);
+  const winPath = officeWinOf({
+    office: data.office,
+    issues: data.issues,
+    candidates: data.candidates.entries.map((entry) => entry.candidacy),
+    open,
+    onTogglePart: noop,
+    onTogglePerson: noop,
+  });
   return {
     status: 'ready',
     data: {
       ...data,
       // The depth facts, the win block and the rows' positions and links are always those of the
       // fixture's own office, as the page builds them.
-      depth: officeDepthOf(data.office),
-      ...officeWinOf({
+      depth,
+      ...winPath,
+      sections: officeSectionsOf({
         office: data.office,
-        issues: data.issues,
-        candidates: data.candidates.entries.map((entry) => entry.candidacy),
-        open,
-        onTogglePart: noop,
-        onTogglePerson: noop,
+        depth,
+        win: winPath.win,
+        run: winPath.run,
       }),
       where,
       actions: { ...data.actions, ...runStateFor(data.office, true) },
@@ -1013,6 +1031,47 @@ export const officeAllUnknown: OfficeViewModel = ready({
   }),
   officeholders: [],
   where: { district: OFFICE.district, outline: null, style: null, onOpen: null },
+});
+
+/** A record with real gaps: the votes, the term and the filing window held, most of the rest not. */
+export const officeGaps: OfficeViewModel = ready({
+  ...withOffice({
+    ...PAY_UNKNOWN,
+    completeness: 'minimal',
+    hoursPerWeek: null,
+    fitsDayJob: null,
+    fullTime: null,
+    termLimitTerms: null,
+    benefits: null,
+    meetingTimes: null,
+    payChangeNote: null,
+    filingFeeCents: null,
+    signaturesRequired: 0,
+    whereToFile: null,
+    votesEstimated: true,
+    votesBasis: 'estimate',
+    partisan: true,
+    lean: { points: -31, basis: 'precinct_2020_2024', approximate: false },
+    seats: 1,
+    bodySize: 3,
+    seatsUpNext: null,
+    boardControl: { seats: 1, bodySize: null, seatsUpNext: null, majority: null, partySplit: null },
+    budget: { cents: null, year: null, meta: null },
+    powers: [],
+    results: [],
+    fieldMeta: fieldMetaWithout(
+      'payKind',
+      'payAmountCents',
+      'payAnnualCents',
+      'payPeriod',
+      'benefits',
+      'hoursPerWeek',
+      'fullTime',
+      'meetingTimes',
+      'filingFeeCents',
+      'whereToFile',
+    ),
+  }),
 });
 
 export const officePayNotKnown: OfficeViewModel = ready(
