@@ -466,10 +466,10 @@ describe('ActionRow', () => {
             written(fixture.following ? color[theme].brand : color[theme].surface),
           );
           expect(wordsOf(follow), name).toBe(fixture.following ? 'Following' : 'Follow');
-          // Bookmark is the icon alone, filled once bookmarked; framed in the page's bar only.
+          // Bookmark is the icon alone, filled once bookmarked; framed on the office page only.
           expect(bookmark.textContent, name).toBe('');
           expect(bookmark.querySelector('[style*="border-width"]') !== null, name).toBe(
-            fixture.layout === 'sticky',
+            fixture.layout === 'sticky' || fixture.layout === 'stacked',
           );
           expect(bookmark.querySelector('path')?.getAttribute('d'), name).toBe(BOOKMARK);
           expect(bookmark.querySelector('path')?.getAttribute('fill') !== 'none', name).toBe(
@@ -1153,12 +1153,16 @@ describe('ActionRow', () => {
     const bar = within34(STATES.stickyRunIdle);
     expect(bar.style.paddingBottom).toBe(`${String(space.x3 + 34)}px`);
     expect(bar.style.paddingTop).toBe(`${String(space.x3)}px`);
-    // The page's ground under a soft hairline, above the content it stands over.
-    expect(bar.style.backgroundColor).toBe(written(color.light.bg));
+    // The tab bar's ground under a soft hairline, above the content it stands over.
+    expect(bar.style.backgroundColor).toBe(written(color.light.tabBarBg));
     expect(bar.style.borderTopWidth).toBe(`${String(rule.hairline)}px`);
     expect(bar.style.borderTopColor).toBe(written(color.light.ruleSoft));
     expect(bar.style.zIndex).toBe(String(z.sticky));
     expect(bar.style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
+    // A bar wider than the page's content keeps its buttons in the content's place.
+    expect(draw({ ...STATES.stickyRunIdle, sideRoom: 40 }).style.paddingLeft).toBe(
+      `${String(gutter.narrow + 40)}px`,
+    );
     // With no inset the bar keeps its own 12.
     expect(draw(STATES.stickyRunIdle).style.paddingBottom).toBe(`${String(space.x3)}px`);
     // No other layout reads the inset.
@@ -1188,21 +1192,23 @@ describe('ActionRow', () => {
     expect(card.children[1]?.contains(screen.getByTestId(stacked.bookmark))).toBe(true);
   });
 
-  it('the bar holds the large buttons and a framed Bookmark, and no other layout does', () => {
+  it('the bar and the action card hold a large Run and a framed Bookmark, and no row does', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       draw(fixture);
       const part = ids(fixture);
       const inBar = fixture.layout === 'sticky';
-      const high = `${String(inBar ? size.buttonLarge : size.button)}px`;
-      // Run in each of its states, and Follow beside it, at one height.
-      expect(boxOf(screen.getByTestId(part.run)).style.minHeight, state).toBe(high);
-      expect(boxOf(screen.getByTestId(part.follow)).style.minHeight, state).toBe(high);
-      // Bookmark is a raised surface disc in the bar, and the bare icon everywhere else.
+      const onPage = inBar || fixture.layout === 'stacked';
+      const high = (large: boolean): string =>
+        `${String(large ? size.buttonLarge : size.button)}px`;
+      // Run in each of its states; Follow is as high as it in the bar, where it stands beside it.
+      expect(boxOf(screen.getByTestId(part.run)).style.minHeight, state).toBe(high(onPage));
+      expect(boxOf(screen.getByTestId(part.follow)).style.minHeight, state).toBe(high(inBar));
+      // Bookmark is a raised surface disc on the office page, and the bare icon everywhere else.
       const disc = screen
         .getByTestId(part.bookmark)
         .querySelector<HTMLElement>('[style*="border-width"]');
-      expect(disc !== null, state).toBe(inBar);
+      expect(disc !== null, state).toBe(onPage);
       if (disc !== null) {
         expect(disc.style.backgroundColor, state).toBe(written(color.light.surface));
         expect(disc.style.boxShadow, state).toBe(drawnShadow('light', 'raised'));
