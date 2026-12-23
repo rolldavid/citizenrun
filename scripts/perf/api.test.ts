@@ -375,8 +375,16 @@ describe('buildRecord', () => {
 describe('mineStateCheck', () => {
   it('the state check', () => {
     expect(mineStateCheck([], 'NC')).toBe(false);
-    expect(mineStateCheck([{ state: 'NC' }, { state: 'NC' }], 'NC')).toBe(true);
-    expect(mineStateCheck([{ state: 'NC' }, { state: 'VA' }, { state: 'NC' }], 'NC')).toBe(false);
+    const of = (state: string, level = 'county') => ({ state, level });
+    expect(mineStateCheck([of('NC'), of('NC')], 'NC')).toBe(true);
+    expect(mineStateCheck([of('NC'), of('VA'), of('NC')], 'NC')).toBe(false);
+  });
+
+  it("a cooperative of the neighbouring state doesn't count", () => {
+    const coop = { state: 'WY', level: 'special' };
+    expect(mineStateCheck([{ state: 'CO', level: 'county' }, coop], 'CO')).toBe(true);
+    expect(mineStateCheck([{ state: 'WY', level: 'county' }, coop], 'CO')).toBe(false);
+    expect(mineStateCheck([coop], 'WY')).toBe(false);
   });
 });
 
@@ -560,8 +568,8 @@ function harness(
           const state = overrides.mineState?.(currentPoint) ?? point?.state ?? 'ZZ';
           return json(200, {
             items: [
-              { slug: 'fixture-mine-1', state: point?.state },
-              { slug: 'fixture-mine-2', state },
+              { slug: 'fixture-mine-1', state: point?.state, level: 'county' },
+              { slug: 'fixture-mine-2', state, level: 'county' },
             ],
             nextCursor: null,
             total: 2,

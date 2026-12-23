@@ -2320,7 +2320,10 @@ async function resolvePoint(
   if (mine.status !== 200) {
     return mine.code ?? 'network';
   }
-  const states = itemsOf(mine.body).map((item) => ({ state: textField(item, 'state') ?? 'none' }));
+  const states = itemsOf(mine.body).map((item) => ({
+    state: textField(item, 'state') ?? 'none',
+    level: textField(item, 'level') ?? 'none',
+  }));
   if (mineStateCheck(states, point.expect)) {
     return point.expect;
   }
