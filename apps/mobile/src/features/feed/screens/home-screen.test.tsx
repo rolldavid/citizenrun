@@ -1,10 +1,19 @@
 import { act, cleanup, screen, within } from '@testing-library/react';
 import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getI18n } from '@/lib/i18n';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { NowOverrideContext } from '@/lib/now';
 import type { SuggestionEntry } from '@/lib/view-models/common.types';
+import { setViewerPresence } from '@/lib/viewer';
+import { configureTestApiClient, installApiStub } from '@/test/api-stub';
+import { resetNudgeVisitForTests } from '@/test/nudges';
+import { linksFake } from '@/test/platform/links';
+import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock, setRoute } from '@/test/router-mock';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as ListModule from '@/ui/components/list';
 import { useScreenTop } from '@/ui/components/screen';
@@ -14,6 +23,7 @@ import { heroKeyFor, HeroTransitionProvider } from '@/ui/transition';
 import type { Row } from '../components/feed-items';
 import {
   homeExpandedAside,
+  homeExpandedAsideLoading,
   homeExpandedAsideOffice,
   homeFeed,
   homeFeedOfficeSuggestion,
@@ -73,8 +83,13 @@ type Ready = Extract<HomeViewModel, { status: 'ready' }>;
 
 const PHONE = [430, 932] as const;
 const SMALL_PHONE = [360, 740] as const;
+const COMPACT = [390, 844] as const;
 const TABLET = [820, 1180] as const;
 const DESKTOP = [1440, 900] as const;
+/** A day on which the fixtures' filing windows are open, so the ledger is drawn. */
+const OPEN_DAY = new Date('2026-10-02T00:00:00Z');
+
+const t = getI18n().t;
 
 function draw(
   vm: HomeViewModel,
@@ -474,5 +489,107 @@ describe('HomeScreenView, the feed as the start of a card transition', () => {
     } finally {
       late.every = false;
     }
+  });
+});
+
+/** Home on a day its fixtures' filing windows are open, in place of whatever was drawn before. */
+function drawOn(vm: HomeViewModel, viewport: readonly [number, number]): void {
+  cleanup();
+  setViewport(viewport[0], viewport[1]);
+  renderWithProviders(
+    <NowOverrideContext.Provider value={OPEN_DAY}>
+      <HomeScreenView vm={vm} />
+    </NowOverrideContext.Provider>,
+  );
+}
+
+/** True when `first` stands before `second` in the page. */
+function before(first: Element, second: Element): boolean {
+  return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/** `homeExpandedAside` with the right column's last module asked for, or not. */
+function asideWithCard(showGetAppCard: boolean): Ready {
+  const { aside } = homeExpandedAside.data;
+  if (aside === null) throw new Error('the fixture has no right column');
+  return {
+    ...homeExpandedAside,
+    data: { ...homeExpandedAside.data, aside: { ...aside, showGetAppCard } },
+  };
+}
+
+describe('HomeScreenView, at each width', () => {
+  beforeEach(() => {
+    resetNudgeVisitForTests();
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    // The bar was closed now, so it holds no nudge and no card back.
+    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
+    installApiStub([
+      { method: 'POST', path: '/v1/me/events', reply: { kind: 'empty', status: 204 } },
+    ]);
+    configureTestApiClient();
+    setRoute('/');
+    markNavigationReady();
+  });
+
+  afterEach(() => {
+    cleanup();
+    resetNudgeVisitForTests();
+    resetRouterMock();
+    resetNavigationState();
+    setViewerPresence('unknown');
+  });
+
+  it('has the home app bar at compact only', () => {
+    drawOn(homeFeed, COMPACT);
+    expect(screen.getByTestId('feed.messages-button')).toBeTruthy();
+    // From a tablet up the rail carries the mark and Messages.
+    for (const viewport of [TABLET, DESKTOP]) {
+      drawOn(homeFeed, viewport);
+      expect(screen.queryByTestId('feed.messages-button'), String(viewport[0])).toBeNull();
+      expect(screen.getByTestId('feed.screen'), String(viewport[0])).toBeTruthy();
+    }
+  });
+
+  it('draws the right column at expanded only', () => {
+    drawOn(homeExpandedAside, DESKTOP);
+    expect(screen.getAllByTestId('feed.right-column')).toHaveLength(1);
+    drawOn(homeExpandedAside, TABLET);
+    expect(screen.queryByTestId('feed.right-column')).toBeNull();
+    // Nothing of the column's modules is drawn elsewhere on a tablet.
+    expect(screen.queryByText(t('feed:aside.deadlines'))).toBeNull();
+    expect(screen.queryByTestId('feed.aside-people')).toBeNull();
+  });
+
+  it("orders the right column's modules", () => {
+    drawOn(asideWithCard(true), DESKTOP);
+    const column = screen.getByTestId('feed.right-column');
+    const deadlines = within(column).getByText(t('feed:aside.deadlines'));
+    const people = within(column).getByText(t('feed:aside.people'));
+    const card = within(column).getByTestId('nudge.right_rail');
+    expect(before(deadlines, people)).toBe(true);
+    expect(before(people, card)).toBe(true);
+    // In the page the feed comes first and the column after it.
+    expect(before(screen.getByTestId('feed.home'), column)).toBe(true);
+  });
+
+  it('leaves out the get-app card while the registry holds it', () => {
+    drawOn(asideWithCard(false), DESKTOP);
+    const column = screen.getByTestId('feed.right-column');
+    expect(screen.queryByTestId('nudge.right_rail')).toBeNull();
+    expect(within(column).getByText(t('feed:aside.deadlines'))).toBeTruthy();
+    expect(within(column).getByText(t('feed:aside.people'))).toBeTruthy();
+  });
+
+  it('shows loading modules in the right column', () => {
+    drawOn(homeExpandedAsideLoading, DESKTOP);
+    const column = screen.getByTestId('feed.right-column');
+    const deadlines = within(column).getByText(t('feed:aside.deadlines'));
+    const people = within(column).getByText(t('feed:aside.people'));
+    expect(before(deadlines, people)).toBe(true);
+    // Each module waits under its own header, and no person is drawn yet.
+    expect(within(column).queryAllByRole('link')).toHaveLength(0);
+    expect(within(column).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(4);
   });
 });
