@@ -1707,6 +1707,7 @@ import {
   CO_AURORA_COUNCIL,
   readAuroraCouncil,
 } from '../sources/state-local-rosters/co-aurora-council.ts';
+import { CO_SPECIAL_DISTRICT_BOARD_READERS } from '../sources/state-local-rosters/co-special-district-boards.ts';
 import {
   MD_MONTGOMERY_COUNCIL,
   readMontgomeryCouncil,
@@ -8277,6 +8278,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CO_AURORA_COUNCIL.key, readAuroraCouncil],
     [CO_CCCA_CLERKS.key, (ctx) => readCoCccaClerks(ctx)],
     [CO_CCI_COMMISSIONERS.key, (ctx) => readCoCciCommissioners(ctx)],
+    ...CO_SPECIAL_DISTRICT_BOARD_READERS,
   ],
   CT: [
     ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),

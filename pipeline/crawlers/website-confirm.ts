@@ -1,6 +1,7 @@
 // The name check of a discovered website: a candidate a registry names for a unit is kept
 // only when its home page's title or first heading names the unit.
 import { load } from 'cheerio';
+import { isSuspiciousPage } from './domain-guard.ts';
 
 /** The words a name key drops: the kind words of a unit's name, `of` and `the`. */
 const DROPPED_WORDS: ReadonlySet<string> = new Set([
@@ -126,6 +127,7 @@ function containsKey(text: string, key: string): boolean {
  * to nothing is never named.
  */
 export function namesUnit(html: string, unitName: string): boolean {
+  if (isSuspiciousPage(html)) return false;
   const key = unitNameKey(unitName);
   if (key === '') return false;
   const districtKey = canonicalDistrictKey(key);

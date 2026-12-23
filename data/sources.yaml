@@ -5755,23 +5755,72 @@
       every_days: 365,
     }
 
+- id: il-sbe-results
+  kind: adapter
+  name: Illinois State Board of Elections official vote totals
+  publisher: Illinois State Board of Elections
+  url: https://www.elections.il.gov/ElectionOperations/DownloadVoteTotals.aspx
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-23
+  basis: Public records of the Illinois State Board of Elections; its Privacy Notice states that information on the site is public record open to inspection and copying (5 ILCS 140) and places no limit on automated reading or reuse.
+  licence_spdx: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [elections.il.gov, www.elections.il.gov]
+  results_host: true
+  certified_label: Official Vote
+  state: IL
+  robots_decisions:
+    - {
+        url: 'https://www.elections.il.gov/ElectionOperations/DownloadVoteTotals.aspx',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Official General Primary, General, and Consolidated Election canvass vote totals (TXT/XLSX/PDF)',
+      every_days: 365,
+    }
+  notes: 'Verified 2026-12-23: DownloadVoteTotals.aspx answered HTTP 200 with ordinary public HTTP requests and exposes the 1998-2026 year selector linking official county-level (Cty.txt) and contest-total (Tot.txt/Totals.txt) TSV exports on elections.il.gov/NewDocDisplay.aspx. robots.txt on elections.il.gov and www.elections.il.gov is recorded (BOM-prefixed User-agent * Disallow /). Reads candidate contests only, skipping judicial retention and advisory referendum questions.'
+
 - id: in-results
   kind: adapter
   name: Indiana election results
   publisher: Indiana Election Division
   url: https://enr.indianavoters.in.gov/site/index.html
   terms_url: https://www.in.gov/core/terms_of_use.html
-  terms_read_on: 2026-12-14
+  terms_read_on: 2026-12-23
   basis: 'Terms forbid automated collection or reuse, as recorded for the in-sos and in-election-division rows; the results site is on the same in.gov domain and links no terms of its own.'
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-14
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   hosts: [enr.indianavoters.in.gov]
+  results_host: true
+  certified_label: Certified=T
   state: IN
-  adapter: none
-  reason: terms
-  notes: "enr.indianavoters.in.gov redirects to /site/index.html, a script-rendered results application (robots.txt answered 400, so every path is allowed). The in.gov terms of use, read for the in-sos rows, forbid automated collection or reuse, so Indiana's official 2022 results are not read by the pipeline and wait for permission or a hand download (OI-local-fetches); until then Indiana's 2022 results come from MEDSL alone. Not read, so not marked a results host."
+  robots_decisions:
+    - {
+        url: 'https://enr.indianavoters.in.gov/site/index.html',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  notes: 'enr.indianavoters.in.gov serves official ENR JSON files (settings.json and OffCatC_*_A.json) and returns HTTP 400 on /robots.txt. Because in.gov terms of use restrict automated collection or reuse, the adapter ships with status terms (making zero automated live requests) and parses verified or archived Indiana ENR JSON packages with a strict Certified=T gate before accepting any contest tallies.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'Not fetched: in.gov terms restrict automated collection or reuse; parses verified or archived certified ENR JSON packages.',
+    }
+  publication:
+    { name: 'Official certified Indiana ENR JSON election results packages', every_days: 365 }
+  link_only: true
 
 - id: mi-results
   kind: adapter
@@ -58135,5 +58184,473 @@
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-23: montgomerycountyil.gov/robots.txt allows /wp-content/uploads/. Reads only Precinct and Name columns by x-coordinate and skips vacant precincts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-south-metro-fire-board
+  kind: crawl_host
+  name: 'South Metro Fire Rescue Protection District Board of Directors'
+  publisher: 'South Metro Fire Rescue Protection District'
+  url: https://www.southmetro.org/board-of-directors
+  terms_url: https://www.southmetro.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing all 7 sitting directors with district seats and term years. Its privacy notice imposes no restriction on automated reading or public-record reuse.'
+  licence_spdx: null
+  attribution: 'South Metro Fire Rescue Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.southmetro.org]
+  robots_decisions:
+    - {
+        url: 'https://www.southmetro.org/board-of-directors',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 7 directors (Districts 1-7) with roles and 2027/2029 terms; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-parker-water-board
+  kind: crawl_host
+  name: 'Parker Water and Sanitation District Board Members'
+  publisher: 'Parker Water and Sanitation District'
+  url: https://www.pwsd.org/532/Board-Members
+  terms_url: https://www.pwsd.org/3427/Privacy-Policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board roster listing 5 sitting directors with roles and 2023-2027/2025-2029 terms. Its privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Parker Water and Sanitation District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.pwsd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.pwsd.org/532/Board-Members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows /532/Board-Members. Live parse yields 5 directors with roles and term ranges; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-west-metro-fire-board
+  kind: crawl_host
+  name: 'West Metro Fire Rescue Board of Directors'
+  publisher: 'West Metropolitan Fire Protection District'
+  url: https://www.westmetrofire.org/board-of-directors
+  terms_url: https://www.westmetrofire.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 7 sitting directors and officer roles. Its privacy policy imposes no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'West Metropolitan Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.westmetrofire.org]
+  robots_decisions:
+    - {
+        url: 'https://www.westmetrofire.org/board-of-directors',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 7 directors and excludes the generic board contact card and email fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-south-adams-fire-board
+  kind: crawl_host
+  name: 'South Adams County Fire Protection District Board of Directors'
+  publisher: 'South Adams County Fire Protection District 4'
+  url: https://www.sacfd.org/meet-our-district-board-of-directors
+  terms_url: https://www.sacfd.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors and officer roles. Its privacy policy places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'South Adams County Fire Protection District 4'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.sacfd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sacfd.org/meet-our-district-board-of-directors',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors with leadership roles and zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-adams-county-fire-board
+  kind: crawl_host
+  name: 'Adams County Fire Protection District Board of Directors'
+  publisher: 'Adams County Fire Protection District'
+  url: https://www.acfpd.org/board-of-directors
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors and leadership roles; no restrictive terms page published.'
+  licence_spdx: null
+  attribution: 'Adams County Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.acfpd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.acfpd.org/board-of-directors',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors with officer roles and zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-brighton-fire-board
+  kind: crawl_host
+  name: 'Greater Brighton Fire Protection District Board of Directors'
+  publisher: 'Greater Brighton Fire Protection District'
+  url: https://brightonfire.org/about-us/board-of-directors/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board table listing 5 elected directors, roles, and service start years; no restrictive terms published.'
+  licence_spdx: null
+  attribution: 'Greater Brighton Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [brightonfire.org]
+  robots_decisions:
+    - {
+        url: 'https://brightonfire.org/about-us/board-of-directors/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Live parse yields 5 directors with roles and service start years; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-aspen-fire-board
+  kind: crawl_host
+  name: 'Aspen Fire Protection District Board of Directors'
+  publisher: 'Aspen Fire Protection District'
+  url: https://www.aspenfire.com/board-of-directors
+  terms_url: https://www.aspenfire.com/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors with roles, term ranges, and appointed status. Its privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Aspen Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.aspenfire.com]
+  robots_decisions:
+    - {
+        url: 'https://www.aspenfire.com/board-of-directors',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors with term ranges and drops phone/email/mailing fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-eagle-river-fire-board
+  kind: crawl_host
+  name: 'Eagle River Fire Protection District Board of Directors'
+  publisher: 'Eagle River Fire Protection District'
+  url: https://eagleriverfire.org/board-of-directors/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors and officer roles; no restrictive terms published.'
+  licence_spdx: null
+  attribution: 'Eagle River Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [eagleriverfire.org]
+  robots_decisions:
+    - {
+        url: 'https://eagleriverfire.org/board-of-directors/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Live parse yields 5 directors and roles; ignores email links.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-berthoud-fire-board
+  kind: crawl_host
+  name: 'Berthoud Fire Protection District Board of Directors'
+  publisher: 'Berthoud Fire Protection District'
+  url: https://www.berthoudfire.org/board-of-directors
+  terms_url: https://www.berthoudfire.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors with roles and 2027/2029 term years. Its privacy policy states no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Berthoud Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.berthoudfire.org]
+  robots_decisions:
+    - {
+        url: 'https://www.berthoudfire.org/board-of-directors',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors with roles and term expirations; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-carbondale-fire-board
+  kind: crawl_host
+  name: 'Carbondale Rural Fire Protection District Board of Directors'
+  publisher: 'Carbondale Rural Fire Protection District'
+  url: https://www.carbondalefire.org/board-of-directors
+  terms_url: https://www.carbondalefire.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors and officer roles. Its privacy policy imposes no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Carbondale Rural Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.carbondalefire.org]
+  robots_decisions:
+    - {
+        url: 'https://www.carbondalefire.org/board-of-directors',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors and roles; drops email fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-falcon-fire-board
+  kind: crawl_host
+  name: 'Falcon Fire Protection District Board Members'
+  publisher: 'Falcon Fire Protection District'
+  url: https://www.falconfirepd.org/board-members
+  terms_url: https://www.falconfirepd.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors and officer roles. Its privacy policy places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Falcon Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.falconfirepd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.falconfirepd.org/board-members',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors and roles; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-fort-lupton-fire-board
+  kind: crawl_host
+  name: 'Fort Lupton Fire Protection District Board Members'
+  publisher: 'Fort Lupton Fire Protection District'
+  url: https://www.fortluptonfire.org/board-members
+  terms_url: https://www.fortluptonfire.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 special-district board directory listing 5 sitting directors with roles and 2023-2027/2025-2029 term ranges. Its privacy policy imposes no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Fort Lupton Fire Protection District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.fortluptonfire.org]
+  robots_decisions:
+    - {
+        url: 'https://www.fortluptonfire.org/board-members',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors with term ranges and drops phone/mailing fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-eccv-water-board
+  kind: crawl_host
+  name: 'East Cherry Creek Valley Water and Sanitation District Board Members'
+  publisher: 'East Cherry Creek Valley Water and Sanitation District'
+  url: https://www.eccv.org/board-members
+  terms_url: https://www.eccv.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 water and sanitation district board roster listing 5 sitting directors with titles and May 2027/May 2029 term expirations. Its privacy policy places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'East Cherry Creek Valley Water and Sanitation District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.eccv.org]
+  robots_decisions:
+    - {
+        url: 'https://www.eccv.org/board-members',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors with term expirations and excludes the District Manager.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-fclwd-water-board
+  kind: crawl_host
+  name: 'Fort Collins-Loveland Water District Board Members'
+  publisher: 'Ft Collins-loveland Water District'
+  url: https://fclwd.com/who-we-are/board-of-directors/board-members/
+  terms_url: https://fclwd.com/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 water district board directory listing 5 sitting directors with roles and May 2027/May 2029 term expirations. Its privacy policy places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Ft Collins-loveland Water District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [fclwd.com]
+  robots_decisions:
+    - {
+        url: 'https://fclwd.com/who-we-are/board-of-directors/board-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows all paths (Crawl-delay: 10). Live parse yields 5 directors with roles and term expirations; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-north-weld-water-board
+  kind: crawl_host
+  name: 'North Weld County Water District Board Members'
+  publisher: 'North Weld County Water District'
+  url: https://www.nwcwd.org/board-members
+  terms_url: https://www.nwcwd.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 water district board directory listing 5 sitting directors and officer roles. Its privacy policy places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'North Weld County Water District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.nwcwd.org]
+  robots_decisions:
+    - {
+        url: 'https://www.nwcwd.org/board-members',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 5 directors, filtering out the District Manager staff card and email fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-little-thompson-water-board
+  kind: crawl_host
+  name: 'Little Thompson Water District Board of Directors'
+  publisher: 'Little Thompson Water District'
+  url: https://www.littlethompsonwd.gov/meet-the-board
+  terms_url: https://www.littlethompsonwd.gov/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado Title 32 water district board directory listing 7 ward directors (Wards 1-7) with roles and term ranges. Its privacy policy imposes no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Little Thompson Water District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [www.littlethompsonwd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.littlethompsonwd.gov/meet-the-board',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt explicitly allows User-agent *. Live parse yields 7 ward directors with roles and 2023-2027/2025-2029/2025-2027 terms; drops emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-grand-river-hospital-board
+  kind: crawl_host
+  name: 'Grand River Hospital District Board of Directors'
+  publisher: 'Grand River Hospital District'
+  url: https://grandriverhealth.org/your-hospital-district/board-of-directors/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado hospital special-district board directory listing 6 sitting directors and leadership roles; no restrictive website terms published.'
+  licence_spdx: null
+  attribution: 'Grand River Hospital District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [grandriverhealth.org]
+  robots_decisions:
+    - {
+        url: 'https://grandriverhealth.org/your-hospital-district/board-of-directors/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt sets empty Disallow for User-agent *. Live parse yields 6 board directors and leadership roles; zero contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-delta-hospital-board
+  kind: crawl_host
+  name: 'Delta Health Board of Directors'
+  publisher: 'Delta County Memorial Hospital District'
+  url: https://deltahealthco.org/board-directors/
+  terms_url: https://deltahealthco.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official Colorado hospital special-district board roster listing 5 elected directors and officer roles. Its privacy and terms pages place no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Delta County Memorial Hospital District'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CO
+  hosts: [deltahealthco.org]
+  robots_decisions:
+    - {
+        url: 'https://deltahealthco.org/board-directors/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt allows all paths (Crawl-delay: 10). Live parse yields 5 elected board directors and officer roles; zero contact data.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
