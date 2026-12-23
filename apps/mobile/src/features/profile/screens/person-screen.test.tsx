@@ -2194,6 +2194,15 @@ describe('the person page of a visitor with no session on the web', () => {
     expect(screen.queryByTestId('public.footer')).toBeNull();
   });
 
+  it('keeps the public footer at expanded when logged out', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.personLoggedOut);
+    const footer = screen.getByTestId('public.footer');
+    // The page's last thing, after the header and the posts under it.
+    expect(follows(screen.getByTestId('person.header'), footer)).toBe(true);
+    expect(follows(screen.getByTestId('person.posts'), footer)).toBe(true);
+  });
+
   it('Follow leads where the view-model says', () => {
     setViewport(...COMPACT);
     const onToggleFollow = vi.fn();

@@ -1021,6 +1021,37 @@ describe('PostScreenView', () => {
     expect(document.activeElement).not.toBe(screen.getByTestId('probe.heading'));
   });
 
+  it('is a page in the column at medium', () => {
+    draw(fixtures.postPhoto, MEDIUM);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('post.actions')).toBeTruthy();
+    expect(screen.getByTestId('post.comment-field')).toBeTruthy();
+  });
+
+  it('draws the media before the comments in the dialog at expanded', () => {
+    draw(fixtures.postDialog, EXPANDED);
+    const dialog = screen.getByRole('dialog', { name: 'Post' });
+    const actions = within(dialog).getByTestId('post.actions');
+    const composer = within(dialog).getByTestId('post.comment-field');
+    // The media comes first in the dialog, and the field is the last thing of its pane.
+    const media = within(dialog).getByTestId('post.media');
+    expect(before(media, within(dialog).getByTestId('post.author'))).toBe(true);
+    expect(before(media, composer)).toBe(true);
+    expect(before(actions, composer)).toBe(true);
+    const rows = within(dialog).getAllByTestId('post.comment-row');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(before(row, composer)).toBe(true);
+    }
+  });
+
+  it('asks the repost question in a dialog at expanded', () => {
+    draw(fixtures.postRepostDialog, EXPANDED);
+    expect(screen.getByRole('dialog', { name: 'Repost to your followers?' })).toBeTruthy();
+    // The post stays drawn under the question.
+    expect(screen.getByTestId('post.actions')).toBeTruthy();
+  });
+
   it('in the medium shell a post opened over a page is still a page', () => {
     draw(fixtures.postDialog, MEDIUM);
     expect(screen.queryByRole('dialog')).toBeNull();

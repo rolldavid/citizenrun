@@ -79,6 +79,7 @@ const NAMES = Object.keys(FIXTURES);
 /** Noon on Sunday, November 15 in New York: the time the fixtures are written for. */
 const NOW = new Date('2026-11-15T17:00:00.000Z');
 const COMPACT = [430, 932] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 /** The screen's own ids, and the app bar's back. */
 const TEST_ID = /^(?:post|shell)\.[a-z0-9-]+$/u;
@@ -279,6 +280,20 @@ describe('CreateScreenView', () => {
     expect(screen.getByText('Up to 10 photos, or one video up to 60 seconds.')).toBeTruthy();
     fireEvent.click(zone);
     expect(onChoose).toHaveBeenCalledTimes(2);
+  });
+
+  it('is a dialog with the drop zone at medium and expanded', () => {
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      cleanup();
+      setViewport(viewport[0], viewport[1]);
+      renderWithProviders(screenOf(fixture('createPickDialog')));
+      const dialog = screen.getByRole('dialog', { name: 'New post' });
+      // The zone's one control is the way to choose: no button of the phone's form is drawn.
+      expect(dialog.contains(screen.getByTestId('post.drop-zone')), String(viewport[0])).toBe(
+        true,
+      );
+      expect(screen.queryByTestId('post.file-input'), String(viewport[0])).toBeNull();
+    }
   });
 
   it('a file held over the page names the zone by what dropping does', () => {
