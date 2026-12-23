@@ -5,6 +5,7 @@ import { loadExploreMapParts } from '@/features/explore';
 import * as fixtures from '@/features/onboarding/view-models/location.fixtures';
 import type { OnboardingLocationViewModel } from '@/features/onboarding/view-models/location.types';
 import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { size } from '@/ui/tokens';
 
@@ -91,9 +92,12 @@ const REVEAL = 'onboarding.reveal';
 const IN_PLACE = ['locationStateUnavailable', 'locationReveal'];
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
-function draw(vm: OnboardingLocationViewModel): HTMLElement {
+function draw(
+  vm: OnboardingLocationViewModel,
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
   cleanup();
-  renderWithProviders(<OnboardingLocationScreenView vm={vm} />);
+  renderWithProviders(<OnboardingLocationScreenView vm={vm} />, options);
   return screen.getByTestId(
     vm.result?.kind === 'stateUnavailable'
       ? UNAVAILABLE
@@ -159,7 +163,9 @@ describe('OnboardingLocationScreenView', () => {
   it('one level 1 heading', () => {
     setViewport(390, 844);
     for (const [name, vm] of Object.entries(FIXTURES)) {
-      draw(vm);
+      // The reveal's heading is its closing line, which is there at once where motion is reduced
+      // and comes with the last district where it is not.
+      draw(vm, vm.result?.kind === 'reveal' ? { reducedMotion: true } : {});
       const headings = screen.getAllByRole('heading', { level: 1 });
       expect(headings, name).toHaveLength(1);
       if (!IN_PLACE.includes(name)) {
@@ -252,7 +258,8 @@ describe('OnboardingLocationScreenView', () => {
   });
 
   it('shows the reveal once the districts are found', () => {
-    const root = draw(fixtures.locationReveal);
+    // Motion reduced: the reveal's districts, rows and line arrive at once.
+    const root = draw(fixtures.locationReveal, { reducedMotion: true });
     expect(root.getAttribute('data-testid')).toBe(REVEAL);
     // In place of the step: none of its parts is drawn.
     expect(screen.queryByTestId('onboarding.location')).toBeNull();

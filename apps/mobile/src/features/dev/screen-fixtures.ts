@@ -5,7 +5,7 @@ import { ActivityScreenView } from '@/features/activity';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/auth';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
-import { ExploreScreenView } from '@/features/explore';
+import { DistrictRevealPin, ExploreScreenView } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
 import { HomeScreenView, LandingScreenView } from '@/features/feed';
 import type { LandingViewModel } from '@/features/feed';
@@ -256,6 +256,18 @@ const OFFICE_FIXTURE_TIME = new Date('2026-11-15T17:00:00.000Z');
 /** The shell of every settings screen: the app's, with Profile as the active item. */
 const SETTINGS_SHELL: ScreenShell = { mode: 'app', active: 'profile' };
 
+// A reveal whose map carries the live sentinel style draws the running stack's map.
+const revealEntryView = withLiveRevealMap(
+  OnboardingRevealScreenView,
+  (vm) => vm,
+  (_vm, reveal) => reveal,
+);
+/** How many districts the mid-sequence fixture of the reveal holds drawn. */
+const REVEAL_SEQUENCE_SHOWN = 6;
+// The pin as createElement takes it: its children are given as the element's own, which
+// createElement's types do not count as the `children` the pin's props require.
+const RevealPin = DistrictRevealPin as ComponentType<{ shown: number }>;
+
 /** The shell of the inbox, Requests and a thread: the app's, with Messages as the active item. */
 const MESSAGES_SHELL: ScreenShell = { mode: 'app', active: 'messages' };
 /** The time the conversation fixtures are written at: under an hour after their newest message. */
@@ -425,13 +437,17 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     locationFixtures,
     { mode: 'bare' },
   ),
-  // Drawn by the location step in place of its content; it has no route of its own.
+  // Drawn by the location step in place of its content; it has no route of its own. The
+  // mid-sequence fixture is held at its sixth district.
   'onboarding-reveal': defineScreen(
-    withLiveRevealMap(
-      OnboardingRevealScreenView,
-      (vm) => vm,
-      (_vm, reveal) => reveal,
-    ),
+    (props) =>
+      props.vm === revealFixtures.revealSequence
+        ? createElement(
+            RevealPin,
+            { shown: REVEAL_SEQUENCE_SHOWN },
+            createElement(revealEntryView, props),
+          )
+        : createElement(revealEntryView, props),
     revealFixtures,
     { mode: 'bare' },
   ),
