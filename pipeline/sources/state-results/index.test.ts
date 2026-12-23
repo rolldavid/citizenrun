@@ -542,7 +542,9 @@ describe('the registered sources', () => {
       for (const s of list) {
         const multiple =
           s.id === 'mt-results' ||
+          s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
+          s.id === 'tx-sos-results' ||
           s.id === 'wi-wec-results' ||
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||

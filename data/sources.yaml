@@ -6663,7 +6663,7 @@
         checked_on: 2026-12-21,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-21 }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt is absent (404 / default landing page), so every path is allowed; no terms of use restrict automated reading (co-sos-results). Verified on 2026-12-21: /IA/122322/current_ver.txt returned version 356043 and /IA/122322/356043/reports/detailxml.zip answered 200 (76,015 bytes, ETag and Last-Modified 2024-12-16) holding detail.xml with ElectionName "2024 General Election", ElectionDate "11/5/2024", Region "IA", ElectionVoterTurnout, and 248 statewide/federal/legislative/judicial/county contests. No certified label is printed in detail.xml, so certifiedLabel is null. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt is absent (404 / default landing page), so every path is allowed; no terms of use restrict automated reading (co-sos-results). Verified on 2026-12-21: /IA/122322/current_ver.txt returned version 356043 and /IA/122322/356043/reports/detailxml.zip answered 200 (76,015 bytes, ETag and Last-Modified 2024-12-16) holding detail.xml with ElectionName "2024 General Election", ElectionDate "11/5/2024", Region "IA", ElectionVoterTurnout, and 248 statewide/federal/legislative/judicial/county contests. Verified on 2026-12-23: /IA/127077/ (2026 General, version 387428) and /IA/127774/ (2026 Special SD 11, version 387861) omit detailxml.zip (404) and publish json/en/summary.json (200, 274 contests for 2026 General). No certified label is printed in detail.xml or summary.json, so certifiedLabel is null. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -7132,46 +7132,140 @@
   name: Tennessee statewide precinct results
   publisher: Tennessee Secretary of State
   url: https://sos.tn.gov/elections/results
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  terms_url: https://sos.tn.gov/web-and-social-media-policies
+  terms_read_on: 2026-12-23
+  basis: Official certified election results spreadsheets published by the Tennessee Secretary of State as public records; the site's web policies state privacy and accessibility notices without restricting automated access or reuse.
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-14
+  robots_checked_on: 2026-12-23
   ci_status: unknown
-  hosts: [sos.tn.gov, sos-prod.tnsosgovfiles.com]
+  hosts:
+    [
+      sos.tn.gov,
+      sos-prod.tnsosgovfiles.com,
+      sos-tn-gov-files.tnsosfiles.com,
+      sos-tn-gov-files.s3.amazonaws.com,
+    ]
   results_host: true
   state: TN
-  notes: "Host challenged the check on 2026-12-14. The results page lists each election's statewide precinct spreadsheet, kept on sos-prod.tnsosgovfiles.com; both the page and the file host answered the first request with a 403 from their content network, so the robots rules were not read (the terms are recorded under tn-sos). No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  robots_decisions:
+    - {
+        url: 'https://sos.tn.gov/elections/results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-23 }
+  notes: "Robots, sos.tn.gov checked 2026-12-23: /elections/results is allowed (standard Drupal robots.txt disallows only /admin/, /search, /user/, etc.). Terms read 2026-12-23 at /web-and-social-media-policies: standard state privacy and accessibility notices with no restriction on public records reuse. The results page links certified Results by Precinct .xlsx workbooks from 2016 through 2026 on sos-prod.tnsosgovfiles.com, sos-tn-gov-files.tnsosfiles.com and sos-tn-gov-files.s3.amazonaws.com (200 OK verified on 2026-12-23 for 2026 General, 2026 Primary, 2024 General, 2024 Primary, 2024 Pres Primary, 2022 General and 2020 General). Election-night reading: no terms allow live returns collection, so it is read the morning after."
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
-    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+    { name: 'Certified precinct election results workbooks of each election', every_days: 365 }
 
 - id: tx-sos-results
   kind: adapter
   name: Texas statewide election results
   publisher: Texas Secretary of State
   url: https://results.texas-election.com/
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  terms_url: https://results.texas-election.com/
+  terms_read_on: 2026-12-23
+  basis: Official statewide election results JSON published by the Texas Secretary of State on results.texas-election.com; the site states no terms of use or licence restrictions on public election results.
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-12-14
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   hosts: [results.texas-election.com]
   results_host: true
   state: TX
-  notes: "Host challenged the check on 2026-12-14. The Secretary of State's election results site answered the first request with a challenge page, so the robots rules and the terms were not read. County Clarity sites are read by clarity-enr. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  robots_decisions:
+    - {
+        url: 'https://results.texas-election.com/static/data/Version.json',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-23 }
+  notes: 'Robots, results.texas-election.com checked 2026-12-23: /robots.txt serves the SPA HTML shell (no robots.txt rules), so every path is allowed. Verified on 2026-12-23: /static/data/Version.json returns {"___versionNo":404}, /static/data/ElectionConstants_404.json lists statewide elections from 2019 through 2024 with official flag O="Y", and /static/data/election/<id>/<ver>/County.json returns 200 OK holding per-county candidate vote counts across all 254 Texas counties. Election-night reading: the site states nothing allowing live returns collection, so it is read the morning after.'
   cadence: on_publication
   fetch_class: adapter
-  schedule:
-    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ky-sbe-results
+  kind: adapter
+  name: Kentucky certified statewide election results
+  publisher: Kentucky State Board of Elections
+  url: https://elect.ky.gov/results/2020-2029/Pages/2024.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-23
+  basis: Official certified election results PDFs published by the Kentucky State Board of Elections on elect.ky.gov; the Commonwealth disclaimer states no restriction on automated access or public records reuse.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [elect.ky.gov]
+  results_host: true
+  certified_label: Official
+  state: KY
+  robots_decisions:
+    - {
+        url: 'https://elect.ky.gov/results/2020-2029/Pages/2024.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://elect.ky.gov/results/2020-2029/Documents/2024%20General%20Election%20Certification%20as%20Amended%20on%20December%209th%202024.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-23 }
+  notes: 'Robots, elect.ky.gov checked 2026-12-23: disallows only SharePoint system paths (/_Layouts/, /SiteAssets/, /Lists/, /_catalogs/, /WorkflowTasks/); /results/ and /Documents/ are allowed. Each year page under /results/2020-2029/Pages/<year>.aspx links the official certified General and Primary vote-totals PDFs (verified 200 OK for 2026, 2024, 2023 and 2022). Each PDF prints "Official <year> General/Primary Election Results" and county-by-county tables ending in Total Votes. Election-night reading: not allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Official certified statewide election results PDFs of each election', every_days: 365 }
+
+- id: nj-dos-results
+  kind: adapter
+  name: New Jersey official statewide election results
+  publisher: New Jersey Division of Elections
+  url: https://www.nj.gov/state/elections/election-information-2024.shtml
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-23
+  basis: Official certified election results PDFs published by the New Jersey Division of Elections; the state legal notice states no restriction on automated access or public records reuse.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  hosts: [www.nj.gov]
+  results_host: true
+  certified_label: Official List
+  state: NJ
+  robots_decisions:
+    - {
+        url: 'https://www.nj.gov/state/elections/election-information-2024.shtml',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.nj.gov/state/elections/assets/pdf/election-results/2024/2024-official-general-results-us-house.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-23 }
+  notes: 'Robots, www.nj.gov checked 2026-12-23: /state/elections/ is allowed. Each year Election Information page links Official List PDFs per statewide office group (president, us-senate, us-house, governor, state-senate, general-assembly) for Primary and General elections (verified 200 OK for 2022 through 2026). The Address column is never read or persisted; candidate totals are summed from the County and Tally columns. Election-night reading: not allowed.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Official statewide election results PDFs of each election', every_days: 365 }
 
 - id: tx-tlc-results
   kind: dataset

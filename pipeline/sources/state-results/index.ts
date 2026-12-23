@@ -58,6 +58,7 @@ import { SOURCE as hiOeResults } from './hi.ts';
 import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
+import { SOURCE as kySbeResults } from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
 import { MD_SOURCES } from './md.ts';
@@ -71,6 +72,7 @@ import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
+import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
@@ -149,6 +151,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
   KS: [ksSosResults],
+  KY: [kySbeResults],
   LA: [laResults],
   MA: [maSosResults],
   MD: MD_SOURCES,
@@ -161,6 +164,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
+  NJ: [njDosResults],
   NM: [nmSosResults],
   NV: [nvSosResults],
   NY: [nySboeResults, nycSource],
