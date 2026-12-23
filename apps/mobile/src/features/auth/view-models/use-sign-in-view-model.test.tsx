@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readMeFromCache } from '@/features/system';
 import { markNavigationReady, peekRememberedNext, resetNavigationState } from '@/lib/navigation';
+import { askForAccount, takePendingAction } from '@/lib/pending-action';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { fixtureMe, fixtureSessionInfo } from '@/lib/view-models/__fixtures__/common';
 import type { ProviderButtonAppearance } from '@/platform/auth';
@@ -395,6 +396,18 @@ describe('useSignInViewModel', () => {
     expect(hook.result.current.stage).toBe('methods');
     expect(sessionFake.calls).toEqual([]);
     expect(getSessionPresence()).not.toBe('present');
+  });
+
+  it('a person who may not have an account finishes nothing they pressed before', async () => {
+    askForAccount({ kind: 'like_post', postId: '01890000-0000-7000-8000-000000000001' });
+    answers({ verify: newPerson() });
+    ageAssuranceFake.scriptSignal({ kind: 'minor', tier: 'confirmed', under13: false });
+    const hook = render();
+    await submitCode(hook);
+    await waitFor(() => {
+      expect(hook.result.current.blocked).toBe('adultsOnly');
+    });
+    expect(takePendingAction()).toBeNull();
   });
 
   it('a minor store signal keeps no lock: the store is asked again at the next sign-up', async () => {

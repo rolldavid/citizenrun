@@ -11,8 +11,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { requestNudge } from '@/features/nudges';
-import { navigateTo, signInHref } from '@/lib/navigation';
+import { navigateTo } from '@/lib/navigation';
 import { reportActionFailure } from '@/lib/optimistic-failures';
+import { askForAccount } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 
@@ -75,8 +76,8 @@ export function useRunOffice(): RunOffice {
   const run = useCallback(
     (office: RunOfficeTarget, options: { openPlan: boolean }) => {
       if (!signedIn) {
-        // A signed-out press never sends a request: it goes to sign-in and comes back here.
-        navigateTo(signInHref(`/office/${office.slug}`));
+        // A signed-out press sends no request: it goes to sign-in, and the Run is finished after it.
+        askForAccount({ kind: 'run', officeId: office.id, slug: office.slug });
         return;
       }
       if (office.viewer.running) {
