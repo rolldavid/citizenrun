@@ -366,7 +366,7 @@ describe('signInReducer', () => {
       [at('methods'), { type: 'agreed' }],
       [at('checkingAge'), { type: 'agreed' }],
       [at('finishing'), { type: 'agreed' }],
-      [at('code'), { type: 'finishRefused', code: 'unavailable', retryAfterSeconds: null }],
+      [at('methods'), { type: 'finishRefused', code: 'unavailable', retryAfterSeconds: null }],
       [at('code'), { type: 'providerStarted' }],
     ];
     for (const [state, event] of cases) {

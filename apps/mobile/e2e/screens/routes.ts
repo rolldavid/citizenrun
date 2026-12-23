@@ -3346,6 +3346,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'sign-in-sign-in-apple-first',
+    path: '/dev/screens/sign-in/signInAppleFirst',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-google-first',
+    path: '/dev/screens/sign-in/signInGoogleFirst',
+    auth: 'none',
+  },
+  {
     id: 'sign-in-sign-in-email-sending',
     path: '/dev/screens/sign-in/signInEmailSending',
     auth: 'none',

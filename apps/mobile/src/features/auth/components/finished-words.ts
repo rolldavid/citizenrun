@@ -8,7 +8,7 @@ import { pendingWords } from '@/ui/components/sign-up-words';
 import type { AuthT } from './auth-translation';
 import { errorSentence } from './notice-text';
 
-type Words = { t: AuthT; common: TFunction<'common'> };
+type Words = { t: AuthT; common: TFunction };
 type Kind = PendingAction['kind'];
 
 /** What a press that was finished after sign-up says; null where the page it opened is the answer. */

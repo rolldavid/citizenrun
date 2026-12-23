@@ -7,7 +7,6 @@ import type { OnboardingLocationViewModel } from '@/features/onboarding/view-mod
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
-import { size } from '@/ui/tokens';
 
 import { OnboardingLocationScreenView } from './onboarding-location-screen';
 

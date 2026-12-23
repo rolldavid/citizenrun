@@ -18,7 +18,7 @@ import type { ApiStub } from '@/test/api-stub';
 import { renderWithProviders } from '@/test/render';
 import { ToastHost } from '@/ui/components/toast';
 
-import { FinishedActionSlot } from './finished-action-slot';
+import { FinishedActionSlot } from './screens/finished-action-slot';
 
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 // The packages name their CommonJS builds as `main`, which load the phone files; the module builds are

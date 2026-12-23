@@ -15,6 +15,9 @@ export const SELECTORS = {
     appleButton: 'auth.apple-button',
     googleButton: 'auth.google-button',
     emailField: 'auth.email-field',
+    // What a visitor pressed before signing up, and the line that says it was done.
+    waiting: 'auth.waiting',
+    actionFinished: 'auth.action-finished',
     emailContinue: 'auth.email-continue',
     codeField: 'auth.code-field',
     codeVerify: 'auth.code-verify',

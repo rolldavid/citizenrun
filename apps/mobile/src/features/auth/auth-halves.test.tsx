@@ -1,7 +1,7 @@
 import type { LandingHighlights } from '@citizenrun/shared';
 import { getGetOfficeQueryKey } from '@citizenrun/shared/api';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import type { RenderResult } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,9 +15,9 @@ import type { ApiStub } from '@/test/api-stub';
 import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 
-import { AuthScreen, WholeWindow } from '../components/auth-screen';
+import { AuthScreen, WholeWindow } from './components/auth-screen';
 
-import { AuthHalves } from './auth-halves';
+import { AuthHalves } from './screens/auth-halves';
 
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 // The packages name their CommonJS builds as `main`, which load the phone files; the module builds are
@@ -186,9 +186,14 @@ describe('AuthHalves', () => {
   it('the panel holds real offices that close soon, and none where there are none', async () => {
     setViewport(1440, 900);
     stub.use([{ method: 'GET', path: '/v1/landing', reply: json(200, HIGHLIGHTS) }]);
+    // A tile is one picture, named by its office; it leads nowhere.
+    const pictures = (): HTMLElement[] =>
+      within(screen.getByTestId('auth.hero-half')).queryAllByRole('img', {
+        name: (name) => name.includes(OFFICE.title),
+      });
     const view = draw();
     await waitFor(() => {
-      expect(screen.getByTestId('auth.hero-half').textContent).toContain(OFFICE.title);
+      expect(pictures()).toHaveLength(1);
     });
     view.unmount();
     queryClient.get().clear();
@@ -199,7 +204,7 @@ describe('AuthHalves', () => {
     await waitFor(() => {
       expect(stub.requests.filter((request) => request.path === '/v1/landing')).toHaveLength(2);
     });
-    expect(screen.getByTestId('auth.hero-half').textContent).not.toContain(OFFICE.title);
+    expect(pictures()).toEqual([]);
   });
 
   it('a narrow window has no half and asks for no offices', () => {
