@@ -1,4 +1,4 @@
-import { EMAIL_STYLES } from '@citizenrun/shared';
+import { EMAIL_MARK_STYLES, EMAIL_STYLES } from '@citizenrun/shared';
 import type { EmailMessage, Mailer } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { renderCodeEmail, sendCodeEmail } from './code-email.ts';
@@ -63,6 +63,7 @@ describe('renderCodeEmail', () => {
     expect(values).toEqual([
       EMAIL_STYLES.body,
       EMAIL_STYLES.container,
+      ...Object.values(EMAIL_MARK_STYLES),
       EMAIL_STYLES.heading,
       EMAIL_STYLES.code,
       EMAIL_STYLES.paragraph,

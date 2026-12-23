@@ -7,3 +7,4 @@ export * from './type.ts';
 export * from './motion.ts';
 export * from './contrast.ts';
 export * from './css.ts';
+export * from './email-mark.ts';

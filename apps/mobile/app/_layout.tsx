@@ -8,6 +8,7 @@ import {
   useRouter,
   useSegments,
 } from 'expo-router';
+import { ctx as routeContext } from 'expo-router/_ctx';
 import * as SplashScreen from 'expo-splash-screen';
 import { Suspense, lazy, useCallback, useEffect, useLayoutEffect } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
@@ -18,6 +19,7 @@ import {
   AgreementsScreen,
   RootLayoutScreenView,
   SystemErrorScreenView,
+  SignUpHost,
   SuspendedBanner,
   SuspendedScreenView,
   SystemUpdateScreen,
@@ -48,6 +50,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutProvider, useDefaultShortcut, useShortcutList } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
 import { HeroTransitionProvider } from '@/ui/transition';
+import type { HeroKind } from '@/ui/transition';
 
 // The native splash stays up until storage and the session have been read.
 void SplashScreen.preventAutoHideAsync();
@@ -62,6 +65,28 @@ const CreateDialog = lazy(() =>
 const ShortcutListDialog = lazy(() =>
   import('@/ui/shortcut-list-dialog').then((m) => ({ default: m.ShortcutListDialog })),
 );
+
+// The route files a shared transition opens, with the layout above each, as the router's own
+// loader names them. The web build fetches a route's code on demand, and a screen that was not
+// here at its first render is shown too late for its transition (D-036): the code of a kind's
+// route is loaded when the first of its sources is drawn.
+const HERO_ROUTE_FILES: Record<HeroKind, string[]> = {
+  cardToPage: ['./office/[slug]/_layout.tsx', './office/[slug]/index.tsx'],
+  gridToPost: ['./p/[id].tsx'],
+};
+
+/**
+ * Loads the route of a kind once, through the request the router itself makes when it first shows
+ * the route: the files are taken off the list as they are asked for. A route that does not come is
+ * loaded by the router when it is opened, as any is.
+ */
+function preloadHeroRoute(kind: HeroKind): void {
+  for (const file of HERO_ROUTE_FILES[kind].splice(0)) {
+    Promise.resolve(file)
+      .then(routeContext)
+      .catch(() => undefined);
+  }
+}
 
 export default function RootLayout() {
   const segments = useSegments();
@@ -81,6 +106,10 @@ export default function RootLayout() {
     },
     [router],
   );
+  const { onNavigate } = vm;
+  const openPost = useCallback(() => {
+    onNavigate('post');
+  }, [onNavigate]);
   // One system screen at a time: three take the navigator's place, and the fourth is a sheet over it.
   const systemScreen =
     vm.system === 'update' ? (
@@ -106,13 +135,12 @@ export default function RootLayout() {
           <ThemeProvider choice={vm.themeChoice}>
             <FontsProvider ready={vm.fontsReady}>
               <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
-                <SearchShortcutDefault
-                  onNavigate={vm.onNavigate}
-                  enabled={vm.shell.mode === 'app'}
-                />
+                <SearchShortcutDefault onNavigate={vm.onNavigate} enabled={vm.shell.searchKey} />
                 <HeroTransitionProvider
                   push={heroPush}
                   release={releaseHeroPush}
+                  preload={preloadHeroRoute}
+                  subscribeHistoryStep={links.subscribeHistoryStep}
                   pathname={pathname}
                   viewTransitionsSupported={links.viewTransitionsSupported}
                   runViewTransition={links.runViewTransition}
@@ -132,6 +160,7 @@ export default function RootLayout() {
                           <CreateDialog onClose={vm.onCloseCreateDialog} />
                         </Suspense>
                       ) : null}
+                      <SignUpHost onPost={openPost} />
                     </RootLayoutScreenView>
                   </ToastHost>
                 </HeroTransitionProvider>
@@ -147,7 +176,8 @@ export default function RootLayout() {
 
 /**
  * SCR-root-layout's / default: where no search field holds the key, it opens Explore with its
- * search focused. Only in the app shell; in the bare shell the key does nothing.
+ * search focused. In the app shell and on the landing page; on sign-in and the system screens the key
+ * does nothing.
  */
 export function SearchShortcutDefault({
   onNavigate,

@@ -3,10 +3,10 @@ import type { JSX } from 'react';
 import { Path, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { round1 } from '../canvas.ts';
 
-// CARD-wordmark (D-539, D-903): the wordmark and the two icon letters, as outlines. They are the
-// name typeset in Plus Jakarta Sans ExtraBold with its kerning, the name tracked -0.02 em and the
-// two letters -0.03 em. Units are the font's: `height` is the cap height, the cap top is at 0 and
-// the baseline at 745, and the round letters overshoot both by a few units.
+// CARD-wordmark (D-539, D-903): the wordmark, as outlines. It is the name typeset in Plus Jakarta
+// Sans ExtraBold with its kerning, tracked -0.02 em. Units are the font's: `height` is the cap
+// height, the cap top is at 0 and the baseline at 745, and the round letters overshoot both by a
+// few units. The mark that stands beside it is in mark.ts.
 
 /**
  * The code points of the name the outlines were typeset from. A test compares them with the
@@ -23,30 +23,21 @@ export const WORDMARK = {
   height: 745,
 } as const;
 
-/** The two letters of the app icon. */
-export const MONOGRAM = {
-  d: 'M420 757Q340 757 271.5 728Q203 699 152 647Q101 595 72.5 525Q44 455 44 372Q44 289 72 218.5Q100 148 151 96.5Q202 45 270.5 16.5Q339 -12 420 -12Q501 -12 565.5 15Q630 42 675 87Q720 132 739 187L602 253Q583 199 535.5 163.5Q488 128 420 128Q354 128 304 159Q254 190 226.5 244.5Q199 299 199 372Q199 445 226.5 500Q254 555 304 586Q354 617 420 617Q488 617 535.5 581.5Q583 546 602 492L739 558Q720 613 675 658Q630 703 565.5 730Q501 757 420 757ZM808 745V0H1093Q1170 0 1229.5 27Q1289 54 1323 107Q1357 160 1357 238Q1357 314 1322 367.5Q1287 421 1228 448L1398 745H1224L1040 416L1140 475H963V745ZM963 340H1094Q1127 340 1151 327Q1175 314 1188.5 291Q1202 268 1202 238Q1202 207 1188.5 184Q1175 161 1151 148Q1127 135 1094 135H963Z',
-  width: 1409,
-  height: 745,
-} as const;
-
 export type WordmarkSvgProps = {
-  variant: 'wordmark' | 'monogram';
   capHeight: number;
   fill: string;
 };
 
-/** The wordmark or the two letters as a drawing of its own, `capHeight` high, in one color. */
+/** The wordmark as a drawing of its own, `capHeight` high, in one color. */
 export function WordmarkSvg(props: WordmarkSvgProps): JSX.Element {
-  const data = props.variant === 'wordmark' ? WORDMARK : MONOGRAM;
   return createElement(
     Svg,
     {
-      width: round1((props.capHeight * data.width) / data.height),
+      width: round1((props.capHeight * WORDMARK.width) / WORDMARK.height),
       height: props.capHeight,
-      viewBox: `0 0 ${String(data.width)} ${String(data.height)}`,
+      viewBox: `0 0 ${String(WORDMARK.width)} ${String(WORDMARK.height)}`,
       ...svgRootProps(),
     },
-    createElement(Path, { d: data.d, fill: props.fill }),
+    createElement(Path, { d: WORDMARK.d, fill: props.fill }),
   );
 }

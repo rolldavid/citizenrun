@@ -24,9 +24,11 @@ import type {
 import type {
   ErrorEnvelope,
   ExploreItemPage,
+  LandingHighlights,
   ListExploreParams,
   ListOfficesParams,
   OfficeListPage,
+  QueryExploreBody,
   QueryOfficesBody,
   RecordSearchClickBody,
   SearchParams,
@@ -354,6 +356,190 @@ export function useListExplore<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getListExploreQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getQueryExploreUrl = () => {
+  return `/v1/explore/query`;
+};
+
+export const queryExplore = async (
+  queryExploreBody: QueryExploreBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ExploreItemPage> => {
+  return apiFetch<ExploreItemPage>(getQueryExploreUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(queryExploreBody),
+  });
+};
+
+export const getQueryExploreMutationKey = () => ['queryExplore'] as const;
+
+export const getQueryExploreMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queryExplore>>,
+    TError,
+    QueryExploreMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof queryExplore>>,
+  TError,
+  QueryExploreMutationVariables,
+  TContext
+> => {
+  const mutationKey = getQueryExploreMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof queryExplore>>,
+    QueryExploreMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return queryExplore(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type QueryExploreMutationResult = NonNullable<Awaited<ReturnType<typeof queryExplore>>>;
+export type QueryExploreMutationBody = QueryExploreBody;
+export type QueryExploreMutationError = ErrorType<ErrorEnvelope>;
+export type QueryExploreMutationVariables = { data: QueryExploreBody };
+
+export const useQueryExplore = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof queryExplore>>,
+      TError,
+      QueryExploreMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof queryExplore>>,
+  TError,
+  QueryExploreMutationVariables,
+  TContext
+> => {
+  return useMutation(getQueryExploreMutationOptions(options), queryClient);
+};
+export const getGetLandingUrl = () => {
+  return `/v1/landing`;
+};
+
+export const getLanding = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LandingHighlights> => {
+  return apiFetch<LandingHighlights>(getGetLandingUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetLandingQueryKey = () => {
+  return [`/v1/landing`] as const;
+};
+
+export const getGetLandingQueryOptions = <
+  TData = Awaited<ReturnType<typeof getLanding>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLanding>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetLandingQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getLanding>>> = ({ signal }) =>
+    getLanding({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getLanding>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetLandingQueryResult = NonNullable<Awaited<ReturnType<typeof getLanding>>>;
+export type GetLandingQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetLanding<
+  TData = Awaited<ReturnType<typeof getLanding>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLanding>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLanding>>,
+          TError,
+          Awaited<ReturnType<typeof getLanding>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetLanding<
+  TData = Awaited<ReturnType<typeof getLanding>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLanding>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLanding>>,
+          TError,
+          Awaited<ReturnType<typeof getLanding>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetLanding<
+  TData = Awaited<ReturnType<typeof getLanding>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLanding>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetLanding<
+  TData = Awaited<ReturnType<typeof getLanding>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getLanding>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetLandingQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

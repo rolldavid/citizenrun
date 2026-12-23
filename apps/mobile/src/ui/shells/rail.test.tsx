@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { InteractionPreview } from '@/ui/components/pressable';
 import { color, radius, rule, size, space } from '@/ui/tokens';
@@ -13,7 +13,14 @@ import { Rail } from './rail';
 import type { RailProps } from './rail';
 import { GROUND, PREVIEW, STATES } from './rail.fixtures';
 import { subscribeReselect } from './reselect';
+import { ACCOUNT, VISITOR } from './viewer.fixtures';
 
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
@@ -33,10 +40,14 @@ const STATE_NAMES = [
   'iconsUnread',
   'labeledHome',
   'labeledUnread',
-  'labeledWithPlace',
+  'labeledInSettings',
   'labeledNoActive',
-  'labeledPlaceSingular',
-  'labeledLongPlace',
+  'labeledLoading',
+  'labeledLongName',
+  'labeledVisitor',
+  'labeledVisitorMethod',
+  'iconsVisitor',
+  'labeledUnknown',
   'iconsActivityOnly',
   'labeledActivityOverflow',
   'labeledActivityActive',
@@ -50,11 +61,14 @@ const STATE_NAMES = [
   'iconsFocused',
 ] as const;
 
+/** The states of a person with an account: the ones that hold every destination. */
+const ACCOUNT_STATES = STATE_NAMES.filter((state) => STATES[state].viewer.kind === 'account');
+
 /** The id of the count on the Messages item. */
 const MESSAGES_BADGE = 'messages.unread-badge';
 
-const ITEMS = ['home', 'explore', 'post', 'activity', 'messages', 'profile'] as const;
-const NAMES = ['Home', 'Explore', 'Post', 'Activity', 'Messages', 'Profile'];
+const ITEMS = ['home', 'search', 'explore', 'post', 'activity', 'messages', 'profile'] as const;
+const NAMES = ['Home', 'Search', 'Explore', 'Post', 'Activity', 'Messages', 'Profile'];
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const MOVED = 'scale(0.96)';
@@ -109,9 +123,13 @@ function item(name: (typeof ITEMS)[number]): HTMLElement {
   return screen.getByTestId(`shell.rail-${name}`);
 }
 
-/** The press targets of the rail, in the order they are drawn. */
+/** The destinations of the rail, in the order they are drawn; the foot's own rows are not among them. */
 function items(): HTMLElement[] {
-  return [...document.querySelectorAll<HTMLElement>('[data-testid^="shell.rail-"]')];
+  return [
+    ...document.querySelectorAll<HTMLElement>(
+      '[data-testid^="shell.rail-"]:not([data-testid="shell.rail-settings"])',
+    ),
+  ];
 }
 
 /** The one path of an item's icon: its stroke is the icon's color, and its fill is that color or none. */
@@ -181,7 +199,9 @@ describe('Rail', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const state of STATE_NAMES) {
         const rail = drawState(state, { theme });
-        expect(items(), state).toHaveLength(6);
+        const viewer = STATES[state].viewer.kind;
+        const drawn = { account: ITEMS.length, visitor: null, unknown: 0 }[viewer];
+        if (drawn !== null) expect(items(), state).toHaveLength(drawn);
         expect(rail.style.backgroundColor, state).toBe(written(color[theme].bg));
       }
     }
@@ -189,28 +209,19 @@ describe('Rail', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the nineteen states', () => {
+  it('the fixtures hold every state', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
-    expect(STATES.iconsHome).toMatchObject({ variant: 'icons', active: 'home', place: null });
+    expect(STATES.iconsHome).toMatchObject({ variant: 'icons', active: 'home' });
     expect(STATES.iconsUnread.unread).toEqual({ messages: 3, activity: 12 });
-    expect(STATES.labeledHome).toMatchObject({ variant: 'labeled', active: 'home', place: null });
+    expect(STATES.labeledHome).toMatchObject({ variant: 'labeled', active: 'home' });
     expect(STATES.labeledUnread.unread).toEqual({ messages: 3, activity: 12 });
-    expect(STATES.labeledWithPlace.place).toEqual({
-      name: 'Wren County',
-      districtCount: 14,
-      officeCount: 38,
-    });
     expect(STATES.labeledNoActive.active).toBeNull();
-    expect(STATES.labeledPlaceSingular.place).toEqual({
-      name: 'Fixture Alder',
-      districtCount: 1,
-      officeCount: 1,
-    });
-    expect(STATES.labeledLongPlace.place).toEqual({
-      name: 'Fixture Charlotte and Mecklenburg County Consolidated Area',
-      districtCount: 14,
-      officeCount: 38,
-    });
+    expect(STATES.labeledInSettings.viewer.inSettings).toBe(true);
+    expect(STATES.labeledLoading.viewer.account).toBeNull();
+    expect(STATES.labeledVisitor.viewer.kind).toBe('visitor');
+    expect(STATES.labeledVisitorMethod.viewer.onMethodPage).toBe(true);
+    expect(STATES.iconsVisitor).toMatchObject({ variant: 'icons', viewer: { kind: 'visitor' } });
+    expect(STATES.labeledUnknown.viewer.kind).toBe('unknown');
     expect(STATES.iconsActivityOnly).toMatchObject({
       variant: 'icons',
       unread: { messages: 0, activity: 7 },
@@ -239,7 +250,6 @@ describe('Rail', () => {
           variant: form,
           active: 'home',
           unread: { messages: 0, activity: 0 },
-          place: null,
         });
       }
     }
@@ -348,7 +358,7 @@ describe('Rail', () => {
     }
   });
 
-  it('lists the mark and six items in order', () => {
+  it('lists the mark and the destinations in order', () => {
     for (const state of ['labeledHome', 'iconsHome'] as const) {
       const rail = drawState(state);
       const mark = within(rail).getByRole('img', { name: BRAND.displayName });
@@ -389,7 +399,11 @@ describe('Rail', () => {
       expect(labeled.style.width).toBe(`${String(size.rail)}px`);
       expect(labeled.style.paddingTop).toBe(`${String(space.x6)}px`);
       expect(labeled.style.paddingLeft).toBe(`${String(space.x3)}px`);
-      // No line on its edge.
+      // A hairline down its edge, over it: the rows keep the whole width.
+      const edge = labeled.firstElementChild as HTMLElement;
+      expect(edge.style.width).toBe(`${String(rule.hairline)}px`);
+      expect(edge.style.right).toBe('0px');
+      expect(edge.style.backgroundColor).toBe(written(color[theme].ruleSoft));
       expect(labeled.style.borderRightWidth).toBe('');
 
       const icons = drawState('iconsHome', { theme });
@@ -403,31 +417,31 @@ describe('Rail', () => {
   it('draws the lockup in the labeled rail and its tile alone in the icons rail', () => {
     const lockup = within(drawState('labeledHome')).getByRole('img');
     const [tile, name] = [...lockup.children] as HTMLElement[];
-    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1409 745');
+    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
     expect(name?.style.height).toBe(`${String(size.wordmarkCap.rail)}px`);
     expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 5100 745');
     expect(lockup.parentElement?.style.marginBottom).toBe(`${String(space.x8)}px`);
 
     const alone = within(drawState('iconsHome')).getByRole('img');
     expect(alone.children).toHaveLength(1);
-    expect(alone.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1409 745');
+    expect(alone.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
     expect((alone.firstElementChild as HTMLElement).style.borderRadius).toBe(
       `${String(radius.small)}px`,
     );
     expect(alone.parentElement?.style.alignItems).toBe('center');
   });
 
-  it('Post is a button and the rest are links', () => {
+  it('Post and Search are buttons and the rest are links', () => {
     for (const state of ['labeledHome', 'iconsHome'] as const) {
       const rail = drawState(state);
       expect(within(rail).getByRole('button', { name: 'Post' }), state).toBe(item('post'));
-      expect(within(rail).getAllByRole('button'), state).toHaveLength(1);
+      expect(within(rail).getByRole('button', { name: 'Search' }), state).toBe(item('search'));
       expect(
         within(rail)
           .getAllByRole('link')
           .map((link) => link.getAttribute('aria-label')),
         state,
-      ).toEqual(['Home', 'Explore', 'Activity', 'Messages', 'Profile']);
+      ).toEqual(['Home', 'Explore', 'Activity', 'Messages', 'Profile', 'Settings']);
     }
   });
 
@@ -676,78 +690,129 @@ describe('Rail', () => {
     }
   });
 
-  it('shows the place in the labeled foot', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      const rail = drawState('labeledWithPlace', { theme });
-      const name = within(rail).getByText('Wren County');
-      const districts = within(rail).getByText('14 districts');
-      const offices = within(rail).getByText('38 offices');
-      for (const line of [name, districts, offices]) {
-        expect(line.style.color, theme).toBe(written(color[theme].textSecondary));
-      }
-      // The two counts are two strings on one row, with a dot between them that is not read out.
-      expect(districts.parentElement, theme).toBe(offices.parentElement);
-      expect(districts.parentElement?.style.flexDirection, theme).toBe('row');
-      const dot = districts.nextElementSibling;
-      expect(dot?.nextElementSibling, theme).toBe(offices);
-      expect(dot?.getAttribute('aria-hidden'), theme).toBe('true');
-      expect(dot?.textContent, theme).toMatch(/^[^\p{L}\p{N}]$/u);
-      // The foot is under the items, after a spacer that takes the room between them.
-      const last = items().at(-1);
-      expect(
-        last === undefined
-          ? 0
-          : last.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING,
-        theme,
-      ).not.toBe(0);
-      expect(name.parentElement?.previousElementSibling, theme).not.toBeNull();
-      const spacer = name.parentElement?.previousElementSibling;
-      expect(spacer instanceof HTMLElement ? spacer.style.flexGrow : null, theme).toBe('1');
-      expect(rail.style.paddingBottom, theme).toBe(`${String(space.x6)}px`);
+  it('ends in Settings and the person', () => {
+    const onSettings = vi.fn();
+    const onProfile = vi.fn();
+    for (const variant of ['labeled', 'icons'] as const) {
+      const rail = drawRail({
+        variant,
+        viewer: { ...ACCOUNT, onSettings },
+        onNavigate: onProfile,
+      });
+      const settings = screen.getByTestId('shell.rail-settings');
+      const account = screen.getByTestId('shell.account');
+      // Under the last destination, in this order.
+      const last = item('profile');
+      expect(last.compareDocumentPosition(settings), variant).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(settings.compareDocumentPosition(account), variant).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(rail.contains(account), variant).toBe(true);
+      expect(settings.getAttribute('aria-current'), variant).toBeNull();
+      fireEvent.click(settings);
+      // Profile in the menu goes where the Profile row goes.
+      fireEvent.click(account);
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Profile' }));
+    }
+    expect(onSettings).toHaveBeenCalledTimes(2);
+    expect(onProfile.mock.calls).toEqual([['profile'], ['profile']]);
+
+    // The labeled foot writes out who is here; the icons foot shows the picture alone.
+    const labeled = drawState('labeledHome');
+    expect(within(labeled).getByText('Carol Wynn')).toBeDefined();
+    expect(within(labeled).getByText('@carol_wynn')).toBeDefined();
+    expect(within(drawState('iconsHome')).queryByText('Carol Wynn')).toBeNull();
+  });
+
+  it('a long name and a long handle keep one line each', () => {
+    const rail = drawState('labeledLongName');
+    for (const text of [/^Fixture Maximiliana/, /^@fixture_long/]) {
+      const drawn = window.getComputedStyle(within(rail).getByText(text));
+      expect(drawn.whiteSpace).toBe('nowrap');
+      expect(drawn.textOverflow).toBe('ellipsis');
     }
   });
 
-  it('counts one district and one office in the singular', () => {
-    const rail = drawRail({ place: { name: 'Alder', districtCount: 1, officeCount: 1 } });
-    expect(within(rail).getByText('Alder')).toBeDefined();
-    expect(within(rail).getByText('1 district')).toBeDefined();
-    expect(within(rail).getByText('1 office')).toBeDefined();
+  it('holds Settings alone until the person has loaded', () => {
+    drawState('labeledLoading');
+    expect(screen.getByTestId('shell.rail-settings')).toBeDefined();
+    expect(screen.queryByTestId('shell.account')).toBeNull();
   });
 
-  it('singular counts', () => {
-    const rail = drawState('labeledPlaceSingular');
-    expect(within(rail).getByText('Fixture Alder')).toBeDefined();
-    expect(within(rail).getByText('1 district')).toBeDefined();
-    expect(within(rail).getByText('1 office')).toBeDefined();
-    expect(within(rail).queryByText(/districts|offices/)).toBeNull();
+  it('on a settings page the Settings row is the one active row', () => {
+    const rail = drawState('labeledInSettings');
+    const marked = [...rail.querySelectorAll('[aria-current]')];
+    expect(marked).toEqual([screen.getByTestId('shell.rail-settings')]);
+    expect(fills(rail)).toHaveLength(1);
+    // Profile leads to the profile from there: it is not the page the person is on.
+    const onNavigate = vi.fn();
+    drawRail({ ...STATES.labeledInSettings, onNavigate });
+    fireEvent.click(item('profile'));
+    expect(onNavigate).toHaveBeenCalledWith('profile');
   });
 
-  it('a long place takes two lines', () => {
-    const rail = drawState('labeledLongPlace');
-    const name = within(rail).getByText(
-      'Fixture Charlotte and Mecklenburg County Consolidated Area',
-    );
-    // Two lines, then an ellipsis: the counts keep their place under it.
-    expect(window.getComputedStyle(name).webkitLineClamp).toBe('2');
-    const districts = within(rail).getByText('14 districts');
-    const offices = within(rail).getByText('38 offices');
-    expect(name.compareDocumentPosition(districts) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    expect(districts.parentElement).toBe(offices.parentElement);
-    // A short place is under the same limit and needs one line.
-    const short = within(drawState('labeledWithPlace')).getByText('Wren County');
-    expect(window.getComputedStyle(short).webkitLineClamp).toBe('2');
+  it('Search asks for the search and shows its key', () => {
+    const onSearch = vi.fn();
+    const onNavigate = vi.fn();
+    drawRail({ onSearch, onNavigate });
+    fireEvent.click(item('search'));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(onNavigate).not.toHaveBeenCalled();
+    // The key is a hint for the eye: the row's name stays its word.
+    expect(item('search').getAttribute('aria-label')).toBe('Search');
+    expect(within(item('search')).getByText('/').getAttribute('aria-hidden')).toBe('true');
+    drawRail({ variant: 'icons', onSearch });
+    expect(within(item('search')).queryByText('/')).toBeNull();
+    fireEvent.click(item('search'));
+    expect(onSearch).toHaveBeenCalledTimes(2);
   });
 
-  it('hides the foot without a place and in the icons rail', () => {
-    const without = drawState('labeledHome');
-    expect(within(without).queryByText(/districts?$/)).toBeNull();
-    expect(within(without).queryByText(/offices?$/)).toBeNull();
+  it('a visitor has what works without an account and one prompt', () => {
+    const viewer = { ...VISITOR, onHowWeCount: vi.fn(), onSignUp: vi.fn(), onLogIn: vi.fn() };
+    const rail = drawRail({ ...STATES.labeledVisitor, viewer });
+    expect(
+      [...rail.querySelectorAll('[data-testid]')].map((part) => part.getAttribute('data-testid')),
+    ).toEqual([
+      'shell.rail-explore',
+      'shell.rail-search',
+      'shell.rail-method',
+      'shell.rail-sign-up',
+      'shell.rail-log-in',
+    ]);
+    expect(item('explore').getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByTestId('shell.account')).toBeNull();
+    fireEvent.click(screen.getByTestId('shell.rail-method'));
+    fireEvent.click(screen.getByTestId('shell.rail-sign-up'));
+    fireEvent.click(screen.getByTestId('shell.rail-log-in'));
+    expect(viewer.onHowWeCount).toHaveBeenCalledTimes(1);
+    expect(viewer.onSignUp).toHaveBeenCalledTimes(1);
+    expect(viewer.onLogIn).toHaveBeenCalledTimes(1);
 
-    const icons = drawRail({ ...STATES.labeledWithPlace, variant: 'icons' });
-    expect(within(icons).queryByText('Wren County')).toBeNull();
-    expect(within(icons).queryByText(/districts?$/)).toBeNull();
-    expect(within(icons).queryByText(/offices?$/)).toBeNull();
-    expect(icons.textContent).toBe('');
+    // The icons rail has room for one way in: an icon that signs up.
+    drawState('iconsVisitor');
+    expect(screen.getByRole('button', { name: 'Sign up' })).toBeDefined();
+    expect(screen.queryByTestId('shell.rail-log-in')).toBeNull();
+
+    drawState('labeledVisitorMethod');
+    expect(screen.getByTestId('shell.rail-method').getAttribute('aria-current')).toBe('page');
+    expect(item('explore').getAttribute('aria-current')).toBeNull();
+  });
+
+  it('draws the mark alone until it is known who is here', () => {
+    const rail = drawState('labeledUnknown');
+    expect(within(rail).getByRole('img', { name: BRAND.displayName })).toBeDefined();
+    expect(rail.querySelectorAll('[data-testid], a, button')).toHaveLength(0);
+  });
+
+  it('the rows scroll and the foot stays when the window is too short for both', () => {
+    setViewport(1280, 480);
+    drawRail();
+    const scroller = item('home').closest<HTMLElement>('[style*="overflow"], [class*="overflow"]');
+    expect(scroller?.contains(item('profile'))).toBe(true);
+    expect(scroller?.contains(screen.getByTestId('shell.rail-settings'))).toBe(false);
+    setViewport(1440, 900);
   });
 
   it('changing items plays the selection haptic', () => {
@@ -797,12 +862,12 @@ describe('Rail', () => {
   });
 
   it('has a label and a role', () => {
-    for (const state of STATE_NAMES) {
+    for (const state of ACCOUNT_STATES) {
       drawState(state);
       for (const name of ITEMS) {
         const target = item(name);
         expect(target.getAttribute('role'), `${state} ${name}`).toBe(
-          name === 'post' ? 'button' : 'link',
+          name === 'post' || name === 'search' ? 'button' : 'link',
         );
         expect(target.getAttribute('aria-label'), `${state} ${name}`).toMatch(/^[A-Z]/);
         expect(target.tabIndex, `${state} ${name}`).toBe(0);
@@ -811,7 +876,7 @@ describe('Rail', () => {
   });
 
   it('has a testID', () => {
-    for (const state of STATE_NAMES) {
+    for (const state of ACCOUNT_STATES) {
       drawState(state);
       const ids = [...document.querySelectorAll('[data-testid]')].map((element) =>
         element.getAttribute('data-testid'),
@@ -824,6 +889,8 @@ describe('Rail', () => {
             ? [`shell.rail-${name}`, MESSAGES_BADGE]
             : [`shell.rail-${name}`],
         ),
+        'shell.rail-settings',
+        ...(state === 'labeledLoading' ? [] : ['shell.account']),
       ]);
       for (const id of ids) {
         expect(id, state).toMatch(TEST_ID);

@@ -6,7 +6,7 @@ import type { ExploreItem } from './exploreItem.ts';
 export interface ExploreItemPage {
   items: ExploreItem[];
   /**
-   * @maxLength 512
+   * @maxLength 1024
    * @nullable
    */
   nextCursor: string | null;

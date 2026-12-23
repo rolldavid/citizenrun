@@ -5,11 +5,11 @@ import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen } from '@/ui/components/screen';
 
-/** SCR-not-found: the content of every path no route matches. Its one step leads Home. */
+/** SCR-not-found: the content of every path no route matches. Its one step leads to Explore. */
 export function NotFoundScreenView(): JSX.Element {
   const { t } = useTranslation(['system']);
   return (
-    <Screen width="column" appBar={null} testID="system.not-found">
+    <Screen width="center" appBar={null} testID="system.not-found">
       <EmptyState
         kind="empty"
         art="chair"
@@ -18,9 +18,9 @@ export function NotFoundScreenView(): JSX.Element {
         body={t('system:notFound.body')}
         action={{
           label: t('system:notFound.action'),
-          href: '/',
+          href: '/explore',
           variant: 'primary',
-          testID: 'system.not-found-home',
+          testID: 'system.not-found-explore',
         }}
       />
     </Screen>

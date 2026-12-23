@@ -51,6 +51,8 @@ type EntryHandle = {
 
 type Registry = {
   onKeyDown: (event: KeyEventLike) => void;
+  /** Calls what the key would call now. */
+  run: (key: string) => void;
   /** Adds a live entry at the end of the order. */
   add: (entry: Entry) => EntryHandle;
   /** Records an overlay open at `layer`; the returned function records it closed. */
@@ -73,7 +75,7 @@ const ONE_LETTER = /^[A-Za-z]$/;
  * A registered key that is one ASCII letter matches `event.key` in either case (`'j'` matches `j` and
  * `J`); every other key matches it exactly.
  */
-export function matchesKey(registered: string, event: KeyEventLike): boolean {
+export function matchesKey(registered: string, event: Pick<KeyEventLike, 'key'>): boolean {
   if (ONE_LETTER.test(registered)) return registered.toLowerCase() === event.key.toLowerCase();
   return registered === event.key;
 }
@@ -119,7 +121,7 @@ function createRegistry(): Registry {
     entries.some((other) => !other.isDefault && other.layer === layer && sameKey(other.key, key));
 
   /** What an event calls in the top layer: its registration, else its default. */
-  const holderOf = (event: KeyEventLike): Entry | undefined => {
+  const holderOf = (event: Pick<KeyEventLike, 'key'>): Entry | undefined => {
     const layer = topLayer();
     const of = (isDefault: boolean): Entry | undefined =>
       entries.find(
@@ -179,6 +181,9 @@ function createRegistry(): Registry {
       if (holder === undefined) return;
       event.preventDefault();
       holder.handler.current();
+    },
+    run: (key) => {
+      holderOf({ key })?.handler.current();
     },
     add: (entry) => {
       entries.push(entry);
@@ -259,6 +264,10 @@ const NO_SHORTCUTS: readonly ActiveShortcut[] = [];
 
 function subscribeToNothing(): () => void {
   return () => undefined;
+}
+
+function runNothing(): void {
+  // outside a provider no key does anything
 }
 
 function getNoShortcuts(): readonly ActiveShortcut[] {
@@ -396,6 +405,15 @@ export function useShortcutList(): {
       registry?.closeList();
     },
   };
+}
+
+/**
+ * Calls what a key would call right now, for a control that does what the key does: the two never
+ * drift apart. It does nothing while nothing holds the key.
+ */
+export function useRunShortcut(): (key: string) => void {
+  const registry = useContext(RegistryContext);
+  return registry?.run ?? runNothing;
 }
 
 /** Milestone 9. Records the calling overlay as open while `open` is true, and returns its layer: the caller's own layer plus one. */

@@ -56,10 +56,17 @@ const ORIGIN_EXEMPT = ['appleSignInCallback', 'receiveAppleNotification', 'recei
 // The level and policy of each civic route: operation id, x-route.auth and x-route.rateLimit.
 const CIVIC_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
   ['suggestPlaces', 'user', 'geo.suggest'],
+  ['lookupZip', 'optional', 'geo.zip'],
   ['listOfficeTypes', 'optional', 'ref.read'],
   ['setLocation', 'user', 'me.location'],
   ['clearLocation', 'user', 'me.location'],
-  ['listOffices', 'user', 'explore_list'],
+  ['listOffices', 'optional', 'explore_list'],
+  ['queryOffices', 'optional', 'explore_list'],
+  ['listExplore', 'optional', 'explore_list'],
+  ['queryExplore', 'optional', 'explore_list'],
+  ['getLanding', 'optional', 'explore_list'],
+  ['search', 'optional', 'search'],
+  ['recordSearchClick', 'user', 'search_click'],
   ['getOffice', 'optional', 'civic_read'],
   ['listOfficeCandidates', 'optional', 'civic_read'],
   ['followOffice', 'onboarded', 'office_toggle'],
@@ -208,7 +215,35 @@ const RECORD_IP_RULE: RateLimitRule = {
 };
 // The `when` values under which a rule counts a logged-out request.
 const LOGGED_OUT_WHEN: ReadonlyArray<RateLimitRule['when']> = [undefined, 'logged_out'];
+const VISITOR_HOUR_RULE: RateLimitRule = {
+  subject: 'ip',
+  action: 'visitor_hour',
+  limit: 6000,
+  window: '1h',
+  store: 'memory',
+  when: 'logged_out',
+};
+const EXPLORE_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'explore', limit: 240 };
+const SEARCH_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'search', limit: 120 };
+const ZIP_IP_RULE: RateLimitRule = { ...CIVIC_IP_RULE, action: 'geo_zip', limit: 60 };
+// The reads outside the shared hour: the reference lists, the map's own files, a feed held by its
+// token, and the document.
+const OUTSIDE_VISITOR_HOUR: ReadonlySet<string> = new Set([
+  'getCalendarFeed',
+  'getCoverage',
+  'getMapMeta',
+  'getOpenApiDocument',
+  'listIssues',
+  'listOfficeTypes',
+]);
 const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
+  listOffices: EXPLORE_IP_RULE,
+  queryOffices: EXPLORE_IP_RULE,
+  listExplore: EXPLORE_IP_RULE,
+  queryExplore: EXPLORE_IP_RULE,
+  getLanding: EXPLORE_IP_RULE,
+  search: SEARCH_IP_RULE,
+  lookupZip: ZIP_IP_RULE,
   getOffice: CIVIC_IP_RULE,
   listOfficeCandidates: CIVIC_IP_RULE,
   getPerson: CIVIC_IP_RULE,
@@ -563,6 +598,26 @@ describe('the access matrix', () => {
       checked.push(operation.operationId);
     }
     expect(checked.sort()).toEqual(expect.arrayContaining(Object.keys(EXACT_IP_RULES).sort()));
+  });
+
+  it('every logged-out read counts in the one hourly budget of its address', () => {
+    const policies: Readonly<Record<string, readonly RateLimitRule[]>> = RATE_LIMIT_POLICIES;
+    const reads = documentOperations().filter(
+      (operation) =>
+        operation.path.startsWith('/v1/') &&
+        (operation.method === 'get' ||
+          ['lookupZip', 'queryExplore', 'queryOffices'].includes(operation.operationId)) &&
+        (operation.route['auth'] === 'optional' || operation.route['auth'] === 'none'),
+    );
+    expect(reads.length).toBeGreaterThan(20);
+    for (const read of reads) {
+      const rules = policies[String(read.route['rateLimit'])] ?? [];
+      const counted = rules.some((rule) => rule.action === VISITOR_HOUR_RULE.action);
+      expect(counted, read.operationId).toBe(!OUTSIDE_VISITOR_HOUR.has(read.operationId));
+      if (counted) {
+        expect(rules, read.operationId).toContainEqual(VISITOR_HOUR_RULE);
+      }
+    }
   });
 
   it('allowWhenSuspended routes are exactly the listed writes', () => {

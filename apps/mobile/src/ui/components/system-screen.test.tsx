@@ -16,10 +16,10 @@ import { GROUND, PREVIEW, STATES } from './system-screen.fixtures';
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
 // The module build looks an asset up through a module that only the app's bundler provides on the web:
 // https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
-// The wordmark loads no asset, so a call fails the test.
+// The lockup loads no asset, so a call fails the test.
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (): never => {
-    throw new Error('the wordmark loads no asset');
+    throw new Error('the lockup loads no asset');
   },
 }));
 
@@ -39,7 +39,7 @@ const AT_REST = ['', 'scale(1)'];
 type Drawn = {
   /** The screen's own box. */
   root: HTMLElement;
-  /** The box that holds the wordmark, the words and the buttons. */
+  /** The box that holds the lockup, the words and the buttons. */
   content: HTMLElement;
   title: HTMLElement;
 };
@@ -168,9 +168,12 @@ describe('SystemScreen', () => {
         controlsOf(root).map((control) => control.getAttribute('data-testid')),
         state,
       ).toEqual(expected[state]);
-      // No drawing: the wordmark is the only picture.
-      expect(root.querySelectorAll('svg'), state).toHaveLength(1);
-      expect(root.querySelector('svg')?.closest('[role="img"]'), state).not.toBeNull();
+      // No drawing: the lockup is the only picture, one image that holds every outline.
+      expect(root.querySelectorAll('[role="img"]'), state).toHaveLength(1);
+      expect(root.querySelectorAll('svg').length, state).toBeGreaterThan(0);
+      for (const svg of root.querySelectorAll('svg')) {
+        expect(svg.closest('[role="img"]'), state).not.toBeNull();
+      }
     }
   });
 
@@ -218,24 +221,23 @@ describe('SystemScreen', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('is flush left at the gutter, a third of the way down', () => {
+  it('stands in the middle of the window, between the gutters', () => {
     setViewport(...COMPACT);
     const state = STATES.blocking;
     const { root, content, title } = draw(state);
     expect(root.style.flexGrow).toBe('1');
     expect(root.style.paddingLeft).toBe(`${String(gutter.regular)}px`);
     expect(root.style.paddingRight).toBe(`${String(gutter.regular)}px`);
-    // The lead, then the content.
-    const lead = root.firstElementChild;
-    expect([...root.children]).toEqual([lead, content]);
-    expect(lead instanceof HTMLElement ? lead.style.height : null).toBe('33%');
-    expect(lead?.children).toHaveLength(0);
-    // Never centered, and never wider than long-form text.
-    expect(content.style.alignItems).toBe('flex-start');
-    expect(content.style.maxWidth).toBe(`${String(size.longForm)}px`);
-    expect(title.style.textAlign).toBe('');
+    expect([...root.children]).toEqual([content]);
+    expect(root.style.alignItems).toBe('center');
+    expect(root.style.justifyContent).toBe('center');
+    // Its text is centered too, and as wide as the panels of the sign-in at most.
+    expect(content.style.alignItems).toBe('center');
+    expect(content.style.maxWidth).toBe(`${String(size.authPanel)}px`);
+    expect(title.style.textAlign).toBe('center');
+    expect(within(root).getByText(state.body).style.textAlign).toBe('center');
 
-    // In reading order: the wordmark, the title, the body, the button.
+    // In reading order: the lockup, the title, the body, the button.
     const mark = within(root).getByRole('img');
     const body = within(root).getByText(state.body);
     const button = within(root).getByTestId(state.action.testID);
@@ -245,7 +247,14 @@ describe('SystemScreen', () => {
       holderOf(content, body),
       holderOf(content, button),
     ]);
-    expect(mark.style.height).toBe(`${String(size.wordmarkCap.rail)}px`);
+    // The lockup: the tile, then the name at the rail's cap height.
+    expect(mark.getAttribute('aria-label')).toBe(BRAND.displayName);
+    expect((mark.firstElementChild as HTMLElement).style.height).toBe(
+      `${String(size.chipSmall)}px`,
+    );
+    expect((mark.lastElementChild as HTMLElement).style.height).toBe(
+      `${String(size.wordmarkCap.rail)}px`,
+    );
     expect(holderOf(content, title).style.marginTop).toBe(`${String(space.x8)}px`);
     expect(holderOf(content, body).style.marginTop).toBe(`${String(space.x2)}px`);
     expect(holderOf(content, button).style.marginTop).toBe(`${String(space.x6)}px`);

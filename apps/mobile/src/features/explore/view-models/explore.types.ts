@@ -6,6 +6,7 @@ import type {
   Issue,
   OfficeSummary,
   PostView,
+  ZipPlace,
 } from '@citizenrun/shared';
 
 import type {
@@ -85,7 +86,21 @@ export type ExploreMap = {
   onRetry: () => void; // refetches MapMeta and Coverage
 };
 
+/** What only a visitor with no account has on Explore (D-1088). */
+export type ExploreVisitor = {
+  zip: {
+    // 'unknown': we hold no place for the code; 'failed': the request failed, with onSubmit to try again
+    status: 'none' | 'looking' | 'ready' | 'unknown' | 'failed';
+    place: ZipPlace | null; // set while 'ready'; always approximate, and the screen says so
+    onSubmit: (text: string) => boolean; // false when the text is not a ZIP code; nothing changes then
+    onClear: () => void; // back to the whole nation
+  };
+  reachedLimit: boolean; // the list ended at VISITOR_LIST_MAX, not because there is no more
+  signUpHref: Href; // back to Explore after sign-up
+};
+
 export type ExploreReadyData = {
+  visitor: ExploreVisitor | null; // null for a signed-in person
   mode: 'grid' | 'map';
   issues: readonly Issue[];
   viewerIssueIds: readonly string[];

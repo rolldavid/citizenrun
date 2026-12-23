@@ -10,6 +10,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { AppShell } from '@/ui/shells/app-shell';
+import { ACCOUNT } from '@/ui/shells/viewer.fixtures';
 import { clearBottomChrome, reportBottomChrome } from '@/ui/shells/bottom-chrome';
 import { clearSideChrome, reportSideChrome } from '@/ui/shells/side-chrome';
 import { ThemeProvider } from '@/ui/theme';
@@ -407,10 +408,9 @@ describe('Toast', () => {
           onNavigate={() => undefined}
           onReselect={() => undefined}
           unread={{ activity: 0, messages: 0 }}
-          place={null}
+          viewer={ACCOUNT}
           topBar={null}
           banner={null}
-          signedIn={true}
         >
           <View testID={PAGE} />
         </AppShell>

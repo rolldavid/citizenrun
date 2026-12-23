@@ -538,10 +538,6 @@ export const common = {
       back: 'Back',
       itemUnread_one: '{{item}}, {{count}} unread',
       itemUnread_other: '{{item}}, {{count}} unread',
-      districts_one: '{{count}} district',
-      districts_other: '{{count}} districts',
-      offices_one: '{{count}} office',
-      offices_other: '{{count}} offices',
     },
     account: {
       menu: 'Account menu',

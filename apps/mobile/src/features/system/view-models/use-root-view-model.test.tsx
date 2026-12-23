@@ -1,3 +1,4 @@
+import { ApiError } from '@citizenrun/shared';
 import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
@@ -5,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNudgeVisitForTests } from '@/features/nudges';
 import { GetAppBarSlot } from '@/features/nudges/root';
+import { dailyLimit, resetDailyLimit } from '@/lib/daily-limit';
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import { resetPendingAction } from '@/lib/pending-action';
 import { resetPublicPageDataForTests } from '@/lib/public-page-data';
 import { resetPushRegistration } from '@/lib/push-registration';
 import { resetPushWiring } from '@/lib/push-wiring';
@@ -91,6 +94,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetPendingAction();
   resetSessionPresence();
   resetSystemState();
   resetColdStartAgeCheck();
@@ -178,6 +182,41 @@ describe('useRootViewModel', () => {
     expect(splash.hidden).toBe(1);
   });
 
+  it('what a visitor pressed is sent once after they land, and not before', async () => {
+    const path = '/v1/posts/01890000-0000-7000-8000-000000009901/like';
+    // As the app starts again after a provider's sign-in page.
+    storageFake.seed({
+      'action.pending': {
+        action: { kind: 'like_post', postId: '01890000-0000-7000-8000-000000009901' },
+        from: 'page',
+        savedAt: new Date().toISOString(),
+      },
+    });
+    setRoute('/');
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute(), { method: 'POST', path, reply: json(200, {}) }]);
+    const { rerender } = await readyHook();
+    await waitFor(() => {
+      expect(requestsTo('POST', path)).toHaveLength(1);
+    });
+    rerender();
+    await settle();
+    expect(requestsTo('POST', path)).toHaveLength(1);
+  });
+
+  it('a read past the daily limit is known to every screen', async () => {
+    await readyHook();
+    const used = new ApiError('daily_limit_reached', { retryAfterSeconds: 60 });
+    await act(async () => {
+      await queryClient
+        .get()
+        .query({ queryKey: ['fixture'], queryFn: () => Promise.reject(used), retry: false })
+        .catch(() => undefined);
+    });
+    expect(dailyLimit()).not.toBeNull();
+    resetDailyLimit();
+  });
+
   it('reads the theme from storage', async () => {
     storageFake.seed({ theme: 'light' });
     const { result } = await readyHook();
@@ -261,6 +300,9 @@ describe('useRootViewModel', () => {
 
   it('shows the update screen when an upgrade is blocked', async () => {
     const { result } = await readyHook();
+    act(() => {
+      setRoute('/explore');
+    });
     expect(result.current.system).toBeNull();
     expect(result.current.shell.mode).toBe('app');
 
@@ -278,10 +320,13 @@ describe('useRootViewModel', () => {
   it('gives the shell the route and the signed-out values', async () => {
     const { result } = await readyHook();
     expect(result.current.shell).toEqual({
-      mode: 'app',
-      active: 'home',
+      mode: 'bare',
+      active: null,
       unread: { messages: 0, activity: 0 },
-      place: null,
+      viewer: 'visitor',
+      account: null,
+      page: null,
+      searchKey: true,
       signedIn: false,
       showGetAppBar: false,
       suspended: null,
@@ -290,7 +335,7 @@ describe('useRootViewModel', () => {
     act(() => {
       setRoute('/no-such-page');
     });
-    expect(result.current.shell.mode).toBe('bare');
+    expect(result.current.shell.mode).toBe('app');
     expect(result.current.shell.active).toBeNull();
   });
 
@@ -612,6 +657,54 @@ describe('useRootViewModel', () => {
       signedOut.result.current.onNavigate('profile');
     });
     expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fprofile' }]);
+  });
+
+  it("leads a visitor's rows and prompts, and comes back to the page they were on", async () => {
+    sessionFake.scriptPresence('absent');
+    const { result } = await readyHook();
+    for (const press of ['onHowWeCount', 'onSignUp', 'onLogIn'] as const) {
+      act(() => {
+        setRoute('/explore');
+      });
+      act(() => {
+        result.current[press]();
+      });
+    }
+    expect(routerCalls).toEqual([
+      { op: 'push', path: '/how-we-count' },
+      { op: 'push', path: '/sign-in?next=%2Fexplore' },
+      { op: 'push', path: '/sign-in?next=%2Fexplore' },
+    ]);
+  });
+
+  it("leads the account menu's rows, and logs out once", async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute(), { method: 'POST', path: '/v1/auth/logout', reply: json(204, null) }]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.account).not.toBeNull();
+    });
+    act(() => {
+      result.current.onSettings();
+    });
+    act(() => {
+      result.current.onAppearance();
+    });
+    expect(routerCalls).toEqual([
+      { op: 'push', path: '/settings' },
+      { op: 'push', path: '/settings/appearance' },
+    ]);
+    act(() => {
+      result.current.onLogOut();
+      result.current.onLogOut();
+    });
+    await waitFor(() => {
+      expect(result.current.shell.viewer).toBe('visitor');
+    });
+    await waitFor(() => {
+      expect(routerCalls).toContainEqual({ op: 'replace', path: '/' });
+    });
+    expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });
 
   it("dismisses to the item's root when it is chosen again", async () => {

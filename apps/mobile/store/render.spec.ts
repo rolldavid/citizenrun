@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { MARK } from '@citizenrun/cards';
 import {
   FONT_CSS,
   FONT_FILES,
@@ -29,15 +30,17 @@ import {
   FEATURE_CARD,
   FEATURE_GLOW,
   FEATURE_MARGIN,
+  FEATURE_MARK_GAP,
+  FEATURE_MARK_SIZE,
   FEATURE_WORDMARK_CAP,
   featureGraphicHtml,
 } from './src/feature-graphic.ts';
 import { CAPTURE_TRIM, frameHtml } from './src/frame.ts';
-import { ICON_LETTERS_SHARE, iconHtml } from './src/icon.ts';
+import { ICON_MARK_SHARE, iconHtml } from './src/icon.ts';
 import { decodePng, readPngSize, stripAlpha } from './src/png.ts';
 import { SHOT_SETS, STORE_SIZES } from './src/sizes.ts';
 import type { ShotSet, StoreArt } from './src/sizes.ts';
-import { wordmarkSvg } from './src/wordmark.ts';
+import { markSvg, wordmarkSvg } from './src/wordmark.ts';
 
 const STORE = import.meta.dirname;
 const REPOSITORY = path.join(STORE, '..', '..', '..');
@@ -264,12 +267,14 @@ function decodeEntities(text: string): string {
 test('the store icon at 1024 has no alpha and matches the app icon', async ({ browser }) => {
   const side = STORE_SIZES.icon1024.width;
   const page = await openArt(browser, 'icon1024', 'light', iconHtml(side, CSS));
-  // The two letters are the stated share of the icon's width, centred on the field.
-  const letters = await page.locator('[data-testid=field] svg').boundingBox();
-  expect(letters).not.toBeNull();
-  expect((letters?.width ?? 0) / side).toBeCloseTo(ICON_LETTERS_SHARE, 3);
-  expect((letters?.x ?? 0) * 2 + (letters?.width ?? 0)).toBeCloseTo(side, 0);
-  expect((letters?.y ?? 0) * 2 + (letters?.height ?? 0)).toBeCloseTo(side, 0);
+  // The mark's disc is two thirds of the icon's width, as on its tile, centred on the field.
+  expect(ICON_MARK_SHARE).toBeCloseTo(2 / 3, 5);
+  const mark = await page.locator('[data-testid=field] svg').boundingBox();
+  expect(mark).not.toBeNull();
+  expect((mark?.width ?? 0) / side).toBeCloseTo((ICON_MARK_SHARE * MARK.size) / MARK.disc, 3);
+  expect(mark?.height).toBeCloseTo(mark?.width ?? 0, 3);
+  expect((mark?.x ?? 0) * 2 + (mark?.width ?? 0)).toBeCloseTo(side, 0);
+  expect((mark?.y ?? 0) * 2 + (mark?.height ?? 0)).toBeCloseTo(side, 0);
   const png = await writeArt(page, 'icon1024', 'icon-1024.png');
 
   const appIcon = readFileSync(APP_ICON);
@@ -292,18 +297,18 @@ test('the store icon at 1024 has no alpha and matches the app icon', async ({ br
 test('the Play icon at 512', async ({ browser }) => {
   const side = STORE_SIZES.icon512.width;
   const page = await openArt(browser, 'icon512', 'light', iconHtml(side, CSS));
-  const letters = await page.locator('[data-testid=field] svg').boundingBox();
-  expect((letters?.width ?? 0) / side).toBeCloseTo(ICON_LETTERS_SHARE, 3);
+  const mark = await page.locator('[data-testid=field] svg').boundingBox();
+  expect((mark?.width ?? 0) / side).toBeCloseTo((ICON_MARK_SHARE * MARK.size) / MARK.disc, 3);
   const png = await writeArt(page, 'icon512', 'icon-512.png');
-  // The same drawing as the large icon: the field's first stop at one corner, white at the centre
-  // of the first letter's stroke.
+  // The same drawing as the large icon: the field at two corners, and the mark's white at the top
+  // and at the left of its disc.
   const large = decodePng(readFileSync(path.join(STORE, 'icon-1024.png')));
   const small = decodePng(png);
   for (const [x, y] of [
     [8, 8],
     [500, 500],
-    [256, 40],
-    [40, 256],
+    [256, 110],
+    [110, 256],
   ] as const) {
     for (let channel = 0; channel < 3; channel += 1) {
       const fromSmall = small.rgba[(y * small.width + x) * 4 + channel] ?? 0;
@@ -319,11 +324,8 @@ test('the feature graphic at 1024 by 500', async ({ browser }) => {
   const html = featureGraphicHtml({
     css: CSS,
     canvasSvg,
-    wordmark: wordmarkSvg({
-      variant: 'wordmark',
-      capHeight: FEATURE_WORDMARK_CAP,
-      fill: color.light.onHero,
-    }),
+    mark: markSvg({ size: FEATURE_MARK_SIZE, fill: color.light.onHero }),
+    wordmark: wordmarkSvg({ capHeight: FEATURE_WORDMARK_CAP, fill: color.light.onHero }),
   });
   const page = await openArt(browser, 'featureGraphic', 'light', html);
   await fontsLoaded(
@@ -332,9 +334,10 @@ test('the feature graphic at 1024 by 500', async ({ browser }) => {
   );
 
   const card = await page.getByTestId('canvas').boundingBox();
+  const mark = await page.locator('[data-testid=mark] svg').boundingBox();
   const wordmark = await page.locator('[data-testid=wordmark] svg').boundingBox();
-  if (card === null || wordmark === null) {
-    throw new Error('The feature graphic did not draw its card or its wordmark.');
+  if (card === null || mark === null || wordmark === null) {
+    throw new Error('The feature graphic did not draw its card, its mark or its wordmark.');
   }
   // The card stands whole inside the graphic, by the canvas margin at its top, bottom and right.
   expect(card.x + card.width).toBeCloseTo(size.width - FEATURE_MARGIN, 1);
@@ -342,14 +345,19 @@ test('the feature graphic at 1024 by 500', async ({ browser }) => {
   expect(card.y + card.height).toBeCloseTo(size.height - FEATURE_MARGIN, 1);
   expect(card.width).toBeCloseTo(FEATURE_CARD.width, 1);
   expect(card.x).toBeGreaterThan(0);
-  // The wordmark starts at the margin, is centred on the graphic's height and is clear of the card.
-  expect(wordmark.x).toBeCloseTo(FEATURE_MARGIN, 1);
+  // The mark starts at the margin, the wordmark follows it, both are centred on the graphic's
+  // height, and the wordmark is clear of the card.
+  expect(mark.x).toBeCloseTo(FEATURE_MARGIN, 1);
+  expect(mark.width).toBeCloseTo(FEATURE_MARK_SIZE, 1);
+  expect(mark.height).toBeCloseTo(FEATURE_MARK_SIZE, 1);
+  expect(mark.y + mark.height / 2).toBeCloseTo(size.height / 2, 1);
+  expect(wordmark.x).toBeCloseTo(FEATURE_MARGIN + FEATURE_MARK_SIZE + FEATURE_MARK_GAP, 1);
   expect(wordmark.y + wordmark.height / 2).toBeCloseTo(size.height / 2, 1);
   expect(wordmark.height).toBeCloseTo(FEATURE_WORDMARK_CAP, 1);
   expect(wordmark.x + wordmark.width).toBeLessThan(card.x);
-  // The wordmark keeps out of the part of the glow that is stronger than its text limit.
-  const nearestX = Math.min(Math.max(FEATURE_GLOW.x, wordmark.x), wordmark.x + wordmark.width);
-  const nearestY = Math.min(Math.max(FEATURE_GLOW.y, wordmark.y), wordmark.y + wordmark.height);
+  // The lockup keeps out of the part of the glow that is stronger than its text limit.
+  const nearestX = Math.min(Math.max(FEATURE_GLOW.x, mark.x), wordmark.x + wordmark.width);
+  const nearestY = Math.min(Math.max(FEATURE_GLOW.y, mark.y), mark.y + mark.height);
   expect(Math.hypot(FEATURE_GLOW.x - nearestX, FEATURE_GLOW.y - nearestY)).toBeGreaterThan(
     FEATURE_GLOW.textLimitRadius,
   );

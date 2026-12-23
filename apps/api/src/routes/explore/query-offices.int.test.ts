@@ -213,7 +213,7 @@ describe('POST /v1/offices/query', () => {
     const { auth } = await viewer();
     await expectEnvelope(await query(auth, { limit: 0 }), 'invalid_request');
     await expectEnvelope(await query(auth, { cursor: 'x' }), 'invalid_cursor');
-    await expectEnvelope(await query(null, {}), 'unauthenticated');
+    await expectEnvelope(await query(null, { scope: 'mine' }), 'unauthenticated');
     await expectEnvelope(
       await query(auth, { bbox: { west: 0, south: 0, east: 13, north: 1 } }),
       'area_too_large',
@@ -223,7 +223,7 @@ describe('POST /v1/offices/query', () => {
     });
   });
 
-  it('requires a session', async () => {
+  it('a point or a box needs a session', async () => {
     await expectEnvelope(await query(null, { near: near(LAT, LNG) }), 'unauthenticated');
     await expectEnvelope(
       await query({ kind: 'bearer', token: 'A'.repeat(43) }, { near: near(LAT, LNG) }),
@@ -231,9 +231,16 @@ describe('POST /v1/offices/query', () => {
     );
   });
 
-  it('logged out is 401', async () => {
-    await pointWorld();
-    await expectEnvelope(await query(null, { scope: 'nation' }), 'unauthenticated');
+  it('a visitor reads the public list (D-1088)', async () => {
+    const world = await pointWorld();
+    const response = await query(null, { scope: 'nation' });
+    expect(response.status).toBe(200);
+    const page = OfficeListPageSchema.parse(await response.json());
+    expect(idsOf(page)).toContain(world.covered);
+    await expectEnvelope(
+      await query(null, { bbox: { west: 0, south: 0, east: 1, north: 1 } }),
+      'unauthenticated',
+    );
   });
 
   it('checks origin on cookie writes', async () => {

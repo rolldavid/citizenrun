@@ -1,5 +1,6 @@
 // The complete HTML page around one rendered document (L-legal-docs, DS-css).
 import { DOCUMENT_PAGE_CSS } from '@citizenrun/shared';
+import { brandHeader } from '../brand-header.ts';
 import { escapeHtml } from '../escape.ts';
 import type { RenderedDocument } from './render.ts';
 
@@ -56,7 +57,7 @@ export function buildDocumentPage(doc: RenderedDocument, chrome: DocumentChrome)
     `<style>${DOCUMENT_PAGE_CSS}</style>`,
     '</head>',
     '<body>',
-    `<header><a href="/">${escapeHtml(chrome.appName)}</a></header>`,
+    brandHeader(chrome.appName),
     '<main><article>',
     `<h1>${escapeHtml(doc.title)}</h1>`,
     `<p>${escapeHtml(chrome.effectiveDate)}</p>`,

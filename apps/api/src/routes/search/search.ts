@@ -1,7 +1,13 @@
 import type { Handler } from 'hono';
-import { ErrorEnvelopeSchema, SearchQuerySchema, SearchResultSchema } from '@citizenrun/shared';
+import {
+  ErrorEnvelopeSchema,
+  SearchQuerySchema,
+  SearchResultSchema,
+  VISITOR_PAGE_MAX,
+} from '@citizenrun/shared';
 import type { SearchQuery } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -11,7 +17,7 @@ import { synonymsFor } from '../../services/search/synonym-cache.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
-/** E-EXP-04 `GET /v1/search`: plain-language and name search, power intent and name intent. */
+/** E-EXP-04 `GET /v1/search`: plain-language and name search, power intent and name intent. A visitor finds offices and people, never an account (D-1088). */
 export const searchRoute = defineRoute({
   method: 'get',
   path: '/search',
@@ -25,17 +31,21 @@ export const searchRoute = defineRoute({
       content: { 'application/json': { schema: SearchResultSchema } },
     },
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
-    401: { description: 'No valid session.', content: ERROR_RESPONSE },
+    401: {
+      description: 'The session is not valid, or a visitor searched for accounts.',
+      content: ERROR_RESPONSE,
+    },
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
-  meta: { auth: 'user', rateLimit: 'search' },
+  meta: { auth: 'optional', public: true, rateLimit: 'search' },
   errors: [
     'invalid_request',
     'unauthenticated',
     'client_header_required',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -48,9 +58,6 @@ type SearchInput = {
 export function searchHandler(deps: Deps): Handler<RouterEnv, string, SearchInput> {
   return async (c) => {
     const viewer = c.get('viewer');
-    if (viewer === null) {
-      throw new Error('The middleware chain set no viewer.');
-    }
     const query = c.req.valid('query');
     const result = await runSearch(
       {
@@ -61,13 +68,14 @@ export function searchHandler(deps: Deps): Handler<RouterEnv, string, SearchInpu
         rerank: deps.searchRerankCache,
       },
       {
-        viewerId: viewer.userId,
+        viewerId: viewer?.userId ?? null,
         q: query.q,
         type: query.type,
-        limit: query.limit,
+        limit: viewer === null ? Math.min(query.limit, VISITOR_PAGE_MAX) : query.limit,
         now: deps.clock.now(),
       },
     );
+    countReadUnits(c, result.items.length);
     return respond(c, SearchResultSchema, result);
   };
 }

@@ -289,7 +289,7 @@ export function CardShell({
           <Pressable
             role={href === undefined ? 'button' : 'link'}
             {...(href === undefined ? {} : { href })}
-            {...(onOpen === undefined && !hero.enabled ? {} : { onPress: openBox })}
+            {...(onOpen === undefined && !hero.enabled ? {} : { onPressEvent: openBox })}
             label={box.altText}
             feedback="none"
             hover="none"

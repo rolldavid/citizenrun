@@ -9,6 +9,7 @@ import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
 import { useFade } from '@/ui/motion';
+import { useWindowTopInset } from '@/ui/shells/top-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ShortcutLayerContext, useShortcutLayer } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
@@ -160,6 +161,7 @@ export function Popover({
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
+  const windowTop = useWindowTopInset();
   const { mounted, shown } = usePresence(open);
   const modal = useRef<ComponentRef<typeof Modal>>(null);
   const [anchorRect, setAnchorRect] = useState<Rect | null>(null);
@@ -225,7 +227,7 @@ export function Popover({
   // The window the popover may stand in: what the safe-area insets leave of it.
   const safe = {
     width: layout.width - insets.left - insets.right,
-    height: layout.height - insets.top - insets.bottom,
+    height: layout.height - windowTop - insets.bottom,
   };
   const margin = layout.gutter;
   const surfaceWidth = Math.min(
@@ -238,7 +240,7 @@ export function Popover({
     anchorRect === null || natural === null
       ? null
       : placePopover({
-          anchor: { ...anchorRect, x: anchorRect.x - insets.left, y: anchorRect.y - insets.top },
+          anchor: { ...anchorRect, x: anchorRect.x - insets.left, y: anchorRect.y - windowTop },
           content: { width: surfaceWidth, height: natural },
           window: safe,
           placement,
@@ -293,7 +295,7 @@ export function Popover({
                   padded === 'rows' ? radius.row : padded ? radius.card : radius.control,
                 ...elevationStyle(theme.name, 'overlay'),
                 width: surfaceWidth,
-                top: (placed?.top ?? 0) + insets.top,
+                top: (placed?.top ?? 0) + windowTop,
                 left: (placed?.left ?? 0) + insets.left,
               },
               placed === null ? null : { maxHeight: placed.maxHeight },
@@ -331,7 +333,10 @@ export function Popover({
             testID={`${testID}-backdrop`}
             style={BACKDROP}
             onFocus={onBackdropFocus}
-            onPress={onClose}
+            // The caller's function takes nothing: the press event stays here.
+            onPress={() => {
+              onClose();
+            }}
           />
         </View>
       </Modal>

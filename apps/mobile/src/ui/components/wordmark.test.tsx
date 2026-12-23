@@ -32,13 +32,7 @@ vi.mock('react-native', async (importOriginal) => {
   };
 });
 
-const STATE_NAMES = [
-  'wordmarkAppBar',
-  'wordmarkRail',
-  'wordmarkMinimum',
-  'monogramRail',
-  'inverse',
-] as const;
+const STATE_NAMES = ['wordmarkAppBar', 'wordmarkRail', 'wordmarkMinimum', 'inverse'] as const;
 
 type Drawn = {
   /** The element screen readers meet: the image that carries the name. */
@@ -84,13 +78,12 @@ describe('Wordmark', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the five states', () => {
+  it('the fixtures hold the four states', () => {
     expect(STATES).toEqual({
-      wordmarkAppBar: { variant: 'wordmark', capHeight: 17 },
-      wordmarkRail: { variant: 'wordmark', capHeight: 20 },
-      wordmarkMinimum: { variant: 'wordmark', capHeight: 14 },
-      monogramRail: { variant: 'monogram', capHeight: 20 },
-      inverse: { variant: 'wordmark', capHeight: 20, tone: 'inverse' },
+      wordmarkAppBar: { capHeight: 17 },
+      wordmarkRail: { capHeight: 20 },
+      wordmarkMinimum: { capHeight: 14 },
+      inverse: { capHeight: 20, tone: 'inverse' },
     });
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
@@ -161,7 +154,6 @@ describe('Wordmark', () => {
       // Without a tone, and with the primary one, the mark is in the text color.
       for (const props of [
         STATES.wordmarkRail,
-        STATES.monogramRail,
         { ...STATES.wordmarkRail, tone: 'primary' } as const,
       ]) {
         const primary = draw(props, { theme });
@@ -192,7 +184,7 @@ describe('Wordmark', () => {
   });
 
   it('draws the capitals at the cap height, as wide as the outlines', () => {
-    // The name is 5100 units wide and the two letters 1409, on capitals 745 units high.
+    // The name is 5100 units wide, on capitals 745 units high.
     const appBar = draw(STATES.wordmarkAppBar);
     expect(appBar.svg.getAttribute('height')).toBe('17');
     expect(appBar.svg.getAttribute('width')).toBe('116.4');
@@ -203,23 +195,12 @@ describe('Wordmark', () => {
     const minimum = draw(STATES.wordmarkMinimum);
     expect(minimum.svg.getAttribute('height')).toBe('14');
     expect(minimum.svg.getAttribute('width')).toBe('95.8');
-    const monogram = draw(STATES.monogramRail);
-    expect(monogram.svg.getAttribute('height')).toBe('20');
-    expect(monogram.svg.getAttribute('width')).toBe('37.8');
-    expect(monogram.svg.getAttribute('viewBox')).toBe('0 0 1409 745');
-    // The two variants are different outlines.
-    expect(monogram.svg.querySelector('path')?.getAttribute('d')).not.toBe(
-      rail.svg.querySelector('path')?.getAttribute('d'),
-    );
   });
 
   it("is a box of the drawing's own size, with no room around it", () => {
     const rail = draw(STATES.wordmarkRail).image;
     expect(rail.style.height).toBe('20px');
     expect(Number.parseFloat(rail.style.width)).toBeCloseTo(136.91, 2);
-    const monogram = draw(STATES.monogramRail).image;
-    expect(monogram.style.height).toBe('20px');
-    expect(Number.parseFloat(monogram.style.width)).toBeCloseTo(37.83, 2);
     // The clear space is the caller's: the mark adds none of its own.
     for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
       expect(rail.style[`padding${side}`], side).toBe('');
@@ -237,18 +218,14 @@ describe('Wordmark', () => {
     // React reports the thrown error on the console as well.
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     cleanup();
-    for (const variant of ['wordmark', 'monogram'] as const) {
-      expect(() =>
-        renderWithProviders(
-          <Wordmark variant={variant} capHeight={size.wordmarkCap.minimum - 1} />,
-        ),
-      ).toThrow('Wordmark cap height is under the minimum');
-      cleanup();
-    }
+    expect(() =>
+      renderWithProviders(<Wordmark capHeight={size.wordmarkCap.minimum - 1} />),
+    ).toThrow('Wordmark cap height is under the minimum');
+    cleanup();
     errors.mockRestore();
     // The minimum itself is drawn.
-    expect(
-      draw({ variant: 'wordmark', capHeight: size.wordmarkCap.minimum }).svg.getAttribute('height'),
-    ).toBe(String(size.wordmarkCap.minimum));
+    expect(draw({ capHeight: size.wordmarkCap.minimum }).svg.getAttribute('height')).toBe(
+      String(size.wordmarkCap.minimum),
+    );
   });
 });

@@ -1,4 +1,4 @@
-import { BRAND } from '@citizenrun/shared';
+import { BRAND, routeClassOf } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
@@ -6,22 +6,28 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { useUnreadMessageCounts } from '@/features/messages';
 import { noteStorageHydrated, useGetAppBar } from '@/features/nudges/root';
 import { reportClientError } from '@/lib/client-errors';
+import { watchDailyLimit } from '@/lib/daily-limit';
 import {
   clearRememberedNext,
+  currentPath,
   dismissTo,
   navigateTo,
   navTargetFor,
   rememberTabItem,
+  replaceWith,
+  signInHref,
   tabItemOf,
   tabRootFor,
   trackCurrentPath,
 } from '@/lib/navigation';
 import type { GuardSession } from '@/lib/navigation';
+import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { setViewerPresence } from '@/lib/viewer';
 import type { ViewerPresence } from '@/lib/viewer';
+import { clearVisitorZip } from '@/lib/visitor-zip';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
@@ -30,6 +36,7 @@ import { FONT_FACES } from '@/ui/fonts';
 
 import { runColdStartAgeCheck } from '../data/age-signal';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
+import { runPendingAction } from '../data/pending-action-runner';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
 import { ensureRestoreKey, restoreSession } from '../data/session-restore';
 import {
@@ -72,16 +79,22 @@ export function useRootViewModel(): RootViewModel {
     trackCurrentPath(path);
     const tab = tabItemOf(path);
     if (tab !== null) rememberTabItem(tab);
-  }, [path]);
+    followVisitorPath(path, routeClass);
+  }, [path, routeClass]);
 
   // A loaded Me means a session exists.
   useEffect(() => {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
 
-  // Logging out closes the create dialog.
+  // Logging out closes the create dialog and forgets what a finished press came to. An account has its
+  // own districts, so the ZIP code typed before it is dropped (D-1088).
   useEffect(() => {
-    if (g.presence === 'absent') closeCreateDialog();
+    if (g.presence === 'absent') {
+      closeCreateDialog();
+      setPendingActionResult(null);
+    }
+    if (g.presence === 'present') clearVisitorZip();
   }, [g.presence]);
 
   // Rule N3: the person has landed.
@@ -91,11 +104,18 @@ export function useRootViewModel(): RootViewModel {
     if (landed) clearRememberedNext();
   }, [landed, path]);
 
+  useEffect(() => watchDailyLimit(client), [client]);
+
   // D-531: effects run after the first paint.
   const isReady = g.boot === 'ready';
   useEffect(() => {
     if (isReady && me !== null) void runColdStartAgeCheck(me, client);
   }, [isReady, me, client]);
+
+  // What the person pressed before they had an account runs once, now that they have one (D-1088).
+  useEffect(() => {
+    if (isReady && landed) void runPendingAction(me, client);
+  }, [isReady, landed, me, client]);
 
   const system = systemScreenFor({
     upgradeBlocked: useUpgradeBlocked(),
@@ -124,6 +144,7 @@ export function useRootViewModel(): RootViewModel {
   const shell = buildShell({
     path,
     system,
+    presence: g.presence,
     session: guardSession,
     me,
     unreadActivity,
@@ -180,7 +201,45 @@ export function useRootViewModel(): RootViewModel {
       dismissTo(tabRootFor(item));
     },
     onCloseCreateDialog: closeCreateDialog,
+    onHowWeCount: () => {
+      navigateTo('/how-we-count');
+    },
+    onSignUp: signInFromHere,
+    onLogIn: signInFromHere,
+    onSettings: () => {
+      navigateTo('/settings');
+    },
+    onAppearance: () => {
+      navigateTo('/settings/appearance');
+    },
+    onLogOut: () => {
+      void logOut();
+    },
   };
+}
+
+/** Opens sign-in, which comes back to the page the person is on. */
+function signInFromHere(): void {
+  const path = currentPath();
+  navigateTo(signInHref(routeClassOf(path) === 'unknown' ? '/' : path));
+}
+
+// A second press while the first is on its way changes nothing.
+let loggingOut = false;
+
+/** Ends the session as the Log out row of the settings does. The code loads when it is asked for. */
+async function logOut(): Promise<void> {
+  if (loggingOut) return;
+  loggingOut = true;
+  try {
+    const { logout } = await import('@/features/auth');
+    await logout();
+    replaceWith('/');
+  } catch (error) {
+    reportClientError(error, { route: null, component: null }, 'app.log_out_failed');
+  } finally {
+    loggingOut = false;
+  }
 }
 
 /** The guard's session rows: no session (rows 3 to 6), Me not yet loaded (row 7), Me loaded. */

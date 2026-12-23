@@ -5,10 +5,10 @@ import type { ViewStyle } from 'react-native';
 
 import type { Href } from '@/lib/view-models/common.types';
 import { Button } from '@/ui/components/button';
+import { Lockup } from '@/ui/components/lockup';
 import { SectionHeader } from '@/ui/components/section-header';
 import { StoreBadges } from '@/ui/components/store-badges';
 import { Text } from '@/ui/components/text';
-import { Wordmark } from '@/ui/components/wordmark';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -38,7 +38,7 @@ export type LandingHeaderProps = {
 };
 
 /**
- * The top of the landing page: the name on a phone, where no rail carries it, what the product is
+ * The top of the landing page: the lockup on a phone, where no rail carries it, what the product is
  * in one sentence, the way to sign up and the store badges once they exist.
  */
 export function LandingHeader({
@@ -52,7 +52,7 @@ export function LandingHeader({
   const compact = breakpoint === 'compact';
   return (
     <View style={[COLUMN, compact ? TOP : null, { paddingHorizontal: inset }]}>
-      {compact ? <Wordmark variant="wordmark" capHeight={size.wordmarkCap.appBar} /> : null}
+      {compact ? <Lockup form="full" capHeight={size.wordmarkCap.appBar} /> : null}
       <Text role="title" heading={1}>
         {t('feed:landing.title')}
       </Text>

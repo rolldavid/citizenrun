@@ -7,7 +7,9 @@ import {
   OfficeDetailSchema,
 } from '@citizenrun/shared';
 import type { GetOfficeParams, GetOfficeQuery } from '@citizenrun/shared';
+import { PAGE_READ_UNITS } from '../../config/rate-limits.ts';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -42,6 +44,7 @@ export const getOfficeRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -82,6 +85,7 @@ export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOffi
     } else if (viewer === null) {
       c.header('Cache-Control', LOGGED_OUT_VIEWER_CACHE_CONTROL);
     }
+    countReadUnits(c, PAGE_READ_UNITS);
     return respond(c, OfficeDetailSchema, detail);
   };
 }
