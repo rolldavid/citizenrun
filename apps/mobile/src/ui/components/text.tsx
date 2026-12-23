@@ -29,6 +29,8 @@ export type TextProps = {
   hidden?: boolean;
   accessibilityLabel?: string;
   testID?: string;
+  /** A heading that takes focus from code, as a level 1 heading always can: a panel that opens moves focus to its heading. */
+  focusTarget?: boolean;
   /** Reaches the text itself, so a caller can move focus to a heading. */
   ref?: Ref<TextInstance>;
   /** Strings, numbers and nested C-Text. */
@@ -120,11 +122,13 @@ function roomUnderLastLine(face: TextStyle, grows: number): number {
 const FOCUS_TARGET: TextStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
 /** A level 1 heading can take focus from code, so a screen reader announces a new screen. */
-function headingProps(heading: 1 | 2 | 3 | undefined): WebHeadingProps {
+function headingProps(heading: 1 | 2 | 3 | undefined, focusTarget: boolean): WebHeadingProps {
   if (heading === undefined) {
     return {};
   }
-  return heading === 1 ? { 'aria-level': heading, tabIndex: -1 } : { 'aria-level': heading };
+  return heading === 1 || focusTarget
+    ? { 'aria-level': heading, tabIndex: -1 }
+    : { 'aria-level': heading };
 }
 
 /**
@@ -140,6 +144,7 @@ export function Text({
   heading,
   selectable = false,
   hidden = false,
+  focusTarget = false,
   accessibilityLabel,
   testID,
   ref,
@@ -166,7 +171,7 @@ export function Text({
     color: toneColor(theme.color, resolved),
     ...(tabular ? tabularNums : {}),
     ...(align === undefined ? {} : { textAlign: TEXT_ALIGN[align] }),
-    ...(heading === 1 ? FOCUS_TARGET : {}),
+    ...(heading === 1 || (heading !== undefined && focusTarget) ? FOCUS_TARGET : {}),
     ...(room === 0 ? {} : { paddingBottom: room, marginBottom: -room }),
   };
 
@@ -175,7 +180,7 @@ export function Text({
       <TextRunContext.Provider value={true}>
         <NativeText
           ref={ref}
-          {...headingProps(heading)}
+          {...headingProps(heading, focusTarget)}
           role={heading === undefined ? undefined : 'heading'}
           style={style}
           numberOfLines={numberOfLines}

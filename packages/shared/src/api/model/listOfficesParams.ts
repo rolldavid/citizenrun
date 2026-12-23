@@ -12,6 +12,7 @@ export type ListOfficesParams = {
   state?: string;
   district?: string;
   includeContained?: ListOfficesIncludeContained;
+  place?: string;
   jurisdiction?: string;
   /** @pattern ^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$ */
   issue?: string;

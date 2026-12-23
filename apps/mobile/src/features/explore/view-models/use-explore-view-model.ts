@@ -2,7 +2,7 @@
 // live only in memory for the visit (MAP-privacy; INV-04, INV-40, INV-48): never in the address, a
 // log, an event, a query key of this file or device storage.
 import { regionOf } from '@citizenrun/shared';
-import type { LngLat, OfficeSummary } from '@citizenrun/shared';
+import type { LngLat, OfficeSummary, OfficeType } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
@@ -39,7 +39,8 @@ import { usePlaceSheet } from '../data/use-place-sheet';
 import { useSuggestPlaces } from '../data/use-place-search';
 import { useExploreIssues } from '../data/use-reference';
 import { homeBounds } from '../map/home-bounds';
-import type { MapLevel, MapMetric } from '../map/layers';
+import type { MapLevel } from '../map/layers';
+import { mapFilterOf, unmappedFilters } from '../map/match-count';
 import { AUTO_MAX_ZOOM, NEAR_ME_ZOOM, PLACE_ZOOM } from '../map/map-constants';
 import type {
   MapCameraRequest,
@@ -77,6 +78,8 @@ import type {
 } from './explore.types';
 import { markFirstOpenPlayed, useFirstOpenOwed } from './first-open-session';
 import { toMapViewerDistricts } from './map-viewer-districts';
+import { placeFilterParams } from './place-offices.build';
+import { groupedPlaceOf, usePlaceGroups } from './use-place-groups';
 import { nearMeDecision } from './near-me';
 import type { NearMeDecision, NearMeInput } from './near-me';
 
@@ -123,7 +126,6 @@ type State = {
   focusSeq: number;
   places: readonly PlaceRow[];
   chosenLevel: MapLevel | null; // null until decided
-  metric: MapMetric;
   clearedSeq: number;
   selection: MapSelection | null;
   highlight: OfficeMapProps['highlight'];
@@ -155,7 +157,6 @@ function initialState(view: 'map' | null): State {
     focusSeq: 0,
     places: NO_PLACES,
     chosenLevel: null,
-    metric: 'opportunity',
     clearedSeq: 0,
     selection: null,
     highlight: null,
@@ -175,6 +176,7 @@ const SEARCH_CLOSED: Partial<State> = {
   searchHasText: false,
 };
 
+const NO_OFFICE_TYPES: readonly OfficeType[] = [];
 const NO_SELECTION: Partial<State> = { selection: null, highlight: null, hoveredIndex: null };
 
 /** What the view-model keeps outside React state for the visit: timers, sequences and points. */
@@ -269,7 +271,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     countFilters,
     searchQ,
     chosenLevel,
-    metric,
     selection,
     hoveredIndex,
   } = state;
@@ -398,7 +399,27 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   }, [preloadOnMount]);
 
   // The place sheet.
-  const sheetQuery = usePlaceSheet(selection?.districtId ?? null, metric);
+  // A state, a county, a city or a township lists its offices by level; anything else lists the
+  // offices of its own district.
+  const byLevel = usePlaceGroups({
+    districtId: groupedPlaceOf(selection),
+    filters,
+    selectedIssueId,
+    officeTypes: resources.officeTypes ?? NO_OFFICE_TYPES,
+    toEntry,
+  });
+  const flat = byLevel === null;
+  // The list of one district's offices takes the filters the map draws by, so the two agree.
+  const sheetFilters = useMemo(
+    () => placeFilterParams(filters, selectedIssueId),
+    [filters, selectedIssueId],
+  );
+  const sheetFiltered = Object.keys(sheetFilters).length > 0;
+  const sheetQuery = usePlaceSheet(
+    flat ? (selection?.districtId ?? null) : null,
+    filters.sort,
+    sheetFilters,
+  );
   const sheetOffices = useMemo(
     () => (sheetQuery.data === undefined ? [] : uniqueOffices(sheetQuery.data.pages)),
     [sheetQuery.data],
@@ -621,18 +642,22 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       });
   };
 
+  const mapFilter = useMemo(
+    () => mapFilterOf(filters, selectedIssueId, null),
+    [filters, selectedIssueId],
+  );
   const props: ExploreMap['props'] = mapReady
     ? {
         meta,
         coverage,
-        issues: issuesQuery.data ?? [],
         officeTypes,
-        viewerIssueIds,
-        viewerDistricts,
         homeBounds: home,
         sessionViewport: state.sessionViewport,
         level,
-        colorBy: { issueId: selectedIssueId, metric },
+        filter: mapFilter,
+        impactFilterSet: unmappedFilters(filters).includes('minImpact'),
+        // "My issues" sends the viewer's issues to the list; the map counts every office.
+        myIssuesSet: selectedIssueId === null && viewerIssueIds.length > 0,
         selection,
         highlight: state.highlight,
         cameraRequest: state.cameraRequest,
@@ -645,10 +670,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         }),
         onLevelChange: (next) => {
           forgetOffice();
-          update({ ...NO_SELECTION, chosenLevel: next });
-        },
-        onMetricChange: (next) => {
-          update({ metric: next });
+          // The selected place stays: it is drawn whatever level is chosen.
+          update({ chosenLevel: next, highlight: null, hoveredIndex: null });
         },
         onSelectionChange: changeSelection,
         onNearMe,
@@ -686,11 +709,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       : {
           place: sheetPlaceOf(
             selection,
-            selectedIssueId !== null,
             sheetQuery.data?.pages[0]?.total ?? null,
             sheetOffices.length,
             hoveredIndex,
+            sheetFiltered,
           ),
+          byLevel,
+          filtered: sheetFiltered,
           offices: {
             items: sheetEntries,
             status: pagedStatusOf(sheetQuery),
@@ -705,6 +730,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             sheetQuery.isError && sheetQuery.data === undefined
               ? failureCode(readApiFailure(sheetQuery.error))
               : null,
+          onRetry: () => {
+            void sheetQuery.refetch();
+          },
           // The map answers through onSelectionChange.
           onSwipePlace: (direction) => {
             mapRef.current?.selectNeighbor(direction);
@@ -712,8 +740,15 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           onHoverOffice: (officeId) => {
             const index =
               officeId === null ? -1 : sheetOffices.findIndex((office) => office.id === officeId);
+            // A row of a level's group is found among the groups' own rows.
+            const grouped =
+              officeId === null || flat
+                ? undefined
+                : byLevel.groups
+                    .flatMap((group) => group.offices)
+                    .find((entry) => entry.office.id === officeId)?.office;
             update({
-              highlight: highlightOf(sheetOffices[index] ?? null),
+              highlight: highlightOf(sheetOffices[index] ?? grouped ?? null),
               hoveredIndex: index < 0 ? null : index,
             });
           },

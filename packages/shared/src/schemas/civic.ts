@@ -1834,23 +1834,35 @@ export type Coverage = z.infer<typeof CoverageSchema>;
 
 const Thresholds = z.tuple([z.number(), z.number(), z.number(), z.number()]);
 
-/** E-TILE-05: the current tile version, the style URLs, the six tile sources and the legend thresholds. */
+/** E-TILE-05: the current tile version, the style URLs, the tile sources and the legend thresholds. */
 export const MapMetaSchema = z
   .object({
     tileVersion: z.string().regex(/^(none|[a-z0-9]{6,24})$/),
     styles: z.object({ light: z.url(), dark: z.url() }),
+    /** The same styles without the base map's place names, for a map that draws the `labels` source (D-1087). */
+    baseStyles: z.object({ light: z.url(), dark: z.url() }).optional(),
+    /** The filter keys of this version's tiles; absent with a version whose tiles have none (D-1087). */
+    filterKeys: z
+      .object({
+        issues: z.array(z.string()).max(31),
+        profiles: z.array(z.string()).max(5000),
+        days: z.array(z.string()).max(20_000),
+      })
+      .optional(),
+    /** Six, or nine with a version whose tiles hold the special districts, precincts and labels. */
     sources: z
       .array(
         z.object({
           id: z.string(),
-          layer: z.enum(['offices', 'districts', 'mask']),
+          layer: z.enum(['offices', 'districts', 'mask', 'precincts', 'labels']),
           level: LevelComponent.nullable(),
           minzoom: z.number().int().min(0).max(22),
           maxzoom: z.number().int().min(0).max(22),
           tiles: z.string(),
         }),
       )
-      .length(6),
+      .min(6)
+      .max(9),
     clusterBelowZoom: z.number().int(),
     legend: z.object({
       opportunity: Thresholds,
@@ -1862,3 +1874,47 @@ export const MapMetaSchema = z
   .meta({ id: 'MapMeta' });
 
 export type MapMeta = z.infer<typeof MapMetaSchema>;
+
+// ---------------------------------------------------------------------------------------------------
+// MapPlace
+
+/** What a chosen place is; `other` is a district that is no place, such as a school district. */
+export const MapPlaceKindSchema = z.enum(['state', 'county', 'city', 'township', 'other']);
+
+/** The path of `GET /v1/map/places/{districtId}`. */
+export const MapPlaceParamsSchema = z.object({ districtId: z.uuid() });
+
+export type MapPlaceParams = z.infer<typeof MapPlaceParamsSchema>;
+
+/** Every office a resident of a place can vote for, counted by level under the caller's filters (D-1087). */
+export const MapPlaceSchema = z
+  .object({
+    district: DistrictRefSchema,
+    kind: MapPlaceKindSchema,
+    state: z.string(),
+    /** False while the districts that overlap the place are not worked out: only its own offices and those placed through it are counted. */
+    complete: z.boolean(),
+    total: z.number().int(),
+    /** The five levels, always all, from federal to special. */
+    groups: z
+      .array(
+        z.object({
+          level: LevelComponent,
+          count: z.number().int(),
+          /** Of `count`, the offices whose own boundary is not known, placed by their county or parent. */
+          approximate: z.number().int(),
+          /** Largest first. */
+          types: z.array(
+            z.object({
+              officeTypeId: z.string(),
+              count: z.number().int(),
+              approximate: z.number().int(),
+            }),
+          ),
+        }),
+      )
+      .length(5),
+  })
+  .meta({ id: 'MapPlace' });
+
+export type MapPlace = z.infer<typeof MapPlaceSchema>;

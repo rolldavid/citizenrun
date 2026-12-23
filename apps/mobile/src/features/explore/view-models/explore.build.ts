@@ -271,26 +271,28 @@ export function highlightOf(office: OfficeSummary | null): OfficeMapProps['highl
     case 'county':
     case 'state':
     case 'federal':
-      return { tileId, level };
     case 'special':
-      return null;
+      return { tileId, level };
   }
 }
 
 /** The sheet's head: the selection's name and the numbers the screen words. */
 export function sheetPlaceOf(
   selection: MapSelection,
-  issueMode: boolean,
   listTotal: number | null,
   loadedCount: number,
   hoveredIndex: number | null,
+  filtered = false,
 ): ExploreMapSheet['place'] {
-  const issueCount = issueMode && selection.kind === 'place' ? selection.issueOfficeCount : null;
+  // A pin under a filter counts the offices that pass it.
+  const matching = selection.kind === 'place' ? selection.matchCount : null;
+  // Under a filter the tile's own count is of every office: the list's total is the one that holds.
+  const whole = filtered ? null : selection.officeCount;
   return {
     name: selection.kind === 'district' ? selection.name : null,
     officeCount: selection.officeCount,
     position: hoveredIndex === null ? 1 : hoveredIndex + 1,
-    of: issueCount ?? selection.officeCount ?? listTotal ?? loadedCount,
+    of: matching ?? whole ?? listTotal ?? loadedCount,
   };
 }
 

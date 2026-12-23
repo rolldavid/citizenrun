@@ -1,0 +1,1056 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "317e9d60-8f8e-476d-a58a-c49cafbcc1d4",
+  "prevIds": [
+    "0deed324-9a8c-4f7a-b90b-3365b6cf7026",
+    "ba5f0380-efcc-4e43-b63f-d10435bd88e1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_labels"
+      ],
+      "writes": [
+        "s|tbl|public.district_labels",
+        "n|tbl|public.district_labels",
+        "e|tbl|public.district_labels",
+        "n|rel|public.district_labels",
+        "n|type|public.district_labels",
+        "n|rel|public.district_labels_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_office_counts"
+      ],
+      "writes": [
+        "s|tbl|public.district_office_counts",
+        "n|tbl|public.district_office_counts",
+        "e|tbl|public.district_office_counts",
+        "n|rel|public.district_office_counts",
+        "n|type|public.district_office_counts",
+        "n|rel|public.district_office_counts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_overlap_runs"
+      ],
+      "writes": [
+        "s|tbl|public.district_overlap_runs",
+        "n|tbl|public.district_overlap_runs",
+        "e|tbl|public.district_overlap_runs",
+        "n|rel|public.district_overlap_runs",
+        "n|type|public.district_overlap_runs",
+        "n|rel|public.district_overlap_runs_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_overlaps"
+      ],
+      "writes": [
+        "s|tbl|public.district_overlaps",
+        "n|tbl|public.district_overlaps",
+        "e|tbl|public.district_overlaps",
+        "n|rel|public.district_overlaps",
+        "n|type|public.district_overlaps",
+        "n|rel|public.district_overlaps_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "special_shapes"
+      ],
+      "writes": [
+        "s|tbl|public.special_shapes",
+        "n|tbl|public.special_shapes",
+        "e|tbl|public.special_shapes",
+        "n|rel|public.special_shapes",
+        "n|type|public.special_shapes",
+        "n|rel|public.special_shapes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "tile_versions",
+        "filter_keys"
+      ],
+      "writes": [
+        "s|col|public.tile_versions.filter_keys",
+        "n|col|public.tile_versions.filter_keys",
+        "e|col|public.tile_versions.filter_keys"
+      ],
+      "reads": [
+        "n|tbl|public.tile_versions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "district_labels",
+        "district_labels_point"
+      ],
+      "writes": [
+        "s|idx|public.district_labels_point",
+        "n|idx|public.district_labels_point",
+        "e|idx|public.district_labels_point",
+        "n|rel|public.district_labels_point"
+      ],
+      "reads": [
+        "n|tbl|public.district_labels",
+        "n|sch|public",
+        "n|col|public.district_labels.point"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "district_overlaps",
+        "district_overlaps_district"
+      ],
+      "writes": [
+        "s|idx|public.district_overlaps_district",
+        "n|idx|public.district_overlaps_district",
+        "e|idx|public.district_overlaps_district",
+        "n|rel|public.district_overlaps_district"
+      ],
+      "reads": [
+        "n|tbl|public.district_overlaps",
+        "n|sch|public",
+        "n|col|public.district_overlaps.district_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "special_shapes",
+        "special_shapes_special"
+      ],
+      "writes": [
+        "s|idx|public.special_shapes_special",
+        "n|idx|public.special_shapes_special",
+        "e|idx|public.special_shapes_special",
+        "n|rel|public.special_shapes_special"
+      ],
+      "reads": [
+        "n|tbl|public.special_shapes",
+        "n|sch|public",
+        "n|col|public.special_shapes.geom"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "special_shapes",
+        "special_shapes_precinct"
+      ],
+      "writes": [
+        "s|idx|public.special_shapes_precinct",
+        "n|idx|public.special_shapes_precinct",
+        "e|idx|public.special_shapes_precinct",
+        "n|rel|public.special_shapes_precinct"
+      ],
+      "reads": [
+        "n|tbl|public.special_shapes",
+        "n|sch|public",
+        "n|col|public.special_shapes.geom"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_labels"
+      ],
+      "writes": [
+        "s|fk|public.district_labels.district_labels_district_id_fkey",
+        "n|fk|public.district_labels.district_labels_district_id_fkey",
+        "e|fk|public.district_labels.district_labels_district_id_fkey",
+        "n|con|public.district_labels.district_labels_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.district_labels",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.district_labels.district_id",
+        "n|col|public.districts.id",
+        "e|uniqueness|public.districts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_office_counts"
+      ],
+      "writes": [
+        "s|fk|public.district_office_counts.district_office_counts_district_id_fkey",
+        "n|fk|public.district_office_counts.district_office_counts_district_id_fkey",
+        "e|fk|public.district_office_counts.district_office_counts_district_id_fkey",
+        "n|con|public.district_office_counts.district_office_counts_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.district_office_counts",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.district_office_counts.district_id",
+        "n|col|public.districts.id",
+        "e|uniqueness|public.districts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_overlap_runs"
+      ],
+      "writes": [
+        "s|fk|public.district_overlap_runs.district_overlap_runs_district_id_fkey",
+        "n|fk|public.district_overlap_runs.district_overlap_runs_district_id_fkey",
+        "e|fk|public.district_overlap_runs.district_overlap_runs_district_id_fkey",
+        "n|con|public.district_overlap_runs.district_overlap_runs_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.district_overlap_runs",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.district_overlap_runs.district_id",
+        "n|col|public.districts.id",
+        "e|uniqueness|public.districts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_overlaps"
+      ],
+      "writes": [
+        "s|fk|public.district_overlaps.district_overlaps_place_id_fkey",
+        "n|fk|public.district_overlaps.district_overlaps_place_id_fkey",
+        "e|fk|public.district_overlaps.district_overlaps_place_id_fkey",
+        "n|con|public.district_overlaps.district_overlaps_place_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.district_overlaps",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.district_overlaps.place_id",
+        "n|col|public.districts.id",
+        "e|uniqueness|public.districts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "district_overlaps"
+      ],
+      "writes": [
+        "s|fk|public.district_overlaps.district_overlaps_district_id_fkey",
+        "n|fk|public.district_overlaps.district_overlaps_district_id_fkey",
+        "e|fk|public.district_overlaps.district_overlaps_district_id_fkey",
+        "n|con|public.district_overlaps.district_overlaps_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.district_overlaps",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.district_overlaps.district_id",
+        "n|col|public.districts.id",
+        "e|uniqueness|public.districts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "special_shapes"
+      ],
+      "writes": [
+        "s|fk|public.special_shapes.special_shapes_district_id_fkey",
+        "n|fk|public.special_shapes.special_shapes_district_id_fkey",
+        "e|fk|public.special_shapes.special_shapes_district_id_fkey",
+        "n|con|public.special_shapes.special_shapes_district_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.special_shapes",
+        "n|sch|public",
+        "n|tbl|public.districts",
+        "n|sch|public",
+        "n|col|public.special_shapes.district_id",
+        "n|col|public.districts.id",
+        "e|uniqueness|public.districts.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "district_labels",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "district_office_counts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "district_overlap_runs",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "district_overlaps",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "special_shapes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "filter_keys",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "district_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "state",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "min_zoom",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "rank",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "point",
+        "type": "geometry(Point,3857)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_office_counts",
+        "name": "district_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_office_counts",
+        "name": "profile",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_office_counts",
+        "name": "deadline_day",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_office_counts",
+        "name": "count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlap_runs",
+        "name": "district_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlap_runs",
+        "name": "geom_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlap_runs",
+        "name": "computed_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlaps",
+        "name": "place_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlaps",
+        "name": "district_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "district_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "precinct",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "geom_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "geom",
+        "type": "geometry(MultiPolygon,3857)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "district_labels_point",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "point",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "gist",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlaps",
+        "name": "district_overlaps_district",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "district_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "special_shapes_special",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "geom",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "not \"precinct\"",
+        "with": "",
+        "method": "gist",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "special_shapes_precinct",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "geom",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"precinct\"",
+        "with": "",
+        "method": "gist",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "district_labels_district_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "district_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_office_counts",
+        "name": "district_office_counts_district_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "district_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlap_runs",
+        "name": "district_overlap_runs_district_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "district_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlaps",
+        "name": "district_overlaps_place_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "place_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlaps",
+        "name": "district_overlaps_district_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "district_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "special_shapes_district_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "district_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "districts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_office_counts",
+        "name": "district_office_counts_pkey",
+        "columns": [
+          "district_id",
+          "profile",
+          "deadline_day"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlaps",
+        "name": "district_overlaps_pkey",
+        "columns": [
+          "place_id",
+          "district_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "district_labels_pkey",
+        "columns": [
+          "district_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_overlap_runs",
+        "name": "district_overlap_runs_pkey",
+        "columns": [
+          "district_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "special_shapes",
+        "name": "special_shapes_pkey",
+        "columns": [
+          "district_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "district_labels_level_check",
+        "value": "\"level\" in ('local', 'county', 'state', 'federal', 'special')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_labels",
+        "name": "district_labels_min_zoom_check",
+        "value": "\"min_zoom\" between 0 and 22",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "district_office_counts",
+        "name": "district_office_counts_count_check",
+        "value": "\"count\" > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

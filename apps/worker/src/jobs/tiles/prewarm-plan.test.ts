@@ -4,20 +4,20 @@ import { coveredMaskTiles, layersAtZoom } from './prewarm-plan.ts';
 
 describe('the pre-warm plan', () => {
   it('layers per zoom', () => {
-    const low = ['offices', 'districts-federal', 'mask'];
+    const low = ['offices', 'districts-federal', 'districts-state', 'mask', 'labels'];
     expect(layersAtZoom(3)).toEqual(low);
     expect(layersAtZoom(4)).toEqual(low);
-    const middle = ['offices', 'districts-federal', 'districts-county', 'mask'];
-    for (const z of [5, 6]) {
-      expect(layersAtZoom(z), String(z)).toEqual(middle);
-    }
-    expect(layersAtZoom(7)).toEqual([
+    const middle = [
       'offices',
       'districts-federal',
       'districts-state',
       'districts-county',
       'mask',
-    ]);
+      'labels',
+    ];
+    for (const z of [5, 6, 7]) {
+      expect(layersAtZoom(z), String(z)).toEqual(middle);
+    }
     expect(layersAtZoom(8)).toEqual([
       'offices',
       'districts-federal',
@@ -25,6 +25,7 @@ describe('the pre-warm plan', () => {
       'districts-county',
       'districts-local',
       'mask',
+      'labels',
     ]);
     expect(layersAtZoom(2)).toEqual([]);
   });

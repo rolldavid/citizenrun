@@ -1,0 +1,118 @@
+import { portabilityProblems } from '@citizenrun/shared';
+import type { TileFilterKeys } from '@citizenrun/shared';
+import { createExpression } from '@maplibre/maplibre-gl-style-spec';
+
+import { describe, expect, it } from 'vitest';
+
+import type { StyleExpression } from '@/platform/map';
+
+import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
+import type { ExploreFilters } from '../view-models/explore.types';
+
+import {
+  buildMatchCount,
+  fadeUnmatched,
+  mapFilterOf,
+  matchCountOf,
+  matchKeysOf,
+  unmappedFilters,
+} from './match-count';
+
+const TODAY = 20_800;
+// Bits: rent-housing 1, climate 2.
+const KEYS: TileFilterKeys = {
+  issues: ['rent-housing', 'climate'],
+  profiles: ['c1000.1', 'l2132.3', 'l0000.0', 'x0011.2'],
+  days: ['20799.l2132.3', '20800.l2132.3', '20830.c1000.1', '20831.x0011.2'],
+};
+// Ten offices: four, three, two and one of the profiles above.
+const DISTRICT = {
+  n: 10,
+  'n:rent-housing': 7,
+  'n:climate': 4,
+  'l:c': 4,
+  'l:l': 5,
+  'l:x': 1,
+  'c:c1000.1': 4,
+  'c:l2132.3': 3,
+  'c:l0000.0': 2,
+  'c:x0011.2': 1,
+  't:20800.l2132.3': 2,
+  't:20799.l2132.3': 1,
+  't:20830.c1000.1': 1,
+  't:20831.x0011.2': 1,
+};
+
+function filterOf(change: Partial<ExploreFilters>, issueId: string | null = null) {
+  return mapFilterOf({ ...DEFAULT_EXPLORE_FILTERS, ...change }, issueId, null);
+}
+
+/** The value MapLibre gives the expression for the feature. */
+function evaluated(expression: StyleExpression, properties: Record<string, unknown>): unknown {
+  const made = createExpression(expression, 'layers[0].paint.fill-opacity');
+  if (made.result === 'error') throw new Error(made.value.map((each) => each.message).join('; '));
+  return made.value.evaluate({ zoom: 9 }, { type: 'Polygon', properties });
+}
+
+describe('the matching count', () => {
+  it.each([
+    ['one issue', filterOf({}, 'climate'), 4],
+    ['pay', filterOf({ minPayCents: 1_000_000 }), 7],
+    ['more pay', filterOf({ minPayCents: 4_000_000 }), 3],
+    ['a day job', filterOf({ fitsDayJob: true }), 3],
+    ['few hours', filterOf({ maxHours: 10 }), 3],
+    ['any hours up to forty', filterOf({ maxHours: 40 }), 4],
+    ['ease', filterOf({ minEase: 34 }), 4],
+    ['high ease', filterOf({ minEase: 67 }), 3],
+    ['an issue and ease', filterOf({ minEase: 34 }, 'rent-housing'), 3],
+    ['a deadline, today and the last day in, yesterday out', filterOf({ deadlineWithin: 30 }), 3],
+    ['a deadline and an issue', filterOf({ deadlineWithin: 30 }, 'climate'), 2],
+    ['every filter with no office left', filterOf({ minPayCents: 8_000_000 }), 0],
+  ])('counts %s', (_name, filter, expected) => {
+    const match = buildMatchCount(filter, KEYS, TODAY);
+    expect(match.active).toBe(true);
+    expect(evaluated(match.district, DISTRICT)).toBe(expected);
+    expect(matchCountOf(DISTRICT, filter, KEYS, TODAY)).toBe(expected);
+    expect(portabilityProblems(match.district)).toEqual([]);
+  });
+
+  it('counts one level, alone and with another filter', () => {
+    const level = { ...filterOf({}), level: 'local' as const };
+    expect(evaluated(buildMatchCount(level, KEYS, TODAY).office, DISTRICT)).toBe(5);
+    const both = { ...filterOf({ fitsDayJob: true }), level: 'county' as const };
+    expect(evaluated(buildMatchCount(both, KEYS, TODAY).office, DISTRICT)).toBe(0);
+  });
+
+  it('reads one property for an issue alone', () => {
+    expect(matchKeysOf(filterOf({}, 'climate'), KEYS, TODAY)).toEqual(['n:climate']);
+  });
+
+  it('counts every office with no filter, and with tiles that carry no keys', () => {
+    for (const match of [
+      buildMatchCount(filterOf({}), KEYS, TODAY),
+      buildMatchCount(filterOf({ fitsDayJob: true }), undefined, TODAY),
+      buildMatchCount(filterOf({}, 'an-issue-of-a-later-build'), KEYS, TODAY),
+    ]) {
+      expect(match.active).toBe(false);
+      expect(evaluated(match.district, DISTRICT)).toBe(10);
+      expect(evaluated(match.office, { count: 6 })).toBe(6);
+      expect(fadeUnmatched(match, 'district', 1, 0.2)).toBe(1);
+    }
+  });
+
+  it('fades a feature with no matching office only', () => {
+    const match = buildMatchCount(filterOf({ fitsDayJob: true }), KEYS, TODAY);
+    const fade = fadeUnmatched(match, 'district', 1, 0.2) as StyleExpression;
+    expect(evaluated(fade, DISTRICT)).toBe(1);
+    expect(evaluated(fade, { n: 4, 'c:c1000.1': 4 })).toBe(0.2);
+    expect(evaluated(fade, {})).toBe(0.2);
+  });
+
+  it('names the filters the map leaves out', () => {
+    expect(unmappedFilters(DEFAULT_EXPLORE_FILTERS)).toEqual([]);
+    expect(unmappedFilters({ ...DEFAULT_EXPLORE_FILTERS, minImpact: 25, scope: 'mine' })).toEqual([
+      'minImpact',
+      'scope',
+    ]);
+  });
+});
