@@ -320,9 +320,9 @@ export const notifications = {
     visitorReadingHigh: {
       subject: '[{{appName}} {{env}}] Visitors are reading far more than usual',
       bodyList:
-        'Visitors without an account have been sent {{value}} rows of lists and search results today (UTC). A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular.',
+        'Visitors without an account have been sent {{value}} rows of lists and search results today (UTC). A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular. Until midnight UTC, each address without an account may read less than usual.',
       bodyPage:
-        'Visitors without an account have opened {{value}} units of office, candidate and record pages today (UTC); one page is 5 units. A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular.',
+        'Visitors without an account have opened {{value}} units of office, candidate and record pages today (UTC); one page is 5 units. A usual day is {{usual}}, and this alert is sent past {{threshold}}. Someone may be copying the data from many addresses, or something may have become popular. Until midnight UTC, each address without an account may read less than usual.',
     },
     legalHoldExpiring: {
       subject: '[{{appName}} {{env}}] A legal hold reached its end date',

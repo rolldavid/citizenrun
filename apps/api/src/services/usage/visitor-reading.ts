@@ -7,7 +7,8 @@ import type { Deps } from '../../deps.ts';
 
 // How much all visitors without an account read in a day, and the owner's alert when that is far
 // above normal (D-1093): the limits for one address do not see a copy made from many. Only the
-// day's two totals are kept, in `usage_counters`: nothing about who read.
+// day's two totals are kept, in `usage_counters`: nothing about who read. For the rest of such a day
+// the allowance of each visitor is smaller (D-1096).
 
 /** What the totals count: rows of lists and search, or units of opened pages. */
 export type VisitorReading = 'list' | 'page';
@@ -23,6 +24,9 @@ export const VISITOR_ALERT_FLOOR: Readonly<Record<VisitorReading, number>> = {
 export const VISITOR_ALERT_MULTIPLE = 5;
 /** The days before today that say what is usual. */
 export const VISITOR_ALERT_DAYS = 7;
+
+/** How long a replica goes by its last look at the totals before it looks again. */
+export const HIGH_DAY_CHECK_MS = 30_000;
 
 const ALERT_THROTTLE_SECONDS = 86_400; // one alert in a UTC day, whichever total is past its own
 const ALERT_KEY = 'visitor_reading_high';
@@ -62,10 +66,32 @@ async function totalsBefore(db: Db, name: UsageCounterName, period: string): Pro
   return rows.map((row) => Number(row.count));
 }
 
+// Whether either total of the day is past its level, from one look at the days that decide it.
+async function readIsHigh(db: Db, period: string): Promise<boolean> {
+  // index: usage_counters_pkey
+  const rows = await db.execute<{ name: string; is_today: boolean; count: string | number }>(
+    sql`select name, period = ${period}::date as is_today, count from usage_counters
+        where name in (${COUNTERS.list}, ${COUNTERS.page}) and period <= ${period}::date
+          and period >= ${period}::date - ${VISITOR_ALERT_DAYS}::int`,
+    'objects',
+  );
+  return (['list', 'page'] as const).some((reading) => {
+    const own = rows.filter((row) => row.name === COUNTERS[reading]);
+    const total = Number(own.find((row) => row.is_today)?.count ?? 0);
+    const before = own.filter((row) => !row.is_today).map((row) => Number(row.count));
+    return total > visitorAlertLevel(reading, before).threshold;
+  });
+}
+
 type Pending = { period: string; units: number };
 
 export type VisitorTotals = {
   add(reading: VisitorReading, units: number, now: Date): Promise<void>;
+  /**
+   * Whether a total of this UTC day is past its level. Once true it stays so until midnight; before
+   * that a replica looks at most every HIGH_DAY_CHECK_MS. A look that fails answers false.
+   */
+  isHighDay(now: Date): Promise<boolean>;
 };
 
 type TotalsDeps = Pick<Deps, 'db' | 'queue'> & { logger: Pick<Logger, 'warn'> };
@@ -80,6 +106,24 @@ export function createVisitorTotals(
 ): VisitorTotals {
   const pending = new Map<VisitorReading, Pending>();
   let alertedPeriod: string | null = null;
+  let highPeriod: string | null = null; // the last day known to be past its level
+  let look: { period: string; at: number; done: Promise<void> } | null = null;
+
+  function markHigh(period: string): void {
+    if (highPeriod === null || period > highPeriod) {
+      highPeriod = period;
+    }
+  }
+
+  async function lookAt(period: string): Promise<void> {
+    try {
+      if (await readIsHigh(deps.db, period)) {
+        markHigh(period);
+      }
+    } catch {
+      deps.logger.warn('visitor_reading.look_failed', {});
+    }
+  }
 
   // Tells the owner once the day's total is past its level; tried again at the next total if it fails.
   async function checkLevel(reading: VisitorReading, period: string, total: number): Promise<void> {
@@ -93,6 +137,7 @@ export function createVisitorTotals(
     if (total <= level.threshold) {
       return;
     }
+    markHigh(period);
     await enqueue(
       'ops.alert',
       { kind: 'visitor_reading_high', values: { reading, value: total, ...level } },
@@ -120,6 +165,17 @@ export function createVisitorTotals(
   }
 
   return {
+    async isHighDay(now) {
+      const period = dayPeriod(now);
+      if (highPeriod === period) {
+        return true;
+      }
+      if (look?.period !== period || now.getTime() - look.at >= HIGH_DAY_CHECK_MS) {
+        look = { period, at: now.getTime(), done: lookAt(period) };
+      }
+      await look.done;
+      return highPeriod === period;
+    },
     async add(reading, units, now) {
       const period = dayPeriod(now);
       let counted = pending.get(reading);

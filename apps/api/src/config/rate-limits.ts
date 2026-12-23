@@ -1,3 +1,5 @@
+import { VISITOR_PAGE_MAX } from '@citizenrun/shared';
+
 /** One rule of a rate-limit policy (L-rate-limit-memory, L-rate-limit-db). */
 export type RateLimitRule = {
   subject: 'user' | 'ip'; // 'user' rules apply only when a viewer exists
@@ -255,8 +257,27 @@ export const DAILY_READ_LIMITS = {
   Record<DailyReadKind, { action: string; visitor: number; network: number; user: number }>
 >;
 
+/**
+ * The allowance of an address and of a /48 for the rest of a day on which visitors as a whole read
+ * far more than usual (D-1096): about fifty screens for each address. An account and a ZIP code
+ * looked up keep theirs.
+ */
+export const HIGH_DAY_READ_LIMITS = {
+  list: { visitor: 1_000, network: 10_000 },
+  page: { visitor: 1_000, network: 10_000 },
+} as const satisfies Readonly<
+  Record<Exclude<DailyReadKind, 'zip'>, { visitor: number; network: number }>
+>;
+
 /** What opening an office, a candidate, a record or a funding summary counts for. */
 export const PAGE_READ_UNITS = 5;
+
+/** The most one visitor's read can count for: what it holds of the allowance until it is answered. */
+export const READ_HOLD_UNITS: Readonly<Record<DailyReadKind, number>> = {
+  list: VISITOR_PAGE_MAX,
+  page: PAGE_READ_UNITS,
+  zip: 1,
+};
 
 const DAILY_READS = {
   explore_list: 'list',

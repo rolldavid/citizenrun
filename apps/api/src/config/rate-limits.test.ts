@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_READ_LIMITS, RATE_LIMIT_POLICIES, dailyReadsOf } from './rate-limits.ts';
+import {
+  DAILY_READ_LIMITS,
+  HIGH_DAY_READ_LIMITS,
+  RATE_LIMIT_POLICIES,
+  dailyReadsOf,
+} from './rate-limits.ts';
 
 const VISITOR_HOUR = {
   subject: 'ip',
@@ -341,6 +346,13 @@ describe('the daily limits on reading', () => {
       list: { action: 'list_day', visitor: 20_000, network: 200_000, user: 40_000 },
       page: { action: 'page_day', visitor: 15_000, network: 150_000, user: 30_000 },
       zip: { action: 'zip_day', visitor: 1_000, network: 10_000, user: 2_000 },
+    });
+  });
+
+  it('fall for an address and in proportion for its network on a day of unusual reading', () => {
+    expect(HIGH_DAY_READ_LIMITS).toEqual({
+      list: { visitor: 1_000, network: 10_000 },
+      page: { visitor: 1_000, network: 10_000 },
     });
   });
 

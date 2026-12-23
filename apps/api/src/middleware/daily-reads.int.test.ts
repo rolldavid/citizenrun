@@ -1,4 +1,4 @@
-import { rateLimits } from '@citizenrun/db';
+import { dayPeriod, rateLimits, usageCounters } from '@citizenrun/db';
 import {
   insertDistrict,
   insertJurisdiction,
@@ -9,8 +9,9 @@ import {
 import { newId } from '@citizenrun/shared';
 import { eq, like, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { DAILY_READ_LIMITS } from '../config/rate-limits.ts';
+import { DAILY_READ_LIMITS, HIGH_DAY_READ_LIMITS, READ_HOLD_UNITS } from '../config/rate-limits.ts';
 import { createApp } from '../app.ts';
+import { HIGH_DAY_CHECK_MS, VISITOR_ALERT_FLOOR } from '../services/usage/visitor-reading.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
@@ -250,6 +251,123 @@ describe('the daily limits of an account', () => {
   });
 });
 
+describe('a day of unusual reading', () => {
+  const NETWORK_IP = '2001:db8:9:1::1';
+
+  /** Sets what all visitors have read today. */
+  async function setTotal(testApp: TestApp, count: number): Promise<void> {
+    await testApp.deps.db
+      .insert(usageCounters)
+      .values({ name: 'visitor.list.day', period: dayPeriod(testApp.deps.clock.now()), count })
+      .onConflictDoUpdate({ target: [usageCounters.name, usageCounters.period], set: { count } });
+  }
+
+  const read = (testApp: TestApp, ip: string, path = '/v1/offices') =>
+    testApp.request.get(path, { ip });
+
+  it('lowers the allowance of an address and of its network, for lists and for pages', async () => {
+    const testApp = await createTestApp();
+    const { list, page } = HIGH_DAY_READ_LIMITS;
+    await setCount(testApp, addressKeyOf(testApp, IP, 'list_day'), list.visitor);
+    await setCount(testApp, addressKeyOf(testApp, IP, 'page_day'), page.visitor);
+    await setCount(testApp, networkKeyOf(testApp, NETWORK_IP, 'list_day'), list.network);
+    await setTotal(testApp, VISITOR_ALERT_FLOOR.list + 1);
+    // What the address read before the day turned counts; the answer is the one it always gets.
+    const res = await read(testApp, IP);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({ error: { code: 'daily_limit_reached' } });
+    expect(Number(res.headers.get('Retry-After'))).toBe(secondsToMidnight(testApp));
+    expect((await read(testApp, IP, '/v1/offices/no-such-office')).status).toBe(429);
+    expect((await read(testApp, NETWORK_IP)).status).toBe(429);
+  });
+
+  it('the same reading passes on a normal day, up to and at the level', async () => {
+    const testApp = await createTestApp();
+    await setCount(
+      testApp,
+      addressKeyOf(testApp, IP, 'list_day'),
+      HIGH_DAY_READ_LIMITS.list.visitor,
+    );
+    await setTotal(testApp, VISITOR_ALERT_FLOOR.list);
+    expect((await read(testApp, IP)).status).toBe(200);
+  });
+
+  it('a person at 200 rows, an account and a ZIP code looked up see nothing of it', async () => {
+    const testApp = await createTestApp();
+    await setTotal(testApp, VISITOR_ALERT_FLOOR.list * 20);
+    await setCount(testApp, addressKeyOf(testApp, IP, 'list_day'), 200);
+    for (let screen = 0; screen < 10; screen += 1) {
+      expect((await read(testApp, IP)).status).toBe(200);
+    }
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    await setCount(testApp, userKey(user.id, 'list_day', '1d'), DAILY_READ_LIMITS.list.user - 1);
+    expect((await testApp.request.get('/v1/offices', { ip: IP, auth })).status).toBe(200);
+    await setCount(
+      testApp,
+      addressKeyOf(testApp, IP, 'zip_day'),
+      DAILY_READ_LIMITS.zip.visitor - 1,
+    );
+    const zip = await testApp.request.post('/v1/geo/zip', { ip: IP, body: { zip: '00034' } });
+    expect(zip.status).not.toBe(429);
+  });
+
+  it('ends at midnight UTC', async () => {
+    const testApp = await createTestApp();
+    const used = HIGH_DAY_READ_LIMITS.list.visitor;
+    await setCount(testApp, addressKeyOf(testApp, IP, 'list_day'), used);
+    await setTotal(testApp, VISITOR_ALERT_FLOOR.list + 1);
+    expect((await read(testApp, IP)).status).toBe(429);
+    testApp.deps.clock.set(new Date(testApp.deps.clock.now().getTime() + DAY_MS));
+    expect((await read(testApp, IP)).status).toBe(200);
+    // The same count is within the new day's normal allowance.
+    await setCount(testApp, addressKeyOf(testApp, OTHER_IP, 'list_day'), used);
+    expect((await read(testApp, OTHER_IP)).status).toBe(200);
+  });
+
+  it('two replicas both learn of it, a quiet one at its next look', async () => {
+    const testApp = await createTestApp();
+    await setCount(
+      testApp,
+      addressKeyOf(testApp, IP, 'list_day'),
+      HIGH_DAY_READ_LIMITS.list.visitor,
+    );
+    const replicas = [0, 1].map(() => createApp({ ...testApp.deps }, { devMailbox: false }));
+    const statuses = async (): Promise<number[]> => {
+      const out: number[] = [];
+      for (const replica of replicas) {
+        const res = await replica.request('/v1/offices', {
+          headers: { 'x-real-ip': IP, 'X-OS-Client': 'web' },
+        });
+        out.push(res.status);
+      }
+      return out;
+    };
+    expect(await statuses()).toEqual([200, 200]);
+    await setTotal(testApp, VISITOR_ALERT_FLOOR.list + 1);
+    expect(HIGH_DAY_CHECK_MS).toBeLessThanOrEqual(60_000);
+    testApp.deps.clock.set(new Date(testApp.deps.clock.now().getTime() + HIGH_DAY_CHECK_MS));
+    expect(await statuses()).toEqual([429, 429]);
+  });
+
+  it('leaves the normal allowance when the totals cannot be read', async () => {
+    const testApp = await createTestApp();
+    const { db } = testApp.deps;
+    await setCount(
+      testApp,
+      addressKeyOf(testApp, IP, 'list_day'),
+      HIGH_DAY_READ_LIMITS.list.visitor,
+    );
+    await setTotal(testApp, VISITOR_ALERT_FLOOR.list + 1);
+    await db.execute(sql`alter table usage_counters rename to usage_counters_away`);
+    try {
+      expect((await read(testApp, IP)).status).toBe(200);
+    } finally {
+      await db.execute(sql`alter table usage_counters_away rename to usage_counters`);
+    }
+  });
+});
+
 describe('the public pages', () => {
   it('an office page past the limit is the app with 429 and no data, whatever the caller says it is', async () => {
     const testApp = await createTestApp();
@@ -290,11 +408,12 @@ describe('the meter', () => {
   const READER = { userId: null, addrHash: 'fixture-hash', networkHash: null };
   const KEY = addrKey('fixture-hash', 'zip_day', '1d');
   const LIMIT = DAILY_READ_LIMITS.zip.visitor;
+  const NORMAL_DAY = () => Promise.resolve(false);
 
   it('two replicas and a restarted one share the count, each within one flush', async () => {
     const { db } = (await createTestApp()).deps;
     await db.delete(rateLimits).where(eq(rateLimits.key, KEY));
-    const replicas = [createDailyMeter(db), createDailyMeter(db)];
+    const replicas = [createDailyMeter(db, NORMAL_DAY), createDailyMeter(db, NORMAL_DAY)];
     let spent = 0;
     for (let turn = 0; turn < LIMIT * 2; turn += 1) {
       const result = await replicas[turn % 2]?.spend(READER, 'zip', 1, NOW);
@@ -302,19 +421,51 @@ describe('the meter', () => {
     }
     expect(spent).toBeGreaterThanOrEqual(LIMIT);
     expect(spent).toBeLessThanOrEqual(LIMIT + 2 * DAILY_FLUSH_UNITS);
-    const restarted = createDailyMeter(db);
+    const restarted = createDailyMeter(db, NORMAL_DAY);
     expect(await restarted.spend(READER, 'zip', 1, NOW)).toEqual({
       ok: false,
       retryAfterSeconds: 43_200,
     });
   });
 
+  it('asks about the day only for a reader past the smaller allowance', async () => {
+    const { db } = (await createTestApp()).deps;
+    let asked = 0;
+    const meter = createDailyMeter(db, () => {
+      asked += 1;
+      return Promise.resolve(true);
+    });
+    const reader = { userId: null, addrHash: 'asked-about', networkHash: null };
+    const { visitor } = HIGH_DAY_READ_LIMITS.list;
+    expect(await meter.spend(reader, 'list', visitor, NOW)).toMatchObject({ ok: true });
+    expect(asked).toBe(0);
+    expect(await meter.spend(reader, 'list', 1, NOW)).toMatchObject({ ok: false });
+    expect(asked).toBe(1);
+  });
+
+  it('reads sent at once do not pass together: each holds a full page until it is answered', async () => {
+    const { db } = (await createTestApp()).deps;
+    const meter = createDailyMeter(db, () => Promise.resolve(true));
+    const reader = { userId: null, addrHash: 'at-once', networkHash: null };
+    const page = READ_HOLD_UNITS.list;
+    const burst = await Promise.all(
+      Array.from({ length: 240 }, () => meter.spend(reader, 'list', 1, NOW, page - 1)),
+    );
+    const passed = burst.filter((result) => result.ok);
+    expect(passed).toHaveLength(Math.ceil(HIGH_DAY_READ_LIMITS.list.visitor / page));
+    // Answered with one row each, they leave the rest of the allowance.
+    for (const result of passed) {
+      result.release();
+    }
+    expect(await meter.spend(reader, 'list', 1, NOW)).toMatchObject({ ok: true });
+  });
+
   it('a full meter lets the longest unused go and still answers', async () => {
     const { db } = (await createTestApp()).deps;
-    const meter = createDailyMeter(db, 2);
+    const meter = createDailyMeter(db, NORMAL_DAY, 2);
     for (const addrHash of ['full-a', 'full-b', 'full-c', 'full-a']) {
       const reader = { userId: null, addrHash, networkHash: null };
-      expect(await meter.spend(reader, 'zip', 1, NOW)).toEqual({ ok: true });
+      expect(await meter.spend(reader, 'zip', 1, NOW)).toMatchObject({ ok: true });
     }
   });
 });

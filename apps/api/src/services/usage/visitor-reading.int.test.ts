@@ -125,6 +125,31 @@ describe('the alert', () => {
     expect(raised[0]?.singletonKey).toBe('visitor_reading_high');
   });
 
+  it('the day is high from then on for the replica that counted it, and until midnight', async () => {
+    const now = testApp.deps.clock.now();
+    await setTotal(FLOOR);
+    const totals = replica();
+    expect(await totals.isHighDay(now)).toBe(false);
+    await totals.add('list', FLUSH, now);
+    expect(await totals.isHighDay(now)).toBe(true);
+    expect(await totals.isHighDay(new Date(now.getTime() + DAY_MS))).toBe(false);
+  });
+
+  it('a day is measured by its own usual day', async () => {
+    const now = testApp.deps.clock.now();
+    const usual = 300_000;
+    for (let day = 1; day <= VISITOR_ALERT_DAYS; day += 1) {
+      await setTotal(usual, day);
+    }
+    await setTotal(usual * VISITOR_ALERT_MULTIPLE);
+    const totals = replica();
+    expect(await totals.isHighDay(now)).toBe(false);
+    await totals.add('list', FLUSH, now);
+    expect(await totals.isHighDay(now)).toBe(true);
+    // Another replica finds it by looking.
+    expect(await replica().isHighDay(now)).toBe(true);
+  });
+
   it('follows the usual day as the site grows', async () => {
     const now = testApp.deps.clock.now();
     const usual = 300_000;
