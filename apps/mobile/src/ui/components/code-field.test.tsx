@@ -476,6 +476,29 @@ describe('CodeField', () => {
     }
   });
 
+  it('the checking state keeps the focus ring on the box of the last digit', () => {
+    cleanup();
+    setViewport(...COMPACT);
+    const view = renderWithProviders(<CodeField {...probe({ value: '12345' })} />);
+    const input = screen.getByTestId(PROBE);
+    act(() => {
+      input.focus();
+    });
+    // The code is checked: the field still has the focus, and a Tab stop shows where it is.
+    view.rerender(<CodeField {...probe({ value: '123456', status: 'checking' })} />);
+    expect(document.activeElement).toBe(input);
+    const rings = boxesOf(input).map((box) => box.style.outlineStyle === 'solid');
+    expect(rings).toEqual(rings.map((_, index) => index === EMAIL_CODE_DIGITS - 1));
+    const ringed = boxesOf(input)[EMAIL_CODE_DIGITS - 1];
+    expect(ringed?.style.outlineWidth).toBe(`${String(rule.focus)}px`);
+    expect(ringed?.style.outlineColor).toBe(written(color.light.focusRing));
+    // The focus leaves, and so does the ring.
+    act(() => {
+      input.blur();
+    });
+    expect(boxesOf(input).some((box) => box.style.outlineStyle === 'solid')).toBe(false);
+  });
+
   it('while the code is checked the field keeps the focus and its place in the Tab order', () => {
     cleanup();
     setViewport(...COMPACT);
