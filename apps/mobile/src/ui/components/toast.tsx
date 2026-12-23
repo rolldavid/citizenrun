@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useEffect, useId, useSyncExternalStore } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -12,7 +12,7 @@ import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
 import { elevationStyle } from '@/ui/elevation';
-import { motion, useFade } from '@/ui/motion';
+import { motion, useFade, useRise } from '@/ui/motion';
 import { useBottomChromeHeight } from '@/ui/shells/bottom-chrome';
 import { useSideChromeWidth } from '@/ui/shells/side-chrome';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -78,8 +78,8 @@ function stopTimer(): void {
 }
 
 /**
- * Shows one toast: it cuts in, holds and fades out. A toast that is showing is replaced, and its
- * time starts again. An `error` or a `warning` plays the warning haptic. Without a mounted
+ * Shows one toast: it rises in, holds and fades out (MO-toast). A toast that is showing is replaced,
+ * and its time starts again. An `error` or a `warning` plays the warning haptic. Without a mounted
  * `ToastHost` nothing happens.
  */
 export function showToast(input: ToastInput): void {
@@ -182,7 +182,19 @@ function placeOf(place: ToastPlace, layout: Layout, chrome: Chrome): ViewStyle {
 
 function ToastView({ toast }: { toast: ShownToast }): JSX.Element {
   const theme = useTheme();
-  const fade = useFade(!toast.leaving);
+  // MO-toast: it arrives as an incoming message does, a short rise as it fades in, and leaves by
+  // the fade alone. It is drawn at its start first, so the rise has somewhere to come from.
+  const [risen, setRisen] = useState(false);
+  const rise = useRise(risen, motion.distance.riseIncoming, motion.duration.fade);
+  const leave = useFade(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setRisen(true);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   // A failure or a warning interrupts; a confirmation waits its turn.
   const urgent = toast.kind !== 'success';
   return (
@@ -194,7 +206,7 @@ function ToastView({ toast }: { toast: ShownToast }): JSX.Element {
         TOAST,
         elevationStyle(theme.name, 'overlay'),
         { backgroundColor: theme.color.inverseBg },
-        fade,
+        toast.leaving ? leave : rise,
       ]}
     >
       <Icon name={iconOf(toast.kind)} size="medium" tone="inverse" />
