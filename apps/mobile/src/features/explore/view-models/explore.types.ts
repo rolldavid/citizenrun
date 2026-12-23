@@ -4,8 +4,10 @@ import type {
   ErrorCode,
   GeoSuggestion,
   Issue,
+  Level,
   OfficeSummary,
   PostView,
+  ZipPlace,
 } from '@citizenrun/shared';
 
 import type {
@@ -64,10 +66,52 @@ export type ExploreSearch = {
   onClose: () => void;
 };
 
+/** One level of government among a place's offices (D-1087). */
+export type ExplorePlaceGroup = {
+  level: Level;
+  /** The offices of the level under the filters. */
+  count: number;
+  /** Of these, the offices whose district has no boundary of its own. */
+  approximate: number;
+  open: boolean;
+  /** The rows shown now: the first three, or every row read. */
+  offices: readonly OfficeEntry[];
+  loading: boolean;
+  /** The rows could not be read. */
+  failed: boolean;
+  /** 'all': rows are held back; 'next': the server has more; null: every row is shown. */
+  more: 'all' | 'next' | null;
+  onToggle: () => void;
+  onMore: () => void;
+  /** Reads the rows again after a failure. */
+  onRetry: () => void;
+};
+
+/** The offices of a state, a county, a city or a township, by level. */
+export type ExplorePlace = {
+  /** 'error': the counts could not be read; the sheet says so and offers `onRetry`. */
+  status: 'loading' | 'ready' | 'error';
+  /** Why the counts could not be read; null otherwise. */
+  errorCode: ErrorCode | null;
+  /** The place's own level; null until it is read. */
+  level: Level | null;
+  total: number;
+  /** False: the districts that cover the place are still being worked out, and the counts are not whole. */
+  complete: boolean;
+  /** The groups with an office, the place's own level first. */
+  groups: readonly ExplorePlaceGroup[];
+  onRetry: () => void;
+};
+
 export type ExploreMapSheet = {
   place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
+  /** The place's offices by level; null where the sheet lists one district's offices. */
+  byLevel: ExplorePlace | null;
+  /** Whether a filter narrows what the sheet lists. */
+  filtered: boolean;
   offices: Paged<OfficeEntry>;
   errorCode: ErrorCode | null; // the first page's failure; null otherwise
+  onRetry: () => void; // reads the first page again
   onSwipePlace: (direction: 'next' | 'previous') => void;
   onHoverOffice: (officeId: string | null) => void;
   onClose: () => void;
@@ -76,7 +120,7 @@ export type ExploreMapSheet = {
 export type ExploreMap = {
   clearedSeq: number;
   status: 'loading' | 'ready' | 'error' | 'unsupported';
-  props: Omit<OfficeMapProps, 'ref' | 'testID' | 'insets'> | null;
+  props: Omit<OfficeMapProps, 'ref' | 'testID' | 'insets' | 'wide'> | null;
   sheet: ExploreMapSheet | null; // null: nothing selected
   nearMe: {
     status: 'idle' | 'asking' | 'locating';
@@ -85,7 +129,21 @@ export type ExploreMap = {
   onRetry: () => void; // refetches MapMeta and Coverage
 };
 
+/** What only a visitor with no account has on Explore (D-1088). */
+export type ExploreVisitor = {
+  zip: {
+    // 'unknown': we hold no place for the code; 'failed': the request failed, with onSubmit to try again
+    status: 'none' | 'looking' | 'ready' | 'unknown' | 'failed';
+    place: ZipPlace | null; // set while 'ready'; always approximate, and the screen says so
+    onSubmit: (text: string) => boolean; // false when the text is not a ZIP code; nothing changes then
+    onClear: () => void; // back to the whole nation
+  };
+  reachedLimit: boolean; // the list ended at VISITOR_LIST_MAX, not because there is no more
+  signUpHref: Href; // back to Explore after sign-up
+};
+
 export type ExploreReadyData = {
+  visitor: ExploreVisitor | null; // null for a signed-in person
   mode: 'grid' | 'map';
   issues: readonly Issue[];
   viewerIssueIds: readonly string[];

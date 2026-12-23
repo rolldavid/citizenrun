@@ -125,9 +125,10 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   sheriff: ['body_size', 'stagger', 'pay', 'eligibility'],
   'county-clerk': ['body_size', 'stagger', 'pay'],
   'county-treasurer': ['body_size', 'stagger', 'pay'],
-  'states-attorney': ['eligibility'],
+  'states-attorney': ['eligibility', 'pay'],
   recorder: ['body_size', 'stagger', 'pay'],
   'cook-county-board': ['schedule', 'pay'],
+  'county-board': ['pay'],
   'township-assessor': ['pay'],
 };
 

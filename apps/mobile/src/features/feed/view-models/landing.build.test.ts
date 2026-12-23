@@ -55,7 +55,7 @@ function input(overrides: Partial<LandingInput> = {}): LandingInput {
     appStoreUrl: APP_STORE_URL,
     playStoreUrl: PLAY_STORE_URL,
     publicPage: chrome(),
-    navigate: () => {},
+    askForAccount: () => {},
     openStore: () => {},
     ...overrides,
   };
@@ -79,17 +79,18 @@ describe('buildLanding', () => {
     }
   });
 
-  it('every action leads to sign-in', () => {
-    const navigate = vi.fn<(href: string) => void>();
-    const { sample } = buildLanding(input({ navigate }));
+  it('every action asks for an account and names the office', () => {
+    const askForAccount = vi.fn<LandingInput['askForAccount']>();
+    const { sample } = buildLanding(input({ askForAccount }));
     const actions = sample?.[0]?.actions;
     actions?.onRun();
     actions?.onToggleFollow();
     actions?.onToggleBookmark();
-    expect(navigate.mock.calls).toEqual([
-      ['/sign-in?next=%2Foffice%2Fwren-county-clerk'],
-      ['/sign-in?next=%2Foffice%2Fwren-county-clerk'],
-      ['/sign-in?next=%2Foffice%2Fwren-county-clerk'],
+    const target = { officeId: CLERK.id, slug: 'wren-county-clerk' };
+    expect(askForAccount.mock.calls).toEqual([
+      [{ kind: 'run', ...target }],
+      [{ kind: 'follow_office', ...target }],
+      [{ kind: 'bookmark_office', ...target }],
     ]);
   });
 

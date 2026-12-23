@@ -208,7 +208,10 @@ export function MessageBubble({
         focusable={false}
         tabIndex={-1}
         style={[style, PLAIN_CURSOR]}
-        onLongPress={onOpenMenu}
+        // The caller's function takes nothing: the press event stays here.
+        onLongPress={() => {
+          onOpenMenu();
+        }}
         delayLongPress={gesture.longPressMs}
         testID={`${testID}-${name}`}
       >

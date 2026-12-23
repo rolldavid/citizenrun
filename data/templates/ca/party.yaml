@@ -48,7 +48,8 @@ party_committee:
           source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7441'
           quote: 'At the first meeting, a committee shall organize by selecting a chairperson, a secretary, and any other officers and committees as it deems necessary for carrying on the affairs of this party.'
           citation: 'Cal. Elec. Code § 7441'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

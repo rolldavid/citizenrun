@@ -54,6 +54,7 @@ export function PullScrollView({
       bounces={false}
       overScrollMode="never"
       {...(pull === null ? {} : { simultaneousWith: pull })}
+      showsVerticalScrollIndicator={false}
     />
   );
 }

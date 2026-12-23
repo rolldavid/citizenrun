@@ -2,7 +2,9 @@
 // view-model or other production module imports this file, so no fixture reaches a route's
 // bundle (D-1053).
 import {
+  landingAllUnknown,
   landingFontsPending,
+  landingLongText,
   landingNext,
   landingNoSample,
   landingNoStores,
@@ -11,11 +13,13 @@ import {
 
 export * as homeFixtures from './view-models/home.fixtures';
 
-/** SCR-landing's five states, by name; the module's shared offices are no state of the screen. */
+/** SCR-landing's states, by name; the module's shared offices are no state of the screen. */
 export const landingFixtures = {
   landingSample,
   landingNoSample,
   landingNoStores,
   landingNext,
+  landingAllUnknown,
+  landingLongText,
   landingFontsPending,
 };

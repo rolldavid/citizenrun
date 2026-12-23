@@ -9,6 +9,7 @@ import { beaconRoutes } from '../web/beacon.ts';
 import { shellHandler, webOnly } from '../web/catch-all.ts';
 import { registerDocumentRoutes } from '../web/documents/routes.ts';
 import { goHostDispatch, resolveGoHostName } from '../web/go-host.ts';
+import { MANIFEST_PATH, manifestHandler } from '../web/manifest.ts';
 import { mediaRedirectRoutes } from '../web/media-redirect.ts';
 import { ogRoutes } from '../web/og.ts';
 import { robotsHandler } from '../web/robots.ts';
@@ -73,8 +74,8 @@ function goHostRow(deps: Deps): MiddlewareHandler<ApiEnv> {
 
 /**
  * The route registry. Groups are attached in the order D-163 fixes: the go host, `/v1`, `/og`, `/m`,
- * tiles and map style, `/.well-known`, sitemap, robots, health and legal, static files, then the
- * catch-all.
+ * tiles and map style, `/.well-known`, sitemap, robots, the web manifest, health and legal, static
+ * files, then the catch-all.
  * Registration reads no member of `deps`; the development router is attached only when
  * `options.devMailbox` is true (E-AUTH-11).
  */
@@ -137,6 +138,9 @@ export function registerRoutes(
 
   // D-163
   app.get('/robots.txt', limit(deps, 'web_seo'), robotsHandler(deps));
+
+  // The web manifest counts with the static files it stands among: a browser reads it with a page.
+  app.get(MANIFEST_PATH, limit(deps, 'web_static'), manifestHandler(deps));
 
   // D-163 row 8: /healthz and /readyz, the document pages, the unsubscribe page and the click
   // beacon, before the static files (D-163).

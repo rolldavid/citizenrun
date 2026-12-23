@@ -16,10 +16,10 @@ import { GROUND, PREVIEW, STATES } from './system-screen.fixtures';
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
 // The module build looks an asset up through a module that only the app's bundler provides on the web:
 // https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
-// The wordmark loads no asset, so a call fails the test.
+// The lockup loads no asset, so a call fails the test.
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (): never => {
-    throw new Error('the wordmark loads no asset');
+    throw new Error('the lockup loads no asset');
   },
 }));
 
@@ -39,7 +39,7 @@ const AT_REST = ['', 'scale(1)'];
 type Drawn = {
   /** The screen's own box. */
   root: HTMLElement;
-  /** The box that holds the wordmark, the words and the buttons. */
+  /** The box that holds the lockup, the words and the buttons. */
   content: HTMLElement;
   title: HTMLElement;
 };
@@ -168,9 +168,12 @@ describe('SystemScreen', () => {
         controlsOf(root).map((control) => control.getAttribute('data-testid')),
         state,
       ).toEqual(expected[state]);
-      // No drawing: the wordmark is the only picture.
-      expect(root.querySelectorAll('svg'), state).toHaveLength(1);
-      expect(root.querySelector('svg')?.closest('[role="img"]'), state).not.toBeNull();
+      // No drawing: the lockup is the only picture, one image that holds every outline.
+      expect(root.querySelectorAll('[role="img"]'), state).toHaveLength(1);
+      expect(root.querySelectorAll('svg').length, state).toBeGreaterThan(0);
+      for (const svg of root.querySelectorAll('svg')) {
+        expect(svg.closest('[role="img"]'), state).not.toBeNull();
+      }
     }
   });
 
@@ -235,7 +238,7 @@ describe('SystemScreen', () => {
     expect(content.style.maxWidth).toBe(`${String(size.longForm)}px`);
     expect(title.style.textAlign).toBe('');
 
-    // In reading order: the wordmark, the title, the body, the button.
+    // In reading order: the lockup, the title, the body, the button.
     const mark = within(root).getByRole('img');
     const body = within(root).getByText(state.body);
     const button = within(root).getByTestId(state.action.testID);
@@ -245,7 +248,14 @@ describe('SystemScreen', () => {
       holderOf(content, body),
       holderOf(content, button),
     ]);
-    expect(mark.style.height).toBe(`${String(size.wordmarkCap.rail)}px`);
+    // The lockup: the tile, then the name at the rail's cap height.
+    expect(mark.getAttribute('aria-label')).toBe(BRAND.displayName);
+    expect((mark.firstElementChild as HTMLElement).style.height).toBe(
+      `${String(size.chipSmall)}px`,
+    );
+    expect((mark.lastElementChild as HTMLElement).style.height).toBe(
+      `${String(size.wordmarkCap.rail)}px`,
+    );
     expect(holderOf(content, title).style.marginTop).toBe(`${String(space.x8)}px`);
     expect(holderOf(content, body).style.marginTop).toBe(`${String(space.x2)}px`);
     expect(holderOf(content, button).style.marginTop).toBe(`${String(space.x6)}px`);

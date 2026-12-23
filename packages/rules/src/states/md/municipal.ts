@@ -397,7 +397,7 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
       fee: null,
       signatures: null,
       alternatives: [],
-      whereToFile: null,
+      whereToFile: computed('the Baltimore City Board of Elections', PETITION_2016),
       withdrawalDeadline: null,
     };
   }

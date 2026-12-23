@@ -7,7 +7,9 @@ import {
   PersonMoneySchema,
 } from '@citizenrun/shared';
 import type { PersonMoneyParams, PersonMoneyQuery } from '@citizenrun/shared';
+import { PAGE_READ_UNITS } from '../../config/rate-limits.ts';
 import type { Deps } from '../../deps.ts';
+import { countReadUnits } from '../../middleware/daily-reads.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
@@ -44,6 +46,7 @@ export const getPersonMoneyRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 
@@ -62,6 +65,7 @@ export function getPersonMoneyHandler(deps: Deps): Handler<RouterEnv, string, Ge
     if (money === 'not_found') {
       throw new ApiError('not_found');
     }
+    countReadUnits(c, PAGE_READ_UNITS);
     return respond(c, PersonMoneySchema, money);
   };
 }

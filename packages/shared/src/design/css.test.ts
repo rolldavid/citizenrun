@@ -4,6 +4,7 @@ import {
   DOCUMENT_PAGE_CSS,
   EMAIL_STYLES,
   FONT_FACE_CSS,
+  NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
   SHELL_CSS,
   tokensCss,
@@ -45,12 +46,15 @@ const TOKENS_CSS_LINES = [
 
 const DOCUMENT_PAGE_RULE_LINES = [
   '*,*::before,*::after{box-sizing:border-box}',
+  '*{scrollbar-width:none}',
+  '*::-webkit-scrollbar{display:none}',
   'html{-webkit-text-size-adjust:100%}',
   'body{margin:0;background:var(--bg);color:var(--text);font:400 16px/22px var(--font-sans);overflow-wrap:anywhere}',
   'header,main,footer{max-width:688px;margin:0 auto;padding:0 16px}',
   '@media (min-width:380px){header,main,footer{padding:0 24px}}',
   'header{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--rule-soft)}',
-  'header a{font:700 16px/22px var(--font-sans);color:var(--text);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}',
+  'header a{font:700 16px/22px var(--font-sans);color:var(--text);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:8px}',
+  'header svg{flex:none}',
   'header a:hover,header a:focus-visible{text-decoration-line:underline}',
   'main{padding-top:32px;padding-bottom:48px}',
   'h1{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em;margin:0 0 24px}',
@@ -207,13 +211,33 @@ describe('server CSS from tokens', () => {
     expect(FONT_FACE_CSS.split('\n')).toEqual(FONT_FACE_LINES);
   });
 
-  it('SHELL_CSS is the fonts, the ground and the focus rule', () => {
+  it('SHELL_CSS is the fonts, the ground, the focus rule and the scrollbar rules', () => {
     expect(SHELL_CSS.startsWith(FONT_FACE_CSS)).toBe(true);
     expect(SHELL_CSS.slice(FONT_FACE_CSS.length).trim().split('\n')).toEqual([
       'html,body{background-color:#F6F7FC}',
       '@media (prefers-color-scheme:dark){html,body{background-color:#0C0F24}}',
       ':focus:not(:focus-visible){outline:none!important}',
+      '*{scrollbar-width:none}',
+      '*::-webkit-scrollbar{display:none}',
     ]);
+  });
+
+  it('no scroller of the app or of a server page shows a scrollbar', () => {
+    // Every element, by the standard property and by the pseudo-element an older WebKit reads.
+    expect(NO_SCROLLBAR_CSS.split('\n')).toEqual([
+      '*{scrollbar-width:none}',
+      '*::-webkit-scrollbar{display:none}',
+    ]);
+    // The app's shell, which the public pages are written into, and the document pages.
+    for (const css of [SHELL_CSS, DOCUMENT_PAGE_CSS]) {
+      const lines = css.split('\n');
+      for (const rule of NO_SCROLLBAR_CSS.split('\n')) {
+        expect(lines.filter((line) => line === rule)).toHaveLength(1);
+      }
+      // Nothing after them gives a scrollbar back.
+      expect(css).not.toMatch(/scrollbar-width:(?!none)/);
+      expect(css).not.toMatch(/scrollbar-gutter/);
+    }
   });
 
   it("the shell's ground is each theme's bg token", () => {
@@ -343,7 +367,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('document page rules equal the contract text', () => {
-    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(38);
+    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(41);
     expect(DOCUMENT_PAGE_CSS.startsWith(DOCUMENT_PAGE_HEAD)).toBe(true);
     expect(documentPageRules().split('\n')).toEqual(DOCUMENT_PAGE_RULE_LINES);
     expect(documentPageRules()).toBe(DOCUMENT_PAGE_RULE_LINES.join('\n'));
@@ -509,6 +533,14 @@ describe('server CSS from tokens', () => {
         'footer',
         'heading',
         'link',
+        'lockup',
+        'markDisc',
+        'markDot',
+        'markInnerDisc',
+        'markInnerRing',
+        'markRing',
+        'markTile',
+        'name',
         'paragraph',
         'rule',
       ].sort(),

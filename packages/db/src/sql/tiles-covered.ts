@@ -50,6 +50,38 @@ order by x, y`,
   );
 }
 
+/** Tiles at zoom z holding a label shown at that zoom, ordered by x, y (D-1087). */
+export async function selectCoveredLabelTiles(db: Db | Tx, p: { z: number }): Promise<TileXYRow[]> {
+  return db.execute<TileXYRow>(
+    // index: none: every label is read once per zoom
+    sql`select distinct floor((st_x(l.point) + w.h) / w.size)::int as x, floor((w.h - st_y(l.point)) / w.size)::int as y
+from (select point, min_zoom from district_labels union all select point, min_zoom from place_labels) l,
+     (select 20037508.342789244::float8 as h, (40075016.68557849 / (2 ^ ${p.z}::int))::float8 as size) w
+where l.min_zoom <= ${p.z}::int
+order by x, y`,
+    'objects',
+  );
+}
+
+/** Tiles at zoom z that touch the box of a special district's or a precinct's shape, ordered by x, y (D-1087). */
+export async function selectCoveredSpecialTiles(
+  db: Db | Tx,
+  p: { z: number; precinct: boolean },
+): Promise<TileXYRow[]> {
+  return db.execute<TileXYRow>(
+    // index: none: every shape is read once per zoom
+    sql`select distinct tx as x, ty as y
+from special_shapes s
+cross join (select 20037508.342789244::float8 as h, (40075016.68557849 / (2 ^ ${p.z}::int))::float8 as size,
+                   (2 ^ ${p.z}::int)::int - 1 as last) w
+cross join lateral generate_series(greatest(0, floor((st_xmin(s.geom) + w.h) / w.size)::int), least(w.last, floor((st_xmax(s.geom) + w.h) / w.size)::int)) as tx
+cross join lateral generate_series(greatest(0, floor((w.h - st_ymax(s.geom)) / w.size)::int), least(w.last, floor((w.h - st_ymin(s.geom)) / w.size)::int)) as ty
+where s.precinct = ${p.precinct}::boolean
+order by x, y`,
+    'objects',
+  );
+}
+
 /** Two-letter codes of the state_rules rows with at least one non-retired office, sorted (E-TILE-06). */
 export async function selectCoveredStates(db: Db | Tx): Promise<string[]> {
   const rows = await db.execute<{ state: string }>(

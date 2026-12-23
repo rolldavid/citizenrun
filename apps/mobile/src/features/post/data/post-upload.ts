@@ -11,6 +11,7 @@ import type { ApiFailure } from '@/lib/view-models/query';
 import { storage } from '@/platform/storage';
 import { upload } from '@/platform/upload';
 import type { PickedMedia, PickedVideo, PreparedFile } from '@/platform/upload';
+import { playHaptic } from '@/ui/haptic';
 
 import type { CreateFailure, PostUploadViewModel } from '../view-models/create.types';
 
@@ -288,6 +289,8 @@ async function createPost(current: Running, files: readonly PreparedFile[]): Pro
   }
   if (answer.ok) {
     // E-POST-01's 201, or the 200 of a repeat of the same id: the one publication's first answer here.
+    // A published post is felt once, here (DS-haptics).
+    playHaptic('success');
     requestNudge('after_post', '/create');
     current.client.setQueryData(getGetPostQueryKey(current.job.postId), answer.value);
     succeed(current);

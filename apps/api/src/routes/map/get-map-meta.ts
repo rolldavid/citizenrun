@@ -8,7 +8,7 @@ import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { buildMapMeta } from '../../services/map/map-meta.ts';
 import { stableJson } from '../../services/map/stable-json.ts';
 import { etagOf, ifNoneMatchHits, mapOrigin } from '../../services/map/style.ts';
-import { currentTileVersion } from '../../services/tiles/tile-version.ts';
+import { currentTiles } from '../../services/tiles/tile-version.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -35,8 +35,8 @@ export const getMapMetaRoute = defineRoute({
 /** The handler of E-TILE-05. It reads no session; its cache header is the operation's row of L-cache-headers, on the 304 too. */
 export function getMapMetaHandler(deps: Deps): Handler<RouterEnv> {
   return async (c) => {
-    const version = await currentTileVersion(deps);
-    const meta = buildMapMeta(mapOrigin(deps.env, c.req.url), version);
+    const { version, filterKeys } = await currentTiles(deps);
+    const meta = buildMapMeta(mapOrigin(deps.env, c.req.url), version, filterKeys);
     const etag = etagOf(stableJson(meta));
     c.header('ETag', etag);
     if (ifNoneMatchHits(c.req.header('if-none-match'), etag)) {

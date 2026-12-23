@@ -610,12 +610,21 @@ describe('West Virginia statute pass, merged', () => {
     // § 50-1-1: "January 1, of the year following the year of election": the 2028 magistrates
     // take office on 1 January 2029.
     expect(startIn(r, 'magistrate-kanawha', 2028)).toBe('2029-01-01');
-    // § 51-2A-2 grants the family courts no power of the list; the empty list keeps the type's
-    // national defaults, unquoted (held as a contract gap).
+    // Family court judges carry civil-contempt incarceration alternatives (§ 51-2A-9(c),
+    // relevance 2) and domestic-violence protective orders granting possession of the residence
+    // (§ 48-27-503(1) via § 51-2A-2(a)(12), relevance 1).
     const family = powers(r, STATE, 'Family Court Judge, Eleventh Family Court Circuit');
     expect(family.map((p) => [p.power_id, p.relevance, p.quote])).toEqual([
-      ['bail-and-sentencing', 3, null],
-      ['housing-court', 2, null],
+      [
+        'bail-and-sentencing',
+        2,
+        'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.',
+      ],
+      [
+        'housing-court',
+        1,
+        'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;',
+      ],
     ]);
   });
 

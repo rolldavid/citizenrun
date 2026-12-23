@@ -352,17 +352,35 @@ describe('Maine statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No power id names probate jurisdiction (4 M.R.S. §251; 18-C M.R.S. §1-302), so the entries
-    // keep an empty list and the national defaults of the type apply, at low with no quote.
-    expect(mergedJudges().every((e) => e.powers.length === 0)).toBe(true);
+    // 4 M.R.S. § 201 (contempt authority as courts of record) and § 252 (equity jurisdiction over
+    // estates, wills and trusts): every probate judge entry carries both statutory powers, replacing
+    // the trial-judge national defaults (bail-and-sentencing 3, housing-court 2).
+    const PROBATE_POWERS = [
+      {
+        power: 'bail-and-sentencing',
+        relevance: 1,
+        source_url: 'https://legislature.maine.gov/statutes/4/title4sec201.html',
+        quote:
+          'Courts of probate are courts of record. Each shall have an official seal, of which the register shall have the custody. They may issue any process necessary for the discharge of their official duties and punish for contempt of their authority.',
+        citation: '4 M.R.S. § 201',
+      },
+      {
+        power: 'public-fund-investment',
+        relevance: 1,
+        source_url: 'https://legislature.maine.gov/statutes/4/title4sec252.html',
+        quote:
+          'The courts of probate shall have jurisdiction in equity, concurrent with the Superior Court, of all cases and matters relating to the administration of the estates of deceased persons, to wills and to trusts which are created by will or other written instrument.',
+        citation: '4 M.R.S. § 252',
+      },
+    ];
+    for (const judge of mergedJudges()) {
+      expect(judge.powers, judge.key).toEqual(PROBATE_POWERS);
+    }
     const slug = mergedJudgeOf(CUMBERLAND).slug;
     expect(
       merged.expand.officePowers
         .filter((p) => p.office_key === slug)
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
-    ).toEqual([
-      ['bail-and-sentencing', 3, null, null, 'low'],
-      ['housing-court', 2, null, null, 'low'],
-    ]);
+    ).toEqual(PROBATE_POWERS.map((p) => [p.power, p.relevance, p.quote, p.source_url, 'low']));
   });
 });

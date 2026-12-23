@@ -228,7 +228,7 @@ describe('Montana municipal family', () => {
       [],
       4,
       MT_MUNI_MUNICIPAL,
-      null,
+      { local: true },
     ]);
   });
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
+
 import { messageIdTime } from './thread.build';
 import * as threadFixtures from './thread.fixtures';
 import type { ThreadViewModel } from './thread.types';
@@ -7,6 +9,7 @@ import type { ThreadViewModel } from './thread.types';
 const NAMES = [
   'threadLoading',
   'threadActive',
+  'threadAllUnknown',
   'threadNew',
   'threadNewActive',
   'threadRequestIncoming',
@@ -148,8 +151,8 @@ describe('the thread fixtures', () => {
     });
     const long = dataOf(threadFixtures.threadLongText);
     expect(Array.from(long.messages.items[0]?.message.body ?? '')).toHaveLength(2_000);
-    expect(long.other.user.name).toHaveLength(60);
-    expect(long.other.user.handle).toHaveLength(30);
+    expect(long.other.user.name).toBe(LONG_TEXT.personName);
+    expect(long.other.user.handle).toBe(LONG_TEXT.handle);
     expect(threadFixtures.threadStale).toMatchObject({ status: 'ready', stale: true });
   });
 

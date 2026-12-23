@@ -6,13 +6,8 @@ import { usePublicPageChrome } from '@/features/nudges';
 import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { getI18n } from '@/lib/i18n';
-import {
-  navigateTo,
-  openExploreOnOffice,
-  publicPageUrl,
-  signInHref,
-  useFeedOriginReporter,
-} from '@/lib/navigation';
+import { openExploreOnOffice, publicPageUrl, useFeedOriginReporter } from '@/lib/navigation';
+import { askForAccount } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
@@ -144,12 +139,14 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         };
 
   const detail = office.data;
-  const signInFirst = (): boolean => {
+  const signInFirst = (kind: 'follow_office' | 'bookmark_office'): boolean => {
     if (signedIn) {
       return false;
     }
-    // A signed-out press never sends a request: it goes to sign-in and comes back here.
-    navigateTo(signInHref(`/office/${slug}`));
+    // A signed-out press sends no request: it goes to sign-in, and is finished after it.
+    if (detail !== undefined) {
+      askForAccount({ kind, officeId: detail.id, slug: detail.slug });
+    }
     return true;
   };
 
@@ -179,14 +176,14 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
       }
     },
     onToggleFollow: () => {
-      if (signInFirst() || detail === undefined) {
+      if (signInFirst('follow_office') || detail === undefined) {
         return;
       }
       reportAction('follow');
       toggles.setFollowing(detail, !detail.viewer.following);
     },
     onToggleBookmark: () => {
-      if (signInFirst() || detail === undefined) {
+      if (signInFirst('bookmark_office') || detail === undefined) {
         return;
       }
       reportAction('bookmark');

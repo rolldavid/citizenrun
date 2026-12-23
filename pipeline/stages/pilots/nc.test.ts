@@ -77,6 +77,7 @@ describe('North Carolina pilot expansion', () => {
       ['Durham County Sheriff', 'sheriff', false],
     ]);
     expect(titlesAndTypes(ORANGE_COUNTY)).toEqual([
+      ['Orange County Board of Commissioners', 'county-commission', true],
       ['Orange County Clerk of Superior Court', 'county-row-other', false],
       ['Orange County Register of Deeds', 'county-row-other', false],
       ['Orange County Sheriff', 'sheriff', false],
@@ -85,14 +86,15 @@ describe('North Carolina pilot expansion', () => {
 
   it('every active unit of an elected type is an office holder or a placeholder', () => {
     // The capture's thirteen census units. No listing row of the two counties is inactive.
-    // Placeholders: the four municipalities (no charter entry is written for them) and the three
-    // elementary and secondary school units (no local act is written). No office: Durham Technical
-    // Community College (community-college type, elected: false), the Durham City Housing Authority
-    // (housing-authority block), the Orange Water and Sewer Authority (water-sewer-authority block)
-    // and Alliance Health (area-authority block), each of a type or block with elected: false.
-    const expected: Record<string, 'offices' | 'placeholder' | 'none'> = {
+    // Placeholders: the four municipalities (no charter entry is written for them), the three
+    // elementary and secondary school units (no local act is written), and Orange County's board
+    // of commissioners placeholder entry beside its three modeled constitutional county offices.
+    const expected: Record<
+      string,
+      'offices' | 'offices_with_placeholder' | 'placeholder' | 'none'
+    > = {
       'census:171094': 'offices', // Durham County
-      'census:194511': 'offices', // Orange County
+      'census:194511': 'offices_with_placeholder', // Orange County
       'census:208963': 'placeholder', // Durham city
       'census:171254': 'placeholder', // Carrboro town
       'census:211806': 'placeholder', // Chapel Hill town
@@ -117,6 +119,12 @@ describe('North Carolina pilot expansion', () => {
           offices.map((o) => o.placeholder),
           key,
         ).toEqual([true]);
+      } else if (outcome === 'offices_with_placeholder') {
+        expect(
+          offices.filter((o) => o.placeholder).map((o) => o.office_type_id),
+          key,
+        ).toEqual(['county-commission']);
+        expect(offices.filter((o) => !o.placeholder).length, key).toBeGreaterThan(0);
       } else {
         expect(offices.length, key).toBeGreaterThan(0);
         expect(
@@ -128,8 +136,8 @@ describe('North Carolina pilot expansion', () => {
     expect(placeholderCount(run, 'city')).toBe(4);
     expect(placeholderCount(run, 'school_district')).toBe(3);
     expect(placeholderCount(run, 'special_district')).toBe(0);
-    expect(placeholderCount(run, 'county')).toBe(0);
-    expect(placeholderCount(run)).toBe(7);
+    expect(placeholderCount(run, 'county')).toBe(1);
+    expect(placeholderCount(run)).toBe(8);
   });
 
   it('special districts are placed by function', () => {
@@ -326,10 +334,12 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
     const expected: Record<string, readonly string[]> = {
       governor: ['state-legislation', 'utility-rates', 'state-education-policy'],
       'lieutenant-governor': ['state-legislation', 'state-education-policy'],
+      'secretary-of-state': ['election-rules-enforcement', 'state-land-leasing'],
       treasurer: ['public-fund-investment', 'state-education-policy', 'utility-rates'],
       auditor: ['poll-worker-appointments'],
       'superintendent-of-public-instruction': ['state-education-policy'],
       'attorney-general': ['charging-decisions'],
+      'commissioner-of-agriculture': ['soil-water-conservation'],
       'commissioner-of-labor': ['labor-law-enforcement'],
       'commissioner-of-insurance': ['insurance-rate-review'],
       'durham-county-board-of-commissioners': [
@@ -341,10 +351,12 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
         'tax-abatements',
       ],
       sheriff: ['jail-and-patrol'],
+      'register-of-deeds': ['property-tax-levy'],
       'clerk-of-superior-court': ['housing-court'],
       'charlotte-mayor': ['zoning-land-use', 'property-tax-levy'],
       'charlotte-city-council-at-large': COUNCIL_POWERS,
       'charlotte-city-council-district': COUNCIL_POWERS,
+      'raleigh-mayor': ['zoning-land-use', 'property-tax-levy'],
       'raleigh-city-council-at-large': COUNCIL_POWERS,
       'raleigh-city-council-district-a': COUNCIL_POWERS,
       'raleigh-city-council-district-b': COUNCIL_POWERS,
@@ -366,15 +378,6 @@ describe('North Carolina statute powers, eligibility and trial courts', () => {
         expect(power.source_url, `${key} ${power.power}`).toMatch(NCLEG);
         expect(power.citation, `${key} ${power.power}`).not.toBe('');
       }
-    }
-    // The record lists no statute power of these offices among the power list's ids.
-    for (const key of [
-      'secretary-of-state',
-      'commissioner-of-agriculture',
-      'register-of-deeds',
-      'raleigh-mayor',
-    ]) {
-      expect(byKey.get(key)?.powers, key).toEqual([]);
     }
     for (const officeType of ['state-senate', 'state-house'] as const) {
       expect(

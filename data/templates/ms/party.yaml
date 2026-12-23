@@ -50,8 +50,19 @@ party_committee:
         source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
         quote: Subject to federal law and national party rules, the State Executive Committee of each political party shall determine the method and procedures
         citation: Miss. Code Ann. § 23-15-1053
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2019/html/SB/2300-2399/SB2394IN.htm'
+          quote: 'Unless otherwise provided in this chapter, the county executive committee at primary elections shall perform all duties that relate to the qualification of candidates for primary elections'
+          citation: 'Miss. Code Ann. § 23-15-263(1)'
+        - power: 'poll-worker-appointments'
+          relevance: 2
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2019/html/SB/2300-2399/SB2394IN.htm'
+          quote: 'appoint the primary election officers, resolve contests in regard to primary elections, and perform all other duties required by law to be performed by the county executive committee'
+          citation: 'Miss. Code Ann. § 23-15-263(1)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

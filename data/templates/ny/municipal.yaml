@@ -148,7 +148,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://advocate.nyc.gov/about/'
+            quote: 'The Public Advocate serves on the committee which selects the director of the New York City Independent Budget Office and appoints members to several boards and commissions, including one member of the New York City Planning Commission.'
+            citation: 'New York City Charter § 24; Office of the New York City Public Advocate, Duties of the Office'
         pay:
           kind: salary
           amount_cents: 21840000
@@ -2077,7 +2082,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.albanyny.gov/318/Office-of-Audit-Control'
+            quote: 'Conducts performance, financial, and compliance audits of City departments and programs. Reviews financial activity, internal controls, and City investments. Certifies the accuracy and legality of accounts payable and expenditures.'
+            citation: 'Albany City Charter art. VI, § 602; City of Albany Office of Audit & Control'
         pay:
           local: true
         pay_range: null

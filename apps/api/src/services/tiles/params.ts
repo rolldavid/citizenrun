@@ -5,7 +5,7 @@ import type { TileRequest } from './serve-tile.ts';
 // E-TILE-01, E-TILE-02 and E-TILE-07 "Request": the path parameters of a tile, already shaped by
 // the route patterns.
 
-export const TILE_DISTRICT_LEVELS = ['federal', 'state', 'county', 'local'] as const;
+export const TILE_DISTRICT_LEVELS = ['federal', 'state', 'county', 'local', 'special'] as const;
 
 const MAX_ZOOM = 22;
 const DIGITS = /^[0-9]+$/;
@@ -29,7 +29,7 @@ function isDistrictLevel(value: string): value is (typeof TILE_DISTRICT_LEVELS)[
 
 /** Parses version, z, x, the y segment ending '.mvt' and, for districts, level; throws ApiError('invalid_request', { fields }) on a bad value. */
 export function parseTileParams(
-  route: 'offices' | 'districts' | 'mask',
+  route: 'offices' | 'districts' | 'mask' | 'precincts' | 'labels',
   params: Record<string, string>,
 ): TileRequest {
   const z = integerOf(params['z']);

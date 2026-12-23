@@ -596,18 +596,17 @@ describe('HomeScreenView, at each width', () => {
   });
 
   it("stands an item's menu at its card's right edge", () => {
-    // On a short desktop window a card is narrower than its column, and starts at the column's left.
+    // On a desktop window, however short, a card fills its column: the two right edges are one.
     draw(homeNewFilingMenu, DESKTOP);
     // The card and its open menu share an id: the card is the one a link stands in.
     const card = screen
       .getAllByTestId('feed.item')
       .find((each) => within(each).queryByTestId('feed.item-box') !== null);
     if (card === undefined) throw new Error('the card is not drawn');
-    const inset = Number.parseFloat(screen.getByTestId('feed.item-menu-anchor').style.right);
-    expect(inset).toBeGreaterThan(0);
-    expect(Number.parseFloat(card.style.width) + inset).toBeCloseTo(size.feedColumn, 3);
+    expect(screen.getByTestId('feed.item-menu-anchor').style.right).toBe('0px');
+    expect(Number.parseFloat(card.style.width)).toBe(size.feedColumnWide);
 
-    // At a tablet's width the card fills the column, and on a phone the menu is a sheet.
+    // At a tablet's width the card fills the column too, and on a phone the menu is a sheet.
     for (const viewport of [TABLET, COMPACT]) {
       draw(homeNewFilingMenu, viewport);
       expect(screen.getByTestId('feed.item-menu-anchor').style.right).toBe('0px');

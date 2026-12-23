@@ -3250,7 +3250,32 @@ government_types:
           source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
           quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
           citation: Tex. Elec. Code § 143.002
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm'
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm'
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm'
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm'
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm'
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
         pay:
           local: true
         pay_range: null

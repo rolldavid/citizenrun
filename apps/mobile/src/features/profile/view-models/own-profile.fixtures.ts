@@ -258,6 +258,53 @@ export const ownProfileAvatarPending = ready(
   readyData({ tab: 'running', me: { ...VIEWER, avatar: fixtureAvatar(), avatarPending: true } }),
 ) satisfies OwnProfileViewModel;
 
+/** An office's facts when no source gives any of them. */
+const UNKNOWN_FACTS = {
+  completeness: null,
+  partisan: null,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  paySort: { cents: null, basis: null },
+  hoursPerWeek: null,
+  fitsDayJob: null,
+  fullTime: null,
+  filingFeeCents: null,
+  ease: null,
+  easeConfidence: null,
+  impact: null,
+  opportunity: null,
+  overall: null,
+  nextElection: null,
+  filingDeadline: null,
+  filingStatus: 'dates_not_known',
+  headlineIssueId: null,
+  issues: [],
+  lastResult: null,
+  fieldMeta: {},
+} satisfies Partial<OfficeSummary>;
+
+// Offices nobody has any fact of: the bookmarks open, and the running rows behind them.
+export const ownProfileAllUnknown = ready(
+  readyData({
+    tab: 'bookmarks',
+    running: paged(
+      [
+        declaration(7, office(7, 'Fixture County Surveyor', UNKNOWN_FACTS), {
+          isPublic: false,
+          publicListed: false,
+          candidacyId: null,
+        }),
+      ].map(runningEntry),
+    ),
+    bookmarks: paged([
+      bookmarked(office(18, 'Fixture Cemetery Trustee', UNKNOWN_FACTS)),
+      bookmarked(office(19, 'Fixture Constable', UNKNOWN_FACTS)),
+    ]),
+  }),
+) satisfies OwnProfileViewModel;
+
 // 50, 160 and 120 characters; the link is the host and 60 characters.
 const LONG_NAME = 'Fixture Persona With A Very Long Name For Wrapping';
 const LONG_BIO =

@@ -2,6 +2,7 @@ import type { Me } from '@citizenrun/shared';
 
 import type { ReauthViewModel } from '@/features/auth';
 import { fixtureMe, noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import type { SettingsAccountViewModel } from './settings-account.types';
 
@@ -60,6 +61,10 @@ function readyWith(
 }
 
 export const accountWithEmail = readyWith(fixtureMe()) satisfies SettingsAccountViewModel;
+
+export const accountLongText = readyWith(
+  fixtureMe({ email: LONG_TEXT.email }),
+) satisfies SettingsAccountViewModel;
 
 export const accountNoEmail = readyWith(noEmail()) satisfies SettingsAccountViewModel;
 

@@ -132,9 +132,8 @@ function nonpartisanTrack(electionDate: IsoDate, holidays: StateHolidays): Track
     petitionDue: due,
     // Petition-only filing; no filing fee is required under N.D.C.C. § 40-21-07.
     fee: computed({ kind: 'none' }, PETITION),
-    // 40-21-07 asks ten percent of the office's last city-election vote but no more than three
-    // hundred signers, which no SignatureRule expresses: not known yet (00 section 4.5).
-    signatures: null,
+    // N.D.C.C. § 40-21-07: 10% of the office's last city-election vote, capped at 300 signers.
+    signatures: computed({ kind: 'fixed', count: 300 }, PETITION),
     alternatives: [],
     whereToFile: computed('the city auditor', PETITION),
     withdrawalDeadline: computed(due.value, WITHDRAWAL),

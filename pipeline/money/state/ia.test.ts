@@ -1522,4 +1522,24 @@ describe('the ia-ecdb contributor classifier', () => {
     expect(classifier.hashes()).toBe(0);
     expect(rows.map((row) => row.contributorsCapped)).toEqual([null]);
   });
+
+  it('withholds person-shaped names and personal contact strings in organization_nm without classifying them', async () => {
+    const classifier = recordingClassifier({ 'SMITH, JANE': 'naics-52' });
+    const { rows } = await run({
+      contributions: {
+        header: CONTRIBUTIONS.header,
+        rows: [
+          { ...ORGANISATION_TEMPLATE, organization_nm: 'SMITH, JANE' },
+          { ...ORGANISATION_TEMPLATE, organization_nm: '123 Main St' },
+        ],
+      },
+      filerIds: [ORGANISATION_TEMPLATE['committee_cd'] ?? ''],
+      deps: { classifier },
+    });
+    expect(rows.map((row) => [row.organisationName, row.industryKey])).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    expect(classifier.texts).toEqual([]);
+  });
 });

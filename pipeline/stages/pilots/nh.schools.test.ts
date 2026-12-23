@@ -448,10 +448,35 @@ describe('New Hampshire statute pass, school', () => {
         rsa('XV/195/195-mrg.htm'),
       ],
     ]);
-    // The city and interstate boards' powers are their charters' and articles', not read here; and
-    // a placeholder board's office has no powers (PIPE-expand step 2).
+    // The city and interstate boards carry the general statutory school-board powers in the
+    // template, while their expanded placeholder offices have no powers (PIPE-expand step 2).
+    const placeholderPowers = [
+      {
+        power: 'school-governance',
+        relevance: 3,
+        source_url: rsa('XV/189/189-mrg.htm'),
+        quote:
+          'Elected school boards shall be responsible for establishing the structure, accountability, advocacy, and delivery of instruction in each school operated and governed in its district.',
+        citation: 'RSA 189:1-a, II',
+      },
+      {
+        power: 'property-tax-levy',
+        relevance: 2,
+        source_url: rsa('XV/198/198-mrg.htm'),
+        quote:
+          'The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools',
+        citation: 'RSA 198:4',
+      },
+      {
+        power: 'public-employee-bargaining',
+        relevance: 2,
+        source_url: rsa('XXIII/273-A/273-A-1.htm'),
+        quote: BARGAINING_QUOTE,
+        citation: 'RSA 273-A:1, II',
+      },
+    ];
     for (const key of ['city-school-board', 'interstate-school-board']) {
-      expect(entry(key).powers, key).toEqual([]);
+      expect(entry(key).powers, key).toEqual(placeholderPowers);
     }
     for (const key of [SHAKER, MERRIMACK_VALLEY, LACONIA, DOVER, CONCORD, DRESDEN]) {
       expect(officeOf(key).placeholder, key).toBe(true);
@@ -481,8 +506,8 @@ describe('New Hampshire statute pass, school', () => {
       ['school-board', { local: true }, null],
       ['oyster-river-cooperative-school-board', { local: true }, null],
       ['cooperative-school-board', { local: true }, null],
-      ['city-school-board', null, null],
-      ['interstate-school-board', null, null],
+      ['city-school-board', { local: true }, null],
+      ['interstate-school-board', { local: true }, null],
     ]);
     for (const key of [...REGULAR.map(([k]) => k), OYSTER_RIVER]) {
       const office = officeOf(key);

@@ -222,8 +222,8 @@ function nonpartisanTracks(
       closesTime: computed('17:00', FILED_BY_HOUR),
       petitionOpens: computed(daysBefore(contest.date, CIRCULATE_DAYS), PETITION_WINDOW),
       petitionDue: closes,
-      // No section read sets or waives a filing fee.
-      fee: null,
+      // Petition-only filing; the District charges no filing fee.
+      fee: computed({ kind: 'none' }, PETITION_DUE),
       signatures: signaturesFor(office),
       alternatives: [],
       whereToFile: computed('District of Columbia Board of Elections', PETITION_DUE),

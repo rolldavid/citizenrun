@@ -163,6 +163,20 @@ describe('the payroll request', () => {
   it('writes a text literal with its quotes doubled', () => {
     expect(soqlText("O'Brien's")).toBe("'O''Brien''s'");
   });
+
+  it('uses date_extract_y when year_column_kind is date', () => {
+    const dated: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      year_column: 'asofdate',
+      year_column_kind: 'date',
+      year_values: [2025, 2026],
+    };
+    const url = new URL(payrollUrl(dated, 2025));
+    expect(url.searchParams.get('$select')).toBe('job_title,annual_rate,asofdate');
+    expect(url.searchParams.get('$where')).toBe(
+      "job_title in('Clerk''s Office Head', 'Council Member', 'Mayor') and date_extract_y(asofdate) = 2025",
+    );
+  });
 });
 
 describe('the records of an answer', () => {
@@ -254,6 +268,38 @@ describe('the records of an answer', () => {
     expect(() => parsePayrollAnswer(FIXTURE_DATASET, other, 2026)).toThrow(/unexpected_year/);
     expect(() => parsePayrollAnswer(FIXTURE_DATASET, { rows: [] }, 2026)).toThrow(/not_an_array/);
     expect(() => parsePayrollAnswer(FIXTURE_DATASET, [['Mayor']], 2026)).toThrow(/not_an_object/);
+  });
+
+  it('matches ISO calendar dates by year prefix when year_column_kind is date', () => {
+    const dated: SocrataPayrollDataset = {
+      ...FIXTURE_DATASET,
+      rate_kind: 'paid',
+      year_column: 'asofdate',
+      year_column_kind: 'date',
+    };
+    const rows = [
+      { job_title: 'Mayor', annual_rate: '142059.65', asofdate: '2025-12-31T00:00:00.000' },
+      { job_title: 'Council Member', annual_rate: '24904.93', asofdate: '2025-12-31T00:00:00.000' },
+    ];
+    const records = parsePayrollAnswer(dated, rows, 2025);
+    expect(records.map((r) => [r.position, r.paid_cents])).toEqual([
+      ['Mayor', 14_205_965],
+      ['Council Member', 2_490_493],
+    ]);
+    expect(() =>
+      parsePayrollAnswer(
+        dated,
+        [{ job_title: 'Mayor', annual_rate: '142059.65', asofdate: '2024-12-31T00:00:00.000' }],
+        2025,
+      ),
+    ).toThrow(/unexpected_year/);
+    expect(() =>
+      parsePayrollAnswer(
+        dated,
+        [{ job_title: 'Mayor', annual_rate: '142059.65', asofdate: 'not-a-date' }],
+        2025,
+      ),
+    ).toThrow(/unexpected_year/);
   });
 
   it('reads amounts as SODA writes them', () => {

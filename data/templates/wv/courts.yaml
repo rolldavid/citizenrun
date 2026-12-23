@@ -3079,7 +3079,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3158,7 +3168,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3237,7 +3257,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3316,7 +3346,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3395,7 +3435,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3474,7 +3524,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3553,7 +3613,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3632,7 +3702,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3711,7 +3791,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3790,7 +3880,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3869,7 +3969,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -3948,7 +4058,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4027,7 +4147,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4106,7 +4236,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4185,7 +4325,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4264,7 +4414,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4343,7 +4503,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4422,7 +4592,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4501,7 +4681,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4580,7 +4770,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4659,7 +4859,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4738,7 +4948,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4817,7 +5037,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4896,7 +5126,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -4975,7 +5215,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -5054,7 +5304,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000
@@ -5133,7 +5393,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-2A-5/
       quote: Effective with the primary election of 2016, all elections for family court judges in the respective circuits will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-2A-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/51-2A-9/'
+        quote: 'Upon a finding that a person is in civil contempt, the court, when otherwise appropriate and in its discretion, and as an alternative to incarceration, may place the person on work release, in a weekend jail program, in an existing community service program, in an existing day-reporting center program, in any other existing community corrections program or on home confinement until the person has purged himself or herself of the contempt.'
+        citation: 'W. Va. Code § 51-2A-9(c)'
+      - power: 'housing-court'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/48-27-503/'
+        quote: 'The terms of a protective order may include: (1) Granting possession to the petitioner of the residence or household jointly resided in at the time the abuse occurred;'
+        citation: 'W. Va. Code § 48-27-503(1); family court domestic violence jurisdiction under W. Va. Code § 51-2A-2(a)(12)'
     pay:
       kind: salary
       amount_cents: 10395000

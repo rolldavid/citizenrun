@@ -345,7 +345,11 @@ describe('Arkansas counties family rules', () => {
       independent.petitionDue?.value,
     ]).toEqual(['2025-11-03', '2025-11-12', '2026-01-31', '2026-05-01']);
     expect(independent.petitionDue?.citation.citation).toBe('Ark. Code § 7-7-103(b)(1)(A)');
-    expect(independent.signatures).toBeNull();
+    expect(independent.signatures?.value).toEqual({
+      kind: 'percent_of_votes',
+      percent: 3,
+      base: 'last_governor',
+    });
   });
 
   it('the general primary is a runoff', () => {

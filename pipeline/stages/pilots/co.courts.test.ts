@@ -236,8 +236,8 @@ describe('Colorado courts family', () => {
     expect(
       rules
         .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
-        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee]),
-    ).toEqual([['incumbent', '2026-05-04', '2026-08-03', null]]);
+        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee?.value]),
+    ).toEqual([['incumbent', '2026-05-04', '2026-08-03', { kind: 'none' }]]);
   });
 
   it('each saved unit expands to its offices', () => {

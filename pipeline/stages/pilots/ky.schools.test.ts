@@ -426,8 +426,8 @@ describe('Kentucky statute pass, school', () => {
 
   it('school and district pay and ceilings', () => {
     // KRS 160.280(1): no salary; the optional $150 a day and its $6,000 a year limit are ceilings
-    // the statute pay file holds (pipeline/pay/statutes-ky-school.test.ts), so the template states
-    // no pay and the expanded office has no pay figure.
+    // the statute pay file holds (pipeline/pay/statutes-ky-school.test.ts), so each template entry
+    // is marked local (`{ local: true }`) and the expanded office has no pay figure.
     for (const title of BOARDS) {
       const office = mergedOffice(title);
       expect(
@@ -436,7 +436,7 @@ describe('Kentucky statute pass, school', () => {
       ).toEqual([null, null, null, null]);
     }
     for (const entry of mergedEntries()) {
-      expect(entry.pay, entry.key).toBeNull();
+      expect(entry.pay, entry.key).toEqual({ local: true });
     }
   });
 

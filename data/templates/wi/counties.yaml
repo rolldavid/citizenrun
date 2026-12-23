@@ -296,7 +296,12 @@ government_types:
           source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
           quote: '“Spring election” means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners and to express preferences for the person to be the presidential candidate for each party in a year in which electors for president and vice president are to be elected.'
           citation: 'Wis. Stat. 5.02(21)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.255'
+            quote: 'The comptroller is the chief financial officer of the county, and the administrator of the county’s financial affairs. The comptroller shall oversee all of the county’s debt.'
+            citation: 'Wis. Stat. § 59.255(2)(a)'
         pay:
           local: true
         pay_range: null

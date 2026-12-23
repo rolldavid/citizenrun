@@ -1,11 +1,12 @@
-// DS-store-assets: the store icon, the app icon's own drawing: the two letters on the hero
-// gradient's stops, with no glow. The store applies its own mask, so the field is a full square.
+// DS-store-assets: the store icon, the app icon's own drawing: the mark on the hero gradient's
+// stops, with no glow. The store applies its own mask, so the field is a full square.
+import { MARK, markSizeOnTile } from '@citizenrun/cards';
 import { fixed, gradient } from '@citizenrun/shared';
 
-import { wordmarkAspect, wordmarkSvg } from './wordmark.ts';
+import { markSvg } from './wordmark.ts';
 
-/** The letters' width as a share of the icon's. */
-export const ICON_LETTERS_SHARE = 0.58;
+/** The width of the mark's disc as a share of the icon's: the share it has of its tile. */
+export const ICON_MARK_SHARE = (markSizeOnTile(1) * MARK.disc) / MARK.size;
 
 /** The icon's field: the app icon's stops at the hero gradient's angle and offsets. */
 function fieldGradient(): string {
@@ -20,18 +21,9 @@ function fieldGradient(): string {
   return `linear-gradient(${String(hero.angle)}deg,${stops.join(',')})`;
 }
 
-/** The cap height at which the two letters are `ICON_LETTERS_SHARE` of an icon `sizePx` wide. */
-export function iconCapHeight(sizePx: number): number {
-  return (sizePx * ICON_LETTERS_SHARE) / wordmarkAspect('monogram');
-}
-
 export function iconHtml(sizePx: number, css: string): string {
   const side = `${String(sizePx)}px`;
-  const letters = wordmarkSvg({
-    variant: 'monogram',
-    capHeight: iconCapHeight(sizePx),
-    fill: fixed.appIconLetters,
-  });
+  const mark = markSvg({ size: markSizeOnTile(sizePx), fill: fixed.appIconMark });
   const layout = [
     `.field{width:${side};height:${side};display:flex;align-items:center;justify-content:center;background:${fieldGradient()}}`,
     '.field svg{display:block;overflow:visible}',
@@ -41,7 +33,7 @@ export function iconHtml(sizePx: number, css: string): string {
     '<html lang="en"><head><meta charset="utf-8">',
     `<style>${css}\n${layout}</style>`,
     '</head><body>',
-    `<div class="field" data-testid="field">${letters}</div>`,
+    `<div class="field" data-testid="field">${mark}</div>`,
     '</body></html>',
   ].join('\n');
 }

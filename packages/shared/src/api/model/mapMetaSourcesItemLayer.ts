@@ -9,4 +9,6 @@ export const MapMetaSourcesItemLayer = {
   offices: 'offices',
   districts: 'districts',
   mask: 'mask',
+  precincts: 'precincts',
+  labels: 'labels',
 } as const;

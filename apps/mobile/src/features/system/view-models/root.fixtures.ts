@@ -1,3 +1,5 @@
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
+
 import type { RootViewModel } from './root.types';
 import { suspendedContentPolicy } from './suspended.fixtures';
 
@@ -41,6 +43,20 @@ export const rootSignedInPlace = {
   shell: {
     ...rootSignedIn.shell,
     place: { name: 'Fixture County', districtCount: 14, officeCount: 38 },
+  },
+} satisfies RootViewModel;
+
+/** Signed in, with the place, its counts and both unread counts at their longest. */
+export const rootSignedInLongText = {
+  ...rootSignedIn,
+  shell: {
+    ...rootSignedIn.shell,
+    unread: { messages: LONG_NUMBERS.count, activity: LONG_NUMBERS.count },
+    place: {
+      name: LONG_TEXT.placeName,
+      districtCount: LONG_NUMBERS.count,
+      officeCount: LONG_NUMBERS.count,
+    },
   },
 } satisfies RootViewModel;
 

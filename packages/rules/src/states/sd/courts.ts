@@ -314,7 +314,10 @@ function lastDay(
   return { value, citation: value === unrolled ? citation : NEXT_OPEN_DAY };
 }
 
-function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  track: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'signatures' | 'whereToFile'> {
   return {
     track,
     opensOn: null,
@@ -323,9 +326,7 @@ function emptyTrack(track: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: { value: { kind: 'none' }, citation: SD_NO_FEE },
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

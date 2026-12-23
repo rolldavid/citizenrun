@@ -62,6 +62,7 @@ describe('the settings fixtures of the list, profile, issues, account and appear
     expect(namesOf(profileFixtures)).toEqual(
       [
         'profileEdit',
+        'profileEditLongText',
         'profileEditDirty',
         'profileEditSaving',
         'profileEditSaved',
@@ -141,6 +142,7 @@ describe('the settings fixtures of the list, profile, issues, account and appear
     expect(namesOf(accountFixtures)).toEqual(
       [
         'accountWithEmail',
+        'accountLongText',
         'accountNoEmail',
         'accountEmailBounced',
         'accountAddEmailCode',

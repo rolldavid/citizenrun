@@ -118,7 +118,8 @@ special_districts:
         track_set: 'ar_district_conservation'
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

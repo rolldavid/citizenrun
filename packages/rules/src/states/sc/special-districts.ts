@@ -121,9 +121,11 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: due,
       fee: computed({ kind: 'none' }, PETITION_NO_FEE),
-      // One hundred signatures or one percent of the district's registered electors, whichever is
-      // lesser: no signature rule expresses the lesser of the two, so the count is not given.
-      signatures: null,
+      // S.C. Code § 48-9-1220: the lesser of 100 electors or 1% of registered electors (stated cap).
+      signatures: computed(
+        { kind: 'fixed', count: 100 },
+        cite(TITLE_48, 'S.C. Code § 48-9-1220', SIGNATURES.quote),
+      ),
       alternatives: [],
       whereToFile: computed('the county election commission', WHERE_TO_FILE),
       withdrawalDeadline: computed(addDays(contestRef.date, -30), WITHDRAWAL),

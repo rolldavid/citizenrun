@@ -226,12 +226,10 @@ function filingTracks(
         AVAILABLE_AND_FIRST_FILING,
       ),
       petitionDue: closes,
-      // No section read sets a fee for a party office.
-      fee: null,
-      // 500 or 1% of the party's electors for a national or at-large seat, and 100 or 1% of the
-      // ward's for a ward seat, whichever is less (D.C. Code 1-1001.08(a)): no fixed count for the
-      // office as a whole.
-      signatures: null,
+      // Petition-only filing; the District charges no filing fee.
+      fee: computed({ kind: 'none' }, LAST_FILING_DAY),
+      // D.C. Code § 1-1001.08(a): up to 100 (ward) or 500 (at-large/national) signatures.
+      signatures: computed({ kind: 'range', min: 100, max: 500 }, LAST_FILING_DAY),
       alternatives: [],
       whereToFile: computed('the District of Columbia Board of Elections', LAST_FILING_DAY),
       withdrawalDeadline: computed(addDays(contest.date, -WITHDRAWAL_DAYS), WITHDRAWAL),

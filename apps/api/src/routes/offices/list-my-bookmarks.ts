@@ -38,6 +38,7 @@ export const listMyBookmarksRoute = defineRoute({
     'unauthenticated',
     'upgrade_required',
     'rate_limited',
+    'daily_limit_reached',
   ],
 });
 

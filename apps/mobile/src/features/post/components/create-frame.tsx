@@ -14,6 +14,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
 
+import { panesBoxWidth } from './post-panes-frame';
 import { pausedBannerText } from './present-create';
 import { useGuardedClose } from './use-guarded-close';
 import { usePostT } from './use-post-t';
@@ -210,12 +211,13 @@ function DialogFrame({
   const row = useRef<ViewInstance>(null);
   const rest = useStageFocus(vm.stage, row);
   const { reach, onLayout: onBoxLayout } = useReach();
-  // The box is never wider than a canvas of the feed, so its height stays inside the window.
-  const bound: ViewStyle = { maxWidth: layout.canvasWidth };
+  // The box is the one a post's own dialog has, so its height stays inside the window.
+  const widest = panesBoxWidth(layout);
+  const bound: ViewStyle = { maxWidth: widest };
   // A boxed media draws under its box as well: the box gives way until both, and the room under
   // them, stand inside the tallest frame the dialog has.
-  const fits = boxWidthFor(DIALOG_SHARE * layout.height, reach + space.x4) ?? layout.canvasWidth;
-  const boundBoxed: ViewStyle = { maxWidth: Math.min(layout.canvasWidth, fits) };
+  const fits = boxWidthFor(DIALOG_SHARE * layout.height, reach + space.x4) ?? widest;
+  const boundBoxed: ViewStyle = { maxWidth: Math.min(widest, fits) };
   return (
     <Dialog
       open={true}

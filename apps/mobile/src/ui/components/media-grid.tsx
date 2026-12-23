@@ -215,7 +215,7 @@ function PhotoCellView({
     <Pressable
       role="link"
       href={cell.href}
-      {...(hero.enabled ? { onPress: open } : {})}
+      {...(hero.enabled ? { onPressEvent: open } : {})}
       label={cell.alt}
       hover="none"
       feedback="move"

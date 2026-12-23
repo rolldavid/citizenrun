@@ -220,7 +220,8 @@ describe('New York municipal family', () => {
     // § 1139: the felony disqualification (with Public Officers Law § 3 kept beside it); § 1115:
     // no two city or county offices; § 23: council members hold no agency job; §§ 93, 94: the
     // comptroller's investment roles. The statute pass (D-942) gives the mayor and the council
-    // their land-use and tax-rate powers (§§ 197-d, 1516); the public advocate keeps the defaults.
+    // their land-use and tax-rate powers (§§ 197-d, 1516), and the public advocate its Charter
+    // § 24 land-use role.
     const nyc = typeOf('city').offices.filter((e) => e.key.startsWith('nyc-'));
     expect(
       nyc.map((e) => [
@@ -232,7 +233,7 @@ describe('New York municipal family', () => {
     ).toEqual(
       [
         ['nyc-mayor', ['New York City Charter § 1115'], [['zoning-land-use', 2]]],
-        ['nyc-public-advocate', ['New York City Charter § 1115'], []],
+        ['nyc-public-advocate', ['New York City Charter § 1115'], [['zoning-land-use', 2]]],
         [
           'nyc-comptroller',
           ['New York City Charter § 1115'],
@@ -617,6 +618,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['tax-abatements', 2],
   ],
   'nyc-mayor': [['zoning-land-use', 2]],
+  'nyc-public-advocate': [['zoning-land-use', 2]],
   // The wave's own rows, from Charter §§ 93 and 94.
   'nyc-comptroller': [
     ['public-fund-investment', 2],
@@ -640,6 +642,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'syracuse-council': SYRACUSE_LEVY,
   'albany-mayor': CHARTER_MAYOR,
   'albany-treasurer': [['public-fund-investment', 3]],
+  'albany-chief-city-auditor': [['public-fund-investment', 2]],
   'yonkers-mayor': CHARTER_MAYOR,
   ...Object.fromEntries(YONKERS_COUNCIL_KEYS.map((k) => [k, GENERAL_CITY_COUNCIL])),
   'town-supervisor': [
@@ -729,12 +732,16 @@ describe('New York statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The public advocate and Albany's chief city auditor carry no powers; placeholder entries
-    // carry their statutory powers in the template.
-    for (const key of ['nyc-public-advocate', 'albany-chief-city-auditor']) {
-      expect(entry(key).powers, key).toEqual([]);
-    }
-    for (const key of ['syracuse-auditor', 'city-mayor', 'city-council', 'town-council']) {
+    // The public advocate, Albany's chief city auditor, and the placeholder entries carry their
+    // grounded charter/statutory powers in the template.
+    for (const key of [
+      'nyc-public-advocate',
+      'albany-chief-city-auditor',
+      'syracuse-auditor',
+      'city-mayor',
+      'city-council',
+      'town-council',
+    ]) {
       expect(
         entry(key).powers.map((p): PowerRow => [p.power, p.relevance]),
         key,

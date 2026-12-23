@@ -1,4 +1,4 @@
-import { EMAIL_STYLES } from '@citizenrun/shared';
+import { BRAND, EMAIL_STYLES, emailLockup } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { escapeHtml } from './escape.ts';
 import { renderLayout, renderLayoutText } from './layout.ts';
@@ -7,6 +7,8 @@ import { renderLayout, renderLayoutText } from './layout.ts';
 function style(name: keyof typeof EMAIL_STYLES): string {
   return `style="${escapeHtml(EMAIL_STYLES[name])}"`;
 }
+
+const LOCKUP = emailLockup(BRAND.displayName);
 
 describe('the email layout', () => {
   it('a page with a footer and no language is unchanged', () => {
@@ -19,6 +21,7 @@ describe('the email layout', () => {
     expect(page).toBe(
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T &amp; t</title></head>' +
         `<body ${style('body')}><div ${style('container')}>` +
+        LOCKUP +
         `<h1 ${style('heading')}>H</h1>` +
         `<p ${style('paragraph')}>P1</p>` +
         `<p ${style('paragraph')}>P2 &lt;x&gt;</p>` +
@@ -81,6 +84,7 @@ describe('the email layout', () => {
     expect(page).toBe(
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title></head>' +
         `<body ${style('body')}><div ${style('container')}>` +
+        LOCKUP +
         `<h1 ${style('heading')}>H</h1>` +
         `<p ${style('paragraph')}>P1</p>` +
         `<p ${style('paragraph')}><a href="https://app.example.test/a?b=1&amp;c=2" ${style('button')}>Go &amp; see</a></p>` +

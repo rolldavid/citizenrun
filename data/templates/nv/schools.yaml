@@ -198,7 +198,8 @@ government_types:
             source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
             quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
             citation: 'NRS 391.120(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

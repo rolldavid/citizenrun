@@ -268,11 +268,11 @@ describe('Tennessee, the merged template', () => {
       ['state-house', 'tn_state_federal', 'tn_partisan', [['A', 2, 2022]]],
     ]);
     // The county type: the counties family's 17 entries and the courts family's 8 Shelby County
-    // courts; the municipal type's 16 and the counties family's 6 metropolitan county officers; the
+    // courts; the municipal type's 17 and the counties family's 6 metropolitan county officers; the
     // school district type's 2.
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
       ['county', 'county', 25],
-      ['municipality', 'city', 22],
+      ['municipality', 'city', 23],
       ['school-district', 'school_district', 2],
     ]);
     // One placeholder commission entry, with no count (contract gap 5).
@@ -400,9 +400,10 @@ describe('Tennessee, the merged template', () => {
     expect(shelby.filter((r) => r[1] === 'county-commission')).toHaveLength(13);
     expect(shelby.filter((r) => r[1] === 'trial-judge')).toHaveLength(8);
     expect(shelby).toHaveLength(13 + 7 + 4 + 8);
-    // Memphis: no charter read, so the placeholder governing body.
+    // Memphis: no charter read, so the placeholder governing body and placeholder mayor.
     expect(rows(capture('municipal'), MEMPHIS)).toEqual([
       ['Memphis city Governing Body', 'city-council', 1, true],
+      ['Memphis city Mayor', 'mayor', 1, true],
     ]);
     // A special school district on the board placeholder.
     expect(rows(capture('schools'), HUNTINGDON_SCHOOLS)).toEqual([
@@ -543,11 +544,12 @@ describe('Tennessee, the merged template', () => {
       [LYNCHBURG_MOORE, 'Lynchburg, Moore County metropolitan government'],
       [HARTSVILLE_TROUSDALE, 'Hartsville/Trousdale County'],
     ] as const) {
-      // The municipal family's placeholder governing body (no charter read) and the six officers
-      // every county elects but the county executive and legislative body (art. VII, sec. 1).
+      // The municipal family's placeholder governing body and placeholder mayor (no charter read)
+      // and the six officers every county elects but the county executive and legislative body (art. VII, sec. 1).
       expect(rows(r, key), name).toEqual(
         [
           [`${name} Governing Body`, 'city-council', 1, true] as Row,
+          [`${name} Mayor`, 'mayor', 1, true] as Row,
           ...countyOfficers(name).filter((row) => row[1] !== 'county-executive'),
         ].sort(byTitle),
       );

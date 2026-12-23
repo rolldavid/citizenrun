@@ -21,6 +21,7 @@ import { keyCommandFor } from './key-commands';
 import { diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
+import { attachPinchZoom } from './pinch-zoom';
 import { layersAttribute, statusAttributes } from './test-attributes';
 import type {
   MapCamera,
@@ -241,6 +242,11 @@ function presentLayers(map: GlMap, layerIds: readonly string[]): string[] {
   return layerIds.filter((id) => map.getLayer(id) !== undefined);
 }
 
+/** Whether a click is the second or a later one of a double click: the browser counts them in `detail`. */
+function isRepeatClick(event: { detail?: number } | undefined): boolean {
+  return typeof event?.detail === 'number' && event.detail > 1;
+}
+
 /** A pointer event as a hit on the caller's interactive layers, topmost first. */
 function hitOf(map: GlMap, event: MapLibre.MapMouseEvent, layerIds: readonly string[]): MapHit {
   const point: ScreenPoint = { x: event.point.x, y: event.point.y };
@@ -362,6 +368,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   useEffect(() => {
     let cancelled = false;
     let created: GlMap | null = null;
+    let releasePinch: (() => void) | null = null;
     const t = track.current;
     const report = (status: MapStatus): void => {
       if (!cancelled) announce(status);
@@ -444,6 +451,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         return;
       }
 
+      // A trackpad pinch in Safari arrives as gesture events the library does not read: each step
+      // is handed to the library as the wheel event another browser sends, and the page is not zoomed.
+      if (p.focusable) releasePinch = attachPinchZoom(container, map.getCanvasContainer());
+
       const canvas = map.getCanvas();
       if (!p.focusable) {
         canvas.tabIndex = -1;
@@ -472,7 +483,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed');
       });
 
+      // The library fires no click for a press that moved (a drag), so a drag that ends on a pin
+      // selects nothing. The second click of a double click is the library's zoom, not a press.
       map.on('click', (event: MapLibre.MapMouseEvent) => {
+        if (isRepeatClick(event.originalEvent)) return;
         latest.current.onPress?.(hitOf(map, event, latest.current.interactiveLayerIds));
       });
 
@@ -558,6 +572,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
 
     return () => {
       cancelled = true;
+      releasePinch?.();
       created?.remove();
       t.attribution?.release();
       t.surface = null;

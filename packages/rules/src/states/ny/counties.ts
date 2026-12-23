@@ -504,8 +504,8 @@ function designatingTrack(
       primary >= REGULAR_FROM ? REGULAR.signing : DESIGNATING_SIGNING,
     ),
     petitionDue: due,
-    // No filing fee is charged; none is cited, so it is not given.
-    fee: null,
+    // Petition-only filing; New York Election Law charges no filing fee.
+    fee: computed({ kind: 'none' }, due.citation),
     // Election Law § 6-136 caps the count by the office and the county; the section's text was not
     // readable, so the count is not given, except a borough president's (Charter § 1057-b).
     signatures,
@@ -527,6 +527,7 @@ function opportunityTrack(
   office: OfficeRef,
   year: number,
   primary: IsoDate,
+  signatures: Computed<SignatureRule> | null,
   whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
   const due = computed(
@@ -543,8 +544,8 @@ function opportunityTrack(
       primary >= REGULAR_FROM ? OPPORTUNITY_SIGNING : OTB_SIGNING,
     ),
     petitionDue: due,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' }, due.citation),
+    signatures,
     alternatives: [],
     whereToFile,
     withdrawalDeadline: null,
@@ -575,7 +576,7 @@ function independentTrack(
       primary >= REGULAR_FROM ? REGULAR.independentSigning : INDEPENDENT_SIGNING,
     ),
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, due.citation),
     // Five per cent of the last gubernatorial vote in the political unit: a base no signature
     // rule kind expresses, so the count is not given, except a borough president's (Charter
     // § 1057-b).
@@ -598,7 +599,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
   if (contest.kind === 'primary') {
     return [
       designatingTrack(office, year, primary, designatingSignersOf(office), board),
-      opportunityTrack(office, year, primary, board),
+      opportunityTrack(office, year, primary, designatingSignersOf(office), board),
     ];
   }
   if (contest.kind === 'general') {

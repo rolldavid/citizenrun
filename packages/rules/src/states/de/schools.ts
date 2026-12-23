@@ -101,7 +101,7 @@ function noticeOfCandidacy(year: number, holidays: StateHolidays): TrackOut {
     closesTime: computed(HALF_FOUR, FILING_DAY),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, FILING_DAY),
     signatures: computed({ kind: 'none' }, FILING_DAY),
     alternatives: [],
     whereToFile: computed(WHERE, WHERE_TO_FILE),

@@ -149,7 +149,11 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
         >
           <MenuAnchor anchor={anchor} />
           <View style={FILL} testID={USER_TEST_IDS.content} {...noSnippet()}>
-            <ScrollView style={FILL} contentContainerStyle={STATE}>
+            <ScrollView
+              style={FILL}
+              contentContainerStyle={STATE}
+              showsVerticalScrollIndicator={false}
+            >
               {header}
             </ScrollView>
           </View>

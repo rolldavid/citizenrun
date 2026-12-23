@@ -46,7 +46,8 @@ party_committee:
         quote: 'FOR MADISON COUNTY DEMOCRATIC EXECUTIVE COMMITTEE (FEMALE), DISTRICT NO. 4'
         citation: 'Ala. Code § 17-13-45'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -85,7 +86,8 @@ party_committee:
         quote: 'FOR STATE REPUBLICAN EXECUTIVE COMMITTEE, ELMORE COUNTY, PLACE NO. 1'
         citation: 'Ala. Code § 17-13-45'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

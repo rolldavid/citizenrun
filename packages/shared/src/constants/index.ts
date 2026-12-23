@@ -2,3 +2,4 @@ export * from './accounts.ts';
 export * from './geo.ts';
 export * from './restore-key.ts';
 export * from './uploads.ts';
+export * from './visitor.ts';

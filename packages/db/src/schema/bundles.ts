@@ -1,3 +1,4 @@
+import type { TileFilterKeys } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -83,6 +84,8 @@ export const tileVersions = pgTable(
     version: text('version').notNull(),
     bundleId: uuid('bundle_id'),
     status: text('status').notNull().default('warming'),
+    /** The filter keys this version's tiles carry; null for a version whose tiles have none. */
+    filterKeys: jsonb('filter_keys').$type<TileFilterKeys>(),
     activatedAt: timestamp('activated_at', { withTimezone: true, mode: 'date' }),
     retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),

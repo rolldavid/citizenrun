@@ -40,7 +40,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
         quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
         citation: 'MCA § 3-2-204(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17523600
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPREME COURT CHIEF JUSTICE $164,814 $165,212 $184,383 $186,770 $175,000 $175,236 $175,236 $10,422 6.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
     pay_range: null
     benefits: null
     eligibility:
@@ -117,7 +123,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
         quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
         citation: 'MCA § 3-2-204(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17375900
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPREME COURT JUSTICE $162,503 $165,212 $179,312 $186,770 $175,000 $173,759 $173,759 $11,256 6.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
     pay_range: null
     benefits: null
     eligibility:
@@ -194,7 +206,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
         quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
         citation: 'MCA § 3-2-204(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17375900
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPREME COURT JUSTICE $162,503 $165,212 $179,312 $186,770 $175,000 $173,759 $173,759 $11,256 6.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
     pay_range: null
     benefits: null
     eligibility:
@@ -271,7 +289,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
         quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
         citation: 'MCA § 3-2-204(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17375900
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPREME COURT JUSTICE $162,503 $165,212 $179,312 $186,770 $175,000 $173,759 $173,759 $11,256 6.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
     pay_range: null
     benefits: null
     eligibility:
@@ -348,7 +372,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
         quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
         citation: 'MCA § 3-2-204(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17375900
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPREME COURT JUSTICE $162,503 $165,212 $179,312 $186,770 $175,000 $173,759 $173,759 $11,256 6.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
     pay_range: null
     benefits: null
     eligibility:
@@ -425,7 +455,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
         quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
         citation: 'MCA § 3-2-204(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17375900
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPREME COURT JUSTICE $162,503 $165,212 $179,312 $186,770 $175,000 $173,759 $173,759 $11,256 6.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
     pay_range: null
     benefits: null
     eligibility:
@@ -502,7 +538,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0020/section_0040/0030-0020-0020-0040.html'
         quote: 'The supreme court may affirm, reverse, or modify any judgment or order appealed from and may direct the proper judgment or order to be entered or direct a new trial or further proceedings to be had.'
         citation: 'MCA § 3-2-204(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17375900
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SUPREME COURT JUSTICE $162,503 $165,212 $179,312 $186,770 $175,000 $173,759 $173,759 $11,256 6.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
     pay_range: null
     benefits: null
     eligibility:
@@ -584,7 +626,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -666,7 +714,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -748,7 +802,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -830,7 +890,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -912,7 +978,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -994,7 +1066,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1076,7 +1154,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1158,7 +1242,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1240,7 +1330,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1322,7 +1418,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1404,7 +1506,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1486,7 +1594,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1568,7 +1682,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1650,7 +1770,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1732,7 +1858,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1814,7 +1946,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1896,7 +2034,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -1978,7 +2122,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2060,7 +2210,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2142,7 +2298,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2224,7 +2386,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2306,7 +2474,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2388,7 +2562,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2470,7 +2650,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2552,7 +2738,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2634,7 +2826,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2716,7 +2914,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2798,7 +3002,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2880,7 +3090,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2962,7 +3178,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3044,7 +3266,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3126,7 +3354,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3208,7 +3442,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3290,7 +3530,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3372,7 +3618,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3454,7 +3706,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3536,7 +3794,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3618,7 +3882,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3700,7 +3970,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3782,7 +4058,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3864,7 +4146,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3946,7 +4234,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4028,7 +4322,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4110,7 +4410,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4192,7 +4498,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4274,7 +4586,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4356,7 +4674,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4438,7 +4762,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4520,7 +4850,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4602,7 +4938,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4684,7 +5026,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4766,7 +5114,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4848,7 +5202,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
         quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
         citation: 'MCA 70-27-101(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15981300
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5062,7 +5422,8 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
             quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
             citation: 'MCA 70-27-101(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

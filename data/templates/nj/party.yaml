@@ -71,7 +71,8 @@ party_committee:
           source_url: 'https://www.nj.gov/state/dos-statutes-elections-19-01-09.shtml'
           quote: 'the chairman and vice-chairlady of each county committee and the State committeeman and State committeewoman of each of such two political parties, respectively shall meet and jointly, in writing, nominate an equal number of persons, as specified under R.S.19:6-17, residing in the county of such county committee chairman, duly qualified, for member of the county board in and for such county.'
           citation: 'N.J.S.A. 19:6-18'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

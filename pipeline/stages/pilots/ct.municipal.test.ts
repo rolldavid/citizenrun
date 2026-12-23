@@ -331,7 +331,7 @@ describe('Connecticut municipal family', () => {
         });
       expect(Object.fromEntries(rows)).toEqual({
         'Board of assessment appeals member': [['assessment-appeals', 3, 'chap_203.htm']],
-        'Collector of taxes': [],
+        'Collector of taxes': [['property-tax-levy', 1, 'chap_204.htm']],
         'Registrar of voters': [
           ['election-administration', 3, 'chap_146.htm'],
           ['poll-worker-appointments', 3, 'chap_146.htm'],
@@ -584,7 +584,7 @@ const CITED: Record<string, Cited[]> = {
     ],
   ],
   'waterbury-town-clerk': CLERK,
-  'waterbury-city-clerk': [],
+  'waterbury-city-clerk': TOWN_CLERK_POWERS,
   'waterbury-city-sheriff': [],
   'waterbury-aldermen': [
     ['zoning-land-use', 2, WATERBURY_CHARTER, 'Waterbury Charter § 6C-4(f)'],
@@ -596,18 +596,21 @@ const CITED: Record<string, Cited[]> = {
   ],
   'waterbury-registrars': REGISTRAR_POWERS,
   'city-registrars': REGISTRAR_POWERS,
-  'city-legislative-body': [],
+  'city-legislative-body': [
+    ['rent-tenant-rules', 1, CHAP('098'), 'Conn. Gen. Stat. § 7-148b(b)'],
+    ['tax-abatements', 2, CHAP('203'), 'Conn. Gen. Stat. § 12-65b(a)(1)'],
+  ],
   'town-first-selectman': FIRST_SELECTMAN,
   'town-selectmen': SELECTMEN,
   'town-clerk': TOWN_CLERK_POWERS,
   'town-treasurer': TREASURER,
-  'town-tax-collector': [],
+  'town-tax-collector': [['property-tax-levy', 1, CHAP('204'), 'Conn. Gen. Stat. § 12-130(a)']],
   'town-board-of-assessment-appeals': ASSESSMENT_APPEALS,
   'union-first-selectman': FIRST_SELECTMAN,
   'union-selectmen': SELECTMEN,
   'union-clerk': TOWN_CLERK_POWERS,
   'union-treasurer': TREASURER,
-  'union-tax-collector': [],
+  'union-tax-collector': [['property-tax-levy', 1, CHAP('204'), 'Conn. Gen. Stat. § 12-130(a)']],
   'union-board-of-assessment-appeals': ASSESSMENT_APPEALS,
   'town-registrars': TOWN_REGISTRAR_POWERS,
 };
@@ -811,14 +814,13 @@ describe('Connecticut statute pass, municipal', () => {
       ]);
     }
     // A city officer's default investment power is replaced where the entry writes powers (the
-    // Hartford treasurer's charter grants, the registrars' and the town clerk's election duties)
-    // and kept, unquoted, where it writes none (the constables, the city clerk, the city sheriff).
+    // Hartford treasurer's charter grants, the registrars' and the clerks' election duties) and
+    // kept, unquoted, where it writes none (the constables and the city sheriff).
     expect([...(defaults.get('city-officer') ?? new Map<string, number>())]).toEqual([
       ['public-fund-investment', 2],
     ]);
     for (const [unit, title] of [
       [HARTFORD, 'Constable, Hartford city'],
-      [WATERBURY, 'City clerk, Waterbury city'],
       [WATERBURY, 'City sheriff, Waterbury city'],
     ] as const) {
       expect(
@@ -827,14 +829,43 @@ describe('Connecticut statute pass, municipal', () => {
       ).toEqual([['public-fund-investment', 2, null]]);
     }
     expect(
+      powersOf(WATERBURY, 'City clerk, Waterbury city').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'election-administration',
+        1,
+        'the town clerk shall provide a provisional ballot packet to such moderator or moderators.',
+        CHAP('146'),
+      ],
+    ]);
+    expect(
       powersOf(HARTFORD, 'Registrar of voters, Hartford city').some(
         (r) => r.power_id === 'public-fund-investment',
       ),
     ).toBe(false);
-    // The township types have no defaults: the collector of taxes, whose statute grants no power
-    // an id names, has no row; the placeholder legislative body of a city has none either.
+    // The township types have no defaults: the collector of taxes carries its § 12-130(a) tax
+    // collection row; the placeholder legislative body of a city expands with no power rows.
     expect(defaults.get('township-officer')).toBeUndefined();
-    expect(powersOf(ANDOVER, 'Collector of taxes, Andover town')).toEqual([]);
+    expect(
+      powersOf(ANDOVER, 'Collector of taxes, Andover town').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.quote,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        1,
+        'When any community, authorized to raise money by taxation, lays a tax, it shall appoint a collector thereof; and the selectmen of towns, and the committees of other communities, except as otherwise specially provided by law, shall make out and sign rate bills containing the proportion which each individual is to pay according to the assessment list; and any judge of the Superior Court or any justice of the peace, on their application or that of their successors in office, shall issue a warrant for the collection of any sums due on such rate bills.',
+        CHAP('204'),
+      ],
+    ]);
     expect(powersOf(NEW_BRITAIN, 'Legislative body, New Britain city')).toEqual([]);
   });
 

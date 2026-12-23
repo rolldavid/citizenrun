@@ -1,6 +1,7 @@
 import type { DeclarationView, OfficeDetail, RunPlan, RunPlanStep } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { calendarEventsOf } from '../data/calendar-events';
@@ -498,5 +499,90 @@ export const runPlanClaimApproved = (() => {
       filed: false,
     },
     filedSurvey: { open: true, onAnswer: noop },
+  });
+})() satisfies RunPlanViewModel;
+
+// The open plan with every name, place, count and figure at its longest.
+export const runPlanLongText = (() => {
+  const open = openPlan();
+  const { declaration, plan } = open;
+  const whereToFile = `${LONG_TEXT.placeName} Board of Elections, 100 Fixture Street`;
+  const track =
+    plan.track === null
+      ? null
+      : {
+          ...plan.track,
+          feeCents: LONG_NUMBERS.moneyCents,
+          signatures: LONG_NUMBERS.count,
+          whereToFile,
+        };
+  return ready({
+    ...open,
+    ...withPlan({
+      ...plan,
+      track,
+      election:
+        plan.election === null || track === null
+          ? plan.election
+          : { ...plan.election, tracks: [track] },
+      eligibility: {
+        ...plan.eligibility,
+        checks:
+          plan.eligibility.checks?.map((check) =>
+            check.kind === 'residency'
+              ? {
+                  ...check,
+                  value: `resident of ${LONG_TEXT.placeName} for one year before filing`,
+                }
+              : check,
+          ) ?? null,
+      },
+      whereToFile: { ...plan.whereToFile, value: whereToFile },
+      fee: { ...plan.fee, value: LONG_NUMBERS.moneyCents },
+      signatures: {
+        required: { ...plan.signatures.required, value: LONG_NUMBERS.count },
+        rowsPerSheet: 10,
+        sheetsToPrint: Math.ceil(LONG_NUMBERS.count / 10),
+      },
+      petition: {
+        ...plan.petition,
+        required: LONG_NUMBERS.count,
+        collected: LONG_NUMBERS.count,
+      },
+      costToRun: {
+        ...plan.costToRun,
+        filingFeeCents: LONG_NUMBERS.moneyCents,
+        effort:
+          plan.costToRun.effort === null
+            ? null
+            : { ...plan.costToRun.effort, costCents: LONG_NUMBERS.moneyCents },
+        notarizationCents: LONG_NUMBERS.moneyCents,
+      },
+      winNumber: {
+        ...plan.winNumber,
+        votesToWin: LONG_NUMBERS.votes,
+        votesLow: LONG_NUMBERS.votes,
+        votesHigh: LONG_NUMBERS.votes,
+      },
+      trainingLinks: plan.trainingLinks.map((link) => ({ ...link, url: LONG_TEXT.url })),
+    }),
+    declaration: {
+      ...declaration,
+      office: {
+        ...declaration.office,
+        title: LONG_TEXT.officeTitle,
+        jurisdiction: { ...declaration.office.jurisdiction, name: LONG_TEXT.placeName },
+        district: { ...declaration.office.district, name: LONG_TEXT.placeName },
+        filingFeeCents: LONG_NUMBERS.moneyCents,
+        signaturesRequired: LONG_NUMBERS.count,
+        votesToWin: LONG_NUMBERS.votes,
+        votesLow: LONG_NUMBERS.votes,
+        votesHigh: LONG_NUMBERS.votes,
+      },
+      petition:
+        declaration.petition === null
+          ? null
+          : { ...declaration.petition, collected: LONG_NUMBERS.count },
+    },
   });
 })() satisfies RunPlanViewModel;

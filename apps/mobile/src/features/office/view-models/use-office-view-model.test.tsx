@@ -3,6 +3,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { takePendingAction } from '@/lib/pending-action';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
@@ -214,6 +215,11 @@ describe('useOfficeViewModel', () => {
     ]);
     expect(stub.requests.filter((request) => request.method === 'POST')).toEqual([]);
     expect(readyOf(hook.result.current).fieldReport).toBeNull();
+    expect(takePendingAction()?.action).toEqual({
+      kind: 'follow_office',
+      officeId: OFFICE.id,
+      slug: OFFICE.slug,
+    });
   });
 
   it('follow is optimistic and rolls back', async () => {
@@ -782,15 +788,17 @@ describe('useOfficeViewModel on a public page', () => {
     const hook = await loaded();
     const { actions } = readyOf(hook.result.current);
 
-    act(() => {
-      actions.onRun();
-    });
-    act(() => {
-      actions.onToggleFollow();
-    });
-    act(() => {
-      actions.onToggleBookmark();
-    });
+    const presses = [
+      [actions.onRun, 'run'],
+      [actions.onToggleFollow, 'follow_office'],
+      [actions.onToggleBookmark, 'bookmark_office'],
+    ] as const;
+    for (const [press, kind] of presses) {
+      act(() => {
+        press();
+      });
+      expect(takePendingAction()?.action.kind).toBe(kind);
+    }
 
     expect(routerCalls).toHaveLength(3);
     for (const call of routerCalls) {
