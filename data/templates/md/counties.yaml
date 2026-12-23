@@ -3472,7 +3472,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcp&section=15-102&enactments=false'
             quote: 'Subject to Title 14 of this article, a State’s Attorney shall, in the county served by the State’s Attorney, prosecute and defend on the part of the State all cases in which the State may be interested.'
             citation: 'Md. Code, Criminal Procedure § 15-102'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3514,7 +3515,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=13-208&enactments=false'
             quote: 'Transfer tax on an instrument of writing that is taxable under this subtitle shall be paid to the clerk of the circuit court where the instrument of writing is recorded or to the Department.'
             citation: 'Md. Code, Tax-Property § 13-208(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3556,7 +3558,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-208&enactments=false'
             quote: 'The register shall appoint deputies and clerks required for the efficient operation of the register’s office. (2) Appointments and compensation of deputies and clerks shall be approved by the Comptroller.'
             citation: 'Md. Code, Estates and Trusts § 2-208(b)(1)–(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3670,7 +3673,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcp&section=15-102&enactments=false'
             quote: 'Subject to Title 14 of this article, a State’s Attorney shall, in the county served by the State’s Attorney, prosecute and defend on the part of the State all cases in which the State may be interested.'
             citation: 'Md. Code, Criminal Procedure § 15-102'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3715,7 +3719,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=13-208&enactments=false'
             quote: 'Transfer tax on an instrument of writing that is taxable under this subtitle shall be paid to the clerk of the circuit court where the instrument of writing is recorded or to the Department.'
             citation: 'Md. Code, Tax-Property § 13-208(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -3760,7 +3765,8 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-208&enactments=false'
             quote: 'The register shall appoint deputies and clerks required for the efficient operation of the register’s office. (2) Appointments and compensation of deputies and clerks shall be approved by the Comptroller.'
             citation: 'Md. Code, Estates and Trusts § 2-208(b)(1)–(2)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

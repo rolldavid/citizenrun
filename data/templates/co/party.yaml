@@ -69,7 +69,8 @@ party_committee:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'to organize by selecting a chairperson, a vice-chairperson, and a secretary and any other officers provided for in the county rules'
           citation: 'C.R.S. 1-3-103(1)(b)–(c), county central committee'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -121,7 +122,8 @@ party_committee:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'Assemblies of the major political parties may make assembly designations of candidates for nomination on the primary election ballot.'
           citation: 'C.R.S. § 1-4-601(1)(a)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

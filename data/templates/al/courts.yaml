@@ -37,7 +37,12 @@ statewide:
       source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
       quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
       citation: Ala. Code § 17-13-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The supreme court shall be the highest court of the state and shall consist of one chief justice and such number of associate justices as may be prescribed by law. (b) The supreme court shall have original jurisdiction (1) of cases and controversies as provided by this Constitution, (2) to issue such remedial writs or orders as may be necessary to give it general supervision and control of courts of inferior jurisdiction, and (3) to answer questions of state law certified by a court of the United States. (c) The supreme court shall have such appellate jurisdiction as may be provided by law.'
+        citation: 'Ala. Const. § 140'
     pay: null
     pay_range: null
     benefits: null
@@ -110,7 +115,12 @@ statewide:
       source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
       quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
       citation: Ala. Code § 17-13-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The supreme court shall be the highest court of the state and shall consist of one chief justice and such number of associate justices as may be prescribed by law. (b) The supreme court shall have original jurisdiction (1) of cases and controversies as provided by this Constitution, (2) to issue such remedial writs or orders as may be necessary to give it general supervision and control of courts of inferior jurisdiction, and (3) to answer questions of state law certified by a court of the United States. (c) The supreme court shall have such appellate jurisdiction as may be provided by law.'
+        citation: 'Ala. Const. § 140'
     pay: null
     pay_range: null
     benefits: null
@@ -179,7 +189,12 @@ statewide:
       source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
       quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
       citation: Ala. Code § 17-13-5(a)
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The court of criminal appeals shall consist of such number of judges as may be provided by law and shall exercise appellate jurisdiction under such terms and conditions as shall be provided by law and by rules of the supreme court.'
+        citation: 'Ala. Const. § 141(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -248,7 +263,12 @@ statewide:
       source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
       quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
       citation: Ala. Code § 17-13-5(a)
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/lsa/proposed-constitution/2022-constitution-statewide.pdf'
+        quote: 'The court of civil appeals shall consist of such number of judges as may be provided by law and shall exercise appellate jurisdiction under such terms and conditions as shall be provided by law and by rules of the supreme court.'
+        citation: 'Ala. Const. § 141(b)'
     pay: null
     pay_range: null
     benefits: null

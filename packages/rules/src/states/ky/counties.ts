@@ -280,7 +280,6 @@ const INDEPENDENT_SIGNERS = cite(
 const DIVISION_KEYS: ReadonlySet<string> = new Set(['magistrates', 'constables']);
 
 const NO_TRACK_FIELDS = {
-  signatures: null,
   alternatives: [],
   withdrawalDeadline: null,
 } as const;

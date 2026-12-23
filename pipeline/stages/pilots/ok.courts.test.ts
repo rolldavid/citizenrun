@@ -286,7 +286,20 @@ describe('Oklahoma courts fragment', () => {
       } else {
         expect(e.retention, e.key).toBeNull();
         expect(e.term_years?.value, e.key).toBe(4);
-        expect(e.pay, e.key).toBeNull();
+        if (e.key === 'associate-district-judge') {
+          expect(e.pay, e.key).toBeNull();
+        } else {
+          expect(e.pay, e.key).toEqual({
+            kind: 'salary',
+            amount_cents: 16770300,
+            period: 'year',
+            citation:
+              '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.',
+            quote:
+              '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);',
+            source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656',
+          });
+        }
       }
       expect(e.term_start?.value, e.key).toEqual({
         month: 1,
@@ -641,19 +654,32 @@ describe('Oklahoma statute pass, court', () => {
       ['bail-and-sentencing', 3],
       ['housing-court', 2],
     ]);
-    // The Court of Civil Appeals decides the cases the Supreme Court assigns it (20 O.S. § 30.1):
-    // the type has no default and no section read grants a power of the list, so no rows.
+    // The Court of Civil Appeals carries 20 O.S. § 30.1 (assessment-appeals, relevance 2), for
+    // civil appeals assigned by the Supreme Court; the type has no national default.
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    const civilPower = {
+      power: 'assessment-appeals',
+      relevance: 2,
+      citation: '20 O.S. § 30.1',
+      source_url: TITLE(20),
+      quote:
+        'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.',
+    };
     const civil = courtEntries().filter((e) => e.key.startsWith('court-of-civil-appeals-judge-'));
     expect(civil).toHaveLength(12);
     for (const entry of civil) {
-      expect(entry.powers, entry.key).toEqual([]);
+      expect(entry.powers, entry.key).toEqual([civilPower]);
     }
     for (const title of [
       'Judge of the Court of Civil Appeals, District 1, Office 1',
       'Judge of the Court of Civil Appeals, District 6, Office 2',
     ]) {
-      expect(powersOf(STATE, title), title).toEqual([]);
+      expect(
+        powersOf(STATE, title).map((r) => [r.power_id, r.relevance, r.source_url, r.quote]),
+        title,
+      ).toEqual([
+        [civilPower.power, civilPower.relevance, civilPower.source_url, civilPower.quote],
+      ]);
     }
   });
 

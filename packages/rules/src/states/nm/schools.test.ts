@@ -214,7 +214,7 @@ describe('NM school and education rules', () => {
     expect(weekdayOf('2025-08-26')).toBe(TUESDAY);
     expect(nonpartisan?.closesTime?.value).toBe('17:00');
     expect(nonpartisan?.closesOn.citation.citation).toBe('NMSA 1978, § 1-22-7(A)');
-    expect(nonpartisan?.fee).toBeNull();
+    expect(nonpartisan?.fee?.value).toEqual({ kind: 'none' });
     expect(nonpartisan?.signatures).toBeNull();
     expect(nonpartisan?.whereToFile?.value).toBe(
       'the county clerk of the county in which the candidate resides',

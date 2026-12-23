@@ -688,12 +688,20 @@ describe('Vermont statute pass, merged', () => {
         SECTION('17/051/02534'),
       ],
     ]);
-    // § 2658: the moderator declares the votes except where the Australian ballot is used, so a
-    // floor town's moderator has the row and an Australian-ballot town's has none.
+    // § 2658: the moderator presides over municipal meetings and declares votes except where the
+    // Australian ballot is used; both floor and Australian-ballot town moderators carry the quoted
+    // row at relevance 1.
     expect(cited('municipal', JAMAICA_TOWN, 'Town moderator, Jamaica town')).toEqual([
       ['election-administration', 1, SECTION('17/055/02658')],
     ]);
-    expect(powersOf('municipal', BRATTLEBORO_TOWN, 'Town moderator, Brattleboro town')).toEqual([]);
+    expect(powersOf('municipal', BRATTLEBORO_TOWN, 'Town moderator, Brattleboro town')).toEqual([
+      [
+        'election-administration',
+        1,
+        'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.',
+        SECTION('17/055/02658'),
+      ],
+    ]);
     // Town officers' pay is the town's vote, or the selectboard's (24 V.S.A. §§ 932, 933).
     const town = family('municipal').template.template.government_types.find(
       (t) => t.kind === 'township',

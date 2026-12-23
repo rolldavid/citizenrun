@@ -51,8 +51,14 @@ party_committee:
         source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec1.html
         quote: '"Municipal committee" means a city, town or ward committee of a political party.'
         citation: 21-A M.R.S. §1(25)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec363.html'
+          quote: 'The committee shall choose a qualified person to fill the vacancy. The secretary of the committee shall immediately deliver a certificate to the Secretary of State containing the name of the person chosen'
+          citation: '21-A M.R.S. § 363(2)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []
@@ -85,8 +91,14 @@ party_committee:
         source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec321.html
         quote: Elect a county committee for each county from persons nominated at municipal caucuses held in the county, unless party rules provide for county committee members to be elected directly by their respective municipalities.
         citation: 21-A M.R.S. §321(2)(F)
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec363.html'
+          quote: 'The committee shall choose a qualified person to fill the vacancy. The secretary of the committee shall immediately deliver a certificate to the Secretary of State containing the name of the person chosen'
+          citation: '21-A M.R.S. § 363(2)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

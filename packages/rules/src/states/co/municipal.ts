@@ -175,7 +175,7 @@ const petition2018: PetitionRule = (contest, holidays, signatures) => {
     closesTime: null,
     petitionOpens: computed(opens, CIRCULATE),
     petitionDue: dueOn,
-    fee: null,
+    fee: computed({ kind: 'none' }, FILE_BY),
     signatures,
     alternatives: [],
     whereToFile: computed('the clerk', FILE_BY),

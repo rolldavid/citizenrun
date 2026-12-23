@@ -1,4 +1,5 @@
 import { VT_CLERKS_TREASURERS } from './vt-clerks.ts';
+import { VT_SAS_STATES_ATTORNEYS } from './vt-sas-states-attorneys.ts';
 import { vtBooks } from './vt-towns.ts';
 import { VT_MUNICIPAL_WEBSITES } from './vt-websites.ts';
 import { Readable } from 'node:stream';
@@ -249,7 +250,12 @@ describe('Vermont justice register', () => {
     const reads = await LOCAL_ROSTERS.directories(
       { ...ctx, log: { ...ctx.log, warn } },
       'VT',
-      new Set([...vtBooks.map((b) => b.key), VT_CLERKS_TREASURERS.key, VT_MUNICIPAL_WEBSITES.key]),
+      new Set([
+        ...vtBooks.map((b) => b.key),
+        VT_CLERKS_TREASURERS.key,
+        VT_MUNICIPAL_WEBSITES.key,
+        VT_SAS_STATES_ATTORNEYS.key,
+      ]),
     );
     expect(reads).toEqual([{ kind: 'format', directory: VT_JP, url: VT_JP_URL }]);
     expect(warn).toHaveBeenCalledWith(

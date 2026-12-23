@@ -854,7 +854,8 @@ describe('Oklahoma statute pass, merged', () => {
       powersOf('counties', OKLAHOMA_COUNTY, 'Oklahoma County Associate District Judge'),
     ).toEqual(DISTRICT_COURT);
     // Const. art. IX, § 20 and 68 O.S. § 2880.1(C), 2; 21 O.S. § 701.13(A), 2; the Court of
-    // Civil Appeals decides what the Supreme Court assigns it (20 O.S. § 30.1): none.
+    // Civil Appeals decides civil cases assigned by the Supreme Court (20 O.S. § 30.1):
+    // assessment-appeals, relevance 2.
     expect(
       powersOf('statewide', STATE, 'Justice of the Supreme Court, District 1').map((r) => [
         r[0],
@@ -872,6 +873,13 @@ describe('Oklahoma statute pass, merged', () => {
     ).toEqual([['bail-and-sentencing', 2]]);
     expect(
       powersOf('statewide', STATE, 'Judge of the Court of Civil Appeals, District 1, Office 1'),
-    ).toEqual([]);
+    ).toEqual([
+      [
+        'assessment-appeals',
+        2,
+        'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.',
+        `${BARE_TITLES}os20.pdf`,
+      ],
+    ]);
   });
 });

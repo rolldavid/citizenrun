@@ -631,8 +631,9 @@ describe('Missouri statute pass, school', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // RSMo 162.581.3: "No compensation shall be paid to the members of the board" of the
-    // metropolitan district; no section read fixes the pay of another board or a ceiling (O-C).
+    // RSMo 162.581.3 and 162.013: school district boards (metropolitan, seven-director, and
+    // special school districts) serve without compensation; community college trustees' pay is
+    // local. No ceiling is stored.
     expect(mergedEntry('school-district', 'board-of-education-st-louis-city').pay).toMatchObject({
       kind: 'none',
       amount_cents: 0,
@@ -661,8 +662,16 @@ describe('Missouri statute pass, school', () => {
         citation: 'RSMo § 162.013',
       });
     }
-    expect(mergedEntry('community-college-district', 'board-of-trustees').pay).toBeNull();
-    expect(mergedEntry('special-school-district', 'special-board-of-education').pay).toBeNull();
+    expect(mergedEntry('community-college-district', 'board-of-trustees').pay).toEqual({
+      local: true,
+    });
+    expect(mergedEntry('special-school-district', 'special-board-of-education').pay).toMatchObject({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: `${RSMO}162.013`,
+      citation: 'RSMo § 162.013',
+    });
     const leesSummit = officeTitled(
       mergedMetro,
       "Lee's Summit R-VII School District Board of Education",

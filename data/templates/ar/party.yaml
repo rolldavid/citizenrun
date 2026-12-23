@@ -51,7 +51,8 @@ party_committee:
         quote: 'A member of the county board is not disqualified from serving on the county board by merely appearing on the ballot as a candidate for a position in his or her political party (i.e., a county committeeman).'
         citation: 'Ark. Code § 7-4-109(a)(2), (3)'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility: []

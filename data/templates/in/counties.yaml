@@ -479,7 +479,12 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/recorder/'
+            quote: 'The primary duty of the county recorder is to record instruments submitted for recording after ensuring that each instrument presented meets essential requirements. Each instrument must be entered into the Entry Book and properly indexed for future retrieval.'
+            citation: 'Indiana State Board of Accounts, County Recorder (IC 36-2-11)'
         pay:
           local: true
         pay_range: null
@@ -676,7 +681,12 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://www.in.gov/ctb/guidebook'
+            quote: 'improve the quality and efficiency of death investigations and the operation of the office of the Coroner.'
+            citation: 'Indiana State Coroners Training Board, Guidebook for Indiana Coroners (IC 36-2-14)'
         pay:
           local: true
         pay_range: null
@@ -939,7 +949,12 @@ government_types:
             quote: 'The prosecutor of a judicial circuit in Indiana must conduct all prosecutions for felonies, misdemeanors, and infractions and perform all other duties required by law, IC 33-39-1-5.'
             citation: 'IC 33-39-1-5'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 11010800
+          max_cents: 18351300
+          source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+          quote: 'Prosecutor - Full-time ,168 ,513 Prosecutor - Part-time @ .66 ,591 ,119 Prosecutor - Part-time @ .6 ,901 ,108'
+          citation: 'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney salary range (60% part-time to full-time)'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -999,7 +1014,12 @@ government_types:
             quote: 'The prosecutor of a judicial circuit in Indiana must conduct all prosecutions for felonies, misdemeanors, and infractions and perform all other duties required by law, IC 33-39-1-5.'
             citation: 'IC 33-39-1-5'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 11010800
+          max_cents: 18351300
+          source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+          quote: 'Prosecutor - Full-time ,168 ,513 Prosecutor - Part-time @ .66 ,591 ,119 Prosecutor - Part-time @ .6 ,901 ,108'
+          citation: 'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, prosecuting attorney salary range (60% part-time to full-time)'
         benefits: null
         eligibility:
           - kind: 'other'
@@ -1137,7 +1157,12 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/recorder/'
+            quote: 'The primary duty of the county recorder is to record instruments submitted for recording after ensuring that each instrument presented meets essential requirements. Each instrument must be entered into the Entry Book and properly indexed for future retrieval.'
+            citation: 'Indiana State Board of Accounts, County Recorder (IC 36-2-11)'
         pay:
           local: true
         pay_range: null
@@ -1343,7 +1368,12 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
-        powers: []
+        powers:
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://www.in.gov/ctb/guidebook'
+            quote: 'improve the quality and efficiency of death investigations and the operation of the office of the Coroner.'
+            citation: 'Indiana State Coroners Training Board, Guidebook for Indiana Coroners (IC 36-2-14)'
         pay:
           local: true
         pay_range: null
@@ -1614,7 +1644,13 @@ government_types:
             source_url: 'https://www.in.gov/sboa/WebReports/B38184.pdf'
             quote: 'The prosecutor of a judicial circuit in Indiana must conduct all prosecutions for felonies, misdemeanors, and infractions and perform all other duties required by law, IC 33-39-1-5.'
             citation: 'IC 33-39-1-5'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 18351300
+          period: 'year'
+          source_url: 'https://www.in.gov/dA/d6aeeba643/CJ-letter-to-SBA-MAR-2024-03.05.24-FINAL.pdf?language_id=1'
+          quote: 'Prosecutor - Full-time ,168 ,513'
+          citation: 'Chief Justice of Indiana letter to State Budget Agency (March 5, 2024), IC 33-39-6-5, full-time prosecuting attorney annual salary'
         pay_range: null
         benefits: null
         eligibility:

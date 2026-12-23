@@ -157,7 +157,11 @@ describe('Alabama party family', () => {
       ]).toEqual(['at_large', null, null, null, null, []]);
       expect(office.office_type).toBe('party-committee');
       expect([office.term_years, office.term_start]).toEqual([null, null]);
-      expect([office.pay, office.pay_range, office.benefits]).toEqual([null, null, null]);
+      expect([office.pay, office.pay_range, office.benefits]).toEqual([
+        { local: true },
+        null,
+        null,
+      ]);
       expect(office.partisan?.value).toBe(true);
       expect(office.partisan?.source_url).toMatch(
         /^https:\/\/www\.sos\.alabama\.gov\/sites\/default\/files\/sample-ballots\/2026\/pri\//,

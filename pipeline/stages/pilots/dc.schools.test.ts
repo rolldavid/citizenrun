@@ -385,11 +385,20 @@ describe('District of Columbia statute pass, school', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // § 1-611.10(a) gives each member $20,000 in 2024 and raises it each later year by the prior
-    // year's Washington-area consumer price index; no section read states the current year's
-    // amount, so no pay and no maximum is written and every pay column stays empty.
+    // § 1-611.10(a) sets a 2024 statutory base annual salary of $20,000 for each member, adjusted
+    // annually by CPI-U, with no pay ceiling.
+    const SBOE_PAY = {
+      kind: 'salary',
+      amount_cents: 2_000_000,
+      period: 'year',
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-611.10',
+      quote:
+        'Notwithstanding any other provision of law, each member of the State Board of Education ("SBOE") shall, in 2024, receive an annual salary of $20,000; except, the President of the SBOE shall, in 2024, receive an annual salary of $21,000. In each subsequent year, the annual salary of each member and the President of the SBOE shall be increased by a percentage equal to the percentage by which the Consumer Price Index for All Urban Consumers for the Washington-Arlington-Alexandria, DC-MD-VA-WV Metropolitan Statistical Area',
+      citation:
+        'D.C. Code § 1-611.10(a) (2024 statutory base of $20,000, adjusted annually by CPI-U)',
+    };
     for (const key of SBOE_KEYS) {
-      expect(entry(key).pay, key).toBeNull();
+      expect(entry(key).pay, key).toEqual(SBOE_PAY);
       expect(entry(key).pay_range, key).toBeNull();
     }
     for (const office of boardOffices()) {
@@ -402,7 +411,7 @@ describe('District of Columbia statute pass, school', () => {
           office.pay_max_period,
         ],
         office.title,
-      ).toEqual([null, null, null, null, null]);
+      ).toEqual(['salary', 2_000_000, 'year', null, null]);
     }
   });
 

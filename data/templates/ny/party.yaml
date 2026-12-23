@@ -66,8 +66,14 @@ party_committee:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN1-104/'
         quote: 'The terms "primary" or "primary election" mean only the mandated election at which enrolled members of a party may vote for the purpose of nominating party candidates and electing party officers.'
         citation: 'N.Y. Election Law § 1-104(9)'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN2-112/'
+          quote: 'Every committee shall meet and organize by electing a chairman, a secretary, a treasurer and such other officers as they may pursuant to their rules.'
+          citation: 'N.Y. Election Law § 2-112(1)'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

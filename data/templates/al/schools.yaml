@@ -699,7 +699,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-8'
             quote: 'The general administration and supervision of the public schools of the educational interests of each county, with the exception of cities having a city board of education, shall be vested in the county board of education;'
             citation: 'Code of Ala. 1975, § 16-8-8'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -774,7 +775,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -848,7 +850,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -918,7 +921,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -988,7 +992,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1058,7 +1063,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1128,7 +1134,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1198,7 +1205,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1268,7 +1276,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1338,7 +1347,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1408,7 +1418,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1478,7 +1489,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1548,7 +1560,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1618,7 +1631,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1688,7 +1702,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1758,7 +1773,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1828,7 +1844,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1898,7 +1915,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1968,7 +1986,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2038,7 +2057,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2108,7 +2128,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2178,7 +2199,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2248,7 +2270,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2318,7 +2341,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2388,7 +2412,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2458,7 +2483,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2528,7 +2554,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2598,7 +2625,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2668,7 +2696,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2738,7 +2767,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2808,7 +2838,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2878,7 +2909,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2948,7 +2980,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3018,7 +3051,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3088,7 +3122,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3158,7 +3193,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3228,7 +3264,8 @@ government_types:
             source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-21'
             quote: 'Subject to the rules and regulations of the State Board of Education, the county superintendent of education shall prescribe courses of study for the schools of the county and submit the same for approval and adoption by the county board of education.'
             citation: 'Code of Ala. 1975, § 16-9-21'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

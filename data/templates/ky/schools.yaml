@@ -87,7 +87,8 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
             quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
             citation: 'KRS 160.290(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -191,7 +192,8 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
             quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
             citation: 'KRS 160.290(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -301,7 +303,8 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
             quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
             citation: 'KRS 160.290(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -413,7 +416,8 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
             quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
             citation: 'KRS 160.290(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -525,7 +529,8 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
             quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
             citation: 'KRS 160.290(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -637,7 +642,8 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
             quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
             citation: 'KRS 160.290(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -749,7 +755,8 @@ government_types:
             source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3700'
             quote: 'Each board shall exercise generally all powers prescribed by law in the administration of its public school system, appoint the superintendent of schools, and fix the compensation of employees.'
             citation: 'KRS 160.290(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -663,7 +663,8 @@ special_districts:
             source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
             quote: (a) The board shall designate one or more banks inside or outside of the district to serve as the depository for district money.
             citation: Tex. Local Gov't Code § 326.066(a)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

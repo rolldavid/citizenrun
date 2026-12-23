@@ -610,9 +610,25 @@ describe('Wyoming statute pass, municipal', () => {
         ['zoning-land-use', 2],
       ]);
     }
-    // The first class city on the default keeps its placeholder council, which takes no power row
-    // (PIPE-expand step 2), and its entry writes none.
-    expect(mergedEntry('city-council').powers).toEqual([]);
+    // The first class city on the default keeps its placeholder council, which takes no expanded
+    // power row (PIPE-expand step 2), while its template entry carries the seven statutory
+    // municipal governing-body powers (Titles 15 and 27).
+    expect(
+      mergedEntry('city-council').powers.map((p): Cited => [
+        p.power,
+        p.relevance,
+        p.source_url.replace(/^.*title(\d+)\.pdf$/, '$1'),
+        p.citation,
+      ]),
+    ).toEqual([
+      ['zoning-land-use', 3, '15', 'W.S. 15-1-601(b)'],
+      ['building-energy-codes', 2, '15', 'W.S. 15-1-103(a)(xxv)'],
+      ['police-jail-budget', 2, '15', 'W.S. 15-1-103(a)(xxxiv)'],
+      ['public-health-programs', 2, '15', 'W.S. 15-1-103(a)(xxix)'],
+      ['local-transport-funding', 2, '15', 'W.S. 15-1-103(a)(xi)'],
+      ['public-employee-bargaining', 2, '27', 'W.S. 27-10-104'],
+      ['water-supply-rates', 2, '15', 'W.S. 15-7-101(a)(ii)'],
+    ]);
     expect(powersOf(GILLETTE, 'Gillette city Council')).toEqual([]);
   });
 

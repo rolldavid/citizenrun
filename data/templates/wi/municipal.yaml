@@ -128,7 +128,12 @@ government_types:
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/5/ii/60
           quote: No party designation shall appear on the official ballot for city offices.
           citation: Wis. Stat. 5.60(3)(am)
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/62.23'
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the council may regulate and restrict by ordinance, subject to par. (hm), the height, number of stories and size of buildings and other structures'
+            citation: 'Wis. Stat. § 62.23(7)(am)'
         pay:
           local: true
         pay_range: null

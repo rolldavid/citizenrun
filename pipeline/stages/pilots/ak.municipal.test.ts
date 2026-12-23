@@ -398,12 +398,13 @@ describe('Alaska statute pass, municipal', () => {
     'first-class-city-council': GENERAL_LAW,
     'second-class-city-council-a-k': SECOND_CLASS,
     'second-class-city-council-l-z': SECOND_CLASS,
-    // Each home rule charter grants its mayor's powers, and none was read; a placeholder body takes
-    // no power row (PIPE-expand step 2).
+    // Each home rule charter grants its mayor's powers, and none was read; the placeholder body
+    // carries the general statutes AS 29.10.200 applies to every city (its placeholder office
+    // still expands with no power rows, PIPE-expand step 2).
     'fairbanks-mayor': [],
     'sitka-mayor': [],
     'home-rule-mayor': [],
-    'city-governing-body': [],
+    'city-governing-body': [LEVY_FIRST, ABATE, BUILDING, UTILITY, BARGAIN, CAMPAIGN],
   };
 
   let merged: PilotRun;

@@ -62,7 +62,8 @@ party_committee:
         quote: "If a political party chooses to organize by precinct, the party in each voting precinct of this state is entitled to elect one precinct committeeman for each two hundred fifty votes, or majority of a fraction thereof, cast for the party's presidential electors, governor, attorney general, or secretary of state in the precinct in the last general election."
         citation: 'N.D.C.C. § 16.1-03-03'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

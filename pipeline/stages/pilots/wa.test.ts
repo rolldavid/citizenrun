@@ -456,12 +456,21 @@ describe('WA legislature and statewide offices', () => {
       ).toEqual(['salary', LEGISLATOR_PAY, 'year', LEGISLATOR_PAY]);
       expect(office.field_meta['pay_annual_cents']?.source_url).toBe(COMMISSION_SCHEDULE);
     }
-    // The superior courts stand in the state's jurisdiction on their county unions; no pay source
-    // was read for them, so their pay is not known yet.
+    // Superior court judges sit in the state's jurisdiction on their county unions; RCW 43.03.012(3)(d)
+    // sets their annual salary at $244,631 effective July 1, 2026.
     const courts = officesOf(run, 'state:WA').filter((o) => o.office_type_id === 'trial-judge');
     expect(courts.length).toBeGreaterThan(0);
     for (const office of courts) {
-      expect([office.pay_kind, office.pay_annual_cents], office.title).toEqual([null, null]);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        office.title,
+      ).toEqual(['salary', 24463100, 'year', 24463100]);
+      expect(office.field_meta['pay_annual_cents']?.source_url, office.title).toBe(
+        'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012',
+      );
+      expect(office.field_meta['pay_annual_cents']?.rule_citation, office.title).toBe(
+        'RCW 43.03.012(3)(d)',
+      );
     }
     const statewide = officesOf(run, 'state:WA').filter((o) => o.office_type_id !== 'trial-judge');
     expect(statewide.map((o) => o.title).sort()).toEqual(Object.keys(STATEWIDE_PAY).sort());
@@ -557,6 +566,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'county-assessor': ['property-assessment'], // RCW 84.41.030
   'county-auditor': ['election-administration'], // RCW 29A.04.216
+  'county-clerk': ['public-fund-investment'], // RCW 36.48.090
+  'county-coroner': ['jail-and-patrol', 'public-health-programs'], // RCW 36.24.010, 36.24.020
   'county-prosecuting-attorney': ['charging-decisions'], // RCW 36.27.020
   'county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
   'county-treasurer': ['public-fund-investment'], // RCW 36.29.020

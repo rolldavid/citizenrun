@@ -198,7 +198,10 @@ const WINDOW_VERSIONS: readonly Versioned<(election: IsoDate) => Window>[] = [
   { validFrom: CH_113_FROM, validTo: null, rule: window2025 },
 ];
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function emptyTrack(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -206,10 +209,7 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -256,6 +256,7 @@ function writeInTrack(contest: ContestRef): TrackOut | null {
   return {
     ...emptyTrack('write_in', computed(nthFridayBefore(contest.date, 9), WRITE_IN_2025)),
     closesTime: computed('17:00', WRITE_IN_2025),
+    fee: computed({ kind: 'none' }, WRITE_IN_2025),
     signatures: computed({ kind: 'none' }, WRITE_IN_2025),
     whereToFile: computed('the clerk of the political subdivision', WRITE_IN_2025),
     withdrawalDeadline: computed(nthFridayBefore(contest.date, 9), WITHDRAWAL_2025),

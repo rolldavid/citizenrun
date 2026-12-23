@@ -293,7 +293,8 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
     petitionOpens: null,
     // The nominating petition is itself the filing (PIPE-rules-api).
     petitionDue: closes,
-    fee: null,
+    // Petition-only filing under Idaho Code § 34-1404; no statutory fee.
+    fee: computed({ kind: 'none' }, rule.window),
     signatures: computed({ kind: 'fixed', count: 5 }, SIGNATURES),
     alternatives: [],
     whereToFile: selectVersion(WHERE_TO_FILE, election),
@@ -306,7 +307,7 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
     closesTime: computed('17:00', rule.writeIn),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, rule.writeIn),
     signatures: computed({ kind: 'none' }, rule.writeIn),
     alternatives: [],
     whereToFile: computed('the clerk of the political subdivision', rule.writeIn),

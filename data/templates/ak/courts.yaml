@@ -37,7 +37,12 @@ statewide:
       source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.15.010&secEnd=15.15.070'
       quote: 'A nonpartisan ballot shall be designed for each judicial district in which a justice or judge is seeking retention in office.'
       citation: 'AS 15.15.030(10)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=22.05.010&secEnd=22.05.200'
+        quote: 'The supreme court has final appellate jurisdiction in all actions and proceedings.'
+        citation: 'AS 22.05.010(a)'
     pay: null
     pay_range: null
     benefits: null

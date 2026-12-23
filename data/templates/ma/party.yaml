@@ -67,8 +67,14 @@ party_committee:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
         quote: 'Each political party shall, in every ward and town, elect at the presidential primaries a ward or town committee from among the members of the party'
         citation: 'M.G.L. c. 52, § 2'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section4'
+          quote: 'Each city, ward and town committee shall within ten days after the thirtieth day next following the election of its members, meet and organize by the choice of a chairman, a secretary, a treasurer and such other officers as it may decide to elect'
+          citation: 'M.G.L. c. 52, § 4'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

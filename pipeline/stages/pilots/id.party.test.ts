@@ -164,7 +164,7 @@ describe('Idaho party family', () => {
         'id_party_primary',
         'id_party_precinct_committee',
         true,
-        null,
+        { local: true },
         false,
       ],
     ]);

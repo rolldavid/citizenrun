@@ -48,7 +48,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
         quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24233300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate justice rate; Chief Justice $261,333)'
     pay_range: null
     benefits: null
     eligibility:
@@ -120,7 +126,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
         quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24233300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate justice rate; Chief Justice $261,333)'
     pay_range: null
     benefits: null
     eligibility:
@@ -167,7 +179,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
         quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24233300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate justice rate; Chief Justice $261,333)'
     pay_range: null
     benefits: null
     eligibility:
@@ -214,7 +232,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
         quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24233300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate justice rate; Chief Justice $261,333)'
     pay_range: null
     benefits: null
     eligibility:
@@ -261,7 +285,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
         quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24233300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate justice rate; Chief Justice $261,333)'
     pay_range: null
     benefits: null
     eligibility:
@@ -308,7 +338,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
         quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24233300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate justice rate; Chief Justice $261,333)'
     pay_range: null
     benefits: null
     eligibility:
@@ -355,7 +391,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-201&enactments=false'
         quote: 'in any case or proceeding pending in or decided by the Appellate Court of Maryland upon appeal from a circuit court or an orphans’ court or the Maryland Tax Court, any party, including the State, may file in the Supreme Court of Maryland a petition for certiorari to review the case or proceeding.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24233300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Supreme Court of Maryland Chief Justice 255,433 261,333 Justice 236,433 242,333'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate justice rate; Chief Justice $261,333)'
     pay_range: null
     benefits: null
     eligibility:
@@ -402,7 +444,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -449,7 +497,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -496,7 +550,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -543,7 +603,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -590,7 +656,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -637,7 +709,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -684,7 +762,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -731,7 +815,13 @@ statewide:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcj&section=12-308&enactments=false'
         quote: 'the Appellate Court of Maryland has exclusive initial appellate jurisdiction over any reviewable judgment, decree, order or other action of a circuit court, and an orphans’ court.'
         citation: 'Md. Code, Cts. & Jud. Proc. § 12-308'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 22953300
+      period: 'year'
+      source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+      quote: 'Appellate Court of Maryland Chief Judge 226,633 232,533 Judge 223,633 229,533'
+      citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026 (associate judge rate; Chief Judge $232,533)'
     pay_range: null
     benefits: null
     eligibility:
@@ -858,7 +948,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -935,7 +1031,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1012,7 +1114,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1089,7 +1197,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1166,7 +1280,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1243,7 +1363,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1320,7 +1446,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1397,7 +1529,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1474,7 +1612,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1551,7 +1695,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1628,7 +1778,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1705,7 +1861,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1782,7 +1944,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1859,7 +2027,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -1936,7 +2110,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2013,7 +2193,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2090,7 +2276,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2167,7 +2359,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2244,7 +2442,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2321,7 +2525,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2398,7 +2608,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2475,7 +2691,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2552,7 +2774,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -2618,7 +2846,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -2666,7 +2904,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -2714,7 +2962,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -2767,7 +3025,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           kind: salary
           amount_cents: 892500
@@ -2820,7 +3088,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -2868,7 +3146,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           kind: salary
           amount_cents: 1500000
@@ -2921,7 +3209,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           kind: salary
           amount_cents: 875000
@@ -2974,7 +3272,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           kind: salary
           amount_cents: 1300000
@@ -3027,7 +3335,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3075,7 +3393,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           kind: salary
           amount_cents: 1000000
@@ -3128,7 +3456,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3176,7 +3514,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3224,7 +3572,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3277,7 +3635,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3325,8 +3693,19 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
-        pay: null
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3372,7 +3751,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           kind: salary
           amount_cents: 480000
@@ -3425,7 +3814,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3473,7 +3872,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3521,7 +3930,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           kind: salary
           amount_cents: 1160000
@@ -3574,7 +3993,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3635,7 +4064,13 @@ government_types:
             source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=grp&section=8-401&enactments=false
             quote: The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.
             citation: Md. Code, Real Property § 8-401(i)(1)
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22033300
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/2026RS/chapters_noln/jr_2_sj0002F.pdf'
+          quote: 'Circuit Courts Judge 214,433 220,333'
+          citation: '2026 Md. Laws, Joint Resolution 2 (Senate Joint Resolution 2), effective July 1, 2026'
         pay_range: null
         benefits: null
         eligibility:
@@ -3701,7 +4136,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=9-210&enactments=false
           quote: '(7) public offices for which the voters of a county may vote, in the following order: (i) county treasurer; (ii) State’s Attorney; (iii) clerk of the circuit court; (iv) register of wills; (v) judge of the orphans’ court; (vi) sheriff; and (vii) other offices filled by partisan election;'
           citation: Md. Code, Election Law § 9-210(a)(7)
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-103&enactments=false'
+            quote: 'The court has the same legal and equitable powers to effectuate its jurisdiction, punish contempts, and carry out its orders, judgments, and decrees as a court of record with general jurisdiction in equity.'
+            citation: 'Md. Code, Estates and Trusts § 2-103'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=get&section=2-102&enactments=false'
+            quote: 'The court may: (i) Conduct judicial probate; (ii) Direct the conduct of a personal representative; (iii) Summon witnesses; and (iv) Issue orders that may be: 1. Required in the course of the administration of an estate of a decedent'
+            citation: 'Md. Code, Estates and Trusts § 2-102(a)(1)'
         pay:
           local: true
         pay_range: null

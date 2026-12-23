@@ -253,7 +253,7 @@ describe('South Carolina counties fragment', () => {
       placeholder?.term_years,
       placeholder?.pay,
       placeholder?.district,
-    ]).toEqual([null, null, null, null]);
+    ]).toEqual([null, null, { local: true }, null]);
     expect(placeholder?.stagger).toEqual([]);
     expect(placeholder?.eligibility).toEqual([]);
     expect(placeholder?.schedule).toBe(SC_COUNTY_PARTISAN);

@@ -146,7 +146,8 @@ function fireTracks(contestRef: ContestRef, holidays: StateHolidays): readonly T
       petitionOpens: null,
       // A petition of twenty-five voters is the district's own choice by resolution (§ 176(7)).
       petitionDue: null,
-      fee: null,
+      // New York Town Law § 176(7) requires only a written name filing with no statutory fee.
+      fee: computed({ kind: 'none' }, FILE_NAMES),
       signatures: null,
       alternatives: [],
       whereToFile: computed(SECRETARY, FILE_NAMES),
