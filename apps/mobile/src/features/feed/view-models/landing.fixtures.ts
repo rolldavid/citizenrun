@@ -48,7 +48,7 @@ function landing(
     appStoreUrl: stores ? APP_STORE_URL : null,
     playStoreUrl: stores ? PLAY_STORE_URL : null,
     publicPage: stores ? LANDING_CHROME : NO_STORE_CHROME,
-    navigate: noop,
+    askForAccount: noop,
     openStore: noop,
   });
 }
