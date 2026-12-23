@@ -21,6 +21,7 @@ export const handleChecking = {
 
 export const handleFree = {
   ...handleEmpty,
+  initialHandle: 'test_fixture',
   check: 'free',
 } satisfies OnboardingHandleViewModel;
 

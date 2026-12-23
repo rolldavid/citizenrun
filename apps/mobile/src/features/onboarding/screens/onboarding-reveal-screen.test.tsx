@@ -65,7 +65,7 @@ const SUCCESS = { method: 'notify', kind: 'success' } as const;
  * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
  */
 function layOut(): void {
-  for (const element of screen.getByTestId('onboarding.reveal').querySelectorAll('*')) {
+  for (const element of document.body.querySelectorAll('*')) {
     const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
     if (typeof handler !== 'function') continue;
     act(() => {
@@ -105,7 +105,7 @@ function levelOf(name: string): string {
 
 /** The rows' texts, top to bottom; none when no row is drawn. */
 function rowNames(): string[] {
-  return screen.queryAllByTestId(ROW).map((row) => row.textContent);
+  return screen.queryAllByTestId(ROW).map((row) => row.getAttribute('aria-label') ?? '');
 }
 
 /** The map reports that it has loaded. */
@@ -146,16 +146,23 @@ function fits(): Extract<(typeof mapFake.calls)[number], { op: 'fitBounds' }>[] 
 }
 
 /**
- * The opacity the reveal's own content is drawn at, '' when it sets none: the content is the
- * nearest holder of the map that also holds the closing line.
+ * The opacity of the reveal's own fade over an element, '' where it does not fade. The screen's
+ * entrance and a card's rise move as well, so they are passed over.
  */
-function contentOpacity(): string {
-  let element: HTMLElement | null = screen.getByTestId(MAP);
-  while (element !== null && !element.textContent.includes(FOURTEEN)) {
-    element = element.parentElement;
+function fadeOver(start: HTMLElement): string {
+  for (let element = start.parentElement; element !== null; element = element.parentElement) {
+    const { opacity, transform } = element.style;
+    if (opacity !== '' && !transform.includes('translate')) return opacity;
   }
-  if (element === null) throw new Error('the map and the line share no holder');
-  return element.style.opacity;
+  return '';
+}
+
+/** The opacity set nearest over an element, '' when nothing over it sets one. */
+function opacityOver(start: HTMLElement): string {
+  for (let element = start.parentElement; element !== null; element = element.parentElement) {
+    if (element.style.opacity !== '') return element.style.opacity;
+  }
+  return '';
 }
 
 beforeAll(async () => {
@@ -213,7 +220,8 @@ describe('OnboardingRevealScreenView', () => {
     fixtures.revealFourteen.rows.forEach((row, index) => {
       expect(rows[index]?.textContent, row.name).toContain(row.name);
     });
-    expect(rows[0]?.textContent).toBe(`${fixtures.revealFourteen.rows[0]?.name ?? ''} Local`);
+    expect(rows[0]?.textContent).toBe(`${fixtures.revealFourteen.rows[0]?.name ?? ''}Local`);
+    expect(rowNames()[0]).toBe(`${fixtures.revealFourteen.rows[0]?.name ?? ''}, Local`);
     // A row is read, not pressed.
     expect(rows.every((row) => row.getAttribute('role') !== 'button')).toBe(true);
     expect(rows.every((row) => row.closest('a') === null)).toBe(true);
@@ -348,7 +356,7 @@ describe('OnboardingRevealScreenView', () => {
 
   it('mid-sequence shows the drawn rows only and no closing line', () => {
     draw(fixtures.revealSequence, {}, 6);
-    expect(rowNames()).toEqual(FIRST_SIX.map((name) => `${name} ${levelOf(name)}`));
+    expect(rowNames()).toEqual(FIRST_SIX.map((name) => `${name}, ${levelOf(name)}`));
     // Six outlines on the map, of the fourteen it holds.
     expect(mapFake.lastProps()?.geojson['cr-overlay']?.features).toHaveLength(14);
     expect(
@@ -360,7 +368,7 @@ describe('OnboardingRevealScreenView', () => {
     const held = heldLines();
     expect(held.length).toBeGreaterThan(0);
     const holder = held[0] as HTMLElement;
-    expect(holder.style.opacity).toBe('0');
+    expect(opacityOver(holder)).toBe('0');
     expect(holder.querySelector('[data-testid]')).toBeNull();
     expect(holder.querySelector('[role="heading"]')).toBeNull();
     // It stands where the line will: after the map, before the rows.
@@ -443,7 +451,7 @@ describe('OnboardingRevealScreenView', () => {
     expect(screen.getByTestId('onboarding.reveal-approximate')).toBeTruthy();
   });
 
-  it('the line takes focus when it cuts in', () => {
+  it('the line takes focus when it arrives', () => {
     draw(fixtures.revealSequence, {}, 6);
     expect(screen.queryAllByRole('heading')).toEqual([]);
     expect(document.activeElement).not.toBe(heldLines()[0]);
@@ -492,7 +500,7 @@ describe('OnboardingRevealScreenView', () => {
     expect(heldLines().length).toBeGreaterThan(0);
     mapReady();
     // The first district is drawn where the map opened.
-    expect(rowNames()).toEqual([`${FIRST_SIX[0] ?? ''} Local`]);
+    expect(rowNames()).toEqual([`${FIRST_SIX[0] ?? ''}, Local`]);
     expect(fits()).toEqual([]);
     pass(STEP - 1);
     expect(rowNames()).toHaveLength(1);
@@ -500,7 +508,7 @@ describe('OnboardingRevealScreenView', () => {
     expect(rowNames()).toHaveLength(2);
     expect(fits()).toHaveLength(1);
     steps(4);
-    expect(rowNames()).toEqual(FIRST_SIX.map((name) => `${name} ${levelOf(name)}`));
+    expect(rowNames()).toEqual(FIRST_SIX.map((name) => `${name}, ${levelOf(name)}`));
     expect(screen.queryByTestId(SUMMARY)).toBeNull();
     steps(8);
     expect(rowNames()).toHaveLength(14);
@@ -639,17 +647,57 @@ describe('OnboardingRevealScreenView', () => {
     expect(hapticsFake.calls).toEqual([LIGHT, LIGHT]);
   });
 
-  it('the box fades in only where everything arrives at once', () => {
+  it('the map and the cards fade in only where everything arrives at once', () => {
     draw(fixtures.revealFourteen, STILL);
     // Drawn clear first, so the fade has somewhere to come from.
-    expect(contentOpacity()).toBe('0');
+    expect(fadeOver(screen.getByTestId(MAP))).toBe('0');
+    expect(fadeOver(screen.getAllByTestId(ROW)[0] as HTMLElement)).toBe('0');
 
     holdTheClock();
     draw(fixtures.revealFourteen);
-    expect(contentOpacity()).toBe('');
+    expect(fadeOver(screen.getByTestId(MAP))).toBe('');
     // A sequence that gives way to everything at once does not start to fade.
     pass(MAP_WAIT_MS);
     expect(rowNames()).toHaveLength(14);
-    expect(contentOpacity()).toBe('');
+    expect(fadeOver(screen.getByTestId(MAP))).toBe('');
+  });
+
+  it('every card has its place from the start and rises into it', () => {
+    holdTheClock();
+    draw(fixtures.revealFourteen);
+    const card = (name: string): HTMLElement => screen.getByText(name).parentElement as HTMLElement;
+    const last = fixtures.revealFourteen.rows.at(-1)?.name ?? '';
+    for (const { name } of fixtures.revealFourteen.rows) {
+      expect(card(name).style.opacity, name).toBe('0');
+      expect(card(name).getAttribute('aria-hidden'), name).toBe('true');
+    }
+    mapReady();
+    expect(card(FIRST_SIX[0] ?? '').style.opacity).toBe('1');
+    expect(card(FIRST_SIX[0] ?? '').getAttribute('aria-hidden')).toBeNull();
+    expect(card(last).style.opacity).toBe('0');
+    steps(13);
+    expect(card(last).style.opacity).toBe('1');
+  });
+
+  it('beside the map in a wide window, under it elsewhere', () => {
+    const half = 'auth.hero-half';
+    setViewport(1440, 900);
+    draw(fixtures.revealFourteen, STILL);
+    const root = screen.getByTestId('onboarding.reveal');
+    // The map is the left half; the sentence, the cards and the button are the right one.
+    expect(root.contains(screen.getByTestId(MAP))).toBe(false);
+    expect(screen.queryByTestId(half)).toBeNull();
+    expect(root.contains(screen.getByTestId(CONTINUE))).toBe(true);
+    // With no map to draw the half keeps the panel the steps before it had.
+    draw(fixtures.revealMapError, STILL);
+    expect(screen.getByTestId(half)).toBeTruthy();
+    draw(fixtures.revealNoOutline, STILL);
+    expect(screen.getByTestId(half)).toBeTruthy();
+
+    setViewport(820, 1180);
+    draw(fixtures.revealFourteen, STILL);
+    expect(screen.getByTestId('onboarding.reveal').contains(screen.getByTestId(MAP))).toBe(true);
+    draw(fixtures.revealMapError, STILL);
+    expect(screen.queryByTestId(half)).toBeNull();
   });
 });

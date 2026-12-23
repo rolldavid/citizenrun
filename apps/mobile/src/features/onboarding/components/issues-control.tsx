@@ -1,5 +1,5 @@
 import type { Issue } from '@citizenrun/shared';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -22,6 +22,10 @@ export type IssuesControlProps = {
   onToggle: (issueId: string) => void;
   onToggleStar: (issueId: string) => void;
   onLimit: (limit: 'selected' | 'starred') => void;
+  /** Default 2: how many chips stand in a row. */
+  columns?: 2 | 3;
+  /** What stands under the chips: the way to the rest of them. */
+  more?: ReactNode;
   testID: string;
 };
 
@@ -40,6 +44,8 @@ export function IssuesControl({
   onToggle,
   onToggleStar,
   onLimit,
+  columns = 2,
+  more,
   testID,
 }: IssuesControlProps): JSX.Element {
   const { t } = useTranslation(STEP_NAMESPACES);
@@ -59,8 +65,10 @@ export function IssuesControl({
         onToggle={onToggle}
         onToggleStar={onToggleStar}
         onLimit={onLimit}
+        columns={columns}
         testID={testID}
       />
+      {more}
       <View style={PRIVACY}>
         <Text role="caption" tone="secondary">
           {t('onboarding:issues.privacy')}

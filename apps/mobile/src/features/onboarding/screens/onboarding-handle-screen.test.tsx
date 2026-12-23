@@ -50,7 +50,7 @@ const HELPER =
   '3 to 20 characters: letters, numbers, _ and . You can change it once every 30 days.';
 
 const STATUS_LINES: Readonly<Record<string, string>> = {
-  handleFree: 'That one is free.',
+  handleFree: 'test_fixture is free.',
   handleTaken: 'Taken. Try another.',
   handleReserved: 'That one is not available. Try another.',
   handleTooShort: 'Use at least 3 characters.',
@@ -131,7 +131,7 @@ describe('OnboardingHandleScreenView', () => {
           name,
         ).toEqual(['Pick your handle']);
         expect(screen.getByRole('progressbar', { name: 'Step 3 of 5' })).toBeTruthy();
-        expect(screen.getByTestId('shell.app-bar-back')).toBeTruthy();
+        expect(screen.getByTestId('auth.back')).toBeTruthy();
       }
     }
     setViewport(390, 844);
@@ -250,11 +250,11 @@ describe('OnboardingHandleScreenView', () => {
   it('back calls the view-model', () => {
     const onBack = vi.fn<() => void>();
     draw({ ...fixtures.handleEmpty, onBack });
-    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    fireEvent.click(screen.getByTestId('auth.back'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('offline disables the footer', () => {
+  it('offline the action says so', () => {
     const onContinue = vi.fn<() => void>();
     const root = draw({ ...fixtures.handleOffline, onContinue });
     expect(within(root).getByText('No connection. This may be out of date.')).toBeTruthy();
@@ -264,16 +264,8 @@ describe('OnboardingHandleScreenView', () => {
     expect(onContinue).not.toHaveBeenCalled();
   });
 
-  it('the heading is smaller on a tight layout', () => {
+  it('the field has the focus as the step opens', () => {
     draw(fixtures.handleEmpty);
-    const wide = screen.getByRole('heading', { level: 1 }).style.fontSize;
-    layout.isTight = true;
-    try {
-      draw(fixtures.handleEmpty);
-      const tight = screen.getByRole('heading', { level: 1 }).style.fontSize;
-      expect(Number.parseFloat(tight)).toBeLessThan(Number.parseFloat(wide));
-    } finally {
-      layout.isTight = false;
-    }
+    expect(document.activeElement).toBe(screen.getByTestId('onboarding.handle-field'));
   });
 });

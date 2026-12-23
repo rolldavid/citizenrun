@@ -43,9 +43,10 @@ function rowsOf(issues: readonly GridIssue[], perRow: number): GridIssue[][] {
 }
 
 /**
- * C-IssueGrid: every issue on one screen, as equal columns of chips, two unless the caller
- * asks for three, and one column on a tight layout. A row is as high as its taller chip. The chips keep the order they are given:
- * selecting never moves one. Past either limit a tap changes nothing and `onLimit` is called.
+ * C-IssueGrid: every issue on one screen, as equal columns of chips, two unless the caller asks for
+ * three, and one column on a tight layout. A row is as high as its tallest chip. The chips keep the
+ * order they are given: selecting never moves one. Past either limit a tap changes nothing and
+ * `onLimit` is called.
  */
 export function IssueGrid({
   issues,

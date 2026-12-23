@@ -5,55 +5,50 @@ import type { ViewStyle } from 'react-native';
 
 import type { OnboardingPhotoViewModel } from '@/features/onboarding/view-models/photo.types';
 import { Avatar } from '@/ui/components/avatar';
-import { Button } from '@/ui/components/button';
+import { Icon } from '@/ui/components/icon';
 import { Progress } from '@/ui/components/progress';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
-import { useTight } from './use-tight';
+export type PhotoControlProps = { photo: OnboardingPhotoViewModel['photo'] };
 
-export type PhotoControlProps = {
-  photo: OnboardingPhotoViewModel['photo'];
-  skipStatus: OnboardingPhotoViewModel['skipStatus'];
-  onChoose: () => void;
-  onSkip: () => void;
+const DISC: ViewStyle = { alignSelf: 'center', marginVertical: space.x2 };
+const EMPTY: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  alignItems: 'center',
+  justifyContent: 'center',
 };
-
 const UPLOAD: ViewStyle = { marginTop: space.x3, gap: space.x1 };
-// The two buttons share the row equally: skipping is as easy to find as choosing.
-const SIDE_BY_SIDE: ViewStyle = { flexDirection: 'row', gap: space.x2, marginTop: space.x6 };
-const HALF: ViewStyle = { flex: 1 };
-// On a tight layout a label would wrap and leave its button taller than the other, so the two
-// stand one over the other, each as wide as the column.
-const STACKED: ViewStyle = { gap: space.x2, marginTop: space.x6 };
 
 /**
- * The photo step's control: the photo as others will see it, or a bare disc, and two buttons of
- * one look and one size, to choose a photo and to skip. While a photo is sent or the skip is
- * saved, neither button starts anything else.
+ * The photo step's control: the photo as others will see it, large and in the middle, or the disc it
+ * will fill with a camera on it. While a photo is sent, how much of it has gone.
  */
-export function PhotoControl({
-  photo,
-  skipStatus,
-  onChoose,
-  onSkip,
-}: PhotoControlProps): JSX.Element {
+export function PhotoControl({ photo }: PhotoControlProps): JSX.Element {
   const { t } = useTranslation(['onboarding']);
-  const tight = useTight();
   const previewUri = photo.status === 'none' ? null : photo.previewUri;
-  const uploading = photo.status === 'uploading';
-  const skipping = skipStatus === 'sending';
-
   return (
     <View>
-      {/* The person has no name yet: the disc says nothing to a screen reader. */}
-      <Avatar
-        size="xl"
-        image={previewUri === null ? null : { key: previewUri, url: previewUri }}
-        name={null}
-        handle={null}
-        decorative={true}
-      />
+      <View style={DISC}>
+        {/* The person has no name yet: the disc says nothing to a screen reader. */}
+        <Avatar
+          size="candidate"
+          wide={true}
+          image={previewUri === null ? null : { key: previewUri, url: previewUri }}
+          name={null}
+          handle={null}
+          decorative={true}
+        />
+        {previewUri === null ? (
+          <View style={EMPTY} pointerEvents="none">
+            <Icon name="camera" tone="onHero" />
+          </View>
+        ) : null}
+      </View>
       {photo.status === 'uploading' ? (
         <View style={UPLOAD}>
           <Progress
@@ -62,38 +57,11 @@ export function PhotoControl({
             max={photo.totalBytes}
             label={t('onboarding:photo.uploading')}
           />
-          <Text role="caption" tone="secondary" hidden={true}>
+          <Text role="caption" tone="secondary" align="center" hidden={true}>
             {t('onboarding:photo.uploading')}
           </Text>
         </View>
       ) : null}
-      <View style={tight ? STACKED : SIDE_BY_SIDE}>
-        <View style={tight ? null : HALF}>
-          <Button
-            variant="secondary"
-            label={
-              previewUri === null
-                ? t('onboarding:photo.choose')
-                : t('onboarding:photo.chooseAnother')
-            }
-            onPress={onChoose}
-            disabled={uploading || skipping}
-            fullWidth={true}
-            testID="onboarding.photo-choose"
-          />
-        </View>
-        <View style={tight ? null : HALF}>
-          <Button
-            variant="secondary"
-            label={t('onboarding:photo.skip')}
-            onPress={onSkip}
-            disabled={uploading}
-            busy={skipping}
-            fullWidth={true}
-            testID="onboarding.photo-skip"
-          />
-        </View>
-      </View>
     </View>
   );
 }
