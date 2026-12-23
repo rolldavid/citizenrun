@@ -31,6 +31,7 @@ import { FONT_FACES } from '@/ui/fonts';
 import { runColdStartAgeCheck } from '../data/age-signal';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
+import { ensureRestoreKey, restoreSession } from '../data/session-restore';
 import {
   markStorageHydrated,
   setBoot,
@@ -209,7 +210,8 @@ async function start(): Promise<void> {
       },
       onUpgradeRequired: handleUpgradeRequired,
     });
-    setSessionPresence(await session.hydrate());
+    const presence = await session.hydrate();
+    setSessionPresence(presence === 'absent' && (await restoreSession()) ? 'present' : presence);
     queryClient.get();
     queryClient.start();
   } catch (error) {
@@ -217,6 +219,7 @@ async function start(): Promise<void> {
     reportClientError(error, { route: null, component: null }, 'app.startup_failed');
   }
   setBoot('ready');
+  void ensureRestoreKey();
 }
 
 /**
