@@ -11599,7 +11599,7 @@
   notes: 'Adapter class form_driven, state, legislative, judicial and federal offices only: one ASP.NET WebForms grid per election (CandidateList.aspx?e=<election id>, e.g., 450002928 FEDERAL PRIMARY 2026 and 450002987 FEDERAL GENERAL 2026), each exporting CSV via stateless HTTP postback (__EVENTTARGET=ctl00$ContentPlaceHolder1$grdCandidates$ctl00$ctl02$ctl00$ExportToCsvButton). Verified live on 2026-12-22: robots.txt answers 404 (every path allowed), mt.gov/discover/disclaimer states no reuse restriction, and plain HTTP GET + POST returns HTTP 200 text/csv (382 rows for primary). Personal-data columns (Mailing Address, Email/Web Address, Phone) are stripped in memory by combineMtParts before storing any snapshot. County, municipal and single-county district candidates file with the county election administrator (MCA 13-10-201(2)(b)).'
   hosts: [candidatefiling.mt.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   mode: http
   mode_checked_on: 2026-12-22
   recipe: mt-sos-export
