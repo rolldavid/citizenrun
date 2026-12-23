@@ -27,6 +27,7 @@ import type { DistrictRevealMapProps } from './district-reveal-map';
 import { boundsAtMaxZoom } from './home-bounds';
 import { buildRevealLayers } from './layers';
 import type { MapViewerDistrict } from './office-map.types';
+import { REVEAL_PADDING, revealBounds } from './use-district-reveal';
 
 const TEST_ID = 'onboarding.reveal-map';
 const PHONE = [390, 488] as const;
@@ -192,6 +193,11 @@ describe('DistrictRevealMap', () => {
     });
   });
 
+  it('the reveal map passes the render mode the container check chose', () => {
+    draw();
+    expect(rendered.at(-1)?.renderMode).toBe('default');
+  });
+
   it('no gestures', () => {
     draw();
     expect(mapFake.lastProps()?.interactiveLayerIds).toEqual([]);
@@ -237,10 +243,9 @@ describe('DistrictRevealMap', () => {
     expect(mapFake.lastProps()?.initialPadding).toEqual(X6);
     // Nothing moves before the map is ready.
     expect(fits()).toEqual([]);
+    // Nor when it is: the camera was created on that fit.
     ready();
-    expect(fits()).toEqual([
-      { op: 'fitBounds', bounds: union, opts: { durationMs: 0, padding: X6, maxZoom: 12 } },
-    ]);
+    expect(fits()).toEqual([]);
   });
 
   it('one small district does not pull the camera past zoom 12', () => {
@@ -261,41 +266,145 @@ describe('DistrictRevealMap', () => {
     expect(opened?.[1]).toBeLessThan(own[1]);
     expect(opened?.[2]).toBeGreaterThan(own[2]);
     expect(opened?.[3]).toBeGreaterThan(own[3]);
+    // The camera stays where it was created: nothing asks it to come closer.
     ready();
-    expect(fits().at(-1)?.opts.maxZoom).toBe(12);
+    expect(fits()).toEqual([]);
+    // And the move to a second, larger district still stops at zoom 12.
+    mapFake.reset();
+    const stepped = draw({
+      districts: [ward, FIXTURE_REVEAL_SCHOOL_DISTRICT],
+      shown: 1,
+      stepMs: 240,
+    });
+    ready();
+    stepped.redraw({ shown: 2 });
+    expect(fits()).toHaveLength(1);
+    expect(fits()[0]?.opts.maxZoom).toBe(12);
   });
 
-  it('fits again with each district drawn, over the step it is given', () => {
-    const drawn = draw({ shown: 1, stepMs: 240 });
-    // The map opens on the first district alone.
-    expect(mapFake.lastProps()?.initialBounds).toEqual(
-      boundsAtMaxZoom(unionOf([FIXTURE_REVEAL_CITY]), { width: 390, height: 488 }, X6, 12),
-    );
+  it('in the sequence the map opens on the first district', () => {
+    const first = revealBounds(FIXTURE_REVEAL_ORDER, 1);
+    if (first === null) throw new Error('the first fixture district has no outline');
+    expect(first).toEqual(unionOf([FIXTURE_REVEAL_CITY]));
+    const drawn = draw({ shown: 0, stepMs: 240 });
+    const opened = boundsAtMaxZoom(first, { width: 390, height: 488 }, REVEAL_PADDING, 12);
+    expect(mapFake.lastProps()?.initialBounds).toEqual(opened);
+    expect(mapFake.lastProps()?.initialPadding).toEqual(REVEAL_PADDING);
+    expect(REVEAL_PADDING).toEqual(X6);
+    // None is drawn yet, and a map that is ready with none drawn does not move.
+    expect(mapFake.lastProps()?.layers).toEqual(buildRevealLayers(0, mapThemeTokens('light')));
     ready();
-    expect(fits()).toHaveLength(1);
+    expect(fits()).toEqual([]);
+    // Where the surface was created does not follow the steps.
+    drawn.redraw({ shown: 3, stepMs: 240 });
+    expect(mapFake.lastProps()?.initialBounds).toEqual(opened);
+    expect(mapFake.mountCount()).toBe(1);
+  });
+
+  it('each step fits the districts drawn so far', () => {
+    const drawn = draw({ shown: 0, stepMs: 240 });
+    ready();
+    // The first district is where the map opened: drawing it needs no move.
+    drawn.redraw({ shown: 1, stepMs: 240 });
+    expect(fits()).toEqual([]);
     drawn.redraw({ shown: 2, stepMs: 240 });
-    expect(fits()).toHaveLength(2);
-    expect(fits().at(-1)).toEqual({
-      op: 'fitBounds',
-      bounds: unionOf(FIXTURE_REVEAL_ORDER.slice(0, 2)),
-      opts: { durationMs: 240, padding: X6, maxZoom: 12 },
-    });
-    expect(mapFake.lastProps()?.layers).toEqual(buildRevealLayers(2, mapThemeTokens('light')));
+    expect(fits()).toEqual([
+      {
+        op: 'fitBounds',
+        bounds: unionOf(FIXTURE_REVEAL_ORDER.slice(0, 2)),
+        opts: { durationMs: 240, maxZoom: 12, padding: REVEAL_PADDING },
+      },
+    ]);
+    expect(fits()[0]?.bounds).toEqual(revealBounds(FIXTURE_REVEAL_ORDER, 2));
     // A render that draws nothing new moves nothing.
     drawn.redraw({ shown: 2, stepMs: 240 });
+    expect(fits()).toHaveLength(1);
+    drawn.redraw({ shown: 3, stepMs: 240 });
     expect(fits()).toHaveLength(2);
+    expect(fits()[1]).toEqual({
+      op: 'fitBounds',
+      bounds: unionOf(FIXTURE_REVEAL_ORDER),
+      opts: { durationMs: 240, maxZoom: 12, padding: REVEAL_PADDING },
+    });
+    // Every move is a fit of bounds: the camera is never flown or jumped to a point.
+    expect(mapFake.calls.filter((call) => call.op === 'flyTo' || call.op === 'jumpTo')).toEqual([]);
     // The surface was never remounted.
     expect(mapFake.mountCount()).toBe(1);
   });
 
-  it('with none drawn yet it opens on the first district and waits', () => {
-    draw({ shown: 0 });
+  it('the outlines follow shown', () => {
+    const drawn = draw({ shown: 0, stepMs: 240 });
+    const lineFilter = (): unknown =>
+      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-line')?.filter;
+    const casingFilter = (): unknown =>
+      mapFake.lastProps()?.layers.find((layer) => layer.id === 'cr-reveal-casing')?.filter;
+    for (const shown of [0, 1, 2, 3]) {
+      drawn.redraw({ shown, stepMs: 240 });
+      const expected = ['all', ['==', ['get', 'kind'], 'reveal'], ['<=', ['get', 'order'], shown]];
+      expect(lineFilter(), String(shown)).toEqual(expected);
+      expect(casingFilter(), String(shown)).toEqual(expected);
+    }
+    // Every district is in the source from the start, numbered in reveal order; only the filter moves.
+    const features = mapFake.lastProps()?.geojson['cr-overlay']?.features ?? [];
+    expect(features.map((feature) => feature.properties)).toEqual([
+      { kind: 'reveal', order: 1 },
+      { kind: 'reveal', order: 2 },
+      { kind: 'reveal', order: 3 },
+    ]);
+  });
+
+  it('without the sequence the camera is fitted to all districts and never moves', () => {
+    const all = revealBounds(FIXTURE_REVEAL_ORDER, 3);
+    if (all === null) throw new Error('the fixture districts have no outline');
+    const drawn = draw({ shown: 3, stepMs: 0 });
     expect(mapFake.lastProps()?.initialBounds).toEqual(
-      boundsAtMaxZoom(unionOf([FIXTURE_REVEAL_CITY]), { width: 390, height: 488 }, X6, 12),
+      boundsAtMaxZoom(all, { width: 390, height: 488 }, REVEAL_PADDING, 12),
     );
-    expect(mapFake.lastProps()?.layers).toEqual(buildRevealLayers(0, mapThemeTokens('light')));
+    expect(all).toEqual(unionOf(FIXTURE_REVEAL_ORDER));
     ready();
+    drawn.redraw({ shown: 3, stepMs: 0 });
+    expect(mapFake.calls.filter((call) => call.op !== 'marker')).toEqual([]);
+  });
+
+  it('a final form reached before the map is ready jumps there once', () => {
+    const drawn = draw({ shown: 0, stepMs: 240 });
+    // The wait for the map ran out: everything is drawn, with no step.
+    drawn.redraw({ shown: 3, stepMs: 0 });
     expect(fits()).toEqual([]);
+    ready();
+    expect(fits()).toEqual([
+      {
+        op: 'fitBounds',
+        bounds: unionOf(FIXTURE_REVEAL_ORDER),
+        opts: { durationMs: 0, maxZoom: 12, padding: REVEAL_PADDING },
+      },
+    ]);
+    drawn.redraw({ shown: 3, stepMs: 0 });
+    expect(fits()).toHaveLength(1);
+  });
+
+  it('districts drawn while the map loaded are jumped to, and the next step moves', () => {
+    const drawn = draw({ shown: 0, stepMs: 240 });
+    drawn.redraw({ shown: 2, stepMs: 240 });
+    ready();
+    expect(fits()).toEqual([
+      {
+        op: 'fitBounds',
+        bounds: unionOf(FIXTURE_REVEAL_ORDER.slice(0, 2)),
+        opts: { durationMs: 0, maxZoom: 12, padding: REVEAL_PADDING },
+      },
+    ]);
+    drawn.redraw({ shown: 3, stepMs: 240 });
+    expect(fits()[1]?.opts.durationMs).toBe(240);
+  });
+
+  it('a sequence that falls back midway jumps to every district', () => {
+    const drawn = draw({ shown: 0, stepMs: 240 });
+    ready();
+    drawn.redraw({ shown: 2, stepMs: 240 });
+    drawn.redraw({ shown: 3, stepMs: 0 });
+    expect(fits().map((fit) => fit.opts.durationMs)).toEqual([240, 0]);
+    expect(fits()[1]?.bounds).toEqual(unionOf(FIXTURE_REVEAL_ORDER));
   });
 
   it('states', () => {

@@ -42,6 +42,7 @@ import type { MapSelection, OfficeMapHandle } from '../map/office-map.types';
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type { ExploreCell, ExploreReadyData, ExploreViewModel } from './explore.types';
+import { clearFirstOpenSession } from './first-open-session';
 import { useExploreViewModel } from './use-explore-view-model';
 import type { UseExploreViewModelInput } from './use-explore-view-model';
 
@@ -226,6 +227,7 @@ beforeEach(() => {
   configureTestApiClient();
   markNavigationReady();
   useRoutes();
+  clearFirstOpenSession();
 });
 
 afterEach(() => {
@@ -871,6 +873,52 @@ describe('useExploreViewModel', () => {
     expect(propsOf(without).level).toBe('federal');
     expect(propsOf(without).homeBounds).toBeNull();
     expect(requests('GET', '/v1/me/districts')).toEqual([]);
+  });
+
+  it('the map waits for the viewer’s districts', async () => {
+    const BBOX: [number, number, number, number] = [-80.2, 35.3, -79.8, 35.7];
+    const withBox = fixtureMe({ location: { ...WITH_PLACE, bbox: BBOX } });
+    const stubbed = globalThis.fetch;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (input.endsWith('/v1/me/districts')) await gate;
+      return stubbed(input, init);
+    });
+    useRoutes({ 'GET /v1/me/districts': apiError(500, 'internal') });
+    const hook = await loaded({ me: withBox });
+    await tick(50);
+    // The home area decides the first open at the map's mount, so the map has no props before it is known.
+    expect(dataOf(hook).map.props).toBeNull();
+
+    release();
+    await until(() => dataOf(hook).map.props !== null);
+    expect(propsOf(hook).viewerDistricts).toEqual([]);
+    expect(propsOf(hook).homeBounds).toEqual(BBOX);
+  });
+
+  it('the first map open of a session asks for the sequence, and the map’s first report uses it up', async () => {
+    const hook = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });
+    expect(propsOf(hook).homeBounds).toEqual(HOME);
+    expect(propsOf(hook).firstOpenSequence).toBe(true);
+    act(() => {
+      propsOf(hook).onStateChange('loading');
+    });
+    expect(propsOf(hook).firstOpenSequence).toBe(false);
+    hook.unmount();
+
+    // A later open in the same session, by the same person, plays nothing.
+    queryClientFake.reset();
+    const later = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });
+    expect(propsOf(later).firstOpenSequence).toBe(false);
+  });
+
+  it('asks for no sequence without a home area', async () => {
+    const hook = await withMap({ me: fixtureMe() });
+    expect(propsOf(hook).homeBounds).toBeNull();
+    expect(propsOf(hook).firstOpenSequence).toBe(false);
   });
 
   it('the place sheet follows the selection and the metric', async () => {

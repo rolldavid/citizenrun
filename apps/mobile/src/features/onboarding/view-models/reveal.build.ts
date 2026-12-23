@@ -90,7 +90,7 @@ export function buildDistrictReveal(
     approximateCount: result.districts.filter((item) => item.approximate).length,
     precision: result.me.location.precision === 'approx' ? 'approx' : 'exact',
     map: revealMap(meta),
-    sequence: false,
+    sequence: true,
     onDone,
   };
 }
