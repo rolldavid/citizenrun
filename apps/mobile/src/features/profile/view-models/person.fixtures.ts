@@ -171,6 +171,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
     messageHref: null,
+    onAskToMessage: null,
     publicPage: null,
     onRefresh: noop,
   };

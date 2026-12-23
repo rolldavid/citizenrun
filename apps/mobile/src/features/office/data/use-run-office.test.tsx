@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
+import { takePendingAction } from '@/lib/pending-action';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
   fixtureDeclarationDetail,
@@ -197,6 +198,11 @@ describe('useRunOffice', () => {
 
     expect(stub.requests).toEqual([]);
     expect(routerCalls).toEqual([{ op: 'push', path: `/sign-in?next=%2Foffice%2F${OFFICE.slug}` }]);
+    expect(takePendingAction()?.action).toEqual({
+      kind: 'run',
+      officeId: OFFICE.id,
+      slug: OFFICE.slug,
+    });
   });
 
   it('Run declares and opens the plan after the stamp', async () => {

@@ -6,6 +6,9 @@ import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
 import { loadPostViews } from '../posts/post-view.ts';
+import type { ZipHome } from '../geo/zip-place.ts';
+import { NO_HOME } from './home-districts.ts';
+import type { HomeDistricts } from './home-districts.ts';
 import { listOfficeRows, NO_OFFICE_LIST_OPTIONS, viewerState } from './list-offices.ts';
 import type { OfficeListOptions, OfficeListRow } from './list-offices.ts';
 import { candidateStreamPage } from './candidate-stream.ts';
@@ -14,6 +17,7 @@ import { checkOfficeListCursor, OfficeListCursorSchema } from './office-list-cur
 import type { OfficeListCursor } from './office-list-cursor.ts';
 import { postStreamPage } from './post-stream.ts';
 import type { PostStreamCursor, PostStreamPhase } from './post-stream.ts';
+import { nextVisitorCursor, openVisitorPage } from './visitor-page.ts';
 
 // L-explore-mix for E-EXP-03: the office, candidate and post streams of each phase, interleaved in
 // the repeating pattern office, office, office, office, candidate, post. A slot whose stream has
@@ -120,20 +124,57 @@ type Filled = {
   pEnd: boolean;
 };
 
-/** E-EXP-03's page. */
+export type ExploreGridInput = {
+  /** Null for a visitor with no account (D-1088). */
+  viewerId: string | null;
+  /** The home of a ZIP code (E-EXP-06), read in place of the viewer's districts and state. */
+  home: ZipHome | null;
+  issue: string | null;
+  scope: ExplorePhase | null;
+  state: string | null;
+  cursor: string | null;
+  limit: number;
+  now: Date;
+};
+
+/**
+ * The page of E-EXP-03 and E-EXP-06. A visitor gets public items alone, in the pages and to the
+ * depth of visitor-page.ts.
+ */
 export async function exploreGrid(
   deps: Deps,
-  input: {
-    viewerId: string;
-    issue: string | null;
-    scope: ExplorePhase | null;
-    state: string | null;
-    cursor: string | null;
-    limit: number;
-    now: Date;
-  },
+  input: ExploreGridInput,
 ): Promise<{ items: ExploreItem[]; nextCursor: string | null }> {
-  const { viewerId, scope, limit, now } = input;
+  if (input.viewerId !== null) {
+    return gridPage(deps, input);
+  }
+  const page = openVisitorPage(deps.keyRing, 'explore', input);
+  const { items, nextCursor } = await gridPage(deps, {
+    ...input,
+    cursor: page.cursor,
+    limit: page.limit,
+  });
+  return {
+    items,
+    nextCursor: nextVisitorCursor(deps.keyRing, 'explore', page, nextCursor, input.now),
+  };
+}
+
+async function gridPage(
+  deps: Deps,
+  input: ExploreGridInput,
+): Promise<{ items: ExploreItem[]; nextCursor: string | null }> {
+  const { viewerId, home, scope, limit, now } = input;
+  if (scope === 'mine' && viewerId === null && home === null) {
+    // A visitor has no districts of their own.
+    throw new ApiError('unauthenticated');
+  }
+  const homeDistricts: HomeDistricts =
+    home !== null
+      ? { districtIds: home.districtIds }
+      : viewerId !== null
+        ? { userId: viewerId }
+        : NO_HOME;
 
   // Step 1: the issue set; an empty set matches every office.
   let issues: IssueId[];
@@ -143,12 +184,17 @@ export async function exploreGrid(
     }
     issues = [input.issue];
   } else {
-    issues = await viewerIssues(deps, viewerId);
+    issues = viewerId === null ? [] : await viewerIssues(deps, viewerId);
   }
 
-  // Step 2: the viewer's state, read only where a phase needs it.
+  // Step 2: the home state, read only where a phase needs it.
   const needsViewerState = scope === null || (scope === 'state' && input.state === null);
-  const homeState = needsViewerState ? await viewerState(deps.db, viewerId) : null;
+  const homeState =
+    home !== null
+      ? home.state
+      : needsViewerState && viewerId !== null
+        ? await viewerState(deps.db, viewerId)
+        : null;
 
   // The scope and the state.
   if (input.state !== null && scope !== 'state') {
@@ -176,6 +222,7 @@ export async function exploreGrid(
   });
   const optionsOf = (phase: ExplorePhase): OfficeListOptions => ({
     ...NO_OFFICE_LIST_OPTIONS,
+    home,
     // The state phase leaves out the viewer's districts, the nation phase the viewer's state.
     excludeViewerDistricts: several && phase === 'state',
     excludeStates: several && phase === 'nation' && homeState !== null ? [homeState] : [],
@@ -233,7 +280,7 @@ export async function exploreGrid(
         const read = await listOfficeRows(
           deps,
           {
-            viewer: { userId: viewerId },
+            viewer: viewerId === null ? null : { userId: viewerId },
             query: queryOf(phase, count),
             cursor: resume,
             limit: count,
@@ -248,7 +295,7 @@ export async function exploreGrid(
         // Batches of `limit`; a batch shorter than that ends the phase's stream.
         candidateBuffer = await candidateStreamPage(
           deps.db,
-          viewerId,
+          homeDistricts,
           candidatePhaseOf(phase),
           candidateRead,
           limit,
@@ -263,6 +310,7 @@ export async function exploreGrid(
         postBuffer = await postStreamPage(
           deps.db,
           viewerId,
+          homeDistricts,
           postPhaseOf(phase),
           postRead,
           limit,

@@ -95,12 +95,12 @@ function toTestResponse(response: Response): TestResponse {
 /**
  * The in-process client of a test app (TEST-harness-app): requests go through `app.request()` on
  * `PUBLIC_URL`'s origin, with no port. `beforeRequest` runs before each request (the test app resets
- * its statement count there).
+ * its statement count there), and `afterResponse` once it is answered.
  */
 export function createTestClient(
   app: RequestableApp,
   env: ApiEnv,
-  hooks: { beforeRequest?: () => void } = {},
+  hooks: { beforeRequest?: () => void; afterResponse?: () => Promise<void> } = {},
 ): TestClient {
   const send = async (
     method: string,
@@ -116,7 +116,9 @@ export function createTestClient(
       init.body = JSON.stringify(options.body);
     }
     hooks.beforeRequest?.();
-    return toTestResponse(await app.request(url.toString(), init));
+    const response = await app.request(url.toString(), init);
+    await hooks.afterResponse?.();
+    return toTestResponse(response);
   };
   return {
     get: (path, options) => send('GET', path, options),

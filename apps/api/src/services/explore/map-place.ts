@@ -4,7 +4,7 @@ import { ApiError, localDateTimeIn } from '@citizenrun/shared';
 import type { Level, MapPlace, OfficeListQuery } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { PREFILTER_ZONE, hasIssues, officeListFiltersOf } from './list-offices.ts';
+import { PREFILTER_ZONE, officeListFiltersOf, personalViewerId } from './list-offices.ts';
 import { readPlace } from './place.ts';
 
 /** The order of the groups: from the whole country to the smallest district. */
@@ -28,27 +28,30 @@ function groupOf(level: Level, rows: readonly PlaceOfficeCount[]): MapPlace['gro
 export async function getMapPlace(
   deps: Deps,
   input: {
-    viewer: Pick<Viewer, 'userId'>;
+    /** Null for a visitor with no account (D-1088). */
+    viewer: Pick<Viewer, 'userId'> | null;
     districtId: string;
     query: OfficeListQuery;
     now: Date;
   },
 ): Promise<MapPlace> {
-  const { viewer, query, now } = input;
+  const { query, now } = input;
+  const userId = input.viewer?.userId ?? null;
   const place = await readPlace(deps.db, input.districtId);
   if (place === null) {
     throw new ApiError('not_found');
   }
-  const personal = await hasIssues(deps.db, viewer.userId);
+  const personalId = await personalViewerId(deps.db, userId);
   const rows = await placeOfficeCounts(deps.db, {
     place: place.kind === 'state' ? { state: place.state } : { id: place.id },
-    filters: officeListFiltersOf(query, viewer.userId, {
+    filters: officeListFiltersOf(query, userId, {
       near: null,
       bbox: null,
       excludeViewerDistricts: false,
       excludeStates: [],
+      home: null,
     }),
-    viewer: personal ? { personal: true, viewerId: viewer.userId } : { personal: false },
+    viewer: personalId === null ? { personal: false } : { personal: true, viewerId: personalId },
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, now).date,
     now,
   });

@@ -47,19 +47,20 @@ export function emailCodeKey(emailHash: string): string {
   return `em:${emailHash}:code:1h`;
 }
 
-/** One upsert (D-240): adds 1 to the window's row of `key` and returns the new count. */
+/** One upsert (D-240): adds `units` to the window's row of `key` and returns the new count. */
 export async function countWindow(
   db: Db | Tx,
   key: string,
   window: RateWindow,
   now: Date,
+  units = 1,
 ): Promise<number> {
   const rows = await db
     .insert(rateLimits)
-    .values({ key, windowStart: windowStart(window, now), count: 1 })
+    .values({ key, windowStart: windowStart(window, now), count: units })
     .onConflictDoUpdate({
       target: [rateLimits.key, rateLimits.windowStart],
-      set: { count: sql`${rateLimits.count} + 1` },
+      set: { count: sql`${rateLimits.count} + ${units}::int` },
     })
     .returning({ count: rateLimits.count });
   const [row] = rows;

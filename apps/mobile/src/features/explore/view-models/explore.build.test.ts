@@ -30,10 +30,12 @@ import {
   cellsOf,
   exploreParams,
   filtersForSortChip,
+  filtersForVisitor,
   firstOpenSequenceOf,
   gridSourceOf,
   highlightOf,
   initialLevel,
+  isZipText,
   officeCellsOf,
   officeEntryOf,
   officeListParams,
@@ -640,5 +642,23 @@ describe('the sort chips', () => {
     // The sheet's other sorts light no chip.
     expect(sortChipOf({ ...DEFAULT_EXPLORE_FILTERS, sort: 'deadline' })).toBeNull();
     expect(sortChipOf(DEFAULT_EXPLORE_FILTERS)).toBeNull();
+  });
+});
+
+describe("a visitor's Explore", () => {
+  it('a ZIP code or the start of one is never a search', () => {
+    for (const text of ['0', '000', '00034', '00034-', '00034-1234']) {
+      expect(isZipText(text)).toBe(true);
+    }
+    for (const text of ['', 'clerk', '3rd ward', '000345', 'ward 3', '00034-12345']) {
+      expect(isZipText(text)).toBe(false);
+    }
+  });
+
+  it('a home scope needs a ZIP code; without one it is the nation', () => {
+    const mine = { ...DEFAULT_EXPLORE_FILTERS, scope: 'mine', minEase: 34 } as const;
+    expect(filtersForVisitor(mine, true)).toEqual(mine);
+    expect(filtersForVisitor(mine, false)).toEqual({ ...mine, scope: null });
+    expect(filtersForVisitor(DEFAULT_EXPLORE_FILTERS, false)).toEqual(DEFAULT_EXPLORE_FILTERS);
   });
 });

@@ -4,6 +4,7 @@ import type { RouteClass } from './route-classes.ts';
 
 const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/', 'public'],
+  ['/explore', 'public'],
   ['/office/county-treasurer', 'public'],
   ['/c/fixture-person', 'public'],
   ['/u/test_user', 'public'],
@@ -14,7 +15,6 @@ const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/onboarding/handle', 'onboarding'],
   ['/onboarding/issues', 'onboarding'],
   ['/onboarding/location', 'onboarding'],
-  ['/explore', 'session'],
   ['/create', 'session'],
   ['/activity', 'session'],
   ['/profile', 'session'],
@@ -73,7 +73,10 @@ describe('routeClassOf', () => {
 
   it('query and fragment are ignored', () => {
     expect(routeClassOf('/c/fixture-person?tab=posts#top')).toBe('public');
-    expect(routeClassOf('/explore#top')).toBe('session');
+    expect(routeClassOf('/explore#top')).toBe('public');
+    expect(routeClassOf('/explore?view=map')).toBe('public');
+    expect(routeClassOf('/explore/')).toBe('public');
+    expect(routeClassOf('/explore/x')).toBe('unknown');
     expect(routeClassOf('/?next=%2Fexplore')).toBe('public');
     expect(routeClassOf('/admin?x=/explore')).toBe('unknown');
   });
@@ -118,7 +121,7 @@ describe('routeClassOf', () => {
         '/how-we-count',
         '/corrections',
       ],
-      public: ['/', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
+      public: ['/', '/explore', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
       auth: ['/welcome', '/sign-in'],
       onboarding: [
         '/onboarding/photo',
@@ -127,7 +130,6 @@ describe('routeClassOf', () => {
         '/onboarding/location',
       ],
       session: [
-        '/explore',
         '/create',
         '/activity',
         '/profile',

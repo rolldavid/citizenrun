@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { takePendingAction } from '@/lib/pending-action';
 import type * as PublicPageDataModule from '@/lib/public-page-data';
 import { resetSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, recipientFor, resetShareHandoff } from '@/lib/share-handoff';
@@ -579,6 +580,11 @@ describe('useUserProfileViewModel on a public page', () => {
     expect(path.startsWith('/sign-in?')).toBe(true);
     expect(nextOf(path)).toBe(`/u/${HANDLE}`);
     expect(requestsTo(FOLLOW_PATH, 'POST')).toEqual([]);
+    expect(takePendingAction()?.action).toMatchObject({ kind: 'follow_user', handle: HANDLE });
+    act(() => {
+      data.onAskToMessage?.();
+    });
+    expect(takePendingAction()?.action).toMatchObject({ kind: 'message', handle: HANDLE });
   });
 
   it('publicPage set without a session on the web, null when signed in and in the phone apps', async () => {

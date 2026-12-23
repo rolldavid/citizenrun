@@ -2671,8 +2671,13 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   recordAppEvents: 'Event names and nudge ids are enum values; nothing typed.',
   createUpload: 'Enumerated kind, purpose and content type, and a size.',
   getOffice: 'An issue id from the reference list.',
+  getMapPlace: 'A district id, an issue id, enumerated filters and numbers.',
   listOfficeCandidates: 'An election id and an opaque cursor.',
   listExplore: 'An issue id, a state code, an enumerated scope and an opaque cursor.',
+  queryExplore:
+    'A five-digit ZIP code; the visitor reads test that it reaches no log line and no table.',
+  lookupZip:
+    'A five-digit ZIP code; the visitor reads test that it reaches no log line and no table.',
   recordSearchClick:
     'searchId is a server-signed token and officeId a uuid; the request log keeps the route pattern only.',
   listMyDeclarations: 'An enumerated status and an opaque cursor the server made.',
