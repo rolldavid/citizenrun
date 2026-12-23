@@ -2839,6 +2839,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/root-layout/rootSignedInPlace',
     auth: 'none',
   },
+  {
+    id: 'root-layout-root-signed-in-long-text',
+    path: '/dev/screens/root-layout/rootSignedInLongText',
+    auth: 'none',
+  },
   { id: 'root-layout-root-update', path: '/dev/screens/root-layout/rootUpdate', auth: 'none' },
   {
     id: 'root-layout-root-adults-only',
@@ -2950,6 +2955,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/onboarding-handle/handleFree',
     auth: 'none',
     prepare: typeHandle('test_fixture'),
+  },
+  {
+    id: 'onboarding-handle-handle-long-text',
+    path: '/dev/screens/onboarding-handle/handleLongText',
+    auth: 'none',
   },
   {
     id: 'onboarding-handle-handle-taken',
@@ -3134,6 +3144,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'onboarding-location-location-long-text',
+    path: '/dev/screens/onboarding-location/locationLongText',
+    auth: 'none',
+  },
+  {
     id: 'onboarding-location-location-suggestions-none',
     path: '/dev/screens/onboarding-location/locationSuggestionsNone',
     auth: 'none',
@@ -3208,6 +3223,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'onboarding-reveal-reveal-fourteen',
     path: '/dev/screens/onboarding-reveal/revealFourteen',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-long-text',
+    path: '/dev/screens/onboarding-reveal/revealLongText',
     auth: 'none',
   },
   {
@@ -3290,6 +3310,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: atFixtureTime,
   },
   {
+    id: 'sign-in-sign-in-long-text',
+    path: '/dev/screens/sign-in/signInLongText',
+    auth: 'none',
+    prepare: atFixtureTime,
+  },
+  {
     id: 'sign-in-sign-in-code-checking',
     path: '/dev/screens/sign-in/signInCodeChecking',
     auth: 'none',
@@ -3363,6 +3389,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'sign-in-reauth-reauth-code',
     path: '/dev/screens/sign-in-reauth/reauthCode',
+    auth: 'none',
+    prepare: reauthCodeAtRest,
+  },
+  {
+    id: 'sign-in-reauth-reauth-long-text',
+    path: '/dev/screens/sign-in-reauth/reauthLongText',
     auth: 'none',
     prepare: reauthCodeAtRest,
   },
@@ -4330,6 +4362,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-profile-profile-edit-long-text',
+    path: '/dev/screens/settings-profile/profileEditLongText',
+    auth: 'none',
+  },
+  {
     id: 'settings-profile-profile-edit-dirty',
     path: '/dev/screens/settings-profile/profileEditDirty',
     auth: 'none',
@@ -4451,6 +4488,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-account-account-with-email',
     path: '/dev/screens/settings-account/accountWithEmail',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-long-text',
+    path: '/dev/screens/settings-account/accountLongText',
     auth: 'none',
   },
   {
@@ -4611,6 +4653,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-delete-account-delete-confirm',
     path: '/dev/screens/settings-delete-account/deleteConfirm',
+    auth: 'none',
+    prepare: deleteDialogAtRest,
+  },
+  {
+    id: 'settings-delete-account-delete-long-text',
+    path: '/dev/screens/settings-delete-account/deleteLongText',
     auth: 'none',
     prepare: deleteDialogAtRest,
   },
@@ -4803,6 +4851,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-location-settings-location-saved',
     path: '/dev/screens/settings-location/settingsLocationSaved',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-long-text',
+    path: '/dev/screens/settings-location/settingsLocationLongText',
     auth: 'none',
   },
   {
@@ -6854,6 +6907,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-blocked-blocked-long-text',
+    path: '/dev/screens/settings-blocked/blockedLongText',
+    auth: 'none',
+  },
+  {
     id: 'settings-blocked-blocked-empty',
     path: '/dev/screens/settings-blocked/blockedEmpty',
     auth: 'none',
@@ -6876,6 +6934,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-blocked-blocked-offline',
     path: '/dev/screens/settings-blocked/blockedOffline',
+    auth: 'none',
+  },
+  {
+    id: 'settings-blocked-blocked-stale',
+    path: '/dev/screens/settings-blocked/blockedStale',
     auth: 'none',
   },
   // Who can tag me.

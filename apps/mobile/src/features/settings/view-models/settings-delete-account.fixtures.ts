@@ -2,6 +2,7 @@ import type { Me } from '@citizenrun/shared';
 
 import type { ReauthViewModel } from '@/features/auth';
 import { fixtureMe, noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
 
 import type { SettingsDeleteViewModel } from './settings-delete-account.types';
 
@@ -48,6 +49,12 @@ const SUSPENDED: Me = fixtureMe({
 export const deleteInfo = readyWith() satisfies SettingsDeleteViewModel;
 
 export const deleteConfirm = readyWith({ status: 'confirming' }) satisfies SettingsDeleteViewModel;
+
+/** The question that names the account, asked of the longest handle there can be. */
+export const deleteLongText = readyWith({
+  me: fixtureMe({ handle: LONG_TEXT.handle }),
+  status: 'confirming',
+}) satisfies SettingsDeleteViewModel;
 
 export const deleteReauth = readyWith({
   status: 'confirming',
