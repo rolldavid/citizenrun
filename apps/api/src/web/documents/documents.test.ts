@@ -589,6 +589,7 @@ describe('required content', () => {
       'platform',
       'app version',
       'a random identifier made for each install of the app',
+      'any that recently failed to start',
       'last error',
     ]) {
       expect(updates, text).toContain(text);
