@@ -743,7 +743,7 @@ describe('List', () => {
         />,
       );
       const given = handed<Row>();
-      expect(given.maintainVisibleContentPosition, String(anchor)).toBeUndefined();
+      expect(given.maintainVisibleContentPosition, String(anchor)).toEqual({ disabled: true });
       expect(given.onStartReached, String(anchor)).toBeUndefined();
       expect(typeof given.onEndReached, String(anchor)).toBe('function');
       // The paging edge is the end: the notice of a failed page follows the last item.
@@ -957,6 +957,27 @@ describe('List', () => {
     scrollTo(333);
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
     expect(recallOffset(key)).toBe(700);
+  });
+
+  it('shows what arrives before the first item at its top, and keeps its place further down', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const key = '/offices#arrivals';
+    draw(<List<Row> {...STATES.ready} restoreKey={key} />);
+    // At the top the library holds nothing in place, so an item put first is seen.
+    expect(handed<Row>().maintainVisibleContentPosition).toEqual({ disabled: true });
+    // Further down its default stands: the items in view stay where they are.
+    scrollTo(640);
+    expect(handed<Row>().maintainVisibleContentPosition).toBeUndefined();
+    scrollTo(0);
+    expect(handed<Row>().maintainVisibleContentPosition).toEqual({ disabled: true });
+    // A list that opens where it was left keeps its place from its first frame.
+    scrollTo(640);
+    draw(<List<Row> {...STATES.ready} restoreKey={key} />);
+    const frames = flash.props as FlashListProps<Row>[]; // recorded by the stand-in, as in handed()
+    expect(frames.map((props) => props.maintainVisibleContentPosition)).toEqual(
+      frames.map(() => undefined),
+    );
   });
 
   it('takes its offset back when it is shown again after being hidden', () => {

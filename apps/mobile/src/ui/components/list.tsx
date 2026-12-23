@@ -113,6 +113,10 @@ const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
  */
 const STAYS_AT_BOTTOM_WITHIN = 0.2;
 
+// The library keeps the items in view where they are when one arrives before them. At the top of a
+// list that would put what arrives out of sight, above the first item.
+const SHOWS_ARRIVALS = { disabled: true } as const;
+
 const LOADING_COUNT = 3;
 const LOADING_MORE_COUNT = 2;
 
@@ -709,6 +713,11 @@ export function List<T>({
   }, [items, keyOf, onVisibleChange]);
 
   const wasAtTop = useRef<boolean | null>(null);
+  // Whether the list rests at its top: an item that arrives before the first is then shown, where
+  // a reader further down keeps the items in view where they are.
+  const [restsAtTop, setRestsAtTop] = useState(
+    () => restoreKey === undefined || (recallOffset(restoreKey) ?? 0) <= 0,
+  );
   const lastRequest = useRef(scrollToTopRequest);
   useEffect(() => {
     if (lastRequest.current === scrollToTopRequest) return;
@@ -851,6 +860,7 @@ export function List<T>({
             },
           }
         : {
+            ...(restsAtTop ? { maintainVisibleContentPosition: SHOWS_ARRIVALS } : {}),
             onEndReached: (): void => {
               if (canLoadMore(status)) onEndReached?.();
             },
@@ -884,6 +894,7 @@ export function List<T>({
           const atTop = isAtTop(contentOffset.y);
           if (atTop !== wasAtTop.current) {
             wasAtTop.current = atTop;
+            setRestsAtTop(atTop);
             onAtTopChange?.(atTop);
           }
           if (restoreKey !== undefined) {
