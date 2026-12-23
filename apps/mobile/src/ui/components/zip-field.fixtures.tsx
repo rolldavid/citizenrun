@@ -12,7 +12,7 @@ const BASE: Omit<ZipFieldProps, 'testID'> = {
   submitLabel: 'Explore offices',
   onSubmit: nothing,
 };
-const INVALID = 'Enter a five-digit ZIP code.';
+const INVALID = 'Enter a 5-digit ZIP code.';
 
 export const STATES = {
   empty: { ...BASE, testID: 'gallery.zip-field-empty' },
