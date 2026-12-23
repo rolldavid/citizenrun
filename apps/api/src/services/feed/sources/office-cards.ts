@@ -25,6 +25,9 @@ export const FEED_RANKED_SCAN = {
 } as const; // L-office-list (PB-11)
 /** L-opportunity: an office's Opportunity is never more than this factor times its rank_base. */
 export const RANK_BASE_BOUND_FACTOR = 100;
+// The floor on rank_base is lowered by this share, so that no rounding of a key's float8 can leave out
+// a row whose key would equal it.
+const FLOOR_SLACK = '0.999999999';
 
 const R = FEED_CONSTANTS.relationship;
 const CAPS = FEED_CONSTANTS.sources;
@@ -116,6 +119,13 @@ export async function topOfficesByOpportunity(
       break;
     }
     const takes = active.map((scan) => Math.min(batch, input.capPerState - scan.read));
+    // Once `limit` rows are known, a row whose bound is below the last of them cannot be among the
+    // best, so it is not read; a state that then reads fewer rows than it takes has none left.
+    const kth = [...found].sort(compareRanked)[input.limit - 1]?.key ?? null;
+    const floor =
+      kth === null
+        ? sql``
+        : sql`and ${so.rankBase} >= ${String(kth)}::numeric / ${byRankBase ? 1 : RANK_BASE_BOUND_FACTOR}::numeric * ${FLOOR_SLACK}::numeric`;
     // index: offices_state_rank; office_issues_pkey and user_issues_pkey (inside L-impact-sql)
     const rows = await tx.execute<RoundRow>(
       sql`with st(state, after_bound, after_id, take) as (
@@ -137,6 +147,7 @@ export async function topOfficesByOpportunity(
               and ${so.rankBase} is not null
               and ${so.rankBase} <= st.after_bound
               and (${so.rankBase} < st.after_bound or ${so.id} > st.after_id)
+              ${floor}
               and ${so.id} <> all(${exclude}::uuid[])
             order by ${so.rankBase} desc nulls last, ${so.id}
             limit st.take
