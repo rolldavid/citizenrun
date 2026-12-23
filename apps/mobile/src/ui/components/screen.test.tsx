@@ -101,7 +101,7 @@ function inShell(
   breakpoint: ShellLayoutProps['breakpoint'] = 'compact',
 ): JSX.Element {
   return (
-    <ShellLayout {...SHELL_STATES.signedOutHome} breakpoint={breakpoint} {...shell}>
+    <ShellLayout {...SHELL_STATES.signedIn} breakpoint={breakpoint} {...shell}>
       <Screen {...props} />
     </ShellLayout>
   );

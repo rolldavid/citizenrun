@@ -79,13 +79,21 @@ type Scope = 'mine' | 'state' | 'nation';
 const NATION_STATE = 'US';
 
 /** Whether the viewer has a user_issues row: personal Impact, else single-issue (E-EXP-01 step 2). */
-export async function hasIssues(db: Db, userId: string): Promise<boolean> {
+async function hasIssues(db: Db, userId: string): Promise<boolean> {
   // index: user_issues_pkey
   const rows = await db.execute<{ found: boolean }>(
     sql`select exists (select 1 from user_issues where user_id = ${userId}::uuid) as found`,
     'objects',
   );
   return rows[0]?.found === true;
+}
+
+/**
+ * Whose issues weigh the Impact: the viewer's once they have chosen any. Null otherwise, which is
+ * single-issue mode: a visitor's always (D-1088).
+ */
+export async function personalViewerId(db: Db, userId: string | null): Promise<string | null> {
+  return userId !== null && (await hasIssues(db, userId)) ? userId : null;
 }
 
 type StoredDeadline = { nextFilingDeadline: string | null; timezone: string | null };
@@ -239,8 +247,8 @@ export async function listOfficeRows(
 ): Promise<{ rows: OfficeListRow[]; hasMore: boolean; total: number | null }> {
   const { db } = deps;
   const { viewer, cursor, limit, now } = input;
-  const { query, placeId } = await resolvePlace(db, input.query);
   const userId = viewer?.userId ?? null;
+  const { query, placeId } = await resolvePlace(db, input.query);
   if (options.bbox !== null && bboxTooLarge(options.bbox)) {
     throw new ApiError('area_too_large');
   }
@@ -258,8 +266,7 @@ export async function listOfficeRows(
 
   const todayPagoPago = localDateTimeIn(PREFILTER_ZONE, now).date;
   const filters = officeListFiltersOf(query, userId, options);
-  // The viewer whose issues weigh the Impact; null in single-issue mode, a visitor's always.
-  const personalId = userId !== null && (await hasIssues(db, userId)) ? userId : null;
+  const personalId = await personalViewerId(db, userId);
   const listViewer =
     personalId !== null
       ? { personal: true as const, viewerId: personalId }

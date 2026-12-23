@@ -24360,6 +24360,7 @@
         ],
         "x-route": {
           "auth": "optional",
+          "staleSession": "refuse",
           "public": true,
           "rateLimit": "explore_list"
         },
@@ -24496,6 +24497,7 @@
         ],
         "x-route": {
           "auth": "optional",
+          "staleSession": "refuse",
           "public": true,
           "rateLimit": "explore_list"
         },
@@ -24998,6 +25000,7 @@
         ],
         "x-route": {
           "auth": "optional",
+          "staleSession": "refuse",
           "public": true,
           "rateLimit": "geo.zip"
         },
@@ -25250,6 +25253,7 @@
         ],
         "x-route": {
           "auth": "optional",
+          "staleSession": "refuse",
           "public": true,
           "rateLimit": "explore_list"
         },
@@ -28550,6 +28554,7 @@
         ],
         "x-route": {
           "auth": "optional",
+          "staleSession": "refuse",
           "public": true,
           "rateLimit": "explore_list"
         },
@@ -28852,6 +28857,7 @@
         ],
         "x-route": {
           "auth": "optional",
+          "staleSession": "refuse",
           "public": true,
           "rateLimit": "explore_list",
           "bodyLimitBytes": 4096
@@ -34186,6 +34192,7 @@
         ],
         "x-route": {
           "auth": "optional",
+          "staleSession": "refuse",
           "public": true,
           "rateLimit": "search"
         },

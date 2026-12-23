@@ -86,25 +86,28 @@ async function readIsHigh(db: Db, period: string): Promise<boolean> {
 type Pending = { period: string; units: number };
 
 export type VisitorTotals = {
-  add(reading: VisitorReading, units: number, now: Date): Promise<void>;
+  add(reading: VisitorReading, units: number, now: Date): void;
   /**
    * Whether a total of this UTC day is past its level. Once true it stays so until midnight; before
    * that a replica looks at most every HIGH_DAY_CHECK_MS. A look that fails answers false.
    */
   isHighDay(now: Date): Promise<boolean>;
+  /** Resolves when every write started so far has settled. */
+  settled(): Promise<void>;
 };
 
 type TotalsDeps = Pick<Deps, 'db' | 'queue'> & { logger: Pick<Logger, 'warn'> };
 
 /**
- * One replica's share of the totals. `add` never throws: a total that could not be stored is kept
- * for the next time, and a read is never refused for it.
+ * One replica's share of the totals. `add` never throws and waits for nothing: a total that could not
+ * be stored is kept for the next time, and a read is never refused for it.
  */
 export function createVisitorTotals(
   deps: TotalsDeps,
   enqueue: Deps['queue']['enqueue'],
 ): VisitorTotals {
   const pending = new Map<VisitorReading, Pending>();
+  const writes = new Set<Promise<void>>();
   let alertedPeriod: string | null = null;
   let highPeriod: string | null = null; // the last day known to be past its level
   let look: { period: string; at: number; done: Promise<void> } | null = null;
@@ -164,7 +167,15 @@ export function createVisitorTotals(
     }
   }
 
+  function startFlush(reading: VisitorReading, counted: Pending): void {
+    const written = flush(reading, counted).finally(() => writes.delete(written));
+    writes.add(written);
+  }
+
   return {
+    async settled() {
+      await Promise.all(writes);
+    },
     async isHighDay(now) {
       const period = dayPeriod(now);
       if (highPeriod === period) {
@@ -176,7 +187,7 @@ export function createVisitorTotals(
       await look.done;
       return highPeriod === period;
     },
-    async add(reading, units, now) {
+    add(reading, units, now) {
       const period = dayPeriod(now);
       let counted = pending.get(reading);
       if (counted?.period !== period) {
@@ -185,12 +196,12 @@ export function createVisitorTotals(
         counted = { period, units: 0 };
         pending.set(reading, counted);
         if (ended !== undefined && ended.units > 0) {
-          await flush(reading, ended);
+          startFlush(reading, ended);
         }
       }
       counted.units += units;
       if (counted.units >= VISITOR_TOTAL_FLUSH_UNITS) {
-        await flush(reading, counted);
+        startFlush(reading, counted);
       }
     },
   };

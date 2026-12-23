@@ -136,10 +136,7 @@ export default function RootLayout() {
           <ThemeProvider choice={vm.themeChoice}>
             <FontsProvider ready={vm.fontsReady}>
               <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
-                <SearchShortcutDefault
-                  onNavigate={vm.onNavigate}
-                  enabled={vm.shell.mode === 'app'}
-                />
+                <SearchShortcutDefault onNavigate={vm.onNavigate} enabled={vm.shell.searchKey} />
                 <HeroTransitionProvider
                   push={heroPush}
                   release={releaseHeroPush}
@@ -181,7 +178,8 @@ export default function RootLayout() {
 
 /**
  * SCR-root-layout's / default: where no search field holds the key, it opens Explore with its
- * search focused. Only in the app shell; in the bare shell the key does nothing.
+ * search focused. In the app shell and on the landing page; on sign-in and the system screens the key
+ * does nothing.
  */
 export function SearchShortcutDefault({
   onNavigate,

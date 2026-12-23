@@ -1,3 +1,4 @@
+import { assertNever } from '@citizenrun/shared';
 import { createContext, useContext, useLayoutEffect, useMemo, useRef } from 'react';
 import type { JSX, ReactElement, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
@@ -7,6 +8,7 @@ import type { RootViewModel } from '@/features/system/view-models/root.types';
 import { pageOf, restFocus } from '@/ui/components/focus-rest';
 import { AppShell } from '@/ui/shells/app-shell';
 import type { NavItemId } from '@/ui/shells/app-shell';
+import type { ShellViewer } from '@/ui/shells/viewer';
 import { useTheme } from '@/ui/theme';
 import { z } from '@/ui/tokens';
 
@@ -30,6 +32,8 @@ export type RootNav = {
   onNavigate: (item: NavItemId) => void;
   onReselect: (item: NavItemId) => void;
   unreadActivity: number;
+  /** False for a visitor: every tab but two would send them to sign-in. */
+  hasTabs: boolean;
 };
 
 const RootNavContext = createContext<RootNav | null>(null);
@@ -39,7 +43,13 @@ function stay(): void {
 }
 
 /** What a build for people reads outside the root layout: a bar that leads nowhere. */
-const NO_NAV: RootNav = { active: null, onNavigate: stay, onReselect: stay, unreadActivity: 0 };
+const NO_NAV: RootNav = {
+  active: null,
+  onNavigate: stay,
+  onReselect: stay,
+  unreadActivity: 0,
+  hasTabs: true,
+};
 
 /** The root layout's navigation values. Outside the root layout it throws in development. */
 export function useRootNav(): RootNav {
@@ -115,6 +125,34 @@ function useFocusWhenUncovered(ref: RefObject<HostInstance | null>, covered: boo
   }, [ref, covered]);
 }
 
+/** What the shell draws for whoever is here. */
+function viewerOf(vm: RootViewModel): ShellViewer {
+  switch (vm.shell.viewer) {
+    case 'unknown':
+      return { kind: 'unknown' };
+    case 'visitor':
+      return {
+        kind: 'visitor',
+        onMethodPage: vm.shell.page === 'method',
+        onHowWeCount: vm.onHowWeCount,
+        onSignUp: vm.onSignUp,
+        onLogIn: vm.onLogIn,
+      };
+    case 'account':
+      return {
+        kind: 'account',
+        account: vm.shell.account,
+        themeChoice: vm.themeChoice,
+        inSettings: vm.shell.page === 'settings',
+        onSettings: vm.onSettings,
+        onAppearance: vm.onAppearance,
+        onLogOut: vm.onLogOut,
+      };
+    default:
+      return assertNever(vm.shell.viewer);
+  }
+}
+
 /**
  * SCR-root-layout: the shell around the root stack. The stack mounts once the app has started and
  * stays mounted from then on. A system screen that takes its place covers it, and the covered
@@ -136,10 +174,11 @@ export function RootLayoutScreenView({
   useInertWhile(stackRef, covered);
   useFocusWhenUncovered(stackRef, covered);
   const { active, unread } = vm.shell;
+  const hasTabs = vm.shell.viewer === 'account';
   const { onNavigate, onReselect } = vm;
   const nav = useMemo<RootNav>(
-    () => ({ active, onNavigate, onReselect, unreadActivity: unread.activity }),
-    [active, onNavigate, onReselect, unread.activity],
+    () => ({ active, onNavigate, onReselect, unreadActivity: unread.activity, hasTabs }),
+    [active, onNavigate, onReselect, unread.activity, hasTabs],
   );
   return (
     <AppShell
@@ -148,10 +187,9 @@ export function RootLayoutScreenView({
       onNavigate={vm.onNavigate}
       onReselect={vm.onReselect}
       unread={vm.shell.unread}
-      place={vm.shell.place}
+      viewer={viewerOf(vm)}
       topBar={topBar}
       banner={banner}
-      signedIn={vm.shell.signedIn}
     >
       <RootNavContext.Provider value={nav}>
         <View

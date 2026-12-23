@@ -15,7 +15,10 @@ export const rootStarting = {
     mode: 'app',
     active: 'home',
     unread: { messages: 0, activity: 0 },
-    place: null,
+    viewer: 'unknown',
+    account: null,
+    page: null,
+    searchKey: true,
     signedIn: false,
     showGetAppBar: false,
     suspended: null,
@@ -24,6 +27,12 @@ export const rootStarting = {
   createDialogOpen: false,
   onNavigate: noop,
   onReselect: noop,
+  onHowWeCount: noop,
+  onSignUp: noop,
+  onLogIn: noop,
+  onSettings: noop,
+  onAppearance: noop,
+  onLogOut: noop,
   onCloseCreateDialog: noop,
 } satisfies RootViewModel;
 
@@ -31,32 +40,30 @@ export const rootSignedOut = {
   ...rootStarting,
   boot: 'ready',
   fontsReady: true,
+  shell: { ...rootStarting.shell, active: 'explore', viewer: 'visitor' },
 } satisfies RootViewModel;
 
 export const rootSignedIn = {
   ...rootSignedOut,
-  shell: { ...rootSignedOut.shell, mode: 'app', active: 'home', signedIn: true },
+  shell: { ...rootSignedOut.shell, mode: 'app', active: 'home', viewer: 'account', signedIn: true },
 } satisfies RootViewModel;
 
-export const rootSignedInPlace = {
+/** Signed in and Me loaded: the person stands at the foot of the rail. */
+export const rootSignedInAccount = {
   ...rootSignedIn,
   shell: {
     ...rootSignedIn.shell,
-    place: { name: 'Fixture County', districtCount: 14, officeCount: 38 },
+    account: { name: 'Carol Wynn', handle: 'carol_wynn', image: null },
   },
 } satisfies RootViewModel;
 
-/** Signed in, with the place, its counts and both unread counts at their longest. */
+/** Signed in, with a long name and both unread counts at their longest. */
 export const rootSignedInLongText = {
   ...rootSignedIn,
   shell: {
     ...rootSignedIn.shell,
     unread: { messages: LONG_NUMBERS.count, activity: LONG_NUMBERS.count },
-    place: {
-      name: LONG_TEXT.placeName,
-      districtCount: LONG_NUMBERS.count,
-      officeCount: LONG_NUMBERS.count,
-    },
+    account: { name: LONG_TEXT.placeName, handle: 'fixture_long_handle_of_30_chars', image: null },
   },
 } satisfies RootViewModel;
 

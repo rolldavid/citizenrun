@@ -16,7 +16,7 @@ import {
   takeSearchFocusRequest,
   useScreenFocused,
 } from '@/lib/navigation';
-import { askForAccount } from '@/lib/pending-action';
+import { askForAccount, explorePathOf } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -109,7 +109,6 @@ const COUNT_DEBOUNCE_MS = 300;
 const GRID_PAGE = 20;
 const COUNT_LIMIT = 1;
 const SET_LOCATION_HREF = '/settings/location';
-const SIGN_UP_HREF = signInHref('/explore');
 
 type PlaceRow = ExploreSearch['places'][number];
 type NearMeState = ExploreMap['nearMe'];
@@ -242,15 +241,6 @@ async function readNearMe(onLocating: () => void): Promise<NearMeInput> {
   return location.getCurrentPosition();
 }
 
-/** A visitor's press: it asks for an account and comes back to Explore. */
-function askFromExplore(action: PendingAction): void {
-  askForAccount(action, { from: 'explore' });
-}
-
-function askToFollowPerson(person: PersonSummary): void {
-  askFromExplore({ kind: 'follow_person', personId: person.id, slug: person.slug });
-}
-
 /** The cells of a list of pages, without repeats. */
 function uniqueOffices(pages: readonly { items: readonly OfficeSummary[] }[]): OfficeSummary[] {
   const seen = new Set<string>();
@@ -269,7 +259,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const linked = useOfficeForMap(office);
   const { me, source: meSource } = useMe();
   // Known to have no session: Explore is built from public data alone (D-1088).
-  const isVisitor = useSessionPresence() === 'absent';
+  const presence = useSessionPresence();
+  const isVisitor = presence === 'absent';
   const typedZip = useVisitorZip();
   const zipHome = useZipHome(isVisitor ? typedZip : null);
   const zip = zipHome.status === 'ready' ? zipHome.zip : null;
@@ -283,10 +274,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const online = useIsOnline();
   const toggles = useOfficeToggles();
   const { run } = useRunOffice();
+  // A visitor's press: it asks for an account and comes back to Explore, on the district it showed.
+  const askFromExplore = useCallback(
+    (action: PendingAction): void => {
+      askForAccount(action, { from: 'explore', office });
+    },
+    [office],
+  );
   const toEntry = useCallback(
-    (office: OfficeSummary): OfficeEntry =>
-      isVisitor ? visitorEntryOf(office, askFromExplore) : officeEntryOf(office, toggles, run),
-    [isVisitor, toggles, run],
+    (row: OfficeSummary): OfficeEntry =>
+      isVisitor ? visitorEntryOf(row, askFromExplore) : officeEntryOf(row, toggles, run),
+    [isVisitor, askFromExplore, toggles, run],
   );
 
   const [state, update] = useReducer(applyUpdate, office === null ? view : 'map', initialState);
@@ -333,8 +331,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   );
   // With a visitor's ZIP code the same two lists start from its districts (E-EXP-06, E-EXP-02).
   const isPlainGrid = zip === null && !isZipPending;
-  const plainMix = useExploreMix(mixParams, source === 'mix' && isPlainGrid);
-  const plainList = useOfficeGrid(listParams, source === 'offices' && isPlainGrid);
+  // Not before the session is known: the API refuses a session that has ended, once.
+  const canRead = isPlainGrid && presence !== 'unknown';
+  const plainMix = useExploreMix(mixParams, source === 'mix' && canRead);
+  const plainList = useOfficeGrid(listParams, source === 'offices' && canRead);
   const zipMix = useZipExploreMix(source === 'mix' ? zip : null, selectedIssueId);
   const zipList = useZipOfficeGrid(source === 'offices' ? zip : null, listParams);
   const mix = isPlainGrid ? plainMix : zipMix;
@@ -397,6 +397,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const viewerId = me?.id ?? null;
   // E-PPL-03 / E-PPL-04 from a People row, optimistic.
   const togglePersonFollow = usePersonFollowToggle();
+  const askToFollowPerson = useCallback(
+    (person: PersonSummary): void => {
+      askFromExplore({ kind: 'follow_person', personId: person.id, slug: person.slug });
+    },
+    [askFromExplore],
+  );
   const onToggleFollowPerson = isVisitor ? askToFollowPerson : togglePersonFollow;
   const sections = useMemo(
     () =>
@@ -451,8 +457,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   // The place sheet.
   // A state, a county, a city or a township lists its offices by level; anything else lists the
   // offices of its own district.
+  // Like the grid, a place is read once the session is known.
+  const readSelection = presence === 'unknown' ? null : selection;
   const byLevel = usePlaceGroups({
-    districtId: groupedPlaceOf(selection),
+    districtId: groupedPlaceOf(readSelection),
     filters,
     selectedIssueId,
     officeTypes: resources.officeTypes ?? NO_OFFICE_TYPES,
@@ -466,7 +474,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   );
   const sheetFiltered = Object.keys(sheetFilters).length > 0;
   const sheetQuery = usePlaceSheet(
-    flat ? (selection?.districtId ?? null) : null,
+    flat ? (readSelection?.districtId ?? null) : null,
     filters.sort,
     sheetFilters,
   );
@@ -887,7 +895,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           grid.data !== undefined &&
           !grid.hasNextPage &&
           grid.data.pages.length * pageSize >= VISITOR_LIST_MAX,
-        signUpHref: SIGN_UP_HREF,
+        signUpHref: signInHref(explorePathOf(office)),
       };
 
   const issues = issuesQuery.data;
@@ -933,7 +941,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           },
           search,
           map: mapData,
-          hasLocation,
+          // A visitor's place is the ZIP code they typed (D-1088).
+          hasLocation: isVisitor ? zip !== null : hasLocation,
           setLocationHref: SET_LOCATION_HREF,
           onModeChange: (next) => {
             update({ mode: next });
