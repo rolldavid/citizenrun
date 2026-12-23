@@ -21,6 +21,7 @@ import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
+import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
@@ -96,6 +97,7 @@ const LANE = [
   'AZ',
   'CA',
   'DC',
+  'HI',
   'IA',
   'KS',
   'KY',
@@ -128,7 +130,6 @@ const NO_ADAPTER = [
   'DE',
   'FL',
   'GA',
-  'HI',
   'ID',
   'IL',
   'IN',
@@ -164,6 +165,7 @@ const RULE_OF: Readonly<Record<RegisteredScope, StateWindowRule>> = {
   AZ: 'two_year_dated',
   CA: 'two_year_dated',
   DC: 'latest_campaign',
+  HI: 'two_year_dated',
   IA: 'two_year_dated',
   KS: 'two_year_dated',
   KY: 'two_year_dated',
@@ -188,6 +190,7 @@ const LANE_ENTRIES: readonly StateAdapterEntry[] = [
   azSosEntry,
   caCalaccessEntry,
   dcOcfEntry,
+  hiCscEntry,
   iaEcdbEntry,
   ksSosEntry,
   kyKrefEntry,
@@ -302,6 +305,7 @@ describe('the state funding registry', () => {
       'az-sos',
       'ca-calaccess',
       'dc-ocf',
+      'hi-csc',
       'ia-ecdb',
       'ks-sos',
       'ky-kref',
@@ -403,18 +407,17 @@ describe('the state funding registry', () => {
       // A local scope covers only the offices of the jurisdictions it lists.
       expect(scope.statewide === true, entry.id).toBe(false);
     }
-    // The District's state scope lists the city whose commissioners it covers; Washington's covers
-    // every jurisdiction of the state.
+    // The District's state scope lists the city whose commissioners it covers; Hawaii and
+    // Washington cover every jurisdiction of their states.
     expect(entries.get('DC')?.local?.jurisdictions).toEqual(['census:124214']);
+    expect(entries.get('HI')?.local?.jurisdictions).toBe('all');
     expect(entries.get('WA')?.local?.jurisdictions).toBe('all');
-    // Hawaii has no registered adapter and no scope entry, so no local key.
-    expect(entries.get('HI')).toBeUndefined();
     // Only these scopes have a local key.
     const withLocal = [...entries.values()]
       .filter((scope) => scope.local !== undefined)
       .map((scope) => scope.scope)
       .sort();
-    expect(withLocal).toEqual(['CA-LAC', 'CA-SF', 'DC', 'NY-NYC', 'TX-AUS', 'WA']);
+    expect(withLocal).toEqual(['CA-LAC', 'CA-SF', 'DC', 'HI', 'NY-NYC', 'TX-AUS', 'WA']);
   });
 
   it('a state with no adapter whose campaign finance source was not usable has its entry recorded adapter none with the reason, and no scope entry', async () => {
@@ -441,7 +444,7 @@ describe('the state funding registry', () => {
   });
 
   it('a state whose source was refused has no adapter', () => {
-    for (const state of ['CO', 'FL', 'HI', 'IL', 'IN', 'MI', 'OH']) {
+    for (const state of ['CO', 'FL', 'IL', 'IN', 'MI', 'OH']) {
       expect(stateAdapterFor(state), state).toBeNull();
     }
     // No NetFile agency of California passed its terms and robots check, so none is registered.

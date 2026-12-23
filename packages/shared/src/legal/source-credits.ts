@@ -141,6 +141,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Pennsylvania Department of State', url: 'https://www.pa.gov/' },
   { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },
   { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },
+  { name: 'State of Hawaii Campaign Spending Commission', url: 'https://hicscdata.hawaii.gov/' },
   { name: 'Arizona Secretary of State', url: 'https://seethemoney.az.gov/' },
   { name: 'Arkansas Secretary of State', url: 'https://ethics-disclosures.sos.arkansas.gov/' },
   { name: 'Kansas Secretary of State', url: 'https://www.kssos.org/' },

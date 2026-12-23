@@ -147,6 +147,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Pennsylvania Department of State: https://www.pa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- State of Hawaii Campaign Spending Commission: https://hicscdata.hawaii.gov/
 - Arizona Secretary of State: https://seethemoney.az.gov/
 - Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
 - Kansas Secretary of State: https://www.kssos.org/

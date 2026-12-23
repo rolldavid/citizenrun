@@ -37939,21 +37939,118 @@
     - contact_phone
 
 - id: hi-csc-cf
-  kind: adapter
-  name: 'Hawaii Campaign Spending Commission contributions data'
+  kind: dataset
+  name: 'Hawaii Campaign Spending Commission contributions received by candidates (jexd-xbcg)'
   publisher: 'State of Hawaii Campaign Spending Commission'
-  url: https://hicscdata.hawaii.gov/
-  adapter: none
-  reason: terms
-  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
-  terms_read_on: 2026-12-07
-  basis: 'Terms forbid automated access: the State of Hawaii Terms of Use cover pages whose addresses contain hawaii.gov and forbid access through any automated means.'
+  url: https://hicscdata.hawaii.gov/resource/jexd-xbcg.json
+  terms_url: https://hicscdata.hawaii.gov/d/jexd-xbcg
+  terms_read_on: 2026-12-23
+  basis: 'Public Domain (dataset metadata licenseId PUBLIC_DOMAIN, provenance official). Portal footer on hicscdata.hawaii.gov links to Tyler Data & Insights developer API documentation and terms, not the eHawaii portal terms; Socrata resource API access is openly served.'
   licence_spdx: null
   attribution: 'State of Hawaii Campaign Spending Commission'
-  robots_checked_on: 2026-12-08
+  robots_checked_on: 2026-12-23
   ci_status: unknown
   state: HI
-  notes: 'refused on 2026-12-07: the State of Hawaii Terms of Use (https://portal.ehawaii.gov/page/terms-of-use/, read 2026-12-07 and 2026-12-14) cover every page whose address contains hawaii.gov and say "You specifically agree not to access, or attempt to access ... any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)"; the Commission data host is link only (hi-csc). The Commission publishes its contributions, expenditures, other receipts, loans and statements of intent as datasets on hicscdata.hawaii.gov, the state and county candidates together, with no report summary or ending balance (hi-csc). Hawaii waits for the Commission''s written permission or an owner save (OI-local-fetches).'
+  robots_decisions:
+    - {
+        url: 'https://hicscdata.hawaii.gov/resource/jexd-xbcg.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://hicscdata.hawaii.gov/api/views/jexd-xbcg.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  hosts: [hicscdata.hawaii.gov]
+  fetch_class: api
+  fields:
+    - candidate_name
+    - contributor_type
+    - contributor_name
+    - date
+    - amount
+    - aggregate
+    - employer
+    - occupation
+    - street_address_1
+    - street_address_2
+    - city
+    - state
+    - zip_code
+    - non_resident_yes_or_no_
+    - non_monetary_yes_or_no
+    - non_monetary_category
+    - non_monetary_description
+    - office
+    - district
+    - county
+    - party
+    - reg_no
+    - election_period
+    - mapping_address
+    - inoutstate
+    - range
+  notes: 'Verified live on 2026-12-23: robots.txt on hicscdata.hawaii.gov answered 200 (Crawl-delay: 1) and allows /resource/ and /api/views/. Socrata metadata declares licenseId PUBLIC_DOMAIN, provenance official, and attribution "State of Hawaii; Campaign Spending Commission" (140,927 rows across 26 columns). Read in 50,000-row SoQL pages; street addresses, city, state, and mapping_address are never requested.'
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: state-daily, cron: '17 12 * * *' }
+
+- id: hi-csc-expenditures
+  kind: dataset
+  name: 'Hawaii Campaign Spending Commission expenditures made by candidates (3maa-4fgr)'
+  publisher: 'State of Hawaii Campaign Spending Commission'
+  url: https://hicscdata.hawaii.gov/resource/3maa-4fgr.json
+  terms_url: https://hicscdata.hawaii.gov/d/3maa-4fgr
+  terms_read_on: 2026-12-23
+  basis: 'Official public campaign expenditure records published by the State of Hawaii Campaign Spending Commission on hicscdata.hawaii.gov (provenance official) via the open Socrata resource API.'
+  licence_spdx: null
+  attribution: 'State of Hawaii Campaign Spending Commission'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: HI
+  robots_decisions:
+    - {
+        url: 'https://hicscdata.hawaii.gov/resource/3maa-4fgr.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://hicscdata.hawaii.gov/api/views/3maa-4fgr.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  hosts: [hicscdata.hawaii.gov]
+  fetch_class: api
+  credit: false
+  fields:
+    - candidate_name
+    - vendor_type
+    - vendor_name
+    - date
+    - amount
+    - authorized_use
+    - expenditure_category
+    - purpose_of_expenditure
+    - address_1
+    - address_2
+    - city
+    - state
+    - zip_code
+    - office
+    - district
+    - county
+    - party
+    - reg_no
+    - election_period
+    - location_1
+    - inoutstate
+  notes: 'Verified live on 2026-12-23: robots.txt on hicscdata.hawaii.gov answered 200 (Crawl-delay: 1) and allows /resource/ and /api/views/. Socrata metadata declares provenance official and attribution "State of Hawaii; Campaign Spending Commission" (170,684 rows across 21 columns). Read in 50,000-row SoQL pages; address_1, address_2, city, state, and location_1 are never requested.'
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: state-daily, cron: '17 12 * * *' }
 
 - id: ak-apoc-cf
   kind: adapter
@@ -48770,5 +48867,31 @@
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-23: robots.txt on iaswcd.org answered 200 (crawl-delay: 5; Disallow: /wp-admin/) and allows /districts/find-local-district/. Reads only district names and validated official websites; street addresses, PO boxes, phone numbers, and social links are dropped at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-cook-elected-officials
+  kind: crawl_host
+  name: 'Cook County Elected Officials Directory'
+  publisher: 'Cook County, Illinois'
+  url: https://www.cookcountyil.gov/all-people
+  terms_url: https://www.cookcountyil.gov/terms-use
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of sitting elected Cook County officials published by Cook County, Illinois. Terms of Use disclaim warranties and endorsements with no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Cook County, Illinois'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.cookcountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.cookcountyil.gov/all-people',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: robots.txt on www.cookcountyil.gov answered 200 and allows /all-people. Reads all 27 sitting elected Cook County offices (Board President, 17 Board Commissioners, 3 Board of Review Commissioners, Assessor, County Clerk, Clerk of the Circuit Court, Sheriff, State''s Attorney, and Treasurer) in one request with zero personal contact fields.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

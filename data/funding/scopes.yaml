@@ -78,6 +78,16 @@
   state_site_url: https://efiling.ocf.dc.gov/ContributionExpenditure
   local:
     jurisdictions: [census:124214]
+- scope: HI
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [hicscdata.hawaii.gov, ags.hawaii.gov]
+  totals_as_filed: false
+  state_site_url: https://hicscdata.hawaii.gov/
+  statewide: true
+  local:
+    jurisdictions: all
 - scope: IA
   topic_lines_live: false
   window_rule: two_year_dated

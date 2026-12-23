@@ -8,6 +8,7 @@ import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
 import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
 import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
 import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
+import { hiCscEntry } from '../../sources/states/hi-csc.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
@@ -106,6 +107,7 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   azSosEntry,
   caCalaccessEntry,
   dcOcfEntry,
+  hiCscEntry,
   iaEcdbEntry,
   ksSosEntry,
   kyKrefEntry,

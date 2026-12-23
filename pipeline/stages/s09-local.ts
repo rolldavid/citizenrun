@@ -1685,6 +1685,11 @@ import {
   readNeLonmWebsites,
 } from '../sources/state-local-rosters/ne-lonm-websites.ts';
 import {
+  IL_COOK_OFFICIALS,
+  ilCookOfficialTitle,
+  readIlCookOfficials,
+} from '../sources/state-local-rosters/il-cook-officials.ts';
+import {
   PA_PHILADELPHIA_COUNCIL,
   readPaPhiladelphiaCouncil,
 } from '../sources/state-local-rosters/pa-philadelphia-council.ts';
@@ -2840,6 +2845,7 @@ const exactTitles = new Map<
   [MD_MSA_SHERIFFS.key, mdMsaSheriffTitle],
   [TN_CTAS_COUNTY_MAYORS.key, tnCtasCountyMayorTitle],
   [NV_LEAGUE_MUNICIPAL.key, nvLeagueMayorTitle],
+  [IL_COOK_OFFICIALS.key, ilCookOfficialTitle],
 ]);
 
 // Numbered rosters have an independent VTD key as well as a printed name.
@@ -6728,6 +6734,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readIllinoisTownships(ctx, s),
     ]),
     [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
+    [IL_COOK_OFFICIALS.key, readIlCookOfficials],
     [IL_COOK_WEBSITES.key, readCookMunicipalWebsites],
     [rockIsland.key, (ctx) => readIllinoisRegister(ctx, rockIsland)],
     [SANGAMON_COMMITTEE.key, readSangamon],
