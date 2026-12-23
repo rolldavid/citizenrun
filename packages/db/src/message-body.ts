@@ -528,7 +528,7 @@ export async function readReportContext(
   return ReportContextSchema.parse(row.context);
 }
 
-/** J-account.export: every message the user can still see, grouped by conversation. */
+/** J-account.export: every message the user can still see, grouped by conversation; a conversation with an account being deleted is left out. */
 export async function selectExportMessages(
   db: Db,
   userId: string,
@@ -569,6 +569,7 @@ export async function selectExportMessages(
         join users ou on ou.id = case when c.user_a = ${userId}::uuid then c.user_b else c.user_a end
         join messages m on m.conversation_id = cm.conversation_id
         where cm.user_id = ${userId}::uuid
+          and ou.status <> 'deleting'
           and m.deleted_at is null
           and m.created_at > coalesce(cm.cleared_at, '-infinity'::timestamptz)
           and (m.status in ('sent', 'hidden')
@@ -672,6 +673,133 @@ export async function clearSharedUserMessages(tx: Tx, userId: string): Promise<n
     );
   }
   return changed.length;
+}
+
+/**
+ * Whether the message or conversation report `r` is about the user: the user sent the reported
+ * message `t`, or the other member of its conversation `c` filed the conversation report. A
+ * conversation report whose reporter is gone counts against the sender. A report the user filed is
+ * never about them.
+ */
+export function messageReportIsAbout(userId: SQL): SQL {
+  return sql`((r.target_type = 'message' and t.sender_id = ${userId})
+    or (r.target_type = 'conversation' and ${userId} in (c.user_a, c.user_b)
+        and ((r.reporter_id is not null and r.reporter_id <> ${userId})
+          or (r.reporter_id is null and t.sender_id = ${userId}))))`;
+}
+
+/**
+ * J-account.delete: the messages an open report about the user still needs: the reported message
+ * (`reported`), and each photo message captured with the report, whose photo is signed from the row. The text of
+ * the other captured messages is in the report. Never returns a body.
+ */
+export async function selectReportedMessages(
+  db: Db | Tx,
+  userId: string,
+): Promise<
+  Array<{
+    reportId: string;
+    reason: string;
+    reported: boolean;
+    id: string;
+    conversationId: string;
+    objectKeys: string[];
+  }>
+> {
+  // index: conversation_members_user, messages_thread, reports_target, messages_pkey
+  const rows = await db.execute<{
+    report_id: string;
+    reason: string;
+    reported: boolean;
+    id: string;
+    conversation_id: string;
+    media_key: string | null;
+    thumb_key: string | null;
+  }>(
+    sql`select o.report_id, o.reason, m.id = o.target_id as reported, m.id, m.conversation_id, m.media_key, m.media->>'thumb_key' as thumb_key
+        from (
+          select r.id as report_id, r.reason, r.context, t.id as target_id, t.conversation_id
+          from conversation_members cm
+          join conversations c on c.id = cm.conversation_id
+          join messages t on t.conversation_id = c.id
+          join reports r on r.target_type in ('message', 'conversation') and r.target_id = t.id
+            and r.status = 'open'
+          where cm.user_id = ${userId}::uuid and ${messageReportIsAbout(sql`${userId}::uuid`)}
+        ) o
+        join messages m on m.conversation_id = o.conversation_id
+          and (m.id = o.target_id
+            or (m.media_key is not null and m.status in ('sent', 'hidden')
+                and o.context -> 'messages'
+                  @> jsonb_build_array(jsonb_build_object('id', m.id::text))))
+        order by o.report_id, m.id`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    reportId: row.report_id,
+    reason: row.reason,
+    reported: row.reported,
+    id: row.id,
+    conversationId: row.conversation_id,
+    objectKeys: [row.media_key, row.thumb_key].filter((key): key is string => key !== null),
+  }));
+}
+
+/** J-account.delete: in each held conversation, every message but the held ones is deleted, and the last_* columns with the preview are cleared. */
+export async function trimHeldConversations(
+  tx: Tx,
+  args: { conversationIds: readonly string[]; messageIds: readonly string[] },
+): Promise<void> {
+  if (args.conversationIds.length === 0) {
+    return;
+  }
+  // index: messages_thread
+  await tx.execute(
+    sql`delete from messages
+        where conversation_id = any(${idArray(args.conversationIds)})
+          and id <> all(${idArray(args.messageIds)})`,
+  );
+  // index: conversations_pkey
+  await tx.execute(
+    sql`update conversations
+        set last_message_at = null, last_message_id = null, last_sender_id = null,
+            last_preview = null
+        where id = any(${idArray(args.conversationIds)})`,
+  );
+}
+
+/** J-account.delete: hands the conversations one user is in to another user row: the member columns, the member row (its read marker, mute and clear time reset) and the messages sent. */
+export async function reassignConversations(
+  tx: Tx,
+  args: { conversationIds: readonly string[]; from: string; to: string },
+): Promise<void> {
+  if (args.conversationIds.length === 0) {
+    return;
+  }
+  const ids = idArray(args.conversationIds);
+  const { from, to } = args;
+  // The pair is stored in uuid order, so both columns are written again.
+  // index: conversations_pkey
+  await tx.execute(
+    sql`update conversations c
+        set user_a = least(n.other, ${to}::uuid), user_b = greatest(n.other, ${to}::uuid),
+            requested_by = case when c.requested_by = ${from}::uuid then ${to}::uuid
+                                else c.requested_by end
+        from (select id, case when user_a = ${from}::uuid then user_b else user_a end as other
+              from conversations
+              where id = any(${ids}) and ${from}::uuid in (user_a, user_b)) n
+        where c.id = n.id`,
+  );
+  // index: conversation_members_pkey
+  await tx.execute(
+    sql`update conversation_members
+        set user_id = ${to}::uuid, last_read_id = null, muted = false, cleared_at = null
+        where conversation_id = any(${ids}) and user_id = ${from}::uuid`,
+  );
+  // index: messages_thread
+  await tx.execute(
+    sql`update messages set sender_id = ${to}::uuid
+        where conversation_id = any(${ids}) and sender_id = ${from}::uuid`,
+  );
 }
 
 /** J-cleanup.retention rule N19: reports.context set null, context_cleared_at set, 90 days after decided_at. */

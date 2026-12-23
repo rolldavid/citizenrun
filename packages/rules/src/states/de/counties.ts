@@ -246,7 +246,7 @@ function unaffiliatedTrack(year: number, holidays: StateHolidays): TrackOut {
     closesTime: null,
     petitionOpens: computed(`${String(year)}-01-01`, UNAFFILIATED_PETITIONS),
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, UNAFFILIATED_SIGNATURES),
     signatures: computed({ kind: 'percent_of_registered', percent: 1 }, UNAFFILIATED_SIGNATURES),
     alternatives: [],
     whereToFile: computed(
@@ -266,7 +266,7 @@ function writeInTrack(year: number, general: IsoDate, holidays: StateHolidays): 
     closesTime: computed('16:30', WRITE_IN_DUE),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN_DUE),
     signatures: computed({ kind: 'none' }, WRITE_IN_DUE),
     alternatives: [],
     whereToFile: computed(

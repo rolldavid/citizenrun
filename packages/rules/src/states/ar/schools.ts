@@ -237,7 +237,7 @@ function track(
     closesTime: computed('12:00', window),
     petitionOpens,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, SIGNATURES),
     signatures: computed({ kind: 'fixed', count: 20 }, SIGNATURES),
     alternatives: [],
     whereToFile: WHERE_TO_FILE,

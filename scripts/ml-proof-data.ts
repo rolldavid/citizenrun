@@ -13,6 +13,8 @@
 //   tsx scripts/ml-proof-data.ts --ease-check --phase before|active --state <path>
 //   tsx scripts/ml-proof-data.ts --matcher --part one|two [--decisions <n>]
 //   tsx scripts/ml-proof-data.ts --matcher-replay --phase model|rules --state <path>
+//   tsx scripts/ml-proof-data.ts --search
+//   tsx scripts/ml-proof-data.ts --search-proof --phase baseline|active|deactivated --version <v> --state <path> --sessions <dir>
 // Every mode takes --base-url (http://localhost:8080 or http://127.0.0.1:8080). The database, the
 // data bucket and the base URL are checked before anything is opened: only citizenrun_e2e on this
 // machine, the e2e-data bucket of the local store and the local API pass; --score-timing alone
@@ -27,8 +29,11 @@
 // real election. --matcher writes synthetic decided filings (keys proof:matcher*) drawn from a
 // fixed seed, and --matcher-replay writes the 24 name pairs of L-filing-match-decision as people,
 // offices and one filings bundle of the state ZZ; the names are fixture names and no row describes
-// a real filing or person. Output is one `ml-proof.<event>` line per step, with counts, slugs, model
-// names, versions, figures and phase names only (INV-08). Importing this file starts nothing.
+// a real filing or person. --search writes synthetic logged searches and clicks (queries
+// "proof search topic <n>") drawn from a fixed seed; nobody typed them. --search-proof compares the
+// searches of one seed user before, during and after a re-rank model is in service. Output is one
+// `ml-proof.<event>` line per step, with counts, slugs, model names, versions, figures and phase
+// names only, never a query (INV-08, CTL-33). Importing this file starts nothing.
 import {
   chmodSync,
   existsSync,
@@ -51,6 +56,8 @@ import {
   matchFilings,
   poolCandidates,
   readActiveMatcher,
+  searchRerankFacts,
+  toSearchRerankOffice,
 } from '@citizenrun/db';
 import type { Enqueue } from '@citizenrun/db';
 import {
@@ -73,6 +80,8 @@ import {
   MODEL_MAX_BYTES,
   PARITY_ROWS,
   ParityFileSchema,
+  SEARCH_RERANK_MODEL,
+  SearchResultSchema,
   VOTES_MODEL_CODES,
   VOTES_MODEL_NAMES,
   civicId,
@@ -85,6 +94,7 @@ import {
   featureVector,
   filingKey,
   isHoldout,
+  isRerankHoldout,
   linearPredict,
   linearRaw,
   matchFeatures,
@@ -94,10 +104,14 @@ import {
   newId,
   nicknameHit,
   normaliseRawName,
+  normalizeQuery,
   parseName,
   predict,
   predictRaw,
   recomputeEase,
+  rerankBranch,
+  searchLogRow,
+  searchRerankFeatures,
   suffixConflict,
   targetElection,
   trigramSimilarity,
@@ -121,6 +135,7 @@ import type {
   MatchFeatures,
   ModelRejection,
   NicknamePairs,
+  OfficeLevel,
   ScoringElection,
   Suffix,
   TurnoutClass,
@@ -277,12 +292,22 @@ export type ProofDataArgs =
   | { mode: 'ease-compare'; weightsPath: string; baseUrl: string }
   | { mode: 'ease-check'; phase: EaseCheckPhase; statePath: string; baseUrl: string }
   | { mode: 'matcher'; decisions: number; part: MatcherPart; baseUrl: string }
-  | { mode: 'matcher-replay'; phase: ReplayPhase; statePath: string; baseUrl: string };
+  | { mode: 'matcher-replay'; phase: ReplayPhase; statePath: string; baseUrl: string }
+  | { mode: 'search'; baseUrl: string }
+  | {
+      mode: 'search-proof';
+      phase: SearchPhase;
+      version: string;
+      statePath: string;
+      sessionsDir: string;
+      baseUrl: string;
+    };
 
 export type VotesCheckPhase = 'model' | 'table';
 export type EaseCheckPhase = 'before' | 'active';
 export type MatcherPart = 'one' | 'two';
 export type ReplayPhase = 'model' | 'rules';
+export type SearchPhase = 'baseline' | 'active' | 'deactivated';
 
 type Mode = ProofDataArgs['mode'];
 
@@ -301,6 +326,8 @@ const MODE_FLAGS: Readonly<Record<string, Mode>> = {
   '--ease-check': 'ease-check',
   '--matcher': 'matcher',
   '--matcher-replay': 'matcher-replay',
+  '--search': 'search',
+  '--search-proof': 'search-proof',
 };
 /** The options each mode takes, besides --base-url. */
 const MODE_OPTIONS: Readonly<Record<Mode, readonly string[]>> = {
@@ -318,6 +345,8 @@ const MODE_OPTIONS: Readonly<Record<Mode, readonly string[]>> = {
   'ease-check': ['--phase', '--state'],
   matcher: ['--decisions', '--part'],
   'matcher-replay': ['--phase', '--state'],
+  search: [],
+  'search-proof': ['--phase', '--version', '--state', '--sessions'],
 };
 const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--base-url',
@@ -352,6 +381,7 @@ export const PARITY_NAME_GROUPS: readonly (readonly string[])[] = [
   VOTES_MODELS,
   [EASE_CALIBRATION],
   [MATCHER_MODEL_NAME],
+  [SEARCH_RERANK_MODEL],
 ];
 
 function parityNames(raw: string | undefined): string[] {
@@ -367,7 +397,7 @@ function parityNames(raw: string | undefined): string[] {
     names.some((name) => !group.includes(name))
   ) {
     throw new ProofDataUsageError(
-      '--names must be feed models, votes models, ease_calibration or filing_matcher, each once and of one group',
+      '--names must be feed models, votes models, ease_calibration, filing_matcher or search_rerank, each once and of one group',
     );
   }
   return names;
@@ -438,7 +468,7 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
   const [first, second] = modes;
   if (first === undefined) {
     throw new ProofDataUsageError(
-      'one of --feed-scale, --export, --parity, --feed-phase, --clear-models, --votes, --votes-check, --score-timing, --ease, --ease-files, --ease-compare, --ease-check, --matcher or --matcher-replay is required',
+      'one of --feed-scale, --export, --parity, --feed-phase, --clear-models, --votes, --votes-check, --score-timing, --ease, --ease-files, --ease-compare, --ease-check, --matcher, --matcher-replay, --search or --search-proof is required',
     );
   }
   if (second !== undefined) {
@@ -566,6 +596,24 @@ export function parseProofDataArgs(argv: readonly string[]): ProofDataArgs {
         throw new ProofDataUsageError('--phase must be model or rules');
       }
       return { mode, phase, statePath: resolve(requireValue(values, '--state')), baseUrl };
+    }
+    case 'search':
+      return { mode, baseUrl };
+    case 'search-proof': {
+      const phase = requireValue(values, '--phase');
+      if (phase !== 'baseline' && phase !== 'active' && phase !== 'deactivated') {
+        throw new ProofDataUsageError('--phase must be baseline, active or deactivated');
+      }
+      const version = versionValue(requireValue(values, '--version'), '--version');
+      const statePath = resolve(requireValue(values, '--state'));
+      if (!isOutsideRoot(repoRoot(), statePath)) {
+        throw new ProofDataUsageError('--state must be a file outside the repository');
+      }
+      const sessionsDir = resolve(requireValue(values, '--sessions'));
+      if (!isOutsideRoot(repoRoot(), sessionsDir)) {
+        throw new ProofDataUsageError('--sessions must be a folder outside the repository');
+      }
+      return { mode, phase, version, statePath, sessionsDir, baseUrl };
     }
   }
 }
@@ -2304,6 +2352,304 @@ export function planReplayWorld(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The search re-rank proof: pure parts. Every value is a function of the index, the pool and `now`.
+
+export const SEARCH_PROOF = {
+  queries: 60,
+  rowsPerQuery: 25,
+  candidates: 20,
+  minResults: 12,
+  holders: 8,
+  minHolders: 6,
+  minPowers: 3,
+  minOthers: 40,
+  noClickShare: 0.1,
+  minClicked: 1200,
+  seed: 20261116,
+} as const;
+
+export type SearchProofPool = {
+  /** Power ids with at least minHolders holders, sorted. */
+  powers: readonly string[];
+  /** Power id to the office ids that hold it, sorted. */
+  holders: ReadonlyMap<string, readonly string[]>;
+  /** `${officeId}|${powerId}` to office_powers.relevance. */
+  relevance: ReadonlyMap<string, number>;
+  /** Office id to office_types.level. */
+  levels: ReadonlyMap<string, OfficeLevel>;
+  /** Office ids, sorted, at most 2,000. */
+  others: readonly string[];
+};
+export type SearchProofRow = {
+  index: number;
+  query: string;
+  powerScores: { power_id: string; score: number }[];
+  resultOfficeIds: string[];
+  clickedOfficeId: string | null;
+  createdAt: Date;
+};
+
+const SEARCH_SCORE_DIGITS = 4; // L-search-log-rules
+/** The click weights: what the office does for the query, its level, and its place. */
+const CLICK_RELEVANCE = [0, 0.6, 1.2, 2.0] as const;
+const CLICK_NEARBY = 0.5;
+const CLICK_PLACE = 0.03;
+
+/** A synthetic query in normalizeQuery's form; nobody types it. */
+export function searchProofQuery(q: number): string {
+  return `${q % 2 === 0 ? 'who ' : ''}proof search topic ${String(q + 1).padStart(2, '0')}`;
+}
+
+/** Whether the stack's offices are enough to draw the searches from. */
+export function checkSearchPool(
+  pool: SearchProofPool,
+): 'ok' | 'too_few_powers' | 'too_few_offices' {
+  if (pool.powers.length < SEARCH_PROOF.minPowers) {
+    return 'too_few_powers';
+  }
+  return pool.others.length < SEARCH_PROOF.minOthers ? 'too_few_offices' : 'ok';
+}
+
+function searchRng(kind: 'query' | 'row', n: number): () => number {
+  const multiplier = kind === 'query' ? 0x9e3779b1 : 0x85ebca6b;
+  return mulberry32((SEARCH_PROOF.seed ^ Math.imul(n + 1, multiplier)) >>> 0);
+}
+
+/** `count` distinct entries of `list`, by a partial Fisher-Yates shuffle of a copy. */
+function drawDistinct(list: readonly string[], count: number, r: () => number): string[] {
+  const copy = [...list];
+  const drawn: string[] = [];
+  for (let i = 0; i < Math.min(count, list.length); i += 1) {
+    const j = i + Math.floor(r() * (copy.length - i));
+    const chosen = copy[j];
+    const moved = copy[i];
+    if (chosen === undefined || moved === undefined) {
+      throw new RangeError('draw outside the list');
+    }
+    copy[j] = moved;
+    copy[i] = chosen;
+    drawn.push(chosen);
+  }
+  return drawn;
+}
+
+type SearchProofTopic = {
+  powerScores: { power_id: string; score: number }[];
+  candidates: { id: string; relevance: number }[];
+};
+
+/** What every row of one query shares: its powers and its 20 candidate offices. */
+function searchProofTopic(q: number, pool: SearchProofPool): SearchProofTopic {
+  const r = searchRng('query', q);
+  const first = pool.powers[q % pool.powers.length];
+  if (first === undefined) {
+    throw new RangeError('the pool has no power');
+  }
+  const next = q % 3 === 0 ? pool.powers[(q + 1) % pool.powers.length] : undefined;
+  const second = next === first ? undefined : next;
+  const s1 = round(0.45 + 0.4 * r(), SEARCH_SCORE_DIGITS);
+  const s2 = round(s1 - 0.05 - 0.1 * r(), SEARCH_SCORE_DIGITS);
+  const chosen = new Set(drawDistinct(pool.holders.get(first) ?? [], SEARCH_PROOF.holders, r));
+  while (chosen.size < SEARCH_PROOF.candidates) {
+    chosen.add(pick(pool.others, r()));
+  }
+  const relevanceOf = (id: string, power: string | undefined): number =>
+    power === undefined ? 0 : (pool.relevance.get(`${id}|${power}`) ?? 0);
+  return {
+    powerScores: [
+      { power_id: first, score: s1 },
+      ...(second === undefined ? [] : [{ power_id: second, score: s2 }]),
+    ],
+    candidates: [...chosen].map((id) => ({
+      id,
+      relevance: Math.max(relevanceOf(id, first), relevanceOf(id, second)),
+    })),
+  };
+}
+
+/**
+ * One synthetic logged search. The shown order is a shuffle and the click follows relevance and
+ * level, so a model that reads both beats the rules order on held-out queries.
+ */
+export function searchProofRow(index: number, pool: SearchProofPool, now: Date): SearchProofRow {
+  const q = Math.floor(index / SEARCH_PROOF.rowsPerQuery);
+  const topic = searchProofTopic(q, pool);
+  const r = searchRng('row', index);
+  const span = SEARCH_PROOF.candidates - SEARCH_PROOF.minResults + 1;
+  const length = SEARCH_PROOF.minResults + Math.floor(r() * span);
+  const relevance = new Map(topic.candidates.map((c) => [c.id, c.relevance]));
+  const shown = drawDistinct(
+    topic.candidates.map((c) => c.id),
+    SEARCH_PROOF.candidates,
+    r,
+  ).slice(0, length);
+  let clickedOfficeId: string | null = null;
+  if (r() >= SEARCH_PROOF.noClickShare) {
+    const weights = shown.map((id, k) => {
+      const level = pool.levels.get(id);
+      const nearby = level === 'local' || level === 'county' ? CLICK_NEARBY : 0;
+      return Math.exp((CLICK_RELEVANCE[relevance.get(id) ?? 0] ?? 0) + nearby - CLICK_PLACE * k);
+    });
+    const target = r() * weights.reduce((sum, w) => sum + w, 0);
+    let cumulative = 0;
+    const at = weights.findIndex((w) => {
+      cumulative += w;
+      return cumulative > target;
+    });
+    clickedOfficeId = shown[at === -1 ? shown.length - 1 : at] ?? null;
+  }
+  return {
+    index,
+    query: searchProofQuery(q),
+    powerScores: topic.powerScores,
+    resultOfficeIds: shown,
+    clickedOfficeId,
+    createdAt: new Date(now.getTime() - ((1 + (index % 59)) * DAY_MS + (index % 600) * 60_000)),
+  };
+}
+
+function searchProofRows(pool: SearchProofPool, now: Date): SearchProofRow[] {
+  return Array.from({ length: SEARCH_PROOF.queries * SEARCH_PROOF.rowsPerQuery }, (_, index) =>
+    searchProofRow(index, pool, now),
+  );
+}
+
+/** The rows --search writes and how many of them hold a click. */
+export function searchProofCounts(
+  pool: SearchProofPool,
+  now: Date,
+): { rows: number; clicked: number } {
+  const rows = searchProofRows(pool, now);
+  return {
+    rows: rows.length,
+    clicked: rows.filter((row) => row.clickedOfficeId !== null).length,
+  };
+}
+
+/** The power questions of L-search's fixtures, in order (TEST-search). */
+export const SEARCH_PROOF_QUESTIONS: readonly string[] = [
+  'Who sets my electric rates?',
+  'Who decides my electric rates?',
+  'who controls how much electricity costs',
+  'why is my light bill so expensive',
+  'electrc rates',
+  'who sets my electirc rates',
+  'who decides my power bill',
+  'who approves a data center',
+  'who pays for grid upgrades for data centers',
+  'who decides what gets built in my neighborhood',
+  'who can stop rent increases',
+  'who handles evictions',
+  'who decides whether to prosecute',
+  'who can fire the police chief',
+  'who controls the cops',
+  'who runs the county jail',
+  'who sets bail',
+  'who gives tax breaks to corporations',
+  'who approves tax breaks that cut school funding',
+  'who decides my property value',
+  'how do I appeal my property assessment',
+  'who sets the property tax rate',
+  'who can raise the minimum wage in my city',
+  'who enforces wage theft laws',
+  'who negotiates pay for city workers',
+  'who runs the public hospital',
+  'who approves health insurance rate hikes',
+  'who can pass medicare for all in my state',
+  'who votes on military aid',
+  'who hires the school superintendent',
+  'who sets statewide school standards',
+  'who decides water rates for big users',
+  'who sets bus fares',
+  'who funds bike lanes',
+  'who runs elections in my county',
+  'who enforces campaign finance law in my state',
+  'who sets campaign contribution limits in my city',
+  "who chooses the party's candidates",
+  'who picks poll workers',
+  "who invests the state's money",
+  'who decides if pensions divest from weapons makers',
+  'who approves oil pipelines',
+  'who leases public land for drilling',
+  'who adopts building energy codes',
+  'who approves new power plants',
+  'who runs soil conservation programs',
+  "who can override my city's rent rules",
+];
+
+export type ProofSearchItem = {
+  kind: 'office' | 'person' | 'user';
+  id: string;
+  /** null for a person or a user. */
+  via: 'power' | 'name' | null;
+};
+
+/**
+ * The page of a re-ranked search, from the rules order of the same search when that page held every
+ * hit: each branch's offices in rerankBranch's order, in the places that branch held; people and
+ * users stay in theirs (L-search step 4).
+ */
+export function expectedItems<T extends ProofSearchItem>(
+  items: readonly T[],
+  scores: ReadonlyMap<string, number>,
+  districts: ReadonlySet<string>,
+): T[] {
+  const out = [...items];
+  for (const via of ['power', 'name'] as const) {
+    const places = items.flatMap((item, i) =>
+      item.kind === 'office' && item.via === via ? [{ item, i }] : [],
+    );
+    const byId = new Map(places.map(({ item }) => [item.id, item]));
+    const order = rerankBranch(
+      places.map(({ item }) => item.id),
+      scores,
+      districts,
+    );
+    for (const [n, place] of places.entries()) {
+      const item = byId.get(order[n] ?? '');
+      if (item === undefined) {
+        throw new RangeError('the re-ranked branch lost an office');
+      }
+      out[place.i] = item;
+    }
+  }
+  return out;
+}
+
+const SearchProofStateSchema = z.strictObject({
+  format: z.literal('search-proof-state-v1'),
+  utcDate: z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/),
+  version: z.string().regex(VERSION_PATTERN),
+  probes: z
+    .array(
+      z.strictObject({
+        question: z.string(),
+        holdout: z.boolean(),
+        items: z.array(
+          z.strictObject({
+            kind: z.enum(['office', 'person', 'user']),
+            id: z.string(),
+            via: z.enum(['power', 'name']).nullable(),
+          }),
+        ),
+        row: z.strictObject({
+          powerScores: z.array(z.strictObject({ power_id: z.string(), score: z.number() })),
+          resultOfficeIds: z.array(z.string()),
+          resultCount: z.number().int(),
+        }),
+      }),
+    )
+    .min(1),
+});
+export type SearchProofState = z.infer<typeof SearchProofStateSchema>;
+
+/** The state a baseline wrote; null for any other text. */
+export function parseSearchProofState(text: string): SearchProofState | null {
+  const parsed = SearchProofStateSchema.safeParse(parseJsonOrUndefined(text));
+  return parsed.success ? parsed.data : null;
+}
+
+// ---------------------------------------------------------------------------------------------
 // The side effects: the database, the bucket, the queue and the API.
 
 let currentStep = 'args';
@@ -2741,6 +3087,7 @@ async function runParity(
       const rounds = numberAt(m, ['params', 'num_boost_round']);
       const leaves = numberAt(m, ['params', 'num_leaves']);
       const votes = VOTES_MODELS.includes(name);
+      const search = name === SEARCH_RERANK_MODEL;
       const common = {
         name,
         version,
@@ -2756,7 +3103,18 @@ async function runParity(
         rows_train: numberAt(m, ['rows', 'train']),
         rows_valid: numberAt(m, ['rows', 'valid']),
       };
-      if (!votes) {
+      if (search) {
+        const gate = recordOf(recordOf(m)?.gate);
+        emit('parity', {
+          ...common,
+          valid_auc: numberAt(m, ['eval', 'valid_auc']),
+          clicked_searches: numberAt(m, ['gate', 'clicked_searches']),
+          model_mrr: numberAt(m, ['gate', 'model_mrr']),
+          rules_mrr: numberAt(m, ['gate', 'rules_mrr']),
+          beats_rules: typeof gate?.beats_rules === 'boolean' ? gate.beats_rules : null,
+          data_gate: gate?.data_gate === true,
+        });
+      } else if (!votes) {
         const dataGate = recordOf(recordOf(m)?.gate)?.data_gate;
         emit('parity', {
           ...common,
@@ -2785,9 +3143,9 @@ async function runParity(
         report.maxRawDiff > PARITY_TOLERANCE ||
         report.maxPredictionDiff > PARITY_TOLERANCE ||
         report.rows !== PARITY_ROWS ||
-        // LightGBM stops adding trees when no split meets min_data_in_leaf, which a small
-        // votes export can reach; only the feed models must train every round.
-        (!votes && report.trees !== rounds) ||
+        // LightGBM stops adding trees when no split meets min_data_in_leaf, which a small votes or
+        // search export can reach; only the feed models must train every round.
+        (!votes && !search && report.trees !== rounds) ||
         leaves === null ||
         report.maxLeaves > leaves ||
         !(report.bytes < MODEL_MAX_BYTES)
@@ -3561,11 +3919,12 @@ async function runScoreTiming(
 
 // The phases.
 
-type Role = 'model' | 'holdout' | 'personalize-off';
+type Role = 'model' | 'holdout' | 'personalize-off' | 'search';
 const PROBE_ADDRESS: Readonly<Record<Role, string>> = {
   model: '198.51.100.201',
   holdout: '198.51.100.202',
   'personalize-off': '198.51.100.203',
+  search: '198.51.100.204',
 };
 const CLIENT = 'ios/1.0.0';
 /** E-FEED-01 builds at most once per 30 seconds for a user. */
@@ -3646,9 +4005,9 @@ async function probeSession(
   baseUrl: string,
   dir: string,
   role: Role,
-  probe: ProbeCandidate,
+  probe: Pick<ProbeCandidate, 'id' | 'handle'>,
+  file = join(dir, `${role}.token`),
 ): Promise<string> {
-  const file = join(dir, `${role}.token`);
   if (existsSync(file)) {
     const token = readFileSync(file, 'utf8').trim();
     const me = await call(baseUrl, role, 'GET', '/v1/me', token);
@@ -3666,6 +4025,22 @@ async function probeSession(
   writeFileSync(file, token, { mode: 0o600 });
   chmodSync(file, 0o600);
   return token;
+}
+
+/** Waits until every API replica has reloaded its models after the change at `changedAt`. */
+async function waitForSwitch(pool: Pool, changedAt: Date): Promise<void> {
+  // The database's clock on both sides; one millisecond more covers the microseconds a Date drops.
+  const until = new Date(changedAt.getTime() + 1);
+  for (;;) {
+    const ready = await pool.query<{ ready: boolean }>(
+      `select now() >= $1::timestamptz + interval '${String(SWITCH_WAIT_SECONDS)} seconds' as ready`,
+      [until.toISOString()],
+    );
+    if (ready.rows[0]?.ready === true) {
+      return;
+    }
+    await delay(1000);
+  }
 }
 
 type ModelRow = {
@@ -3904,18 +4279,7 @@ async function runFeedPhase(
 
     currentStep = phase;
     if (tChange !== null) {
-      // The database's clock on both sides; one millisecond more covers the microseconds a Date drops.
-      const until = new Date(tChange.getTime() + 1);
-      for (;;) {
-        const ready = await pool.query<{ ready: boolean }>(
-          `select now() >= $1::timestamptz + interval '${String(SWITCH_WAIT_SECONDS)} seconds' as ready`,
-          [until.toISOString()],
-        );
-        if (ready.rows[0]?.ready === true) {
-          break;
-        }
-        await delay(1000);
-      }
+      await waitForSwitch(pool, tChange);
     }
 
     const expected: ArmState =
@@ -5048,6 +5412,467 @@ async function runMatcherReplay(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The search re-rank proof: the logged searches and the three phases.
+
+const SEARCH_POOL_OTHERS = 2_000;
+const SEARCH_INSERT_BATCH = 500;
+const INSERT_SEARCHES = `insert into search_log (query, result_count, power_scores, result_office_ids, clicked_office_id, created_at)
+select x.query, x.result_count, x.power_scores::jsonb, x.result_office_ids::uuid[], x.clicked_office_id, x.created_at
+from unnest($1::text[], $2::int[], $3::text[], $4::text[], $5::uuid[], $6::timestamptz[])
+  as x(query, result_count, power_scores, result_office_ids, clicked_office_id, created_at)`;
+
+async function loadSearchPool(pool: Pool): Promise<SearchProofPool> {
+  const held = await pool.query<{
+    power_id: string;
+    office_id: string;
+    relevance: number;
+    level: OfficeLevel;
+  }>(
+    `select op.power_id, op.office_id, op.relevance, t.level
+     from office_powers op
+     join offices o on o.id = op.office_id and o.retired_at is null and not o.placeholder
+     join office_types t on t.id = o.office_type_id
+     order by op.power_id, op.office_id`,
+  );
+  const offices = await pool.query<{ id: string; level: OfficeLevel }>(
+    `select o.id, t.level from offices o join office_types t on t.id = o.office_type_id
+     where o.retired_at is null and not o.placeholder
+     order by o.id limit ${String(SEARCH_POOL_OTHERS)}`,
+  );
+  const holders = new Map<string, string[]>();
+  const relevance = new Map<string, number>();
+  const levels = new Map<string, OfficeLevel>(offices.rows.map((row) => [row.id, row.level]));
+  for (const row of held.rows) {
+    holders.set(row.power_id, [...(holders.get(row.power_id) ?? []), row.office_id]);
+    relevance.set(`${row.office_id}|${row.power_id}`, row.relevance);
+    levels.set(row.office_id, row.level);
+  }
+  return {
+    powers: [...holders]
+      .filter(([, ids]) => ids.length >= SEARCH_PROOF.minHolders)
+      .map(([id]) => id)
+      .sort(),
+    holders,
+    relevance,
+    levels,
+    others: offices.rows.map((row) => row.id),
+  };
+}
+
+async function runSearchData(p: ProofEnv): Promise<void> {
+  currentStep = 'search';
+  const pool = openPool(p);
+  try {
+    const versions = await pool.query(
+      'select count(*)::int as n from model_versions where name = $1',
+      [SEARCH_RERANK_MODEL],
+    );
+    if (countOf(versions.rows, 'n') !== 0) {
+      throw new ProofFailure({ step: 'search', reason: 'stack_not_fresh' });
+    }
+    const offices = await loadSearchPool(pool);
+    const check = checkSearchPool(offices);
+    if (check !== 'ok') {
+      throw new ProofFailure({ step: 'search', reason: check });
+    }
+    const rows = searchProofRows(offices, new Date());
+    const clicked = rows.filter((row) => row.clickedOfficeId !== null).length;
+    await inTransaction(pool, async (client) => {
+      await client.query(
+        `delete from search_log
+         where query like 'proof search topic %' or query like 'who proof search topic %'`,
+      );
+      for (const batch of chunk(rows, SEARCH_INSERT_BATCH)) {
+        await client.query(
+          INSERT_SEARCHES,
+          columnsOf(
+            batch.map((row) => [
+              row.query,
+              row.resultOfficeIds.length,
+              JSON.stringify(row.powerScores),
+              `{${row.resultOfficeIds.join(',')}}`,
+              row.clickedOfficeId,
+              row.createdAt.toISOString(),
+            ]),
+            6,
+          ),
+        );
+      }
+    });
+    const stored = await pool.query(
+      `select count(*) filter (where clicked_office_id is not null)::int as n
+       from search_log where query like '%proof search topic %'`,
+    );
+    if (countOf(stored.rows, 'n') !== clicked || clicked < SEARCH_PROOF.minClicked) {
+      throw new ProofFailure({ step: 'search', reason: 'clicked_mismatch' });
+    }
+    emit('search_data', { rows: rows.length, clicked, queries: SEARCH_PROOF.queries });
+  } finally {
+    await pool.end();
+  }
+}
+
+const SEARCH_PROBE_HANDLE = 'seed_user_01';
+/** The `search` limit is 60 a minute for a user. */
+const SEARCH_GAP_MS = 1_050;
+const SEARCH_PAGE = 50; // the largest page of E-EXP-04
+const SEARCH_HOLDOUT_PROBES = 2;
+const SEARCH_RERANKED_PROBES = 8;
+const SEARCH_MIN_HOLDOUT = 1;
+const SEARCH_MIN_RERANKED = 3;
+/** No baseline starts in the last hour of a UTC day: the holdout turns over at midnight. */
+const SEARCH_LAST_HOUR = 23;
+
+type SearchProbe = SearchProofState['probes'][number];
+type ProbeUser = { id: string; token: string };
+type SearchAnswer = { searchId: string | null; items: ProofSearchItem[] };
+
+function normalizedOf(question: string): string {
+  const normalized = normalizeQuery(question);
+  if (normalized === null) {
+    throw new RangeError('a proof question normalizes to nothing');
+  }
+  return normalized;
+}
+
+async function askSearch(baseUrl: string, token: string, question: string): Promise<SearchAnswer> {
+  const params = new URLSearchParams({ q: question, type: 'all', limit: String(SEARCH_PAGE) });
+  const answer = await call(baseUrl, 'search', 'GET', `/v1/search?${params.toString()}`, token);
+  expectStatus(answer, 200, currentStep);
+  const parsed = SearchResultSchema.safeParse(answer.body);
+  if (!parsed.success) {
+    throw new ProofFailure({ step: currentStep, reason: 'bad_answer' });
+  }
+  return {
+    searchId: parsed.data.searchId,
+    items: parsed.data.items.map((item): ProofSearchItem => {
+      switch (item.kind) {
+        case 'office':
+          return { kind: 'office', id: item.office.id, via: item.via };
+        case 'person':
+          return { kind: 'person', id: item.person.id, via: null };
+        case 'user':
+          return { kind: 'user', id: item.user.id, via: null };
+      }
+    }),
+  };
+}
+
+async function searchLogCount(pool: Pool): Promise<number> {
+  return countOf((await pool.query('select count(*)::int as n from search_log')).rows, 'n');
+}
+
+/** Seconds from `at` to now, on the database's clock. */
+async function secondsSince(pool: Pool, at: Date): Promise<number> {
+  const result = await pool.query<{ seconds: number }>(
+    'select extract(epoch from now() - $1::timestamptz)::float8 as seconds',
+    [at.toISOString()],
+  );
+  return round(result.rows[0]?.seconds ?? Number.NaN, 1);
+}
+
+/** The probe's id and session, checked against the guarded database. */
+async function searchProbeUser(pool: Pool, p: ProofEnv, sessionsDir: string): Promise<ProbeUser> {
+  const found = await pool.query<{ id: string }>(
+    `select u.id from users u
+     where u.handle = $1 and exists (select 1 from user_districts d where d.user_id = u.id)`,
+    [SEARCH_PROBE_HANDLE],
+  );
+  const id = found.rows[0]?.id;
+  if (id === undefined) {
+    throw new ProofFailure({ step: 'search-proof', reason: 'no_probe' });
+  }
+  if (!existsSync(sessionsDir)) {
+    mkdirSync(sessionsDir, { recursive: true, mode: 0o700 });
+  }
+  const token = await probeSession(
+    p.baseUrl,
+    sessionsDir,
+    'search',
+    { id, handle: SEARCH_PROBE_HANDLE },
+    join(sessionsDir, 'probe'),
+  );
+  // The seeded stack and the stand-in both serve this port: the API must read the guarded database.
+  const me = await call(p.baseUrl, 'search', 'GET', '/v1/me', token);
+  if (me.status !== 200 || recordOf(me.body)?.id !== id) {
+    throw new ProofFailure({ step: 'guard', reason: 'api_database_mismatch' }, 2);
+  }
+  return { id, token };
+}
+
+async function loggedSearch(pool: Pool, question: string): Promise<SearchProbe['row'] | null> {
+  // The stored form of the query; the office id only makes the row exist.
+  const stored = searchLogRow(question, normalizedOf(question), [], [SEARCH_PROBE_HANDLE])?.query;
+  const result = await pool.query<{
+    power_scores: { power_id: string; score: number }[] | null;
+    result_office_ids: string[] | null;
+    result_count: number;
+  }>(
+    `select power_scores, result_office_ids, result_count from search_log
+     where query = $1 order by id desc limit 1`,
+    [stored],
+  );
+  const row = result.rows[0];
+  return row === undefined
+    ? null
+    : {
+        powerScores: row.power_scores ?? [],
+        resultOfficeIds: row.result_office_ids ?? [],
+        resultCount: row.result_count,
+      };
+}
+
+const officeIdsOf = (items: readonly ProofSearchItem[]): string[] =>
+  items.filter((item) => item.kind === 'office').map((item) => item.id);
+
+async function searchBaseline(
+  pool: Pool,
+  p: ProofEnv,
+  user: ProbeUser,
+  version: string,
+): Promise<SearchProofState> {
+  const recent = await pool.query<{ at: Date | null; active: boolean | null }>(
+    `select max(retired_at) as at, bool_or(status = 'active') as active
+     from model_versions where name = $1`,
+    [SEARCH_RERANK_MODEL],
+  );
+  if (recent.rows[0]?.active === true) {
+    throw new ProofFailure({ step: 'search-proof', reason: 'model_active' });
+  }
+  const retiredAt = recent.rows[0]?.at ?? null;
+  if (retiredAt !== null) {
+    await waitForSwitch(pool, retiredAt);
+  }
+  const probes: SearchProbe[] = [];
+  const kept = (holdout: boolean): number =>
+    probes.filter((probe) => probe.holdout === holdout).length;
+  for (const question of SEARCH_PROOF_QUESTIONS) {
+    if (kept(true) >= SEARCH_HOLDOUT_PROBES && kept(false) >= SEARCH_RERANKED_PROBES) {
+      break;
+    }
+    const holdout = isRerankHoldout(normalizedOf(question), new Date());
+    if (kept(holdout) >= (holdout ? SEARCH_HOLDOUT_PROBES : SEARCH_RERANKED_PROBES)) {
+      continue;
+    }
+    await delay(SEARCH_GAP_MS);
+    const answer = await askSearch(p.baseUrl, user.token, question);
+    const officeIds = officeIdsOf(answer.items);
+    if (answer.searchId === null || officeIds.length < 2 || officeIds.length >= SEARCH_PAGE) {
+      continue;
+    }
+    const row = await loggedSearch(pool, question);
+    if (row === null || !isDeepStrictEqual(row.resultOfficeIds, officeIds)) {
+      throw new ProofFailure({ step: 'search-proof', reason: 'log_mismatch' });
+    }
+    probes.push({ question, holdout, items: answer.items, row });
+  }
+  if (kept(true) < SEARCH_MIN_HOLDOUT || kept(false) < SEARCH_MIN_RERANKED) {
+    throw new ProofFailure({
+      step: 'search-proof',
+      reason: 'too_few_probes',
+      holdout: kept(true),
+      reranked: kept(false),
+    });
+  }
+  emit('search_phase', {
+    name: 'baseline',
+    probes: probes.length,
+    holdout: kept(true),
+    reranked: kept(false),
+    logged: probes.length,
+  });
+  return { format: 'search-proof-state-v1', utcDate: todayUtc(new Date()), version, probes };
+}
+
+/** The page the active model must give for a probe (L-search step 4), from its logged row. */
+async function rerankedItems(
+  pool: Pool,
+  model: ReturnType<typeof compileGbdt>,
+  userId: string,
+  probe: SearchProbe,
+): Promise<ProofSearchItem[]> {
+  const { row } = probe;
+  const loggedPowers = row.powerScores.map((s) => ({ powerId: s.power_id, score: s.score }));
+  const powerIds = loggedPowers.map((power) => power.powerId);
+  const facts = await searchRerankFacts(createDb(pool), row.resultOfficeIds, powerIds);
+  const query = {
+    normalized: normalizedOf(probe.question),
+    loggedPowers,
+    officeCount: row.resultCount,
+  };
+  const scores = new Map<string, number>();
+  for (const [i, id] of row.resultOfficeIds.entries()) {
+    const fact = facts.get(id);
+    if (fact !== undefined) {
+      const features = searchRerankFeatures(toSearchRerankOffice(fact, powerIds), i, query);
+      scores.set(id, predict(model, featureVector(model, features)));
+    }
+  }
+  const districts = await pool.query<{ id: string }>(
+    `select o.id from offices o where o.id = any($2::uuid[])
+       and exists (select 1 from user_districts ud where ud.user_id = $1 and ud.district_id = o.district_id)`,
+    [userId, row.resultOfficeIds],
+  );
+  return expectedItems(probe.items, scores, new Set(districts.rows.map((office) => office.id)));
+}
+
+async function searchActive(
+  pool: Pool,
+  p: ProofEnv,
+  user: ProbeUser,
+  state: SearchProofState,
+): Promise<void> {
+  currentStep = 'active';
+  const found = await pool.query<{ status: string; activated_at: Date | null; model: unknown }>(
+    'select status, activated_at, model from model_versions where name = $1 and version = $2',
+    [SEARCH_RERANK_MODEL, state.version],
+  );
+  const row = found.rows[0];
+  if (row?.status !== 'active' || row.activated_at === null) {
+    throw new ProofFailure({ step: 'active', reason: 'not_active' });
+  }
+  const model = compileGbdt(GbdtModelFileSchema.parse(row.model));
+  await waitForSwitch(pool, row.activated_at);
+  let logged = 0;
+  let reordered = 0;
+  let switchSeconds: number | null = null;
+  for (const [index, probe] of state.probes.entries()) {
+    const fail = (reason: string): ProofFailure =>
+      new ProofFailure({ step: 'active', reason, probe: index + 1 });
+    await delay(SEARCH_GAP_MS);
+    const before = await searchLogCount(pool);
+    const answer = await askSearch(p.baseUrl, user.token, probe.question);
+    const written = (await searchLogCount(pool)) - before;
+    if (probe.holdout) {
+      if (!isDeepStrictEqual(answer.items, probe.items)) {
+        throw fail('holdout_changed');
+      }
+      if (answer.searchId === null || written !== 1) {
+        throw fail('not_logged');
+      }
+      logged += written;
+      continue;
+    }
+    if (answer.searchId !== null || written !== 0) {
+      throw fail('logged');
+    }
+    const expected = await rerankedItems(pool, model, user.id, probe);
+    if (!isDeepStrictEqual(answer.items, expected)) {
+      throw fail('order_mismatch');
+    }
+    switchSeconds ??= await secondsSince(pool, row.activated_at);
+    if (!isDeepStrictEqual(answer.items, probe.items)) {
+      reordered += 1;
+    }
+  }
+  if (reordered === 0) {
+    throw new ProofFailure({ step: 'active', reason: 'order_unchanged' });
+  }
+  const holdout = state.probes.filter((probe) => probe.holdout).length;
+  emit('search_phase', {
+    name: 'active',
+    probes: state.probes.length,
+    holdout,
+    reranked: state.probes.length - holdout,
+    logged,
+    reordered,
+    switch_seconds: switchSeconds,
+  });
+}
+
+async function searchDeactivated(
+  pool: Pool,
+  p: ProofEnv,
+  user: ProbeUser,
+  state: SearchProofState,
+): Promise<void> {
+  currentStep = 'deactivated';
+  const found = await pool.query<{ version: string; status: string; retired_at: Date | null }>(
+    'select version, status, retired_at from model_versions where name = $1',
+    [SEARCH_RERANK_MODEL],
+  );
+  if (found.rows.some((row) => row.status === 'active')) {
+    throw new ProofFailure({ step: 'deactivated', reason: 'still_active' });
+  }
+  const retiredAt = found.rows.find((row) => row.version === state.version)?.retired_at ?? null;
+  if (retiredAt === null) {
+    throw new ProofFailure({ step: 'deactivated', reason: 'not_retired' });
+  }
+  await waitForSwitch(pool, retiredAt);
+  let logged = 0;
+  let switchSeconds: number | null = null;
+  for (const [index, probe] of state.probes.entries()) {
+    await delay(SEARCH_GAP_MS);
+    const before = await searchLogCount(pool);
+    const answer = await askSearch(p.baseUrl, user.token, probe.question);
+    const written = (await searchLogCount(pool)) - before;
+    if (!isDeepStrictEqual(answer.items, probe.items)) {
+      throw new ProofFailure({ step: 'deactivated', reason: 'order_mismatch', probe: index + 1 });
+    }
+    if (answer.searchId === null || written !== 1) {
+      throw new ProofFailure({ step: 'deactivated', reason: 'not_logged', probe: index + 1 });
+    }
+    logged += written;
+    switchSeconds ??= await secondsSince(pool, retiredAt);
+  }
+  emit('search_phase', {
+    name: 'deactivated',
+    probes: state.probes.length,
+    logged,
+    switch_seconds: switchSeconds,
+  });
+}
+
+async function runSearchProof(
+  args: Extract<ProofDataArgs, { mode: 'search-proof' }>,
+  p: ProofEnv,
+): Promise<void> {
+  const { phase, version, statePath, sessionsDir } = args;
+  currentStep = 'search-proof';
+  if (phase === 'baseline' && new Date().getUTCHours() >= SEARCH_LAST_HOUR) {
+    throw new ProofFailure({ step: 'search-proof', reason: 'utc_day_end' });
+  }
+  const pool = openPool(p);
+  try {
+    const found = await pool.query<{ has_model: boolean }>(
+      `select status, (model is not null) as has_model from model_versions
+       where name = $1 and version = $2`,
+      [SEARCH_RERANK_MODEL, version],
+    );
+    if (found.rows[0]?.has_model !== true) {
+      throw new ProofFailure({ step: 'search-proof', reason: 'missing_version' });
+    }
+    if (phase === 'baseline') {
+      const user = await searchProbeUser(pool, p, sessionsDir);
+      const state = await searchBaseline(pool, p, user, version);
+      // The state holds the probes' questions: only this account reads it.
+      mkdirSync(dirname(statePath), { recursive: true });
+      writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 });
+      chmodSync(statePath, 0o600);
+      return;
+    }
+    const state = existsSync(statePath)
+      ? parseSearchProofState(readFileSync(statePath, 'utf8'))
+      : null;
+    if (state?.version !== version) {
+      throw new ProofFailure({ step: 'search-proof', reason: 'no_state' });
+    }
+    if (state.utcDate !== todayUtc(new Date())) {
+      throw new ProofFailure({ step: 'search-proof', reason: 'utc_day_changed' });
+    }
+    const user = await searchProbeUser(pool, p, sessionsDir);
+    if (phase === 'active') {
+      await searchActive(pool, p, user, state);
+    } else {
+      await searchDeactivated(pool, p, user, state);
+      emit('done', { phases: 3 });
+    }
+  } finally {
+    await pool.end();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 
 export async function main(argv: readonly string[], env: Env = process.env): Promise<number> {
   try {
@@ -5101,6 +5926,12 @@ export async function main(argv: readonly string[], env: Env = process.env): Pro
         break;
       case 'matcher-replay':
         await runMatcherReplay(args, p);
+        break;
+      case 'search':
+        await runSearchData(p);
+        break;
+      case 'search-proof':
+        await runSearchProof(args, p);
         break;
     }
     return 0;

@@ -1,6 +1,6 @@
 import type { Readable } from 'node:stream';
 import type { FormBrowserSession } from './browser.ts';
-import type { ChallengeMarker } from './challenge.ts';
+import type { ChallengeMarker, ExpectedPayloadKind } from './challenge.ts';
 
 export type FetchClass =
   | 'dataset' // bulk downloads from statistical agencies and open-data hosts (stage 1, 2, 7, 11)
@@ -30,6 +30,8 @@ export type FetchRequest = {
   readonly schoolShell?: true;
   /** Optional pre-answer response-header timeout in milliseconds, clamped safely at MAX_HEADERS_TIMEOUT_MS. */
   readonly headersTimeoutMs?: number;
+  /** Optional expected payload format; guards against caching disguised HTML or soft-block responses. */
+  readonly expectedKind?: ExpectedPayloadKind;
 };
 
 export type FetchResult =
@@ -90,7 +92,8 @@ export type FetchResult =
         | 'network'
         | 'http_status'
         | 'too_many_redirects'
-        | 'redirect_refused'; // the request's `followRedirect` refused the target
+        | 'redirect_refused' // the request's `followRedirect` refused the target
+        | 'unexpected_payload'; // HTTP 200 payload failed magic-byte or expected-format guard
       /**
        * An `api` request's `http_status` answer only (D-984): the first 4 KB of the body as text,
        * null when it could not be read. Never logged.

@@ -295,7 +295,7 @@ describe('RI statewide part', () => {
       expect(party.whereToFile?.value).toBe(
         'The local board of canvassers of the city or town where the candidate is registered to vote',
       );
-      expect(party.fee).toBeNull();
+      expect(party.fee?.value).toEqual({ kind: 'none' });
       // 2024 and 2022: 24 to 26 June and 27 to 29 June; the papers due 12 July and 15 July; no
       // § 17-14-4 day before P.L. 2024, ch. 122 took effect.
       expect(

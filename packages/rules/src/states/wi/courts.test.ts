@@ -217,8 +217,8 @@ describe('WI courts rules', () => {
           }),
         ).toBe(min);
       }
-      // No section read sets a filing fee for a judge.
-      expect(papers.fee).toBeNull();
+      // Wisconsin requires nomination papers and no filing fee for judicial offices.
+      expect(papers.fee?.value).toEqual({ kind: 'none' });
     }
   });
 

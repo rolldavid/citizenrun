@@ -332,7 +332,7 @@ async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
     env: {
       APPLE_TEAM_ID: 'FIXTURETM1',
       APPLE_KEY_ID: 'FIXTUREKY1',
-      APPLE_PRIVATE_KEY: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
+      APPLE_PRIVATE_KEY: privateKey.export({ format: 'pem', type: 'pkcs8' }),
     },
     outbound: down.fetch,
   });
@@ -355,6 +355,33 @@ async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
   ).toBe(true);
 
   expectNoUserValueLogged(kind);
+
+  // Held: with a report about each kind of their content open, the runs name counts only.
+  const held = await everyKind();
+  for (const target of [
+    // This reason also holds the address and the sign-in subjects.
+    {
+      targetType: 'post',
+      targetId: held.social.postIds[0] ?? '',
+      reason: 'child_safety',
+    },
+    { targetType: 'comment', targetId: held.social.userCommentId },
+    { targetType: 'user', targetId: held.user.id },
+    { targetType: 'message', targetId: held.social.userPhotoMessageId },
+  ]) {
+    await insertReport(getTestDb(), { reporterId: held.social.friendId, ...target });
+  }
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, held.user.id));
+  for (let look = 0; look < 2; look += 1) {
+    const kept = await runJob(accountDelete, { userId: held.user.id, skipDeferral: false }, { ai });
+    expect(kept.outcome).toBe('completed');
+    // The address is gone after the first run, so only that one could write to it.
+    expect(kept.mailer.sent).toHaveLength(look === 0 ? 1 : 0);
+  }
+  expect(captureLogs().lines.some((line) => line.parsed.event === 'account.delete.held')).toBe(
+    true,
+  );
+  expectNoUserValueLogged(held);
 }
 
 async function accountExportPaths(ai: FakeAi | null = null): Promise<void> {
@@ -1865,6 +1892,14 @@ async function replayLogPaths(): Promise<void> {
   const payloads = [
     { kind: 'user_suspended', targetId: user.id, adminActionId: action.id, reason: 'legal' },
     { kind: 'post_removed', targetId: post.id, adminActionId: action.id, reason: null },
+    // A store signal under 13.
+    {
+      kind: 'user_suspended',
+      targetId: user.id,
+      adminActionId: null,
+      reason: 'under_18',
+      under13: true,
+    },
   ] as const;
 
   // Retry: the replay object cannot be written.
@@ -1880,7 +1915,7 @@ async function replayLogPaths(): Promise<void> {
     expect((await runJob(replayLogJob, payload, { clock })).outcome).toBe('completed');
   }
   const keys = await listTestKeys('backups', 'replay/moderation/');
-  expect(keys.length).toBeGreaterThanOrEqual(2);
+  expect(keys.length).toBeGreaterThanOrEqual(3);
   for (const key of keys) {
     const bytes = (await getTestObject('backups', key)) ?? new Uint8Array();
     const text = Buffer.from(bytes).toString('utf8');

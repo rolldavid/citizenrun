@@ -39,6 +39,12 @@ describe('tx-tarrant-officials', () => {
   });
 
   it('maps canonical TX county office titles accurately', () => {
+    expect(txTarrantOfficeTitle('Tarrant County', 'County Judge', null)).toBe(
+      'Tarrant County Judge',
+    );
+    expect(txTarrantOfficeTitle('Tarrant County', 'County Clerk', null)).toBe(
+      'Tarrant County Clerk',
+    );
     expect(txTarrantOfficeTitle('Tarrant County', 'County Commissioner', 'Precinct 3')).toBe(
       'Tarrant County Commissioner, Precinct 3',
     );

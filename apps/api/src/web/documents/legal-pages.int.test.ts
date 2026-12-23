@@ -171,7 +171,7 @@ describe('the legal pages', () => {
         'content-type',
         'content-length',
         'cache-control',
-        'content-security-policy-report-only',
+        'content-security-policy',
         'x-robots-tag',
         'x-frame-options',
       ]) {
@@ -195,15 +195,21 @@ describe('the legal pages', () => {
     expect(testApp.statementCount()).toBe(0);
   });
 
-  it('the policy hashes the stylesheet', async () => {
+  it('the policy allows the stylesheet', async () => {
     const testApp = await createTestApp();
     const hash = `'sha256-${createHash('sha256').update(DOCUMENT_PAGE_CSS, 'utf8').digest('base64')}'`;
     for (const page of POLICY_PAGES) {
       const response = await send(testApp, 'GET', page.path);
-      expect(response.headers.get('content-security-policy'), page.path).toBeNull();
-      const policy = response.headers.get('content-security-policy-report-only') ?? '';
+      expect(response.headers.get('content-security-policy-report-only'), page.path).toBeNull();
+      const policy = response.headers.get('content-security-policy') ?? '';
       const parsed = directives(policy);
-      expect(parsed.get('style-src'), page.path).toContain(hash);
+      // Inline styles are allowed by 'unsafe-inline', which a hash beside it would switch off.
+      expect(parsed.get('style-src'), page.path).toEqual([
+        "'self'",
+        "'unsafe-inline'",
+        'https://accounts.google.com/gsi/style',
+      ]);
+      expect(parsed.get('style-src'), page.path).not.toContain(hash);
       expect(parsed.get('script-src'), page.path).not.toContain("'unsafe-inline'");
       expect(parsed.get('frame-ancestors'), page.path).toEqual(["'none'"]);
     }

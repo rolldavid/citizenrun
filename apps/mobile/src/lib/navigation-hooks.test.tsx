@@ -1,4 +1,4 @@
-import { act } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
@@ -7,7 +7,7 @@ import { renderWithProviders } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, setScreenFocused } from '@/test/router-mock';
 
-import { SearchShortcutDefault } from '../../app/_layout';
+import { SearchShortcutDefault, ShortcutListSlot } from '../../app/_layout';
 
 import {
   resetNavigationState,
@@ -82,10 +82,10 @@ describe('useRevealShowing', () => {
   });
 });
 
-function pressSlash(): void {
+function press(key: string): void {
   act(() => {
     linksFake.emitKey({
-      key: '/',
+      key,
       altKey: false,
       ctrlKey: false,
       metaKey: false,
@@ -99,7 +99,7 @@ describe('SearchShortcutDefault', () => {
   it('the slash default does nothing in the bare shell', () => {
     const onNavigate = vi.fn<(item: 'explore') => void>();
     renderWithProviders(<SearchShortcutDefault onNavigate={onNavigate} enabled={false} />);
-    pressSlash();
+    press('/');
     expect(onNavigate).not.toHaveBeenCalled();
     expect(takeSearchFocusRequest()).toBe(false);
   });
@@ -107,9 +107,30 @@ describe('SearchShortcutDefault', () => {
   it('the slash default opens Explore in the app shell', () => {
     const onNavigate = vi.fn<(item: 'explore') => void>();
     renderWithProviders(<SearchShortcutDefault onNavigate={onNavigate} enabled />);
-    pressSlash();
+    press('/');
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(onNavigate).toHaveBeenCalledWith('explore');
     expect(takeSearchFocusRequest()).toBe(true);
+  });
+});
+
+describe('ShortcutListSlot', () => {
+  it('the first ? opens the list, focus on its close button, and closing gives focus back', async () => {
+    renderWithProviders(
+      <>
+        <button type="button">Before</button>
+        <ShortcutListSlot />
+      </>,
+    );
+    const before = screen.getByRole('button', { name: 'Before' });
+    before.focus();
+    expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+    press('?');
+    expect(await screen.findByTestId('shortcuts.dialog')).toBeTruthy();
+    const close = screen.getByTestId('shortcuts.dialog-close');
+    expect(document.activeElement).toBe(close);
+    fireEvent.click(close);
+    expect(screen.queryByTestId('shortcuts.dialog')).toBeNull();
+    expect(document.activeElement).toBe(before);
   });
 });

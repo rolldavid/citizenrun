@@ -523,7 +523,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.67.html'
+            quote: 'This tax shall be paid by the grantee or transferee of the interest in real estate, as shown on the instrument evidencing the transfer of such interest; and it shall be collected by the register of the county in which the instrument is offered for recordation;'
+            citation: 'Tenn. Code Ann. § 67-4-409(a)(6)'
         pay:
           local: true
         pay_range: null
@@ -579,7 +584,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: "List in a book provided for that purpose all appropriations and allowances made by the county legislative body, all claims of jurors and officers for attendance, or other claim chargeable against the county, setting forth the character, description and for what purpose made, including the date and amount of the allowance, and the book and page of the minutes where the order may be found; Issue orders or certificates to the parties entitled and endorse on the orders or certificates that they have been registered in the county clerk's office. The endorsement shall be necessary to authorize the county mayor to issue the county mayor's warrant for the amount;"
+            citation: 'Tenn. Code Ann. § 18-6-105'
         pay:
           local: true
         pay_range: null
@@ -699,7 +709,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerk is authorized, in cases where the court is adjourned pursuant to § 18-4-104, to enter forfeiture of all recognizances previously taken, for the appearance of parties or witnesses, where the parties or witnesses, on being called by the sheriff, fail to appear in pursuance of the recognizances, or to take new recognizances from such of the parties as do appear, according to law, for their appearance at the next term of the court.'
+            citation: 'Tenn. Code Ann. § 18-4-105'
         pay:
           local: true
         pay_range: null
@@ -822,7 +842,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerk is authorized, in cases where the court is adjourned pursuant to § 18-4-104, to enter forfeiture of all recognizances previously taken, for the appearance of parties or witnesses, where the parties or witnesses, on being called by the sheriff, fail to appear in pursuance of the recognizances, or to take new recognizances from such of the parties as do appear, according to law, for their appearance at the next term of the court.'
+            citation: 'Tenn. Code Ann. § 18-4-105'
         pay:
           local: true
         pay_range: null
@@ -881,7 +911,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.37.html'
+            quote: 'Clerks of such special juvenile courts shall, under the supervision of the judge, keep all records of the court, and shall have all the duties, authorities, and obligations provided by law for clerks of other courts of record of this state, and shall give an appropriate surety bond for the faithful performance of their duties.'
+            citation: 'Tenn. Code Ann. § 37-1-211(a)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
         pay:
           local: true
         pay_range: null
@@ -940,7 +980,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: "It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party's agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk's hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk's office."
+            citation: 'Tenn. Code Ann. § 18-2-102'
         pay:
           local: true
         pay_range: null
@@ -999,7 +1049,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: "It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party's agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk's hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk's office."
+            citation: 'Tenn. Code Ann. § 18-2-102'
         pay:
           local: true
         pay_range: null
@@ -1058,7 +1118,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerk is authorized, in cases where the court is adjourned pursuant to § 18-4-104, to enter forfeiture of all recognizances previously taken, for the appearance of parties or witnesses, where the parties or witnesses, on being called by the sheriff, fail to appear in pursuance of the recognizances, or to take new recognizances from such of the parties as do appear, according to law, for their appearance at the next term of the court.'
+            citation: 'Tenn. Code Ann. § 18-4-105'
         pay:
           local: true
         pay_range: null
@@ -1117,7 +1187,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.37.html'
+            quote: 'Clerks of such special juvenile courts shall, under the supervision of the judge, keep all records of the court, and shall have all the duties, authorities, and obligations provided by law for clerks of other courts of record of this state, and shall give an appropriate surety bond for the faithful performance of their duties.'
+            citation: 'Tenn. Code Ann. § 37-1-211(a)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
         pay:
           local: true
         pay_range: null
@@ -1317,7 +1397,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.67.html'
+            quote: 'This tax shall be paid by the grantee or transferee of the interest in real estate, as shown on the instrument evidencing the transfer of such interest; and it shall be collected by the register of the county in which the instrument is offered for recordation;'
+            citation: 'Tenn. Code Ann. § 67-4-409(a)(6)'
         pay:
           local: true
         pay_range: null
@@ -1376,7 +1461,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: "List in a book provided for that purpose all appropriations and allowances made by the county legislative body, all claims of jurors and officers for attendance, or other claim chargeable against the county, setting forth the character, description and for what purpose made, including the date and amount of the allowance, and the book and page of the minutes where the order may be found; Issue orders or certificates to the parties entitled and endorse on the orders or certificates that they have been registered in the county clerk's office. The endorsement shall be necessary to authorize the county mayor to issue the county mayor's warrant for the amount;"
+            citation: 'Tenn. Code Ann. § 18-6-105'
         pay:
           local: true
         pay_range: null
@@ -1499,7 +1589,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
+            citation: 'Tenn. Code Ann. § 18-2-101'
+          - power: 'bail-and-sentencing'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
+            quote: 'The clerk is authorized, in cases where the court is adjourned pursuant to § 18-4-104, to enter forfeiture of all recognizances previously taken, for the appearance of parties or witnesses, where the parties or witnesses, on being called by the sheriff, fail to appear in pursuance of the recognizances, or to take new recognizances from such of the parties as do appear, according to law, for their appearance at the next term of the court.'
+            citation: 'Tenn. Code Ann. § 18-4-105'
         pay:
           local: true
         pay_range: null

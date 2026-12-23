@@ -23,6 +23,7 @@ import type { Lifecycle } from '../lib/lifecycle.ts';
 import { isCaptureMailer } from '../lib/mailer.ts';
 import { devMailboxEnabled } from '../routes/dev/index.ts';
 import { createModelCache } from '../services/feed/model-cache.ts';
+import { createSearchRerankCache } from '../services/search/rerank-cache.ts';
 import { loadLegalDocuments } from '../web/documents/load.ts';
 import type { LegalDocumentPages } from '../web/documents/load.ts';
 import type { CapturedMailbox } from '../lib/mailer.ts';
@@ -148,10 +149,10 @@ afterAll(async () => {
  * development mailbox when the environment allows it, a fake
  * clock, the API's capture mailer fake behind the email counters, the worker's media bucket, a
  * send-only pg-boss, a fake outbound fetch with no routes, the fake sign-in key sets, the log
- * capture, the feed model cache over the test database and the fake clock,
+ * capture, the feed model cache and the search model cache over the test database and the fake clock,
  * `seededRandom(20261116)` as the random source unless `overrides.rng` is given, and no socket hub
- * unless `overrides.realtime` is given. The model cache is
- * never started: a test reads it with `deps.modelCache.reload()` or `ensureFresh`. No port is
+ * unless `overrides.realtime` is given. The model caches are
+ * never started: a test reads one with its `reload()` or `ensureFresh`. No port is
  * opened; `request` calls the app in process. Every message the mailer holds is read by the
  * always-on privacy scan until the next test (D-855), so make the app inside the test.
  */
@@ -190,6 +191,7 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
     identityKeys: identity.keys,
     documents: overrides.documents ?? testDocuments(),
     modelCache: createModelCache({ db, log: logger, clock }),
+    searchRerankCache: createSearchRerankCache({ db, log: logger, clock }),
     rng: overrides.rng ?? seededRandom(TEST_RNG_SEED),
     fontDir: FONT_DIR,
     realtime: overrides.realtime ?? null,

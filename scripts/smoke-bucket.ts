@@ -120,7 +120,7 @@ async function postUpload(
   for (const [name, value] of Object.entries(fields)) {
     form.append(name, name === 'Content-Type' ? contentType : value);
   }
-  form.append('file', new Blob([bytes], { type: contentType }), 'smoke.jpg');
+  form.append('file', new Blob([new Uint8Array(bytes)], { type: contentType }), 'smoke.jpg');
   const response = await options.fetch(url, { method: 'POST', body: form });
   await response.arrayBuffer();
   return {

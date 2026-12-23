@@ -20,6 +20,7 @@ import {
   selectVersion,
 } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
+import { SD_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -205,8 +206,7 @@ function petitionTrack(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', closes.citation),
       petitionOpens: window.circulates(contest.date, season),
       petitionDue: closes,
-      // 13-7-6 names no filing fee.
-      fee: null,
+      fee: computed({ kind: 'none' }, SD_NO_FEE),
       signatures: computed({ kind: 'fixed', count: 20 }, SIGNERS),
       alternatives: [],
       whereToFile: computed('the business manager of the school district', WITH_BUSINESS_MANAGER),

@@ -30,6 +30,9 @@ regexes = [
   # The webhook signing secret of Svix's published verification example, which the signature
   # tests check against.
   '''^whsec_plJ3nmyCDGBKInavdOK15jsl$''',
+  # The hash of the React Native template's public debug certificate, which a saved Android answer in
+  # the restore key tests names as the app's origin.
+  '''^-sYXRdwJA3hvue3mKpYrOZ9zSPC7b4mbgzJmdZEDO5w$''',
   # A function name of the PDF library's encryption code, which the web build's source maps list.
   '''^getEncryptionKeyR2R3R4$''',
 ]

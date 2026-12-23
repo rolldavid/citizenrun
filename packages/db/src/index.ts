@@ -25,6 +25,7 @@ export type {
   AppFlagState,
   ClientFlagKey,
   FlagReader,
+  FlagsAhead,
   KillSwitchKey,
   StateAgeMethod,
   StateRule,
@@ -36,7 +37,13 @@ export {
   recordSystemAdminAction,
   type AdminActionTarget,
 } from './admin-actions.ts';
-export { markAccountDeleting } from './accounts/index.ts';
+export {
+  heldIdentity,
+  isHeldIdentity,
+  isHeldIdentitySql,
+  markAccountDeleting,
+  plainIdentity,
+} from './accounts/index.ts';
 export {
   attachReportContext,
   clearBlockedMessageMedia,
@@ -46,8 +53,10 @@ export {
   insertMessage,
   markMessageBlocked,
   markMessageDelivered,
+  messageReportIsAbout,
   readMessageForLegalHold,
   readReportContext,
+  reassignConversations,
   removeMessage,
   restoreMessage,
   selectExportMessages,
@@ -55,7 +64,9 @@ export {
   selectMessagesByIds,
   selectPurgeableRemovedMessages,
   selectPushPreview,
+  selectReportedMessages,
   selectThreadPage,
+  trimHeldConversations,
 } from './message-body.ts';
 export type {
   MessageMediaJson,
@@ -144,13 +155,16 @@ export {
   powerOfficesInViewerDistricts,
   scorePowers,
   searchPeopleSql,
+  searchRerankFacts,
   searchUsersSql,
+  toSearchRerankOffice,
   viewerSearchState,
   type NameOfficeRow,
   type PowerHitRow,
   type PowerName,
   type PowerOfficeRow,
   type PowerScoreRow,
+  type SearchRerankFact,
 } from './sql/search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { buildSuggestionsFor } from './sql/suggestions.ts';

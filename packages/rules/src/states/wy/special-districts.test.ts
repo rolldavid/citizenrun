@@ -184,7 +184,7 @@ describe('WY special-district rules', () => {
     expect(weekdayOf('2026-08-21')).toBe(FRIDAY);
     const [track] = rules.filingTracks({ office: SENIOR, contest: general('2026-11-03') });
     expect(track?.whereToFile?.value).toBe('the office of the county clerk');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('no track for another contest kind', () => {

@@ -42,7 +42,12 @@ party_committee:
         source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
         quote: (c)The Legislature shall provide for partisan elections for presidential candidates, and political party and party central committees,
         citation: Cal. Const. art. II, § 5(c)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7441'
+          quote: 'At the first meeting, a committee shall organize by selecting a chairperson, a secretary, and any other officers and committees as it deems necessary for carrying on the affairs of this party.'
+          citation: 'Cal. Elec. Code § 7441'
       pay: null
       pay_range: null
       benefits: null

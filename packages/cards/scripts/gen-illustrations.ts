@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transform } from '@svgr/core';
+import type { Config } from '@svgr/core';
 import { format, resolveConfig } from 'prettier';
 import { optimize } from 'svgo';
 import { assertNever, ISSUE_IDS } from '@citizenrun/shared';
@@ -218,7 +219,8 @@ async function componentOf(
       dimensions: false,
       jsxRuntime: 'automatic',
       replaceAttrValues,
-      template: artTemplate(rules),
+      // The shapes above are the part of Babel's nodes the template reads and writes.
+      template: artTemplate(rules) as unknown as Config['template'],
     },
     { componentName: componentNameOf(source.id) },
   );

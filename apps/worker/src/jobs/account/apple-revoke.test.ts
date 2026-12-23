@@ -7,7 +7,7 @@ import { appleClientSecret, appleRevokeConfig, revokeAppleToken } from './apple-
 import type { AppleRevokeConfig } from './apple-revoke.ts';
 
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
-const PRIVATE_KEY_PEM = privateKey.export({ format: 'pem', type: 'pkcs8' }).toString();
+const PRIVATE_KEY_PEM = privateKey.export({ format: 'pem', type: 'pkcs8' });
 
 const CONFIG: AppleRevokeConfig = {
   teamId: 'fixture-team',

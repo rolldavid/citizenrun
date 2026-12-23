@@ -16,6 +16,7 @@ import {
 } from '@citizenrun/db/testing';
 import type { OfficeRow } from '@citizenrun/db';
 import {
+  DOCUMENT_PAGE_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
   STATE_CODES,
@@ -23,6 +24,7 @@ import {
   routeClassOf,
 } from '@citizenrun/shared';
 import type { PublicPageData } from '@citizenrun/shared';
+import { signToken } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app.ts';
@@ -33,6 +35,7 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
+import { LANDING_RETRY_MS } from './public-pages/landing.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
@@ -41,6 +44,7 @@ import {
   fillShell,
   parseShellTemplate,
 } from './shell.ts';
+import { UNSUBSCRIBE_PAGE_JS } from './unsubscribe.ts';
 
 const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__/dist');
 const CHUNK = '/_expo/static/js/web/entry-0123456789abcdef.js';
@@ -48,6 +52,8 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 const HOUR = 'public, max-age=3600';
 const PERMISSIONS_POLICY =
   'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()';
+// The style sources of the enforced policy: inline styles allowed, no hash (D-232).
+const STYLE_SOURCES = ["'self'", "'unsafe-inline'", 'https://accounts.google.com/gsi/style'];
 // web_page allows 240 a minute and web_static 1,200, each held at half per replica (D-240).
 const SHELL_PER_REPLICA = 120;
 const STATIC_PER_REPLICA = 600;
@@ -169,7 +175,8 @@ async function expectNotFoundShell(response: Response): Promise<void> {
   expect(response.headers.get('cache-control')).toBe('no-cache');
   expect(varyValues(response)).toContain('Cookie');
   expect(response.headers.get('x-robots-tag')).toBe('noindex');
-  expect(response.headers.get('content-security-policy-report-only')).not.toBeNull();
+  expect(response.headers.get('content-security-policy')).not.toBeNull();
+  expect(response.headers.get('content-security-policy-report-only')).toBeNull();
   const body = await response.text();
   expect(body).toBe(expectedNotFoundShell());
   expect(body).toContain(`<title>${escapeHtml(NOT_FOUND_TITLE)}</title>`);
@@ -245,14 +252,15 @@ describe('the web shell and static files', () => {
     await expectShell(await send(testApp, 'GET', '/welcome?x=1'));
   });
 
-  it('the shell policy is report-only with the template hashes', async () => {
+  it('the shell policy is enforced with the template hashes', async () => {
     const testApp = await createTestApp();
     const response = await send(testApp, 'GET', '/');
-    expect(response.headers.get('content-security-policy')).toBeNull();
-    const policy = response.headers.get('content-security-policy-report-only');
+    expect(response.headers.get('content-security-policy-report-only')).toBeNull();
+    const policy = response.headers.get('content-security-policy');
     expect(policy).not.toBeNull();
     const parsed = directives(policy ?? '');
-    expect(parsed.get('style-src')).toContain(sha256Source('body{margin:0}'));
+    // Inline styles are allowed without hashes; scripts are allowed by their hashes.
+    expect(parsed.get('style-src')).toEqual(STYLE_SOURCES);
     expect(parsed.get('script-src')).toContain(sha256Source('globalThis.fixtureShell = true;'));
     expect(parsed.get('script-src')).not.toContain(sha256Source('{}'));
     expect(parsed.get('script-src')).not.toContain("'unsafe-inline'");
@@ -385,7 +393,7 @@ describe('the web shell and static files', () => {
         'content-type',
         'content-length',
         'cache-control',
-        'content-security-policy-report-only',
+        'content-security-policy',
         'x-frame-options',
         'x-robots-tag',
       ]) {
@@ -864,6 +872,52 @@ describe('the landing page and the public pages', () => {
     expect(rebuilt).toHaveLength(12);
   });
 
+  it('a failed read serves the last sample and is tried again after a minute', async () => {
+    const testApp = await createTestApp();
+    const office = await scoredOffice(testApp, 'CA', '30');
+    const read = async () => {
+      const response = await send(testApp, 'GET', '/');
+      expect(response.status).toBe(200);
+      return landingOffices(await response.text()).map((entry) => entry.id);
+    };
+    expect(await read()).toEqual([office.id]);
+
+    const added = await scoredOffice(testApp, 'TX', '40');
+    testApp.fakes.clock.advance(HOUR_MS);
+    const execute = vi
+      .spyOn(testApp.deps.db, 'execute')
+      .mockRejectedValue(new Error('canceling statement due to statement timeout'));
+    expect(await read()).toEqual([office.id]);
+    const calls = execute.mock.calls.length;
+    expect(calls).toBeGreaterThan(0);
+    testApp.fakes.clock.advance(LANDING_RETRY_MS - 1);
+    expect(await read()).toEqual([office.id]);
+    expect(execute).toHaveBeenCalledTimes(calls);
+
+    execute.mockRestore();
+    expect(await read()).toEqual([office.id]);
+    testApp.fakes.clock.advance(1);
+    expect(await read()).toEqual([added.id, office.id]);
+  });
+
+  it('a failed first read opens the page with no office', async () => {
+    const testApp = await createTestApp();
+    const office = await scoredOffice(testApp, 'CA', '30');
+    const execute = vi
+      .spyOn(testApp.deps.db, 'execute')
+      .mockRejectedValue(new Error('canceling statement due to statement timeout'));
+    const response = await send(testApp, 'GET', '/');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(landingOffices(html)).toEqual([]);
+    expect(html).toContain('<link rel="canonical" href="https://app.example.test/">');
+
+    execute.mockRestore();
+    testApp.fakes.clock.advance(LANDING_RETRY_MS);
+    const again = landingOffices(await (await send(testApp, 'GET', '/')).text());
+    expect(again.map((entry) => entry.id)).toEqual([office.id]);
+  });
+
   it('fewer states give a shorter sample', async () => {
     const testApp = await createTestApp();
     const one = await scoredOffice(testApp, 'CA', '30');
@@ -919,11 +973,128 @@ describe('the landing page and the public pages', () => {
     expectRedirect(await send(testApp, 'GET', '/explore'), '/?next=%2Fexplore');
   });
 
-  it('the hero stylesheet is in the policy', async () => {
+  it('the hero stylesheet is allowed by the policy', async () => {
     const testApp = await createTestApp();
     const response = await send(testApp, 'GET', '/welcome');
-    const policy = directives(response.headers.get('content-security-policy-report-only') ?? '');
-    expect(policy.get('style-src')).toContain(sha256Source(PUBLIC_HERO_CSS));
-    expect(response.headers.get('content-security-policy')).toBeNull();
+    const policy = directives(response.headers.get('content-security-policy') ?? '');
+    expect(policy.get('style-src')).toEqual(STYLE_SOURCES);
+    expect(policy.get('style-src')).not.toContain(sha256Source(PUBLIC_HERO_CSS));
+    expect(response.headers.get('content-security-policy-report-only')).toBeNull();
+  });
+});
+
+// The enforced policy on every kind of HTML page, and the inline blocks it must allow.
+const YEAR_SECONDS = 31_536_000;
+const STYLE_BLOCK = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+const SCRIPT_BLOCK = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const TYPE_ATTRIBUTE = /\btype\s*=\s*["']?([^"'\s>]*)/i;
+const SRC_ATTRIBUTE = /\bsrc\s*=/i;
+const EXECUTABLE_SCRIPT_TYPES: ReadonlySet<string> = new Set(['', 'text/javascript', 'module']);
+
+/** The text of every inline `<style>` and every inline executable `<script>` of a page. */
+function inlineBlocks(html: string): { styles: string[]; scripts: string[] } {
+  const styles = [...html.matchAll(STYLE_BLOCK)].map((match) => match[1] ?? '');
+  const scripts = [...html.matchAll(SCRIPT_BLOCK)]
+    .filter((match) => {
+      const attributes = match[1] ?? '';
+      const type = (TYPE_ATTRIBUTE.exec(attributes)?.[1] ?? '').trim().toLowerCase();
+      return !SRC_ATTRIBUTE.test(attributes) && EXECUTABLE_SCRIPT_TYPES.has(type);
+    })
+    .map((match) => match[2] ?? '');
+  return { styles, scripts };
+}
+
+/** A public office page, a signed-in session and a valid unsubscribe link on one test app. */
+async function enforcedPages(testApp: TestApp): Promise<{
+  officePath: string;
+  unsubscribePath: string;
+  cookie: Record<string, string>;
+}> {
+  const office = await scoredOffice(testApp, 'ZZ', '10');
+  const user = await insertUser(testApp.deps.db);
+  const auth = await signIn(testApp.deps.db, user, 'cookie');
+  const token = signToken(
+    testApp.deps.keyRing,
+    'unsubscribe',
+    { u: user.id, t: 'deadline_reminder' },
+    YEAR_SECONDS,
+    testApp.deps.clock.now(),
+  );
+  return {
+    officePath: `/office/${office.slug}`,
+    unsubscribePath: `/unsubscribe?token=${encodeURIComponent(token)}`,
+    cookie: cookieHeader(auth.token),
+  };
+}
+
+describe('the enforced content security policy', () => {
+  it('the shell is enforced', async () => {
+    const testApp = await createTestApp();
+    const pages = await enforcedPages(testApp);
+    const requests: [string, Record<string, string>][] = [
+      ['/', {}],
+      ['/explore', pages.cookie],
+      [pages.officePath, {}],
+      ['/privacy', {}],
+      ['/support', {}],
+      [pages.unsubscribePath, {}],
+      ['/no-such-page', {}],
+    ];
+    for (const [path, headers] of requests) {
+      const response = await send(testApp, 'GET', path, headers);
+      const name = path.startsWith('/unsubscribe') ? '/unsubscribe' : path;
+      expect(response.headers.get('content-type'), name).toBe('text/html; charset=utf-8');
+      expect(response.headers.get('content-security-policy-report-only'), name).toBeNull();
+      const policy = response.headers.get('content-security-policy') ?? '';
+      expect(policy, name).toContain("frame-ancestors 'none'");
+      expect(policy, name).toContain("base-uri 'none'");
+      expect(directives(policy).get('default-src'), name).toEqual(["'self'"]);
+    }
+  });
+
+  it('the hashes cover the inline blocks', async () => {
+    const testApp = await createTestApp();
+    const pages = await enforcedPages(testApp);
+    const cases: { name: string; path: string; headers: Record<string, string>; holds: string }[] =
+      [
+        { name: 'shell', path: '/', headers: pages.cookie, holds: 'body{margin:0}' },
+        { name: 'public page', path: pages.officePath, headers: {}, holds: PUBLIC_HERO_CSS },
+        { name: 'document page', path: '/privacy', headers: {}, holds: DOCUMENT_PAGE_CSS },
+        {
+          name: 'unsubscribe page',
+          path: pages.unsubscribePath,
+          headers: {},
+          holds: UNSUBSCRIBE_PAGE_JS,
+        },
+      ];
+    for (const { name, path, headers, holds } of cases) {
+      const response = await send(testApp, 'GET', path, headers);
+      expect(response.status, name).toBe(200);
+      const policy = directives(response.headers.get('content-security-policy') ?? '');
+      const { styles, scripts } = inlineBlocks(await response.text());
+      // Each page holds the block it is known by, so an empty match cannot pass.
+      expect([...styles, ...scripts], name).toContain(holds);
+      // Inline styles are allowed by 'unsafe-inline', which a hash beside it would switch off.
+      expect(policy.get('style-src'), `${name} style`).toEqual(STYLE_SOURCES);
+      for (const style of styles) {
+        expect(policy.get('style-src'), `${name} style`).not.toContain(sha256Source(style));
+      }
+      for (const script of scripts) {
+        expect(policy.get('script-src'), `${name} script`).toContain(sha256Source(script));
+      }
+      expect(policy.get('script-src'), name).not.toContain("'unsafe-inline'");
+    }
+  });
+
+  it('the data block needs no hash', async () => {
+    const testApp = await createTestApp();
+    const pages = await enforcedPages(testApp);
+    const response = await send(testApp, 'GET', pages.officePath);
+    expect(response.status).toBe(200);
+    const block = DATA_BLOCK.exec(await response.text())?.[1];
+    expect(block).toBeDefined();
+    const policy = directives(response.headers.get('content-security-policy') ?? '');
+    expect(policy.get('script-src')).not.toContain(sha256Source(block ?? ''));
+    expect(policy.get('style-src')).not.toContain(sha256Source(block ?? ''));
   });
 });

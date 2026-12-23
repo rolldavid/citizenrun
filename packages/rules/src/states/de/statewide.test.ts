@@ -324,6 +324,7 @@ describe('DE statewide part', () => {
         unaffiliated.closesTime,
       ]).toEqual(['2026-01-01', '2026-09-01', '2026-09-01', null]);
       expect(unaffiliated.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 1 });
+      expect(unaffiliated.fee?.value).toEqual({ kind: 'none' });
       expect(unaffiliated.whereToFile?.value).toBe(
         'The Department of Elections office for the county where the candidate resides',
       );

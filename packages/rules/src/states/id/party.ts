@@ -246,7 +246,7 @@ function writeInTrack(primary: IsoDate, after: NonNullable<AfterH278>): TrackOut
     closesTime: computed(FIVE_PM, after.writeIn),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, NO_FEE),
     signatures: computed({ kind: 'none' }, after.writeIn),
     alternatives: [],
     whereToFile: computed('the county clerk', after.writeIn),

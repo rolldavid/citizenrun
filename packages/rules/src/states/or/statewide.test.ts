@@ -220,7 +220,7 @@ describe('OR statewide part', () => {
         certificate?.petitionDue?.value,
         certificate?.withdrawalDeadline?.value,
       ]).toEqual(['2026-06-03', '2026-08-25', '2026-08-25', '2026-08-28']);
-      expect(certificate?.fee).toBeNull();
+      expect(certificate?.fee?.value).toEqual({ kind: 'none' });
       expect(track(representative, general('2026-11-03'), 'incumbent')?.closesOn.value).toBe(
         '2026-08-18',
       );

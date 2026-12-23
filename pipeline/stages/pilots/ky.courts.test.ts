@@ -354,11 +354,11 @@ describe('Kentucky courts family', () => {
       ['nonpartisan', '2027-11-03', '2028-01-07', '16:00', 'the Secretary of State'],
     ]);
     expect(trackView(seventh, '2028-11-07')).toEqual([
-      ['write_in', '2027-11-03', '2028-09-11', '16:00', null],
+      ['write_in', '2027-11-03', '2028-09-11', '16:00', 'the Secretary of State'],
     ]);
     // 2026: the fourth Monday in August (KRS 118.215(1)(b)), the calendar's August 24.
     expect(trackView(district, '2026-11-03')).toEqual([
-      ['write_in', '2025-11-05', '2026-08-24', '16:00', null],
+      ['write_in', '2025-11-05', '2026-08-24', '16:00', 'the Secretary of State'],
     ]);
   });
 });

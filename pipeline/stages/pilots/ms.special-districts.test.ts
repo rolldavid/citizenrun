@@ -364,19 +364,27 @@ describe('Mississippi statute pass, special-district', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // No levee commissioner's pay is written: the Yazoo-Mississippi Delta per diem ($67 for each
-    // day of official duties, at most 36 days a fiscal year) is a daily amount the pay shape cannot
-    // state, and the Mississippi Levee District's pay section was not read. So every pay and
-    // maximum column is not known yet, and no daily figure or day count is stored as pay.
+    // Mississippi Levee District pay stays null, while Yazoo-Mississippi Delta Levee District
+    // commissioners carry the statutory $67 per meeting per diem (2002 S.B. 2542).
     const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
     expect(entries).toHaveLength(15);
-    expect(entries.map((e) => e.pay)).toEqual(Array.from({ length: 15 }, () => null));
-    const levee = [
-      ...officesOf(merged, MISSISSIPPI_LEVEE),
-      ...officesOf(merged, YAZOO_MISSISSIPPI_DELTA_LEVEE),
-    ];
-    expect(levee).toHaveLength(15);
-    for (const office of levee) {
+    const msLeveeEntries = entries.slice(0, 5);
+    const yazooEntries = entries.slice(5);
+    expect(msLeveeEntries.map((e) => e.pay)).toEqual(Array.from({ length: 5 }, () => null));
+    for (const entry of yazooEntries) {
+      expect(entry.pay, entry.key).toMatchObject({
+        kind: 'per_meeting',
+        amount_cents: 6700,
+        period: 'meeting',
+        source_url:
+          'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm',
+      });
+    }
+    const msLevee = officesOf(merged, MISSISSIPPI_LEVEE);
+    const yazooLevee = officesOf(merged, YAZOO_MISSISSIPPI_DELTA_LEVEE);
+    expect(msLevee).toHaveLength(5);
+    expect(yazooLevee).toHaveLength(10);
+    for (const office of msLevee) {
       expect(
         [
           office.pay_kind,
@@ -387,6 +395,18 @@ describe('Mississippi statute pass, special-district', () => {
         ],
         office.title,
       ).toEqual([null, null, null, null, null]);
+    }
+    for (const office of yazooLevee) {
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        office.title,
+      ).toEqual(['per_meeting', 6700, 'meeting', null, null]);
     }
   });
 });

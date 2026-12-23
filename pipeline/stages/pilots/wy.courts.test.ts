@@ -464,8 +464,8 @@ describe('Wyoming courts family', () => {
     expect(
       rules
         .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
-        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee, t.closesTime]),
-    ).toEqual([['incumbent', '2026-05-01', '2026-08-03', null, null]]);
+        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee?.value, t.closesTime]),
+    ).toEqual([['incumbent', '2026-05-01', '2026-08-03', { kind: 'none' }, null]]);
   });
 });
 

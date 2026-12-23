@@ -7,6 +7,9 @@
 //   tsx scripts/perf/api.ts --base-url <url> --feed-arm rules|model [--models-version <v>]
 //     [--no-model-setup] [--database-url <url>] (--out <file> | --out-dir <dir> [--prefix <text>])
 //     [--email <address>] [--note <text>]
+//   tsx scripts/perf/api.ts --base-url <url> --search-model on|off [--search-model-version <v>]
+//     [--no-model-setup] [--database-url <url>] (--out <file> | --out-dir <dir> [--prefix <text>])
+//     [--email <address>] [--note <text>]
 //   tsx scripts/perf/api.ts --list-data-models
 // The funding run (PC12C-39) reads E-FND-01 and the records run (PC12C-39) reads E-REC-01, each
 // logged out, with no sign-in.
@@ -14,7 +17,9 @@
 // arm of every measured snapshot in citizenrun_standin; the model arm first copies a trained version
 // from the local store's e2e-data bucket into its data bucket, registers it through models.poll and
 // puts it into service by writing its model_versions rows, then retires them and removes the copied
-// files on every exit path. --list-data-models counts the keys under models/ in the data bucket.
+// files on every exit path. A search-model run measures BUD-api-explore alone with the search
+// re-rank in service, set up and removed the same way, or with the rules order, and checks every
+// search and the growth of search_log (L-search-rerank). --list-data-models counts the keys under models/ in the data bucket.
 // Its output lines are `perf.<event>` with key=value fields.
 // It signs in an allow-listed measurement account through the review sign-in with PERF_REVIEW_CODE
 // from the environment (TC-32), through the shared helper of perf-account.ts, takes each sample
@@ -33,7 +38,13 @@ import {
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
 import { createEnqueue, createPool } from '@citizenrun/db';
-import { FEED_RANKER_MODELS, isHoldout } from '@citizenrun/shared';
+import {
+  FEED_RANKER_MODELS,
+  SEARCH_RERANK_MODEL,
+  isHoldout,
+  isRerankHoldout,
+  normalizeQuery,
+} from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import { PgBoss } from 'pg-boss';
 import { PERF_ACCOUNT_PATTERN, PerfAccountError, ensureOnboarded, signIn } from './perf-account.ts';
@@ -87,15 +98,20 @@ export type PerfApiArgs = {
   feedArm: FeedArm | null;
   /** `--models-version <v>`: required with `--feed-arm model`, refused otherwise. */
   modelsVersion: string | null;
-  /** False with `--no-model-setup` (only with `--feed-arm model`): the operator set the models up. */
+  /** `--search-model <on|off>`: measure BUD-api-explore only, with the re-rank active or not. */
+  searchModel: SearchModelSetting | null;
+  /** `--search-model-version <v>`: required with `--search-model on`, refused otherwise. */
+  searchModelVersion: string | null;
+  /** False with `--no-model-setup` (only with a model in service): the operator set the models up. */
   modelSetup: boolean;
-  /** `--database-url <url>`: the stand-in's database, where a feed-arm run checks the arm. */
+  /** `--database-url <url>`: the stand-in's database, where a feed-arm or search-model run checks. */
   databaseUrl: string;
   /** `--list-data-models`: count the keys under models/ in the stand-in's data bucket and exit. */
   listDataModels: boolean;
 };
 
 export type FeedArm = 'rules' | 'model';
+export type SearchModelSetting = 'on' | 'off';
 export const STANDIN_DATABASE = 'citizenrun_standin';
 /** The seeded stack's bucket, where the proofs train. */
 export const MODEL_SOURCE_BUCKET = 'e2e-data';
@@ -103,7 +119,9 @@ export const MODEL_SOURCE_BUCKET = 'e2e-data';
 export const STANDIN_DATA_BUCKET = 'data';
 /** L-model-cache polls every 60 s. */
 export const MODEL_ARM_WAIT_MS = 61_000;
-/** The only API a feed-arm run that sets models up measures. */
+/** The search model cache reloads every 60 s. */
+export const SEARCH_MODEL_WAIT_MS = 61_000;
+/** The only API a run that sets models up or reads the stand-in's rows measures. */
 export const STANDIN_BASE_URL = 'http://localhost:8080';
 const DEFAULT_STANDIN_DATABASE_URL = `postgresql://citizenrun:citizenrun@localhost:5432/${STANDIN_DATABASE}`;
 const MODELS_VERSION_PATTERN = /^[0-9]{8}-[0-9a-f]{7}$/;
@@ -125,6 +143,8 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--people-file',
   '--feed-arm',
   '--models-version',
+  '--search-model',
+  '--search-model-version',
   '--database-url',
 ]);
 
@@ -146,6 +166,8 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   let peopleFile: string | undefined;
   let feedArmText: string | undefined;
   let modelsVersion: string | undefined;
+  let searchModelText: string | undefined;
+  let searchModelVersion: string | undefined;
   let databaseUrl: string | undefined;
   let noModelSetup = false;
   let listDataModels = false;
@@ -243,6 +265,13 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
       else databaseUrl = value;
       continue;
     }
+    if (arg === '--search-model' || arg === '--search-model-version') {
+      const before = arg === '--search-model' ? searchModelText : searchModelVersion;
+      if (before !== undefined) throw new PerfArgsError(`${arg} is given twice`);
+      if (arg === '--search-model') searchModelText = value;
+      else searchModelVersion = value;
+      continue;
+    }
     const seen = arg === '--base-url' ? baseUrl : arg === '--out' ? out : budgetList;
     if (seen !== undefined) {
       throw new PerfArgsError(`${arg} is given twice`);
@@ -274,23 +303,33 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
       peopleFile: null,
       feedArm: null,
       modelsVersion: null,
+      searchModel: null,
+      searchModelVersion: null,
       modelSetup: true,
       databaseUrl: DEFAULT_STANDIN_DATABASE_URL,
       listDataModels: true,
     };
   }
-  const feedArm = parseFeedArmOptions({
-    feedArmText,
-    modelsVersion,
-    databaseUrl,
-    noModelSetup,
-    conflicts: [
-      ['--funding', funding],
-      ['--records', records],
-      ['--address', address],
-      ['--budgets', budgetList !== undefined],
-    ],
+  const conflicts: ReadonlyArray<readonly [string, boolean]> = [
+    ['--funding', funding],
+    ['--records', records],
+    ['--address', address],
+    ['--budgets', budgetList !== undefined],
+  ];
+  const searchModel = parseSearchModelOptions({
+    searchModelText,
+    searchModelVersion,
+    conflicts: [['--feed-arm', feedArmText !== undefined], ...conflicts],
   });
+  const feedArm = parseFeedArmOptions({ feedArmText, modelsVersion, conflicts });
+  if (noModelSetup && feedArm !== 'model' && searchModel !== 'on') {
+    throw new PerfArgsError(
+      '--no-model-setup is allowed only with --feed-arm model or --search-model on',
+    );
+  }
+  if (databaseUrl !== undefined && feedArm === null && searchModel === null) {
+    throw new PerfArgsError('--database-url is allowed only with --feed-arm or --search-model');
+  }
   if (outDir !== undefined && (out !== undefined || funding || records)) {
     throw new PerfArgsError('--out-dir cannot be combined with --out, --funding or --records');
   }
@@ -333,11 +372,12 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     throw new PerfArgsError('--base-url must be localhost, 127.0.0.1 or an https: URL');
   }
   const standInDatabaseUrl = databaseUrl ?? DEFAULT_STANDIN_DATABASE_URL;
-  if (feedArm !== null && !noModelSetup) {
-    // The arm is checked in the stand-in's own rows, so only the stand-in's API is measured.
+  if ((feedArm !== null || searchModel !== null) && !noModelSetup) {
+    // The answers are checked in the stand-in's own rows, so only the stand-in's API is measured.
     if (baseUrl.replace(/\/+$/, '') !== STANDIN_BASE_URL) {
+      const flag = feedArm === null ? '--search-model' : '--feed-arm';
       throw new PerfArgsError(
-        `--base-url must be ${STANDIN_BASE_URL} with --feed-arm, unless --no-model-setup is given`,
+        `--base-url must be ${STANDIN_BASE_URL} with ${flag}, unless --no-model-setup is given`,
       );
     }
     assertStandInDatabase(standInDatabaseUrl);
@@ -366,6 +406,8 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     budgets = ['BUD-api-address-lookup'];
   } else if (feedArm !== null) {
     budgets = ['BUD-api-feed'];
+  } else if (searchModel !== null) {
+    budgets = ['BUD-api-explore'];
   } else if (budgetList === undefined) {
     budgets = available;
   } else {
@@ -400,6 +442,8 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     peopleFile: peopleFile ?? null,
     feedArm,
     modelsVersion: modelsVersion ?? null,
+    searchModel,
+    searchModelVersion: searchModelVersion ?? null,
     modelSetup: !noModelSetup,
     databaseUrl: standInDatabaseUrl,
     listDataModels: false,
@@ -410,11 +454,9 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
 function parseFeedArmOptions(options: {
   feedArmText: string | undefined;
   modelsVersion: string | undefined;
-  databaseUrl: string | undefined;
-  noModelSetup: boolean;
   conflicts: ReadonlyArray<readonly [string, boolean]>;
 }): FeedArm | null {
-  const { feedArmText, modelsVersion, databaseUrl, noModelSetup } = options;
+  const { feedArmText, modelsVersion } = options;
   let feedArm: FeedArm | null = null;
   if (feedArmText !== undefined) {
     if (feedArmText !== 'rules' && feedArmText !== 'model') {
@@ -438,13 +480,40 @@ function parseFeedArmOptions(options: {
       );
     }
   }
-  if (noModelSetup && feedArm !== 'model') {
-    throw new PerfArgsError('--no-model-setup is allowed only with --feed-arm model');
-  }
-  if (databaseUrl !== undefined && feedArm === null) {
-    throw new PerfArgsError('--database-url is allowed only with --feed-arm');
-  }
   return feedArm;
+}
+
+/** The search-model options' own rules; the setting, or null when the run is not one. */
+function parseSearchModelOptions(options: {
+  searchModelText: string | undefined;
+  searchModelVersion: string | undefined;
+  conflicts: ReadonlyArray<readonly [string, boolean]>;
+}): SearchModelSetting | null {
+  const { searchModelText, searchModelVersion } = options;
+  let setting: SearchModelSetting | null = null;
+  if (searchModelText !== undefined) {
+    if (searchModelText !== 'on' && searchModelText !== 'off') {
+      throw new PerfArgsError('--search-model must be on or off');
+    }
+    setting = searchModelText;
+    for (const [flag, given] of options.conflicts) {
+      if (given) throw new PerfArgsError(`--search-model is not allowed with ${flag}`);
+    }
+  }
+  if (setting === 'on' && searchModelVersion === undefined) {
+    throw new PerfArgsError('--search-model-version is required with --search-model on');
+  }
+  if (searchModelVersion !== undefined) {
+    if (setting !== 'on') {
+      throw new PerfArgsError('--search-model-version is allowed only with --search-model on');
+    }
+    if (!MODELS_VERSION_PATTERN.test(searchModelVersion)) {
+      throw new PerfArgsError(
+        '--search-model-version must be a date and a short commit, YYYYMMDD-abcdef0',
+      );
+    }
+  }
+  return setting;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -669,9 +738,17 @@ export function buildRecord(
   };
 }
 
-/** True when there is at least one item and every item's state is `expected`. */
-export function mineStateCheck(items: readonly { state: string }[], expected: string): boolean {
-  return items.length > 0 && items.every((item) => item.state === expected);
+/**
+ * True when there is at least one ordinary office and every one's state is `expected`. A special
+ * district, such as an electric cooperative, can serve a county of the neighbouring state, so its
+ * offices don't count.
+ */
+export function mineStateCheck(
+  items: readonly { state: string; level: string }[],
+  expected: string,
+): boolean {
+  const ordinary = items.filter((item) => item.level !== 'special');
+  return ordinary.length > 0 && ordinary.every((item) => item.state === expected);
 }
 
 export const PERF_CLIENT = 'ios/1.4.0';
@@ -741,12 +818,14 @@ export type PerfDeps = {
   fetch: typeof fetch;
   sleep: (ms: number) => Promise<void>;
   nowMs: () => number;
+  /** The wall clock, which the search holdout is drawn by; the system's when absent. */
+  now?: () => Date;
   env: Readonly<Record<string, string | undefined>>;
   writeFile: (path: string, text: string) => Promise<void>;
   print: (line: string) => void;
   gitSha: () => string;
   device: (environment: 'local' | 'staging') => DeviceInfo;
-  /** The database, store and queue of a feed-arm run or of --list-data-models. */
+  /** The database, store and queue of a feed-arm or search-model run or of --list-data-models. */
   feedArm?: FeedArmPorts;
 };
 
@@ -828,10 +907,16 @@ function stringField(value: unknown, key: string): string {
   return text;
 }
 
+function wallClock(deps: PerfDeps): Date {
+  return deps.now?.() ?? new Date();
+}
+
 /** The API client of one run: one request at a time, paced per kind, never an Origin or a cookie. */
 class Client {
   private token: string | null = null;
   private readonly lastStart = new Map<PaceKind, number>();
+  /** The wall-clock time the last request was sent. */
+  sentAt: Date | null = null;
 
   private readonly baseUrl: string;
   private readonly deps: PerfDeps;
@@ -874,6 +959,7 @@ class Client {
     if (options.body !== undefined) {
       headers['Content-Type'] = 'application/json';
     }
+    this.sentAt = wallClock(this.deps);
     let response: Response;
     try {
       response = await this.deps.fetch(`${this.baseUrl}${path}`, {
@@ -973,7 +1059,10 @@ async function locate(
     `/v1/offices?scope=mine&limit=${String(MINE_LIMIT)}`,
     { pace: 'list' },
   );
-  const items = itemsOf(mine.body).map((item) => ({ state: stringField(item, 'state') }));
+  const items = itemsOf(mine.body).map((item) => ({
+    state: stringField(item, 'state'),
+    level: stringField(item, 'level'),
+  }));
   if (!mineStateCheck(items, state)) {
     throw new MeasureError(`point ${String(index)} did not resolve to ${state}`);
   }
@@ -1079,8 +1168,16 @@ async function measureOffice(client: Client): Promise<{ samples: number[] }> {
 
 const LIST_ROUNDS = 20;
 
+/** What a search-model run checks around and at each search of the explore measurement. */
+type SearchWatch = {
+  begin: () => Promise<void>;
+  answered: (question: string, sentAt: Date, body: unknown) => void;
+  end: () => Promise<void>;
+};
+
 async function measureExplore(
   client: Client,
+  watch: SearchWatch | null = null,
 ): Promise<{ samples: number[]; parts: Record<string, PartStat> }> {
   const byCombination = new Map<string, number[]>();
   for (const sort of LIST_SORTS) {
@@ -1103,6 +1200,7 @@ async function measureExplore(
       }
     }
   }
+  await watch?.begin();
   const searchSamples: number[] = [];
   for (let pass = 0; pass < SEARCH_PASSES; pass += 1) {
     for (const question of PERF_SEARCH_QUESTIONS) {
@@ -1114,8 +1212,12 @@ async function measureExplore(
         { pace: 'search' },
       );
       searchSamples.push(sampleOf(answer, 'GET', '/v1/search'));
+      if (watch !== null && client.sentAt !== null) {
+        watch.answered(question, client.sentAt, answer.body);
+      }
     }
   }
+  await watch?.end();
   const parts: Record<string, PartStat> = {
     search: partOf(searchSamples),
     list: partOf(listSamples),
@@ -1249,11 +1351,13 @@ async function runPeople(args: PerfApiArgs, deps: PerfDeps, run: PeopleRun): Pro
 
 // ---- Feed-arm runs (BUD-api-feed on one arm, L-feed-arm) ----
 
-/** A measuring account the model arm would never serve; the run stops having changed nothing. */
-export class PerfStop extends Error {
-  readonly reason: 'holdout_account' | 'personalize_off';
+export type PerfStopReason = 'holdout_account' | 'personalize_off' | 'utc_day_end';
 
-  constructor(reason: 'holdout_account' | 'personalize_off') {
+/** A run that could not measure what it was asked to; it stops having changed nothing. */
+export class PerfStop extends Error {
+  readonly reason: PerfStopReason;
+
+  constructor(reason: PerfStopReason) {
     super(`perf.stop reason=${reason}`);
     this.reason = reason;
   }
@@ -1303,11 +1407,13 @@ export function rankerVersionString(version: string): string {
 
 const MODEL_FILES = ['model', 'metrics', 'parity'] as const;
 
+function objectKeys(name: string, version: string): string[] {
+  return MODEL_FILES.map((file) => `models/${name}/${version}/${file}.json`);
+}
+
 /** The nine keys of a version's three feed models. */
 export function modelObjectKeys(version: string): string[] {
-  return FEED_RANKER_MODELS.flatMap((name) =>
-    MODEL_FILES.map((file) => `models/${name}/${version}/${file}.json`),
-  );
+  return FEED_RANKER_MODELS.flatMap((name) => objectKeys(name, version));
 }
 
 function rejectedKey(name: string, version: string): string {
@@ -1543,8 +1649,17 @@ async function waitForDbTime(db: FeedArmDb, deps: PerfDeps, atMs: number): Promi
   }
 }
 
-const ACTIVE_FEED_MODELS =
+const ACTIVE_MODELS =
   "select name, version from model_versions where status = 'active' and name = any($1)";
+
+/** The number of trees of a gbdt-v1 file. */
+function treesOf(step: string, name: string, bytes: Uint8Array): number {
+  const trees = field(JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown, 'trees');
+  if (!Array.isArray(trees)) {
+    throw new FeedArmFailure(step, 'model_without_trees', EXIT_FAILED, { name });
+  }
+  return trees.length;
+}
 
 type ModelSizes = { models: NonNullable<FeedArmRecordKeys['models']>; stored: boolean };
 
@@ -1560,11 +1675,7 @@ async function modelSizes(
   for (const name of FEED_RANKER_MODELS) {
     const bytes = await store.get(MODEL_SOURCE_BUCKET, `models/${name}/${version}/model.json`);
     if (bytes !== null) {
-      const trees = field(JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown, 'trees');
-      if (!Array.isArray(trees)) {
-        throw new FeedArmFailure('record', 'model_without_trees', EXIT_FAILED, { name });
-      }
-      models[name] = { version, bytes: bytes.length, trees: trees.length };
+      models[name] = { version, bytes: bytes.length, trees: treesOf('record', name, bytes) };
       continue;
     }
     const rows = (
@@ -1587,29 +1698,36 @@ async function modelSizes(
   return { models: models as ModelSizes['models'], stored };
 }
 
-/** --list-data-models: the number of keys under models/ in the stand-in's data bucket. */
-async function runListDataModels(deps: PerfDeps): Promise<number> {
-  const ports = deps.feedArm;
-  if (ports === undefined) throw new Error('feed-arm ports are missing');
+/** The compose store of this machine; null, with the failure printed, when the endpoint is not local. */
+function openLocalStore(ports: FeedArmPorts, deps: PerfDeps): FeedArmStore | null {
   const config = storeConfigOf(deps.env);
   try {
     assertLocalStore(config.endpoint);
   } catch (error) {
     if (error instanceof PerfArgsError) {
       deps.print(perfLine('failed', { step: 'args', reason: 'store_not_local' }));
-      return EXIT_ARGS;
+      return null;
     }
     throw error;
   }
-  const keys = await ports.openStore(config).list(STANDIN_DATA_BUCKET, 'models/');
+  return ports.openStore(config);
+}
+
+/** --list-data-models: the number of keys under models/ in the stand-in's data bucket. */
+async function runListDataModels(deps: PerfDeps): Promise<number> {
+  const ports = deps.feedArm;
+  if (ports === undefined) throw new Error('feed-arm ports are missing');
+  const store = openLocalStore(ports, deps);
+  if (store === null) return EXIT_ARGS;
+  const keys = await store.list(STANDIN_DATA_BUCKET, 'models/');
   deps.print(perfLine('data_models', { keys: keys.length }));
   return EXIT_PASS;
 }
 
 type ModelRunState = {
   copiedKeys: string[];
-  activatedNames: FeedModelName[];
-  registeredNames: FeedModelName[];
+  activatedNames: string[];
+  registeredNames: string[];
 };
 
 /**
@@ -1661,11 +1779,12 @@ async function modelTeardown(
 async function copyModels(
   db: FeedArmDb,
   store: FeedArmStore,
+  allNames: readonly string[],
   version: string,
   state: ModelRunState,
-): Promise<FeedModelName[]> {
-  const toRegister: FeedModelName[] = [];
-  for (const name of FEED_RANKER_MODELS) {
+): Promise<string[]> {
+  const toRegister: string[] = [];
+  for (const name of allNames) {
     const rows = (
       await db.query(
         'select model is not null as has_model from model_versions where name = $1 and version = $2',
@@ -1681,8 +1800,7 @@ async function copyModels(
       throw new FeedArmFailure('copy', 'source_missing', EXIT_FAILED, { name });
     }
     const files: Array<{ key: string; bytes: Uint8Array }> = [];
-    for (const file of MODEL_FILES) {
-      const key = `models/${name}/${version}/${file}.json`;
+    for (const key of objectKeys(name, version)) {
       const bytes = await store.get(MODEL_SOURCE_BUCKET, key);
       if (bytes === null) throw new FeedArmFailure('copy', 'source_missing', EXIT_FAILED, { name });
       files.push({ key, bytes });
@@ -1705,29 +1823,30 @@ async function copyModels(
   return toRegister;
 }
 
-/** One models.poll, then waits for the three rows of the version (J-models.poll). */
+/** One models.poll, then waits for every named model's row of the version (J-models.poll). */
 async function registerModels(
   db: FeedArmDb,
   store: FeedArmStore,
   ports: FeedArmPorts,
-  args: PerfApiArgs,
+  databaseUrl: string,
+  allNames: readonly string[],
   version: string,
-  names: readonly FeedModelName[],
+  names: readonly string[],
   state: ModelRunState,
   deps: PerfDeps,
 ): Promise<void> {
   state.registeredNames.push(...names);
-  await ports.enqueueModelsPoll(args.databaseUrl);
+  await ports.enqueueModelsPoll(databaseUrl);
   deps.print(perfLine('enqueued', { job: 'models.poll' }));
   const deadline = deps.nowMs() + REGISTER_WAIT_MS;
   for (;;) {
     const rows = (
       await db.query(
         'select name, version, status, id from model_versions where name = any($1) and version = $2',
-        [FEED_RANKER_MODELS, version],
+        [allNames, version],
       )
     ).rows as Array<{ name: string }>;
-    if (rows.length === FEED_RANKER_MODELS.length) {
+    if (rows.length === allNames.length) {
       deps.print(perfLine('registered', { models: rows.length, version }));
       return;
     }
@@ -1743,14 +1862,15 @@ async function registerModels(
   }
 }
 
-/** Puts the version into service by its rows, in FEED_RANKER_MODELS order; returns tActivated. */
+/** Puts the version into service by its rows, in the names' order; returns tActivated. */
 async function activateModels(
   db: FeedArmDb,
+  allNames: readonly string[],
   version: string,
   state: ModelRunState,
   deps: PerfDeps,
 ): Promise<number> {
-  for (const name of FEED_RANKER_MODELS) {
+  for (const name of allNames) {
     let changed = 0;
     await db.transaction(async (query) => {
       await query(
@@ -1771,16 +1891,16 @@ async function activateModels(
     state.activatedNames.push(name);
   }
   const tActivated = await dbNowMs(db);
-  const rows = (await db.query(ACTIVE_FEED_MODELS, [FEED_RANKER_MODELS])).rows as Array<{
+  const rows = (await db.query(ACTIVE_MODELS, [allNames])).rows as Array<{
     name: string;
     version: string;
   }>;
-  for (const name of FEED_RANKER_MODELS) {
+  for (const name of allNames) {
     if (!rows.some((row) => row.name === name && row.version === version)) {
       throw new FeedArmFailure('activate', 'not_active', EXIT_FAILED, { name });
     }
   }
-  deps.print(perfLine('activated', { models: FEED_RANKER_MODELS.length, version }));
+  deps.print(perfLine('activated', { models: allNames.length, version }));
   return tActivated;
 }
 
@@ -1800,9 +1920,14 @@ function armCheck(
   };
 }
 
-/** The stand-in holds no active feed model, and the API answered for an account of this database. */
-async function preflight(db: FeedArmDb, email: string, meId: string): Promise<void> {
-  const active = await db.query(ACTIVE_FEED_MODELS, [FEED_RANKER_MODELS]);
+/** The stand-in serves none of the names, and the API answered for an account of this database. */
+async function preflight(
+  db: FeedArmDb,
+  names: readonly string[],
+  email: string,
+  meId: string,
+): Promise<void> {
+  const active = await db.query(ACTIVE_MODELS, [names]);
   if (active.rows.length > 0) {
     throw new FeedArmFailure('preflight', 'models_active', EXIT_ARGS);
   }
@@ -1812,6 +1937,99 @@ async function preflight(db: FeedArmDb, email: string, meId: string): Promise<vo
   if (rows[0]?.id.toLowerCase() !== meId.toLowerCase()) {
     throw new FeedArmFailure('preflight', 'api_database_mismatch', EXIT_ARGS);
   }
+}
+
+/** Waits until a model run's teardown has reached every cache: `waitMs` after the newest retirement. */
+async function waitOutRetirement(
+  db: FeedArmDb,
+  deps: PerfDeps,
+  names: readonly string[],
+  waitMs: number,
+): Promise<void> {
+  const rows = (
+    await db.query(
+      `select (extract(epoch from max(retired_at)) * 1000)::float8 as ms
+       from model_versions where name = any($1) and retired_at is not null`,
+      [names],
+    )
+  ).rows as Array<{ ms: number | string | null }>;
+  const retiredMs = rows[0]?.ms;
+  if (retiredMs !== null && retiredMs !== undefined) {
+    await waitForDbTime(db, deps, Number(retiredMs) + waitMs);
+  }
+}
+
+/**
+ * Copies, registers and activates the version of every name, waits for the API's cache, runs
+ * `measure`, and tears down on every exit path; a failure is reported after the teardown.
+ */
+async function withModelsInService(
+  run: {
+    db: FeedArmDb;
+    store: FeedArmStore;
+    ports: FeedArmPorts;
+    databaseUrl: string;
+    names: readonly string[];
+    version: string;
+    waitMs: number;
+    deps: PerfDeps;
+  },
+  measure: (setStep: (step: string) => void) => Promise<void>,
+  failed: (error: unknown, step: string) => number,
+): Promise<number> {
+  const { db, store, ports, databaseUrl, names, version, waitMs, deps } = run;
+  const state: ModelRunState = { copiedKeys: [], activatedNames: [], registeredNames: [] };
+  let teardown: Promise<void> | null = null;
+  const runTeardown = (): Promise<void> => {
+    teardown ??= modelTeardown(db, store, version, state, deps);
+    return teardown;
+  };
+  const uninstall = ports.onSignal(runTeardown);
+  let step = 'copy';
+  try {
+    const toRegister = await copyModels(db, store, names, version, state);
+    if (toRegister.length > 0) {
+      step = 'register';
+      await registerModels(db, store, ports, databaseUrl, names, version, toRegister, state, deps);
+    }
+    step = 'activate';
+    const tActivated = await activateModels(db, names, version, state, deps);
+    deps.print(perfLine('wait', { ms: waitMs }));
+    await waitForDbTime(db, deps, tActivated + waitMs);
+    step = 'measure';
+    await measure((next) => {
+      step = next;
+    });
+  } catch (error) {
+    await runTeardown();
+    return failed(error, step);
+  } finally {
+    await runTeardown();
+    uninstall();
+  }
+  return EXIT_PASS;
+}
+
+/** Signs the measuring account in; false, with the failure printed, when the API refuses it. */
+async function signInForRun(
+  client: Client,
+  email: string,
+  code: string,
+  deps: PerfDeps,
+): Promise<boolean> {
+  try {
+    const token = await signIn(apiCallOf(client), email, code, 'ios');
+    if (token === null) throw new PerfAccountError('sign-in failed: 200 no_token');
+    client.signedIn(token);
+  } catch (error) {
+    if (error instanceof PerfAccountError || error instanceof MeasureError) {
+      deps.print(perfLine('failed', { step: 'sign_in', reason: reasonWord(error.message) }));
+      return false;
+    }
+    throw error;
+  }
+  deps.print(perfLine('signed_in'));
+  return true;
 }
 
 /** A feed-arm run: 0 once the record is written (pass or miss), 1 a failed step, 2 arguments or preflight, 3 sign-in, 4 a request failed, 5 the account cannot measure the arm. */
@@ -1827,17 +2045,8 @@ async function runFeedArm(args: PerfApiArgs, arm: FeedArm, deps: PerfDeps): Prom
   if (arm === 'model' && version === null) throw new Error('the model arm needs a version');
   let store: FeedArmStore | null = null;
   if (arm === 'model' && args.modelSetup && ports !== undefined) {
-    const config = storeConfigOf(deps.env);
-    try {
-      assertLocalStore(config.endpoint);
-    } catch (error) {
-      if (error instanceof PerfArgsError) {
-        deps.print(perfLine('failed', { step: 'args', reason: 'store_not_local' }));
-        return EXIT_ARGS;
-      }
-      throw error;
-    }
-    store = ports.openStore(config);
+    store = openLocalStore(ports, deps);
+    if (store === null) return EXIT_ARGS;
   }
 
   const environment = environmentOf(args.baseUrl);
@@ -1849,18 +2058,7 @@ async function runFeedArm(args: PerfApiArgs, arm: FeedArm, deps: PerfDeps): Prom
     notes: args.notes,
   };
   const client = new Client(args.baseUrl, deps);
-  try {
-    const token = await signIn(apiCallOf(client), args.email, code, 'ios');
-    if (token === null) throw new PerfAccountError('sign-in failed: 200 no_token');
-    client.signedIn(token);
-  } catch (error) {
-    if (error instanceof PerfAccountError || error instanceof MeasureError) {
-      deps.print(perfLine('failed', { step: 'sign_in', reason: reasonWord(error.message) }));
-      return EXIT_SIGN_IN;
-    }
-    throw error;
-  }
-  deps.print(perfLine('signed_in'));
+  if (!(await signInForRun(client, args.email, code, deps))) return EXIT_SIGN_IN;
 
   let me: { id: string; personalize: boolean };
   try {
@@ -1937,7 +2135,7 @@ async function runFeedArm(args: PerfApiArgs, arm: FeedArm, deps: PerfDeps): Prom
   try {
     let step = 'preflight';
     try {
-      await preflight(db, args.email, me.id);
+      await preflight(db, FEED_RANKER_MODELS, args.email, me.id);
     } catch (error) {
       return failed(error, step);
     }
@@ -1946,17 +2144,7 @@ async function runFeedArm(args: PerfApiArgs, arm: FeedArm, deps: PerfDeps): Prom
     if (arm === 'rules' || version === null || store === null) {
       try {
         // A model run's teardown reaches the cache within a minute (L-model-cache).
-        const rows = (
-          await db.query(
-            `select (extract(epoch from max(retired_at)) * 1000)::float8 as ms
-             from model_versions where name = any($1) and retired_at is not null`,
-            [FEED_RANKER_MODELS],
-          )
-        ).rows as Array<{ ms: number | string | null }>;
-        const retiredMs = rows[0]?.ms;
-        if (retiredMs !== null && retiredMs !== undefined) {
-          await waitForDbTime(db, deps, Number(retiredMs) + MODEL_ARM_WAIT_MS);
-        }
+        await waitOutRetirement(db, deps, FEED_RANKER_MODELS, MODEL_ARM_WAIT_MS);
         step = 'measure';
         const samples = await measureFeedBuilds(
           client,
@@ -1970,46 +2158,335 @@ async function runFeedArm(args: PerfApiArgs, arm: FeedArm, deps: PerfDeps): Prom
       return EXIT_PASS;
     }
 
-    const state: ModelRunState = { copiedKeys: [], activatedNames: [], registeredNames: [] };
     const modelStore = store;
-    let teardown: Promise<void> | null = null;
-    const runTeardown = (): Promise<void> => {
-      teardown ??= modelTeardown(db, modelStore, version, state, deps);
-      return teardown;
-    };
-    const uninstall = ports.onSignal(runTeardown);
+    return await withModelsInService(
+      {
+        db,
+        store: modelStore,
+        ports,
+        databaseUrl: args.databaseUrl,
+        names: FEED_RANKER_MODELS,
+        version,
+        waitMs: MODEL_ARM_WAIT_MS,
+        deps,
+      },
+      async (setStep) => {
+        const expected = { arm: 'model' as const, modelVersion: rankerVersionString(version) };
+        const samples = await measureFeedBuilds(client, deps, armCheck(db, expected));
+        setStep('record');
+        const sizes = await modelSizes(db, modelStore, version);
+        await save(samples, {
+          arm: 'model',
+          modelVersion: expected.modelVersion,
+          models: sizes.models,
+          armCheck: 'feed_snapshots',
+          modelsSource: SYNTHETIC_MODELS_SOURCE,
+          ...(sizes.stored ? { modelsBytesSource: 'stored' as const } : {}),
+        });
+      },
+      failed,
+    );
+  } finally {
+    await db.close();
+  }
+}
+
+// ---- Search-model runs (BUD-api-explore with the re-rank or the rules order, L-search-rerank) ----
+
+/** The three keys of a version's search re-rank model. */
+export function searchModelObjectKeys(version: string): string[] {
+  return objectKeys(SEARCH_RERANK_MODEL, version);
+}
+
+export type RerankExpectation = 'reranked' | 'holdout' | 'rules';
+
+/** How a search sent at `at` must have been served. */
+export function rerankExpectation(
+  question: string,
+  at: Date,
+  setting: SearchModelSetting,
+): RerankExpectation {
+  if (setting === 'off') {
+    return 'rules';
+  }
+  const normalized = normalizeQuery(question);
+  return normalized !== null && isRerankHoldout(normalized, at) ? 'holdout' : 'reranked';
+}
+
+/** True when the answer's searchId is what the expectation says: a rules-order search that shows an office is logged, a re-ranked one never. */
+export function rerankCheck(
+  expect: RerankExpectation,
+  officeItems: number,
+  searchId: string | null,
+): boolean {
+  return expect === 'reranked' || officeItems === 0 ? searchId === null : searchId !== null;
+}
+
+/** True in the last hour of the UTC day: the holdout is drawn per date, so a run must not cross midnight. */
+export function nearUtcDayEnd(now: Date): boolean {
+  return now.getUTCHours() >= 23;
+}
+
+export type RerankTally = {
+  searches: number;
+  reranked: number;
+  holdout: number;
+  holdoutLogged: number;
+  noOffices: number;
+  /** The growth of search_log over the search part; absent when the run reads no database. */
+  logDelta?: number;
+};
+
+export type SearchModelRecordKeys = {
+  searchModel: SearchModelSetting;
+  searchModelVersion: string | null;
+  searchModelFile?: { bytes: number; trees: number };
+  rerankCheck?: RerankTally;
+  modelsSource?: string;
+};
+
+/** The record's keys, then the search model's keys in a fixed order. */
+export function withSearchModel(
+  record: PerfRecord,
+  keys: SearchModelRecordKeys,
+): PerfRecord & SearchModelRecordKeys {
+  return {
+    ...record,
+    searchModel: keys.searchModel,
+    searchModelVersion: keys.searchModelVersion,
+    ...(keys.searchModelFile === undefined ? {} : { searchModelFile: keys.searchModelFile }),
+    ...(keys.rerankCheck === undefined ? {} : { rerankCheck: keys.rerankCheck }),
+    ...(keys.modelsSource === undefined ? {} : { modelsSource: keys.modelsSource }),
+  };
+}
+
+async function searchLogRows(db: FeedArmDb): Promise<number> {
+  const rows = (await db.query('select count(*)::int as n from search_log')).rows as Array<{
+    n: number;
+  }>;
+  const n = rows[0]?.n;
+  if (n === undefined) throw new FeedArmFailure('measure', 'log_unreadable', EXIT_FAILED);
+  return n;
+}
+
+/** Checks every search against its expectation and, with a database, search_log's growth. */
+function watchSearches(
+  setting: SearchModelSetting,
+  db: FeedArmDb | null,
+): { watch: SearchWatch; tally: RerankTally } {
+  const tally: RerankTally = {
+    searches: 0,
+    reranked: 0,
+    holdout: 0,
+    holdoutLogged: 0,
+    noOffices: 0,
+  };
+  let logged = 0;
+  let before = 0;
+  return {
+    tally,
+    watch: {
+      begin: async () => {
+        if (db !== null) before = await searchLogRows(db);
+      },
+      answered: (question, sentAt, body) => {
+        tally.searches += 1;
+        const expected = rerankExpectation(question, sentAt, setting);
+        const offices = itemsOf(body).filter((item) => field(item, 'kind') === 'office').length;
+        const searchId = field(body, 'searchId');
+        if (
+          (searchId !== null && typeof searchId !== 'string') ||
+          !rerankCheck(expected, offices, searchId)
+        ) {
+          throw new FeedArmFailure('measure', 'rerank_mismatch', EXIT_FAILED, {
+            sample: tally.searches,
+          });
+        }
+        if (searchId !== null) logged += 1;
+        if (offices === 0) tally.noOffices += 1;
+        else if (expected === 'reranked') tally.reranked += 1;
+        else if (expected === 'holdout') {
+          tally.holdout += 1;
+          if (searchId !== null) tally.holdoutLogged += 1;
+        }
+      },
+      end: async () => {
+        if (db === null) return;
+        const delta = (await searchLogRows(db)) - before;
+        if (delta !== logged) {
+          throw new FeedArmFailure('measure', 'log_mismatch', EXIT_FAILED, { delta, logged });
+        }
+        tally.logDelta = delta;
+      },
+    },
+  };
+}
+
+/** Gives a viewer with no district the first measurement point, so search reads their districts. */
+async function ensureLocated(client: Client): Promise<void> {
+  const answer = await client.expect(200, 'GET', '/v1/me/districts', '/v1/me/districts');
+  const districts = field(answer.body, 'districts');
+  if (!Array.isArray(districts)) {
+    throw new MeasureError('GET /v1/me/districts answered without districts');
+  }
+  if (districts.length > 0) {
+    return;
+  }
+  const point = PERF_POINTS[0];
+  if (!point) throw new MeasureError('missing measurement point');
+  await locate(
+    client,
+    { lat: point.lat, lng: point.lng, precision: 'exact' },
+    point.index,
+    point.state,
+  );
+}
+
+/** A search-model run: 0 once the record is written (pass or miss), 1 a failed step, 2 arguments or preflight, 3 sign-in, 4 a request failed, 5 too near the end of the UTC day. */
+async function runSearchModel(
+  args: PerfApiArgs,
+  setting: SearchModelSetting,
+  deps: PerfDeps,
+): Promise<number> {
+  if (setting === 'on' && nearUtcDayEnd(wallClock(deps))) {
+    deps.print(new PerfStop('utc_day_end').message);
+    return EXIT_STOP;
+  }
+  const code = deps.env.PERF_REVIEW_CODE;
+  if (code === undefined || !/^[0-9]{6}$/.test(code)) {
+    deps.print(perfLine('failed', { step: 'sign_in', reason: 'no_review_code' }));
+    return EXIT_SIGN_IN;
+  }
+  const ports = deps.feedArm;
+  if (args.modelSetup && ports === undefined) throw new Error('feed-arm ports are missing');
+  const version = args.searchModelVersion;
+  if (setting === 'on' && version === null) throw new Error('the search model needs a version');
+  let store: FeedArmStore | null = null;
+  if (setting === 'on' && args.modelSetup && ports !== undefined) {
+    store = openLocalStore(ports, deps);
+    if (store === null) return EXIT_ARGS;
+  }
+
+  const environment = environmentOf(args.baseUrl);
+  const meta: RunMeta = {
+    date: wallClock(deps).toISOString(),
+    gitSha: deps.gitSha(),
+    environment,
+    device: deps.device(environment),
+    notes: args.notes,
+  };
+  const failed = (error: unknown, step: string): number => {
+    if (error instanceof FeedArmFailure) {
+      deps.print(error.message);
+      return error.exitCode;
+    }
+    if (error instanceof MeasureError || error instanceof PerfAccountError) {
+      deps.print(perfLine('failed', { step, reason: reasonWord(error.message) }));
+      return EXIT_MEASURE;
+    }
+    // A library's error is named by its class only: its message may hold a value.
+    const reason = error instanceof Error ? reasonWord(error.constructor.name) : 'exception';
+    deps.print(perfLine('failed', { step, reason }));
+    return EXIT_FAILED;
+  };
+
+  const client = new Client(args.baseUrl, deps);
+  if (!(await signInForRun(client, args.email, code, deps))) return EXIT_SIGN_IN;
+  let meId: string;
+  try {
+    await setIssues(client);
+    await ensureLocated(client);
+    meId = (await readMe(client)).id;
+  } catch (error) {
+    return failed(error, 'account');
+  }
+  deps.print(perfLine('account', { search_model: setting, checked: true }));
+
+  /** Measures the budget, checking every search, and writes the record. */
+  const measure = async (
+    db: FeedArmDb | null,
+    file: { bytes: number; trees: number } | null,
+  ): Promise<void> => {
+    const { watch, tally } = watchSearches(setting, db);
+    const { samples, parts } = await measureExplore(client, watch);
+    const record = withSearchModel(buildRecord('BUD-api-explore', samples, meta, parts), {
+      searchModel: setting,
+      searchModelVersion: version,
+      ...(file === null ? {} : { searchModelFile: file }),
+      ...(setting === 'on' ? { rerankCheck: tally } : {}),
+      ...(file === null ? {} : { modelsSource: SYNTHETIC_MODELS_SOURCE }),
+    });
+    await deps.writeFile(
+      recordPathFor(args, 'BUD-api-explore'),
+      `${JSON.stringify(record, null, 2)}\n`,
+    );
+    deps.print(perfLine('searches', tally));
+    deps.print(
+      perfLine('record', {
+        budget: 'BUD-api-explore',
+        search_model: setting,
+        samples: samples.length,
+        search_p95_ms: parts.search?.p95Ms ?? 'none',
+        list_p95_ms: parts.list?.p95Ms ?? 'none',
+        target_ms: record.target.lt,
+        result: record.pass ? 'pass' : 'miss',
+      }),
+    );
+  };
+
+  if (!args.modelSetup) {
+    // The operator activated the version; every search is still checked by its answer.
     try {
-      step = 'copy';
-      const toRegister = await copyModels(db, modelStore, version, state);
-      if (toRegister.length > 0) {
-        step = 'register';
-        await registerModels(db, modelStore, ports, args, version, toRegister, state, deps);
-      }
-      step = 'activate';
-      const tActivated = await activateModels(db, version, state, deps);
-      deps.print(perfLine('wait', { ms: MODEL_ARM_WAIT_MS }));
-      await waitForDbTime(db, deps, tActivated + MODEL_ARM_WAIT_MS);
-      step = 'measure';
-      const expected = { arm: 'model' as const, modelVersion: rankerVersionString(version) };
-      const samples = await measureFeedBuilds(client, deps, armCheck(db, expected));
-      step = 'record';
-      const sizes = await modelSizes(db, modelStore, version);
-      await save(samples, {
-        arm: 'model',
-        modelVersion: expected.modelVersion,
-        models: sizes.models,
-        armCheck: 'feed_snapshots',
-        modelsSource: SYNTHETIC_MODELS_SOURCE,
-        ...(sizes.stored ? { modelsBytesSource: 'stored' as const } : {}),
-      });
+      await measure(null, null);
     } catch (error) {
-      await runTeardown();
-      return failed(error, step);
-    } finally {
-      await runTeardown();
-      uninstall();
+      return failed(error, 'measure');
     }
     return EXIT_PASS;
+  }
+  if (ports === undefined) throw new Error('feed-arm ports are missing');
+
+  const names = [SEARCH_RERANK_MODEL];
+  const db = ports.openDb(args.databaseUrl);
+  try {
+    let step = 'preflight';
+    let file: { bytes: number; trees: number } | null = null;
+    try {
+      await preflight(db, names, args.email, meId);
+      deps.print(perfLine('preflight', { active_search_models: 0 }));
+      if (version === null || store === null) {
+        await waitOutRetirement(db, deps, names, SEARCH_MODEL_WAIT_MS);
+        step = 'measure';
+        await measure(db, null);
+        return EXIT_PASS;
+      }
+      step = 'copy';
+      const bytes = await store.get(
+        MODEL_SOURCE_BUCKET,
+        `models/${SEARCH_RERANK_MODEL}/${version}/model.json`,
+      );
+      if (bytes === null) {
+        throw new FeedArmFailure('copy', 'source_missing', EXIT_FAILED, {
+          name: SEARCH_RERANK_MODEL,
+        });
+      }
+      file = { bytes: bytes.length, trees: treesOf('copy', SEARCH_RERANK_MODEL, bytes) };
+    } catch (error) {
+      return failed(error, step);
+    }
+    return await withModelsInService(
+      {
+        db,
+        store,
+        ports,
+        databaseUrl: args.databaseUrl,
+        names,
+        version,
+        waitMs: SEARCH_MODEL_WAIT_MS,
+        deps,
+      },
+      () => measure(db, file),
+      failed,
+    );
   } finally {
     await db.close();
   }
@@ -2136,7 +2613,7 @@ export function realFeedArmPorts(): FeedArmPorts {
   };
 }
 
-/** Runs the measurement and returns the exit code: 0 all pass, 1 a budget missed, 2 bad arguments, 3 sign-in failed, 4 a measurement failed; a feed-arm run's codes are runFeedArm's. */
+/** Runs the measurement and returns the exit code: 0 all pass, 1 a budget missed, 2 bad arguments, 3 sign-in failed, 4 a measurement failed; a feed-arm run's codes are runFeedArm's and a search-model run's are runSearchModel's. */
 export async function main(argv: readonly string[], deps: PerfDeps): Promise<number> {
   let args: PerfApiArgs;
   try {
@@ -2153,6 +2630,9 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
   }
   if (args.feedArm !== null) {
     return runFeedArm(args, args.feedArm, deps);
+  }
+  if (args.searchModel !== null) {
+    return runSearchModel(args, args.searchModel, deps);
   }
   if (args.funding) {
     return runPeople(args, deps, FUNDING_RUN);

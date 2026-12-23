@@ -890,3 +890,55 @@ describe('result-derived cycles in the other uncited branches (D-942)', () => {
     });
   });
 });
+
+describe('notice-of-candidacy tracks require no petition signatures', () => {
+  it('sets signatures to none on party primary, school, municipal, and soil-water filings', () => {
+    const primary = only(
+      ncRules.filingTracks({
+        office: office({
+          officeTypeId: 'governor',
+          jurisdictionKind: 'state',
+          schedule: 'nc_state_general',
+          trackSet: 'nc_partisan',
+        }),
+        contest: { date: '2028-03-07', kind: 'primary', party: 'democratic' },
+      }),
+    );
+    expect(primary.signatures?.value).toEqual({ kind: 'none' });
+    expect(primary.alternatives).toHaveLength(1);
+
+    const school = only(
+      ncRules.filingTracks({
+        office: office({
+          officeTypeId: 'school-board',
+          jurisdictionKind: 'school_district',
+          schedule: 'nc_school',
+          trackSet: 'nc_nonpartisan',
+        }),
+        contest: { date: '2026-11-03', kind: 'general', party: null },
+      }),
+    );
+    expect(school.signatures?.value).toEqual({ kind: 'none' });
+
+    const municipal = only(
+      ncRules.filingTracks({
+        office: COUNCIL,
+        contest: { date: '2027-11-02', kind: 'general', party: null },
+      }),
+    );
+    expect(municipal.signatures?.value).toEqual({ kind: 'none' });
+
+    const soilWater = only(
+      ncRules.filingTracks({
+        office: office({
+          officeTypeId: 'soil-water-conservation-board',
+          jurisdictionKind: 'special_district',
+          schedule: 'nc_soil_water',
+          trackSet: 'nc_soil_water',
+        }),
+        contest: { date: '2026-11-03', kind: 'general', party: null },
+      }),
+    );
+    expect(soilWater.signatures?.value).toEqual({ kind: 'none' });
+  });
+});

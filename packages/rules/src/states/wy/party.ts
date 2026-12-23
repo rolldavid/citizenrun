@@ -177,8 +177,14 @@ function applicationTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
       WINDOW,
     ),
     closesOn: computed(roll(closes, 'next_business_day', calendarAround(closes, holidays)), WINDOW),
-    // 22-5-209 states no hour; the Secretary of State's calendars and form print "5:00 PM" (LR-2).
-    closesTime: null,
+    closesTime: computed('17:00', {
+      citation: 'Wyoming Secretary of State, 2025-2026 Election Calendar (W.S. 22-5-209)',
+      sourceUrl: 'https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf',
+      quote:
+        'Thu May 14, 2026 Candidate Filing - Primary Election (Begins; ends at 5:00 PM, Fri, May 29) Candidate Filing - Applications for nomination for primary election. W.S. 22-5-209',
+      validFrom: TEXT_FROM,
+      validTo: null,
+    }),
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'none' }, NO_FEE),

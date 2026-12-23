@@ -662,16 +662,68 @@ describe('South Carolina statute pass, county', () => {
       expect(defaults.get('county-clerk')?.has(dropped), dropped).toBe(true);
       expect(auditor, dropped).not.toContain(dropped);
     }
-    // The clerk of court and the coroner are county row offices: no national default and no
-    // statute power, so no rows at all.
+    // The coroner and clerk of court are county row offices with no national default; each carries
+    // its cited statutory powers.
     expect(defaults.get('county-row-other')).toBeUndefined();
-    for (const title of ['Allendale County Clerk of Court', 'Allendale County Coroner']) {
-      expect(entryOf(ALLENDALE, title).powers, title).toEqual([]);
-      expect(powerRows(ALLENDALE, title), title).toEqual([]);
-    }
-    // The placeholder council of a county whose form was not read carries no powers (4-9-30
-    // excludes the board of commissioners form), and a placeholder office expands none.
-    expect(mergedEntry('county-commission-placeholder').powers).toEqual([]);
+    expect(
+      entryOf(ALLENDALE, 'Allendale County Coroner').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+      ]),
+    ).toEqual([
+      ['jail-and-patrol', 1, 'S.C. Code § 23-15-120'],
+      ['public-health-programs', 1, 'S.C. Code § 17-5-530(A)'],
+    ]);
+    expect(
+      powerRows(ALLENDALE, 'Allendale County Coroner').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([
+      ['jail-and-patrol', 1, 'https://www.scstatehouse.gov/code/t23c015.php'],
+      ['public-health-programs', 1, 'https://www.scstatehouse.gov/code/t17c005.php'],
+    ]);
+    expect(entryOf(ALLENDALE, 'Allendale County Clerk of Court').powers).toEqual([
+      {
+        power: 'public-fund-investment',
+        relevance: 1,
+        citation: 'S.C. Code § 14-17-730',
+        source_url: 'https://www.scstatehouse.gov/code/t14c017.php',
+        quote:
+          'If any clerk fail to pay over fines and forfeitures received by him or any moneys paid to him by order or permission of the court within five days after demand of the person entitled to receive the same, he shall forfeit and pay five per cent per month until the same shall be paid over,',
+      },
+      {
+        power: 'property-tax-levy',
+        relevance: 1,
+        citation: 'S.C. Code § 12-24-60',
+        source_url: 'https://www.scstatehouse.gov/code/t12c024.php',
+        quote:
+          'The clerk of court or register of deeds, before recording a deed subject to the fee imposed by this chapter, shall collect the fee and place a notation on the deed containing the following information: the date the deed was filed; the fee collected; and any other information required by the county.',
+      },
+    ]);
+    expect(
+      powerRows(ALLENDALE, 'Allendale County Clerk of Court').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 1, 'https://www.scstatehouse.gov/code/t12c024.php'],
+      ['public-fund-investment', 1, 'https://www.scstatehouse.gov/code/t14c017.php'],
+    ]);
+    // The placeholder council carries its statutory powers on the template entry, while the
+    // expanded placeholder office receives no power rows.
+    expect(
+      mergedEntry('county-commission-placeholder').powers.map((p) => [p.power, p.relevance]),
+    ).toEqual([
+      ['property-tax-levy', 3],
+      ['zoning-land-use', 3],
+      ['police-jail-budget', 3],
+      ['public-health-programs', 3],
+      ['local-transport-funding', 2],
+    ]);
     expect(powerRows(ALLENDALE, 'Allendale County Council')).toEqual([]);
   });
 

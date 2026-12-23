@@ -51,6 +51,7 @@ import {
   CreateClientErrorBodySchema,
   CreateCommentBodySchema,
   CreatePostBodySchema,
+  CreateRestoreKeyBodySchema,
   DeclarationDetailSchema,
   ERROR_CODES,
   FieldReportInputSchema,
@@ -67,6 +68,7 @@ import {
   RegisterPushTokenBodySchema,
   ReportInputSchema,
   RepostPostBodySchema,
+  RestoreSessionBodySchema,
   RunForOfficeBodySchema,
   SearchQuerySchema,
   SendMessageBodySchema,
@@ -98,7 +100,7 @@ import { OPENAPI_FILE } from './scripts/gen-openapi.ts';
 import { calendarTokenHash } from './services/calendar/calendar-token.ts';
 import { issueFormToken, validateFormFields } from './web/documents/forms.ts';
 import type { FormValues, PublicFormName } from './web/documents/forms.ts';
-import { resetRecordContextCache } from './services/records/context.ts';
+import { resetRecordContextCache, resolveRecordContext } from './services/records/context.ts';
 import {
   createSupportItemRequest,
   createSupportMoneyRequest,
@@ -107,10 +109,11 @@ import { createTestApp } from './testing/app.ts';
 import { testApiEnv } from './testing/env.ts';
 import type { TestApp } from './testing/app.ts';
 import { signIn } from './testing/auth.ts';
-import { insertIdentity } from './testing/factories.ts';
+import { insertIdentity, insertSession } from './testing/factories.ts';
 import { queuedJobs } from './testing/jobs.ts';
 import { fakeAddressSuggestions, fakeCensusGeocoder } from './testing/fakes/geocoder.ts';
 import { FIXTURE_APPLE, FakeIdentityProviders } from './testing/fakes/identity.ts';
+import { FIXTURE_CERT_FINGERPRINT, FakeRestoreKey } from './testing/fakes/restore-key.ts';
 import { postSnapshotItem, runAgainstSnapshotItem } from './testing/feed-items.ts';
 import { findTextInTables } from './testing/find-in-tables.ts';
 import {
@@ -190,6 +193,8 @@ const APPLE_CALLBACK = '/v1/auth/apple/callback';
 const APPLE_HANDOFF = '/v1/auth/apple/handoff';
 const APPLE_NOTIFICATIONS = '/v1/auth/apple/notifications';
 const GOOGLE = '/v1/auth/google';
+const RESTORE_KEY = '/v1/auth/restore-key';
+const RESTORE = '/v1/auth/restore';
 const LOGOUT = '/v1/auth/logout';
 const ME = '/v1/me';
 const CHECK_HANDLE = '/v1/handles/check';
@@ -412,6 +417,34 @@ async function startEmail(
   const code = testApp.fakes.mailer.codeFor(email) ?? '';
   expect(code).toMatch(/^[0-9]{6}$/);
   return { pendingToken, code };
+}
+
+/** A test app whose certificate setting names the fixture signing certificate. */
+function restoreKeyApp(): Promise<TestApp> {
+  return createTestApp({ env: { ANDROID_CERT_FINGERPRINTS: FIXTURE_CERT_FINGERPRINT } });
+}
+
+/** A user signed in on an Android phone. */
+async function androidUser(testApp: TestApp): Promise<TestAuth> {
+  const user = await insertUser(testApp.deps.db);
+  const { token } = await insertSession(testApp.deps.db, { userId: user.id, platform: 'android' });
+  return { kind: 'bearer', token };
+}
+
+/** E-AUTH-12 for a new Android session: the key, the answer and every secret on the way. */
+async function registeredKey(
+  testApp: TestApp,
+): Promise<{ key: FakeRestoreKey; response: TestResponse; secrets: string[] }> {
+  const auth = await androidUser(testApp);
+  const nonce = await issueNonce(testApp, ANDROID);
+  const key = new FakeRestoreKey();
+  const credential = key.create(nonce.nonce);
+  const body = { nonce: nonce.nonce, credential };
+  const response = await sendSignedIn(testApp, RESTORE_KEY, body, { client: ANDROID }, auth);
+  expect(response.status).toBe(204);
+  const { clientDataJSON, attestationObject } = credential.response;
+  const secrets = [clientDataJSON, attestationObject, nonce.nonce, nonce.nonceHash, auth.token];
+  return { key, response, secrets };
 }
 
 /** A string field of a log line or row equal to the code: the code as JSON writes it. */
@@ -1316,6 +1349,81 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       });
       await expectEnvelope(response, 'identity_token_invalid');
       return { testApp, response, secrets: [idToken, nonce.nonce, nonce.nonceHash] };
+    },
+  },
+  createRestoreKey: {
+    path: RESTORE_KEY,
+    transport: { client: ANDROID },
+    fields: [
+      'nonce',
+      'credential.id',
+      'credential.response.clientDataJSON',
+      'credential.response.attestationObject',
+    ],
+    validBody: () => {
+      const nonce = randomToken();
+      return { nonce, credential: new FakeRestoreKey().create(nonce) };
+    },
+    isValid: (body) => CreateRestoreKeyBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 204,
+    success: async () => {
+      const testApp = await restoreKeyApp();
+      const { key, secrets, response } = await registeredKey(testApp);
+      return { testApp, response, secrets: [key.id, ...secrets] };
+    },
+    // A key made for another app; the marker stands in for its certificate.
+    failInside: async () => {
+      const testApp = await restoreKeyApp();
+      const nonce = await issueNonce(testApp, ANDROID);
+      const auth = await androidUser(testApp);
+      const credential = new FakeRestoreKey().create(nonce.nonce, {
+        origin: `android:apk-key-hash:${marker()}`,
+      });
+      const body = { nonce: nonce.nonce, credential };
+      const response = await sendSignedIn(testApp, RESTORE_KEY, body, { client: ANDROID }, auth);
+      await expectEnvelope(response, 'provider_not_configured');
+      const secrets = [credential.id, ...Object.values(credential.response), nonce.nonce];
+      return { testApp, response, secrets: [...secrets, nonce.nonceHash, auth.token] };
+    },
+  },
+  restoreSession: {
+    path: RESTORE,
+    transport: { client: ANDROID },
+    fields: [
+      'nonce',
+      'credential.id',
+      'credential.response.clientDataJSON',
+      'credential.response.authenticatorData',
+      'credential.response.signature',
+    ],
+    validBody: () => {
+      const nonce = randomToken();
+      return { nonce, credential: new FakeRestoreKey().get(nonce) };
+    },
+    isValid: (body) => RestoreSessionBodySchema.safeParse(body).success,
+    successStatus: 200,
+    success: async () => {
+      const testApp = await restoreKeyApp();
+      const { key } = await registeredKey(testApp);
+      const nonce = await issueNonce(testApp, ANDROID);
+      const credential = key.get(nonce.nonce);
+      const body = { nonce: nonce.nonce, credential };
+      const response = await post(testApp, RESTORE, body, { client: ANDROID });
+      const secrets = [key.id, ...Object.values(credential.response)];
+      return { testApp, response, secrets: [...secrets, nonce.nonce, nonce.nonceHash] };
+    },
+    // A signature made for another app.
+    failInside: async () => {
+      const testApp = await restoreKeyApp();
+      const { key } = await registeredKey(testApp);
+      const nonce = await issueNonce(testApp, ANDROID);
+      const credential = key.get(nonce.nonce, { origin: `android:apk-key-hash:${marker()}` });
+      const body = { nonce: nonce.nonce, credential };
+      const response = await post(testApp, RESTORE, body, { client: ANDROID });
+      await expectEnvelope(response, 'provider_not_configured');
+      const secrets = [key.id, ...Object.values(credential.response)];
+      return { testApp, response, secrets: [...secrets, nonce.nonce, nonce.nonceHash] };
     },
   },
   logout: {
@@ -2898,6 +3006,45 @@ describe('the API privacy suite', () => {
     await expectNothingLeaked(testApp, [pendingToken, asJsonString(code)]);
   });
 
+  it('a minor age signal keeps the under-13 finding and nothing else', async () => {
+    for (const result of ['under_18', 'under_13'] as const) {
+      const testApp = await createTestApp();
+      const user = await insertUser(testApp.deps.db);
+      const auth = await signIn(testApp.deps.db, user, 'bearer');
+      const stored = async (): Promise<Record<string, unknown>> => {
+        const [row] = await testApp.deps.db.select().from(users).where(eq(users.id, user.id));
+        return { ...row };
+      };
+      const before = await stored();
+      const tables = await tableDigests();
+      const body = { result, sourceTier: 'declared' };
+      const response = await sendSignedIn(testApp, '/v1/me/age', body, {}, auth);
+      expect(response.status).toBe(202);
+      const after = await stored();
+
+      // On the account's own row, so it goes with the account.
+      const changed = Object.keys(after).filter(
+        (name) => JSON.stringify(after[name]) !== JSON.stringify(before[name]),
+      );
+      expect(changed.sort()).toEqual(
+        [
+          'deletionRequestedAt',
+          'status',
+          'suspendedAt',
+          'suspendedReason',
+          ...(result === 'under_13' ? ['under13'] : []),
+        ].sort(),
+      );
+      expect(after['under13']).toBe(result === 'under_13');
+      const now = await tableDigests();
+      const touched = Object.keys(now).filter((name) => now[name] !== tables[name]);
+      expect(touched).toContain('users');
+      expect(touched).not.toContain('admin_actions');
+      expect(touched).not.toContain('user_consents');
+      await expectNothingLeaked(testApp, ['declared']);
+    }
+  });
+
   it('typed address and coordinates are dropped', async () => {
     // Address suggestions: the marked text through both kinds, and beside an invalid kind.
     const testApp = await geoapifyApp();
@@ -3045,10 +3192,12 @@ describe('the API privacy suite', () => {
     const itemUrl = `${testApp.deps.env.PUBLIC_URL}/c/fixture-moneyholder/funding?row=${encodeURIComponent(fixture.heldRowKey)}`;
     const now = testApp.deps.clock.now();
     const before = await markedColumns();
+    const recordCtx = await resolveRecordContext(testApp.deps, now);
     const result = await testApp.deps.db.transaction((tx) =>
       createSupportMoneyRequest(
         tx,
         testApp.deps,
+        recordCtx,
         {
           fullName: `Fixture ${value}`,
           contact: `${value.toLowerCase()}@example.test`,
@@ -3108,10 +3257,12 @@ describe('the API privacy suite', () => {
     })}`;
     const now = testApp.deps.clock.now();
     const before = await markedColumns();
+    const recordCtx = await resolveRecordContext(testApp.deps, now);
     const result = await testApp.deps.db.transaction((tx) =>
       createSupportItemRequest(
         tx,
         testApp.deps,
+        recordCtx,
         {
           kind: 'record',
           fullName: `Fixture ${value}`,

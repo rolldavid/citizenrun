@@ -8,6 +8,7 @@ import {
   authIdentities,
   dataExports,
   pushTokens,
+  restoreCredentials,
   sessions,
   userConsents,
   userIssues,
@@ -17,9 +18,11 @@ import type {
   DataExportRow,
   NewDataExportRow,
   NewPushTokenRow,
+  NewRestoreCredentialRow,
   NewUserConsentRow,
   NewUserRow,
   PushTokenRow,
+  RestoreCredentialRow,
   SessionRow,
   UserConsentRow,
   UserIssueRow,
@@ -260,6 +263,35 @@ export async function insertSessionRow(
     .returning();
   if (row === undefined) {
     throw new Error('The sessions insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * A `restore_credentials` row for a session (a new Android one unless `sessionId` is given): random
+ * bytes as the credential id and as the public key, so it never verifies a signature.
+ */
+export async function insertRestoreCredential(
+  db: Db,
+  overrides: Partial<NewRestoreCredentialRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<RestoreCredentialRow> {
+  let sessionId = overrides.sessionId;
+  if (sessionId === undefined) {
+    const { id: userId } = await insertUser(db, {}, ctx);
+    sessionId = (await insertSessionRow(db, { userId, platform: 'android' }, ctx)).id;
+  }
+  const [row] = await db
+    .insert(restoreCredentials)
+    .values({
+      credentialId: randomBytes(32).toString('base64url'),
+      publicKey: new Uint8Array(randomBytes(77)),
+      ...overrides,
+      sessionId,
+    })
+    .returning();
+  if (row === undefined) {
+    throw new Error('The restore_credentials insert returned no row.');
   }
   return row;
 }

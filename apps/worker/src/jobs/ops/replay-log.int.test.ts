@@ -201,6 +201,43 @@ describe('J-replay.log', () => {
     });
   });
 
+  it('a suspension says whether the account was found to be under 13', async () => {
+    const user = await insertUser(getTestDb());
+    const found = async (
+      under13: boolean,
+      by: 'admin' | 'signal',
+      kind: 'user_suspended' | 'user_restored' = 'user_suspended',
+    ): Promise<unknown> => {
+      const action = await insertAdminAction(getTestDb(), {
+        action: 'user.suspend',
+        target: {
+          type: 'user',
+          id: user.id,
+          reason: 'under_18',
+          ...(under13 ? { under_13: true } : {}),
+        },
+        createdAt: NOW,
+      });
+      const jobId = newId();
+      const payload: JobPayload<'replay.log'> = {
+        kind,
+        targetId: user.id,
+        adminActionId: by === 'admin' ? action.id : null,
+        reason: 'under_18',
+        ...(by === 'signal' && under13 ? { under13: true } : {}),
+      };
+      const result = await runJob(replayLogJob, payload, { job: { id: jobId, createdOn: NOW } });
+      expect(result.outcome).toBe('completed');
+      const { entry } = await readEntry(`replay/moderation/2027-03-05/${jobId}.json`);
+      return (entry as Record<string, unknown>)['under13'];
+    };
+    expect(await found(true, 'admin')).toBe(true);
+    expect(await found(true, 'signal')).toBe(true);
+    expect(await found(false, 'admin')).toBeUndefined();
+    expect(await found(false, 'signal')).toBeUndefined();
+    expect(await found(true, 'admin', 'user_restored')).toBeUndefined();
+  });
+
   it('a store that refuses the write is retried', async () => {
     const backups = await getTestBucket('backups');
     const result = await runJob(

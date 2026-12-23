@@ -42,7 +42,17 @@ government_types:
           source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
           quote: 'The candidate’s selection must be indicated on the ballot next to the candidate’s name.'
           citation: 'IC 3-8-2.5-2.5'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/20'
+            quote: 'To take charge of, manage, and conduct the educational affairs of the school corporation and to establish, locate, and provide the necessary schools, school libraries, other libraries where permitted by law, other buildings, facilities, property, and equipment.'
+            citation: 'IC 20-26-5-4(a)(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/20'
+            quote: 'Employ, contract for, and discharge superintendents, supervisors, principals, teachers, librarians, athletic coaches'
+            citation: 'IC 20-26-5-4(a)(8)(A)'
         pay:
           local: true
         pay_range: null

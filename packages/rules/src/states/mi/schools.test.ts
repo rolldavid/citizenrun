@@ -282,7 +282,7 @@ describe('MI school and education part', () => {
     ]);
     const [petition] = rules.filingTracks({ office: WCCCD, contest: PRIMARY_2026 });
     expect(petition?.signatures?.value).toEqual({ kind: 'range', min: 250, max: 500 });
-    expect(petition?.fee).toBeNull();
+    expect(petition?.fee?.value).toEqual({ kind: 'none' });
     expect(shape(WCCCD, GENERAL_2026)).toEqual([['write_in', '2026-10-23', '16:00', null]]);
   });
 

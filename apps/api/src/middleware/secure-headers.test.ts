@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { V1_CSP } from '../config/csp.ts';
+import { V1_CSP, buildShellCsp, cspInputs, shellCspHeaderName } from '../config/csp.ts';
 import { createRouter } from '../router.ts';
+import { testApiEnv } from '../testing/env.ts';
 import { createUnitDeps } from '../testing/unit-deps.ts';
 import { handleError, notFound } from './handle-error.ts';
 import { secureHeaders } from './secure-headers.ts';
@@ -29,6 +30,14 @@ const FIXED_HEADERS: Readonly<Record<string, string>> = {
 const PERMISSIONS =
   'camera=(), microphone=(), geolocation=(self), payment=(), usb=(), browsing-topics=()';
 
+// The shell's policy as the web routes build it, from fixture inline hashes.
+const SHELL_POLICY = buildShellCsp(
+  cspInputs(testApiEnv(), {
+    scriptHashes: ["'sha256-Zml4dHVyZXNjcmlwdA=='"],
+    styleHashes: ["'sha256-Zml4dHVyZXN0eWxl'"],
+  }),
+);
+
 function buildApp(env: Record<string, string | undefined> = {}) {
   const deps = createUnitDeps({ env });
   const app = createRouter();
@@ -42,6 +51,17 @@ function buildApp(env: Record<string, string | undefined> = {}) {
   app.get('/v1/ws', (c) => c.text('upgrade'));
   app.get('/plain', (c) => c.text('plain'));
   app.get('/page', (c) => c.html('<p>page</p>'));
+  // An HTML page that sends the shell's policy as the shell, document and unsubscribe routes do.
+  app.get('/shell-page', (c) => {
+    c.header(shellCspHeaderName(), SHELL_POLICY);
+    return c.html('<p>shell</p>');
+  });
+  app.get('/static/chunk-0123abcd.js', (c) =>
+    c.body('globalThis.chunk = true;', 200, { 'Content-Type': 'application/javascript' }),
+  );
+  app.get('/static/icon.png', (c) =>
+    c.body(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), 200, { 'Content-Type': 'image/png' }),
+  );
   app.get('/og/card.png', (c) => c.text('image'));
   app.get('/m/key', (c) => c.text('media'));
   app.get('/.well-known/assetlinks.json', (c) => c.json([]));
@@ -88,6 +108,39 @@ describe('secureHeaders', () => {
       const response = await app.request(path);
       expect(response.headers.get('content-security-policy')).toBeNull();
       expect(response.headers.get('content-security-policy-report-only')).toBeNull();
+    }
+  });
+
+  it('HTML gets the enforced policy', async () => {
+    const app = buildApp();
+    const response = await app.request('/shell-page');
+    expect(response.headers.get('content-type')).toContain('text/html');
+    expect(response.headers.get('content-security-policy')).toBe(SHELL_POLICY);
+    expect(response.headers.get('content-security-policy-report-only')).toBeNull();
+    expect(SHELL_POLICY).toContain("frame-ancestors 'none'");
+    expect(SHELL_POLICY).toContain("base-uri 'none'");
+  });
+
+  it('the API keeps its own policy', async () => {
+    const app = buildApp();
+    const response = await app.request('/v1/thing');
+    expect(response.headers.get('content-security-policy')).toBe(
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+    expect(response.headers.get('content-security-policy-report-only')).toBeNull();
+  });
+
+  it('other responses carry none', async () => {
+    const app = buildApp();
+    for (const [path, type] of [
+      ['/static/chunk-0123abcd.js', 'application/javascript'],
+      ['/static/icon.png', 'image/png'],
+    ] as const) {
+      const response = await app.request(path);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('content-type'), path).toBe(type);
+      expect(response.headers.get('content-security-policy'), path).toBeNull();
+      expect(response.headers.get('content-security-policy-report-only'), path).toBeNull();
     }
   });
 

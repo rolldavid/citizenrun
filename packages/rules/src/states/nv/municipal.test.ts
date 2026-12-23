@@ -259,8 +259,13 @@ describe('Nevada municipal family', () => {
     expect(tracks(charter('elko-city-council'), GENERAL_2030).map((t) => t.track)).toEqual([
       'nonpartisan',
     ]);
-    // Carson City's candidates file "as provided by the election laws of this state": not the city clerk.
-    expect(tracks(charter('carson-city-mayor', 'mayor'), PRIMARY_2030)[0]?.whereToFile).toBeNull();
+    // Carson City is a consolidated municipality whose municipal elections are under the control of the Clerk.
+    expect(
+      tracks(charter('carson-city-mayor', 'mayor'), PRIMARY_2030)[0]?.whereToFile,
+    ).toMatchObject({
+      value: 'the Carson City Clerk',
+      citation: { citation: 'Carson City Charter § 5.030(2)' },
+    });
   });
 
   it('the write-in rule as cited', () => {

@@ -196,7 +196,7 @@ describe('New Hampshire municipal family', () => {
     expect(track?.closesTime?.value).toBe('17:00');
     expect(track?.withdrawalDeadline?.value).toBe('2026-01-30');
     expect(track?.whereToFile?.value).toBe('the town clerk');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
   });
 

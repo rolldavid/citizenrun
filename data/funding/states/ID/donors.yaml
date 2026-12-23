@@ -1,0 +1,352 @@
+# DATA-funding-state-donors
+state: ID
+reviewed_on: '2026-12-23'
+donors:
+  - key: state:ID:altria-client-services
+    name: 'Altria Client Services'
+    spellings:
+      - 'Altria Client Services'
+      - 'Altria Client Services LLC'
+      - 'Altria Client Services, LLC'
+    decided_on: '2026-12-23'
+  - key: state:ID:amalgamated-sugar-company-pac
+    name: 'Amalgamated Sugar Company PAC'
+    spellings:
+      - 'Amalgamated Sugar Company PAC'
+      - 'Amalgamated Sugar Company'
+      - 'AMALGAMATED SUGAR'
+      - 'Amalgamated Sugar Co'
+      - 'Amalgamated Sugar'
+      - 'Amalgamated Sugar Co. Pac'
+    decided_on: '2026-12-23'
+  - key: state:ID:anheuser-busch
+    name: 'Anheuser Busch'
+    spellings:
+      - 'Anheuser Busch'
+      - 'Anheuser-Busch'
+      - 'ANHEUSER- BUSCH'
+    decided_on: '2026-12-23'
+  - key: state:ID:avista-corp
+    name: 'Avista Corp.'
+    spellings:
+      - 'Avista Corp.'
+      - 'Avista'
+      - 'Avista Corp'
+      - 'Avista Corporation'
+    decided_on: '2026-12-23'
+  - key: state:ID:ball-ventures
+    name: 'Ball Ventures'
+    spellings:
+      - 'Ball Ventures'
+      - 'Ball Ventures, LLC'
+      - 'Ball Ventures LLC'
+      - 'BALL VENTURES LLC'
+      - 'BALL VENTURES'
+    decided_on: '2026-12-23'
+  - key: state:ID:blue-cross-of-idaho
+    name: 'Blue Cross of Idaho'
+    spellings:
+      - 'Blue Cross of Idaho'
+      - 'Blue Cross Of Idaho'
+      - 'BLUE CROSS OF IDAHO'
+      - 'Blue Cross'
+    decided_on: '2026-12-23'
+  - key: state:ID:clearwater-paper
+    name: 'Clearwater Paper'
+    spellings:
+      - 'Clearwater Paper'
+    decided_on: '2026-12-23'
+  - key: state:ID:coeur-d-alene-tribe
+    name: "Coeur D'Alene Tribe"
+    spellings:
+      - "Coeur D'Alene Tribe"
+      - "Coeur d'Alene Tribe"
+      - 'Coeur D Alene Tribe'
+      - "Coeur D'alene Tribe"
+    decided_on: '2026-12-23'
+  - key: state:ID:delamar-mining-company
+    name: 'Delamar Mining Company'
+    spellings:
+      - 'Delamar Mining Company'
+      - 'DELAMAR Mining Company'
+      - 'Delamar Mining Co'
+      - 'DELAMAR MINING COMPANY'
+      - 'DeLamar Mining Company'
+      - 'DeLamar Mining Corp.'
+      - 'Delamar Mining'
+    decided_on: '2026-12-23'
+  - key: state:ID:esto-perpetua
+    name: 'Esto Perpetua'
+    spellings:
+      - 'Esto Perpetua'
+      - 'ESTO Perpetua PAC'
+      - 'Esto Perpetua PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:gem-state-legacy-political-action-committee
+    name: 'Gem State Legacy Political Action Committee'
+    spellings:
+      - 'Gem State Legacy Political Action Committee'
+      - 'Gem State Legacy PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:ibwda-pac
+    name: 'IBWDA PAC'
+    spellings:
+      - 'IBWDA PAC'
+      - 'IBWDA-PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:icua-pac
+    name: 'ICUA PAC'
+    spellings:
+      - 'ICUA PAC'
+      - 'ICUA'
+    decided_on: '2026-12-23'
+  - key: state:ID:iculac
+    name: 'ICULAC'
+    spellings:
+      - 'ICULAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:id-family-pac
+    name: 'ID Family PAC'
+    spellings:
+      - 'ID Family PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idabankpac-idaho-bankers-association
+    name: 'IDABANKPAC (Idaho Bankers Association)'
+    spellings:
+      - 'IDABANKPAC (Idaho Bankers Association)'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-agc-state-political-action-committee
+    name: 'Idaho AGC State Political Action Committee'
+    spellings:
+      - 'Idaho AGC State Political Action Committee'
+      - 'Idaho AGC PAC'
+      - 'Idaho AGC'
+      - 'Idaho AGC Political Action Committee'
+      - 'AGC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-association-of-realtors
+    name: 'Idaho Association Of Realtors'
+    spellings:
+      - 'Idaho Association Of Realtors'
+      - 'IDAHO ASSOCIATION OF REALTORS INC'
+      - 'Idaho Association of Realtors, INC.'
+      - 'Idaho Association of Realtors PAC'
+      - 'Idaho Association of Realtors'
+      - 'Idaho Association of Realtors, Inc. PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-cattle-pac
+    name: 'Idaho Cattle PAC'
+    spellings:
+      - 'Idaho Cattle PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-chooses-life
+    name: 'Idaho Chooses Life'
+    spellings:
+      - 'Idaho Chooses Life'
+      - 'Idaho Chooses Life PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-credit-union-legislative-action-committee
+    name: 'Idaho Credit Union Legislative Action Committee'
+    spellings:
+      - 'Idaho Credit Union Legislative Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-dairy-industry-pac
+    name: 'Idaho Dairy Industry PAC'
+    spellings:
+      - 'Idaho Dairy Industry PAC'
+      - 'Idaho Dairy Industry PAC, Inc'
+      - 'Idaho Dairy Industry PAC, Inc.'
+      - 'Idaho Dairy Industry PAC INC'
+      - 'Idaho Dairy Industry PAC Inc.'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-dental-political-action-committee
+    name: 'Idaho Dental Political Action Committee'
+    spellings:
+      - 'Idaho Dental Political Action Committee'
+      - 'Idaho Dental PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-families-pac
+    name: 'Idaho Families PAC'
+    spellings:
+      - 'Idaho Families PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-farm-bureau-federation-political-action-committee
+    name: 'Idaho Farm Bureau Federation Political Action Committee'
+    spellings:
+      - 'Idaho Farm Bureau Federation Political Action Committee'
+      - 'Idaho Farm Bureau Federation PAC'
+      - 'Idaho Farm Bureau Federation'
+      - 'IDAHO FARM BUREAU FEDERATION'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-health-care-association-pac
+    name: 'Idaho Health Care Association PAC'
+    spellings:
+      - 'Idaho Health Care Association PAC'
+      - 'Idaho Health Care Association'
+      - 'Idaho Health Care Association-PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-hospital-association-pac
+    name: 'Idaho Hospital Association PAC'
+    spellings:
+      - 'Idaho Hospital Association PAC'
+      - 'Idaho Hospital Association'
+      - 'IDAHO HOSPITAL ASSOCIATION - PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-land-title-association
+    name: 'Idaho Land Title Association'
+    spellings:
+      - 'Idaho Land Title Association'
+      - 'Idaho Land Title Assoc'
+      - 'IDAHO LAND TITLE ASSOCIATION'
+      - 'Idaho Land Title Assn'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-loggers-pac
+    name: 'Idaho Loggers PAC'
+    spellings:
+      - 'Idaho Loggers PAC'
+      - 'IDAHO LOGGERS PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-medical-political-action-committee
+    name: 'Idaho Medical Political Action Committee'
+    spellings:
+      - 'Idaho Medical Political Action Committee'
+      - 'Idaho Medical PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-power-company
+    name: 'Idaho Power Company'
+    spellings:
+      - 'Idaho Power Company'
+      - 'Idaho Power'
+      - 'IDAHO POWER COMPANY'
+      - 'Idaho Power Co'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-realtors-pac
+    name: 'Idaho REALTORS PAC'
+    spellings:
+      - 'Idaho REALTORS PAC'
+      - 'Idaho REALTORS'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-trial-lawyers-association-pac
+    name: 'Idaho Trial Lawyers Association PAC'
+    spellings:
+      - 'Idaho Trial Lawyers Association PAC'
+      - 'Idaho Trial Lawyers ASSOC PAC'
+      - 'Idaho Trial Lawyers Association'
+    decided_on: '2026-12-23'
+  - key: state:ID:idaho-wheat-and-barley-pac
+    name: 'Idaho Wheat and Barley PAC'
+    spellings:
+      - 'Idaho Wheat and Barley PAC'
+      - 'Idaho Wheat & Barley PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:intermountain-gas-company
+    name: 'Intermountain Gas Company'
+    spellings:
+      - 'Intermountain Gas Company'
+      - 'Intermountain Gas'
+      - 'Intermountain Gas Co.'
+    decided_on: '2026-12-23'
+  - key: state:ID:jr-simplot-company
+    name: 'JR Simplot Company'
+    spellings:
+      - 'JR Simplot Company'
+      - 'JR Simplot'
+    decided_on: '2026-12-23'
+  - key: state:ID:maverik-inc
+    name: 'Maverik, Inc.'
+    spellings:
+      - 'Maverik, Inc.'
+      - 'Maverik'
+      - 'Maverik, Inc'
+      - 'Maverik, INC'
+      - 'Maverik Inc'
+      - 'MAVERIK INC'
+    decided_on: '2026-12-23'
+  - key: state:ID:micron-technology
+    name: 'Micron Technology'
+    spellings:
+      - 'Micron Technology'
+      - 'Micron Technology, Inc.'
+      - 'Micron Technology Inc.'
+      - 'Micron Technology, Inc'
+      - 'MICRON TECHNOLOGY, INC'
+    decided_on: '2026-12-23'
+  - key: state:ID:mountain-view-hospital
+    name: 'Mountain View Hospital'
+    spellings:
+      - 'Mountain View Hospital'
+      - 'Mountain View Hospital, LLC'
+      - 'Mountain View Hospital LLC'
+    decided_on: '2026-12-23'
+  - key: state:ID:pmi-global-services-inc
+    name: 'PMI Global Services Inc.'
+    spellings:
+      - 'PMI Global Services Inc.'
+      - 'PMI Global Services'
+      - 'PMI Global Services, Inc'
+      - 'PMI Global Services INC.'
+      - 'PMI Global Services Inc'
+      - 'PMI Global Services, INC'
+    decided_on: '2026-12-23'
+  - key: state:ID:pnw-phrma-pac
+    name: 'PNW PhRMA PAC'
+    spellings:
+      - 'PNW PhRMA PAC'
+      - 'PNW PhRMA Pac'
+    decided_on: '2026-12-23'
+  - key: state:ID:professional-firefighters-of-idaho-political-action-committee
+    name: 'Professional Firefighters of Idaho Political Action Committee'
+    spellings:
+      - 'Professional Firefighters of Idaho Political Action Committee'
+    decided_on: '2026-12-23'
+  - key: state:ID:regence
+    name: 'Regence'
+    spellings:
+      - 'Regence'
+    decided_on: '2026-12-23'
+  - key: state:ID:senate-republican-pac-of-idaho
+    name: 'Senate Republican PAC of Idaho'
+    spellings:
+      - 'Senate Republican PAC of Idaho'
+      - 'Senate Republican PAC'
+      - 'Idaho Senate Republican PAC'
+    decided_on: '2026-12-23'
+  - key: state:ID:smc-properties-llc
+    name: 'SMC Properties LLC'
+    spellings:
+      - 'SMC Properties LLC'
+      - 'SMC PROPERTIES LLC'
+      - 'SMC PROPERTIES'
+      - 'SMC Properties'
+    decided_on: '2026-12-23'
+  - key: state:ID:snake-river-sugarbeet-growers-pac
+    name: 'Snake River Sugarbeet Growers PAC'
+    spellings:
+      - 'Snake River Sugarbeet Growers PAC'
+      - 'Snake River Sugarbeet Growers'
+    decided_on: '2026-12-23'
+  - key: state:ID:st-luke-s-health-plan-inc
+    name: "St. Luke's Health Plan, Inc."
+    spellings:
+      - "St. Luke's Health Plan, Inc."
+      - "St. Luke's Health Plan"
+      - "St Luke's Health Plan Inc"
+      - "St Luke's Health Plan, Inc"
+      - "St. Luke's Health Plan Inc"
+      - "St Luke's Health Plan"
+      - "St. Luke's Health Plan, INC."
+      - "St. Luke's Health Plan, Inc"
+    decided_on: '2026-12-23'
+  - key: state:ID:syringa-networks-llc
+    name: 'Syringa Networks, LLC'
+    spellings:
+      - 'Syringa Networks, LLC'
+      - 'Syringa Networks'
+    decided_on: '2026-12-23'
+  - key: state:ID:winning-for-idaho
+    name: 'Winning for Idaho'
+    spellings:
+      - 'Winning for Idaho'
+      - 'Winning For Idaho'
+      - 'WINNING FOR IDAHO'
+    decided_on: '2026-12-23'

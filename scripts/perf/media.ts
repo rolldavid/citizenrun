@@ -859,7 +859,7 @@ export async function main(argv: readonly string[], deps?: Partial<MediaDeps>): 
       ages.push({ newAccountUntil: until });
     }
     const plan = planPosts(ages, args.mode, new Date());
-    const blob = new Blob([file.bytes], { type: file.contentType });
+    const blob = new Blob([new Uint8Array(file.bytes)], { type: file.contentType });
     const capMs = args.mode === 'photo' ? PHOTO_CAP_MS : VIDEO_CAP_MS;
     const pace = readPacer(d.clock);
 

@@ -1,6 +1,6 @@
 import { StartEmailSignInBodySchema } from '@citizenrun/shared';
 import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
-import { useReducer, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
 
@@ -29,8 +29,10 @@ const CODE_REFUSALS: ReadonlySet<string> = new Set([
 export function useEmailCodeFlow(options: {
   intent: 'reauth' | 'add_email';
   onVerified: (info: SessionInfo) => void;
+  /** 'add_email' in a restored session (D-1078): `again` sends the same code once more, which is not spent. */
+  onRecentSignInRequired?: (again: () => void) => void;
 }): EmailCodeFlow {
-  const { intent, onVerified } = options;
+  const { intent, onVerified, onRecentSignInRequired } = options;
   const [machine, dispatch] = useReducer(emailCodeReducer, INITIAL_EMAIL_CODE_STATE);
   const [isOpen, setOpen] = useState(false);
   const [refusal, setRefusal] = useState<ErrorCode | null>(null);
@@ -39,6 +41,7 @@ export function useEmailCodeFlow(options: {
   // A new value at each close, so an answer that arrives after it is dropped.
   const generation = useRef(0);
   const { challenge } = machine;
+  const latestSubmit = useRef<(code: string) => void>(() => undefined);
 
   const close = (): void => {
     generation.current += 1;
@@ -108,9 +111,18 @@ export function useEmailCodeFlow(options: {
         return;
       }
       dispatch({ type: 'codeRefused', code: refused });
+      if (refused === 'recent_sign_in_required' && onRecentSignInRequired !== undefined) {
+        onRecentSignInRequired(() => {
+          latestSubmit.current(code);
+        });
+        return;
+      }
       setRefusal(refused);
     })();
   };
+  useEffect(() => {
+    latestSubmit.current = onSubmitCode;
+  });
 
   const onResend = (): void => {
     if (offline || challenge === null || machine.code.resendStatus === 'sending') return;

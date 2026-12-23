@@ -83,6 +83,17 @@ const LAWS_2019_FROM: IsoDate = '2019-04-03';
 export const LAWS_2023_FROM: IsoDate = '2023-06-16';
 const BEFORE_2023: IsoDate = '2023-06-15';
 
+/** Primary write-in candidates file a nominating petition with the same signature count as primary candidates. */
+export const PRIMARY_WRITE_IN_PETITION: Citation = {
+  citation:
+    'New Mexico Secretary of State, 2026 Primary Candidate Guide, p. 10 (NMSA 1978, § 1-8-36.1(C))',
+  sourceUrl: NM_CANDIDATE_GUIDE_2026,
+  quote:
+    'A person desiring to be a write-in candidate for one of the offices listed in Subsection A of 1-8-36.1, NMSA 1978 in the primary election, shall file with the proper filing officer a declaration of intent to be a write-in candidate, accompanied by a nominating petition containing the same number of signatures required of other candidates for major party nomination for the same office.',
+  validFrom: LAWS_2023_FROM,
+  validTo: null,
+};
+
 /** Candidates who are required to file nominating petitions do not pay a filing fee. */
 export const PETITION_OFFICE_NO_FEE: Citation = {
   citation: 'New Mexico Secretary of State, 2026 Primary Candidate Guide, p. 27',
@@ -417,18 +428,23 @@ function writeIn(ctx: FilingContext): TrackOut {
     ? nthWeekdayOfMonth(year, 3, TUESDAY, 3)
     : twentyThirdDayAfterPrimary(year, ctx.holidays);
   const day = computed(date, citation);
-  const generalPetition = !primary && ctx.contest.date >= LAWS_2023_FROM;
+  const after2023 = ctx.contest.date >= LAWS_2023_FROM;
+  const primarySigs = primary ? partySignatures(ctx.office, ctx.contest.date) : null;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(FILING_HOURS_CLOSE, citation),
     petitionOpens: null,
-    petitionDue: generalPetition ? day : null,
-    fee: generalPetition ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
-    signatures: generalPetition
-      ? computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation)
-      : null,
+    petitionDue: after2023 ? day : null,
+    fee: after2023 ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
+    signatures: !after2023
+      ? null
+      : primary
+        ? primarySigs === null
+          ? null
+          : computed(primarySigs.value, PRIMARY_WRITE_IN_PETITION)
+        : computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation),
     alternatives: [],
     whereToFile: whereToFile(ctx.office),
     withdrawalDeadline: primary

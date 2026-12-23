@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
-import type { JsonWebKey, KeyObject } from 'node:crypto';
+import type { KeyObject } from 'node:crypto';
 import { SignJWT, createLocalJWKSet } from 'jose';
-import type { JWTVerifyGetKey } from 'jose';
+import type { JWK, JWTVerifyGetKey } from 'jose';
 import type { IdentityKeys } from '../../deps.ts';
 import type { FakeOutbound, FakeRequest, FakeResponse } from './outbound.ts';
 
@@ -67,8 +67,8 @@ type Material = {
   google: Pair;
   foreign: Pair;
   clientSecret: Pair;
-  appleJwk: JsonWebKey;
-  googleJwk: JsonWebKey;
+  appleJwk: JWK;
+  googleJwk: JWK;
 };
 
 const APPLE_ISSUER = 'https://appleid.apple.com';
@@ -87,7 +87,7 @@ function rsaPair(): Pair {
   return generateKeyPairSync('rsa', { modulusLength: RSA_BITS });
 }
 
-function publicJwk(pair: Pair, kid: string): JsonWebKey {
+function publicJwk(pair: Pair, kid: string): JWK {
   return { ...pair.publicKey.export({ format: 'jwk' }), kid, alg: 'RS256', use: 'sig' };
 }
 
@@ -108,7 +108,7 @@ function keyMaterial(): Material {
 }
 
 // A key set over one public JWK, built on its first use.
-function lazyKeySet(jwk: () => JsonWebKey): JWTVerifyGetKey {
+function lazyKeySet(jwk: () => JWK): JWTVerifyGetKey {
   let set: ReturnType<typeof createLocalJWKSet> | null = null;
   return (header, token) => {
     set ??= createLocalJWKSet({ keys: [jwk()] });
@@ -165,7 +165,7 @@ export class FakeIdentityProviders {
     return {
       APPLE_TEAM_ID: FIXTURE_APPLE.teamId,
       APPLE_KEY_ID: FIXTURE_APPLE.keyId,
-      APPLE_PRIVATE_KEY: pem.toString(),
+      APPLE_PRIVATE_KEY: pem,
       APPLE_BUNDLE_ID: FIXTURE_APPLE.bundleId,
       APPLE_SERVICES_ID: FIXTURE_APPLE.servicesId,
     };

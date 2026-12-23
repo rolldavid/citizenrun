@@ -110,7 +110,7 @@ describe('OK school and education rules', () => {
     expect(track?.withdrawalDeadline?.value).toBe('2027-12-10');
     expect(weekdayOf('2027-12-10')).toBe(FRIDAY);
     expect(track?.opensOn?.citation.citation).toBe('26 O.S. § 13A-105');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.whereToFile?.value).toMatch(/county election board/);
     // The April general takes no second filing.

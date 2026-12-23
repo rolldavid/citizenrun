@@ -237,7 +237,9 @@ export function parseWyCourtPage(
         const m = /^Term Expires:\s*(.+)$/iu.exec(text);
         if (m !== null && m[1] !== undefined) {
           termRaw = words(m[1]);
-          termEnd = parseJudicialDate(termRaw);
+          const parsedDate = parseJudicialDate(termRaw);
+          termEnd =
+            parsedDate !== null && IsoDateSchema.safeParse(parsedDate).success ? parsedDate : null;
         }
       }
 

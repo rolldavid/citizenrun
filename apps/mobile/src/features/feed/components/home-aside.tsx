@@ -2,6 +2,7 @@ import { formatDate } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
+import { GetAppCardSlot } from '@/features/nudges';
 import { DeadlineLedger } from '@/ui/components/deadline-ledger';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -74,6 +75,8 @@ export function HomeAside({
       ) : suggestions !== 'error' ? (
         <Suggestions people={suggestions} placement="aside" t={t} />
       ) : null}
+      {/* The last module, drawn when the registry says so; hidden, it leaves no gap. */}
+      {aside.showGetAppCard ? <GetAppCardSlot /> : null}
     </View>
   );
 }

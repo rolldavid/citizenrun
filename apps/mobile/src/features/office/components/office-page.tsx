@@ -34,7 +34,7 @@ import type { OfficeBlockId } from '@/features/office/components/present-office'
 import { presentLean } from '@/features/office/components/present-office-scores';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import type { OfficeViewModel } from '@/features/office/view-models/office.types';
-import { PublicFooter } from '@/features/nudges';
+import { NudgeSlot, PublicFooter } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
@@ -65,6 +65,11 @@ const SHORTCUTS: ViewStyle = {
   marginBottom: space.x4,
 };
 const SECTION: ViewStyle = { paddingTop: space.x8 };
+// The nudge that follows a follow is a row of its own a step over the bar of actions. The gap
+// stands only between what is drawn, so the footer is the bar alone while there is no nudge.
+const OVER_BAR: ViewStyle = { gap: space.x2 };
+// Beside the page the same nudge stands under the action card and travels with it.
+const UNDER_CARD: ViewStyle = { gap: space.x4 };
 
 type BlockProps = {
   id: OfficeBlockId;
@@ -232,7 +237,31 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   if (data.publicPage !== null) {
     footer = <PublicFooter chrome={data.publicPage} testID={OFFICE_TEST_IDS.publicFooter} />;
   } else if (!layout.showsRightColumn) {
-    footer = <ActionRow {...presentActions(office, data.actions, t)} layout="sticky" />;
+    // The nudge keeps the gutter the bar's buttons keep, and the bar still runs edge to edge. It
+    // stands in the footer, under the scroll area, so nothing on the page moves when it comes.
+    footer = (
+      <View style={[OVER_BAR, { paddingHorizontal: layout.gutter }]}>
+        <NudgeSlot slot="after_follow_office" eligible={true} />
+        <View style={{ marginHorizontal: -layout.gutter }}>
+          <ActionRow {...presentActions(office, data.actions, t)} layout="sticky" />
+        </View>
+      </View>
+    );
+  }
+  // Beside the page: the action card, and under it the nudge of a person who can follow. A visitor
+  // with no session follows nothing, so no nudge can follow.
+  let aside: JSX.Element | null = null;
+  if (layout.showsRightColumn) {
+    const card = <OfficeActionCard data={data} t={t} ctx={ctx} onOpenPanel={openPanel} />;
+    aside =
+      data.publicPage === null ? (
+        <View style={UNDER_CARD}>
+          {card}
+          <NudgeSlot slot="after_follow_office" eligible={true} />
+        </View>
+      ) : (
+        card
+      );
   }
 
   return (
@@ -242,9 +271,7 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
       offline={stale}
       // The bar stands on the hero, whose title is the page's heading.
       appBar={null}
-      {...(layout.showsRightColumn
-        ? { aside: <OfficeActionCard data={data} t={t} ctx={ctx} onOpenPanel={openPanel} /> }
-        : {})}
+      {...(aside === null ? {} : { aside })}
       {...(footer === null ? {} : { footer })}
       testID={OFFICE_TEST_IDS.screen}
     >

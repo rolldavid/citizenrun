@@ -240,8 +240,8 @@ describe('Wyoming courts part', () => {
       ['incumbent', '2026-05-01', '2026-08-03', 'Wyo. Const. art. 5, § 4(h); W.S. 22-2-110(a)'],
     ]);
     const [track] = tracks;
-    // No fee, signature, petition, place or withdrawal day is set by any section read.
-    expect(track?.fee).toBeNull();
+    // No fee or signatures are required; no petition, place, or withdrawal day is set in the text.
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     expect(track?.whereToFile).toBeNull();

@@ -256,7 +256,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0250/chapter_0080/part_0010/section_0030/0250-0080-0010-0030.html'
+            quote: "Whenever money is paid into or deposited in court, the money must be delivered to the clerk in person or to the clerk's deputies who are specially authorized by the deputy's appointment in writing to receive the money."
+            citation: 'MCA § 25-8-103(1)'
         pay:
           local: true
         pay_range: null
@@ -511,7 +516,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0090/0070-0060-0240-0090.html'
+            quote: 'It is the duty of the county auditor to examine the books and accounts of the county treasurer, the county clerk and recorder, the sheriff, the clerk of the district court, and all other county and township officers within 15 days prior to the first regular session of the board of county commissioners in March, June, September, and December of each year,'
+            citation: 'MCA § 7-6-2409(1)'
         pay:
           local: true
         pay_range: null
@@ -571,7 +581,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0280/section_0120/0070-0040-0280-0120.html'
+            quote: 'The board of county commissioners may assign responsibility for the supervision and direction of all highways, bridges, and causeways within the county to a county surveyor or to a county road superintendent.'
+            citation: 'MCA § 7-4-2812(1)'
         pay:
           local: true
         pay_range: null
@@ -691,7 +706,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'public-health-programs'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0290/section_0110/0070-0040-0290-0110.html'
+            quote: 'The county coroner shall: (1) hold inquests as provided in Title 46, chapter 4, parts 1 and 2; (2) inquire into the cause, manner, and circumstances of all human deaths, as required in 46-4-122, and establish the identity of the deceased person;'
+            citation: 'MCA § 7-4-2911(1)-(2)'
         pay:
           local: true
         pay_range: null
@@ -751,7 +771,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0720/chapter_0150/part_0020/section_0050/0720-0150-0020-0050.html'
+            quote: 'It is the duty of a public administrator, as soon as the public administrator receives money, to deposit with the county treasurer of the county in which probate proceedings are pending all money of the estate, and the money may be drawn upon the order of the personal representative, countersigned by a district judge when required for the purposes of administration.'
+            citation: 'MCA § 72-15-205(1)'
         pay:
           local: true
         pay_range: null
@@ -803,7 +828,8 @@ government_types:
             source_url: 'https://www.bsbmt.gov/127/Chief-Executive'
             quote: 'The Chief Executive is the elected leader of the executive branch of local government. The office functions as the CEO of the consolidated city-county, with responsibilities that include: Enforcing state and local laws within Butte-Silver Bow. Informing the Council of Commissioners about governmental affairs and recommending measures to improve operations. Appointing citizen boards and commissions to involve residents in governance. Calling special council meetings when urgent matters arise. Negotiating collective bargaining agreements with employee unions.'
             citation: 'Butte-Silver Bow, Chief Executive page'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -876,7 +902,8 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0040/part_0010/section_0010/0130-0040-0010-0010.html'
             quote: 'At least 30 days before the primary election in even-numbered years, the county governing body shall appoint three or more election judges for each precinct, one of whom must be designated chief judge.'
             citation: 'MCA 13-4-101'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

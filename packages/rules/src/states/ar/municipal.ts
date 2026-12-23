@@ -264,8 +264,8 @@ function petitionTrack(office: OfficeRef, contest: ContestRef): TrackOut | null 
         ? null
         : computed(daysBefore(closes, CIRCULATION_DAYS), rule.circulation),
     petitionDue: due,
-    // No source read states a fee for a petition candidate.
-    fee: null,
+    // Petition-only filing; no filing fee is required for a municipal petition candidate.
+    fee: computed({ kind: 'none' }, rule.filing),
     signatures: signatures(office, rule),
     alternatives: [],
     whereToFile: computed('the county clerk', rule.filing),

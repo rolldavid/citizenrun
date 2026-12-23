@@ -570,9 +570,15 @@ describe('Hawaii statute pass, statewide', () => {
         'The board of trustees shall be trustees of the several funds of the system and may invest and reinvest such funds as authorized by this part and by law from time to time provided.',
       ],
     ]);
-    // The Lieutenant Governor's statutory duties (HRS § 26-1) match no power id, and the type has
-    // no default: no row.
-    expect(powersOf('Lieutenant Governor of Hawaii')).toEqual([]);
+    // The Lieutenant Governor carries its cited constitutional succession and acting-governor row.
+    expect(powersOf('Lieutenant Governor of Hawaii')).toEqual([
+      [
+        'state-legislation',
+        1,
+        `${CONSTITUTION}#articlev`,
+        'When the office of governor is vacant, the lieutenant governor shall become governor. In the event of the absence of the governor from the State, or the governor’s inability to exercise and discharge the powers and duties of the governor’s office, such powers and duties shall devolve upon the lieutenant governor during such absence or disability.',
+      ],
+    ]);
     // Chambers (stage 2): the Senate's consent to the Board of Education and the retirement
     // trustees is a power beyond lawmaking, so its list replaces the defaults; the House keeps the
     // national defaults (an empty list).

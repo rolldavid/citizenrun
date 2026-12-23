@@ -109,7 +109,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: IN_MUNICIPAL_FIXTURES,
   declaredRules,
-  officialHosts: ['in.gov'],
+  officialHosts: ['in.gov', 'www.scstatehouse.gov'],
   // Every office of the family is nominated at a party primary (or, in a small town's municipal
   // year, on a declaration for the party's town convention).
   partisanOfficeTypes: [

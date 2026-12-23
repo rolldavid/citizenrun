@@ -157,7 +157,7 @@ describe('VT school and education rules', () => {
     expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 30 });
     expect(track?.signatures?.citation.quote).toContain('whichever is less');
     expect(track?.whereToFile?.value).toBe('the town clerk');
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(weekdayOf('2026-01-26')).toBe(MONDAY);
     expect(weekdayOf('2026-01-28')).toBe(WEDNESDAY);
     // A date that is not the annual meeting has no computed track.

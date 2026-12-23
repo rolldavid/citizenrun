@@ -9,6 +9,7 @@
 // elected by the county committee members (N.J.S.A. 19:5-4b), so this part has no office for them.
 import { MONDAY, addDays, daysBefore, nthWeekdayOfMonth, selectVersion } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
+import { NJ_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -276,8 +277,7 @@ function petitionTrack(primary: Primary): TrackOut {
     closesTime: computed(FOUR_PM, FILING_DEADLINE),
     petitionOpens: null,
     petitionDue: computed(closes, primary.deadlineCitation),
-    // No section read sets a filing fee for a primary petition.
-    fee: null,
+    fee: computed({ kind: 'none' }, NJ_NO_FEE),
     signatures:
       signatures === null
         ? null

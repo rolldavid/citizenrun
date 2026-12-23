@@ -93,6 +93,14 @@ const QUALIFIED = cite(
   SIGNATURES_FROM,
 );
 
+const FEES_FROM: IsoDate = '2026-07-15';
+const SWCD_FEE = cite(
+  'KRS 64.012(1)(u)',
+  57720,
+  'Filing notification and declaration and petition of candidates for boards of soil and water conservation districts ........................................$20.00',
+  FEES_FROM,
+);
+
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
 }
@@ -150,8 +158,7 @@ function tracks(contestRef: ContestRef, holidays: StateHolidays): readonly Track
       // The petition is filed as the nomination itself: no separate petition dates.
       petitionOpens: null,
       petitionDue: null,
-      // The county clerk's fee is set by KRS 64.012, which this family did not read: not known yet.
-      fee: null,
+      fee: contestRef.date >= FEES_FROM ? computed({ kind: 'fixed', cents: 2000 }, SWCD_FEE) : null,
       signatures:
         contestRef.date >= SIGNATURES_FROM
           ? computed({ kind: 'fixed', count: 25 }, PETITION)

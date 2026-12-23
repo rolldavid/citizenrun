@@ -19,6 +19,11 @@ export const feed = {
   hide: { done: 'Hidden. You will see less like this.' },
   menu: { label: 'Item actions', why: 'Why am I seeing this?', hide: 'Not interested' },
   newPosts: 'New posts',
+  shortcuts: {
+    open: 'Open this item',
+    like: 'Like this post, or undo the like',
+    bookmark: 'Bookmark this office, or remove the bookmark',
+  },
   end: 'You are caught up',
   aside: {
     deadlines: 'Deadlines near you',

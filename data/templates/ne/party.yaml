@@ -47,7 +47,17 @@ party_committee:
         source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-707
         quote: If there is not a full quota of delegates for the county convention as established by the political party, the delegates at the county convention may select delegates to fill the quota from the registered voters affiliated with the political party in the county.
         citation: Neb. Rev. Stat. 32-707(2)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 2
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-707'
+          quote: 'If there is not a full quota of delegates for the county convention as established by the political party, the delegates at the county convention may select delegates to fill the quota from the registered voters affiliated with the political party in the county.'
+          citation: 'Neb. Rev. Stat. § 32-707(2)'
+        - power: 'party-nominations'
+          relevance: 2
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-710'
+          quote: 'Candidates for elective offices may be nominated at such conventions pursuant to section 32-627 or 32-721. Such nominations shall be certified to the Secretary of State by the chairperson and secretary of the convention.'
+          citation: 'Neb. Rev. Stat. § 32-710'
       pay: null
       pay_range: null
       benefits: null

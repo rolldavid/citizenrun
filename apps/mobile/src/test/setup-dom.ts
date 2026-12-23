@@ -32,6 +32,7 @@ vi.mock('@/platform/links', () => import('./platform/links'));
 vi.mock('@/platform/age-assurance', () => import('./platform/age-assurance'));
 vi.mock('@/platform/query-client', () => import('./platform/query-client'));
 vi.mock('@/platform/head', () => import('./platform/head'));
+vi.mock('@/platform/restore-key', () => import('./platform/restore-key'));
 vi.mock('expo-router/head', () => ({ default: () => null }));
 // expo-status-bar and expo-localization load the expo package, which jsdom cannot import. The status
 // bar draws nothing on the web; the device is English.
@@ -46,6 +47,7 @@ vi.mock('expo-router', async () => {
     useRouter: () => routerModule.router,
     useIsFocused: useTestIsFocused,
     useNavigation: useTestNavigation,
+    usePathname: (): string => routerModule.usePathname(),
     useFocusEffect: (effect: Parameters<typeof routerModule.useFocusEffect>[0]): void => {
       routerModule.useFocusEffect(effect);
     },

@@ -302,9 +302,14 @@ function petitionWithFee(
     return contestDate >= HIGH_COURT_PETITION.validFrom ? count(750, HIGH_COURT_PETITION) : null;
   }
   const district = appealsDistrict(templateKey);
-  return district !== null && TX_COURT_LARGE_APPEALS_DISTRICTS.has(district)
+  if (district === null) {
+    return null;
+  }
+  return TX_COURT_LARGE_APPEALS_DISTRICTS.has(district)
     ? count(250, JUDICIAL_PETITION)
-    : null;
+    : contestDate >= FEE_OR_PETITION.validFrom
+      ? { value: { kind: 'none' }, citation: FEE_OR_PETITION }
+      : null;
 }
 
 /** The petition in lieu of the fee (§ 172.025, increased by 250 under § 172.021(e)). */

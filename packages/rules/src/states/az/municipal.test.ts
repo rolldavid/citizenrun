@@ -238,7 +238,8 @@ describe('Arizona municipal family', () => {
     expect(track.petitionDue?.value).toBe('2026-03-23');
     expect(track.petitionDue?.citation.citation).toBe('A.R.S. § 16-314(A)');
     expect(track.whereToFile?.value).toBe('the city or town clerk');
-    expect(track.fee).toBeNull();
+    expect(track.fee?.value).toEqual({ kind: 'none' });
+    expect(track.fee?.citation.citation).toBe('Ariz. Const. art. VII, § 14');
     expect(track.signatures).toBeNull();
   });
 

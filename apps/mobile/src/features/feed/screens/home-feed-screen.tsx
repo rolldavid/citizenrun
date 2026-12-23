@@ -5,6 +5,7 @@ import type { JSX, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance } from 'react-native';
+import { NudgeSlot } from '@/features/nudges';
 import { useScreenFocused } from '@/lib/navigation';
 import { nextFilingChange } from '@/lib/filing-clock';
 import { useNow } from '@/lib/now';
@@ -22,8 +23,9 @@ import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useOnReselect } from '@/ui/shells/reselect';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size } from '@/ui/tokens';
+import { FeedCell } from '../components/feed-cell';
 import { FEED_TEST_IDS } from '../components/feed-test-ids';
-import { FeedItemView, rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
+import { rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
 import type { Row } from '../components/feed-items';
 import { HomeAside } from '../components/home-aside';
 import { HomeOverlays } from '../components/home-overlays';
@@ -190,7 +192,14 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
   useEffect(() => {
     if (canPage && rows.length === 0) onEndReached();
   }, [canPage, rows, onEndReached]);
-  const upload = <UploadRow upload={data.upload} />;
+  // One place, one thing at a time: the post on its way or the post that failed, and once it is
+  // published the nudge that follows a post, where the row has just left.
+  const upload =
+    data.upload === null ? (
+      <NudgeSlot slot="after_post" eligible={true} />
+    ) : (
+      <UploadRow upload={data.upload} />
+    );
   const anchors = useMemo(
     () => new Map(rows.map((row) => [rowKey(row), createRef<ViewInstance>()])),
     [rows],
@@ -262,10 +271,11 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
               (row.kind === 'office' && row.item.type === 'office_share');
             return (
               <View {...(row.kind === 'own' ? { testID: 'feed.own-post' } : {})}>
-                <FeedItemView
+                <FeedCell
                   row={row}
                   offline={vm.stale}
                   data={data}
+                  screenFocused={focused}
                   canPlay={focused && !overlay}
                   ctx={ctx}
                   t={t}
@@ -286,6 +296,9 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
           }}
           separator="dotted"
           loadingShape="card"
+          // J and K move between the items while Home is the screen in front.
+          keyboardItems={true}
+          keyboardActive={focused}
           status={listStatus}
           header={upload}
           empty={upload}

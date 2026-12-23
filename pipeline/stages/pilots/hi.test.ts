@@ -539,8 +539,8 @@ describe('Hawaii statute pass, merged', () => {
         'Attend all courts in the county and conduct on behalf of the people all prosecutions therein for offenses against the laws of the state and the ordinances and regulations of the county.',
       ],
     ]);
-    // The County of Hawaii's charter is unread (OI-local-fetches): its entry has no powers, so the
-    // type's default stays, with no quote.
+    // The County of Hawaii's prosecuting attorney carries its cited HRS § 46-1.5(17) prosecution
+    // power.
     expect(
       powersOf('counties', HAWAII_COUNTY, 'Hawaii County Prosecuting Attorney').map((p) => [
         p.power_id,
@@ -548,7 +548,14 @@ describe('Hawaii statute pass, merged', () => {
         p.quote,
         p.confidence,
       ]),
-    ).toEqual([['charging-decisions', 3, null, 'low']]);
+    ).toEqual([
+      [
+        'charging-decisions',
+        3,
+        'Each county shall have the power to provide by charter for the prosecution of all offenses and to prosecute for offenses against the laws of the State under the authority of the attorney general of the State;',
+        'low',
+      ],
+    ]);
   });
 
   it('municipal: the Honolulu council carries its eight powers and the boards start on 1 July', () => {

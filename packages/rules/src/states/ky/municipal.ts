@@ -355,6 +355,14 @@ function feeOf(year: number): TrackOut['fee'] {
   return year >= FEE_FROM_YEAR ? computed({ kind: 'fixed', cents: 5000 }, CLERK_FEE) : null;
 }
 
+const PARTY_SIGNERS = cite(
+  'KRS 118.125(2)',
+  'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000',
+  'It shall be signed by the candidate and by not less than two (2) registered voters who, at the time of signing, are of the same party as the candidate and from the district or jurisdiction from which the candidate seeks nomination.',
+  '2022-01-01',
+  null,
+);
+
 function primaryClose(year: number, rule: CycleRule): Computed<IsoDate> {
   return computed(rule.primaryFilingOverride ?? primaryFilingDeadline(year), rule.primaryFiling);
 }
@@ -393,7 +401,15 @@ function filingTracks(
     ];
   }
   if (contest.kind === 'primary' && contest.date === primaryDay(year)) {
-    return [track('party_primary', year, rule, primaryClose(year, rule), null)];
+    return [
+      track(
+        'party_primary',
+        year,
+        rule,
+        primaryClose(year, rule),
+        computed({ kind: 'fixed', count: 2 }, PARTY_SIGNERS),
+      ),
+    ];
   }
   if (contest.kind === 'general' && contest.date === novemberElectionDay(year)) {
     return [
@@ -405,7 +421,7 @@ function filingTracks(
           roll(juneFilingDeadline(year), 'next_business_day', holidays(year)),
           rule.juneFiling,
         ),
-        null,
+        computed({ kind: 'fixed', count: 2 }, rule.nonpartisanSignatures),
       ),
     ];
   }
