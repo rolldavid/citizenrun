@@ -25,6 +25,8 @@ const GIB = 1073741824;
 const MIGRATE = 'node packages/db/dist/migrate.js'; // D-141: one executable, no shell operators
 // D-140, INV-17: production runs two replicas; staging runs one, raised to two only for the multi-replica tests.
 const API_REPLICAS = { staging: 1, production: 2 } as const;
+// OPS-min-version: the first public version on each store; the web app ships with the API, so it stays 0.0.0.
+const MIN_CLIENT = { ios: '1.0.0', android: '1.0.0', web: '0.0.0' } as const;
 const APP_WATCH = ['/**', '!/docs/**', '!/pipeline/**', '!/ml/**', '!/data/**', '!/.github/**']; // D-022
 const BACKUP_WATCH = [
   '/apps/worker/src/backup/**',
@@ -158,6 +160,13 @@ export default defineRailway((ctx) => {
       PLAY_STORE_URL: preserve(), // D-167
       EXPO_PUBLIC_APP_STORE_URL: '${{APP_STORE_URL}}', // D-546: build argument of docker/api.Dockerfile
       EXPO_PUBLIC_PLAY_STORE_URL: '${{PLAY_STORE_URL}}', // D-546
+      ...(env === 'production'
+        ? {
+            MIN_CLIENT_VERSION_IOS: MIN_CLIENT.ios,
+            MIN_CLIENT_VERSION_ANDROID: MIN_CLIENT.android,
+            MIN_CLIENT_VERSION_WEB: MIN_CLIENT.web,
+          }
+        : {}), // OPS-min-version: production only; staging keeps the API's default
     },
     deploy: {
       restartPolicyType: 'ALWAYS', // D-024
