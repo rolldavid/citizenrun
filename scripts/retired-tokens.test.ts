@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import * as shared from '@citizenrun/shared';
 import { repoRoot } from './lib/repo-root.ts';
 
-// TEST-design-tokens: no retired token (D-903, D-906, D-907) comes back. A retired name is neither
+// TEST-design-tokens: no retired token (D-903, D-906, D-907, D-1094) comes back. A retired name is neither
 // defined nor read in the app's source, the shared design module or the cards package; a test that
 // asserts a name's absence is the one place it may be written.
 
@@ -44,6 +44,10 @@ export const RETIRED: readonly Retired[] = [
   { name: 'artNeutral', pattern: /\bartNeutral\b/ },
   { name: 'data-crop', pattern: /\bdata-crop\b|\bCROP_RANGE\b/ },
   { name: 'OfficeHeroCanvas', pattern: /\bOfficeHeroCanvas\b|\bofficeHeroHeight\b/ },
+  {
+    name: 'the monogram',
+    pattern: /\bMONOGRAM\b|\bmonogramRail\b|\bappIconLetters\b|['"`]monogram['"`]/,
+  },
 ];
 
 /** One place a retired name is written. */
@@ -147,7 +151,7 @@ describe('retired tokens', () => {
     };
     const paths = keyPaths(tables);
     const retiredKey =
-      /(?:^|\.)(?:bone|BONE|dottedSquare|dottedPitch|tickShare|innerShare|outerShare|ringStagger|pipStagger|monoLabel|artNeutral|meterPip\w*|mono)$/;
+      /(?:^|\.)(?:bone|BONE|dottedSquare|dottedPitch|tickShare|innerShare|outerShare|ringStagger|pipStagger|monoLabel|artNeutral|meterPip\w*|mono|monogramRail|appIconLetters)$/;
     expect(paths.filter((path) => retiredKey.test(path))).toEqual([]);
     expect(paths).not.toContain('radius.tag');
     expect(paths).not.toContain('size.ring.ticks');
@@ -155,7 +159,9 @@ describe('retired tokens', () => {
     expect(paths).not.toContain('motion.rotate.run');
     expect(paths.filter((path) => /^issue\.[^.]+\.on$/.test(path))).toEqual([]);
     expect(
-      Object.keys(shared).filter((name) => /^(?:BONE|CROP_RANGE|OfficeHeroCanvas)$/.test(name)),
+      Object.keys(shared).filter((name) =>
+        /^(?:BONE|CROP_RANGE|OfficeHeroCanvas|MONOGRAM)$/.test(name),
+      ),
     ).toEqual([]);
   });
 
@@ -167,11 +173,13 @@ describe('retired tokens', () => {
       'packages/cards/src/regions/office-top.tsx':
         "export const crop = node.getAttribute('data-crop');\n",
       'apps/mobile/src/ui/components/text.test.tsx': 'const role = typeRoles.monoLabel;\n',
+      'apps/mobile/src/ui/shells/rail.tsx': 'export const cap = size.monogramRail;\n',
     });
     expect(findRetired(root)).toEqual([
       { file: 'apps/mobile/src/ui/components/meter.tsx', line: 1, name: 'pipStagger' },
       { file: 'apps/mobile/src/ui/components/meter.tsx', line: 2, name: 'meterPip' },
       { file: 'apps/mobile/src/ui/components/text.test.tsx', line: 1, name: 'monoLabel' },
+      { file: 'apps/mobile/src/ui/shells/rail.tsx', line: 1, name: 'the monogram' },
       { file: 'packages/shared/src/design/tokens.ts', line: 1, name: 'BONE' },
       { file: 'packages/cards/src/regions/office-top.tsx', line: 1, name: 'data-crop' },
     ]);

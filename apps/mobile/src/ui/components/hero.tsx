@@ -22,7 +22,7 @@ export type HeroProps = {
   /** The screen's bar, drawn on the hero in its hero form. */
   appBar?: AppBarProps | null;
   pill?: PillProps | null;
-  /** Look only: what stands above the title in place of a pill: the wordmark on welcome. */
+  /** Look only: what stands above the title in place of a pill: the lockup on welcome. */
   mark?: ReactNode;
   title: string;
   /** Default 'display'. */
@@ -69,7 +69,7 @@ const OVERLAP: ViewStyle = { marginTop: -size.heroOverlap };
 /**
  * C-Hero: the top of welcome, of sign-up and of the office page: the one hero of a screen. The
  * hero gradient with its two glows and two round lower corners, behind the status bar; an optional
- * white pill or the wordmark, the title and one or two lines, kept clear of the strong part of the
+ * white pill or the lockup, the title and one or two lines, kept clear of the strong part of the
  * coral glow. A
  * drawing stands on a white plate at the right of the title, at its light-theme colors in both
  * themes. What is given as `overlap` rides up over the lower edge. The title is the screen's
