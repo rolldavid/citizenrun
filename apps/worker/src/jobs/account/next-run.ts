@@ -2,6 +2,7 @@ import type { Tx } from '@citizenrun/db';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
+import { isUnderThirteen } from '../../lib/under-thirteen.ts';
 import { REPORT_HOLD_CHECK_SECONDS, holdSecondsLeft } from './report-hold.ts';
 
 // The chain of J-account.delete runs of one account. Each run that leaves something queues the
@@ -66,10 +67,9 @@ function restartDelay(run: MissingRun, now: Date): number {
  * run queued, waiting for a retry or running gets none; an overdue one gets one, and no more until
  * it is served.
  *
- * An under-13 account's run stays one that keeps nothing (D-492). The queue's own runs say so, and
- * the restarted run carries it on before the failed one leaves the queue after a day; when none is
- * left, the admin's recorded finding does. The suspension reason `under_18` alone does not: it is
- * also a 13 to 17 year old's, whose reported content is kept.
+ * An under-13 account's run stays one that keeps nothing (D-492): the finding is on record
+ * (isUnderThirteen), whatever became of the queue's rows, and a run in the queue that says so
+ * carries it on as well.
  */
 export async function restartMissingRuns(ctx: JobContext): Promise<number> {
   // index: users_not_active, admin_actions_target; the queue holds a day of finished runs and the
@@ -77,11 +77,7 @@ export async function restartMissingRuns(ctx: JobContext): Promise<number> {
   const missing = await ctx.db.execute<MissingRun>(
     sql`select u.id::text as id,
                (coalesce(bool_or(j.data ->> 'skipDeferral' = 'true'), false)
-                 or (u.suspended_reason is not distinct from 'under_18'
-                   and exists (select 1 from admin_actions a
-                     where a.target ->> 'type' = 'user' and a.target ->> 'id' = u.id::text
-                       and a.action = 'user.suspend'
-                       and a.target ->> 'under_13' = 'true'))) as skip,
+                 or ${isUnderThirteen()}) as skip,
                u.deletion_requested_at as requested_at,
                floor(extract(epoch from now()
                  - max(j.completed_on) filter (where j.state = 'failed')))::int as failed_seconds

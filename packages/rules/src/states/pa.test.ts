@@ -498,11 +498,11 @@ describe('Pennsylvania statute pass, composed rules', () => {
               t.track,
               t.closesOn.value,
               t.withdrawalDeadline?.value,
-              t.fee,
-              t.signatures,
+              t.fee?.value,
+              t.signatures?.value,
             ]),
           `${ref.templateKey} ${String(year)}`,
-        ).toEqual([['incumbent', due, revoke, null, null]]);
+        ).toEqual([['incumbent', due, revoke, { kind: 'none' }, { kind: 'none' }]]);
       }
       // Each published declaration through the composed module equals its fixture.
       for (const fixture of PA_COURTS_RETENTION_FIXTURES) {

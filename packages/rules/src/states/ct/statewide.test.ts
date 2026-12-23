@@ -224,7 +224,7 @@ describe('CT statewide part', () => {
       expect(house.whereToFile?.value).toBe(
         'The registrars of voters of the towns in which the petition pages were circulated',
       );
-      expect(house.fee).toBeNull();
+      expect(house.fee?.value).toEqual({ kind: 'none' });
       // The Governor: forms from the one-hundred-fifth day (28 April), two per cent.
       const governor = byKind(tracksOf(GOVERNOR, primary('2026-08-11')), 'party_primary');
       expect(governor.petitionOpens?.value).toBe('2026-04-28');
@@ -235,6 +235,7 @@ describe('CT statewide part', () => {
       ).toEqual({ kind: 'percent_of_registered', percent: 2 });
       // The general carries the nominating petition: the ninetieth day before 3 November, 5 August.
       const nominating = byKind(tracksOf(HOUSE, general('2026-11-03')), 'independent');
+      expect(nominating.fee?.value).toEqual({ kind: 'none' });
       expect([nominating.petitionDue?.value, nominating.closesOn.value]).toEqual([
         '2026-08-05',
         '2026-08-05',

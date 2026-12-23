@@ -282,6 +282,7 @@ describe('Kentucky counties family rules', () => {
     expect(party.closesOn.citation.citation).toBe('KRS 118.165(2)');
     expect(party.fee?.value).toEqual({ kind: 'fixed', cents: 20000 });
     expect(party.fee?.citation.citation).toBe('KRS 118.255(1)');
+    expect(party.signatures?.value).toEqual({ kind: 'fixed', count: 2 });
     const independent = trackOf(
       COMMONWEALTHS_ATTORNEY_CIRCUIT_8,
       { date: '2024-11-05', kind: 'general', party: null },
@@ -312,14 +313,14 @@ describe('Kentucky counties family rules', () => {
       independent.petitionOpens?.value,
       independent.petitionDue?.value,
       independent.fee?.value,
-      independent.signatures,
+      independent.signatures?.value,
     ]).toEqual([
       '2033-11-09',
       '2034-04-03',
       '2033-11-09',
       '2034-06-06',
       { kind: 'fixed', cents: 5000 },
-      null,
+      { kind: 'fixed', count: 100 },
     ]);
   });
 

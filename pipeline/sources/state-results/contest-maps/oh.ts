@@ -40,7 +40,7 @@ const WORD_TO_NUM: Readonly<Record<string, number>> = Object.fromEntries(
 );
 
 const REJECT_PATTERN =
-  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|state issue \d|issue \d|tax levy|local liquor|ballot (?:measure|question)|constitutional amendment|referendum|central committee|state central committee|delegate(?:-at-large)? to)\b|^president$/u;
+  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|state issue \d|issue \d|tax levy|local liquor|ballot (?:measure|question)|constitutional amendment|referendum|central committee|state central committee|delegate(?:-at-large)? to)\b|^president(?:\s*\((?:at-large|district)\))?(?:\s|$)/u;
 
 const LEADING_FOR = /^for\s+/u;
 const PARTY_PREFIX =
@@ -215,15 +215,17 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
   coroner: { type: 'county-row-other', suffix: 'coroner' },
 };
 
-const COMMON_PLEAS_DIVISIONS: Readonly<Record<string, string>> = {
-  general: 'general division judge',
-  'domestic relations': 'domestic relations division judge',
-  juvenile: 'juvenile division judge',
-  'juvenile court': 'juvenile court division judge',
-  'family court': 'family court division judge',
-  family: 'family court division judge',
-  probate: 'probate division judge',
-  'domestic relations-juvenile-probate': 'domestic relations-juvenile-probate division judge',
+const COMMON_PLEAS_DIVISIONS: Readonly<Record<string, readonly string[]>> = {
+  general: ['general division judge'],
+  'domestic relations': ['domestic relations division judge'],
+  juvenile: ['juvenile division judge', 'juvenile court division judge'],
+  'juvenile court': ['juvenile court division judge', 'juvenile division judge'],
+  'family court': ['family court division judge'],
+  family: ['family court division judge'],
+  probate: ['probate division judge'],
+  'drug court': ['drug court judge'],
+  'domestic relations-juvenile-probate': ['domestic relations-juvenile-probate division judge'],
+  'probate juvenile and domestic': ['domestic relations-juvenile-probate division judge'],
 };
 
 export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
@@ -321,7 +323,7 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'court-of-appeals',
     test: rx(
-      String.raw`judge of the (?:(?<ord>\d{1,2})(?:st|nd|rd|th)|(?<word>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)) district court of appeals|court of appeals(?: district (?<num>\d{1,2})| (?<ord2>\d{1,2})(?:st|nd|rd|th) district)`,
+      String.raw`judge of the (?:(?<ord>\d{1,2})(?:st|nd|rd|th)|(?<word>first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)) district court of appeals|(?:judge of the )?court of appeals(?: district (?<num>\d{1,2})| (?<ord2>\d{1,2})(?:st|nd|rd|th) district)`,
     ),
     resolve: (m, row, parse) => {
       const wordRaw = m.groups?.['word'] ?? '';
@@ -339,22 +341,60 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'common-pleas-judge',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) county )?(?:judge of the )?court of common pleas(?: (?<div>general|domestic relations-juvenile-probate|domestic relations|juvenile court|juvenile|family court|family|probate)(?: division)?)?(?: judge)?`,
+      String.raw`(?:(?<county>[a-z .]+?) county )?(?:judge of the )?court of common pleas(?: (?<div>general|domestic relations-juvenile-probate|probate juvenile and domestic|domestic relations|juvenile court|juvenile|family court|family|probate|drug court)(?: division)?)?(?: (?<county2>[a-z .]+?) county)?(?: judge)?`,
     ),
     resolve: (m, row, parse) => {
-      const county = ohCounty(m.groups?.['county'] ?? '', row, parse);
+      const county = ohCounty(
+        countyBase(m.groups?.['county'] ?? '') || (m.groups?.['county2'] ?? ''),
+        row,
+        parse,
+      );
       if (county === null) return null;
       const divKey = m.groups?.['div'] ?? '';
-      const suffix = COMMON_PLEAS_DIVISIONS[divKey];
+      const suffixes = COMMON_PLEAS_DIVISIONS[divKey];
       const base = `${normaliseOfficeText(county.name)} court of common pleas`;
-      const wanted = suffix !== undefined ? `${base}, ${suffix}` : `${base} judge`;
+      const candidates =
+        suffixes !== undefined
+          ? suffixes.flatMap((suffix) => [`${base}, ${suffix}`, `${base} ${suffix}`])
+          : [`${base} judge`];
+      for (const wanted of candidates) {
+        const placed = pickOne(
+          parse.offices.filter(
+            (office) =>
+              !office.placeholder &&
+              office.jurisdictionKey === county.key &&
+              office.officeTypeId === 'trial-judge' &&
+              normaliseOfficeText(office.title) === wanted,
+          ),
+          row,
+          parse,
+        );
+        if (placed !== null) return placed;
+      }
+      return null;
+    },
+  },
+  {
+    id: 'county-court-judge',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .]+?) county )?(?:judge of the )?county court(?: (?:area \d+|(?:eastern|western|northern|southern|central) district|general division|no division listed))?(?: (?<county2>[a-z .]+?) county)?(?: judge)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = ohCounty(
+        countyBase(m.groups?.['county'] ?? '') || (m.groups?.['county2'] ?? ''),
+        row,
+        parse,
+      );
+      if (county === null) return null;
+      const countyNorm = normaliseOfficeText(county.name);
+      const wanted = new Set([`${countyNorm} court judge`, `${countyNorm} county court judge`]);
       return pickOne(
         parse.offices.filter(
           (office) =>
             !office.placeholder &&
             office.jurisdictionKey === county.key &&
             office.officeTypeId === 'trial-judge' &&
-            normaliseOfficeText(office.title) === wanted,
+            wanted.has(normaliseOfficeText(office.title)),
         ),
         row,
         parse,
@@ -364,10 +404,14 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'county-council',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?council(?: (?<atlarge>at[- ]large)| district (?<n>\d{1,2}))?`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?council(?: (?<atlarge>at[- ]large)| district (?<n>\d{1,2}))?(?: (?<county2>[a-z .]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
-      const county = ohCounty(m.groups?.['county'] ?? '', row, parse);
+      const county = ohCounty(
+        countyBase(m.groups?.['county'] ?? '') || (m.groups?.['county2'] ?? ''),
+        row,
+        parse,
+      );
       if (county === null) return null;
       const seats = parse.offices.filter(
         (office) =>
@@ -394,10 +438,14 @@ export const OH_RESULTS_CONTEST_RULES: readonly OhResultsContestRule[] = [
   {
     id: 'county-row-officer',
     test: rx(
-      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>board of commissioners|commissioner|executive|fiscal officer|prosecuting attorney|clerk of the court of common pleas|clerk of courts|auditor|treasurer|sheriff|recorder|engineer|coroner)`,
+      String.raw`(?:(?<county>[a-z .]+?) )?(?:county )?(?<role>board of commissioners|commissioner|executive|fiscal officer|prosecuting attorney|clerk of the court of common pleas|clerk of courts|auditor|treasurer|sheriff|recorder|engineer|coroner)(?: (?<county2>[a-z .]+?) county)?`,
     ),
     resolve: (m, row, parse) => {
-      const county = ohCounty(m.groups?.['county'] ?? '', row, parse);
+      const county = ohCounty(
+        countyBase(m.groups?.['county'] ?? '') || (m.groups?.['county2'] ?? ''),
+        row,
+        parse,
+      );
       const role = COUNTY_ROLES[m.groups?.['role'] ?? ''];
       if (county === null || role === undefined) return null;
       const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;

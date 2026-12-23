@@ -1029,7 +1029,17 @@ government_types:
         schedule: hi_muni_neighborhood
         track_set: hi_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Initiate, review, comment, and make recommendations concerning any general plan, development and sustainable communities plan, zoning, planning, permitting, and other land use issues within the city;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(2)'
+          - power: 'local-transport-funding'
+            relevance: 1
+            source_url: 'https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf'
+            quote: 'Identify, prioritize, review, comment, and make recommendations concerning any government capital improvement proposal, plan, or project;'
+            citation: 'Honolulu Neighborhood Plan § 2-13-102(b)(3)'
         pay: null
         pay_range: null
         benefits: null

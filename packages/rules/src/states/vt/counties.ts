@@ -202,7 +202,14 @@ function primaryPetitionDay(year: number): IsoDate {
 
 type TrackFields = Pick<
   TrackOut,
-  'track' | 'opensOn' | 'closesOn' | 'closesTime' | 'petitionDue' | 'signatures' | 'whereToFile'
+  | 'track'
+  | 'opensOn'
+  | 'closesOn'
+  | 'closesTime'
+  | 'petitionDue'
+  | 'fee'
+  | 'signatures'
+  | 'whereToFile'
 > & {
   readonly withdrawalDeadline?: TrackOut['withdrawalDeadline'];
 };
@@ -211,9 +218,8 @@ function track(fields: TrackFields): TrackOut {
   return {
     withdrawalDeadline: null,
     ...fields,
-    // No section read sets a day before which signatures may not be gathered or a filing fee.
+    // No section read sets a day before which signatures may not be gathered.
     petitionOpens: null,
-    fee: null,
     alternatives: [],
   };
 }
@@ -226,6 +232,7 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
     closesOn: due,
     closesTime: computed('17:00', PRIMARY_PETITION_WINDOW),
     petitionDue: due,
+    fee: computed({ kind: 'none' }, PRIMARY_PETITION_WINDOW),
     signatures: computed({ kind: 'fixed', count: 100 }, PRIMARY_SIGNATURES),
     whereToFile: computed('the county clerk', PRIMARY_WHERE),
   });
@@ -239,6 +246,7 @@ function independentTrack(year: number, holidays: StateHolidays): TrackOut {
     closesOn: due,
     closesTime: computed('17:00', INDEPENDENT_WINDOW),
     petitionDue: due,
+    fee: computed({ kind: 'none' }, INDEPENDENT_WHERE),
     signatures: computed({ kind: 'fixed', count: 100 }, INDEPENDENT_SIGNATURES),
     whereToFile: computed('the Secretary of State', INDEPENDENT_WHERE),
     withdrawalDeadline: computed(

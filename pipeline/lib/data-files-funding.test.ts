@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,6 +16,7 @@ import {
 import type { DisplayNameEntry } from './data-files.ts';
 import { isForbiddenHost } from './fetch/hosts.ts';
 import { form3lThresholdFor, validateFundingDir } from './data-files-funding.ts';
+import { findMoneyLinkIntegrityViolations } from './sources-audit.ts';
 import { repoRoot } from './paths.ts';
 import { DataFileError } from './yaml.ts';
 
@@ -197,6 +199,23 @@ describe('the funding files', () => {
       expect(reviewedStates.has(entry.scope), `unreviewed scope ${entry.scope}`).toBe(true);
       expect(entry).toMatchObject({ decision: 'link', fec_candidate_id: null });
       expect(entry.state_filer_id).not.toBeNull();
+    }
+  });
+
+  it('links.yaml rejects unverified name-only or ambiguous link tiers and multi-person filer collisions', async () => {
+    const { links } = loadFundingFiles(repoRoot());
+    const raw = readFileSync(join(repoRoot(), 'data', 'funding', 'links.yaml'), 'utf8');
+    expect(findMoneyLinkIntegrityViolations(links, raw)).toEqual([]);
+
+    for (const badField of [
+      '  match_tier: full_name\n',
+      '  match_tier: ambiguous\n',
+      '  match_tier: given_name_disagrees\n',
+      '  outcome: ambiguous\n',
+      '  outcome: given_name_disagrees\n',
+    ]) {
+      const root = await fixtureRoot({ 'links.yaml': `${LINK}${badField}` });
+      expect(problemsOf(root).length, badField.trim()).toBeGreaterThan(0);
     }
   });
 

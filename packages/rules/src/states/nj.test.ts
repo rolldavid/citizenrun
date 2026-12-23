@@ -205,6 +205,7 @@ const SUITE: StateSuiteInput = {
     'njleg.state.nj.us',
     'www.njleg.state.nj.us',
     'lis.njleg.state.nj.us',
+    'dspace.njstatelib.org',
   ],
   // The Lieutenant Governor is left out (chosen by the Governor's candidate, no petition of its own),
   // and so are the nonpartisan school boards and fire commissioners and the county committee seats,

@@ -227,8 +227,8 @@ describe('Wisconsin counties family rules', () => {
     expect(track?.closesTime?.citation.quote).toContain('no later than 5 p.m.');
     expect(track?.whereToFile?.value).toBe('the county clerk or board of election commissioners');
     expect(track?.whereToFile?.citation.citation).toBe('Wis. Stat. 8.10(6)(b)');
-    // No section read sets a filing fee for a county office.
-    expect(track?.fee).toBeNull();
+    // Wisconsin requires nomination papers and no filing fee for county offices.
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('signatures are a range', () => {

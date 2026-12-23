@@ -164,7 +164,7 @@ describe('WI school and education rules', () => {
     expect(track?.closesTime?.citation.quote).toContain('no later than 5 p.m.');
     expect(track?.petitionDue).toBeNull();
     expect(track?.opensOn).toBeNull();
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.withdrawalDeadline).toBeNull();
     expect(track?.whereToFile?.value).toBe('the school district clerk');
   });

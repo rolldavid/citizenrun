@@ -209,9 +209,9 @@ describe('KS statewide part', () => {
       expect([
         statewide?.closesOn.value,
         statewide?.closesTime?.value,
-        statewide?.fee,
+        statewide?.fee?.value,
         statewide?.signatures?.value,
-      ]).toEqual(['2026-08-03', '12:00', null, { kind: 'fixed', count: 5_000 }]);
+      ]).toEqual(['2026-08-03', '12:00', { kind: 'none' }, { kind: 'fixed', count: 5_000 }]);
       expect(statewide?.closesOn.citation).toEqual(KS_INDEPENDENT_DEADLINE);
       // K.S.A. 25-303(d): 4% of the district's voters.
       const district = track(REPRESENTATIVE_REF, generalOf('2026-11-03'), 'independent');

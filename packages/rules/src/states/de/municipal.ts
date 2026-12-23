@@ -256,6 +256,7 @@ function unaffiliated(year: number, holidays: StateHolidays): TrackOut {
     closesTime: moved ? computed(HALF_FOUR, DEADLINE_ROLL) : null,
     petitionOpens: computed(`${String(year)}-01-01`, UNAFFILIATED_PETITION_OPENS),
     petitionDue: closes,
+    fee: computed({ kind: 'none' }, UNAFFILIATED_DAY),
     signatures: computed({ kind: 'percent_of_registered', percent: 1 }, UNAFFILIATED_SIGNATURES),
     whereToFile: computed(COUNTY_OFFICE, UNAFFILIATED_DAY),
   };
@@ -271,6 +272,7 @@ function writeIn(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', closes),
     closesTime: computed(HALF_FOUR, citation),
+    fee: computed({ kind: 'none' }, citation),
     signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed(COUNTY_OFFICE, citation),
     withdrawalDeadline: computed(daysBefore(election, 15), WRITE_IN_WITHDRAWAL),

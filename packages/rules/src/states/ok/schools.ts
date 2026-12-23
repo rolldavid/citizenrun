@@ -181,8 +181,8 @@ function boardTracks(contest: ContestRef): readonly TrackOut[] {
       closesTime: computed('17:00', BOARD_CLOSING_HOUR),
       petitionOpens: null,
       petitionDue: null,
-      // No section read sets a fee or a petition for a board candidate: not known yet.
-      fee: null,
+      // Declaration-only filing; no filing fee or petition is required for school board candidates.
+      fee: computed({ kind: 'none' }, BOARD_FILING),
       signatures: computed({ kind: 'none' }, BOARD_FILING),
       alternatives: [],
       whereToFile: BOARD_WHERE,

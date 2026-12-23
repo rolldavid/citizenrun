@@ -54,7 +54,17 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'The executive may approve or veto separate items of an ordinance appropriating money or levying a tax.'
+            citation: 'IC 36-3-4-16(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'The executive may approve or veto separate items of an ordinance appropriating money or levying a tax.'
+            citation: 'IC 36-3-4-16(a)'
         pay:
           local: true
         pay_range: null
@@ -123,7 +133,27 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'The legislative body: (1) alone may approve budgets, levy taxes, and make appropriations for the consolidated city, its departments, and its special taxing districts, except the appropriation of the proceeds of the bonds of a special taxing district if the legislative body has approved the bond issue;'
+            citation: 'IC 36-3-4-18(a)(1)'
+          - power: police-jail-budget
+            relevance: 3
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: '(3) alone may approve budgets, levy taxes, and make appropriations for the county;'
+            citation: 'IC 36-3-4-18(a)(3)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'At the first regular meeting of the legislative body after the plan commission certifies the proposal under section 605 of this chapter, the legislative body shall either: (1) adopt, reject, or amend the proposal;'
+            citation: 'IC 36-7-4-606(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'A legislative body shall, by ordinance or resolution, fix the annual compensation of all appointed officers, deputies, and employees under its jurisdiction.'
+            citation: 'IC 36-3-6-3(a)'
         pay:
           local: true
         pay_range: null
@@ -251,7 +281,8 @@ government_types:
             source_url: https://www.in.gov/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf
             quote: 'The legislative body may reduce but may not increase any compensation fixed by the executive.'
             citation: IC 36-4-7-3
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -376,7 +407,8 @@ government_types:
             source_url: https://www.in.gov/sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf
             quote: 'The legislative body shall provide reasonable compensation for other town officers and employees.'
             citation: IC 36-5-3-2(b)
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

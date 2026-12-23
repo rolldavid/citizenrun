@@ -536,7 +536,8 @@ government_types:
             source_url: https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S818_2024050120240501.html
             quote: 'The elective and statutory officers of municipalities shall receive the compensation for their services that the governing body fixes by ordinance adopting compensation or compensation schedules enacted after public hearing.'
             citation: 'Utah Code 10-3-818(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

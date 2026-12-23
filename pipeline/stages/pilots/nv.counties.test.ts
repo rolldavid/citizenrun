@@ -247,7 +247,7 @@ describe('Nevada counties fragment', () => {
     expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual(
       [...nvCountiesPart.trackSets].sort(),
     );
-    // 245.043(6) fixes the commissioners' salaries; the officers' follow a formula (245.043(2)).
+    // 245.043(6) fixes the commissioners' salaries and county officers carry their pay entries.
     expect(whole.template.county_pay).toBe('mixed');
     expect(offices.filter((o) => o.pay !== null).map((o) => o.key)).toEqual([
       'county-commission',
@@ -255,6 +255,19 @@ describe('Nevada counties fragment', () => {
       'county-commission-lyon',
       'county-commission-five-districts',
       'county-commission-seven-districts',
+      'county-clerk',
+      'county-clerk-treasurer',
+      'county-treasurer',
+      'county-assessor',
+      'county-recorder',
+      'county-sheriff',
+      'county-district-attorney',
+      'county-public-administrator',
+      'carson-city-clerk-recorder',
+      'carson-city-treasurer',
+      'carson-city-assessor',
+      'carson-city-sheriff',
+      'carson-city-district-attorney',
     ]);
     expect(whole.template.county_sets).toEqual([]);
     expect(whole.template.calendar_pages.filter((p) => p.scope === 'county')).toHaveLength(1);

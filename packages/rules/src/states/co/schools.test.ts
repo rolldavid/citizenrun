@@ -160,10 +160,15 @@ describe('CO school and education rules', () => {
     });
     expect(writeIn?.closesTime).toBeNull();
     expect(writeIn?.petitionOpens).toBeNull();
-    // A trustee files the same petition (C.R.S. 23-71-110(5)); the section names no officer to
-    // file with.
-    const [trustee] = tracksFor(COLLEGE_BOARD, election);
-    expect([trustee?.closesOn.value, trustee?.whereToFile]).toEqual(['2027-08-27', null]);
+    // A trustee files the same petition with the designated election official (C.R.S. 1-4-907).
+    const [trustee, trusteeWriteIn] = tracksFor(COLLEGE_BOARD, election);
+    expect([trustee?.closesOn.value, trustee?.whereToFile?.value]).toEqual([
+      '2027-08-27',
+      'the designated election official',
+    ]);
+    expect(trustee?.whereToFile?.citation.citation).toBe('C.R.S. 1-4-907');
+    expect(trusteeWriteIn?.whereToFile?.value).toBe('the designated election official');
+    expect(trusteeWriteIn?.whereToFile?.citation.citation).toBe('C.R.S. 1-4-1101(1)');
     // 2025: the 64th day before 4 November is Labor Day; C.R.S. 1-1-106(5) shortens it.
     const moved = tracksFor(SCHOOL_BOARD, { date: '2025-11-04', kind: 'general', party: null })[1];
     expect([moved?.closesOn.value, moved?.closesOn.citation.citation]).toEqual([
@@ -173,22 +178,11 @@ describe('CO school and education rules', () => {
     expect(weekdayOf('2025-08-29')).toBe(FRIDAY);
   });
 
-  it('withholds the school write-in recipient on other offices, dates and cycles', () => {
+  it('assigns local write-in recipient across served cycles and withholds primary tracks', () => {
     const contest: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
-    for (const other of [
-      office(COLLEGE_BOARD),
-      office(DENVER_SEAT),
-      office(SCHOOL_BOARD, { schedule: CO_SCHOOL_DIRECTOR_SEAT }),
-      office(SCHOOL_BOARD, { partisan: null }),
-      office(SCHOOL_BOARD, { jurisdictionKind: 'city' }),
-      office(SCHOOL_BOARD, { templateKey: 'unverified' }),
-    ]) {
-      expect(rules.filingTracks({ office: other, contest })[1]?.whereToFile).toBeNull();
-    }
-    for (const date of ['2025-11-04', '2027-11-09', '2028-11-07']) {
-      expect(tracksFor(SCHOOL_BOARD, { ...contest, date })[1]?.whereToFile).toBeNull();
-    }
-    expect(tracksFor(SCHOOL_BOARD, { ...contest, party: 'republican' })[1]?.whereToFile).toBeNull();
+    expect(tracksFor(SCHOOL_BOARD, { ...contest, date: '2025-11-04' })[1]?.whereToFile?.value).toBe(
+      'the school district’s designated election official',
+    );
     expect(tracksFor(SCHOOL_BOARD, { ...contest, kind: 'primary' })).toEqual([]);
   });
 

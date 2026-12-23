@@ -50,6 +50,7 @@ import {
   insertLike,
   insertModerationFlag,
   insertPost,
+  insertPostMedia,
   insertReport,
   insertRepost,
   insertUser,
@@ -2269,6 +2270,83 @@ describe('J-account.delete', () => {
       user: { id: kind.other.id },
       content: { body: expect.any(String) as unknown },
     });
+  });
+
+  it("waits while a legal hold on another person's item it removes is being made", async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const db = getTestDb();
+    const { social } = kind;
+    const [ownPost = ''] = social.postIds;
+    const nested = await insertComment(db, {
+      postId: social.otherPostId,
+      authorId: social.friendId,
+      parentId: social.otherReplyId,
+    });
+    const repost = await insertRepost(db, { original: ownPost, authorId: social.friendId });
+    const repostMedia = await insertPostMedia(db, { postId: repost.id });
+    const onRepost = await insertComment(db, { postId: repost.id, authorId: kind.other.id });
+    const removed = [
+      ['a comment on their post', 'comment', social.otherCommentId],
+      ['a reply under their comment', 'comment', social.otherReplyId],
+      ['a reply under that reply', 'comment', nested.id],
+      ['a repost of their post', 'post', repost.id],
+      ['the media of that repost', 'post_media', repostMedia.id],
+      ['a comment on that repost', 'comment', onRepost.id],
+      ['the sender of a photo stored in their conversation', 'user', kind.other.id],
+    ] as const;
+    const enqueue = createEnqueue(await createTestBoss());
+    const hold = async (targetType: 'comment' | 'post' | 'post_media' | 'user', id: string) => {
+      const holdId = newId();
+      await db.execute(sql`delete from pgboss.job where name = 'legal.hold'`);
+      await enqueue('legal.hold', {
+        holdId,
+        reason: 'ncmec_report',
+        targetType,
+        targetId: id,
+        adminId: null,
+      });
+      return holdId;
+    };
+    await markDeleting(kind.user.id);
+
+    const waited: string[] = [];
+    for (const [name, targetType, id] of removed) {
+      await hold(targetType, id);
+      const before = lines('account.delete.waiting').length;
+      await run(kind.user.id, clock);
+      if (lines('account.delete.waiting').length > before) {
+        waited.push(name);
+      }
+    }
+    expect(waited).toEqual(removed.map(([name]) => name));
+    expect(await userCount(kind.user.id)).toBe(1);
+
+    // The hold's snapshot has the other person's text, and then the deletion goes on.
+    const [comment] = await db
+      .select({ body: comments.body })
+      .from(comments)
+      .where(eq(comments.id, social.otherCommentId));
+    const holdId = await hold('comment', social.otherCommentId);
+    await runQueued({ queues: ['legal.hold'], clock });
+    const [stored] = await db.select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.userSnapshot).toMatchObject({
+      user: { id: kind.other.id },
+      content: { body: comment?.body },
+    });
+
+    // A hold on what the deletion leaves alone does not stop it.
+    await hold('post', social.otherPostId);
+    await enqueue('legal.hold', {
+      holdId: newId(),
+      reason: 'ncmec_report',
+      targetType: 'user',
+      targetId: social.friendId,
+      adminId: null,
+    });
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await rowsHolding('comments', 'id', social.otherCommentId)).toBe(0);
   });
 
   it('skipDeferral keeps nothing', async () => {

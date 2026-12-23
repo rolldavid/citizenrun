@@ -172,7 +172,7 @@ describe('ND statewide part', () => {
       expect(petition?.whereToFile?.value).toBe('Secretary of State');
       // One percent of the district's population: the census figure is not the office's, so null.
       expect(petition?.signatures).toBeNull();
-      expect(petition?.fee).toBeNull();
+      expect(petition?.fee?.value).toEqual({ kind: 'none' });
     });
   });
 

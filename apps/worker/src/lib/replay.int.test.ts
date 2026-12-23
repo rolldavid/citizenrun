@@ -77,6 +77,18 @@ describe('the replay writer', () => {
     expect(second).toEqual(first);
   });
 
+  it('writes an under-13 finding, and no key for it without one', async () => {
+    const backups = await getTestBucket('backups');
+    const key = `replay/moderation/2027-03-05/${JOB_ID}.json`;
+    await writeReplayEntry(backups, 'replay/moderation', JOB_ID, { ...MODERATION, under13: true });
+    expect(JSON.parse(text(await getTestObject('backups', key)) ?? '')).toEqual({
+      ...MODERATION,
+      under13: true,
+    });
+    await writeReplayEntry(backups, 'replay/moderation', JOB_ID, MODERATION);
+    expect(text(await getTestObject('backups', key))).not.toContain('under13');
+  });
+
   it('refuses an entry that does not fit its prefix', async () => {
     const backups = await getTestBucket('backups');
     const refused: [string, () => Promise<void>][] = [

@@ -148,7 +148,7 @@ describe('AR school and education rules', () => {
     expect(weekdayOf('2027-08-11')).toBe(WEDNESDAY);
     expect(track?.closesTime?.value).toBe('12:00');
     expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 20 });
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
     expect(track?.whereToFile?.citation.citation).toBe('Ark. Code § 6-14-111(a)(1)');
   });
 

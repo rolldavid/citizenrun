@@ -477,10 +477,16 @@ describe('Montana statute pass, special-district', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The resort area directors' act (7-6-1541, 7-6-1542) grants resort-tax and bond powers no id
-    // names, and `special-district-other` has no default, so the entry's empty list leaves the
-    // office with no rows; a placeholder office has none either.
-    expect(powersOf(RESORT)).toEqual([]);
+    // Resort area directors carry their cited MCA § 7-6-1541 bond-and-contract power; a
+    // placeholder office carries no power rows.
+    expect(powersOf(RESORT)).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'A resort area district may: (a) have perpetual succession; (b) sue and be sued in any court of competent jurisdiction; (c) acquire by any legal means real and personal property necessary to the full exercise of its powers; (d) make contracts, employ labor, and do all acts necessary for the full exercise of its powers; and (e) issue and repay bonds as provided in 7-6-1542.',
+        `${MCA}title_0070/chapter_0060/part_0150/section_0410/0070-0060-0150-0410.html`,
+      ],
+    ]);
     expect(powersOf(CEMETERY)).toEqual([]);
   });
 

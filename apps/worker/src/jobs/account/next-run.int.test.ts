@@ -244,6 +244,24 @@ describe('the runs of a deletion', () => {
     expect(await userExists(userId)).toBe(false);
   });
 
+  it("a store signal's under-13 account whose runs left the queue still keeps nothing", async () => {
+    const clock = new FakeClock();
+    // No admin acted, so no audit row says it: the finding is on the account.
+    const minor = await insertUser(getTestDb());
+    await insertReport(getTestDb(), { targetType: 'user', targetId: minor.id });
+    await getTestDb()
+      .update(users)
+      .set({ suspendedAt: clock.now(), suspendedReason: 'under_18', under13: true })
+      .where(eq(users.id, minor.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, minor.id));
+    await sla(clock);
+    expect((await peekQueue('account.delete')).map((job) => job.data)).toEqual([
+      { userId: minor.id, skipDeferral: true },
+    ]);
+    await runQueued({ queues: ['account.delete'], clock });
+    expect(await userExists(minor.id)).toBe(false);
+  });
+
   it('a run that keeps nothing is carried on while it waits a day', async () => {
     const clock = new FakeClock();
     const minor = await insertUser(getTestDb());

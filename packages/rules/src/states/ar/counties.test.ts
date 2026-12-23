@@ -272,7 +272,7 @@ describe('Arkansas counties family rules', () => {
         t.closesTime?.value,
         t.petitionOpens?.value,
         t.petitionDue?.value,
-        t.fee,
+        t.fee?.value,
         t.whereToFile?.value,
       ]),
     ).toEqual([
@@ -283,7 +283,7 @@ describe('Arkansas counties family rules', () => {
         '15:00',
         '2025-07-20',
         '2025-09-18',
-        null,
+        { kind: 'percent_of_annual_pay', percent: 3 },
         'The Secretary of State',
       ],
     ]);

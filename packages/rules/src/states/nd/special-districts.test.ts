@@ -159,6 +159,7 @@ describe('North Dakota special-districts family rules', () => {
       expect(track?.petitionOpens?.value).toBe('2026-01-01');
       expect(track?.withdrawalDeadline?.value).toBe('2026-04-06');
       expect(track?.whereToFile?.value).toBe('the city auditor');
+      expect(track?.fee?.value).toEqual({ kind: 'none' });
       expect(track?.closesOn.citation.citation).toBe('N.D.C.C. § 40-21-07');
     }
   });
@@ -187,6 +188,9 @@ describe('North Dakota special-districts family rules', () => {
     });
     expect(track2026?.closesOn.value).toBe('2026-08-31');
     expect(track2026?.closesOn.citation.citation).toBe('N.D.C.C. § 4.1-20-16');
+    expect(track2026?.fee?.value).toEqual({ kind: 'none' });
+    expect(track2026?.signatures?.value).toEqual({ kind: 'range', min: 25, max: 300 });
+    expect(track2026?.signatures?.citation.citation).toBe('N.D.C.C. § 4.1-20-16(1)');
     // 2030: Monday 2 September is Labor Day; 1-03-05 moves the day to Tuesday 3 September.
     const [track2030] = tracksOf(SOIL_SUPERVISOR, {
       date: '2030-11-05',

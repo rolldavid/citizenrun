@@ -3006,6 +3006,45 @@ describe('the API privacy suite', () => {
     await expectNothingLeaked(testApp, [pendingToken, asJsonString(code)]);
   });
 
+  it('a minor age signal keeps the under-13 finding and nothing else', async () => {
+    for (const result of ['under_18', 'under_13'] as const) {
+      const testApp = await createTestApp();
+      const user = await insertUser(testApp.deps.db);
+      const auth = await signIn(testApp.deps.db, user, 'bearer');
+      const stored = async (): Promise<Record<string, unknown>> => {
+        const [row] = await testApp.deps.db.select().from(users).where(eq(users.id, user.id));
+        return { ...row };
+      };
+      const before = await stored();
+      const tables = await tableDigests();
+      const body = { result, sourceTier: 'declared' };
+      const response = await sendSignedIn(testApp, '/v1/me/age', body, {}, auth);
+      expect(response.status).toBe(202);
+      const after = await stored();
+
+      // On the account's own row, so it goes with the account.
+      const changed = Object.keys(after).filter(
+        (name) => JSON.stringify(after[name]) !== JSON.stringify(before[name]),
+      );
+      expect(changed.sort()).toEqual(
+        [
+          'deletionRequestedAt',
+          'status',
+          'suspendedAt',
+          'suspendedReason',
+          ...(result === 'under_13' ? ['under13'] : []),
+        ].sort(),
+      );
+      expect(after['under13']).toBe(result === 'under_13');
+      const now = await tableDigests();
+      const touched = Object.keys(now).filter((name) => now[name] !== tables[name]);
+      expect(touched).toContain('users');
+      expect(touched).not.toContain('admin_actions');
+      expect(touched).not.toContain('user_consents');
+      await expectNothingLeaked(testApp, ['declared']);
+    }
+  });
+
   it('typed address and coordinates are dropped', async () => {
     // Address suggestions: the marked text through both kinds, and beside an invalid kind.
     const testApp = await geoapifyApp();

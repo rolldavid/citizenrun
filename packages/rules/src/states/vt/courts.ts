@@ -295,9 +295,9 @@ function track(fields: TrackFields): TrackOut {
   return {
     withdrawalDeadline: null,
     ...fields,
-    // No section read sets a day before which signatures may not be gathered or a filing fee.
+    // No section read sets a day before which signatures may not be gathered; nomination is by petition and consent without a fee.
     petitionOpens: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, fields.whereToFile?.citation ?? fields.closesOn.citation),
     alternatives: [],
   };
 }

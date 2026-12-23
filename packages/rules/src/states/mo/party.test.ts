@@ -81,7 +81,7 @@ const SUITE: StateSuiteInput = {
   rules,
   fixtures: MO_PARTY_FIXTURES,
   declaredRules: [declaration],
-  officialHosts: ['www.carrollcountymo.gov', 'www.scottcountymo.com'],
+  officialHosts: ['www.carrollcountymo.gov', 'www.scottcountymo.com', 'www.stlouis-mo.gov'],
   // A committee member is chosen at the party's primary only: no independent filer exists.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -321,9 +321,9 @@ describe('Missouri party part', () => {
         expect(writeIn?.closesOn).toEqual({ value: friday, citation: WRITE_IN_DEADLINE });
         expect(weekdayOf(friday)).toBe(5);
         expect(writeIn?.closesTime?.value).toBe('17:00');
-        expect([writeIn?.opensOn, writeIn?.fee, writeIn?.signatures?.value]).toEqual([
+        expect([writeIn?.opensOn, writeIn?.fee?.value, writeIn?.signatures?.value]).toEqual([
           null,
-          null,
+          { kind: 'none' },
           { kind: 'none' },
         ]);
       }

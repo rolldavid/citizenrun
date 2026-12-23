@@ -439,5 +439,7 @@ it('gives both legislative filing options and reserves the lieutenant governor a
   expect(
     only({ ...auditor, templateKey: 'unverified' }, p, 'party_primary').whereToFile,
   ).toBeNull();
-  expect(only(house, general('2026-11-03'), 'independent').whereToFile).toBeNull();
+  expect(only(house, general('2026-11-03'), 'independent').whereToFile?.citation.citation).toBe(
+    'Utah Code 20A-9-101(6)(b)–(d)',
+  );
 });

@@ -265,10 +265,14 @@ describe('Maine counties family rules', () => {
     expect(general.signatures?.value).toEqual({ kind: 'none' });
     const primary = trackOf(CUMBERLAND_SHERIFF, PRIMARY_2026, 'write_in');
     expect(primary.closesOn.value).toBe('2026-03-31');
-    // 60 days before in 2022, as that year's guide states.
+    // 60 days before in 2022 (PL 2015, c. 447, §26), filed with the Secretary of State by 5 p.m.
     const general2022: ContestRef = { date: '2022-11-08', kind: 'general', party: null };
     const old = trackOf(CUMBERLAND_SHERIFF, general2022, 'write_in');
-    expect([old.closesOn.value, old.closesTime]).toEqual(['2022-09-09', null]);
+    expect([old.closesOn.value, old.closesTime?.value, old.whereToFile?.value]).toEqual([
+      '2022-09-09',
+      '17:00',
+      'the Secretary of State',
+    ]);
   });
 
   it('the signature range is a range', () => {

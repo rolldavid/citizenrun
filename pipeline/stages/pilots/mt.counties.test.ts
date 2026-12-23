@@ -440,9 +440,22 @@ describe('Montana statute pass, county', () => {
       expect(rows).toHaveLength(7);
       expect(rows.every((r) => r.quote !== null && r.source_url !== null)).toBe(true);
     }
-    // The surveyor's type (county-row-other) has no national default and the entry no powers.
+    // The surveyor's type (county-row-other) has no national default; the entry carries its cited
+    // highway-and-bridge supervision power (MCA § 7-4-2812).
     expect(defaults.get('county-row-other')).toBeUndefined();
-    expect(powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Surveyor').slug)).toEqual([]);
+    expect(
+      powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Surveyor').slug).map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        'local-transport-funding',
+        2,
+        'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0280/section_0120/0070-0040-0280-0120.html',
+      ],
+    ]);
   });
 
   it('terms start as the law says', () => {

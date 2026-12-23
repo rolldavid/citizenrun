@@ -220,7 +220,8 @@ government_types:
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2524.html
             quote: 'As soon as the moderator has been elected and sworn, the moderator shall preside over and supervise the voting at the meeting and may appoint a deputy moderator to assist the moderator.'
             citation: '30-A M.R.S. 2524(3), supervision of town meeting voting, including plantation meetings under 7006(1)(A) where applicable'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -439,7 +440,8 @@ government_types:
             source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5603.html
             quote: 'The treasurer shall deposit all cash receipts in the bank within 10 days.'
             citation: '30-A M.R.S. 5603(2)(C), applied to plantations by 7006(1)(B)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

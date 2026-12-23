@@ -60,7 +60,17 @@ party_committee:
         source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
         quote: 'A political party may nominate candidates for public office at primary elections provided for in this Title, elect committees for the party within the State, county or municipality, as the case may be'
         citation: 'N.J.S.A. 19:5-1'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.nj.gov/state/dos-statutes-elections-19-10-19.shtml'
+          quote: 'In the case of an office to be filled by the voters of a single and entire county, the candidate shall be selected by the county committee in such county of the political party wherein such vacancy has occurred.'
+          citation: 'N.J.S.A. 19:13-20(a)(2)'
+        - power: 'poll-worker-appointments'
+          relevance: 2
+          source_url: 'https://www.nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+          quote: 'the chairman and vice-chairlady of each county committee and the State committeeman and State committeewoman of each of such two political parties, respectively shall meet and jointly, in writing, nominate an equal number of persons, as specified under R.S.19:6-17, residing in the county of such county committee chairman, duly qualified, for member of the county board in and for such county.'
+          citation: 'N.J.S.A. 19:6-18'
       pay: null
       pay_range: null
       benefits: null

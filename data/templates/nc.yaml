@@ -2480,7 +2480,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2566,7 +2572,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2652,7 +2664,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2738,7 +2756,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2824,7 +2848,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2996,7 +3026,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3168,7 +3204,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3254,7 +3296,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3856,7 +3904,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3942,7 +3996,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4028,7 +4088,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4544,7 +4610,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5146,7 +5218,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5232,7 +5310,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5318,7 +5402,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5404,7 +5494,13 @@ statewide:
         source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_7A/GS_7A-240.html'
         quote: "Except for the original jurisdiction in respect of claims against the State which is vested in the Supreme Court, original general jurisdiction of all justiciable matters of a civil nature cognizable in the General Court of Justice is vested in the aggregate in the superior court division and the district court division as the trial divisions of the General Court of Justice. Except in respect of proceedings in probate and the administration of decedents' estates, the original civil jurisdiction so vested in the trial divisions is vested concurrently in each division."
         citation: 'G.S. 7A-240'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 17947800
+      period: 'year'
+      source_url: 'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf'
+      quote: 'Judge, Senior Regular Resident Superior Court 179,478'
+      citation: 'N.C. S.L. 2026-41 § 41.6(a); G.S. 7A-41.1(b)(1) (lone regular resident superior court judge in a whole-county district is the senior resident superior court judge), annual base from July 1, 2026. Excludes longevity pay.'
     pay_range: null
     benefits: null
     eligibility:

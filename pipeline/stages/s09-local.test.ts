@@ -58,6 +58,9 @@ import {
 import { directoryRow as makeDirectoryRow } from '../sources/state-local-rosters/types.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import { VA_ELECT_SCHEDULES } from '../sources/state-local-rosters/va.ts';
+import { WA_PDC_OFFICIALS } from '../sources/state-local-rosters/wa-pdc-officials.ts';
+import { TX_OCA_ATTORNEYS } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
+import { TX_DALLAS_DEMOCRATIC_CHAIRS } from '../sources/state-local-rosters/tx-party-batch5.ts';
 import { writeStageOutput } from '../testing/filings.ts';
 import { bodyOfficeOf } from './local/bodies.ts';
 import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
@@ -1919,6 +1922,33 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             },
+            {
+              kind: 'ok',
+              directory: 'co-ccca-clerks',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
+              directory: 'co-cci-commissioners',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
+              directory: 'co-cctpta-treasurers',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
           ]);
         },
       },
@@ -2422,6 +2452,360 @@ describe('stage 9 beside stage 9b (B4)', () => {
       ['va-west-point-school-board', 'term_years', 4],
     ]);
   });
+
+  it('matches school districts, word-ordered special districts, and conservation districts in directoryUnit while refusing ambiguity', () => {
+    const units = [
+      {
+        source_key: 'census:530101',
+        kind: 'school_district' as const,
+        name: 'SEATTLE SCHOOL DISTRICT 1',
+      },
+      {
+        source_key: 'census:530102',
+        kind: 'school_district' as const,
+        name: 'BELLEVUE PUBLIC SCHOOLS',
+      },
+      {
+        source_key: 'census:080101',
+        kind: 'school_district' as const,
+        name: 'BOULDER VALLEY SCHOOL DISTRICT RE 2',
+      },
+      {
+        source_key: 'census:080102',
+        kind: 'school_district' as const,
+        name: 'ADAMS COUNTY SCHOOL DISTRICT NO 12',
+      },
+      {
+        source_key: 'census:080103',
+        kind: 'school_district' as const,
+        name: 'ADAMS COUNTY SCHOOL DISTRICT NO 14',
+      },
+      {
+        source_key: 'census:530201',
+        kind: 'special_district' as const,
+        name: 'PUBLIC UTILITY DISTRICT NO 1 OF SNOHOMISH COUNTY',
+      },
+      {
+        source_key: 'census:530202',
+        kind: 'special_district' as const,
+        name: 'SEATTLE PORT DISTRICT',
+      },
+      {
+        source_key: 'census:370201',
+        kind: 'special_district' as const,
+        name: 'ALAMANCE COUNTY SOIL AND WATER CONSERVATION DISTRICT',
+      },
+      {
+        source_key: 'census:530203',
+        kind: 'special_district' as const,
+        name: 'KING COUNTY HOSPITAL DISTRICT 1',
+      },
+      {
+        source_key: 'census:220301',
+        kind: 'county' as const,
+        name: 'Caddo Parish',
+      },
+      {
+        source_key: 'census:180301',
+        kind: 'city' as const,
+        name: 'Indianapolis city (balance)',
+      },
+    ];
+    expect(
+      directoryUnit({ unit_name: 'Seattle SD 001', unit_kind: 'school_district' }, units),
+    ).toBe('census:530101');
+    expect(
+      directoryUnit({ unit_name: 'Bellevue SD 405', unit_kind: 'school_district' }, units),
+    ).toBe('census:530102');
+    expect(
+      directoryUnit(
+        { unit_name: 'Boulder Valley School District RE-2', unit_kind: 'school_district' },
+        units,
+      ),
+    ).toBe('census:080101');
+    expect(
+      directoryUnit({ unit_name: 'Adams County SD 14', unit_kind: 'school_district' }, units),
+    ).toBe('census:080103');
+    // Conflicting district number never falls back to another numbered district.
+    expect(
+      directoryUnit({ unit_name: 'Adams County SD 99', unit_kind: 'school_district' }, units),
+    ).toBeNull();
+    // Ambiguous school-district stem must fail closed.
+    expect(
+      directoryUnit({ unit_name: 'Twin Lakes SD 001', unit_kind: 'school_district' }, [
+        {
+          source_key: 'census:990001',
+          kind: 'school_district' as const,
+          name: 'TWIN LAKES SCHOOL DISTRICT',
+        },
+        {
+          source_key: 'census:990002',
+          kind: 'school_district' as const,
+          name: 'TWIN LAKES PUBLIC SCHOOLS',
+        },
+      ]),
+    ).toBeNull();
+    // Word-order-invariant and conservation/hospital qualifier matching.
+    expect(
+      directoryUnit({ unit_name: 'Snohomish Co PUD 01', unit_kind: 'special_district' }, units),
+    ).toBe('census:530201');
+    expect(
+      directoryUnit({ unit_name: 'Port of Seattle', unit_kind: 'special_district' }, units),
+    ).toBe('census:530202');
+    expect(
+      directoryUnit(
+        {
+          unit_name: 'Alamance Soil and Water Conservation District',
+          unit_kind: 'special_district',
+        },
+        units,
+      ),
+    ).toBe('census:370201');
+    expect(
+      directoryUnit(
+        { unit_name: 'King Co Pub Hosp Dist 01', unit_kind: 'special_district' },
+        units,
+      ),
+    ).toBe('census:530203');
+    // General-purpose prefixes still normalize cleanly.
+    expect(directoryUnit({ unit_name: 'Parish of Caddo', unit_kind: 'county' }, units)).toBe(
+      'census:220301',
+    );
+    expect(
+      directoryUnit({ unit_name: 'Consolidated City of Indianapolis', unit_kind: 'city' }, units),
+    ).toBe('census:180301');
+  });
+
+  it('classifies County Judge as executive without misclassifying County Court Judge', () => {
+    expect(
+      directoryRole({ office_title: 'County Judge', body_name: 'Commissioners Court', role: null }),
+    ).toBe('executive');
+    expect(
+      directoryRole({ office_title: 'County Judge-Executive', body_name: null, role: null }),
+    ).toBe('executive');
+    expect(
+      directoryRole({ office_title: 'County Court Judge', body_name: null, role: null }),
+    ).toBeNull();
+  });
+
+  it('places WA PDC county row officers, numbered at-large positions, school director districts, and normalized exact titles', () => {
+    const county = rowJurisdiction('census:530033', {
+      state: 'WA',
+      kind: 'county',
+      name: 'King County',
+    });
+    const city = rowJurisdiction('census:530501', {
+      state: 'WA',
+      kind: 'city',
+      name: 'Redmond city',
+    });
+    const school = rowJurisdiction('census:530601', {
+      state: 'WA',
+      kind: 'school_district',
+      name: 'SEATTLE SCHOOL DISTRICT 1',
+    });
+    const txCounty = rowJurisdiction('census:480123', {
+      state: 'TX',
+      kind: 'county',
+      name: 'DeWitt County',
+    });
+    const txParty = rowJurisdiction('party:TX:48113:democratic', {
+      state: 'TX',
+      kind: 'party',
+      name: 'Dallas County Democratic Party',
+    });
+
+    const prosecutorRec = rowOffice('wa-king-prosecutor', {
+      jurisdiction_key: county.source_key,
+      office_type_id: 'district-attorney',
+      title: 'King County Prosecuting Attorney',
+      seats: 1,
+      placeholder: false,
+    });
+    const cityCouncilRec = rowOffice('wa-redmond-council', {
+      jurisdiction_key: city.source_key,
+      office_type_id: 'city-council',
+      title: 'Redmond city Council Member',
+      seats: 7,
+      placeholder: false,
+    });
+    const schoolBoardRec = rowOffice('wa-seattle-school-board', {
+      jurisdiction_key: school.source_key,
+      office_type_id: 'school-board',
+      title: 'SEATTLE SCHOOL DISTRICT 1 Director',
+      seats: 5,
+      placeholder: false,
+    });
+    const txAttyRec = rowOffice('tx-dewitt-attorney', {
+      jurisdiction_key: txCounty.source_key,
+      office_type_id: 'district-attorney',
+      title: 'DeWitt County Attorney',
+      seats: 1,
+      placeholder: false,
+    });
+    const txPrecinctRec = rowOffice('tx-dallas-dem-pct-1001', {
+      jurisdiction_key: txParty.source_key,
+      office_type_id: 'party-precinct-committee',
+      title: 'Dallas County Democratic Party Precinct Chair, Precinct 001001',
+      seats: 1,
+      placeholder: false,
+    });
+
+    const records = new Map([
+      [prosecutorRec.slug, prosecutorRec],
+      [cityCouncilRec.slug, cityCouncilRec],
+      [schoolBoardRec.slug, schoolBoardRec],
+      [txAttyRec.slug, txAttyRec],
+      [txPrecinctRec.slug, txPrecinctRec],
+    ]);
+    const offices = [...records.values()].map(bodyOfficeOf);
+
+    const makeHolder = (row: DirectoryRow) => {
+      const h = directoryHolderOf(row);
+      if (h === null) throw new Error('expected valid holder');
+      return h;
+    };
+
+    const placed = placeDirectoryRows({
+      records,
+      units: [county, city, school, txCounty, txParty],
+      offices,
+      rows: [
+        makeHolder(
+          makeDirectoryRow({
+            directory: WA_PDC_OFFICIALS.key,
+            unit: { state: 'WA', name: 'King', kind: 'county', county: null },
+            officeTitle: 'County Prosecutor',
+            holder: {
+              full: 'Avery Quinn',
+              first: 'Avery',
+              middle: null,
+              last: 'Quinn',
+              suffix: null,
+              nickname: null,
+            },
+            sourceUrl: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#1',
+            quote: 'F-1 #1 | County Prosecutor | King | Avery Quinn',
+            readOn: '2026-12-22',
+          }),
+        ),
+        makeHolder(
+          makeDirectoryRow({
+            directory: WA_PDC_OFFICIALS.key,
+            unit: { state: 'WA', name: 'Redmond', kind: 'city', county: null },
+            officeTitle: 'City Council Member',
+            bodyName: 'City Council',
+            seat: 'Position 4',
+            holder: {
+              full: 'Morgan Rivera',
+              first: 'Morgan',
+              middle: null,
+              last: 'Rivera',
+              suffix: null,
+              nickname: null,
+            },
+            sourceUrl: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#2',
+            quote: 'F-1 #2 | City Council Member | Redmond | Position 4 | Morgan Rivera',
+            readOn: '2026-12-22',
+          }),
+        ),
+        makeHolder(
+          makeDirectoryRow({
+            directory: WA_PDC_OFFICIALS.key,
+            unit: { state: 'WA', name: 'Seattle SD 001', kind: 'school_district', county: null },
+            officeTitle: 'School Director',
+            bodyName: 'School Board',
+            seat: 'District 3',
+            holder: {
+              full: 'Jordan Brooks',
+              first: 'Jordan',
+              middle: null,
+              last: 'Brooks',
+              suffix: null,
+              nickname: null,
+            },
+            sourceUrl: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#3',
+            quote: 'F-1 #3 | School Director | Seattle SD 001 | District 3 | Jordan Brooks',
+            readOn: '2026-12-22',
+          }),
+        ),
+        // Out-of-bounds school director district must stay seat_unknown.
+        makeHolder(
+          makeDirectoryRow({
+            directory: WA_PDC_OFFICIALS.key,
+            unit: { state: 'WA', name: 'Seattle SD 001', kind: 'school_district', county: null },
+            officeTitle: 'School Director',
+            bodyName: 'School Board',
+            seat: 'District 9',
+            holder: {
+              full: 'Casey Outbound',
+              first: 'Casey',
+              middle: null,
+              last: 'Outbound',
+              suffix: null,
+              nickname: null,
+            },
+            sourceUrl: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#4',
+            quote: 'F-1 #4 | School Director | Seattle SD 001 | District 9 | Casey Outbound',
+            readOn: '2026-12-22',
+          }),
+        ),
+        // Case difference (`Dewitt County` vs `DeWitt County`) recovers via normalized exact title.
+        makeHolder(
+          makeDirectoryRow({
+            directory: TX_OCA_ATTORNEYS.key,
+            unit: { state: 'TX', name: 'Dewitt County', kind: 'county', county: null },
+            officeTitle: 'County Attorney',
+            holder: {
+              full: 'Taylor Ellis',
+              first: 'Taylor',
+              middle: null,
+              last: 'Ellis',
+              suffix: null,
+              nickname: null,
+            },
+            sourceUrl: 'https://www.txcourts.gov/media/1462762/district-county-attorneys.pdf',
+            quote: 'Ellis, Taylor | Co Atty, Dewitt',
+            readOn: '2026-12-22',
+          }),
+        ),
+        // Leading-zero VTD precinct number (`Precinct 001001` vs `Precinct 1001`) recovers cleanly.
+        makeHolder(
+          makeDirectoryRow({
+            directory: TX_DALLAS_DEMOCRATIC_CHAIRS.key,
+            unit: { state: 'TX', name: 'Dallas County Democratic Party', kind: null, county: null },
+            officeTitle: 'Precinct Chair, Precinct 1001',
+            seat: '1001',
+            party: 'democratic',
+            holder: {
+              full: 'Sam Mercer',
+              first: 'Sam',
+              middle: null,
+              last: 'Mercer',
+              suffix: null,
+              nickname: null,
+            },
+            sourceUrl: 'https://docs.google.com/spreadsheets/d/example/edit',
+            quote: 'Dallas County Democrats | Precinct Chairs … Precinct 1001 … Sam Mercer',
+            readOn: '2026-12-22',
+          }),
+        ),
+      ],
+      checkedAt: '2026-12-22T12:00:00.000Z',
+      today: '2026-12-22',
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name, h.seatLabel])).toEqual([
+      ['wa-king-prosecutor', 'Avery Quinn', null],
+      ['wa-redmond-council', 'Morgan Rivera', 'Position 4'],
+      ['wa-seattle-school-board', 'Jordan Brooks', 'District 3'],
+      ['tx-dewitt-attorney', 'Taylor Ellis', null],
+      ['tx-dallas-dem-pct-1001', 'Sam Mercer', '1001'],
+    ]);
+    expect(placed.listed.map((l) => [l.name, l.reason])).toEqual([
+      ['Casey Outbound', 'seat_unknown'],
+    ]);
+  });
 });
 
 describe('contact values in roster holdings (D-084)', () => {
@@ -2592,5 +2976,42 @@ describe('contact values in roster holdings (D-084)', () => {
       officeholders: [...merged.officeholders],
     });
     expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
+  });
+
+  it('drops non-ISO partial or malformed since and termEnd values defensively during mergeRosterHolders', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(R_COUNCIL(1), 'Judge Riley Bennett', {
+          since: '2021',
+          sinceProof: proofOf('Appointed 2021'),
+          termEnd: '2029-01',
+          termEndProof: proofOf('Term Expires: January 2029'),
+        }),
+        holding(R_COUNCIL(2), 'Judge Morgan Patel', {
+          termEnd: '2029-02-30',
+          termEndProof: proofOf('Term Expires: February 30, 2029'),
+        }),
+        holding(R_COUNCIL(3), 'Judge Casey Brooks', {
+          since: '2023-01-02',
+          sinceProof: proofOf('Took office January 2, 2023'),
+          termEnd: '2029-01-04',
+          termEndProof: proofOf('Term Expires: January 4, 2029'),
+        }),
+      ],
+      seats: new Map(),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(3);
+    const byOffice = new Map(merged.officeholders.map((row) => [row.office_key, row]));
+    expect(byOffice.get(R_COUNCIL(1))?.since).toBeNull();
+    expect(byOffice.get(R_COUNCIL(1))?.term_end).toBeNull();
+    expect(byOffice.get(R_COUNCIL(1))?.field_meta['term_end']).toBeUndefined();
+    expect(byOffice.get(R_COUNCIL(2))?.term_end).toBeNull();
+    expect(byOffice.get(R_COUNCIL(2))?.field_meta['term_end']).toBeUndefined();
+    expect(byOffice.get(R_COUNCIL(3))?.since).toBe('2023-01-02');
+    expect(byOffice.get(R_COUNCIL(3))?.term_end).toBe('2029-01-04');
+    expect(byOffice.get(R_COUNCIL(3))?.field_meta['term_end']).toBeDefined();
   });
 });

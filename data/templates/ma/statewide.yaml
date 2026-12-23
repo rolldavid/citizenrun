@@ -83,7 +83,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/Constitution'
         quote: 'No bill or resolve of the senate or house of representatives shall become a law, and have force as such, until it shall have been laid before the governor for his revisal; and if he, upon such revision, approve thereof, he shall signify his approbation by signing the same.'
         citation: 'Mass. Const. pt. 2, c. 1, § 1, art. II'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24349254
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter6/Section1'
+      quote: 'The governor shall receive a salary of $185,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 6, § 1(a); biennial BEA-adjusted 2026 annual rate verified against Massachusetts Comptroller CTHRU 2026 payroll ($243,492.54; excludes housing allowance)'
     pay_range: null
     benefits: null
     eligibility:
@@ -148,7 +154,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/Constitution'
         quote: 'The governor, and in his absence the lieutenant governor, shall be president of the council, but shall have no vote in council: and the lieutenant governor shall always be a member of the council except when the chair of the governor shall be vacant.'
         citation: 'Mass. Const. pt. 2, c. 2, § 2, art. II; treasury warrants: pt. 2, c. 2, § 1, art. XI'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21716902
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter6/Section2'
+      quote: 'The lieutenant governor shall receive a salary of $165,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 6, § 2(a); biennial BEA-adjusted 2026 annual rate verified against Massachusetts Comptroller CTHRU 2026 payroll ($217,169.02)'
     pay_range: null
     benefits: null
     eligibility:
@@ -229,7 +241,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section25B'
         quote: 'The state secretary shall promulgate regulations to implement this section including, but not limited to, a process for establishing additional early voting sites and a process for applying for, receiving, separating, compiling, recording and securing early ballots and advance depositing.'
         citation: 'M.G.L. c. 54, § 25B(i)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20242700
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter9/Section1'
+      quote: 'The state secretary shall receive a salary of $165,000, and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 9, § 1(a); biennial BEA-adjusted 2026 annual rate verified against Massachusetts Comptroller CTHRU 2026 payroll ($202,427.00)'
     pay_range: null
     benefits: null
     eligibility:
@@ -300,7 +318,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section2'
         quote: 'The attorney general shall, except as otherwise specifically provided, enforce the provisions of this chapter, and shall have all necessary powers therefor.'
         citation: 'M.G.L. c. 149, § 2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 24399000
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section1'
+      quote: 'The attorney general shall receive a salary of $175,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 12, § 1(a); biennial BEA-adjusted 2026 annual rate verified against Massachusetts Comptroller CTHRU 2026 payroll ($243,990.00)'
     pay_range: null
     benefits: null
     eligibility:
@@ -371,7 +395,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIII/Chapter29/Section38'
         quote: "With the exception of funds used in connection with a deferred compensation program for state employees, and funds of the state employees' retirement system or the teachers' retirement system, all funds over which the commonwealth has exclusive control shall be invested by the state treasurer as follows"
         citation: 'M.G.L. c. 29, § 38'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 26169400
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter10/Section1'
+      quote: 'The state treasurer shall receive a salary of $175,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 10, § 1(a); biennial BEA-adjusted 2026 annual rate verified against Massachusetts Comptroller CTHRU 2026 payroll ($261,694.00)'
     pay_range: null
     benefits: null
     eligibility:
@@ -437,7 +467,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter11/Section12'
         quote: 'The department of the state auditor shall audit the accounts, programs, activities and functions directly related to the aforementioned accounts of all departments, offices, commissions, institutions and activities of the commonwealth, including those of districts and authorities created by the general court and the general court itself'
         citation: 'M.G.L. c. 11, § 12'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 25550357
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter11/Section1'
+      quote: 'The state auditor shall receive a salary of $165,000 and an additional amount to be adjusted biennially to reflect the aggregate quarterly change in salaries and wages in the commonwealth for the most recent 8 quarters as determined by the Bureau of Economic Analysis in the United States Department of Commerce.'
+      citation: 'M.G.L. c. 11, § 1(a); biennial BEA-adjusted 2026 annual rate verified against Massachusetts Comptroller CTHRU 2026 payroll ($255,503.57)'
     pay_range: null
     benefits: null
     eligibility:
@@ -489,7 +525,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section115'
         quote: 'After such delivery, the governor, with at least five councillors, shall examine the copies. They shall tabulate said votes and determine who appear to be elected to the several offices, and what appears to be the result of the votes on any question or questions'
         citation: 'M.G.L. c. 54, § 115'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 3602500
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter6/Section3'
+      quote: 'Each member of the council shall receive a salary of $36,025.'
+      citation: 'M.G.L. c. 6, § 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -794,7 +836,13 @@ legislature:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8204432
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The base compensation as of January first, nineteen hundred and ninety-six, of members of the general court shall not be changed except as provided in this article. As of the first Wednesday in January of the year two thousand and one and every second year thereafter, such base compensation shall be increased or decreased at the same rate as increases or decreases in the median household income for the commonwealth for the preceding two year period, as ascertained by the governor.'
+      citation: 'Mass. Const. amend. art. CXVIII; 2026 biennial base rate verified against Massachusetts Comptroller CTHRU 2026 payroll ($82,044.32; excludes leadership pay and expense allowances)'
     schedule: 'ma_state_election'
     track_set: 'ma_partisan'
     powers:

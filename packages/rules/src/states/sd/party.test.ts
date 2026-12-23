@@ -70,7 +70,7 @@ const SUITE: StateSuiteInput = {
   rules,
   fixtures: SD_PARTY_FIXTURES,
   declaredRules: [statementDeclaration, petitionDeclaration],
-  officialHosts: ['sdsos.gov', 'sdlegislature.gov'],
+  officialHosts: ['sdsos.gov', 'sdlegislature.gov', 'www.scstatehouse.gov'],
   // A party office is chosen at the party's primary only: no independent filer exists (SDCL 12-6-1,
   // 12-6-4).
   partisanOfficeTypes: [],
@@ -236,10 +236,10 @@ describe('South Dakota party part', () => {
     expect(track?.signatures?.citation.quote).toBe(
       'The statement, when properly filed, operates as a nominating petition for that office.',
     );
-    expect([track?.opensOn, track?.closesTime, track?.fee, track?.petitionDue]).toEqual([
+    expect([track?.opensOn, track?.closesTime, track?.fee?.value, track?.petitionDue]).toEqual([
       null,
       null,
-      null,
+      { kind: 'none' },
       null,
     ]);
     // The county canvass closes six calendar days after the primary (SDCL 12-20-36).

@@ -327,7 +327,7 @@ describe('Maryland counties family rules', () => {
     expect(filing.withdrawalDeadline?.citation.citation).toBe('Md. Code, Election Law § 1-301(b)');
   });
 
-  it('Baltimore City offices carry no county fee', () => {
+  it('Baltimore City citywide county-level offices carry the $150 citywide fee', () => {
     const city: FixtureOffice = {
       ...SHERIFF,
       templateKey: 'baltimore-city-sheriff',
@@ -338,7 +338,8 @@ describe('Maryland counties family rules', () => {
       { date: '2026-06-23', kind: 'primary', party: 'democratic' },
       'party_primary',
     );
-    expect(track.fee).toBeNull();
+    expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 15_000 });
+    expect(track.fee?.citation.citation).toBe('Md. Code, Election Law § 5-401(b)(11)');
   });
 
   it('sheriff pay by county', () => {

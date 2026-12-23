@@ -1,6 +1,7 @@
 // Places sitting judges from the batch-2 statewide appellate and trial-court directory adapters
 // onto their exact non-placeholder judicial offices in `s09-local`.
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { z } from 'zod';
 import { AZ_APPELLATE_JUDGES } from '../../sources/state-local-rosters/az-appellate-judges.ts';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
 import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
@@ -39,7 +40,7 @@ const JUDICIAL_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'justice-of-the-peace',
 ]);
 
-const FULL_ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+const IsoDateSchema = z.iso.date();
 
 /** True when `directory` is one of the batch-2 judicial roster directory keys. */
 export function isStateJudgeBatch2Directory(directory: string): boolean {
@@ -52,7 +53,9 @@ export function hasStateJudgeBatch2(state: string): boolean {
 }
 
 function fullIsoDate(value: string | null | undefined): string | null {
-  return value && FULL_ISO_DATE.test(value) ? value : null;
+  return value !== null && value !== undefined && IsoDateSchema.safeParse(value).success
+    ? value
+    : null;
 }
 
 export type StateJudgesBatch2Input = {

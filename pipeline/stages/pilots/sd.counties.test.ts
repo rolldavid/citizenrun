@@ -403,14 +403,46 @@ describe('South Dakota statute pass, county', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The register of deeds and the coroner are county row offices: no national default, and no
-    // power id covers recording or a coroner's inquest, so they have no rows at all.
+    // The register of deeds and the coroner are county row offices with no national default; each
+    // carries its cited statutory powers.
     expect(defaults.get('county-row-other')).toBeUndefined();
-    for (const title of ['Minnehaha County Register of Deeds', 'Pennington County Coroner']) {
-      const key = title.startsWith('Minnehaha') ? MINNEHAHA_COUNTY : PENNINGTON_COUNTY;
-      expect(entryOf(key, title).powers, title).toEqual([]);
-      expect(powerRows(key, title), title).toEqual([]);
-    }
+    expect(
+      entryOf(MINNEHAHA_COUNTY, 'Minnehaha County Register of Deeds').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 1, 'SDCL § 43-4-24'],
+      ['zoning-land-use', 1, 'SDCL § 11-3-12'],
+    ]);
+    expect(
+      powerRows(MINNEHAHA_COUNTY, 'Minnehaha County Register of Deeds').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([
+      ['property-tax-levy', 1, 'https://sdlegislature.gov/api/Statutes/43-4-24.html'],
+      ['zoning-land-use', 1, 'https://sdlegislature.gov/api/Statutes/11-3-12.html'],
+    ]);
+    expect(
+      entryOf(PENNINGTON_COUNTY, 'Pennington County Coroner').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+      ]),
+    ).toEqual([
+      ['jail-and-patrol', 1, 'SDCL § 23-14-1'],
+      ['jail-and-patrol', 1, 'SDCL § 7-12-6'],
+    ]);
+    expect(
+      powerRows(PENNINGTON_COUNTY, 'Pennington County Coroner').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([['jail-and-patrol', 1, 'https://sdlegislature.gov/api/Statutes/23-14-1.html']]);
     // The auditor's default election-rules-enforcement, which belongs to the State Board of
     // Elections and no section read gives the auditor, is not kept beside the statute rows.
     expect([...(defaults.get('county-clerk')?.keys() ?? [])]).toContain(

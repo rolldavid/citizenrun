@@ -42,6 +42,7 @@ import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts'
 import type { JobDefinition } from '../types.ts';
 import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
 import { enqueueNextRun } from './next-run.ts';
+import { removedItems } from './removed-items.ts';
 import {
   REPORT_HOLD_CHECK_SECONDS,
   deleteAllButHold,
@@ -235,28 +236,16 @@ async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean>
   return row?.emptied === true;
 }
 
-// True while J-legal.hold has a queued or running job on the user or their content: its snapshot
-// reads the account and its copies read the objects, so nothing is deleted under it.
+// True while J-legal.hold has a queued or running job on anything this deletion removes, the user's
+// or another person's: its snapshot reads the account and the text and its copies read the objects,
+// so nothing is deleted under it.
 async function legalHoldRunning(ctx: JobContext, userId: string): Promise<boolean> {
-  // index: posts_author, comments_author, conversation_members_user, messages_thread; the queue
-  // holds a few jobs. A conversation goes for both members, so the other one's messages count too.
+  // The queue holds a few of these jobs, and with none the items are not read.
   const [row] = await ctx.db.execute<{ running: boolean }>(
     sql`select exists (
           select 1 from pgboss.job j
           where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')
-            and (j.data ->> 'targetId')::uuid in (
-              select ${userId}::uuid
-              union all
-              select id from posts where author_id = ${userId}::uuid
-              union all
-              select pm.id from post_media pm join posts p on p.id = pm.post_id
-              where p.author_id = ${userId}::uuid
-              union all
-              select id from comments where author_id = ${userId}::uuid
-              union all
-              select m.id from conversation_members cm
-              join messages m on m.conversation_id = cm.conversation_id
-              where cm.user_id = ${userId}::uuid)) as running`,
+            and (j.data ->> 'targetId')::uuid in ${removedItems(userId)}) as running`,
     'objects',
   );
   return row?.running === true;

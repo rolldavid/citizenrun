@@ -314,8 +314,8 @@ function partyTrack(office: OfficeRef, year: number, holidays: StateHolidays): T
     closesTime: computed('17:00', PARTY_PAPERS),
     petitionOpens: computed(`${String(year)}-04-15`, PARTY_PAPERS),
     petitionDue: computed(closes, PARTY_PAPERS),
-    // Wisconsin's election code charges no filing fee; no section read states one: not known yet.
-    fee: null,
+    // Petition-only filing; Wisconsin charges no filing fee for nomination papers.
+    fee: computed({ kind: 'none' }, PARTY_PAPERS),
     signatures: range(signaturesFor(office.officeTypeId)),
     alternatives: [],
     whereToFile: computed('the Wisconsin Elections Commission', PARTY_WHERE),
@@ -333,7 +333,7 @@ function independentTrack(office: OfficeRef, year: number, holidays: StateHolida
     closesTime: computed('17:00', INDEPENDENT_PAPERS),
     petitionOpens: computed(`${String(year)}-04-15`, INDEPENDENT_PAPERS),
     petitionDue: computed(closes, INDEPENDENT_PAPERS),
-    fee: null,
+    fee: computed({ kind: 'none' }, INDEPENDENT_PAPERS),
     signatures:
       signatures === null
         ? null

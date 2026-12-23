@@ -195,7 +195,7 @@ describe('MN special-district rules', () => {
     });
     expect(dates(primary)).toEqual([['nonpartisan', '2026-05-19', '2026-06-02', '17:00']]);
     expect(primary[0]?.withdrawalDeadline?.value).toBe('2026-06-04');
-    expect(primary[0]?.fee).toBeNull();
+    expect(primary[0]?.fee?.value).toEqual({ kind: 'fixed', cents: 5000 });
     const general = tracksFor(THREE_RIVERS_DISTRICT_1, {
       date: '2026-11-03',
       kind: 'general',

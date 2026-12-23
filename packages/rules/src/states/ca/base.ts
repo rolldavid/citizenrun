@@ -618,7 +618,7 @@ function fee(office: OfficeRef): Computed<FeeRule> | null {
     }
     return null;
   }
-  if (office.jurisdictionKind === 'county') {
+  if (office.jurisdictionKind === 'county' || office.officeTypeId === 'trial-judge') {
     return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_COUNTY_OR_JUDICIAL);
   }
   return null;
@@ -634,7 +634,7 @@ function nominationSigners(office: OfficeRef): Computed<SignatureRule> | null {
   if (ONE_PERCENT_TYPES.has(office.officeTypeId)) {
     return computed({ kind: 'range', min: 40, max: 60 }, SIGNERS_DISTRICT);
   }
-  if (office.jurisdictionKind === 'county') {
+  if (office.jurisdictionKind === 'county' || office.officeTypeId === 'trial-judge') {
     return computed({ kind: 'range', min: 20, max: 40 }, SIGNERS_COUNTY);
   }
   return null;
@@ -761,6 +761,7 @@ function writeIn(office: OfficeRef, contest: ContestRef): TrackOut {
     ...emptyTrack('write_in', computed(daysBefore(contest.date, 14), WRITE_IN_WINDOW)),
     opensOn: computed(daysBefore(contest.date, 57), WRITE_IN_WINDOW),
     fee: office.jurisdictionKind !== 'city' ? computed({ kind: 'none' }, WRITE_IN_NO_FEE) : null,
+    signatures: nominationSigners(office),
     whereToFile: computed(
       'the elections official responsible for the conduct of the election',
       WRITE_IN_WINDOW,
@@ -783,6 +784,7 @@ function retentionTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   return {
     ...emptyTrack('nonpartisan', computed(closesOn, RETENTION_DECLARATION)),
     fee: fee(office),
+    signatures: computed({ kind: 'none' }, RETENTION_DECLARATION),
     whereToFile: computed('the Secretary of State', RETENTION_DECLARATION),
   };
 }

@@ -335,7 +335,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -391,7 +397,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -447,7 +459,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -503,7 +521,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -559,7 +583,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -615,7 +645,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -671,7 +707,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -727,7 +769,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -783,7 +831,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:
@@ -839,7 +893,13 @@ special_districts:
             source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
             quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
             citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
-        pay: null
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 6700
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+          quote: 'Members of the Board of Levee Commissioners, other than the president, shall receive per diem in the amount of Sixty-seven Dollars ($67.00) for each day, or fraction thereof, occupied with the discharge of official duties, for no more than thirty-six (36) days during any one (1) fiscal year.'
+          citation: 'Miss. Laws of 1922, ch. 170, § 2, as amended by 2002 S.B. 2542 (up to 36 days per fiscal year; excludes board president whose compensation is set by the board)'
         pay_range: null
         benefits: null
         eligibility:

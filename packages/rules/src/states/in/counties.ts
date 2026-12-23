@@ -9,6 +9,7 @@
 // The Indiana Code's own site draws its text by script, so each rule is cited to the Election
 // Division's publications that state it and name the section.
 import { cycleOf, inCycle } from '../../cycles.ts';
+import { IN_NO_FEE } from './statewide.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -241,7 +242,7 @@ function partyPrimaryTrack(office: OfficeRef, primary: IsoDate, holidays: StateH
     closesTime: divisionFiler ? null : computed(NOON, DECLARATION_WINDOW),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     signatures: divisionFiler
       ? computed({ kind: 'none' } as const, NO_DIVISION_PETITION)
       : computed({ kind: 'none' } as const, NO_PRIMARY_PETITION),
@@ -272,7 +273,7 @@ function independentTrack(
     closesTime: divisionFiler ? null : computed(NOON, PETITION_FILED),
     petitionOpens: computed(daysBefore(primary, DECLARATION_OPENS_DAYS), PETITION_FIRST_DAY),
     petitionDue: filingDay(onDay(year, '06-30'), PETITION_TO_REGISTRATION, holidays),
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     signatures: null,
     alternatives: [],
     whereToFile: divisionFiler
@@ -296,7 +297,7 @@ function writeInTrack(
     closesTime: divisionFiler ? null : computed(NOON, WRITE_IN_DEADLINE),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     signatures: computed({ kind: 'none' } as const, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: divisionFiler

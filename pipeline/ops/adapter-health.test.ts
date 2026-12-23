@@ -10,6 +10,7 @@ import {
   comparisonsFromCrawlReports,
   comparisonsFromResultRoutes,
   comparisonsFromStoredDirectories,
+  parseAdapterHealthInput,
   renderAdapterHealthMarkdown,
 } from './adapter-health.ts';
 import type { AdapterComparison } from './adapter-health.ts';
@@ -419,5 +420,89 @@ describe('adapter drift and failure auto-classifier', () => {
     expect(markdown).toContain('wi-ethics');
     expect(markdown).not.toContain('Pat Doe');
     expect(markdown).not.toContain('https://');
+  });
+
+  it('flags silent_zero_rows without prior baseline and failure_streak alerts', () => {
+    const report = classifyAdapterHealth([
+      {
+        current: {
+          sourceKey: 'ga-sos-roster',
+          state: 'GA',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 0,
+        },
+      },
+      {
+        current: {
+          sourceKey: 'fl-party-roster',
+          state: 'FL',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'error',
+          consecutiveFailures: 5,
+          rowCount: 0,
+        },
+      },
+    ]);
+
+    expect(report.summary.byCategory.silent_zero_rows).toBe(1);
+    expect(report.summary.byCategory.failure_streak).toBe(1);
+    const silent = report.issues.find((i) => i.category === 'silent_zero_rows');
+    expect(silent?.sourceKey).toBe('ga-sos-roster');
+    expect(silent?.severity).toBe('high');
+    expect(silent?.remediation).toBe('investigate-row-drop');
+
+    const streak = report.issues.find((i) => i.category === 'failure_streak');
+    expect(streak?.sourceKey).toBe('fl-party-roster');
+    expect(streak?.severity).toBe('critical');
+    expect(streak?.remediation).toBe('investigate-failure-streak');
+    expect(streak?.evidence['consecutiveFailures']).toBe(5);
+  });
+
+  it('normalizes array, comparison-object, and snapshot-pair JSON inputs cleanly', () => {
+    const fromArray = parseAdapterHealthInput([
+      {
+        current: {
+          sourceKey: 'tx-roster',
+          state: 'TX',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 0,
+        },
+      },
+    ]);
+    expect(fromArray.comparisons).toHaveLength(1);
+
+    const fromSnapshots = parseAdapterHealthInput({
+      snapshots: [
+        {
+          sourceKey: 'oh-roster',
+          state: 'OH',
+          lane: 'local',
+          observedOn: TODAY,
+          outcome: 'ok',
+          rowCount: 10,
+        },
+      ],
+      previousSnapshots: [
+        {
+          sourceKey: 'oh-roster',
+          state: 'OH',
+          lane: 'local',
+          observedOn: '2026-12-15',
+          outcome: 'ok',
+          rowCount: 100,
+        },
+      ],
+      thresholds: { rowDropRatioThreshold: 0.2 },
+    });
+    expect(fromSnapshots.comparisons).toHaveLength(1);
+    expect(fromSnapshots.comparisons[0]?.previous?.rowCount).toBe(100);
+    expect(fromSnapshots.thresholds.rowDropRatioThreshold).toBe(0.2);
+
+    expect(() => parseAdapterHealthInput({ invalid: true })).toThrow();
   });
 });

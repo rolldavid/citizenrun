@@ -236,6 +236,13 @@ describe('Hawaii counties family rules', () => {
     expect(council.fee?.value).toEqual({ kind: 'fixed', cents: 25_000 });
     expect(council.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
     expect(council.signatures?.citation.citation).toBe('HRS § 12-5(b)');
+    expect(council.alternatives).toHaveLength(1);
+    expect(council.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
+    expect(council.alternatives[0]?.signatures.value).toEqual({
+      kind: 'percent_of_registered',
+      percent: 0.5,
+    });
+    expect(council.alternatives[0]?.signatures.citation.citation).toBe('HRS § 12-6(f)');
     expect(council.petitionDue).toBeNull();
     // L 2025, c 194 rewrites § 12-6(a) from 1 January 2028; the first Tuesday of June 2030 is the 4th.
     const later = trackOf(KAUAI_COUNCIL, primaryOf(2030));

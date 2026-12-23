@@ -242,9 +242,7 @@ describe('Mississippi counties family rules', () => {
       trackOf(SHERIFF, { ...general, date: '2031-11-04' }, 'independent').fee?.citation.sourceUrl,
     ).toContain('billstatus');
   });
-  it("constables pay the surveyors' fee and have no petition count", () => {
-    // 23-15-297(1)(f) and (3)(e) name the constables; which district elects them (19-19-1) was not
-    // read, so 23-15-359(1)(f) or (g) is not given.
+  it("constables pay the surveyors' fee and file the 15-signer county district petition as independents", () => {
     const constable = { ...SHERIFF, templateKey: 'constables', officeTypeId: 'county-row-other' };
     const primary2027: ContestRef = { date: '2027-08-03', kind: 'primary', party: 'democratic' };
     const party = trackOf(constable, primary2027, 'party_primary');
@@ -255,8 +253,8 @@ describe('Mississippi counties family rules', () => {
     const independent = trackOf(constable, general2027, 'independent');
     expect(independent.closesOn.value).toBe('2027-02-01');
     expect(independent.fee?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(3)(e)');
-    expect(independent.signatures).toBeNull();
-    expect(independent.petitionDue).toBeNull();
+    expect(independent.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
+    expect(independent.petitionDue?.value).toBe('2027-02-01');
   });
 
   it('ids carry the family prefix', () => {
@@ -460,9 +458,10 @@ describe('Mississippi counties family rules', () => {
     const surveyor2023 = trackOf(surveyor, primary2023, 'party_primary').fee;
     expect(surveyor2023?.value).toEqual(hundred);
     expect(surveyor2023?.citation.quote).toContain('justice court judge');
-    // The commissioners pay none that a section names.
+    // County election commissioners qualify by petition with no qualifying fee.
     const commission = trackOf(COMMISSIONER_DISTRICT_2, general2027, 'nonpartisan');
-    expect(commission.fee).toBeNull();
+    expect(commission.fee?.value).toEqual({ kind: 'none' });
+    expect(commission.fee?.citation.citation).toBe('Miss. Code Ann. § 23-15-213(3)');
   });
 
   it('results are certified within ten days', () => {

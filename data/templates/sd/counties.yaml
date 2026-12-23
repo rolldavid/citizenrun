@@ -286,7 +286,17 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
           quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
           citation: 'SDCL 12-1-1.1'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/43-4-24.html'
+            quote: 'At the time any deed evidencing a transfer of title subject to the fee imposed by § 43-4-21 is offered for recordation, the register shall collect the fee based upon the value declared and shall indicate the amount of the fee on the face of the deed after recordation.'
+            citation: 'SDCL § 43-4-24'
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/11-3-12.html'
+            quote: 'When the plat or map shall have been made out, certified, acknowledged, and recorded as provided in this chapter, every donation or grant to the public, or any individual, religious society, corporation, or body politic, marked or noted as such on such plat or map, shall be deemed a sufficient conveyance to vest the fee simple title of all such parcel or parcels of land as are therein expressed,'
+            citation: 'SDCL § 11-3-12'
         pay:
           local: true
         pay_range: null
@@ -468,7 +478,17 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
           quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
           citation: 'SDCL 12-1-1.1'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/23-14-1.html'
+            quote: 'The coroner shall hold an inquest upon the dead bodies of such persons only as are supposed to have died by unlawful means.'
+            citation: 'SDCL § 23-14-1'
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-12-6.html'
+            quote: "If the sheriff is sued, the coroner shall serve the papers on the sheriff. The return on all papers served by the coroner has the same credit as the sheriff's return."
+            citation: 'SDCL § 7-12-6'
         pay:
           local: true
         pay_range: null
