@@ -83,7 +83,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/97B.8A.pdf'
         quote: '(a) Three public members, appointed by the governor, who are not members of the retirement system and who each have substantial institutional investment experience or substantial institutional financial experience.'
         citation: 'Iowa Code 97B.8A(4)(a)(1)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13000000
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf'
+      quote: '(1) Salary for the governor: $ 130,000'
+      citation: '2005 Iowa Acts, ch. 177, § 2(2)(a)(1) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)'
     pay_range: null
     benefits: null
     eligibility:
@@ -143,7 +149,13 @@ statewide:
       quote: 'the nomination of a person for the office of lieutenant governor for the general election in the year 1990 and each four years thereafter shall be held at the state convention of the political party.'
       citation: 'Iowa Code 43.123'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10321200
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf'
+      quote: '(2) Salary for the lieutenant governor: $ 103,212'
+      citation: '2005 Iowa Acts, ch. 177, § 2(2)(a)(2) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)'
     pay_range: null
     benefits: null
     eligibility:
@@ -222,7 +234,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/47.1.pdf'
         quote: 'The state commissioner of elections shall prescribe uniform election practices and procedures, shall prescribe the necessary forms required for the conduct of elections, shall assign a number to each proposed constitutional amendment and statewide public measure for identification purposes, and shall adopt rules pursuant to chapter 17A to carry out this section.'
         citation: 'Iowa Code 47.1(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10321200
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf'
+      quote: 'Salary for the secretary of state: $ 103,212'
+      citation: '2005 Iowa Acts, ch. 177, § 2(2)(e) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -281,7 +299,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/11.2.pdf'
         quote: 'In conjunction with the audit of the state board of regents required under this section, the auditor of state, in accordance with generally accepted auditing standards, shall perform audit testing on the state board of regents’ investments.'
         citation: 'Iowa Code § 11.2(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10321200
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf'
+      quote: 'Salary for the auditor of state: $ 103,212'
+      citation: '2005 Iowa Acts, ch. 177, § 2(2)(d) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -345,7 +369,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/12.8.pdf'
         quote: 'The treasurer of state, with the approval of the investment board of the Iowa public employees’ retirement system, may conduct a program of lending securities in the Iowa public employees’ retirement system portfolio.'
         citation: 'Iowa Code 12.8(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10321200
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf'
+      quote: 'Salary for the treasurer of state: $ 103,212'
+      citation: '2005 Iowa Acts, ch. 177, § 2(2)(f) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -395,7 +425,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/161A.4.pdf'
         quote: 'To render financial aid and assistance to soil and water conservation districts for the purpose of carrying out the policy stated in this chapter.'
         citation: 'Iowa Code 161A.4(2)(f)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10321200
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf'
+      quote: 'Salary for the secretary of agriculture: $ 103,212'
+      citation: '2005 Iowa Acts, ch. 177, § 2(2)(b) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -450,7 +486,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/91A.pdf'
         quote: 'the director shall request the attorney general to recover the assessed penalties in a civil action.'
         citation: 'Iowa Code 91A.12(5)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12366900
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/publications/iactc/81.1/CH0177.pdf'
+      quote: 'Salary for the attorney general: $ 123,669'
+      citation: '2005 Iowa Acts, ch. 177, § 2(2)(c) (effective July 1, 2005, and for subsequent fiscal years until otherwise provided by the general assembly)'
     pay_range: null
     benefits: null
     eligibility: []

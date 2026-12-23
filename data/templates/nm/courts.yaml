@@ -4454,7 +4454,8 @@ government_types:
             source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
             quote: 'A probate court is hereby established for each county, which shall be a court of record, and, until otherwise provided by law, shall have the same jurisdiction as heretofore exercised by the probate courts of New Mexico and shall also have jurisdiction to determine heirship with respect to real property in all proceedings for the administration of decedents'' estates.'
             citation: 'N.M. Const. art. VI, § 23'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

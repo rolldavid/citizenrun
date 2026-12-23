@@ -1933,7 +1933,8 @@ government_types:
             source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.470
             quote: The township trustee and ex officio treasurer of each township shall receive and pay over all moneys raised therein for defraying township expenses;
             citation: RSMo 65.470
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

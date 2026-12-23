@@ -627,7 +627,8 @@ government_types:
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
             quote: 'As a member of the board, may make motions and shall have a vote on all matters coming before the board'
             citation: 'Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

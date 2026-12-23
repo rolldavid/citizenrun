@@ -828,7 +828,8 @@ government_types:
             source_url: 'https://www.bsbmt.gov/127/Chief-Executive'
             quote: 'The Chief Executive is the elected leader of the executive branch of local government. The office functions as the CEO of the consolidated city-county, with responsibilities that include: Enforcing state and local laws within Butte-Silver Bow. Informing the Council of Commissioners about governmental affairs and recommending measures to improve operations. Appointing citizen boards and commissions to involve residents in governance. Calling special council meetings when urgent matters arise. Negotiating collective bargaining agreements with employee unions.'
             citation: 'Butte-Silver Bow, Chief Executive page'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -901,7 +902,8 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0040/part_0010/section_0010/0130-0040-0010-0010.html'
             quote: 'At least 30 days before the primary election in even-numbered years, the county governing body shall appoint three or more election judges for each precinct, one of whom must be designated chief judge.'
             citation: 'MCA 13-4-101'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

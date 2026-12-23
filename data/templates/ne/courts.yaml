@@ -2888,7 +2888,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=48-152'
         quote: "which court shall have authority to administer and enforce all of the provisions of the Nebraska Workers' Compensation Act"
         citation: 'Neb. Rev. Stat. 48-152'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 21446833
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=48-159'
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska, each judge of the Nebraska Workers'' Compensation Court shall receive an annual salary of ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court, payable in the same manner as the salaries of other state officers are paid.'
+      citation: 'Neb. Rev. Stat. § 48-159(1), 92.5% of the § 24-201.01 Supreme Court base of $231,857.65 effective July 1, 2026. Statutory annual rate rounded to the nearest cent, half up.'
     pay_range: null
     benefits: null
     eligibility:

@@ -2836,7 +2836,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.29.html'
             quote: 'All cases of forcible entry and detainer, forcible detainer, and unlawful detainer, may be tried before any one (1) judge of the court of general sessions of the county in which the acts are committed, who shall decide the particular case, and all questions of law and fact arising.'
             citation: 'Tenn. Code Ann. 29-18-107, Tennessee Code Annotated release 76 (2021)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2901,7 +2902,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.40.html'
             quote: 'the court of general sessions is vested with jurisdiction to try and determine and render final judgment in all misdemeanor cases brought before the court by warrant or information where the person charged with the misdemeanor enters a plea of guilty in writing or requests a trial upon the merits and expressly waives an indictment, presentment, grand jury investigation and jury trial. The waiver shall be in writing as provided in Rule 5 of the Tennessee Rules of Criminal Procedure. In such cases, the trial shall proceed before the court without the intervention of a jury, and the court shall enter judgment, and, as an incident thereto, may inflict punishment within the limits provided by law for the particular offense as the court may determine proper under the peculiar circumstances of the case.'
             citation: 'Tenn. Code Ann. 40-1-109, Tennessee Code Annotated release 76 (2021)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2971,7 +2973,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
             quote: 'The court of general sessions is vested with all of the jurisdiction and shall exercise the authority formerly conferred by law upon justices of the peace in civil and criminal cases, suits and actions.'
             citation: 'Tenn. Code Ann. § 16-15-501(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -3031,7 +3034,8 @@ government_types:
             source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.37.html'
             quote: 'The juvenile court has exclusive original jurisdiction of the following proceedings, which are governed by this part: Proceedings in which a child is alleged to be delinquent, unruly or dependent and neglected, or to have committed a juvenile traffic offense as defined in § 37-1-146;'
             citation: 'Tenn. Code Ann. § 37-1-103 (UniCourt TN Code r76)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

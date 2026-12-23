@@ -4778,7 +4778,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=54.24.080
             quote: 'The commission of each district which shall have revenue obligations outstanding shall have the power and shall be required to establish, maintain, and collect rates or charges for electric energy and water and other services'
             citation: 'RCW 54.24.080(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -5084,7 +5085,8 @@ special_districts:
             source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=53.36.020
             quote: 'A district may raise revenue by levy of an annual tax not to exceed forty-five cents per thousand dollars of assessed value against the assessed valuation of the taxable property in such port district for general port purposes'
             citation: 'RCW 53.36.020'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
