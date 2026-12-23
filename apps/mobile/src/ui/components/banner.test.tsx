@@ -276,7 +276,7 @@ describe('Banner', () => {
     // The shell holds the suspended banner, and the screen draws one of its own in its content.
     show(
       <ShellLayout
-        {...SHELL_STATES.signedOutHome}
+        {...SHELL_STATES.signedIn}
         breakpoint="compact"
         banner={<Banner {...STATES.suspended} />}
       >
@@ -294,7 +294,7 @@ describe('Banner', () => {
 
     // With no banner in the shell the screen's own stands.
     show(
-      <ShellLayout {...SHELL_STATES.signedOutHome} breakpoint="compact" banner={null}>
+      <ShellLayout {...SHELL_STATES.signedIn} breakpoint="compact" banner={null}>
         <Screen testID="probe.screen">
           <Banner {...STATES.paused} />
         </Screen>

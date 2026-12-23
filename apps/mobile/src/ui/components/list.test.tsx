@@ -1043,7 +1043,7 @@ describe('List', () => {
     flash.standIn = true;
     cleanup();
     renderWithProviders(
-      <ShellLayout {...SHELL_STATES.signedOutHome} active="home" breakpoint="compact">
+      <ShellLayout {...SHELL_STATES.signedIn} active="home" breakpoint="compact">
         <List<Row> {...STATES.anchoredBottom} />
       </ShellLayout>,
     );
@@ -1287,7 +1287,7 @@ describe('List', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
     const inShell = (active: 'home' | 'explore'): JSX.Element => (
-      <ShellLayout {...SHELL_STATES.signedOutHome} active={active} breakpoint="compact">
+      <ShellLayout {...SHELL_STATES.signedIn} active={active} breakpoint="compact">
         <List<Row> {...STATES.ready} />
       </ShellLayout>
     );

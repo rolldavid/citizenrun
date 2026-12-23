@@ -2,12 +2,14 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { useEffect } from 'react';
 import type { ComponentType, JSX, ReactElement } from 'react';
 import { View } from 'react-native';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
+import { ShortcutProvider, useShortcut } from '@/ui/shortcuts';
 import { color, size } from '@/ui/tokens';
 
 import { AppShell, ShellLayout, useShell } from './app-shell';
@@ -17,8 +19,16 @@ import { CompactShell } from './compact-shell';
 import { ExpandedShell } from './expanded-shell';
 import { MediumShell } from './medium-shell';
 import { subscribeReselect } from './reselect';
+import { useWindowTopInset } from './top-chrome';
 import { layoutFor, useBreakpoint } from './use-breakpoint';
+import { ACCOUNT, UNKNOWN_VIEWER, VISITOR } from './viewer.fixtures';
 
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
 vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
@@ -31,7 +41,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-const STATE_NAMES = ['signedOutHome', 'signedInUnread', 'noActive', 'bare'] as const;
+const STATE_NAMES = ['signedOut', 'signedIn', 'signedInUnread', 'noActive', 'bare'] as const;
 
 const SHELLS: readonly { name: string; Shell: ComponentType<AppShellProps> }[] = [
   { name: 'AppShell', Shell: AppShell },
@@ -64,13 +74,13 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   renderWithProviders(element, options);
 }
 
-/** Renders C-AppShell around the placeholder, signed out on Home unless a prop says otherwise. */
+/** Renders C-AppShell around the placeholder, signed in on Home unless a prop says otherwise. */
 function drawShell(
   props: Partial<AppShellProps> = {},
   options: RenderWithProvidersOptions = {},
 ): void {
   draw(
-    <AppShell {...STATES.signedOutHome} {...props}>
+    <AppShell {...STATES.signedIn} {...props}>
       {props.children ?? content}
     </AppShell>,
     options,
@@ -86,7 +96,7 @@ function focusables(): HTMLElement[] {
   ].filter((element) => element.tabIndex >= 0);
 }
 
-/** The press targets of the rail, in the order they are drawn. */
+/** The rows of the rail, in the order they are drawn: the destinations, then Settings at its foot. */
 function railItems(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('[data-testid^="shell.rail-"]')];
 }
@@ -150,21 +160,20 @@ describe('AppShell', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the four states', () => {
+  it('the fixtures hold the five states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
-    expect(STATES.signedOutHome).toMatchObject({
+    expect(STATES.signedIn).toMatchObject({
       mode: 'app',
       active: 'home',
       unread: { messages: 0, activity: 0 },
-      place: null,
+      viewer: ACCOUNT,
       topBar: null,
       banner: null,
-      signedIn: false,
     });
+    expect(STATES.signedOut).toMatchObject({ mode: 'app', active: 'explore', viewer: VISITOR });
     expect(STATES.signedInUnread).toMatchObject({
-      signedIn: true,
+      viewer: ACCOUNT,
       unread: { messages: 3, activity: 12 },
-      place: { name: 'Wren County', districtCount: 14, officeCount: 38 },
     });
     expect(STATES.noActive.active).toBeNull();
     expect(STATES.bare.mode).toBe('bare');
@@ -198,38 +207,133 @@ describe('AppShell', () => {
     setViewport(...MEDIUM);
     drawShell(signedIn);
     const icons = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(icons).getAllByRole('link')).toHaveLength(5);
-    expect(within(icons).getAllByRole('button')).toHaveLength(1);
+    expect(within(icons).getAllByRole('link')).toHaveLength(6);
+    // Search, Post and the account menu.
+    expect(within(icons).getAllByRole('button')).toHaveLength(3);
     expect(railItems().every((item) => icons.contains(item))).toBe(true);
-    expect(railItems()).toHaveLength(6);
+    expect(railItems()).toHaveLength(8);
     // Icons alone: the item is named for a screen reader and shows no word.
     expect(within(icons).queryByText('Home')).toBeNull();
 
     setViewport(...EXPANDED);
     drawShell(signedIn);
     const labeled = screen.getByRole('navigation', { name: 'Main' });
-    expect(railItems()).toHaveLength(6);
+    expect(railItems()).toHaveLength(8);
     expect(within(labeled).getByText('Home')).toBeDefined();
   });
 
-  it('shows the rail foot only at expanded and only with a place', () => {
-    const place = { name: 'Wren County', districtCount: 14, officeCount: 38 };
-    setViewport(...EXPANDED);
-    drawShell({ ...STATES.signedInUnread, place });
-    const rail = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(rail).getByText('14 districts')).toBeDefined();
-    expect(within(rail).getByText('38 offices')).toBeDefined();
-    expect(within(rail).getByText('Wren County')).toBeDefined();
+  it('ends the rail in the settings and the person, in both forms', () => {
+    for (const [width, height] of [MEDIUM, EXPANDED]) {
+      setViewport(width, height);
+      drawShell();
+      const rail = screen.getByRole('navigation', { name: 'Main' });
+      expect(within(rail).getByRole('link', { name: 'Settings' })).toBeDefined();
+      expect(rail.contains(screen.getByTestId('shell.account'))).toBe(true);
+      // Until the person's own record has loaded, the settings stand there alone.
+      drawShell({ viewer: { ...ACCOUNT, account: null } });
+      expect(screen.getByRole('link', { name: 'Settings' })).toBeDefined();
+      expect(screen.queryByTestId('shell.account')).toBeNull();
+    }
+  });
 
-    drawShell({ ...STATES.signedInUnread, place: null });
-    expect(screen.queryByText('14 districts')).toBeNull();
-    expect(screen.queryByText('Wren County')).toBeNull();
+  it('gives a visitor a bar on a phone and the rail beside wider windows', () => {
+    const onSignUp = vi.fn();
+    const onLogIn = vi.fn();
+    const viewer = { ...VISITOR, onSignUp, onLogIn };
+    setViewport(...COMPACT);
+    drawShell({ ...STATES.signedOut, viewer });
+    const bar = screen.getByTestId('shell.visitor-bar');
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBe(bar);
+    // The bar is above the content, not inside it.
+    expect(screen.getByRole('main').contains(bar)).toBe(false);
+    fireEvent.click(screen.getByTestId('shell.visitor-sign-up'));
+    fireEvent.click(screen.getByTestId('shell.visitor-log-in'));
+    expect(onSignUp).toHaveBeenCalledTimes(1);
+    expect(onLogIn).toHaveBeenCalledTimes(1);
 
-    // The icons rail has no foot, whatever the place.
-    setViewport(...MEDIUM);
-    drawShell({ ...STATES.signedInUnread, place });
-    expect(screen.queryByText('14 districts')).toBeNull();
-    expect(screen.queryByText('Wren County')).toBeNull();
+    for (const [width, height] of [MEDIUM, EXPANDED]) {
+      setViewport(width, height);
+      drawShell({ ...STATES.signedOut, viewer });
+      expect(screen.queryByTestId('shell.visitor-bar')).toBeNull();
+      expect(screen.getByTestId('shell.rail-sign-up')).toBeDefined();
+    }
+
+    // With no chrome there is no bar, and an account never has one.
+    setViewport(...COMPACT);
+    drawShell({ ...STATES.signedOut, viewer, mode: 'bare', active: null });
+    expect(screen.queryByTestId('shell.visitor-bar')).toBeNull();
+    for (const other of [ACCOUNT, UNKNOWN_VIEWER]) {
+      drawShell({ viewer: other });
+      expect(screen.queryByTestId('shell.visitor-bar')).toBeNull();
+    }
+  });
+
+  it("a visitor's bar takes its height and the room of the status bar from the screens", () => {
+    function InsetProbe(): JSX.Element {
+      const { top } = useSafeAreaInsets();
+      return (
+        <Text role="body" testID="probe.insets">
+          {`${String(top)} ${String(useWindowTopInset())}`}
+        </Text>
+      );
+    }
+    const inset = (viewer: AppShellProps['viewer']): void => {
+      cleanup();
+      renderWithProviders(
+        <SafeAreaInsetsContext.Provider value={{ top: 44, right: 0, bottom: 0, left: 0 }}>
+          <AppShell {...STATES.signedOut} viewer={viewer}>
+            <InsetProbe />
+            <CanvasProbe />
+          </AppShell>
+        </SafeAreaInsetsContext.Provider>,
+      );
+    };
+    const [width, height] = COMPACT;
+    setViewport(width, height);
+    const under = (topBarHeight: number): string =>
+      String(layoutFor({ width, height, fontScale: 1, topBarHeight }).freeHeight);
+    inset(VISITOR);
+    // What is drawn over the whole window still reads the window's own inset.
+    expect(screen.getByTestId('probe.insets').textContent).toBe('0 44');
+    expect(screen.getByTestId('probe.canvas').textContent).toBe(under(size.visitorBar));
+    inset(ACCOUNT);
+    expect(screen.getByTestId('probe.insets').textContent).toBe('44 44');
+    expect(screen.getByTestId('probe.canvas').textContent).toBe(under(0));
+  });
+
+  it('never remounts its children when a visitor signs up', () => {
+    const onMount = vi.fn();
+    setViewport(...COMPACT);
+    cleanup();
+    const shell = (viewer: AppShellProps['viewer']): ReactElement => (
+      <AppShell {...STATES.signedOut} viewer={viewer}>
+        <Mounted onMount={onMount} />
+      </AppShell>
+    );
+    const view = renderWithProviders(shell(UNKNOWN_VIEWER));
+    view.rerender(shell(VISITOR));
+    view.rerender(shell(ACCOUNT));
+    expect(onMount).toHaveBeenCalledTimes(1);
+  });
+
+  it('Search in the rail does what the / key does', () => {
+    const onSlash = vi.fn();
+    function Shortcut(): JSX.Element {
+      useShortcut({ key: '/', description: 'Search', handler: onSlash });
+      return content;
+    }
+    for (const [width, height] of [MEDIUM, EXPANDED]) {
+      setViewport(width, height);
+      draw(
+        <ShortcutProvider subscribeKeyDown={() => () => undefined}>
+          <AppShell {...STATES.signedIn}>
+            <Shortcut />
+          </AppShell>
+        </ShortcutProvider>,
+      );
+      fireEvent.click(screen.getByTestId('shell.rail-search'));
+    }
+    expect(onSlash).toHaveBeenCalledTimes(2);
   });
 
   it('marks the active item', () => {
@@ -432,16 +536,16 @@ describe('AppShell', () => {
 
   it('the named layouts ignore the window', () => {
     setViewport(...EXPANDED);
-    draw(<CompactShell {...STATES.signedOutHome}>{content}</CompactShell>);
+    draw(<CompactShell {...STATES.signedIn}>{content}</CompactShell>);
     expect(screen.queryByTestId('shell.rail')).toBeNull();
 
     setViewport(...COMPACT);
-    draw(<MediumShell {...STATES.signedOutHome}>{content}</MediumShell>);
+    draw(<MediumShell {...STATES.signedIn}>{content}</MediumShell>);
     const icons = screen.getByTestId('shell.rail');
     expect(icons.style.width).toBe(`${String(size.railIcon)}px`);
     expect(within(icons).queryByText('Home')).toBeNull();
 
-    draw(<ExpandedShell {...STATES.signedOutHome}>{content}</ExpandedShell>);
+    draw(<ExpandedShell {...STATES.signedIn}>{content}</ExpandedShell>);
     const labeled = screen.getByTestId('shell.rail');
     expect(labeled.style.width).toBe(`${String(size.rail)}px`);
     expect(within(labeled).getByText('Home')).toBeDefined();
@@ -482,17 +586,17 @@ describe('AppShell', () => {
     setViewport(...EXPANDED);
     cleanup();
     const view = renderWithProviders(
-      <AppShell {...STATES.signedOutHome} topBar={null}>
+      <AppShell {...STATES.signedIn} topBar={null}>
         <Mounted onMount={onMount} />
       </AppShell>,
     );
     view.rerender(
-      <AppShell {...STATES.signedOutHome} topBar={<View />}>
+      <AppShell {...STATES.signedIn} topBar={<View />}>
         <Mounted onMount={onMount} />
       </AppShell>,
     );
     view.rerender(
-      <AppShell {...STATES.signedOutHome} topBar={null}>
+      <AppShell {...STATES.signedIn} topBar={null}>
         <Mounted onMount={onMount} />
       </AppShell>,
     );
@@ -503,7 +607,7 @@ describe('AppShell', () => {
     for (const breakpoint of ['compact', 'medium', 'expanded'] as const) {
       const onMount = vi.fn();
       const shell = (mode: AppShellProps['mode']): ReactElement => (
-        <ShellLayout {...STATES.signedOutHome} mode={mode} breakpoint={breakpoint}>
+        <ShellLayout {...STATES.signedIn} mode={mode} breakpoint={breakpoint}>
           <Mounted onMount={onMount} />
         </ShellLayout>
       );
@@ -535,7 +639,7 @@ describe('AppShell', () => {
   it('a shell that starts bare marks its slot when it turns to app mode', () => {
     const onMount = vi.fn();
     const shell = (mode: AppShellProps['mode']): ReactElement => (
-      <ShellLayout {...STATES.signedOutHome} mode={mode} breakpoint="expanded">
+      <ShellLayout {...STATES.signedIn} mode={mode} breakpoint="expanded">
         <Mounted onMount={onMount} />
       </ShellLayout>
     );
@@ -556,7 +660,7 @@ describe('AppShell', () => {
   it("stands the rail at the window's left edge, with no cap on what is beside it", () => {
     for (const breakpoint of ['medium', 'expanded'] as const) {
       draw(
-        <ShellLayout {...STATES.signedOutHome} breakpoint={breakpoint}>
+        <ShellLayout {...STATES.signedIn} breakpoint={breakpoint}>
           {content}
         </ShellLayout>,
       );
@@ -576,11 +680,14 @@ describe('AppShell', () => {
     expect(names).toEqual([
       'Skip to content',
       'Home',
+      'Search',
       'Explore',
       'Post',
       'Activity, 12 unread',
       'Messages, 3 unread',
       'Profile',
+      'Settings',
+      'Carol Wynn, account menu',
     ]);
     for (const element of focusables()) {
       expect(['link', 'button'], element.getAttribute('aria-label') ?? '').toContain(
@@ -596,11 +703,14 @@ describe('AppShell', () => {
     expect(ids).toEqual([
       'shell.skip-link',
       'shell.rail-home',
+      'shell.rail-search',
       'shell.rail-explore',
       'shell.rail-post',
       'shell.rail-activity',
       'shell.rail-messages',
       'shell.rail-profile',
+      'shell.rail-settings',
+      'shell.account',
     ]);
     for (const id of ids) {
       expect(id).toMatch(TEST_ID);
@@ -625,7 +735,7 @@ describe('AppShell', () => {
       [...moving.querySelectorAll<HTMLElement>('*')].map((part) => part.style.transform),
     ).toContain(MOVED);
     fireEvent.keyUp(moving, { key: 'Enter' });
-    expect(railItems()).toHaveLength(6);
+    expect(railItems()).toHaveLength(8);
     for (const part of screen.getByTestId('shell.rail').querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
     }
