@@ -457,6 +457,45 @@ async function scrollToNewFilingCard(page: Page): Promise<void> {
   throw new Error('no new-filing card in the seeded feed');
 }
 
+/** The post page's address: the seeded post, which a stack without it has no page for. */
+function seededPostPath(): string {
+  const { postOfSeed02 } = readSeedFacts();
+  if (postOfSeed02 === undefined) {
+    throw new Error('The seed facts name no post');
+  }
+  return `/p/${postOfSeed02}`;
+}
+
+/**
+ * A public page as its server wrote it: the app's script is withheld, so the summary it would take
+ * over stays on screen. The entry's own path stands in for the page's real one, which is read from
+ * the seed facts only when the capture runs. A person nobody has claimed yet has no page of theirs:
+ * the capture then shows the not-found page.
+ */
+function heroEntry(
+  id: string,
+  kind: 'office' | 'candidate' | 'user' | 'post',
+  realPath: () => string,
+): ScreenEntry {
+  const stand = `/__hero/${kind}`;
+  return {
+    id,
+    path: stand,
+    auth: 'none',
+    prepare: async (page) => {
+      await page.route('**/_expo/static/js/**', (route) => route.abort());
+      await page.route(`**${stand}`, async (route) => {
+        const url = new URL(realPath(), route.request().url()).toString();
+        const response = await route.fetch({ url });
+        await route.fulfill({ response });
+      });
+      if (page.url().endsWith(stand)) {
+        await page.reload({ waitUntil: 'networkidle' });
+      }
+    },
+  };
+}
+
 export const SCREENS: ScreenEntry[] = [
   // The whole gallery, at either text size, is taller than one capture takes at every viewport, so
   // it has no entry of its own: the design review captures it one section at a time, in the
@@ -6623,6 +6662,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-actions-record-actions-ready-x130',
+    path: '/dev/screens/c-slug-record-actions/recordActionsReady?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-issue-record-issue-directed-x130',
     path: '/dev/screens/c-slug-record-issue/recordIssueDirected?textScale=1.3',
     auth: 'none',
@@ -7819,6 +7863,23 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'legal-privacy', path: '/privacy', auth: 'none' },
   { id: 'legal-terms', path: '/terms', auth: 'none' },
   { id: 'legal-content-policy', path: '/content-policy', auth: 'none' },
+  // The other pages the server writes, in the order their footer lists them.
+  { id: 'doc-child-safety', path: '/child-safety', auth: 'none' },
+  { id: 'doc-delete-account', path: '/delete-account', auth: 'none' },
+  { id: 'doc-dmca', path: '/dmca', auth: 'none' },
+  { id: 'doc-support', path: '/support', auth: 'none' },
+  { id: 'doc-report-intimate-image', path: '/report-intimate-image', auth: 'none' },
+  { id: 'doc-credits', path: '/credits', auth: 'none' },
+  { id: 'doc-unsubscribe-invalid', path: '/unsubscribe?token=invalid', auth: 'none' },
+  // The public pages' summaries, as a visitor sees them before the app takes over.
+  heroEntry('public-hero-office', 'office', () => `/office/${readSeedFacts().officeWithDeadline}`),
+  heroEntry(
+    'public-hero-candidate',
+    'candidate',
+    () => `/c/${readSeedFacts().claimedPerson ?? 'null'}`,
+  ),
+  heroEntry('public-hero-user', 'user', () => '/u/seed_user_02'),
+  heroEntry('public-hero-post', 'post', seededPostPath),
   // The landing page a visitor with no session sees on the web.
   { id: 'landing-landing-sample', path: '/dev/screens/landing/landingSample', auth: 'none' },
   { id: 'landing-landing-no-sample', path: '/dev/screens/landing/landingNoSample', auth: 'none' },
