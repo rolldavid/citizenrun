@@ -61,9 +61,9 @@ party_committee:
       powers:
         - power: 'party-nominations'
           relevance: 3
-          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
-          quote: 'may be filled by a caucus of eligible precinct committeemen or may be filled by direct appointment by the county chair or county central committee'
-          citation: 'Indiana Election Division, 2026 Election Administrators Manual (IC 3-13-1)'
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/3'
+          quote: 'a candidate vacancy for a local office shall be filled by either of the following: (1) A caucus comprised of the precinct committeemen who are eligible to participate under section 10 of this chapter.'
+          citation: 'IC 3-13-1-6(b)(1)'
       pay: null
       pay_range: null
       benefits: null
@@ -110,9 +110,9 @@ party_committee:
       powers:
         - power: 'party-nominations'
           relevance: 3
-          source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
-          quote: 'may be filled by a caucus of eligible precinct committeemen or may be filled by direct appointment by the county chair or county central committee'
-          citation: 'Indiana Election Division, 2026 Election Administrators Manual (IC 3-13-1)'
+          source_url: 'https://iga.in.gov/laws/2026/ic/titles/3'
+          quote: 'a candidate vacancy for a local office shall be filled by either of the following: (1) A caucus comprised of the precinct committeemen who are eligible to participate under section 10 of this chapter.'
+          citation: 'IC 3-13-1-6(b)(1)'
       pay: null
       pay_range: null
       benefits: null

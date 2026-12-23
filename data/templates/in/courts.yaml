@@ -14737,7 +14737,12 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'Candidates for a judicial office from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
       citation: '2026 Indiana Candidate Guide, Judicial Offices (IC 3-8-2-5)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://iga.in.gov/laws/2026/ic/titles/33'
+        quote: 'All probate courts have: (1) original and concurrent jurisdiction in all civil cases and in all criminal cases;'
+        citation: 'IC 33-31-1-9'
     pay:
       kind: 'salary'
       amount_cents: 18351300

@@ -1393,7 +1393,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
             quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
             citation: 'RSMo 79.230'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1437,7 +1438,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
             quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
             citation: 'RSMo 79.230'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1481,7 +1483,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
             quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
             citation: 'RSMo 79.230'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1525,7 +1528,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.230'
             quote: 'The mayor, with the consent and approval of the majority of the members of the board of aldermen, shall have power to appoint a treasurer, city attorney, city assessor, street commissioner and night watchman, and such other officers as he may be authorized by ordinance to appoint'
             citation: 'RSMo 79.230'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1574,7 +1578,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
             quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
             citation: 'RSMo 79.410'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1623,7 +1628,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
             quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
             citation: 'RSMo 79.410'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1672,7 +1678,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
             quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
             citation: 'RSMo 79.410'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1721,7 +1728,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=79.410'
             quote: 'The board of aldermen may prohibit and prevent all encroachments into and upon sidewalks, streets, avenues, alleys and other public places of the city, and may provide for the removal of obstructions from the sidewalks, curbstones, gutters and crosswalks'
             citation: 'RSMo 79.410'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1760,7 +1768,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
             quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
             citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1799,7 +1808,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
             quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
             citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1838,7 +1848,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
             quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
             citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -1877,7 +1888,8 @@ government_types:
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=85.610'
             quote: 'The marshal in cities of the fourth class shall be chief of police, and shall have power at all times to make or order an arrest, with proper process, for any offense against the laws of the city or of the state, and to keep the offender in the city prison or other proper place to prevent his escape until a trial can be had before the proper officer'
             citation: 'RSMo 85.610 (elected marshal under RSMo 79.050 and 77.370)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

@@ -84,7 +84,7 @@ statewide:
       amount_cents: 19795000
       period: 'year'
       source_url: 'https://le.utah.gov/Session/2026/bills/enrolled/SB0008.pdf#page=71'
-      quote: 'The Legislature intends that the Governor''s 2405 salary for the fiscal year beginning July 1, 2026, and 2406 ending June 30, 2027, shall be $197,950.'
+      quote: "The Legislature intends that the Governor's 2405 salary for the fiscal year beginning July 1, 2026, and 2406 ending June 30, 2027, shall be $197,950."
       citation: 'Utah S.B. 8 (2026), item 224, lines 2404–2406. Annual Governor salary for July 1, 2026 through June 30, 2027.'
     pay_range: null
     benefits: null
@@ -165,7 +165,7 @@ statewide:
       amount_cents: 17815000
       period: 'year'
       source_url: 'https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html'
-      quote: 'Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor''s salary; (ii) attorney general: 95% of the governor''s salary; (iii) state auditor: 90% of the governor''s salary; and (iv) state treasurer: 90% of the governor''s salary.'
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
       citation: 'Utah Code § 67-22-1(1)(b)(i) (90% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
     pay_range: null
     benefits: null
@@ -246,7 +246,7 @@ statewide:
       amount_cents: 18805000
       period: 'year'
       source_url: 'https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html'
-      quote: 'Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor''s salary; (ii) attorney general: 95% of the governor''s salary; (iii) state auditor: 90% of the governor''s salary; and (iv) state treasurer: 90% of the governor''s salary.'
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
       citation: 'Utah Code § 67-22-1(1)(b)(ii) (95% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
     pay_range: null
     benefits: null
@@ -332,7 +332,7 @@ statewide:
       amount_cents: 17815000
       period: 'year'
       source_url: 'https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html'
-      quote: 'Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor''s salary; (ii) attorney general: 95% of the governor''s salary; (iii) state auditor: 90% of the governor''s salary; and (iv) state treasurer: 90% of the governor''s salary.'
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
       citation: 'Utah Code § 67-22-1(1)(b)(iii) (90% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
     pay_range: null
     benefits: null
@@ -413,7 +413,7 @@ statewide:
       amount_cents: 17815000
       period: 'year'
       source_url: 'https://le.utah.gov/xcode/Title67/Chapter22/C67-22-S1_2026050620260701.html'
-      quote: 'Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor''s salary; (ii) attorney general: 95% of the governor''s salary; (iii) state auditor: 90% of the governor''s salary; and (iv) state treasurer: 90% of the governor''s salary.'
+      quote: "Constitutional office salaries shall be based on the following percentages of the salary of the governor: (i) lieutenant governor: 90% of the governor's salary; (ii) attorney general: 95% of the governor's salary; (iii) state auditor: 90% of the governor's salary; and (iv) state treasurer: 90% of the governor's salary."
       citation: 'Utah Code § 67-22-1(1)(b)(iv) (90% of FY 2027 Governor salary $197,950, rounded to the nearest $50 under S.B. 8 (2026), item 224)'
     pay_range: null
     benefits: null
