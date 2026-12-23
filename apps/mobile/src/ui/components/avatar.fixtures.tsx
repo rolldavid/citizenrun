@@ -10,6 +10,9 @@ export const STATES = {
   md: { size: 'md', image: null, name: 'Carol Wynn', handle: 'carol_wynn' },
   lg: { size: 'lg', image: null, name: 'Carol Wynn', handle: 'carol_wynn' },
   xl: { size: 'xl', image: null, name: 'Carol Wynn', handle: 'carol_wynn' },
+  // The one avatar at the top of a profile and of a candidate's page.
+  profile: { size: 'profile', image: null, name: 'Carol Wynn', handle: 'carol_wynn' },
+  candidate: { size: 'candidate', image: null, name: 'Carol Wynn', handle: null },
   oneWord: { size: 'lg', image: null, name: 'Alder', handle: null },
   handleOnly: { size: 'lg', image: null, name: null, handle: 'dana_okafor' },
   empty: { size: 'lg', image: null, name: null, handle: null },

@@ -1655,7 +1655,7 @@ const GRID_NOTE: ViewStyle = { marginTop: space.x2 };
 const MAP_SHEET_STATES: Readonly<Record<string, MapSheetProps>> = mapSheetFixtures.STATES;
 // The results column the panel stands in beside the map, with room for its shadow.
 const MAP_SHEET_PANEL: ViewStyle = {
-  width: size.exploreResults,
+  width: size.exploreResults.two,
   maxWidth: '100%',
   margin: space.x3,
 };
@@ -1696,7 +1696,7 @@ const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set([
   'photoNoBlurhash',
   'photosLoading',
 ]);
-const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults, maxWidth: '100%' };
+const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults.two, maxWidth: '100%' };
 const GRID_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
 /** The 4:5 shape of a grid cell, as its height over its width. */
 const CELL_HEIGHT_SHARE = 5 / 4;
@@ -1767,7 +1767,7 @@ function MediaGridSpecimen({
   const theme = useTheme();
   const [room, setRoom] = useState<number | null>(null);
   const inColumn = IN_RESULTS_COLUMN.has(state);
-  const width = room === null ? null : inColumn ? Math.min(room, size.exploreResults) : room;
+  const width = room === null ? null : inColumn ? Math.min(room, size.exploreResults.two) : room;
   return (
     <View
       style={GRID_SPECIMEN}
@@ -2227,7 +2227,7 @@ function ReportSheetSpecimen({
 function WindowFrame({ width, children }: { width: number; children: ReactNode }): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
-  const column = Math.min(layout.width, size.contentMax) - layout.gutter * 2;
+  const column = Math.min(layout.width, size.landingMax.wide) - layout.gutter * 2;
   const fits = column >= width + rule.hairline * 2;
   return (
     <View
@@ -3206,7 +3206,7 @@ function GalleryPage({
         contentContainerStyle={{
           alignSelf: 'center',
           width: '100%',
-          maxWidth: size.contentMax,
+          maxWidth: size.landingMax.wide,
           paddingHorizontal: layout.gutter,
           paddingTop: space.x6,
           paddingBottom: space.x12,

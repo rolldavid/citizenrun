@@ -8,13 +8,13 @@ import { averageColor } from '@/ui/blurhash-color';
 import { motion, usePressMotion, useReducedMotion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 import { HeroSourceView, useHeroSource } from '@/ui/transition';
 
 import { List } from './list';
 import type { ListProps } from './list';
 import { ListEdgeRoom } from './list-side-room';
-import { mediaGridLayout } from './media-grid-layout';
+import { mediaGridLayout, squareCorners } from './media-grid-layout';
 import { Pressable } from './pressable';
 import { SharedItemCard } from './shared-item-card';
 import type { SharedItemCardProps } from './shared-item-card';
@@ -28,9 +28,12 @@ type CanvasCell = {
   canvas: ReactElement<{ width: number }>;
   altText: string;
   href: string;
-  /** The row card drawn in its place where a cell is under size.canvasMinCell. */
+  /** The row card drawn in its place where a tile is under size.canvasMinCell; a square draws none. */
   row: SharedItemCardProps;
 };
+
+/** A cell that holds a post's first slide: a canvas with no row card, so it is a cell at every width. */
+type SlideCell = Omit<CanvasCell, 'kind' | 'row'> & { kind: 'slide' };
 
 /** A cell that holds a post's photo, or a video's poster: the picture, its alt text and its address. */
 type PhotoCell = {
@@ -42,9 +45,16 @@ type PhotoCell = {
 };
 
 export type MediaGridProps = {
-  columns: 2 | 3;
-  gap: 'pip' | 'x2';
-  cells: readonly (CanvasCell | PhotoCell)[];
+  /**
+   * Default 'tiles': rounded 4:5 cells, each by itself. 'squares': square cells that stand close
+   * together as one shape, rounded at its outer corners from medium up and edge to edge on a phone.
+   */
+  form?: 'tiles' | 'squares';
+  /** 'squares' is three unless told otherwise. */
+  columns?: 2 | 3 | 4 | 5;
+  /** Of 'tiles'. Default 'x2'. */
+  gap?: 'pip' | 'x2';
+  cells: readonly (CanvasCell | SlideCell | PhotoCell)[];
 } & Pick<
   ListProps<unknown>,
   | 'status'
@@ -59,11 +69,14 @@ export type MediaGridProps = {
 >;
 
 /** One item of the grid's list: a canvas cell, drawn as its canvas or as its row card, or a photo cell. */
-type GridItem = { type: 'canvas' | 'row'; cell: CanvasCell } | { type: 'photo'; cell: PhotoCell };
+type GridItem =
+  | { type: 'canvas'; cell: CanvasCell | SlideCell }
+  | { type: 'row'; cell: CanvasCell }
+  | { type: 'photo'; cell: PhotoCell };
 
 /** The rows of skeletons the grid draws while it loads. */
 const LOADING_ROWS = 3;
-/** 4:5, the shape of every cell. */
+/** 4:5, the shape of a tile and of every canvas. */
 const CELL_RATIO = 4 / 5;
 /** The room a focus ring takes outside the control it is drawn round. */
 const RING_ROOM = rule.focus + rule.focusGap;
@@ -77,15 +90,19 @@ const OUTLINE: ViewStyle = {
   bottom: 0,
   left: 0,
   borderWidth: rule.tab,
-  borderRadius: radius.row,
   // The outline never takes a press from the cell under it.
   pointerEvents: 'none',
 };
-const CELL: ViewStyle = { aspectRatio: CELL_RATIO, borderRadius: radius.row, overflow: 'hidden' };
+// A canvas is 4:5, so a square shows the middle of it.
+const CELL: ViewStyle = { overflow: 'hidden', justifyContent: 'center' };
 /** The link's place: over the whole canvas. */
 const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
-/** The link's own box, as wide and as high as the cell. */
-const COVER: ViewStyle = { aspectRatio: CELL_RATIO };
+/** How one cell is drawn: its shape, its corners, and the corner its focus ring follows. */
+type CellShape = {
+  box: Pick<ViewStyle, 'width' | 'aspectRatio'>;
+  corners: ViewStyle;
+  ring: number;
+};
 // Typed by what it holds: the same box is the style of a view and of an image.
 const PHOTO = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 
@@ -120,10 +137,12 @@ function PressedReport({
 function CanvasCellView({
   cell,
   width,
+  shape,
   testID,
 }: {
-  cell: CanvasCell;
+  cell: CanvasCell | SlideCell;
   width: number;
+  shape: CellShape;
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
@@ -133,7 +152,7 @@ function CanvasCellView({
     <Animated.View style={[{ width }, press.style]}>
       {/* The canvas reaches no screen reader: the link over it says its alt text. */}
       <View
-        style={[CELL, { width }]}
+        style={[CELL, shape.box, shape.corners]}
         aria-hidden={true}
         accessibilityElementsHidden={true}
         importantForAccessibility="no-hide-descendants"
@@ -149,14 +168,14 @@ function CanvasCellView({
           hover="none"
           // MO-press moves the whole cell, above; the link's own box stays still over it.
           feedback="none"
-          radius={radius.row}
+          radius={shape.ring}
           testID={testID}
         >
           {({ pressed: down, hovered, focused }) => (
-            <View style={[COVER, { width }]}>
+            <View style={shape.box}>
               <PressedReport pressed={down} onPressed={setPressed} />
               {hovered || focused ? (
-                <View style={[OUTLINE, { borderColor: theme.color.rule }]} />
+                <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
               ) : null}
             </View>
           )}
@@ -177,11 +196,11 @@ function CanvasCellView({
  */
 function PhotoCellView({
   cell,
-  width,
+  shape,
   testID,
 }: {
   cell: PhotoCell;
-  width: number;
+  shape: CellShape;
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
@@ -219,14 +238,14 @@ function PhotoCellView({
       label={cell.alt}
       hover="none"
       feedback="move"
-      radius={radius.row}
+      radius={shape.ring}
       testID={testID}
     >
       {({ hovered, focused }) => (
         // The view the transition measures holds the cell's box and nothing else: it is as large
         // as the photo.
         <HeroSourceView binding={hero}>
-          <View style={[CELL, { width, backgroundColor: ground }]}>
+          <View style={[CELL, shape.box, shape.corners, { backgroundColor: ground }]}>
             {/* The photo reaches no screen reader: the cell says its alt text. */}
             <View
               style={PHOTO}
@@ -248,7 +267,7 @@ function PhotoCellView({
               </Suspense>
             </View>
             {hovered || focused ? (
-              <View style={[OUTLINE, { borderColor: theme.color.rule }]} />
+              <View style={[OUTLINE, shape.corners, { borderColor: theme.color.rule }]} />
             ) : null}
           </View>
         </HeroSourceView>
@@ -263,11 +282,13 @@ function Loading({
   cellWidth,
   narrow,
   gap,
+  square,
 }: {
-  columns: 2 | 3;
+  columns: number;
   cellWidth: number;
   narrow: boolean;
   gap: number;
+  square: boolean;
 }): JSX.Element {
   const slot: ViewStyle = { paddingHorizontal: gap / 2, paddingBottom: gap };
   if (narrow) {
@@ -285,7 +306,11 @@ function Loading({
     <View style={SKELETON_CELLS}>
       {Array.from({ length: columns * LOADING_ROWS }, (_, index) => (
         <View key={index} style={slot}>
-          <Skeleton shape="cell" width={cellWidth} />
+          {square ? (
+            <Skeleton shape="block" width={cellWidth} height={cellWidth} />
+          ) : (
+            <Skeleton shape="cell" width={cellWidth} />
+          )}
         </View>
       ))}
     </View>
@@ -293,17 +318,19 @@ function Loading({
 }
 
 /**
- * C-MediaGrid: the 4:5 grid of Explore and of a profile. It measures its own width and works out
- * the cell width; a canvas cell 179 points wide or more holds its thumbnail, cloned at that width,
- * and a narrower one is drawn as its row card across the whole grid on a line of its own (D-521).
- * The caller always gives both forms and never measures. A photo cell is a cell at every width.
+ * C-MediaGrid: the grid of Explore and of a profile, as rounded 4:5 tiles or as squares that make
+ * one shape. It measures its own width and works out the cell width; a canvas tile 179 points wide
+ * or more holds its thumbnail, cloned at that width, and a narrower one is drawn as its row card,
+ * across the whole grid on a line of its own (D-521). The caller always gives an office or a person
+ * both forms and never measures. A photo, a slide and every square are cells at every width.
  * Cells sit `gap` apart and the grid's outer edges stay flush. Nothing is ever drawn over a cell
  * but the outline under a pointer and with keyboard focus. A photo cell opens its post by
  * MO-grid-to-post; a canvas cell and a row card open theirs as any link does.
  */
 export function MediaGrid({
-  columns,
-  gap: gapName,
+  form = 'tiles',
+  columns: asked,
+  gap: gapName = 'x2',
   cells,
   status,
   empty,
@@ -317,7 +344,11 @@ export function MediaGrid({
 }: MediaGridProps): JSX.Element {
   const layout = useBreakpoint();
   const [width, setWidth] = useState<number | null>(null);
-  const gap = gapName === 'pip' ? space.pip : space.x2;
+  const square = form === 'squares';
+  const columns = asked ?? (square ? 3 : 2);
+  const gap = square ? size.gridGap : gapName === 'pip' ? space.pip : space.x2;
+  // The shape's corners: a phone's grid runs to the window's edges and has none.
+  const outer = layout.breakpoint === 'compact' ? radius.none : radius.card;
   // The grid's list is flush with the column's edges and cuts what leaves it: the ring round a
   // control of the header, or round a cell, at either edge. Beside a column there is the gutter
   // to draw it in, so the list keeps a ring's room at each side; a phone's grid runs to the
@@ -335,7 +366,8 @@ export function MediaGrid({
     return <View style={ROOT} testID={testID} onLayout={onLayout} />;
   }
 
-  const { cellWidth, narrow } = mediaGridLayout({ width, columns, gap });
+  const { cellWidth, narrow: tight } = mediaGridLayout({ width, columns, gap });
+  const narrow = tight && !square;
   // Where cells are narrow a canvas is drawn as its row card and a photo keeps its cell: a grid
   // that is given photos alone waits, and loads more, in the shape of cells.
   const rows = narrow && (cells.length === 0 || cells.some((cell) => cell.kind === 'canvas'));
@@ -346,15 +378,37 @@ export function MediaGrid({
     return (
       <View style={ROOT} testID={testID} onLayout={onLayout}>
         <View style={bleed}>
-          <Loading columns={columns} cellWidth={cellWidth} narrow={rows} gap={gap} />
+          <Loading
+            columns={columns}
+            cellWidth={cellWidth}
+            narrow={rows}
+            gap={gap}
+            square={square}
+          />
         </View>
       </View>
     );
   }
 
   const items: GridItem[] = cells.map((cell) =>
-    cell.kind === 'photo' ? { type: 'photo', cell } : { type: narrow ? 'row' : 'canvas', cell },
+    cell.kind === 'photo'
+      ? { type: 'photo', cell }
+      : narrow && cell.kind === 'canvas'
+        ? { type: 'row', cell }
+        : { type: 'canvas', cell },
   );
+  const shapeAt = (index: number): CellShape =>
+    square
+      ? {
+          box: { width: cellWidth, aspectRatio: 1 },
+          corners: squareCorners({ index, count: items.length, columns, radius: outer }),
+          ring: radius.none,
+        }
+      : {
+          box: { width: cellWidth, aspectRatio: CELL_RATIO },
+          corners: { borderRadius: radius.row },
+          ring: radius.row,
+        };
   return (
     <View style={ROOT} testID={testID} onLayout={onLayout}>
       <View style={bleed}>
@@ -368,12 +422,12 @@ export function MediaGrid({
             separator="none"
             loadingShape={rows ? 'row' : 'cell'}
             status={status}
-            renderItem={(item) => (
+            renderItem={(item, index) => (
               <View style={slot}>
                 {item.type === 'photo' ? (
                   <PhotoCellView
                     cell={item.cell}
-                    width={cellWidth}
+                    shape={shapeAt(index)}
                     testID={`${testID}-${item.cell.id}`}
                   />
                 ) : item.type === 'row' ? (
@@ -382,6 +436,7 @@ export function MediaGrid({
                   <CanvasCellView
                     cell={item.cell}
                     width={cellWidth}
+                    shape={shapeAt(index)}
                     testID={`${testID}-${item.cell.id}`}
                   />
                 )}

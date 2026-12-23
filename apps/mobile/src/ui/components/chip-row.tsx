@@ -67,7 +67,7 @@ const UNSEEN = {
   importantForAccessibility: 'no-hide-descendants',
 } as const;
 /** The width of the popover that holds the chips a row has no room for. */
-const MORE_WIDTH = size.exploreResults;
+const MORE_WIDTH = size.exploreResults.two;
 
 /** The step an arrow key takes along the row: on to the next chip, or back to the one before. */
 function stepOf(key: string): 1 | -1 | null {

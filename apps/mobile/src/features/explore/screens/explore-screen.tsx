@@ -83,7 +83,7 @@ const PANES: ViewStyle = {
 const PANES_ALONE: ViewStyle = { justifyContent: 'center' };
 const MIN_GRID = 2 * size.canvasMinCell + space.x2;
 const MIN_MAP = size.filterPanel;
-const RESULTS: ViewStyle = { width: size.exploreResults, flexShrink: 1, minWidth: MIN_GRID };
+const RESULTS: ViewStyle = { width: size.exploreResults.two, flexShrink: 1, minWidth: MIN_GRID };
 const RESULTS_ALONE: ViewStyle = { width: size.feedColumn, flexShrink: 1 };
 // The map stays in place beside the results, which scroll: a rounded surface with no edge.
 const MAP_PANEL: ViewStyle = {

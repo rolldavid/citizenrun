@@ -10,7 +10,7 @@ import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { Avatar, avatarInitials } from './avatar';
+import { Avatar, avatarInitials, avatarSide } from './avatar';
 import { Button } from './button';
 import { useActionUnder, useCrowdedBeside, useLargerText } from './crowded-beside';
 import type { AvatarProps } from './avatar';
@@ -280,7 +280,7 @@ function ListRowParts({
   const titleWraps = crowded || larger;
   // An avatar that prints initials stands over the row's target; the target keeps its room.
   const initialed = printsInitials(leading) ? leading : null;
-  const side = initialed === null ? 0 : size.avatar[initialed.props.size];
+  const side = initialed === null ? 0 : avatarSide(initialed.props.size);
   const room = initialed === null ? leading : <View style={{ width: side, height: side }} />;
 
   // An action takes its width off the words, so beside one the title is never cut: it wraps and

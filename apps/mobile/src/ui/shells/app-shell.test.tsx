@@ -553,23 +553,20 @@ describe('AppShell', () => {
     expect(onMount).toHaveBeenCalledTimes(1);
   });
 
-  it('caps the expanded row at the content width and centers it', () => {
-    draw(
-      <ShellLayout {...STATES.signedOutHome} breakpoint="expanded">
-        {content}
-      </ShellLayout>,
-    );
-    const row = screen.getByTestId('shell.rail').parentElement;
-    expect(row?.style.maxWidth).toBe(`${String(size.contentMax)}px`);
-    expect(row?.style.alignSelf).toBe('center');
-    expect(row?.style.flexDirection).toBe('row');
-
-    draw(
-      <ShellLayout {...STATES.signedOutHome} breakpoint="medium">
-        {content}
-      </ShellLayout>,
-    );
-    expect(screen.getByTestId('shell.rail').parentElement?.style.maxWidth).toBe('');
+  it("stands the rail at the window's left edge, with no cap on what is beside it", () => {
+    for (const breakpoint of ['medium', 'expanded'] as const) {
+      draw(
+        <ShellLayout {...STATES.signedOutHome} breakpoint={breakpoint}>
+          {content}
+        </ShellLayout>,
+      );
+      const rail = screen.getByTestId('shell.rail');
+      const row = rail.parentElement;
+      expect(row?.firstElementChild, breakpoint).toBe(rail);
+      expect(row?.style.flexDirection, breakpoint).toBe('row');
+      expect(row?.style.maxWidth, breakpoint).toBe('');
+      expect(row?.style.alignSelf, breakpoint).toBe('');
+    }
   });
 
   it('has a label and a role', () => {

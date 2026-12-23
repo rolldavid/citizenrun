@@ -413,7 +413,7 @@ describe('Screen', () => {
     const area = scrollOf(STATES.withAside.testID);
     expect(area.contains(column)).toBe(false);
     expect(area.parentElement?.style.flexDirection).toBe('row');
-    expect(area.parentElement?.style.paddingLeft).toBe(`${String(size.columnGap)}px`);
+    expect(area.parentElement?.style.justifyContent).toBe('center');
     expect(area.parentElement?.contains(column)).toBe(true);
     expect(follows(area, column)).toBe(true);
     // The feed column takes its width from the layout.
@@ -559,8 +559,8 @@ describe('Screen', () => {
     for (const [width, beside, column] of [
       [1024, false, 630],
       [1147, false, 630],
-      [1148, true, 500],
-      [1236, true, 588],
+      [1148, true, 512],
+      [1236, true, 600],
       [1280, true, 630],
       [1440, true, 630],
       [2560, true, 630],
@@ -574,9 +574,9 @@ describe('Screen', () => {
       expect(screen.queryByTestId('probe.card') !== null, String(width)).toBe(beside);
       const area = scrollOf('probe.screen');
       if (beside) {
-        // One column gap from the rail, the column, then the right column a column gap on.
+        // The column and the right column are one block in the middle of what is right of the rail.
         expect(area.style.width, String(width)).toBe(`${String(column)}px`);
-        expect(area.parentElement?.style.paddingLeft).toBe(`${String(size.columnGap)}px`);
+        expect(area.parentElement?.style.justifyContent).toBe('center');
       } else {
         // Alone, the column stands in the middle of what is right of the rail.
         const box = boxOf(screen.getByTestId(PROBE), true);
@@ -647,7 +647,8 @@ describe('Screen', () => {
         [undefined, size.feedColumn],
         ['column', size.feedColumn],
         ['longForm', size.longForm],
-        ['profile', size.profileColumn],
+        ['profile', size.profileColumn + gutter.regular * 2],
+        ['settings', size.settingsList + size.columnGap + size.settingsPane + gutter.regular * 2],
       ] as const) {
         const found = barBoxOf(width, viewport);
         expect(found?.box.style.maxWidth, String(width)).toBe(`${String(max)}px`);
@@ -658,10 +659,8 @@ describe('Screen', () => {
         expect(found?.ground.style.maxWidth, String(width)).toBe('');
         expect(found?.ground.parentElement?.getAttribute('data-testid')).toBe('probe.screen');
       }
-      // A page stands at the left beside its action card, centered below it, and its bar with it.
-      expect(barBoxOf('page', viewport)?.box.style.alignSelf).toBe(
-        viewport === EXPANDED ? 'flex-start' : 'center',
-      );
+      // A page is centered whether or not an action card stands beside it, and its bar with it.
+      expect(barBoxOf('page', viewport)?.box.style.alignSelf).toBe('center');
       // Content that runs the width of the slot has a bar that does too.
       expect(barBoxOf('full', viewport)).toBeNull();
     }
@@ -876,7 +875,7 @@ describe('Screen', () => {
     expect(longForm.style.maxWidth).toBe(`${String(size.longForm)}px`);
     expect(longForm.style.alignSelf).toBe('center');
     const profile = boxAt('profile', EXPANDED);
-    expect(profile.style.maxWidth).toBe(`${String(size.profileColumn)}px`);
+    expect(profile.style.maxWidth).toBe(`${String(size.profileColumn + gutter.regular * 2)}px`);
     expect(profile.style.alignSelf).toBe('center');
     // The whole slot, with the gutter.
     const full = boxAt('full', EXPANDED);
@@ -888,11 +887,17 @@ describe('Screen', () => {
     expect(split.style.flexDirection).toBe('row');
     expect(split.style.paddingLeft).toBe('');
     expect(split.style.maxWidth).toBe('');
-    // At the left, as wide as an office page between its gutters.
+    // In the middle, as wide as an office page between its gutters.
     const page = boxAt('page', EXPANDED);
-    expect(page.style.alignSelf).toBe('flex-start');
+    expect(page.style.alignSelf).toBe('center');
     expect(page.style.maxWidth).toBe(`${String(size.officeContent + gutter.regular * 2)}px`);
     expect(page.style.paddingLeft).toBe(regular);
+
+    // A state alone on the screen stands in the middle of the slot both ways.
+    const center = boxAt('center', EXPANDED);
+    expect(center.style.alignItems).toBe('center');
+    expect(center.style.justifyContent).toBe('center');
+    expect(center.style.flexGrow).toBe('1');
 
     // A narrow phone has the narrow gutter.
     expect(boxAt('column', NARROW).style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
@@ -971,7 +976,7 @@ describe('Screen', () => {
     expect(screen.getByTestId('probe.footer').parentElement?.style.maxWidth).toBe('');
   });
 
-  it('a page with an aside keeps a gutter at both ends inside its scroll area, and the right column where it stood', () => {
+  it('a page with an aside is one centered block, with a gutter at both ends inside its scroll area', () => {
     const box = boxAt('page', EXPANDED, { aside: <Text role="body">Run for this office</Text> });
     const area = scrollOf('probe.screen');
     expect(box.style.paddingLeft).toBe(`${String(gutter.regular)}px`);
@@ -983,7 +988,11 @@ describe('Screen', () => {
     // wide as it was and the right column has not moved.
     expect(area.style.marginRight).toBe(`${String(-gutter.regular)}px`);
     expect(gutter.regular).toBeLessThan(size.columnGap);
-    expect(area.parentElement?.style.flexDirection).toBe('row');
+    const row = area.parentElement;
+    expect(row?.style.flexDirection).toBe('row');
+    expect(row?.style.alignSelf).toBe('center');
+    expect(row?.style.maxWidth).toBe(`${String(size.pageBlock + gutter.regular * 2)}px`);
+    expect(row?.style.paddingRight).toBe(`${String(gutter.regular)}px`);
     const aside = screen.getByText('Run for this office');
     expect(area.contains(aside)).toBe(false);
     expect(follows(area, aside)).toBe(true);

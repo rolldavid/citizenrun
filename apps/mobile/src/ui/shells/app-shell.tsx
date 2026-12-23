@@ -59,12 +59,6 @@ export function useShell(): ShellContextValue {
 const ROOT: ViewStyle = { flex: 1 };
 const TOP_BAR: ViewStyle = { height: size.getAppBar, zIndex: z.bar };
 const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
-const ROW_EXPANDED: ViewStyle = {
-  ...ROW,
-  width: '100%',
-  maxWidth: size.contentMax,
-  alignSelf: 'center',
-};
 // The slot takes focus from the skip link, and shows no ring of its own for it. A style of its own
 // replaces the browser's ring, which a width alone does not.
 const CONTENT: ViewStyle = { flex: 1, outlineStyle: 'solid', outlineWidth: 0 };
@@ -188,7 +182,7 @@ export function ShellLayout({
       {inApp ? <SkipLink target={mainRef} /> : null}
       {topBar !== null ? <View style={TOP_BAR}>{topBar}</View> : null}
       <TopBarHeightProvider height={topBar !== null ? size.getAppBar : 0}>
-        <View style={breakpoint === 'expanded' ? ROW_EXPANDED : ROW}>
+        <View style={ROW}>
           {inApp && breakpoint !== 'compact' ? (
             <Rail
               variant={breakpoint === 'medium' ? 'icons' : 'labeled'}

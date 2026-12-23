@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { breakpointFor, canvasWidthWithin, layoutFor } from './use-breakpoint';
+import { breakpointFor, canvasWidthWithin, gridColumnsFor, layoutFor } from './use-breakpoint';
 
 function at(width: number, height = 800, fontScale = 1, topBarHeight = 0) {
   return layoutFor({ width, height, fontScale, topBarHeight });
@@ -37,8 +37,8 @@ describe('breakpoints and layout', () => {
     const layout = at(820, 1180);
     expect(layout.breakpoint).toBe('medium');
     expect(layout.mainWidth).toBe(748);
-    expect(layout.feedColumnWidth).toBe(600);
-    expect(layout.canvasWidth).toBe(600);
+    expect(layout.feedColumnWidth).toBe(630);
+    expect(layout.canvasWidth).toBe(630);
     expect(layout.showsRightColumn).toBe(false);
     expect(layout.showsFeedAside).toBe(false);
   });
@@ -47,7 +47,7 @@ describe('breakpoints and layout', () => {
     const layout = at(1024, 768);
     expect(layout.breakpoint).toBe('expanded');
     expect(layout.mainWidth).toBe(804);
-    // Beside the right column a card would be 376 wide, so the right column leaves.
+    // Beside the right column a card would be 388 wide, so the right column leaves.
     expect(layout.showsFeedAside).toBe(false);
     expect(layout.feedColumnWidth).toBe(630);
     expect(layout.canvasWidth).toBe(630);
@@ -56,42 +56,42 @@ describe('breakpoints and layout', () => {
   });
 
   it('the right column leaves before a card is narrower than 500', () => {
-    // 220 of rail, 48 + 48 of gaps, 320 of right column and 12 inside the edge leave 500 at 1148.
+    // 220 of rail, a gutter of 24 at each side, a gap of 48 and 320 of right column leave 512 at 1148.
     expect(at(1147).showsFeedAside).toBe(false);
     expect(at(1147).feedColumnWidth).toBe(630);
     expect(at(1148).showsFeedAside).toBe(true);
-    expect(at(1148).feedColumnWidth).toBe(500);
+    expect(at(1148).feedColumnWidth).toBe(512);
     expect(at(1236).showsFeedAside).toBe(true);
-    expect(at(1236).feedColumnWidth).toBe(588);
+    expect(at(1236).feedColumnWidth).toBe(600);
     for (let width = 1024; width <= 1400; width += 1) {
       const layout = at(width);
       expect(layout.feedColumnWidth, String(width)).toBeGreaterThanOrEqual(500);
       expect(layout.feedColumnWidth, String(width)).toBeLessThanOrEqual(630);
       // The column, its gaps and the right column never ask for more than is right of the rail.
       const asked = layout.showsFeedAside
-        ? 48 + layout.feedColumnWidth + 48 + 320 + 12
+        ? 24 + layout.feedColumnWidth + 48 + 320 + 24
         : layout.feedColumnWidth;
       expect(asked, String(width)).toBeLessThanOrEqual(layout.mainWidth);
     }
   });
 
-  it('the feed column is 630 from 1278 up', () => {
-    expect(at(1277).feedColumnWidth).toBe(629);
-    expect(at(1278).feedColumnWidth).toBe(630);
+  it('the feed column is 630 from 1266 up', () => {
+    expect(at(1265).feedColumnWidth).toBe(629);
+    expect(at(1266).feedColumnWidth).toBe(630);
     expect(at(1280, 720).feedColumnWidth).toBe(630);
   });
 
   it('1440 by 900', () => {
     const layout = at(1440, 900);
-    expect(layout.mainWidth).toBe(1060);
+    expect(layout.mainWidth).toBe(1220);
     expect(layout.feedColumnWidth).toBe(630);
     expect(layout.canvasWidth).toBe(630);
     expect(layout.showsRightColumn).toBe(true);
     expect(layout.showsFeedAside).toBe(true);
   });
 
-  it('1920 wide caps the content at 1280', () => {
-    expect(at(1920, 1080).mainWidth).toBe(1060);
+  it('at 1920 the content slot is everything right of the rail', () => {
+    expect(at(1920, 1080).mainWidth).toBe(1700);
     expect(at(1920, 1080).feedColumnWidth).toBe(630);
     expect(at(2560, 1440).feedColumnWidth).toBe(630);
   });
@@ -124,7 +124,7 @@ describe('breakpoints and layout', () => {
     // With room to spare it is a canvas of the feed, and no wider.
     expect(canvasWidthWithin(layout, 787.5)).toBe(630);
     expect(canvasWidthWithin(layout, 5000)).toBe(630);
-    expect(canvasWidthWithin(at(820, 1180), 5000)).toBe(600);
+    expect(canvasWidthWithin(at(820, 1180), 5000)).toBe(630);
     // With none it is the narrowest a canvas is drawn at.
     expect(canvasWidthWithin(layout, 0)).toBe(179);
     expect(canvasWidthWithin(layout, -100)).toBe(179);
@@ -172,6 +172,13 @@ describe('breakpoints and layout', () => {
         sideInsets: { left: 0, right: 0 },
       }),
     ).toEqual(at(390, 844));
+  });
+
+  it('a wide grid takes a third tile a row from 1440 and a fourth from 1800', () => {
+    expect([1024, 1439, 1440, 1799, 1800, 2560].map(gridColumnsFor)).toEqual([2, 2, 3, 3, 4, 4]);
+    expect(at(1280, 720).resultsWidth).toBe(488);
+    expect(at(1440, 900).resultsWidth).toBe(664);
+    expect(at(1920, 1080).resultsWidth).toBe(880);
   });
 
   it('isTight', () => {

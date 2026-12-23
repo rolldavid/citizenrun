@@ -516,6 +516,7 @@ export const size = {
   target: 44,
   appBar: 48,
   tabBar: 56, // plus the bottom safe-area inset
+  visitorBar: 52, // plus the top safe-area inset
   getAppBar: 44,
   cardHeaderMin: 52,
   actionRow: 60,
@@ -529,7 +530,16 @@ export const size = {
   chipSmall: 32,
   segmented: 36,
   railItem: 44,
-  avatar: { xs: 28, sm: 36, md: 48, lg: 56, xl: 80 },
+  avatar: {
+    xs: 28,
+    sm: 36,
+    md: 48,
+    lg: 56,
+    xl: 80,
+    // The two page avatars: compact under breakpoints.medium, wide from there up.
+    profile: { compact: 86, wide: 150 },
+    candidate: { compact: 72, wide: 112 },
+  },
   avatarStackOverlap: 12,
   officeTile: { sm: 28, md: 36, lg: 48 },
   officeGlyph: { sm: 17, md: 22, lg: 29 }, // 60% of the tile, rounded
@@ -577,11 +587,14 @@ export const size = {
   shareCardMaxShare: 0.86, // a shared-item card's widest share of the thread
   attachmentPreview: 56,
   dayColumn: 48, // the day-count column of a ledger or calendar row
+  gridGap: 3, // between the square cells of a profile's grid
   canvasMinCell: 179, // a grid cell narrower than this never holds a canvas
   swipeAction: 88,
   heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur besides blur.tabBar
   drawingEmpty: 200, // the empty chair
   miniMap: 96,
+  mapCard: 168, // the height of the map in a page's district card
+  heroPlate: { base: 104, wide: 120 }, // the drawing's plate on a page's hero; wide at expanded
   qrCode: 160,
   authButtonMax: 400, // the widest a sign-in provider button is drawn
   // layout widths
@@ -592,16 +605,27 @@ export const size = {
   feedCardMin: 500, // the right column leaves before a feed card is narrower than this
   rightColumn: 320,
   columnGap: 48,
-  contentMax: 1280,
   profileColumn: 935,
   officeContent: 640,
   actionCard: 320,
-  exploreResults: 488,
-  filterPanel: 280,
+  // Explore's results column, by how many tiles stand in a row (windowFrom).
+  exploreResults: { two: 488, three: 664, four: 880 },
+  filterPanel: 360, // the Filters popover
+  mapPanel: 360, // the place panel over the side of the wide map
   messagesList: 360,
+  threadMax: 720, // a thread's column inside the messages pane
   longForm: 640,
+  pageBlock: 1008, // officeContent, columnGap and actionCard side by side
+  settingsList: 320,
+  settingsPane: 560,
+  authPanel: 420, // sign-in and the onboarding steps
+  authPanelWide: 560, // the issue picker and the reveal
+  landingMax: { base: 1120, wide: 1240 }, // the landing's content; wide from windowFrom.four
   dialogMax: 480,
+  emptyLine: 384, // the line under the title of an empty state
+  signUpDialog: 440,
   popoverMin: 200,
+  accountMenu: 264, // a setting's name and its value on one line
   qrPopover: 240,
   toastMax: 480,
   tooltipMax: 240,
@@ -616,6 +640,12 @@ export const size = {
 export const breakpoints = {
   medium: 600, // compact is under this (bottom tab bar)
   expanded: 1024, // medium is 600 to 1023 (icon rail); expanded is this and up (labeled rail and right column)
+} as const;
+
+/** Window widths past `expanded` where a grid takes one more tile a row. The shell does not change at them. */
+export const windowFrom = {
+  three: 1440,
+  four: 1800,
 } as const;
 
 /** Stacking order: paint order only. Shadows are the elevation steps above. */
