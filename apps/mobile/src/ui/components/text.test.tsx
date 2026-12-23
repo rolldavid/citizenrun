@@ -443,6 +443,27 @@ describe('Text', () => {
     expect(plain.getAttribute('tabindex')).toBeNull();
   });
 
+  it('a heading of another level takes focus from code when it is a focus target', () => {
+    const target = draw({
+      role: 'heading',
+      heading: 2,
+      focusTarget: true,
+      children: 'Fixture County',
+    });
+    expect(target.getAttribute('aria-level')).toBe('2');
+    // No Tab stop, and no ring when focused from code.
+    expect(target.getAttribute('tabindex')).toBe('-1');
+    target.focus();
+    expect(document.activeElement).toBe(target);
+    expect(target.style.outlineStyle).toBe('solid');
+    expect(target.style.outlineWidth).toBe('0px');
+
+    // Text that is no heading is never one.
+    const plain = draw({ role: 'title', focusTarget: true, children: 'Fixture County' });
+    expect(plain.getAttribute('tabindex')).toBeNull();
+    expect(plain.style.outlineStyle).toBe('');
+  });
+
   it('passes its ref to the heading', () => {
     /** A screen's title as a screen draws it: the level 1 heading, focused once it is mounted. */
     function Title({

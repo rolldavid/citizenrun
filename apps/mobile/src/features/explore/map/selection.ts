@@ -1,21 +1,26 @@
 // MAP-selection: what a press selects, the ring of neighbouring places, and the selection that opens
 // the map on an office's district. Pure: hits and features in, plain values out.
-import { countKey, lngLatToMercator } from '@citizenrun/shared';
+import { lngLatToMercator } from '@citizenrun/shared';
 
 import type { LngLat, MapFeature, MapHit } from '@/platform/map';
 
 import { boundsCentre, unionBounds } from './camera';
-import { pinSizeFor } from './expressions';
-import type { MapColorMode, MapLevel } from './layers';
+import { pinLevelOf } from './expressions';
+import type { PinOfficeTypes } from './expressions';
+import { LEVEL_ORDER, isLabelLayer } from './layer-ids';
+import type { MapLevel } from './layers';
 import { NEIGHBOR_LIMIT } from './map-constants';
 import type { MapSelection } from './office-map.types';
 
-export type PressState = {
+/** What a pin's selection is read with: the office types, the chosen level and the filters' count. */
+export type PinContext = {
+  officeTypes: PinOfficeTypes;
   level: MapLevel;
-  activeSlot: 'a' | 'b';
-  selection: MapSelection | null;
-  mode: MapColorMode;
+  /** The offices of a feature that pass the filters; null with no filter set. */
+  matchOf: (properties: MapFeature['properties']) => number | null;
 };
+
+export type PressState = PinContext & { selection: MapSelection | null };
 
 export type PressOutcome =
   | { kind: 'none' }
@@ -28,6 +33,9 @@ export type NeighbourRing = {
   items: readonly MapFeature[];
   index: number;
 };
+
+/** The tile kinds a person lives in and whose offices are listed by level (D-1087): a state, a county, a city, a township. */
+export const PLACE_KINDS: readonly string[] = ['state', 'county', 'city', 'township'];
 
 const PIN_HIT_LAYERS: readonly string[] = ['cr-pins-hit', 'cr-bubbles-hit'];
 
@@ -55,7 +63,7 @@ function squaredDistance(a: LngLat, b: LngLat): number {
 }
 
 /** A place selection from a pin feature; null when it lacks an id, a point, district_id, top_type or count. */
-export function placeSelectionFrom(feature: MapFeature, mode: MapColorMode): MapSelection | null {
+export function placeSelectionFrom(feature: MapFeature, context: PinContext): MapSelection | null {
   const { id, point, properties } = feature;
   const districtId = stringAt(properties, 'district_id');
   const topType = stringAt(properties, 'top_type');
@@ -63,18 +71,18 @@ export function placeSelectionFrom(feature: MapFeature, mode: MapColorMode): Map
   if (id === null || point === null || districtId === null || topType === null || count === null) {
     return null;
   }
+  const level = pinLevelOf(properties, context.officeTypes);
   return {
     kind: 'place',
     districtId,
     tileId: id,
     point,
     officeCount: count,
-    // MAP-tiles-offices: n:<issue> is absent when it is 0.
-    issueOfficeCount:
-      mode.kind === 'issue' ? (numberAt(properties, countKey(mode.issueId)) ?? 0) : null,
+    matchCount: context.matchOf(properties),
     officeSlug: count === 1 ? stringAt(properties, 'slug') : null,
     topType,
-    sizeBucket: pinSizeFor(properties, mode),
+    level,
+    sizeBucket: level === context.level ? 'large' : 'medium',
   };
 }
 
@@ -87,19 +95,26 @@ export function districtSelectionFrom(feature: MapFeature, level: MapLevel): Map
     districtId,
     tileId: feature.id,
     level,
+    districtKind: stringAt(feature.properties, 'kind'),
     name: stringAt(feature.properties, 'name'),
     officeCount: numberAt(feature.properties, 'n'),
     outline: null,
   };
 }
 
-/** MAP-selection, in its order: the nearest pin or bubble, then the active fill's district, else clear. */
+/** A district selection from a name on the map; null when it lacks an id, district_id or a level. */
+export function labelSelectionFrom(feature: MapFeature): MapSelection | null {
+  const level = LEVEL_ORDER.find((each) => each === feature.properties.level);
+  return level === undefined ? null : districtSelectionFrom(feature, level);
+}
+
+/** MAP-selection, in its order: the nearest pin or bubble, then a name, then the chosen level's district, else clear. */
 export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
   let nearest: { feature: MapFeature; point: LngLat; distance: number } | null = null;
   for (const feature of hit.features) {
     if (!PIN_HIT_LAYERS.includes(feature.layerId) || feature.point === null) continue;
     // A pin whose selection cannot be built is skipped as if absent.
-    if (!isCluster(feature) && placeSelectionFrom(feature, state.mode) === null) continue;
+    if (!isCluster(feature) && placeSelectionFrom(feature, state) === null) continue;
     const distance = squaredDistance(feature.point, hit.lngLat);
     // A tie keeps the earlier, topmost feature.
     if (nearest === null || distance < nearest.distance) {
@@ -116,10 +131,20 @@ export function resolvePress(hit: MapHit, state: PressState): PressOutcome {
     if (selection !== null && selection.kind === 'place' && selection.tileId === feature.id) {
       return { kind: 'none' };
     }
-    const place = placeSelectionFrom(feature, state.mode);
+    const place = placeSelectionFrom(feature, state);
     if (place !== null) return { kind: 'select', selection: place, feature };
   }
-  const fillLayer = `cr-${state.level}-fill-${state.activeSlot}`;
+  const fillLayer = `cr-${state.level}-fill`;
+  for (const feature of hit.features) {
+    if (!isLabelLayer(feature.layerId)) continue;
+    const named = labelSelectionFrom(feature);
+    if (named === null) continue;
+    // The name of a district that is filled under it is that district: the camera and the ring take its shape.
+    const shape = hit.features.find(
+      (under) => under.layerId === fillLayer && under.id !== null && under.id === feature.id,
+    );
+    return { kind: 'select', selection: named, feature: shape ?? feature };
+  }
   for (const feature of hit.features) {
     if (feature.layerId !== fillLayer) continue;
     const district = districtSelectionFrom(feature, state.level);

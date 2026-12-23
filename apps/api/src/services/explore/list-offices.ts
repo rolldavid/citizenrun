@@ -1,4 +1,5 @@
 import {
+  PLACE_SET_MAX,
   SET_PATH_MAX,
   countSetCandidates,
   lookupDistrictsAtPoint,
@@ -27,6 +28,7 @@ import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
 import type { ZipHome } from '../geo/zip-place.ts';
 import { boundScanPage } from './bound-scan.ts';
+import { readPlace } from './place.ts';
 import { bboxBox, bboxTooLarge, nearBox } from './coordinate-sets.ts';
 import { officeListCursorOf, readOfficeListCursor } from './office-list-cursor.ts';
 import type { OfficeListCursor } from './office-list-cursor.ts';
@@ -69,7 +71,7 @@ export type OfficeListRowsInput = {
 };
 
 // The zone whose date is the earliest anywhere: every deadline still open is on or after it.
-const PREFILTER_ZONE = 'Pacific/Pago_Pago';
+export const PREFILTER_ZONE = 'Pacific/Pago_Pago';
 
 type Scope = 'mine' | 'state' | 'nation';
 
@@ -84,6 +86,14 @@ async function hasIssues(db: Db, userId: string): Promise<boolean> {
     'objects',
   );
   return rows[0]?.found === true;
+}
+
+/**
+ * Whose issues weigh the Impact: the viewer's once they have chosen any. Null otherwise, which is
+ * single-issue mode: a visitor's always (D-1088).
+ */
+export async function personalViewerId(db: Db, userId: string | null): Promise<string | null> {
+  return userId !== null && (await hasIssues(db, userId)) ? userId : null;
 }
 
 type StoredDeadline = { nextFilingDeadline: string | null; timezone: string | null };
@@ -162,6 +172,7 @@ async function resolveScope(
   }
   const noArea =
     query.district === undefined &&
+    query.place === undefined &&
     query.jurisdiction === undefined &&
     options.near === null &&
     options.bbox === null;
@@ -173,7 +184,27 @@ async function resolveScope(
   return 'nation';
 }
 
-function filtersOf(
+/**
+ * A state named by `place` is that state's list; any other place is the set path's. An unknown or
+ * undrawable district answers 400.
+ */
+async function resolvePlace(
+  db: Db,
+  query: OfficeListQuery,
+): Promise<{ query: OfficeListQuery; placeId: string | null }> {
+  if (query.place === undefined) {
+    return { query, placeId: null };
+  }
+  const place = await readPlace(db, query.place);
+  if (place === null) {
+    throw new ApiError('invalid_request', { fields: { place: 'invalid_value' } });
+  }
+  return place.kind === 'state'
+    ? { query: { ...query, scope: 'state', state: place.state }, placeId: null }
+    : { query, placeId: place.id };
+}
+
+export function officeListFiltersOf(
   query: OfficeListQuery,
   userId: string | null,
   options: OfficeListOptions,
@@ -215,8 +246,9 @@ export async function listOfficeRows(
   options: OfficeListOptions,
 ): Promise<{ rows: OfficeListRow[]; hasMore: boolean; total: number | null }> {
   const { db } = deps;
-  const { viewer, query, cursor, limit, now } = input;
+  const { viewer, cursor, limit, now } = input;
   const userId = viewer?.userId ?? null;
+  const { query, placeId } = await resolvePlace(db, input.query);
   if (options.bbox !== null && bboxTooLarge(options.bbox)) {
     throw new ApiError('area_too_large');
   }
@@ -233,9 +265,8 @@ export async function listOfficeRows(
   }
 
   const todayPagoPago = localDateTimeIn(PREFILTER_ZONE, now).date;
-  const filters = filtersOf(query, userId, options);
-  // The viewer whose issues weigh the Impact; null in single-issue mode, a visitor's always.
-  const personalId = userId !== null && (await hasIssues(db, userId)) ? userId : null;
+  const filters = officeListFiltersOf(query, userId, options);
+  const personalId = await personalViewerId(db, userId);
   const listViewer =
     personalId !== null
       ? { personal: true as const, viewerId: personalId }
@@ -243,6 +274,7 @@ export async function listOfficeRows(
   const deadlineWithin = query.deadlineWithin ?? null;
   const setPath =
     query.district !== undefined ||
+    placeId !== null ||
     query.jurisdiction !== undefined ||
     options.near !== null ||
     options.bbox !== null ||
@@ -257,6 +289,7 @@ export async function listOfficeRows(
       mineDistrictIds: scope === 'mine' ? (options.home?.districtIds ?? null) : null,
       districtId: query.district ?? null,
       includeContained: query.includeContained,
+      placeId,
       jurisdictionId: query.jurisdiction ?? null,
       state: scope === 'state' ? state : null,
       near:
@@ -275,8 +308,10 @@ export async function listOfficeRows(
       bbox: options.bbox === null ? null : bboxBox(options.bbox),
     };
     // PB-43: a seat still to be named appears in its district's and jurisdiction's sheets.
-    const keepPlaceholders = set.districtId !== null || set.jurisdictionId !== null;
-    if ((await countSetCandidates(db, { set, keepPlaceholders })) > SET_PATH_MAX) {
+    const keepPlaceholders =
+      set.districtId !== null || placeId !== null || set.jurisdictionId !== null;
+    const max = placeId === null ? SET_PATH_MAX : PLACE_SET_MAX;
+    if ((await countSetCandidates(db, { set, keepPlaceholders, max })) > max) {
       throw new ApiError('area_too_large');
     }
     countable = true;

@@ -37,9 +37,16 @@ async function body(response: TestResponse): Promise<MapMeta> {
   return MapMetaSchema.parse(await response.json());
 }
 
-async function makeCurrent(): Promise<void> {
+const FILTER_KEYS = {
+  issues: ['rent-housing', 'climate'],
+  profiles: ['c1000.1'],
+  days: ['20882.c1000.1'],
+};
+
+async function makeCurrent(filterKeys: typeof FILTER_KEYS | null = null): Promise<void> {
   await insertTileVersion(testApp.deps.db, {
     version: VERSION,
+    filterKeys,
     status: 'current',
     activatedAt: testApp.deps.clock.now(),
   });
@@ -65,6 +72,60 @@ describe('GET /v1/map/meta', () => {
       light: `${testApp.deps.env.PUBLIC_URL}/map/style-light.json`,
       dark: `${testApp.deps.env.PUBLIC_URL}/map/style-dark.json`,
     });
+  });
+
+  it('a version made before the filter keys keeps the first six sources alone', async () => {
+    await makeCurrent();
+    const raw = await body(await meta());
+    expect(raw).not.toHaveProperty('baseStyles');
+    expect(raw).not.toHaveProperty('filterKeys');
+    expect(raw.sources.map((source) => source.level)).not.toContain('special');
+  });
+
+  it('a version with filter keys adds the special districts, the precincts and the labels', async () => {
+    await makeCurrent(FILTER_KEYS);
+    const raw = await body(await meta());
+    expect(raw.filterKeys).toEqual(FILTER_KEYS);
+    expect(
+      raw.sources
+        .slice(6)
+        .map((each) => [each.id, each.layer, each.level, each.minzoom, each.maxzoom]),
+    ).toEqual([
+      ['cr-districts-special', 'districts', 'special', 9, 12],
+      ['cr-precincts', 'precincts', 'special', 12, 12],
+      ['cr-labels', 'labels', null, 3, 13],
+    ]);
+    expect(raw.baseStyles).toEqual({
+      light: `${testApp.deps.env.PUBLIC_URL}/map/base-light.json`,
+      dark: `${testApp.deps.env.PUBLIC_URL}/map/base-dark.json`,
+    });
+  });
+
+  it('the base style leaves out the place names and nothing else', async () => {
+    await makeCurrent(FILTER_KEYS);
+    type Style = { layers: { id: string }[]; sources: Record<string, unknown> };
+    const read = async (file: string): Promise<Style> => {
+      const response = await requestTile(testApp, `/map/${file}`);
+      expect(response.status).toBe(200);
+      return JSON.parse(await response.text()) as Style; // a served style
+    };
+    for (const theme of ['light', 'dark']) {
+      const named = await read(`style-${theme}.json`);
+      const base = await read(`base-${theme}.json`);
+      const ids = base.layers.map((layer) => layer.id);
+      expect(named.layers.map((layer) => layer.id).filter((id) => !ids.includes(id))).toEqual([
+        'base-label-state',
+        'base-label-village',
+        'base-label-town',
+        'base-label-city',
+        'base-label-city-major',
+      ]);
+      expect(ids).toContain('base-label-water');
+      expect(ids).toContain('anchor-top');
+      expect(Object.keys(base.sources)).toContain('cr-labels');
+      // The style of the released apps is as it was.
+      expect(Object.keys(named.sources)).not.toContain('cr-labels');
+    }
   });
 
   it('logged out', async () => {

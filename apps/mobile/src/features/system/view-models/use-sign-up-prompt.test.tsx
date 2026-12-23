@@ -170,6 +170,15 @@ describe('useSignUpPrompt', () => {
     expect(signUpRequest()).toBeNull();
   });
 
+  it('opens sign-in once for a double press', async () => {
+    setSessionPresence('absent');
+    press(draw(RUN));
+    const email = await screen.findByTestId('sign-up-prompt-email');
+    fireEvent.click(email);
+    fireEvent.click(email);
+    expect(routerCalls).toHaveLength(1);
+  });
+
   it('carries where the press was made', async () => {
     setSessionPresence('absent');
     draw(RUN);
@@ -179,6 +188,18 @@ describe('useSignUpPrompt', () => {
     fireEvent.click(await screen.findByTestId('sign-up-prompt-email'));
     expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fexplore' }]);
     expect(takePendingAction()?.from).toBe('explore');
+    await waitFor(() => {
+      expect(screen.queryByTestId('sign-up-prompt')).toBeNull();
+    });
+    // From a district of Explore's map, to that district.
+    act(() => {
+      askForAccount(RUN, { from: 'explore', office: 'wren-county-board', subject: SUBJECT });
+    });
+    fireEvent.click(await screen.findByTestId('sign-up-prompt-email'));
+    expect(routerCalls.at(-1)).toEqual({
+      op: 'push',
+      path: '/sign-in?next=%2Fexplore%3Fview%3Dmap%26office%3Dwren-county-board',
+    });
   });
 
   it('offers the providers this build has', async () => {

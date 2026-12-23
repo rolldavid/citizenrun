@@ -148,6 +148,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'field-reports.export': {},
   'score.offices': { scope: 'all', reason: 'nightly' },
   'tiles.prewarm': { reason: 'score' },
+  'places.overlaps': {},
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -659,7 +660,12 @@ describe('the job list', () => {
     expect(JOB_PAYLOADS['records.poll'].safeParse({ x: 1 }).success).toBe(false);
     // The two names arrive with their handlers, after the money, record report and data operations
     // names; the go-live notice job follows them with its own handler.
-    expect(JOB_NAMES.slice(-3)).toEqual(['records.poll', 'records.load', 'record-notices.send']);
+    expect(JOB_NAMES.slice(-4)).toEqual([
+      'records.poll',
+      'records.load',
+      'record-notices.send',
+      'places.overlaps',
+    ]);
   });
 
   it('record-notices.send takes a run, its kind, the list run id and a body key', () => {
@@ -753,6 +759,7 @@ describe('the job list', () => {
       'records.poll',
       'records.load',
       'record-notices.send',
+      'places.overlaps',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');

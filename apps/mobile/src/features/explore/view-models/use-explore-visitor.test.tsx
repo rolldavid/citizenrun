@@ -179,9 +179,9 @@ async function until(check: () => boolean): Promise<void> {
   throw new Error('the condition never held');
 }
 
-function mount(view: 'map' | null = null) {
+function mount(view: 'map' | null = null, office: string | null = null) {
   const mapRef = { current: null };
-  return renderHookWithClient(() => useExploreViewModel({ office: null, view, mapRef }), {
+  return renderHookWithClient(() => useExploreViewModel({ office, view, mapRef }), {
     initialProps: undefined,
   });
 }
@@ -200,8 +200,8 @@ function visitorOf(hook: Hook) {
   return visitor;
 }
 
-async function loaded(view: 'map' | null = null): Promise<Hook> {
-  const hook = mount(view);
+async function loaded(view: 'map' | null = null, office: string | null = null): Promise<Hook> {
+  const hook = mount(view, office);
   await until(() => hook.result.current.status === 'ready');
   return hook;
 }
@@ -219,6 +219,7 @@ describe('Explore for a visitor', () => {
     expect(officeIds(hook)).toEqual([TREASURER.id]);
     expect(dataOf(hook).map.props?.level).toBe('federal');
     expect(visitorOf(hook).zip).toMatchObject({ status: 'none', place: null });
+    expect(dataOf(hook).hasLocation).toBe(false);
     expect(visitorOf(hook).signUpHref).toBe('/sign-in?next=%2Fexplore');
     expect(stub.requests.filter((request) => request.path.startsWith('/v1/me'))).toEqual([]);
   });
@@ -242,6 +243,32 @@ describe('Explore for a visitor', () => {
     expect(stub.requests.filter((request) => request.path.includes('/bookmark'))).toEqual([]);
   });
 
+  it('on a district, sign-up and a press come back to that district', async () => {
+    const district = `/sign-in?next=${encodeURIComponent(`/explore?view=map&office=${WARD_3.slug}`)}`;
+    const hook = await loaded('map', WARD_3.slug);
+    expect(visitorOf(hook).signUpHref).toBe(district);
+    const cell = dataOf(hook).grid.items[0];
+    if (cell?.kind !== 'office') throw new Error('expected an office');
+    act(() => {
+      cell.office.actions.onToggleFollow();
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: district }]);
+    expect(takePendingAction()).toMatchObject({ action: { kind: 'follow_office' } });
+  });
+
+  it('reads the grid once the session is known to be absent, not before', async () => {
+    resetSessionPresence();
+    const hook = mount();
+    await tick(50);
+    expect(hook.result.current.status).toBe('loading');
+    expect(requests('GET', '/v1/explore')).toEqual([]);
+    act(() => {
+      setSessionPresence('absent');
+    });
+    await until(() => hook.result.current.status === 'ready');
+    expect(officeIds(hook)).toEqual([TREASURER.id]);
+  });
+
   it('a ZIP code in the search field moves the grid and the map, and is in no address and no key', async () => {
     const hook = await loaded('map');
     act(() => {
@@ -254,6 +281,7 @@ describe('Explore for a visitor', () => {
     await until(() => stub.requests.some((request) => request.path === '/v1/explore/query'));
     await until(() => visitorOf(hook).zip.status === 'ready' && officeIds(hook)[0] === WARD_3.id);
     expect(visitorOf(hook).zip.place).toEqual(PLACE);
+    expect(dataOf(hook).hasLocation).toBe(true);
     expect(requests('POST', '/v1/geo/zip').map((request) => request.body)).toEqual([{ zip: ZIP }]);
     expect(requests('POST', '/v1/explore/query')[0]?.body).toEqual({ zip: ZIP });
     expect(dataOf(hook).map.props?.level).toBe('local');

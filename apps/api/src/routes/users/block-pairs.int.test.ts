@@ -418,11 +418,29 @@ describe('office page declared runners hide each from the other', () => {
 describe('explore posts hide each from the other', () => {
   for (const direction of DIRECTIONS) {
     it(direction, async () => {
+      // A visitor without an account is in no block and sees the public posts of both (D-1088).
       await runSharedList(direction, {
         read: (w, auth) => get('/v1/explore', auth, { limit: '48' }),
         shown: (w, side) => [w.posts[side]],
-        publicRead: false,
+        publicRead: true,
       });
+    });
+    it(`${direction}, and a session that ended is refused, not shown what a visitor sees`, async () => {
+      const { w } = await blockedWorld(direction);
+      const expiresAt = new Date(testApp.deps.clock.now().getTime() - 1);
+      for (const viewer of ['a', 'b'] as const) {
+        for (const kind of ['cookie', 'bearer'] as const) {
+          const label = `${direction}: ${viewer.toUpperCase()}'s ${kind}`;
+          const live = await signIn(testApp.deps.db, w[viewer], kind);
+          const seen = await get('/v1/explore', live, { limit: '48' });
+          expect(seen.status, label).toBe(200);
+          expectNone(seen.body, marksOf(w, other(viewer)), label);
+          const ended = await signIn(testApp.deps.db, w[viewer], kind, { expiresAt });
+          const refused = await get('/v1/explore', ended, { limit: '48' });
+          expect(refused.status, label).toBe(401);
+          expectNone(refused.body, [...marksOf(w, 'a'), ...marksOf(w, 'b')], label);
+        }
+      }
     });
   }
 });

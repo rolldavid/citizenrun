@@ -2,7 +2,7 @@
 // live only in memory for the visit (MAP-privacy; INV-04, INV-40, INV-48): never in the address, a
 // log, an event, a query key of this file or device storage.
 import { regionOf, VISITOR_LIST_MAX, VISITOR_PAGE_MAX, zipOf } from '@citizenrun/shared';
-import type { LngLat, OfficeSummary, PersonSummary } from '@citizenrun/shared';
+import type { LngLat, OfficeSummary, OfficeType, PersonSummary } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
@@ -16,7 +16,7 @@ import {
   takeSearchFocusRequest,
   useScreenFocused,
 } from '@/lib/navigation';
-import { askForAccount } from '@/lib/pending-action';
+import { askForAccount, explorePathOf } from '@/lib/pending-action';
 import type { PendingAction } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -45,7 +45,8 @@ import { useSuggestPlaces } from '../data/use-place-search';
 import { useExploreIssues } from '../data/use-reference';
 import { useZipExploreMix, useZipFilterCount, useZipOfficeGrid } from '../data/use-zip-explore';
 import { homeBounds } from '../map/home-bounds';
-import type { MapLevel, MapMetric } from '../map/layers';
+import type { MapLevel } from '../map/layers';
+import { mapFilterOf, unmappedFilters } from '../map/match-count';
 import { AUTO_MAX_ZOOM, NEAR_ME_ZOOM, PLACE_ZOOM } from '../map/map-constants';
 import type {
   MapCameraRequest,
@@ -87,6 +88,8 @@ import type {
 } from './explore.types';
 import { markFirstOpenPlayed, useFirstOpenOwed } from './first-open-session';
 import { toMapViewerDistricts } from './map-viewer-districts';
+import { placeFilterParams } from './place-offices.build';
+import { groupedPlaceOf, usePlaceGroups } from './use-place-groups';
 import { nearMeDecision } from './near-me';
 import type { NearMeDecision, NearMeInput } from './near-me';
 import { useZipHome } from './use-zip-home';
@@ -106,7 +109,6 @@ const COUNT_DEBOUNCE_MS = 300;
 const GRID_PAGE = 20;
 const COUNT_LIMIT = 1;
 const SET_LOCATION_HREF = '/settings/location';
-const SIGN_UP_HREF = signInHref('/explore');
 
 type PlaceRow = ExploreSearch['places'][number];
 type NearMeState = ExploreMap['nearMe'];
@@ -135,7 +137,6 @@ type State = {
   focusSeq: number;
   places: readonly PlaceRow[];
   chosenLevel: MapLevel | null; // null until decided
-  metric: MapMetric;
   clearedSeq: number;
   selection: MapSelection | null;
   highlight: OfficeMapProps['highlight'];
@@ -167,7 +168,6 @@ function initialState(view: 'map' | null): State {
     focusSeq: 0,
     places: NO_PLACES,
     chosenLevel: null,
-    metric: 'opportunity',
     clearedSeq: 0,
     selection: null,
     highlight: null,
@@ -187,6 +187,7 @@ const SEARCH_CLOSED: Partial<State> = {
   searchHasText: false,
 };
 
+const NO_OFFICE_TYPES: readonly OfficeType[] = [];
 const NO_SELECTION: Partial<State> = { selection: null, highlight: null, hoveredIndex: null };
 
 /** What the view-model keeps outside React state for the visit: timers, sequences and points. */
@@ -240,15 +241,6 @@ async function readNearMe(onLocating: () => void): Promise<NearMeInput> {
   return location.getCurrentPosition();
 }
 
-/** A visitor's press: it asks for an account and comes back to Explore. */
-function askFromExplore(action: PendingAction): void {
-  askForAccount(action, { from: 'explore' });
-}
-
-function askToFollowPerson(person: PersonSummary): void {
-  askFromExplore({ kind: 'follow_person', personId: person.id, slug: person.slug });
-}
-
 /** The cells of a list of pages, without repeats. */
 function uniqueOffices(pages: readonly { items: readonly OfficeSummary[] }[]): OfficeSummary[] {
   const seen = new Set<string>();
@@ -267,7 +259,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const linked = useOfficeForMap(office);
   const { me, source: meSource } = useMe();
   // Known to have no session: Explore is built from public data alone (D-1088).
-  const isVisitor = useSessionPresence() === 'absent';
+  const presence = useSessionPresence();
+  const isVisitor = presence === 'absent';
   const typedZip = useVisitorZip();
   const zipHome = useZipHome(isVisitor ? typedZip : null);
   const zip = zipHome.status === 'ready' ? zipHome.zip : null;
@@ -281,10 +274,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const online = useIsOnline();
   const toggles = useOfficeToggles();
   const { run } = useRunOffice();
+  // A visitor's press: it asks for an account and comes back to Explore, on the district it showed.
+  const askFromExplore = useCallback(
+    (action: PendingAction): void => {
+      askForAccount(action, { from: 'explore', office });
+    },
+    [office],
+  );
   const toEntry = useCallback(
-    (office: OfficeSummary): OfficeEntry =>
-      isVisitor ? visitorEntryOf(office, askFromExplore) : officeEntryOf(office, toggles, run),
-    [isVisitor, toggles, run],
+    (row: OfficeSummary): OfficeEntry =>
+      isVisitor ? visitorEntryOf(row, askFromExplore) : officeEntryOf(row, toggles, run),
+    [isVisitor, askFromExplore, toggles, run],
   );
 
   const [state, update] = useReducer(applyUpdate, office === null ? view : 'map', initialState);
@@ -297,7 +297,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     countFilters,
     searchQ,
     chosenLevel,
-    metric,
     selection,
     hoveredIndex,
   } = state;
@@ -332,8 +331,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   );
   // With a visitor's ZIP code the same two lists start from its districts (E-EXP-06, E-EXP-02).
   const isPlainGrid = zip === null && !isZipPending;
-  const plainMix = useExploreMix(mixParams, source === 'mix' && isPlainGrid);
-  const plainList = useOfficeGrid(listParams, source === 'offices' && isPlainGrid);
+  // Not before the session is known: the API refuses a session that has ended, once.
+  const canRead = isPlainGrid && presence !== 'unknown';
+  const plainMix = useExploreMix(mixParams, source === 'mix' && canRead);
+  const plainList = useOfficeGrid(listParams, source === 'offices' && canRead);
   const zipMix = useZipExploreMix(source === 'mix' ? zip : null, selectedIssueId);
   const zipList = useZipOfficeGrid(source === 'offices' ? zip : null, listParams);
   const mix = isPlainGrid ? plainMix : zipMix;
@@ -396,6 +397,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const viewerId = me?.id ?? null;
   // E-PPL-03 / E-PPL-04 from a People row, optimistic.
   const togglePersonFollow = usePersonFollowToggle();
+  const askToFollowPerson = useCallback(
+    (person: PersonSummary): void => {
+      askFromExplore({ kind: 'follow_person', personId: person.id, slug: person.slug });
+    },
+    [askFromExplore],
+  );
   const onToggleFollowPerson = isVisitor ? askToFollowPerson : togglePersonFollow;
   const sections = useMemo(
     () =>
@@ -448,7 +455,29 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   }, [preloadOnMount]);
 
   // The place sheet.
-  const sheetQuery = usePlaceSheet(selection?.districtId ?? null, metric);
+  // A state, a county, a city or a township lists its offices by level; anything else lists the
+  // offices of its own district.
+  // Like the grid, a place is read once the session is known.
+  const readSelection = presence === 'unknown' ? null : selection;
+  const byLevel = usePlaceGroups({
+    districtId: groupedPlaceOf(readSelection),
+    filters,
+    selectedIssueId,
+    officeTypes: resources.officeTypes ?? NO_OFFICE_TYPES,
+    toEntry,
+  });
+  const flat = byLevel === null;
+  // The list of one district's offices takes the filters the map draws by, so the two agree.
+  const sheetFilters = useMemo(
+    () => placeFilterParams(filters, selectedIssueId),
+    [filters, selectedIssueId],
+  );
+  const sheetFiltered = Object.keys(sheetFilters).length > 0;
+  const sheetQuery = usePlaceSheet(
+    flat ? (readSelection?.districtId ?? null) : null,
+    filters.sort,
+    sheetFilters,
+  );
   const sheetOffices = useMemo(
     () => (sheetQuery.data === undefined ? [] : uniqueOffices(sheetQuery.data.pages)),
     [sheetQuery.data],
@@ -704,18 +733,22 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       });
   };
 
+  const mapFilter = useMemo(
+    () => mapFilterOf(filters, selectedIssueId, null),
+    [filters, selectedIssueId],
+  );
   const props: ExploreMap['props'] = mapReady
     ? {
         meta,
         coverage,
-        issues: issuesQuery.data ?? [],
         officeTypes,
-        viewerIssueIds,
-        viewerDistricts,
         homeBounds: home,
         sessionViewport: state.sessionViewport,
         level,
-        colorBy: { issueId: selectedIssueId, metric },
+        filter: mapFilter,
+        impactFilterSet: unmappedFilters(filters).includes('minImpact'),
+        // "My issues" sends the viewer's issues to the list; the map counts every office.
+        myIssuesSet: selectedIssueId === null && viewerIssueIds.length > 0,
         selection,
         highlight: state.highlight,
         cameraRequest: state.cameraRequest,
@@ -728,10 +761,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         }),
         onLevelChange: (next) => {
           forgetOffice();
-          update({ ...NO_SELECTION, chosenLevel: next });
-        },
-        onMetricChange: (next) => {
-          update({ metric: next });
+          // The selected place stays: it is drawn whatever level is chosen.
+          update({ chosenLevel: next, highlight: null, hoveredIndex: null });
         },
         onSelectionChange: changeSelection,
         onNearMe,
@@ -769,11 +800,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       : {
           place: sheetPlaceOf(
             selection,
-            selectedIssueId !== null,
             sheetQuery.data?.pages[0]?.total ?? null,
             sheetOffices.length,
             hoveredIndex,
+            sheetFiltered,
           ),
+          byLevel,
+          filtered: sheetFiltered,
           offices: {
             items: sheetEntries,
             status: pagedStatusOf(sheetQuery),
@@ -788,6 +821,9 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
             sheetQuery.isError && sheetQuery.data === undefined
               ? failureCode(readApiFailure(sheetQuery.error))
               : null,
+          onRetry: () => {
+            void sheetQuery.refetch();
+          },
           // The map answers through onSelectionChange.
           onSwipePlace: (direction) => {
             mapRef.current?.selectNeighbor(direction);
@@ -795,8 +831,15 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           onHoverOffice: (officeId) => {
             const index =
               officeId === null ? -1 : sheetOffices.findIndex((office) => office.id === officeId);
+            // A row of a level's group is found among the groups' own rows.
+            const grouped =
+              officeId === null || flat
+                ? undefined
+                : byLevel.groups
+                    .flatMap((group) => group.offices)
+                    .find((entry) => entry.office.id === officeId)?.office;
             update({
-              highlight: highlightOf(sheetOffices[index] ?? null),
+              highlight: highlightOf(sheetOffices[index] ?? grouped ?? null),
               hoveredIndex: index < 0 ? null : index,
             });
           },
@@ -852,7 +895,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           grid.data !== undefined &&
           !grid.hasNextPage &&
           grid.data.pages.length * pageSize >= VISITOR_LIST_MAX,
-        signUpHref: SIGN_UP_HREF,
+        signUpHref: signInHref(explorePathOf(office)),
       };
 
   const issues = issuesQuery.data;
@@ -898,7 +941,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           },
           search,
           map: mapData,
-          hasLocation,
+          // A visitor's place is the ZIP code they typed (D-1088).
+          hasLocation: isVisitor ? zip !== null : hasLocation,
           setLocationHref: SET_LOCATION_HREF,
           onModeChange: (next) => {
             update({ mode: next });

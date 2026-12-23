@@ -4,6 +4,7 @@ import {
   insertJurisdiction,
   insertOffice,
   insertPerson,
+  insertPost,
   insertUser,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -11,11 +12,17 @@ import { eq, like, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { DAILY_READ_LIMITS, HIGH_DAY_READ_LIMITS, READ_HOLD_UNITS } from '../config/rate-limits.ts';
 import { createApp } from '../app.ts';
+import type { Deps } from '../deps.ts';
 import { HIGH_DAY_CHECK_MS, VISITOR_ALERT_FLOOR } from '../services/usage/visitor-reading.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
-import { DAILY_FLUSH_UNITS, createDailyMeter } from './daily-reads.ts';
+import {
+  DAILY_FLUSH_UNITS,
+  createDailyMeter,
+  dailyReadsSettled,
+  spendDailyReads,
+} from './daily-reads.ts';
 import { addrKey, readWindow, userKey, windowStart } from './rate-limit-store.ts';
 import { addressHashOf, networkHashOf } from './rate-limit.ts';
 
@@ -38,13 +45,49 @@ function networkKeyOf(testApp: TestApp, ip: string, action: Action): string {
   return addrKey(hash ?? 'no-network', `network_${action}`, '1d');
 }
 
-/** Sets the day's shared count of a key, as the other replicas would have left it. */
-async function setCount(testApp: TestApp, key: string, count: number): Promise<void> {
+/**
+ * Sets the day's shared count of a key, as the other replicas left it, and lets the replica of `deps`
+ * learn it, which it does with its next write.
+ */
+async function setCount(
+  testApp: TestApp,
+  key: string,
+  count: number,
+  deps: Deps = testApp.deps,
+): Promise<void> {
+  const [subject, id = '', action = ''] = key.split(':');
+  const kind = (['list', 'page', 'zip'] as const).find((name) => action.endsWith(`${name}_day`));
+  if (kind === undefined) {
+    throw new Error(`No daily limit counts under ${key}.`);
+  }
   const start = windowStart('1d', testApp.deps.clock.now());
+  const before = count - DAILY_FLUSH_UNITS;
   await testApp.deps.db
     .insert(rateLimits)
-    .values({ key, windowStart: start, count })
-    .onConflictDoUpdate({ target: [rateLimits.key, rateLimits.windowStart], set: { count } });
+    .values({ key, windowStart: start, count: before })
+    .onConflictDoUpdate({
+      target: [rateLimits.key, rateLimits.windowStart],
+      set: { count: before },
+    });
+  const isNetwork = action.startsWith('network_');
+  const reader = {
+    userId: subject === 'u' ? id : null,
+    addrHash: isNetwork ? 'another-address' : id,
+    networkHash: isNetwork ? id : null,
+  };
+  const result = await spendDailyReads(
+    deps,
+    reader,
+    kind,
+    DAILY_FLUSH_UNITS,
+    testApp.deps.clock.now(),
+  );
+  if (!result.ok) {
+    throw new Error(`The count of ${key} was already used up.`);
+  }
+  result.finish(0);
+  await dailyReadsSettled(deps);
+  expect(await countOf(testApp, key)).toBe(count);
 }
 
 function countOf(testApp: TestApp, key: string): Promise<number> {
@@ -230,6 +273,54 @@ describe('the daily limits of an IPv6 network', () => {
   });
 });
 
+describe('what the count costs a read', () => {
+  it('no read asks for more: a hundred cost the same, and then one row is written', async () => {
+    const testApp = await createTestApp();
+    const { clock } = testApp.deps;
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    const post = await insertPost(testApp.deps.db, { authorId: user.id });
+    const readers = [
+      { options: { ip: IP }, key: addressKeyOf(testApp, IP, 'page_day') },
+      { options: { ip: OTHER_IP, auth }, key: userKey(user.id, 'page_day', '1d') },
+    ];
+    for (const { options, key } of readers) {
+      const costs = new Set<number>();
+      // The session's last-seen time is written with the first read.
+      await testApp.request.get(`/v1/posts/${post.id}/comments`, options);
+      for (let read = 1; read < DAILY_FLUSH_UNITS; read += 1) {
+        expect(await countOf(testApp, key)).toBe(0);
+        clock.set(new Date(clock.now().getTime() + 2_000)); // under the limits a minute
+        const res = await testApp.request.get(`/v1/posts/${post.id}/comments`, options);
+        expect(res.status).toBe(200);
+        costs.add(testApp.statementCount());
+      }
+      expect(await countOf(testApp, key)).toBe(DAILY_FLUSH_UNITS);
+      expect(costs.size).toBe(1);
+    }
+  });
+
+  it('the read that brings the hundredth unit is answered while its write still waits', async () => {
+    const testApp = await createTestApp();
+    const { deps } = testApp;
+    const key = addressKeyOf(testApp, IP, 'page_day');
+    await setCount(testApp, key, DAILY_FLUSH_UNITS);
+    const read = () =>
+      testApp.app.request('/v1/offices/no-such-office', {
+        headers: { 'x-real-ip': IP, 'X-OS-Client': 'web' },
+      });
+    for (let sent = 1; sent < DAILY_FLUSH_UNITS; sent += 1) {
+      await read();
+    }
+    await deps.db.transaction(async (tx) => {
+      await tx.select().from(rateLimits).where(eq(rateLimits.key, key)).for('update');
+      expect((await read()).status).toBe(404); // answered with the row still locked
+    });
+    await dailyReadsSettled(deps);
+    expect(await countOf(testApp, key)).toBe(DAILY_FLUSH_UNITS * 2);
+  });
+});
+
 describe('the daily limits of an account', () => {
   it('are their own and higher, and do not touch the address', async () => {
     const testApp = await createTestApp();
@@ -327,12 +418,12 @@ describe('a day of unusual reading', () => {
 
   it('two replicas both learn of it, a quiet one at its next look', async () => {
     const testApp = await createTestApp();
-    await setCount(
-      testApp,
-      addressKeyOf(testApp, IP, 'list_day'),
-      HIGH_DAY_READ_LIMITS.list.visitor,
-    );
-    const replicas = [0, 1].map(() => createApp({ ...testApp.deps }, { devMailbox: false }));
+    const key = addressKeyOf(testApp, IP, 'list_day');
+    const replicas: ReturnType<typeof createApp>[] = [];
+    for (const deps of [{ ...testApp.deps }, { ...testApp.deps }]) {
+      await setCount(testApp, key, HIGH_DAY_READ_LIMITS.list.visitor, deps);
+      replicas.push(createApp(deps, { devMailbox: false }));
+    }
     const statuses = async (): Promise<number[]> => {
       const out: number[] = [];
       for (const replica of replicas) {
@@ -379,8 +470,9 @@ describe('the public pages', () => {
     expect((await get('/office/a-public-office', GOOGLEBOT)).status).toBe(200);
     // A replica that had not counted this address yet, after the others used the day up.
     const page = addressKeyOf(testApp, IP, 'page_day');
-    await setCount(testApp, page, DAILY_READ_LIMITS.page.visitor);
-    const later = createApp({ ...testApp.deps }, { devMailbox: false });
+    const laterDeps = { ...testApp.deps };
+    const later = createApp(laterDeps, { devMailbox: false });
+    await setCount(testApp, page, DAILY_READ_LIMITS.page.visitor, laterDeps);
     for (const path of [
       '/office/a-public-office',
       '/c/a-public-person',
@@ -410,28 +502,58 @@ describe('the meter', () => {
   const LIMIT = DAILY_READ_LIMITS.zip.visitor;
   const NORMAL_DAY = () => Promise.resolve(false);
 
+  /** One read of `units`, answered, with its write waited for. */
+  async function readOnce(
+    meter: ReturnType<typeof createDailyMeter>,
+    units: number,
+  ): Promise<boolean> {
+    const result = await meter.spend(READER, 'zip', units, NOW);
+    if (result.ok) {
+      result.finish(0);
+    }
+    await meter.settled();
+    return result.ok;
+  }
+
   it('two replicas and a restarted one share the count, each within one flush', async () => {
-    const { db } = (await createTestApp()).deps;
-    await db.delete(rateLimits).where(eq(rateLimits.key, KEY));
-    const replicas = [createDailyMeter(db, NORMAL_DAY), createDailyMeter(db, NORMAL_DAY)];
+    const { deps } = await createTestApp();
+    await deps.db.delete(rateLimits).where(eq(rateLimits.key, KEY));
+    const replicas = [createDailyMeter(deps, NORMAL_DAY), createDailyMeter(deps, NORMAL_DAY)];
     let spent = 0;
-    for (let turn = 0; turn < LIMIT * 2; turn += 1) {
-      const result = await replicas[turn % 2]?.spend(READER, 'zip', 1, NOW);
-      spent += result?.ok === true ? 1 : 0;
+    for (let turn = 0; turn < LIMIT; turn += 1) {
+      for (const replica of replicas) {
+        spent += (await readOnce(replica, 1)) ? 1 : 0;
+      }
     }
     expect(spent).toBeGreaterThanOrEqual(LIMIT);
     expect(spent).toBeLessThanOrEqual(LIMIT + 2 * DAILY_FLUSH_UNITS);
-    const restarted = createDailyMeter(db, NORMAL_DAY);
+    // A restarted one starts from nothing and learns the rest with its first write.
+    const restarted = createDailyMeter(deps, NORMAL_DAY);
+    expect(await readOnce(restarted, DAILY_FLUSH_UNITS)).toBe(true);
     expect(await restarted.spend(READER, 'zip', 1, NOW)).toEqual({
       ok: false,
       retryAfterSeconds: 43_200,
     });
   });
 
+  it('a count that cannot be stored fails no read, and is stored with the next', async () => {
+    const { deps } = await createTestApp();
+    await deps.db.delete(rateLimits).where(eq(rateLimits.key, KEY));
+    const meter = createDailyMeter(deps, NORMAL_DAY);
+    await deps.db.execute(sql`alter table rate_limits rename to rate_limits_away`);
+    try {
+      expect(await readOnce(meter, DAILY_FLUSH_UNITS)).toBe(true);
+    } finally {
+      await deps.db.execute(sql`alter table rate_limits_away rename to rate_limits`);
+    }
+    expect(await readOnce(meter, 1)).toBe(true);
+    expect(await readWindow(deps.db, KEY, '1d', NOW)).toBe(DAILY_FLUSH_UNITS + 1);
+  });
+
   it('asks about the day only for a reader past the smaller allowance', async () => {
-    const { db } = (await createTestApp()).deps;
+    const { deps } = await createTestApp();
     let asked = 0;
-    const meter = createDailyMeter(db, () => {
+    const meter = createDailyMeter(deps, () => {
       asked += 1;
       return Promise.resolve(true);
     });
@@ -444,8 +566,8 @@ describe('the meter', () => {
   });
 
   it('reads sent at once do not pass together: each holds a full page until it is answered', async () => {
-    const { db } = (await createTestApp()).deps;
-    const meter = createDailyMeter(db, () => Promise.resolve(true));
+    const { deps } = await createTestApp();
+    const meter = createDailyMeter(deps, () => Promise.resolve(true));
     const reader = { userId: null, addrHash: 'at-once', networkHash: null };
     const page = READ_HOLD_UNITS.list;
     const burst = await Promise.all(
@@ -455,14 +577,14 @@ describe('the meter', () => {
     expect(passed).toHaveLength(Math.ceil(HIGH_DAY_READ_LIMITS.list.visitor / page));
     // Answered with one row each, they leave the rest of the allowance.
     for (const result of passed) {
-      result.release();
+      result.finish(0);
     }
     expect(await meter.spend(reader, 'list', 1, NOW)).toMatchObject({ ok: true });
   });
 
   it('a full meter lets the longest unused go and still answers', async () => {
-    const { db } = (await createTestApp()).deps;
-    const meter = createDailyMeter(db, NORMAL_DAY, 2);
+    const { deps } = await createTestApp();
+    const meter = createDailyMeter(deps, NORMAL_DAY, 2);
     for (const addrHash of ['full-a', 'full-b', 'full-c', 'full-a']) {
       const reader = { userId: null, addrHash, networkHash: null };
       expect(await meter.spend(reader, 'zip', 1, NOW)).toMatchObject({ ok: true });

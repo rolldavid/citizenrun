@@ -98,6 +98,9 @@ export const MAP_SOURCE_IDS = [
   'cr-districts-county',
   'cr-districts-local',
   'cr-mask',
+  'cr-districts-special',
+  'cr-precincts',
+  'cr-labels',
 ] as const;
 export const OVERLAY_SOURCE_ID = 'cr-overlay';
 export const MAP_ANCHORS = ['anchor-fill', 'anchor-line', 'anchor-top'] as const;
@@ -374,6 +377,15 @@ function labelPaint(T: MapThemeTokens, textColor: string): { readonly [key: stri
 export const BASE_LAYER_IDS: readonly string[] = Object.freeze(
   buildBaseStyle(mapThemeTokens('light')).layers.map((layer) => layer.id),
 );
+
+/** The base layers that name places: left out where the map's own label tiles name them (D-1087). */
+export const BASE_PLACE_LABEL_IDS: readonly string[] = [
+  'base-label-state',
+  'base-label-village',
+  'base-label-town',
+  'base-label-city',
+  'base-label-city-major',
+];
 
 /** The names of everything D-201 rejects; read by the lint rule citizenrun/map-style-portable and by portabilityProblems (D-549). */
 export const MAP_PORTABILITY_RULES = [

@@ -350,6 +350,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-tiles.prewarm
     },
   },
+  'places.overlaps': {
+    queue: {
+      policy: JOB_POLICIES['places.overlaps'], // D-1087
+      retryLimit: 2, // D-238
+      retryDelay: 300,
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600,
+      expireInSeconds: 7200,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 30,
+    },
+  },
   'notify.event': {
     queue: {
       policy: JOB_POLICIES['notify.event'], // J-notify.event

@@ -375,8 +375,10 @@ describe('overrides applied to the bundle', () => {
       source: 'repository',
     });
     expect((await rows(bucket, 'money_receipts')).some((r) => r.source_key === R1)).toBe(false);
+  });
 
-    await resetStorage();
+  it('a funding_none override that no file of the repository carries resolves bucket', async () => {
+    const { bucket } = await getTestBucket('data');
     await writeBundleInputs(bucket);
     await writeExports(bucket, { overrides: [103] });
     await run(bucket);
