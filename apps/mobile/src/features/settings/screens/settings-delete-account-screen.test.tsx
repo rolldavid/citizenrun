@@ -42,7 +42,7 @@ const KEPT = [
   'Content under an open report, until it is decided and for 30 days at most.',
   'Records of moderation decisions.',
   'If the account was suspended, a keyed fingerprint of its sign-in, so it cannot sign up again.',
-  'Encrypted backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+  'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
   'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for up to 7 days.',
 ];
 

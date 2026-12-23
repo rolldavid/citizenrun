@@ -155,7 +155,7 @@ export const settings = {
     keptBan:
       'If the account was suspended, a keyed fingerprint of its sign-in, so it cannot sign up again.',
     keptBackups:
-      'Encrypted backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
+      'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.',
     keptTrash:
       'Copies of photos and videos that a moderator or our cleanup removed before you deleted your account, for up to 7 days.',
     exportFirst: 'Export your data first',
