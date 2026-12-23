@@ -31,6 +31,13 @@ export type HeroProps = {
   lines?: readonly string[];
   /** Look only: a drawing on the white plate at the right of the title (the office page). */
   drawing?: ReactNode;
+  /**
+   * Look only. Default 'bleed': as wide as the screen, with two round lower corners. 'block': a block
+   * of the page with four, whose drawing stands before the title where the page has a right column.
+   */
+  form?: 'bleed' | 'block';
+  /** The lines the title may take before it is cut; at large text it is never cut. Default: all. */
+  titleLines?: number;
   /** What rides over the lower edge: a row of fact tiles. */
   overlap?: ReactNode;
   testID: string;
@@ -40,10 +47,14 @@ export type HeroProps = {
 const CLEAR_OF_GLOW = space.x12 + space.x2;
 /** The room under the hero's last line. */
 const UNDER_LAST_LINE = space.x8 + space.x3;
-/** The side of the white plate a drawing stands on. */
-const PLATE_SIDE = 2 * size.input;
 
 const TITLE_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };
+// The drawing before the title: the title still comes first for whoever has it read out.
+const TITLE_ROW_LED: ViewStyle = {
+  flexDirection: 'row-reverse',
+  alignItems: 'center',
+  gap: space.x6,
+};
 const TITLE_COLUMN: ViewStyle = { flex: 1, minWidth: 0, alignItems: 'flex-start' };
 // At large text the plate stands above the title, which then has the whole measure.
 const TITLE_STACK: ViewStyle = { alignItems: 'flex-start', gap: space.x4 };
@@ -56,8 +67,6 @@ const MARK_ROW: ViewStyle = {
 };
 const LINES: ViewStyle = { marginTop: space.x2 };
 const PLATE: ViewStyle = {
-  width: PLATE_SIDE,
-  height: PLATE_SIDE,
   borderRadius: radius.card,
   alignItems: 'center',
   justifyContent: 'center',
@@ -71,8 +80,8 @@ const OVERLAP: ViewStyle = { marginTop: -size.heroOverlap };
  * hero gradient with its two glows and two round lower corners, behind the status bar; an optional
  * white pill or the lockup, the title and one or two lines, kept clear of the strong part of the
  * coral glow. A
- * drawing stands on a white plate at the right of the title, at its light-theme colors in both
- * themes. What is given as `overlap` rides up over the lower edge. The title is the screen's
+ * drawing stands on a white plate at the right of the title, or before it on a wide block, at its
+ * light-theme colors in both themes. What is given as `overlap` rides up over the lower edge. The title is the screen's
  * heading; the hero grows with its text and never stands inside a card.
  */
 export function Hero({
@@ -83,6 +92,8 @@ export function Hero({
   titleRole = 'display',
   lines = [],
   drawing,
+  form = 'bleed',
+  titleLines,
   overlap,
   testID,
 }: HeroProps): JSX.Element {
@@ -103,11 +114,20 @@ export function Hero({
     throw new Error('A hero has two lines under its title at most.');
   }
   const hasPlate = drawing !== undefined && drawing !== null;
-  const stacked = hasPlate && Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
+  const block = form === 'block';
+  const led = block && layout.showsRightColumn;
+  const plateSide = led ? size.heroPlate.wide : size.heroPlate.base;
+  const large = Math.max(layout.fontScale, theme.textScale) >= textScale.tightFrom;
+  // At large text a plate stands above the title, which then has the whole measure.
+  const stacked = hasPlate && large;
   const hasOverlap = overlap !== undefined && overlap !== null;
   return (
     <View testID={testID}>
-      <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero">
+      <GradientSurface
+        gradient="hero"
+        glows={['coral', 'sky']}
+        radius={block ? 'heroBlock' : 'hero'}
+      >
         {appBar === null ? (
           <View style={{ height: top }} />
         ) : (
@@ -125,7 +145,7 @@ export function Hero({
             paddingLeft: layout.gutter,
             // A plate stands where the glow is strong; text alone stops short of it.
             paddingRight: hasPlate ? layout.gutter : CLEAR_OF_GLOW,
-            paddingBottom: UNDER_LAST_LINE + (hasOverlap ? size.heroOverlap : 0),
+            paddingBottom: UNDER_LAST_LINE + (hasOverlap ? size.heroOverlap : led ? space.x2 : 0),
           }}
         >
           {/* The pill stands over the whole width, so a plate beside the title never cuts it. */}
@@ -135,9 +155,23 @@ export function Hero({
             </View>
           )}
           {mark === undefined || mark === null ? null : <View style={MARK_ROW}>{mark}</View>}
-          <View style={stacked ? [TITLE_STACK, { flexDirection: 'column-reverse' }] : TITLE_ROW}>
+          <View
+            style={
+              stacked
+                ? [TITLE_STACK, { flexDirection: 'column-reverse' }]
+                : led
+                  ? TITLE_ROW_LED
+                  : TITLE_ROW
+            }
+          >
             <View style={stacked ? TITLE_BLOCK : TITLE_COLUMN}>
-              <Text ref={titleRef} role={titleRole} tone="onHero" heading={1}>
+              <Text
+                ref={titleRef}
+                role={titleRole}
+                tone="onHero"
+                heading={1}
+                {...(titleLines === undefined || large ? {} : { numberOfLines: titleLines })}
+              >
                 {title}
               </Text>
               {lines.length === 0 ? null : (
@@ -155,6 +189,7 @@ export function Hero({
               <View
                 style={[
                   PLATE,
+                  { width: plateSide, height: plateSide },
                   elevationStyle(theme.name, 'featured'),
                   { backgroundColor: color.light.surface },
                 ]}

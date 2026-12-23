@@ -24,8 +24,11 @@ export type GradientSurfaceProps = {
   gradient: 'hero' | 'featured';
   /** The glows laid on it: coral near the top right, and sky near the bottom left of a hero. */
   glows: readonly ('coral' | 'sky')[];
-  /** 'hero' rounds the two lower corners at radius.hero; 'card' rounds all four at radius.card. */
-  radius: 'hero' | 'card';
+  /**
+   * 'hero' rounds the two lower corners at radius.hero, 'heroBlock' all four; 'card' rounds all four
+   * at radius.card.
+   */
+  radius: 'hero' | 'heroBlock' | 'card';
   /** Default true: the gradient drifts and the glows float (MO-drift). */
   drift?: boolean;
   testID?: string;
@@ -53,6 +56,7 @@ const DRAWING: ViewStyle = {
 
 const CORNERS: Readonly<Record<GradientSurfaceProps['radius'], ViewStyle>> = {
   hero: { borderBottomLeftRadius: radius.hero, borderBottomRightRadius: radius.hero },
+  heroBlock: { borderRadius: radius.hero },
   card: { borderRadius: radius.card },
 };
 
