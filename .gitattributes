@@ -16,3 +16,6 @@ packages/cards/src/font-metrics.json linguist-generated=true
 apps/api/openapi.json linguist-generated=true
 apps/api/assets/map/** linguist-generated=true
 pnpm-lock.yaml linguist-generated=true
+
+# The licence texts are kept byte for byte: SHA256SUMS lists them.
+packages/cards/assets/slide-fonts/OFL-*.txt -text
