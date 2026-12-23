@@ -19,7 +19,7 @@ afterEach(cleanup);
 
 function draw(props: ZipFieldProps, textScale = 1): HTMLInputElement {
   setViewport(390, 844);
-  renderWithProviders(<ZipField {...props} />, { textScale });
+  renderWithProviders(<ZipField {...props} testID="specimen.zip" />, { textScale });
   return screen.getByTestId<HTMLInputElement>('specimen.zip');
 }
 
