@@ -25,7 +25,7 @@ const viewer = {
   email: 'seed_user_01@example.test',
   address: '198.51.100.1',
 };
-const { feed, office, transition } = SELECTORS;
+const { feed, office, shell, transition } = SELECTORS;
 const OFFICE_URL = /\/office\/[^/?#]+$/;
 /** The most turns of the wheel that look for the feed's second office card. */
 const SCROLLS_MAX = 10;
@@ -42,7 +42,7 @@ test.use({
   },
 });
 
-/** Each journey opens an office page twice, and reads the feed's list and both pages with axe. */
+/** A journey opens the office page up to twice, and reads the feed's list and each page with axe. */
 const JOURNEY_TIMEOUT_MS = 90_000;
 test.describe.configure({ timeout: JOURNEY_TIMEOUT_MS });
 
@@ -73,9 +73,9 @@ async function expectBackAt(page: Page, before: number): Promise<void> {
 type OpenedFeed = { card: Locator; before: number };
 
 /**
- * Opens Home, scrolls to its second office card, and opens and leaves its page once; answers the
- * card and the feed's offset there. The first office page of a visit is still loading its code
- * when the wait for its hero ends, so it has none to share: the open that is watched is the next.
+ * Opens Home and scrolls to its second office card; answers the card and the feed's offset there.
+ * The open that is watched is the first of the page load: the code of the office page is asked
+ * for when the feed's first card is drawn, so its hero is there to share.
  */
 async function openFeedAtSecondCard(page: Page): Promise<OpenedFeed> {
   await page.goto('/');
@@ -98,10 +98,28 @@ async function openFeedAtSecondCard(page: Page): Promise<OpenedFeed> {
   await expectNoA11yViolations(page);
   const before = await feedScrollOffset(page);
   expect(before, 'the feed is scrolled down to the card').toBeGreaterThan(0);
-  await press(card);
-  await expectOfficePage(page);
-  await expectBackAt(page, before);
   return { card, before };
+}
+
+/** One View Transition ran, and shared its name between the two elements given. */
+async function expectSharedTransition(page: Page, from: string, to: string): Promise<void> {
+  await expect
+    .poll(async () => ofKind(await readTransitionLog(page), 'vt-updated'))
+    .toEqual([{ kind: 'vt-updated', named: [to] }]);
+  await expect.poll(() => namedElements(page)).toEqual([]);
+  const log = await readTransitionLog(page);
+  expect(ofKind(log, 'vt-call')).toEqual([{ kind: 'vt-call', named: [from] }]);
+  expect(ofKind(log, 'vt-updated')).toHaveLength(1);
+  expect(ofKind(log, 'overlay-added')).toEqual([]);
+}
+
+/** The feed is back where it was left. */
+async function expectFeedAt(page: Page, before: number): Promise<void> {
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId(feed.list)).toBeVisible();
+  await expect
+    .poll(async () => Math.abs((await feedScrollOffset(page)) - before))
+    .toBeLessThanOrEqual(OFFSET_PX);
 }
 
 function ofKind<K extends TransitionLogEntry['kind']>(
@@ -125,19 +143,29 @@ test('a feed card grows into its office page through View Transitions', async ({
   await installTransitionProbe(page, { removeViewTransitions: false });
   const { card, before } = await openFeedAtSecondCard(page);
   expect(await page.evaluate(() => typeof document.startViewTransition)).toBe('function');
+  // The first open of the page load.
   await clearTransitionLog(page);
   await press(card);
   await expectOfficePage(page);
-  await expect
-    .poll(async () => ofKind(await readTransitionLog(page), 'vt-updated'))
-    .toEqual([{ kind: 'vt-updated', named: [office.hero] }]);
-  await expect.poll(() => namedElements(page)).toEqual([]);
-  const log = await readTransitionLog(page);
-  expect(ofKind(log, 'vt-call')).toEqual([{ kind: 'vt-call', named: [feed.itemHero] }]);
-  expect(ofKind(log, 'vt-updated')).toHaveLength(1);
-  expect(ofKind(log, 'overlay-added')).toEqual([]);
+  await expectSharedTransition(page, feed.itemHero, office.hero);
   await expectNoA11yViolations(page);
-  await expectBackAt(page, before);
+
+  // The page's own Back shrinks the hero home into its card, in the feed scrolled as it was left.
+  await clearTransitionLog(page);
+  await page.getByTestId(shell.appBarBack).last().click();
+  await expectFeedAt(page, before);
+  await expectSharedTransition(page, office.hero, feed.itemHero);
+
+  // The browser's Back goes the same way home.
+  await clearTransitionLog(page);
+  await press(card);
+  await expectOfficePage(page);
+  await expectSharedTransition(page, feed.itemHero, office.hero);
+  await clearTransitionLog(page);
+  await page.goBack();
+  await expectFeedAt(page, before);
+  await expectSharedTransition(page, office.hero, feed.itemHero);
+  await expectNoA11yViolations(page);
 });
 
 test('without View Transitions the overlay carries the card', async ({ page }) => {

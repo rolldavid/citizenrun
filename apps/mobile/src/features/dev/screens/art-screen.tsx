@@ -17,6 +17,8 @@ import { EmptyChair } from '@/ui/components/empty-chair';
 import { GradientSurface } from '@/ui/components/gradient-surface';
 import { IssueChip } from '@/ui/components/issue-chip';
 import { IssueTile } from '@/ui/components/issue-tile';
+import { Lockup } from '@/ui/components/lockup';
+import type { LockupProps } from '@/ui/components/lockup';
 import { Rule } from '@/ui/components/rule';
 import { Text } from '@/ui/components/text';
 import { Wordmark } from '@/ui/components/wordmark';
@@ -56,12 +58,18 @@ const SHORT_NAMES: Readonly<Record<IssueId, string>> = {
 /** The three sizes an issue icon is drawn at by itself. */
 const ICON_SIZES = ['small', 'medium', 'standard'] as const;
 
-/** The four marks of the identity: the name at its three cap heights, and the two letters. */
-const MARKS: readonly (Pick<WordmarkProps, 'variant' | 'capHeight'> & { name: string })[] = [
-  { name: 'wordmark-minimum', variant: 'wordmark', capHeight: size.wordmarkCap.minimum },
-  { name: 'wordmark-app-bar', variant: 'wordmark', capHeight: size.wordmarkCap.appBar },
-  { name: 'wordmark-rail', variant: 'wordmark', capHeight: size.wordmarkCap.rail },
-  { name: 'monogram-rail', variant: 'monogram', capHeight: size.monogramRail },
+/** The name at its three cap heights. */
+const MARKS: readonly (Pick<WordmarkProps, 'capHeight'> & { name: string })[] = [
+  { name: 'wordmark-minimum', capHeight: size.wordmarkCap.minimum },
+  { name: 'wordmark-app-bar', capHeight: size.wordmarkCap.appBar },
+  { name: 'wordmark-rail', capHeight: size.wordmarkCap.rail },
+];
+
+/** The lockup as the frame draws it: in the phone's bar, in the rail, and its tile alone. */
+const LOCKUPS: readonly (LockupProps & { name: string })[] = [
+  { name: 'lockup-app-bar', form: 'full', capHeight: size.wordmarkCap.appBar },
+  { name: 'lockup-rail', form: 'full', capHeight: size.wordmarkCap.rail },
+  { name: 'lockup-tile', form: 'tile', capHeight: size.wordmarkCap.rail },
 ];
 
 /**
@@ -441,7 +449,7 @@ function GlyphRow({ id }: { id: string }): JSX.Element {
   );
 }
 
-/** The four marks in one tone, on the ground that tone is made for. */
+/** The name at its cap heights in one tone, on the ground that tone is made for. */
 function Marks({ tone }: { tone: NonNullable<WordmarkProps['tone']> }): JSX.Element {
   const theme = useTheme();
   return (
@@ -450,10 +458,40 @@ function Marks({ tone }: { tone: NonNullable<WordmarkProps['tone']> }): JSX.Elem
     >
       {MARKS.map((mark) => (
         <View key={mark.name} testID={`art.${mark.name}-${tone}`}>
-          <Wordmark variant={mark.variant} capHeight={mark.capHeight} tone={tone} />
+          <Wordmark capHeight={mark.capHeight} tone={tone} />
         </View>
       ))}
     </View>
+  );
+}
+
+/** The lockups on the page, then on a gradient, where the mark stands with no tile. */
+function Lockups(): JSX.Element {
+  return (
+    <>
+      <View style={MARKS_ROW}>
+        {LOCKUPS.map((lockup) => (
+          <View key={lockup.name} testID={`art.${lockup.name}`}>
+            <Lockup form={lockup.form} capHeight={lockup.capHeight} />
+          </View>
+        ))}
+      </View>
+      <GradientSurface
+        gradient="hero"
+        glows={[]}
+        radius="card"
+        drift={false}
+        testID="art.lockup-ground-gradient"
+      >
+        <View style={MARKS_ROW}>
+          {LOCKUPS.filter((lockup) => lockup.form === 'full').map((lockup) => (
+            <View key={lockup.name} testID={`art.${lockup.name}-on-gradient`}>
+              <Lockup form={lockup.form} capHeight={lockup.capHeight} />
+            </View>
+          ))}
+        </View>
+      </GradientSurface>
+    </>
   );
 }
 
@@ -528,10 +566,16 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
           </Section>
           <Section
             title="Wordmark"
-            note="The name at cap heights 14, 17 and 20, and the 2 letters at 20, on the page and on ink."
+            note="The name at cap heights 14, 17 and 20, on the page and on ink."
           >
             <Marks tone="primary" />
             <Marks tone="inverse" />
+          </Section>
+          <Section
+            title="Lockup"
+            note="The mark on its tile beside the name, at the cap heights of the phone's bar and of the rail, and the tile alone; then on a gradient, where the mark is white with no tile."
+          >
+            <Lockups />
           </Section>
           <Section
             title="Office illustrations"

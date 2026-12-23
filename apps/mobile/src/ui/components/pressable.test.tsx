@@ -267,8 +267,8 @@ describe('Pressable', () => {
     const element = draw({ onPress, haptic: 'light' });
     fireEvent.click(element);
     expect(onPress).toHaveBeenCalledTimes(1);
-    // The handler is given the press event and nothing else.
-    expect(onPress.mock.calls[0]).toHaveLength(1);
+    // The handler is given nothing: the press event goes to `onPressEvent` alone.
+    expect(onPress.mock.calls[0]).toHaveLength(0);
     expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'light' }]);
 
     // Each haptic name reaches the platform module as its own call.
@@ -842,28 +842,66 @@ describe('Pressable', () => {
     expect(followed.order).toEqual([]);
   });
 
-  it('onPress receives the press event', () => {
+  it('onPressEvent receives the press event', () => {
     const seen: { metaKey: unknown; type: unknown }[] = [];
     const read = (event: { type?: unknown; nativeEvent: object }): void => {
       const native: { metaKey?: unknown } = event.nativeEvent;
       seen.push({ metaKey: native.metaKey, type: event.type });
     };
     // A click with the key that opens a link in a new tab: the handler reads the key from the event.
-    fireEvent.click(draw({ onPress: read }), { metaKey: true });
-    fireEvent.click(draw({ onPress: read }));
+    fireEvent.click(draw({ onPressEvent: read }), { metaKey: true });
+    fireEvent.click(draw({ onPressEvent: read }));
     expect(seen).toEqual([
       { metaKey: true, type: 'click' },
       { metaKey: false, type: 'click' },
     ]);
     // A link's handler is given the same event the link is followed by.
     seen.length = 0;
-    const link = draw({ role: 'link', href: '/office/fixture-office', onPress: read });
+    const link = draw({ role: 'link', href: '/office/fixture-office', onPressEvent: read });
     fireEvent.click(link, { metaKey: true });
     expect(seen).toEqual([{ metaKey: true, type: 'click' }]);
     // A key press is a press too: Space on a role the page presses by a click of its own.
     seen.length = 0;
-    pressKey(draw({ role: 'checkbox', onPress: read }), ' ');
+    pressKey(draw({ role: 'checkbox', onPressEvent: read }), ' ');
     expect(seen).toEqual([{ metaKey: false, type: 'click' }]);
+  });
+
+  it('onPress is called with nothing, however the control is pressed', () => {
+    // A function a caller handed over may take a value of its own first: it is never the event.
+    const onPress = vi.fn();
+    fireEvent.click(draw({ onPress }), { metaKey: true });
+    pressKey(draw({ role: 'checkbox', onPress }), ' ');
+    fireEvent.click(draw({ role: 'link', href: '/office/fixture-office', onPress }));
+    // A screen reader's activation of an option outside the Tab order.
+    draw({ role: 'option', focusable: false, onPress });
+    const activate = nativeProps().onAccessibilityAction;
+    if (typeof activate !== 'function') throw new Error('Missing activation handler');
+    activate({ nativeEvent: { actionName: 'activate' } });
+    expect(onPress.mock.calls).toEqual([[], [], [], []]);
+  });
+
+  it('the event handler runs before the plain one, and both hear one press', () => {
+    const order: string[] = [];
+    const element = draw({
+      onPressEvent: (event) => {
+        order.push(`event ${String(event.type)}`);
+      },
+      onPress: (...given: unknown[]) => {
+        order.push(`plain ${String(given.length)}`);
+      },
+    });
+    fireEvent.click(element);
+    expect(order).toEqual(['event click', 'plain 0']);
+    // A control that waits tells neither.
+    order.length = 0;
+    fireEvent.click(
+      draw({
+        state: { busy: true },
+        onPressEvent: () => order.push('event'),
+        onPress: () => order.push('plain'),
+      }),
+    );
+    expect(order).toEqual([]);
   });
 
   it('a prevented press does not follow the link', () => {
@@ -872,14 +910,14 @@ describe('Pressable', () => {
       role: 'link',
       href: address,
       haptic: 'light',
-      onPress: (event) => {
-        followed.order.push('onPress');
+      onPressEvent: (event) => {
+        followed.order.push('onPressEvent');
         event.preventDefault();
       },
     });
     // The handler took the press: it ran once, the haptic played, and the address was not followed.
     const browserFollows = fireEvent.click(taken);
-    expect(followed.order).toEqual(['onPress']);
+    expect(followed.order).toEqual(['onPressEvent']);
     expect(hapticsFake.calls).toHaveLength(1);
     // The browser does not load the anchor's address either: the click itself is cancelled.
     expect(browserFollows).toBe(false);
@@ -926,11 +964,15 @@ describe('Pressable', () => {
     expect(onPress).not.toHaveBeenCalled();
   });
 
-  it('a long press waits 500 ms and reaches the caller', () => {
+  it('a long press waits 500 ms and reaches the caller, with nothing', () => {
     const onLongPress = vi.fn();
     draw({ onLongPress });
     expect(nativeProps().delayLongPress).toBe(500);
-    expect(nativeProps().onLongPress).toBe(onLongPress);
+    // The press target hands its handler the event of the long press: the caller is given none.
+    const held = nativeProps().onLongPress;
+    if (typeof held !== 'function') throw new Error('Missing long press handler');
+    held({ nativeEvent: { pageX: 1, pageY: 1 } });
+    expect(onLongPress.mock.calls).toEqual([[]]);
     draw();
     expect(nativeProps().onLongPress).toBeUndefined();
   });

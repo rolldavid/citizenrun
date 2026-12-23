@@ -243,11 +243,16 @@ describe('Hero', () => {
       // The office is said once, by the hero's title line.
       expect(within(hero).getAllByText('School Board, Seat 4')).toHaveLength(1);
     }
-    // Home's bar on a hero: the name alone, in the color of text on a gradient, and Messages in glass.
+    // Home's bar on a hero: the mark with no tile and the name, both in the color of text on a
+    // gradient, and Messages in glass.
     const home = draw(STATES.home);
     const mark = within(home).getByRole('img');
-    expect(mark.children).toHaveLength(1);
-    expect(mark.querySelector('path')?.getAttribute('fill')).toBe(color.light.onHero);
+    expect(mark.children).toHaveLength(2);
+    expect((mark.firstElementChild as HTMLElement).style.borderRadius).toBe('');
+    expect([...mark.querySelectorAll('path')].map((path) => path.getAttribute('fill'))).toEqual([
+      color.light.onHero,
+      color.light.onHero,
+    ]);
     const messages = within(home).getByTestId('shell.app-bar-messages');
     expect(
       messages.querySelector<HTMLElement>('[style*="background-color"]')?.style.backgroundColor,
