@@ -35,6 +35,10 @@ describe('LIMITS', () => {
       'reportsPerDay',
       'repostNoteChars',
       'runTapsPerDayNew',
+      'slideBoxChars',
+      'slideBoxLineBreaks',
+      'slideBoxes',
+      'slideChars',
       'tagsPerPost',
       'videoSeconds',
       'videosPerPost',
@@ -52,6 +56,10 @@ describe('LIMITS', () => {
     expect(LIMITS.videoSeconds).toBe(60);
     expect(LIMITS.tagsPerPost).toBe(5);
     expect(LIMITS.captionChars).toBe(2200);
+    expect(LIMITS.slideBoxes).toBe(8);
+    expect(LIMITS.slideBoxChars).toBe(400);
+    expect(LIMITS.slideBoxLineBreaks).toBe(10);
+    expect(LIMITS.slideChars).toBe(800);
     expect(LIMITS.commentChars).toBe(1000);
     expect(LIMITS.followListPage).toBe(50);
     expect(LIMITS.followListMaxForOthers).toBe(1000);

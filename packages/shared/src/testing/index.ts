@@ -4,6 +4,7 @@ export { TEST_ZONES, eachZone } from './zones.ts';
 export { seededRandom } from './random.ts';
 export * from './synthetic-gbdt.ts';
 export { marker } from './marker.ts';
+export { SlideDesignSchema, slideDesign } from './slide.ts';
 export { TOKENS_REFERENCE } from './tokens-reference.ts';
 export { BALLOT_TRACK_CASES } from './ballot-track-cases.ts';
 export type { BallotTrackCase } from './ballot-track-cases.ts';
