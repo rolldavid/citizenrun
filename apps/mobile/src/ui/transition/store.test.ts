@@ -701,6 +701,21 @@ describe('heroReducer', () => {
     expect(touched.state.records).toEqual([]);
   });
 
+  it('the source is out of sight from the moment its copy stands on the target for the way back', () => {
+    // The page is about to go back: the place the photo left stays empty until it has flown home,
+    // however many frames the list under it takes to say where the source stands.
+    const returning = play(EMPTY, TO_RETURNING).state;
+    expect(returning.overlay?.phase).toBe('waiting');
+    expect(returning.sources['card-1']?.hidden).toBe(true);
+    const popped = heroReducer(returning, { type: 'pathname', pathname: '/' }).state;
+    expect(popped.sources['card-1']?.hidden).toBe(true);
+
+    // A way back that gives up shows the source again.
+    const expired = heroReducer(popped, { type: 'waitExpired', recordId: 1 });
+    expect(expired.state.records).toEqual([]);
+    expect(expired.state.sources['card-1']?.hidden).toBe(false);
+  });
+
   it('a recycled source is matched by key', () => {
     // The list gave the pressed cell another office, and another cell now shows this one.
     const { state, effects } = play(EMPTY, [
