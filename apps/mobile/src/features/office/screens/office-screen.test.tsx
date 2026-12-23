@@ -1351,15 +1351,14 @@ describe('OfficeScreenView', () => {
 
   it('"Tell us a source" opens the report, and leads a visitor to an account', () => {
     setViewport(...COMPACT);
-    const onOpen = vi.fn();
-    draw(withReport(fixtures.officeGaps, { onOpen }));
+    draw(fixtures.officeGaps);
     const pressTell = (): void => {
       const [tell] = screen.getAllByRole('button', { name: 'Tell us a source' });
       if (tell === undefined) throw new Error('the page asks for a source');
       fireEvent.click(tell);
     };
     pressTell();
-    expect(onOpen.mock.calls.length + screen.queryAllByRole('dialog').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('office.report-sheet')).toBeTruthy();
 
     const onSignInToReport = vi.fn();
     const data = dataOf(fixtures.officeGaps);

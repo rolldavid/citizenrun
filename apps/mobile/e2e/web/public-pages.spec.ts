@@ -248,7 +248,7 @@ const LighthouseFailuresSchema = z
 
 type PageName = 'office' | 'person' | 'user' | 'post';
 /** A public page: its path, the id of its footer and the element drawn once the app has it. */
-type PublicPage = { name: PageName; path: string; footer: string; ready: string };
+type PublicPage = { name: PageName; path: string; footer: string | null; ready: string };
 
 /** The seed facts this journey reads; a missing file or key fails it. */
 function seedFacts(): SeedFacts {
@@ -287,7 +287,7 @@ async function publicPages(context: BrowserContext, testInfo: TestInfo): Promise
     {
       name: 'office',
       path: `/office/${facts.officeWithDeadline}`,
-      footer: office.publicFooter,
+      footer: null, // the actions stand under the page for everyone
       ready: office.dealLine,
     },
   ];
@@ -388,7 +388,7 @@ function layoutShift(page: Page): Promise<number> {
 async function takenOver(page: Page, target: PublicPage): Promise<void> {
   await expect(page.getByTestId(target.ready).first()).toBeVisible();
   await expect(page.locator('#os-hero')).toHaveCount(0);
-  await expect(page.getByTestId(target.footer)).toBeVisible();
+  await expect(page.getByTestId(target.footer ?? office.actions)).toBeVisible();
 }
 
 /** The path and the `next` parameter of a URL or link, read against the base URL. */
@@ -509,7 +509,7 @@ test.describe('the public pages are taken over from the server', () => {
       const target: PublicPage = {
         name: 'office',
         path: `/office/${seedFacts().officeWithDeadline}`,
-        footer: office.publicFooter,
+        footer: null, // the actions stand under the page for everyone
         ready: office.dealLine,
       };
       await page.goto(target.path);
@@ -550,7 +550,6 @@ test.describe('the public pages are taken over from the server', () => {
         await expect(page.getByTestId(target.ready)).toBeVisible();
         await expect(page.locator('#os-hero')).toHaveCount(0);
         await page.waitForLoadState('networkidle');
-        await expect(page.getByTestId(office.publicFooter)).toHaveCount(0);
         await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
         await expect(page.locator('#os-hero')).toHaveCount(0);
         expect(await layoutShift(page), `${target.path}: layout shift`).toBeLessThan(
@@ -571,6 +570,15 @@ test.describe('the public pages are taken over from the server', () => {
       for (const target of await publicPages(context, testInfo)) {
         await page.goto(target.path);
         await takenOver(page, target);
+        if (target.footer === null) {
+          // The office page draws its three actions for a visitor, and no footer under them.
+          for (const action of [office.runButton, office.followButton, office.bookmarkButton]) {
+            await expect(page.getByTestId(action).filter({ visible: true })).toHaveCount(1);
+          }
+          await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
+          await expectNoA11yViolations(page);
+          continue;
+        }
         const footer = page.getByTestId(target.footer);
         const inOrder = await footer.evaluate((root) => {
           const open = root.querySelector('[data-testid="public.open-in-app"]');
@@ -582,12 +590,6 @@ test.describe('the public pages are taken over from the server', () => {
           );
         });
         expect(inOrder, `${target.name}: "Open in app" before "Sign up" in the footer`).toBe(true);
-        if (target.name === 'office' && isDesktop(testInfo)) {
-          // The action card stays in the right column beside the footer.
-          await expect(page.getByTestId(office.followButton).filter({ visible: true })).toHaveCount(
-            1,
-          );
-        }
         const hrefs = await page
           .getByTestId(publicIds.signUp)
           .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
@@ -618,11 +620,7 @@ test.describe('the public pages are taken over from the server', () => {
       let path: string;
       let ready: string;
       let action: string;
-      if (isDesktop(testInfo)) {
-        path = `/office/${facts.officeWithDeadline}`;
-        ready = office.dealLine;
-        action = office.followButton;
-      } else if (facts.claimedPerson === null) {
+      if (facts.claimedPerson === null) {
         testInfo.annotations.push(NO_CANDIDACY);
         path = `/u/${POSTER}`;
         ready = profile.content;
@@ -640,6 +638,29 @@ test.describe('the public pages are taken over from the server', () => {
       expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: path });
       expect(writes, 'no write was sent').toEqual([]);
       await expectNoA11yViolations(page);
+
+      // The office page asks in place: the page stays under the prompt, which names the office and
+      // leads on with the way back to it.
+      const officePath = `/office/${facts.officeWithDeadline}`;
+      await page.goto(officePath);
+      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      const title = await page.getByTestId(office.hero).getByRole('heading').innerText();
+      const prompt = page.getByTestId(SELECTORS.signUp.prompt);
+      for (const pressed of [office.followButton, office.bookmarkButton, office.runButton]) {
+        await page.getByTestId(pressed).filter({ visible: true }).click();
+        await expect(prompt).toBeVisible();
+        await expect(prompt).toContainText(title);
+        expect(new URL(page.url()).pathname).toBe(officePath);
+        await expectNoA11yViolations(page);
+        await page.getByTestId(SELECTORS.signUp.close).click();
+        await expect(prompt).toHaveCount(0);
+      }
+      await page.getByTestId(office.followButton).filter({ visible: true }).click();
+      await page.getByTestId(SELECTORS.signUp.logIn).click();
+      await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
+      expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: officePath });
+      expect(writes, 'no write was sent').toEqual([]);
     } finally {
       await context.close();
     }

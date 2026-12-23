@@ -183,6 +183,9 @@ export const SELECTORS = {
   office: {
     screen: 'office.screen',
     hero: 'office.hero',
+    // What the page does not know: one line per section, and the card that names the empty ones.
+    missing: derived('office.missing', (section: string) => `office.missing-${section}`),
+    stillCollecting: 'office.still-collecting',
     dealLine: 'office.deal-line',
     // One element per field, by its camelCase name: among them the fact rows `costToRunCents`,
     // `effortHours`, `effortCostCents` and `cashOnHandCents`.
@@ -207,8 +210,6 @@ export const SELECTORS = {
     reportSheet: 'office.report-sheet',
     reportSend: 'office.report-send',
     actionCard: 'office.action-card',
-    // The "Open in app" and "Sign up" footer a visitor with no session sees in place of the actions.
-    publicFooter: 'office.public-footer',
     results: 'office.results',
     lean: 'office.lean',
     leanPrimaryDecides: 'office.lean-primary-decides',
@@ -924,6 +925,13 @@ export const SELECTORS = {
     storeGoogle: 'landing.store-google',
   },
   // The footer of the public pages and the landing page, for a visitor with no session.
+  // The prompt that asks a visitor for an account over the page they are on.
+  signUp: {
+    prompt: 'sign-up-prompt',
+    email: 'sign-up-prompt-email',
+    logIn: 'sign-up-prompt-log-in',
+    close: 'sign-up-prompt-close',
+  },
   public: {
     footer: 'public.footer',
     signUp: 'public.sign-up',

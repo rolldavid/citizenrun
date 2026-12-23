@@ -40,6 +40,8 @@ import { shot } from './helpers/shot.ts';
 const { activity, appbar, auth, feed, landing, messages, office, post, run, shell } = SELECTORS;
 
 const CASE_TIMEOUT_MS = 180_000;
+/** A person whose page a visitor opens: it keeps the footer that offers the app. */
+const POSTER = 'seed_user_02';
 /** The member who follows, runs and posts here; no other journey reads what it does. */
 const ACTOR = seedUser('seed_user_06');
 /** The member whose inbox holds conversations. */
@@ -140,11 +142,10 @@ test.describe('a member who acts', () => {
     const place = await boxOf(prompt);
     const card = await boxOf(actions);
     if (isDesktop(testInfo)) {
-      // Under the action card, in the card's column; a member's page has no footer beside the card.
+      // Under the action card, in the card's column.
       expect(place.y).toBeGreaterThanOrEqual(card.y + card.height);
       expect(place.x).toBeLessThan(card.x + card.width);
       expect(card.x).toBeLessThan(place.x + place.width);
-      await expect(page.getByTestId(office.publicFooter)).toHaveCount(0);
     } else {
       expect(await precedes(prompt, actions)).toBe(true);
       expect(place.y + place.height).toBeLessThanOrEqual(card.y);
@@ -465,8 +466,8 @@ test.describe('a member who reads', () => {
     const visitor = await visitorPage(browser);
     const beacons = await watchBeacons(visitor);
     const events = watchAppEvents(visitor);
-    await visitor.goto(`/office/${readSeedFacts().officeWithDeadline}`);
-    await expect(visitor.getByTestId(office.publicFooter)).toBeVisible();
+    await visitor.goto(`/u/${POSTER}`);
+    await expect(visitor.getByTestId(SELECTORS.public.footer)).toBeVisible();
     await visitor.getByTestId(SELECTORS.public.openInApp).click();
     await expect(visitor.getByTestId(SELECTORS.public.qr)).toBeVisible();
     await expect
@@ -476,7 +477,7 @@ test.describe('a member who reads', () => {
     await visitor.waitForLoadState('networkidle');
     expect(events.events).toEqual([]);
     await expectNoA11yViolations(visitor);
-    await expectNoCspViolations(visitor, 'the office page');
+    await expectNoCspViolations(visitor, 'the user page');
     await visitor.context().close();
   });
 });
