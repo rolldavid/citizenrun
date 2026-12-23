@@ -777,8 +777,8 @@ describe('the worker smoke', () => {
       ...fields,
     });
 
-  // tiles.prewarm is stately but holds no schedule: score.offices sends it.
-  const UNSCHEDULED_STATELY = new Set(['tiles.prewarm']);
+  // These are stately but hold no schedule: score.offices sends the first, which sends the second.
+  const UNSCHEDULED_STATELY = new Set(['tiles.prewarm', 'places.overlaps']);
   const registryRows = (): QueueRow[] =>
     Object.entries(JOB_POLICIES).map(([name, policy]) => ({
       name,
