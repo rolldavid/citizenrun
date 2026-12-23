@@ -49,12 +49,17 @@ const ROWS = [
   'settings.row-support',
 ];
 
-/** Renders the screen from one view-model, in place of whatever was drawn before. */
-function draw(vm: SettingsViewModel): HTMLElement {
+/** Renders the screen in a window of one size, in place of whatever was drawn before. */
+function drawAt(vm: SettingsViewModel, width: number, height: number): HTMLElement {
   cleanup();
-  setViewport(390, 844);
+  setViewport(width, height);
   renderWithProviders(<SettingsScreenView vm={vm} />);
   return screen.getByTestId('settings');
+}
+
+/** Renders the screen from one view-model on a phone, in place of whatever was drawn before. */
+function draw(vm: SettingsViewModel): HTMLElement {
+  return drawAt(vm, 390, 844);
 }
 
 /** The default fixture with some of its data replaced. */
@@ -193,6 +198,26 @@ describe('SettingsScreenView', () => {
     expect(busy.getAttribute('aria-busy')).toBe('true');
     fireEvent.click(busy);
     expect(waiting).not.toHaveBeenCalled();
+  });
+
+  it('keeps the log-out button at every width', () => {
+    for (const [width, height] of [
+      [390, 844],
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      const root = drawAt(fixtures.settingsDefault, width, height);
+      const button = within(root).getByTestId('settings.logout');
+      expect(button.textContent, String(width)).toBe('Log out');
+      // The way out stands after every row, at every width.
+      const rows = rowIds(root);
+      expect(rows, String(width)).toEqual(ROWS);
+      const last = within(root).getByTestId(ROWS[ROWS.length - 1] ?? '');
+      expect(
+        last.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+        String(width),
+      ).not.toBe(0);
+    }
   });
 
   it('Contact support opens /support', () => {
