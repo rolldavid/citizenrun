@@ -1,6 +1,6 @@
 import { Children, isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import { EMAIL_MARK_CIRCLES } from '@citizenrun/shared';
+import { EMAIL_MARK_CIRCLES } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { Path, Svg } from '@citizenrun/cards/primitives';
 import {
