@@ -23,13 +23,19 @@ import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Text } from '@/ui/components/text';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { space } from '@/ui/tokens';
+import { rule, space } from '@/ui/tokens';
 
 /** How many issues stand on the step before "Show all". */
 export const FIRST_ISSUES = 12;
 const ACTION_ID = 'onboarding.issues-continue';
 
-const MORE: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
+// A quiet button keeps its words inside its own padding; it moves out by that much, so they stand on
+// the grid's edge.
+const MORE: ViewStyle = {
+  alignItems: 'flex-start',
+  marginTop: space.x2,
+  marginLeft: -(space.x2 + rule.hairline),
+};
 const LIMIT: ViewStyle = { marginTop: space.x3 };
 
 /**

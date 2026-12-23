@@ -228,6 +228,7 @@ function CodeStage({ vm, code }: CodeStageProps): JSX.Element {
         value={value}
         onChangeText={setValue}
         autoFocus={true}
+        fills={true}
         testIDs={{ field: 'auth.code-field' }}
       />
     </AuthScreen>

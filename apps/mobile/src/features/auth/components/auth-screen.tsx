@@ -190,7 +190,14 @@ const PANEL_WIDTH = {
 // A quiet button keeps its words inside its own padding and border; it moves out by that much, so
 // its words stand on the panel's edge.
 const QUIET_INSET = space.x2 + rule.hairline;
-const BACK_ROW: ViewStyle = { minHeight: size.target, marginLeft: -QUIET_INSET };
+const BACK_ROW: ViewStyle = {
+  minHeight: size.target,
+  marginLeft: -QUIET_INSET,
+  marginBottom: space.x2,
+};
+/** The room over a step that opens with neither the band nor the map, in one column. */
+const TOP_COMPACT: ViewStyle = { paddingTop: space.x3 };
+const TOP: ViewStyle = { paddingTop: space.x8 };
 /** The step bar: shorter than the panel, so it reads as a place and not as a rule. */
 const STEP_BAR: ViewStyle = {
   width: 2 * size.miniMap,
@@ -256,6 +263,7 @@ export function AuthScreen({
   const group = useContext(AuthHalvesContext);
   const wide = layout.breakpoint === 'expanded';
   const compact = layout.breakpoint === 'compact';
+  const hasAbove = above !== undefined && above !== null;
   const ownHalf = half !== undefined && half !== null;
   useWholeWindow(ownHalf);
   const onStep = group?.onStep;
@@ -267,10 +275,11 @@ export function AuthScreen({
   const panel: ViewStyle = wide
     ? { width: Math.min(PANEL_WIDTH[width], layout.width / 2 - 2 * layout.gutter) }
     : { width: '100%', maxWidth: PANEL_WIDTH[width], alignSelf: 'center', ...FOOT_ROOM };
-  // On a phone every step after the first starts at one height, with or without a way back.
+  // In one column every step after the first starts at one height, with or without a way back.
+  const top = wide || first || hasAbove ? null : compact ? TOP_COMPACT : TOP;
   const backRow =
     onBack === null ? (
-      compact && !first && step !== null ? (
+      !wide && !first && step !== null ? (
         <View style={BACK_ROW} />
       ) : null
     ) : (
@@ -305,10 +314,8 @@ export function AuthScreen({
               <AuthHeroBand />
             </View>
           ) : null}
-          {!wide && above !== undefined && above !== null ? (
-            <View style={[BAND, reach]}>{above}</View>
-          ) : null}
-          <View style={panel}>
+          {!wide && hasAbove ? <View style={[BAND, reach]}>{above}</View> : null}
+          <View style={[panel, top]}>
             {backRow}
             {waiting === null ? null : <View style={WAITING}>{waiting}</View>}
             {step === null ? null : (

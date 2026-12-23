@@ -100,7 +100,7 @@ export function useResend(code: Code): Resend {
   };
 }
 
-export type CodeBoxesProps = CodeControlProps & { autoFocus?: boolean };
+export type CodeBoxesProps = CodeControlProps & Pick<CodeFieldProps, 'autoFocus' | 'fills'>;
 
 /** The six boxes with their answer under them. The field sends the code itself when its sixth digit lands. */
 export function CodeBoxes({
@@ -108,6 +108,7 @@ export function CodeBoxes({
   value,
   onChangeText,
   autoFocus = false,
+  fills = false,
   testIDs,
 }: CodeBoxesProps): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
@@ -120,6 +121,7 @@ export function CodeBoxes({
       status={fieldStatus(code.status)}
       statusText={statusText(code.status, t)}
       autoFocus={autoFocus}
+      fills={fills}
       testID={testIDs.field}
     />
   );
