@@ -43,7 +43,7 @@ import type {
  * presenters take the caller's own row type and hand the same rows back.
  */
 type MoneyRow = MoneyRowShape & {
-  channel: 'direct' | 'earmarked_through' | 'state_direct';
+  channel: 'direct' | 'earmarked_through' | 'state_direct' | 'state_ie';
   cycle: number;
   amountCents: number | null;
   count: number | null;
@@ -528,11 +528,16 @@ describe('presentFundingPeriod', () => {
     expect(figures({ individualsTotal: both, sourceLines: sources(80_000_000) })).toMatchObject({
       parts: [],
     });
-    // The total is not known where parts of it are; nothing sent at all is no figure.
+    // The total is not known where parts of it are; a line that is no amount is no figure.
     expect(figures({ raised: null, typeBreakdown: breakdown })).toMatchObject({
       total: { label: 'Raised, 2025-26', value: null, lines: [] },
     });
-    expect(figures({ raised: null })).toBeNull();
+    expect(figures({ raised: null, noCommitteeMoney: HELD })).toBeNull();
+    // A period with nothing in it at all is not a bare heading: its total is said to be unknown.
+    expect(figures({ raised: null })).toEqual({
+      total: { label: 'Raised, 2025-26', value: null, lines: [], testID: 'funding.raised' },
+      parts: [],
+    });
   });
 
   it('a bar is as long as the row is to the largest amount of its group', () => {
@@ -548,6 +553,13 @@ describe('presentFundingPeriod', () => {
       { text: '$5,000', share: 0.5 },
       { text: '$10,000', share: 1 },
       { text: '$0.01', share: 0.000001 },
+    ]);
+    // Money others spent is not money the campaign was given: neither is a measure of the other.
+    const spent = direct('S', 4_000_000, { channel: 'state_ie' });
+    expect(shown([direct('C', 500_000), direct('A', 1_000_000), spent])).toEqual([
+      { text: '$5,000', share: 0.5 },
+      { text: '$10,000', share: 1 },
+      { text: '$40,000', share: null },
     ]);
     // One amount has nothing to be compared with.
     expect(shown([direct('A', 1_000_000), smallGroup()])).toEqual([

@@ -66,6 +66,8 @@ export function presentFundingScope(
 /** What these presenters read of a money row. The API's money row is one. */
 export type MoneyRowShape = {
   key: string;
+  /** The kind of money the row is, as the API names it. */
+  channel: string;
   committee: { fecId: string | null; name: string; nameAsFiled: string; hasPage: boolean };
   recipientCommittee: { fecId: string | null; name: string };
   amountCents: number | null;
@@ -215,21 +217,38 @@ function centsOf(line: RenderedLine | null | undefined, value: string): number |
   return typeof cents === 'number' && Number.isInteger(cents) && cents >= 0 ? cents : null;
 }
 
-/** A row with the amount its bar is drawn from. */
-type Weighed = { props: MoneyRowProps; cents: number | null };
+/**
+ * A row with the amount its bar is drawn from. `spent` is money spent by others, which the campaign
+ * never received.
+ */
+type Weighed = { props: MoneyRowProps; cents: number | null; spent: boolean };
+
+/** The channels of money spent by others, for or against a person. */
+const SPENT: ReadonlySet<string> = new Set([
+  'ie_support',
+  'ie_oppose',
+  'comm_cost_support',
+  'comm_cost_oppose',
+  'ec',
+  'state_ie',
+]);
 
 /**
- * The rows with their bars: each as long as its amount is against the largest amount among them. An
- * amount alone has no bar, since there is nothing to compare it with. No row is moved.
+ * The rows with their bars: each as long as its amount is against the largest amount of its kind
+ * among them. Money given and money spent by others are two kinds, and no bar sets one against the
+ * other. An amount alone in its kind has no bar, since there is nothing to compare it with. No row
+ * is moved.
  */
 function withShares(rows: readonly Weighed[]): MoneyRowProps[] {
-  const known = rows.flatMap(({ cents }) => (cents === null ? [] : [cents]));
-  const largest = Math.max(0, ...known);
-  return rows.map(({ props, cents }) =>
-    props.figure === null || cents === null || known.length < 2 || largest === 0
+  return rows.map(({ props, cents, spent }) => {
+    const known = rows.flatMap((row) =>
+      row.spent !== spent || row.cents === null ? [] : [row.cents],
+    );
+    const largest = Math.max(0, ...known);
+    return props.figure === null || cents === null || known.length < 2 || largest === 0
       ? props
-      : { ...props, figure: { ...props.figure, share: cents / largest } },
-  );
+      : { ...props, figure: { ...props.figure, share: cents / largest } };
+  });
 }
 
 /** The amount a row's own sentence states; null for a row sent with none, and for a held one. */
@@ -539,7 +558,11 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         dropped += 1;
       } else {
         dropped += presented.dropped;
-        weighed.push({ props: presented.props, cents: presented.cents });
+        weighed.push({
+          props: presented.props,
+          cents: presented.cents,
+          spent: SPENT.has(row.channel),
+        });
       }
     }
     const rows = withShares(weighed);
@@ -661,8 +684,28 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     groups.push(spending.group);
   }
 
+  // A period sent with nothing in it says that its total is not known, and is never a bare heading.
+  const bare = figures === null && totals.length === 0 && groups.length === 0 && dropped === 0;
+  const unknown: FundingPeriodProps['figures'] = {
+    total: {
+      label: period.groups.some((group) => group.group === 'state')
+        ? t('funding:ui.lead.contributions')
+        : t('funding:ui.lead.raised', { cycle: cycleLabel(period.cycle) }),
+      value: null,
+      lines: [],
+      testID: 'funding.raised',
+    },
+    parts: [],
+  };
+
   return {
-    props: { figures: figures ?? null, totals, coverageLine: null, groups, testID: bind.testID },
+    props: {
+      figures: bare ? unknown : figures,
+      totals,
+      coverageLine: null,
+      groups,
+      testID: bind.testID,
+    },
     dropped,
   };
 }
@@ -817,6 +860,7 @@ export function presentSpendingGroup(
     }
     const cents = named.name === null ? null : centsOf(line, 'amountCents');
     weighed.push({
+      spent: false,
       cents: named.weigh ? cents : null,
       props: {
         name: named.name,
@@ -905,6 +949,7 @@ export function presentLobbyingGroup(
     const cents = centsOf(each.line, 'amountCents');
     weighed.push({
       cents,
+      spent: false,
       props: {
         name: each.employerName,
         figure: cents === null ? null : { text: formatMoney(cents, ctx.locale), share: null },
