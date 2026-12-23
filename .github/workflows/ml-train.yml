@@ -74,6 +74,18 @@ jobs:
       - name: Train feed_hide
         working-directory: ml
         run: uv run --locked python -m citizenrun_ml.train_feed --model feed_hide --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train votes_share
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_votes --model votes_share --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train votes_share_q10
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_votes --model votes_share_q10 --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train votes_share_q90
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_votes --model votes_share_q90 --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train ease_calibration
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_ease --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Upload
         working-directory: ml
         run: uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
@@ -109,6 +121,14 @@ jobs:
         run: uv run --locked python -m citizenrun_ml.train_feed --model feed_deep --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Train feed_hide
         run: uv run --locked python -m citizenrun_ml.train_feed --model feed_hide --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train votes_share
+        run: uv run --locked python -m citizenrun_ml.train_votes --model votes_share --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train votes_share_q10
+        run: uv run --locked python -m citizenrun_ml.train_votes --model votes_share_q10 --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train votes_share_q90
+        run: uv run --locked python -m citizenrun_ml.train_votes --model votes_share_q90 --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train ease_calibration
+        run: uv run --locked python -m citizenrun_ml.train_ease --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Upload
         run: uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Refuse logs that contain training rows

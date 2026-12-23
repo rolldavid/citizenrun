@@ -12,7 +12,7 @@ import {
   type EaseProofs,
 } from './ease.ts';
 import type { EaseInputKey, EaseInputRow, HolderUpNextProofs } from './ease-inputs.ts';
-import { EASE_WEIGHTS } from './ease-weights.ts';
+import { LAUNCH_EASE_WEIGHTS } from '../testing/launch-ease-weights.ts';
 import type { HolderUpNext } from './holders.ts';
 import { fixtureNowE4, fixtureOfficeE4 } from './score-office.fixtures.ts';
 import { scoreOffice } from './score-office.ts';
@@ -135,7 +135,7 @@ function row(rows: readonly EaseInputRow[], key: EaseInputKey): EaseInputRow {
 }
 
 function scored(overrides: Partial<EaseInputs>): ReturnType<typeof ease> {
-  return ease(inputs(overrides), EASE_WEIGHTS);
+  return ease(inputs(overrides), LAUNCH_EASE_WEIGHTS);
 }
 
 describe('ease, the hand-worked table', () => {
@@ -199,7 +199,7 @@ describe('ease, the hand-worked table', () => {
     ],
   ] as const)('%s', async (_name, input, z, expected) => {
     await eachZone(() => {
-      const out = ease(input, EASE_WEIGHTS);
+      const out = ease(input, LAUNCH_EASE_WEIGHTS);
       expect(Math.abs(out.z - z)).toBeLessThan(1e-9);
       expect(out.ease).toBe(expected);
       expect(out.inputs.map((r) => r.key)).toEqual([
@@ -571,7 +571,7 @@ describe('ease, each row', () => {
 
   it('contributions are never negative zero', async () => {
     await eachZone(() => {
-      const rows = scoreOffice(fixtureOfficeE4, EASE_WEIGHTS, fixtureNowE4).easeInputs ?? [];
+      const rows = scoreOffice(fixtureOfficeE4, LAUNCH_EASE_WEIGHTS, fixtureNowE4).easeInputs ?? [];
       const cash = row(rows, 'incumbent_cash');
       expect(cash.known).toBe(true);
       expect(Object.is(cash.contribution, -0)).toBe(false);
@@ -583,9 +583,9 @@ describe('ease, each row', () => {
 
   it('ease reads the weights it is given', () => {
     const doubled = {
-      ...EASE_WEIGHTS,
+      ...LAUNCH_EASE_WEIGHTS,
       intercept: 0,
-      weights: { ...EASE_WEIGHTS.weights, deadline_pressure: -1.2 },
+      weights: { ...LAUNCH_EASE_WEIGHTS.weights, deadline_pressure: -1.2 },
     };
     const out = ease(inputs({ window: open(5) }), doubled);
     expectNear(out.z, -1.2);
