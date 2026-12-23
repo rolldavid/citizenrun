@@ -20,6 +20,7 @@ import { z } from 'zod';
 import type { Deps } from '../deps.ts';
 import { limit } from '../middleware/rate-limit.ts';
 import type { ApiEnv } from '../router.ts';
+import { brandHeader } from './brand-header.ts';
 import type { TFunction } from './documents/load.ts';
 import { escapeHtml } from './escape.ts';
 
@@ -149,7 +150,7 @@ export function buildUnsubscribePage(input: {
     `<style>${DOCUMENT_PAGE_CSS}</style>`,
     '</head>',
     '<body>',
-    `<header><a href="/">${escapeHtml(appName)}</a></header>`,
+    brandHeader(appName),
     '<main><article>',
     `<h1>${escapeHtml(title)}</h1>`,
     ...body,

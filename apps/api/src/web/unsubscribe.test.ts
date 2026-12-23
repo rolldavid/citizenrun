@@ -134,7 +134,8 @@ describe('the unsubscribe page', () => {
       appName: 'Fixture <App>',
       t,
     });
-    expect(html).toContain('<header><a href="/">Fixture &lt;App&gt;</a></header>');
+    expect(html).toContain('<header><a href="/"><svg ');
+    expect(html).toContain('</svg>Fixture &lt;App&gt;</a></header>');
     expect(html).toContain('<title>Unsubscribe from emails | Fixture &lt;App&gt;</title>');
     expect(html).not.toContain('Fixture <App>');
   });
