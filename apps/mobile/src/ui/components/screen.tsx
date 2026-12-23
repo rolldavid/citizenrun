@@ -612,6 +612,7 @@ export function Screen({
                           testID={`${testID}-scroll`}
                           onScroll={watchesScroll ? onScroll : undefined}
                           scrollEventThrottle={SCROLL_EVENTS_MS}
+                          showsVerticalScrollIndicator={false}
                         >
                           {barScrolls ? bar : null}
                           {shellBanner}

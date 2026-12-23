@@ -22,7 +22,7 @@ const MODULES: ViewStyle = { paddingTop: space.x6, paddingBottom: space.x6, gap:
  */
 export function RightColumn({ children }: RightColumnProps): JSX.Element {
   return (
-    <ScrollView style={COLUMN} contentContainerStyle={MODULES}>
+    <ScrollView style={COLUMN} contentContainerStyle={MODULES} showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
   );

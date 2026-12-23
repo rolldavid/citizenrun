@@ -114,7 +114,7 @@ export function MoneyRowDetail({
       testID={testID}
       {...(foot === undefined ? {} : { footer: foot })}
     >
-      <ScrollView style={SCROLLER}>
+      <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
         {nameAsFiled === null ? null : (
           <Text role="meta" tone="secondary" selectable={true}>
             {nameAsFiled.label}

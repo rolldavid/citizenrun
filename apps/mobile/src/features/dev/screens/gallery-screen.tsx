@@ -3211,6 +3211,7 @@ function GalleryPage({
           paddingTop: space.x6,
           paddingBottom: space.x12,
         }}
+        showsVerticalScrollIndicator={false}
       >
         <View role="main">
           <Text ref={headingRef} role="title" heading={1}>

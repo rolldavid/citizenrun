@@ -988,6 +988,7 @@ export function List<T>({
         restore.current = null;
         if (offset > 0) listRef.current?.scrollToOffset({ offset, animated: false });
       }}
+      showsVerticalScrollIndicator={false}
     />
   );
 
