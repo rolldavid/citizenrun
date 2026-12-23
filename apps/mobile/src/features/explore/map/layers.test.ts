@@ -6,6 +6,7 @@ import {
   MAP_SOURCE_IDS,
   OVERLAY_SOURCE_ID,
   buildBaseStyle,
+  contrastRatio,
   mapThemeTokens,
   portabilityProblems,
 } from '@citizenrun/shared';
@@ -15,7 +16,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { MapLayerSpec, StyleTransition } from '@/platform/map';
 import { motion } from '@/ui/motion';
-import { ISSUE_IDS, color, level as levelColor, levelLine, opacity } from '@/ui/tokens';
+import { ISSUE_IDS, color, fixed, level as levelColor, levelLine, opacity } from '@/ui/tokens';
 import type { ThemeName } from '@/ui/tokens';
 
 import {
@@ -38,6 +39,7 @@ import {
   interactiveLayerIds,
 } from './layers';
 import type { MapLayerState, MapLevel } from './layers';
+import { mapLevelTokens } from './level-tokens';
 import type { MapFilter } from './match-count';
 
 // The motion entry loads Reanimated, which a test without a DOM cannot import. The layer module reads
@@ -103,7 +105,7 @@ function strings(value: unknown, out: string[] = []): string[] {
   return out;
 }
 
-/** Token names of every color value of a theme: `color.<key>` and `level.<id>.<part>`. */
+/** Token names of every color value of a theme: `color.<key>`, `level.<id>.<part>` and the glyph on a pin. */
 function tokenNames(theme: ThemeName): Map<string, Set<string>> {
   const names = new Map<string, Set<string>>();
   const add = (value: string, name: string): void => {
@@ -117,6 +119,7 @@ function tokenNames(theme: ThemeName): Map<string, Set<string>> {
     add(theme === 'light' ? pair.fillLight : pair.fillDark, `level.${id}.fill`);
     add(theme === 'light' ? pair.fillStrongLight : pair.fillStrongDark, `level.${id}.fillStrong`);
   }
+  add(theme === 'light' ? fixed.white : fixed.ink, 'level.pinGlyph');
   return names;
 }
 
@@ -766,11 +769,11 @@ describe('layers', () => {
     }
   });
 
-  it("pins: a disc in the level's color, a white glyph and a surface keyline, in both themes", () => {
+  it("pins: a disc in the level's color with a surface keyline, a white glyph in light and an ink one in dark", () => {
     for (const theme of THEMES) {
       const layers = buildLayers(stateNamed('local'), fixtureDeps(theme, false));
       for (const spec of layers.filter((each) => /^cr-pins-\d-glyph$/.test(each.id))) {
-        expect(spec.paint['icon-color'], spec.id).toBe('#FFFFFF');
+        expect(spec.paint['icon-color'], spec.id).toBe(theme === 'light' ? fixed.white : fixed.ink);
       }
       for (const spec of layers.filter((each) => /^cr-pins-\d-disc$/.test(each.id))) {
         expect(spec.paint['circle-stroke-color'], spec.id).toBe(color[theme].surface);
@@ -780,6 +783,25 @@ describe('layers', () => {
             theme === 'light' ? levelColor[level].light : levelColor[level].dark,
           );
         }
+      }
+    }
+  });
+
+  it('every pin glyph holds 3:1 on its disc, and every disc and mark on its ground, in both themes', () => {
+    for (const theme of THEMES) {
+      const { color: discs, pinGlyph } = mapLevelTokens(theme);
+      for (const level of LEVEL_ORDER) {
+        const disc = discs[level];
+        const { tintLight, tintDark } = levelColor[level];
+        const name = `${theme} ${level}`;
+        expect(contrastRatio(pinGlyph, disc), name).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(disc, color[theme].mapLand), name).toBeGreaterThanOrEqual(3);
+        expect(contrastRatio(disc, color[theme].mapWater), name).toBeGreaterThanOrEqual(3);
+        // The level control and the panel draw the level's color as the glyph, on its own tint.
+        expect(
+          contrastRatio(disc, theme === 'light' ? tintLight : tintDark),
+          name,
+        ).toBeGreaterThanOrEqual(3);
       }
     }
   });
