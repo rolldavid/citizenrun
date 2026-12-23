@@ -12,6 +12,7 @@ import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ShellLayout } from '@/ui/shells/app-shell';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { emitReselect } from '@/ui/shells/reselect';
 import { useActiveShortcuts } from '@/ui/shortcuts';
@@ -33,7 +34,8 @@ import {
 import { loadGestureParts } from './gesture-parts-loader';
 import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
-import { useListSideRoom } from './list-side-room';
+import { ListCellLayer } from './list-cell-layer';
+import { ListEdgeRoom, useListSideRoom } from './list-side-room';
 import { InteractionPreview } from './pressable';
 import { Screen } from './screen';
 import { Text } from './text';
@@ -755,6 +757,100 @@ describe('List', () => {
     draw(<List<Row> {...asking} />);
     layOutWide(COMPACT[0]);
     expect(room()).toEqual({ margin: '', inset: undefined });
+  });
+
+  it('draws each cell in a view that what it holds can raise above the next cell', () => {
+    flash.standIn = true;
+    for (const state of ['ready', 'spanned', 'anchoredBottom'] as const) {
+      drawState(state);
+      expect(handed<Row>().CellRendererComponent, state).toBe(ListCellLayer);
+    }
+  });
+
+  it('a card skeleton is as wide as the canvas from medium up, and fills a phone', () => {
+    /** As wide as a card's canvas in the window in use. */
+    function Canvas(): JSX.Element {
+      return <Text role="body">{`canvas ${String(useBreakpoint().canvasWidth)}`}</Text>;
+    }
+    const canvasWidth = (): number =>
+      parseFloat(screen.getByText(/^canvas /u).textContent.replace('canvas ', ''));
+    const widths = (): string[] =>
+      within(screen.getByTestId(STATES.loading.testID))
+        .getAllByRole('progressbar')
+        .map((skeleton) => skeleton.parentElement?.style.width ?? '');
+    // [window, whether a short window makes the canvas narrower than the feed column]
+    for (const [viewport, narrower] of [
+      [[820, 1180], false],
+      [[1440, 900], true],
+      [[1024, 768], true],
+    ] as const) {
+      setViewport(viewport[0], viewport[1]);
+      draw(
+        <>
+          <Canvas />
+          <List<Row> {...STATES.loading} />
+        </>,
+      );
+      expect(canvasWidth() < size.feedColumn, String(viewport[0])).toBe(narrower);
+      // As wide as the card that takes its place, and never wider than the column.
+      expect(widths(), String(viewport[0])).toHaveLength(3);
+      for (const width of widths()) {
+        expect(width.endsWith('px'), String(viewport[0])).toBe(true);
+        expect(parseFloat(width), String(viewport[0])).toBeCloseTo(canvasWidth());
+      }
+      const holder = screen
+        .getByTestId(STATES.loading.testID)
+        .querySelector('[role="progressbar"]')?.parentElement;
+      expect(holder?.style.maxWidth).toBe('100%');
+    }
+    // On a phone the card fills the room between the feed gaps.
+    setViewport(...COMPACT);
+    drawState('loading');
+    expect(widths()).toEqual(Array(3).fill('100%'));
+    // A row skeleton fills its column at every width.
+    setViewport(1440, 900);
+    draw(<List<Row> {...STATES.loadingRows} />);
+    for (const skeleton of within(screen.getByTestId(STATES.loadingRows.testID)).getAllByRole(
+      'progressbar',
+    )) {
+      expect(skeleton.parentElement?.style.width).toBe('100%');
+    }
+  });
+
+  it('keeps the room its holder asks for at each edge, and hands none on to a list inside it', () => {
+    const room = rule.focus + rule.focusGap;
+    flash.standIn = true;
+    for (const viewport of [COMPACT, [820, 1180], [1440, 900]] as const) {
+      setViewport(viewport[0], viewport[1]);
+      draw(
+        <ListEdgeRoom room={room}>
+          <List<Row>
+            {...STATES.ready}
+            renderItem={(item, index) =>
+              index === 0 ? (
+                <List<Row> {...STATES.empty} testID="probe.inner-list" />
+              ) : (
+                <Text role="body">{item.name}</Text>
+              )
+            }
+          />
+        </ListEdgeRoom>,
+      );
+      // The scroller reaches a ring's room past its items on each side, and the content is inset
+      // by the same: the items stand where they stood, and a ring at the edge is not cut.
+      const outer = screen.getByTestId(STATES.ready.testID);
+      expect(outer.style.marginLeft).toBe(`-${String(room)}px`);
+      expect(outer.style.marginRight).toBe(`-${String(room)}px`);
+      expect(
+        flash.props
+          .map((each) => (each as FlashListProps<Row>).contentContainerStyle)
+          .filter((each) => each !== undefined),
+      ).toContainEqual({ paddingHorizontal: room });
+      expect(screen.getByTestId('probe.inner-list').style.marginLeft).toBe('');
+      // With nothing asked a list is as wide as its box.
+      drawState('ready');
+      expect(screen.getByTestId(STATES.ready.testID).style.marginLeft).toBe('');
+    }
   });
 
   it('leaves the row gap or the feed gap between items, with no line, and nothing by default', () => {

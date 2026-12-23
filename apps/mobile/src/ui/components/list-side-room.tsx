@@ -24,3 +24,20 @@ export function useListSideRoom(room: number): void {
     if (room > 0) ask?.(room);
   }, [ask, room]);
 }
+
+/** The room a list keeps at each of its sides for what stands at its edges; none by default. */
+const EdgeRoomContext = createContext(0);
+
+/**
+ * Only a component that draws a C-List flush with its own edges renders it, around that list (the
+ * grid of C-MediaGrid): the list widens its scroller by `room` on each side and insets its content
+ * by the same, so a focus ring round a control at the list's edge is drawn whole and nothing moves.
+ */
+export function ListEdgeRoom(props: { room: number; children: ReactNode }): JSX.Element {
+  return <EdgeRoomContext.Provider value={props.room}>{props.children}</EdgeRoomContext.Provider>;
+}
+
+/** The room the list drawn here keeps at each side; 0 outside `ListEdgeRoom`. */
+export function useListEdgeRoom(): number {
+  return useContext(EdgeRoomContext);
+}

@@ -34,7 +34,8 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
-import { ListSideRoomProvider } from './list-side-room';
+import { ListCellLayer } from './list-cell-layer';
+import { ListEdgeRoom, ListSideRoomProvider, useListEdgeRoom } from './list-side-room';
 import { createListVideoTracker } from './list-video';
 import type { ListVideo, ListVideoTracker } from './list-video';
 import { Notice } from './notice';
@@ -601,7 +602,7 @@ function Skeletons({
               ? BETWEEN_ROWS
               : null,
         // A grid cell reaches the edges; a row keeps the gutter; a card stands the feed gap inside
-        // each edge of a phone and fills the feed column from medium up.
+        // each edge of a phone and at the start of the feed column from medium up.
         shape === 'cell'
           ? null
           : shape === 'card'
@@ -612,7 +613,14 @@ function Skeletons({
       {cells.map((cell) => (
         <View
           key={cell}
-          style={[{ width: COLUMN_SHARE[columns] }, shape === 'cell' ? GRID_CELL : null]}
+          style={[
+            // From medium up a card is as wide as the canvas, which a short window makes narrower
+            // than the feed column: its skeleton is as wide, so nothing changes width as it arrives.
+            shape === 'card' && columns === 1 && layout.breakpoint !== 'compact'
+              ? { width: layout.canvasWidth, maxWidth: '100%' }
+              : { width: COLUMN_SHARE[columns] },
+            shape === 'cell' ? GRID_CELL : null,
+          ]}
         >
           <Skeleton shape={shape} />
         </View>
@@ -681,7 +689,12 @@ export function List<T>({
         ? Math.floor((layout.mainWidth - layout.feedColumnWidth) / 2)
         : 0;
   const isFeedColumn = ownWidth !== null && Math.abs(ownWidth - layout.feedColumnWidth) < 1;
-  const sideRoom = columns === 1 && isFeedColumn ? Math.min(askedRoom, freeRoom) : 0;
+  // What draws the list flush with its own edges asks for the room of a focus ring there.
+  const edgeRoom = useListEdgeRoom();
+  const sideRoom = Math.max(
+    columns === 1 && isFeedColumn ? Math.min(askedRoom, freeRoom) : 0,
+    edgeRoom,
+  );
   const askSideRoom = (room: number): void => {
     setAskedRoom((current) => Math.max(current, room));
   };
@@ -827,6 +840,7 @@ export function List<T>({
         )
       }
       keyExtractor={keyOf}
+      CellRendererComponent={ListCellLayer}
       {...(typeOf === undefined ? {} : { getItemType: typeOf })}
       numColumns={columns}
       {...(spanOf === undefined
@@ -962,21 +976,24 @@ export function List<T>({
       {...refreshAction}
     >
       <ListSideRoomProvider onAsk={askSideRoom}>
-        <ActiveVideoContext.Provider value={activation.activeKey}>
-          {keyboardItems ? (
-            <ListKeyboardScope active={keyboardActive}>
-              {pulled}
-              <ListKeys
-                listRef={listRef}
-                keys={items.map(keyOf)}
-                visibleIndices={visible}
-                enabled={keyboardActive && items.length > 0}
-              />
-            </ListKeyboardScope>
-          ) : (
-            pulled
-          )}
-        </ActiveVideoContext.Provider>
+        {/* The room asked for is this list's: a list inside one of its items keeps none. */}
+        <ListEdgeRoom room={0}>
+          <ActiveVideoContext.Provider value={activation.activeKey}>
+            {keyboardItems ? (
+              <ListKeyboardScope active={keyboardActive}>
+                {pulled}
+                <ListKeys
+                  listRef={listRef}
+                  keys={items.map(keyOf)}
+                  visibleIndices={visible}
+                  enabled={keyboardActive && items.length > 0}
+                />
+              </ListKeyboardScope>
+            ) : (
+              pulled
+            )}
+          </ActiveVideoContext.Provider>
+        </ListEdgeRoom>
       </ListSideRoomProvider>
     </View>
   );

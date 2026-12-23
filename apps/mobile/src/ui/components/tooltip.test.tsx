@@ -8,6 +8,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import type { KeyEventLike } from '@/ui/shortcuts';
 import { color, gesture, radius, size, space, z } from '@/ui/tokens';
 
+import { ListCellLayer } from './list-cell-layer';
 import { Pressable } from './pressable';
 import { Tooltip } from './tooltip';
 import type { TooltipProps } from './tooltip';
@@ -358,6 +359,42 @@ describe('Tooltip', () => {
     // The control's own label carries the words: one name, said once.
     expect(screen.getAllByRole('button', { name: WORDS })).toEqual([control]);
     expect(control.getAttribute('aria-describedby')).toBeNull();
+  });
+
+  it('raises the list cell it stands in while its bubble shows, so the next cell is not drawn over it', () => {
+    cleanup();
+    renderWithProviders(
+      <>
+        <ListCellLayer style={{ position: 'absolute', top: 0 }}>
+          <Probe text={WORDS} testID={PROBE} />
+        </ListCellLayer>
+        <ListCellLayer style={{ position: 'absolute', top: size.target }}>
+          <Probe text="Other" testID="probe.other" />
+        </ListCellLayer>
+      </>,
+    );
+    const control = screen.getByTestId(PROBE);
+    const cellOf = (inside: HTMLElement): HTMLElement => {
+      const cell = inside.closest<HTMLElement>('[style*="position: absolute"]');
+      if (cell === null) {
+        throw new Error('the control stands in no cell');
+      }
+      return cell;
+    };
+    const cell = cellOf(control);
+    const next = cellOf(screen.getByTestId('probe.other'));
+    expect(cell.style.zIndex).toBe('');
+    focus(control);
+    measure();
+    expect(bubbles()).toHaveLength(1);
+    // The cell of the control stands above the cell after it, and that one stays where it was.
+    expect(cell.style.zIndex).toBe(String(z.popover));
+    expect(next.style.zIndex).toBe('');
+    // The library's place for the cell is kept.
+    expect(cell.style.top).toBe('0px');
+    fireEvent.blur(control);
+    expect(bubbles()).toHaveLength(0);
+    expect(cell.style.zIndex).toBe('');
   });
 
   it('one tooltip shows at a time', () => {
