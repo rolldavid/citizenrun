@@ -2412,6 +2412,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: tilesPrewarmPaths,
     noPermanentPath: 'every failure of the pre-warm is retried; it has no permanent failure',
   },
+  'places.overlaps': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads district boundaries only`,
+  },
   'notify.event': { covered: true, run: notifyEventPaths },
   'notify.push': {
     covered: true,

@@ -10,14 +10,17 @@ export const TILE_LAYERS = [
   'districts-county',
   'districts-local',
   'mask',
+  'districts-special',
+  'precincts',
+  'labels',
 ] as const;
 export type TileLayer = (typeof TILE_LAYERS)[number];
 
-/** The district levels drawn as fills; special districts never are. */
+/** The district levels read from district_display; special districts have a table of their own. */
 export type DistrictLevel = 'federal' | 'state' | 'county' | 'local';
 export const DISTRICT_LEVELS: readonly DistrictLevel[] = ['federal', 'state', 'county', 'local'];
 
-/** Zoom range per layer, both ends included (L-tile-serve step 3, D-204 rule 2; `districts-state` from 7, D-929). */
+/** Zoom range per layer, both ends included (L-tile-serve step 3, D-204 rule 2; `districts-state` from 7, D-929; the last three D-1087). */
 export const TILE_LAYER_ZOOMS: Readonly<Record<TileLayer, { minzoom: number; maxzoom: number }>> = {
   offices: { minzoom: 3, maxzoom: 14 },
   'districts-federal': { minzoom: 3, maxzoom: 12 },
@@ -25,6 +28,9 @@ export const TILE_LAYER_ZOOMS: Readonly<Record<TileLayer, { minzoom: number; max
   'districts-county': { minzoom: 5, maxzoom: 12 },
   'districts-local': { minzoom: 8, maxzoom: 12 },
   mask: { minzoom: 3, maxzoom: 10 },
+  'districts-special': { minzoom: 9, maxzoom: 12 },
+  precincts: { minzoom: 12, maxzoom: 12 },
+  labels: { minzoom: 3, maxzoom: 13 },
 };
 
 /** A district whose source key begins with this is never in a tile: the nation's (L-tile-districts, D-943). */
@@ -50,7 +56,7 @@ const VERSION_FROM_ID_LENGTH = 12;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** The tile layer of a district level: `districts-<level>`. */
-export function districtLayer(level: DistrictLevel): TileLayer {
+export function districtLayer(level: DistrictLevel | 'special'): TileLayer {
   return `districts-${level}`;
 }
 

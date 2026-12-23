@@ -123,6 +123,8 @@ export {
   officeListRankedPage,
   officeListSetPage,
   officeSummaryRows,
+  PLACE_SET_MAX,
+  placeOfficeCounts,
   SET_PATH_MAX,
 } from './sql/civic.ts';
 export type {
@@ -133,6 +135,8 @@ export type {
   OfficeListRow,
   OfficeListSet,
   OfficeListSort,
+  OfficeListViewer,
+  PlaceOfficeCount,
   OfficeSummaryRow,
 } from './sql/civic.ts';
 export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
@@ -195,6 +199,8 @@ export type {
 export * from './sql/tiles.ts';
 export * from './sql/tiles-layers.ts';
 export * from './sql/tiles-covered.ts';
+export * from './sql/map-derived.ts';
+export * from './sql/place-overlaps.ts';
 export {
   DISPLAY_BAND_FULL,
   SUBDIVIDE_MAX_VERTICES,

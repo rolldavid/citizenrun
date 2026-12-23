@@ -265,6 +265,9 @@ describe('base-style', () => {
       'cr-districts-county',
       'cr-districts-local',
       'cr-mask',
+      'cr-districts-special',
+      'cr-precincts',
+      'cr-labels',
     ]);
     expect(OVERLAY_SOURCE_ID).toBe('cr-overlay');
     expect(MAP_ANCHORS).toEqual(['anchor-fill', 'anchor-line', 'anchor-top']);

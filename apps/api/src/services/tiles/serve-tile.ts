@@ -4,11 +4,13 @@ import {
   districtBandForZoom,
   districtLayer,
   districtTileSql,
+  labelTileSql,
   layerShowsZoom,
   maskBandForZoom,
   maskTileSql,
   officeTileSql,
   selectTileIssueIds,
+  specialTileSql,
   tileObjectKey,
 } from '@citizenrun/db';
 import type { DistrictLevel, TileLayer } from '@citizenrun/db';
@@ -27,7 +29,8 @@ import { resolveTileVersion } from './tile-version.ts';
 // after the answer. Nothing about the viewer enters it: the same bytes for everyone (INV-48).
 
 export type TileRoute =
-  { layer: 'offices' } | { layer: 'mask' } | { layer: 'districts'; level: DistrictLevel };
+  | { layer: 'offices' | 'mask' | 'precincts' | 'labels' }
+  | { layer: 'districts'; level: DistrictLevel | 'special' };
 export type TileRequest = TileRoute & { version: string; z: number; x: number; y: number };
 export type TileResult = { kind: 'tile' | 'empty'; gzipped: Uint8Array; cacheControl: string };
 
@@ -100,7 +103,17 @@ function defaultBuildSql(req: TileRequest, inputs: TileInputs): SQL {
   if (req.layer === 'offices') {
     return officeTileSql({ z, x, y, issues: inputs.issues, legend: inputs.legend });
   }
+  if (req.layer === 'labels') {
+    return labelTileSql({ z, x, y });
+  }
+  if (req.layer === 'precincts') {
+    return specialTileSql({ z, x, y, precinct: true, issues: inputs.issues });
+  }
   if (req.layer === 'districts') {
+    const { level } = req;
+    if (level === 'special') {
+      return specialTileSql({ z, x, y, precinct: false, issues: inputs.issues });
+    }
     const band = districtBandForZoom(z);
     if (band === null) {
       throw new Error('A district tile was built outside its zoom range.');
@@ -109,7 +122,7 @@ function defaultBuildSql(req: TileRequest, inputs: TileInputs): SQL {
       z,
       x,
       y,
-      level: req.level,
+      level,
       band,
       issues: inputs.issues,
       legend: inputs.legend,

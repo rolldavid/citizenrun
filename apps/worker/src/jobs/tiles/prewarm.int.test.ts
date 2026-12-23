@@ -17,7 +17,7 @@ import {
   resetStorage,
 } from '@citizenrun/db/testing';
 import type { TileWorld } from '@citizenrun/db/testing';
-import { tileOf, tilesInBox } from '@citizenrun/shared';
+import { MapMetaSchema, tileOf, tilesInBox } from '@citizenrun/shared';
 import type { LngLat, LngLatBounds, TileXY } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -113,6 +113,8 @@ function expectedKeys(version: string, world: TileWorld): string[] {
     for (const point of [...Object.values(world.labelPoints), GUAM_LABEL]) {
       keys.add(key(version, 'offices', tileOf(point, z)));
     }
+    // The one district of the fixture with a name before zoom 9 (D-1087).
+    keys.add(key(version, 'labels', tileOf(GUAM_LABEL, z)));
     boxes('districts-federal', [TILE_WORLD_BOXES.federal], z);
     if (z >= 5) {
       boxes('districts-county', [TILE_WORLD_BOXES.county], z);
@@ -222,6 +224,29 @@ describe('J-tiles.prewarm', () => {
       ).toBe(true);
     }
   });
+
+  it(
+    'keeps the filter keys of its tiles and queues the places',
+    { timeout: RUN_TIMEOUT_MS },
+    async () => {
+      const queued: unknown[] = [];
+      const result = await runJob(tilesPrewarmJob, SCORE, {
+        enqueue: (name, payload) => {
+          queued.push([name, payload]);
+          return Promise.resolve(null);
+        },
+      });
+      expect(result.outcome).toBe('completed');
+      expect(queued).toContainEqual(['places.overlaps', {}]);
+      const [row] = await getTestDb().execute<{ keys: unknown }>(
+        sql`select filter_keys as keys from tile_versions where status = 'current'`,
+        'objects',
+      );
+      const keys = MapMetaSchema.shape.filterKeys.unwrap().parse(row?.keys);
+      expect(keys.issues.length).toBeGreaterThan(0);
+      expect(keys.profiles.length).toBeGreaterThan(0);
+    },
+  );
 
   it('stores gzip with the immutable header', { timeout: RUN_TIMEOUT_MS }, async () => {
     expect((await runJob(tilesPrewarmJob, SCORE)).outcome).toBe('completed');

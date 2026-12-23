@@ -3,13 +3,18 @@ import type { SQL } from 'drizzle-orm';
 import {
   countKey,
   issueKey,
+  MATCH_COUNT_PREFIX,
+  MATCH_DAY_PREFIX,
+  MATCH_LEVEL_PREFIX,
   WEB_MERCATOR_HALF_M,
   WEB_MERCATOR_WORLD_M,
   TILE_CLUSTER_CELLS,
 } from '@citizenrun/shared';
 import type { LegendThresholds, MapLegend, TileMetricKey } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
+import { districtKindSql } from './map-derived.ts';
 import {
+  TILE_LAYER_ZOOMS,
   TILE_PLACE_MIN_ZOOM,
   UNDRAWN_DISTRICT_KEY_PREFIX,
   UNDRAWN_OFFICE_STATE,
@@ -29,6 +34,8 @@ export type DistrictTileParams = TileParamsBase & {
   legend: MapLegend;
 };
 export type OfficeTileParams = TileParamsBase & { issues: readonly string[]; legend: MapLegend };
+/** `precinct` chooses the voting precincts, else the other special districts. */
+export type SpecialTileParams = TileParamsBase & { precinct: boolean; issues: readonly string[] };
 /** `version` is the tile version whose stored union is read; `states` serve a version that has none. */
 export type MaskTileParams = TileParamsBase & {
   band: 1 | 2;
@@ -114,6 +121,33 @@ function drawnDistrict(d: SQL): SQL {
 }
 const DRAWN_OFFICE = sql`o.state <> ${UNDRAWN_OFFICE_STATE}::char(2)`;
 
+/**
+ * The filter counts of each group as `mk (gid, st, match)`: `match` holds one key per filter profile,
+ * one per level and one per deadline day and profile (match-keys), which ST_AsMVT writes as plain properties.
+ * `members` yields (gid, district_id); a district in it twice would count twice.
+ */
+function filterCountCtes(members: SQL): SQL {
+  return sql`dc as materialized (
+  -- index: district_office_counts_pkey
+  -- offset 0: one index lookup a district. The planner expects far more districts than a tile has and
+  -- would read the whole table.
+  select q.gid, c.profile, c.deadline_day, sum(c.count)::int as n
+  from (${members}) q
+  cross join lateral (select * from district_office_counts x where x.district_id = q.district_id offset 0) c
+  group by q.gid, c.profile, c.deadline_day
+), mk as (
+  select k.gid, jsonb_object_agg(k.key, k.n) as match
+  from (
+    select gid, ${MATCH_COUNT_PREFIX}::text || profile as key, sum(n)::int as n from dc group by gid, profile
+    union all
+    select gid, ${MATCH_LEVEL_PREFIX}::text || left(profile, 1), sum(n)::int from dc group by gid, left(profile, 1)
+    union all
+    select gid, ${MATCH_DAY_PREFIX}::text || deadline_day || '.' || profile, n from dc where deadline_day > 0
+  ) k
+  group by k.gid
+)`;
+}
+
 // ---------------------------------------------------------------------------------------------------
 // L-tile-districts
 
@@ -123,11 +157,13 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
   const { z, x, y } = p;
   const perIssueAggregates = p.issues.flatMap((issue) => {
     const k = sql`${issue}::text`;
+    const scored = sql`not m.placeholder and m.issue_id = ${k}`;
     return [
-      sql`max(m.opp) filter (where m.issue_id = ${k}) as ${alias(`o_raw:${issue}`)}`,
-      sql`max(m.ease) filter (where m.issue_id = ${k}) as ${alias(`e_raw:${issue}`)}`,
-      sql`max(m.pay_band) filter (where m.issue_id = ${k}) as ${alias(issueKey(METRIC_P, issue))}`,
-      sql`min(m.next_filing_deadline) filter (where m.issue_id = ${k}) - date '1970-01-01' as ${alias(issueKey(METRIC_D, issue))}`,
+      sql`max(m.opp) filter (where ${scored}) as ${alias(`o_raw:${issue}`)}`,
+      sql`max(m.ease) filter (where ${scored}) as ${alias(`e_raw:${issue}`)}`,
+      sql`max(m.pay_band) filter (where ${scored}) as ${alias(issueKey(METRIC_P, issue))}`,
+      sql`min(m.next_filing_deadline) filter (where ${scored}) - date '1970-01-01' as ${alias(issueKey(METRIC_D, issue))}`,
+      sql`nullif(count(*) filter (where m.issue_id = ${k}), 0)::int as ${alias(countKey(issue))}`,
     ];
   });
   const outputs = [
@@ -141,16 +177,22 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
     sql`a.p`,
     sql`a.d`,
     ...perIssueOutputs(p.issues, p.legend),
+    sql`g.kind`,
+    sql`g.st`,
+    ...p.issues.map((issue) => sql`ai.${alias(countKey(issue))}`),
+    sql`mk.match`,
   ];
   return sql`with b as (
   select st_tileenvelope(${z}::int, ${x}::int, ${y}::int) as env,
          st_tileenvelope(${z}::int, ${x}::int, ${y}::int, margin => 64.0 / 4096) as env_m
 ), g as (
   -- index: district_display_band<n> (the partial GiST index of the band) for the && on dd.geom
-  select d.id, d.tile_id, d.name, st_area(dd.geom) as area, st_asmvtgeom(dd.geom, b.env, 4096, 64, true) as geom
+  select d.id, d.tile_id, d.name, j.state::text as st, ${districtKindSql(sql`d`)} as kind,
+         st_area(dd.geom) as area, st_asmvtgeom(dd.geom, b.env, 4096, 64, true) as geom
   from b
   join district_display dd on dd.zoom_band = ${p.band}::smallint and dd.level = ${p.level}::text and dd.geom && b.env_m
   join districts d on d.id = dd.district_id and d.retired_at is null and ${drawnDistrict(sql`d`)}
+  join jurisdictions j on j.id = d.jurisdiction_id
 ), o as (
   -- index: offices_district
   select o.id, o.district_id, o.placeholder, o.ease, o.next_filing_deadline,
@@ -159,10 +201,9 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
   from g join offices o on o.district_id = g.id and o.retired_at is null and ${DRAWN_OFFICE}
 ), m as (
   -- index: the primary key of office_issues
-  select o.district_id, oi.issue_id, o.ease, o.pay_band, o.next_filing_deadline,
+  select o.district_id, oi.issue_id, o.placeholder, o.ease, o.pay_band, o.next_filing_deadline,
          ${opportunitySql(sql`oi.relevance`, sql`o.spt`, sql`o.ease`)} as opp
   from o join office_issues oi on oi.office_id = o.id
-  where not o.placeholder
 ), a as (
   select o.district_id,
          count(*) as n,
@@ -171,13 +212,14 @@ export function districtTileFeatures(p: DistrictTileParams): SQL {
          min(o.next_filing_deadline) filter (where not o.placeholder) - date '1970-01-01' as d
   from o group by o.district_id
 ), ai as (
-  select ${joinList([sql`m.district_id`, sql`max(m.opp) as o_all`, ...perIssueAggregates])}
+  select ${joinList([sql`m.district_id`, sql`max(m.opp) filter (where not m.placeholder) as o_all`, ...perIssueAggregates])}
   from m group by m.district_id
-)
+), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`)}
 select ${joinList(outputs)}
 from g
 left join a on a.district_id = g.id
 left join ai on ai.district_id = g.id
+left join mk on mk.gid = g.id
 where g.geom is not null
 order by g.area desc, g.tile_id`;
 }
@@ -264,6 +306,15 @@ const OFFICE_METRIC_AGGREGATES = sql`max(ease) filter (where not placeholder) as
          max(pay_band) filter (where not placeholder) as p,
          min(next_filing_deadline) filter (where not placeholder) - date '1970-01-01' as d`;
 
+// Every district drawn at a place of `pl`: the place itself and those that fall back through it.
+function placeMembersSql(gid: SQL): SQL {
+  return sql`select ${gid} as gid, pl.id as district_id from pl
+    union all
+    -- index: district_fallbacks_via
+    select ${gid}, f.district_id from pl
+    cross join lateral (select x.district_id from district_fallbacks x where x.via_district_id = pl.id offset 0) f`;
+}
+
 // Zooms 13 and 14: one feature per place, its id the place's tile_id (D-051, D-205).
 function officePlaceFeatures(p: OfficeTileParams): SQL {
   const ctes = placeAndOfficeCtes(p, sql`pl as (select * from pl0)`, null);
@@ -279,8 +330,11 @@ function officePlaceFeatures(p: OfficeTileParams): SQL {
     sql`case when a.cnt = 1 then a.one_slug end as slug`,
     sql`case when a.cnt = 1 then a.one_title end as title`,
     ...officeMetricOutputs(p),
+    sql`(select j.state::text from districts d join jurisdictions j on j.id = d.jurisdiction_id where d.id = pl.id) as st`,
+    sql`mk.match`,
   ];
-  return sql`with ${ctes}, a as (
+  const members = placeMembersSql(sql`pl.id`);
+  return sql`with ${ctes}, ${filterCountCtes(members)}, a as (
   select place_id,
          count(*)::int as cnt,
          ${OFFICE_METRIC_AGGREGATES},
@@ -295,6 +349,7 @@ select ${joinList(outputs)}
 from pl cross join b
 join a on a.place_id = pl.id
 left join ai on ai.place_id = pl.id
+left join mk on mk.gid = pl.id
 order by pl.tile_id`;
 }
 
@@ -324,9 +379,17 @@ function officeClusterFeatures(p: OfficeTileParams): SQL {
     sql`c.places`,
     sql`case when c.places = 1 then 13 else least(13, ${p.z}::int + 2) end as expand_zoom`,
     ...officeMetricOutputs(p),
+    sql`cs.st`,
+    sql`mk.match`,
   ];
-  return sql`with ${ctes}, pc as (
+  const cellId = sql`(pl.cy::bigint * 1048576 + pl.cx)`;
+  return sql`with ${ctes}, ${filterCountCtes(placeMembersSql(cellId))}, pc as materialized (
   select place_id, cx, cy, px, py, count(*) as cnt from po group by place_id, cx, cy, px, py
+), cs as (
+  -- index: districts_pkey, jurisdictions_pkey
+  select pc.cx, pc.cy, case when min(j.state) = max(j.state) then min(j.state)::text end as st
+  from pc join districts d on d.id = pc.place_id join jurisdictions j on j.id = d.jurisdiction_id
+  group by pc.cx, pc.cy
 ), c as (
   select cx, cy, sum(cnt)::int as count, count(*)::int as places,
          sum(px * cnt) / sum(cnt) as gx, sum(py * cnt) / sum(cnt) as gy
@@ -342,6 +405,8 @@ select ${joinList(outputs)}
 from c cross join b
 left join a using (cx, cy)
 left join ai using (cx, cy)
+left join cs using (cx, cy)
+left join mk on mk.gid = c.cy::bigint * 1048576 + c.cx
 order by fid`;
 }
 
@@ -357,6 +422,95 @@ export function officeTileFeatures(p: OfficeTileParams): SQL {
  */
 export function officeTileSql(p: OfficeTileParams): SQL {
   return sql`select st_asmvt(f, 'offices', 4096, 'geom', 'fid') as mvt from (${officeTileFeatures(p)}) f`;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The special districts and precincts with a shape of their own, and the names of every level (D-1087)
+
+// The side in screen pixels of the smallest special district drawn before the last zoom.
+const SPECIAL_MIN_PIXELS = 3;
+const TILE_PIXELS = 512;
+
+/** The feature rows of one special-district or precinct tile: as a district tile's, without the score keys. */
+export function specialTileFeatures(p: SpecialTileParams): SQL {
+  assertIssueIds(p.issues);
+  const perIssue = p.issues.map((issue) => {
+    const k = sql`${issue}::text`;
+    return sql`nullif(count(*) filter (where oi.issue_id = ${k}), 0)::int as ${alias(countKey(issue))}`;
+  });
+  // A shape too small to see waits for the zoom that shows it; the last zoom draws every one.
+  const side = (SPECIAL_MIN_PIXELS * WEB_MERCATOR_WORLD_M) / 2 ** p.z / TILE_PIXELS;
+  const smallest = p.z >= TILE_LAYER_ZOOMS['districts-special'].maxzoom ? 0 : side * side;
+  const env = sql`st_tileenvelope(${p.z}::int, ${p.x}::int, ${p.y}::int`;
+  return sql`with b as (
+  select ${env}) as env, ${env}, margin => 64.0 / 4096) as env_m
+), g as (
+  -- index: special_shapes_special / special_shapes_precinct for the && on s.geom
+  select d.id, d.tile_id, d.name, j.state::text as st, ${districtKindSql(sql`d`)} as kind,
+         st_area(s.geom) as area, st_asmvtgeom(s.geom, b.env, 4096, 64, true) as geom
+  from b
+  join special_shapes s on ${p.precinct ? sql`s.precinct` : sql`not s.precinct`} and s.geom && b.env_m
+    and st_area(s.geom) >= ${smallest}::float8
+  join districts d on d.id = s.district_id and d.retired_at is null and ${drawnDistrict(sql`d`)}
+  join jurisdictions j on j.id = d.jurisdiction_id
+), a as (
+  -- index: offices_district
+  select g.id, count(*)::int as n from g
+  join offices o on o.district_id = g.id and o.retired_at is null group by g.id
+), ai as (
+  -- index: offices_district, the primary key of office_issues
+  select ${joinList([sql`g.id`, ...perIssue])}
+  from g join offices o on o.district_id = g.id and o.retired_at is null
+  join office_issues oi on oi.office_id = o.id group by g.id
+), ${filterCountCtes(sql`select g.id as gid, g.id as district_id from g`)}
+select ${joinList([
+    sql`g.tile_id`,
+    sql`g.geom`,
+    sql`g.id::text as district_id`,
+    sql`g.name`,
+    sql`coalesce(a.n, 0) as n`,
+    sql`g.kind`,
+    sql`g.st`,
+    ...p.issues.map((issue) => sql`ai.${alias(countKey(issue))}`),
+    sql`mk.match`,
+  ])}
+from g
+left join a on a.id = g.id
+left join ai on ai.id = g.id
+left join mk on mk.gid = g.id
+where g.geom is not null
+order by g.area desc, g.tile_id`;
+}
+
+/** One special-district tile (layer `districts`) or precinct tile (layer `precincts`) as MVT bytes in column `mvt`. */
+export function specialTileSql(p: SpecialTileParams): SQL {
+  const layer = p.precinct ? 'precincts' : 'districts';
+  return sql`select st_asmvt(f, ${layer}::text, 4096, 'geom', 'tile_id') as mvt from (${specialTileFeatures(p)}) f`;
+}
+
+/** The feature rows of one label tile: each name whose point is in the tile, once, the largest place first. */
+export function labelTileFeatures(p: TileParamsBase): SQL {
+  const { z, x, y } = p;
+  const size = WEB_MERCATOR_WORLD_M / 2 ** z;
+  return sql`with b as (select st_tileenvelope(${z}::int, ${x}::int, ${y}::int) as env)
+select d.tile_id,
+       -- A map draws no label at 4096, the far edge, and the next tile does not hold this one.
+       st_makepoint(least(st_x(g.at), 4095), least(st_y(g.at), 4095)) as geom,
+       l.name, l.level, l.kind, l.state::text as st, l.rank, l.district_id::text as district_id
+from b
+-- index: district_labels_point
+join district_labels l on l.point && b.env and l.min_zoom <= ${z}::int
+join districts d on d.id = l.district_id and d.retired_at is null
+cross join lateral (select st_asmvtgeom(l.point, b.env, 4096, 0, true) as at) g
+-- A point on a tile's edge is in one tile only.
+where floor((st_x(l.point) + ${WEB_MERCATOR_HALF_M}::float8) / ${size}::float8)::int = ${x}::int
+  and floor((${WEB_MERCATOR_HALF_M}::float8 - st_y(l.point)) / ${size}::float8)::int = ${y}::int
+order by l.rank, d.tile_id`;
+}
+
+/** One label tile as MVT bytes in column `mvt`, layer `labels`, feature ids `tile_id`. */
+export function labelTileSql(p: TileParamsBase): SQL {
+  return sql`select st_asmvt(f, 'labels', 4096, 'geom', 'tile_id') as mvt from (${labelTileFeatures(p)}) f where f.geom is not null`;
 }
 
 // ---------------------------------------------------------------------------------------------------
