@@ -1,27 +1,72 @@
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { FEATURE_CODES, FEED_FEATURE_NAMES, ITEM_KEY_PATTERN, isHoldout } from '@citizenrun/shared';
-import { eachZone, seededRandom } from '@citizenrun/shared/testing';
+import { join, resolve } from 'node:path';
+import {
+  EASE_INPUT_KEYS,
+  EASE_WEIGHTS,
+  EaseInputsSchema,
+  FEATURE_CODES,
+  FEED_FEATURE_NAMES,
+  FEED_RANKER_MODELS,
+  ITEM_KEY_PATTERN,
+  VOTES_MODEL_ALPHAS,
+  VOTES_MODEL_CODES,
+  VOTES_MODEL_FEATURES,
+  VOTES_MODEL_NAMES,
+  compileVotesModels,
+  easeFeatureValues,
+  isHoldout,
+  linearPredict,
+  linearRaw,
+  recomputeEase,
+} from '@citizenrun/shared';
+import type {
+  EaseWeights,
+  LinearModelFile,
+  ScoringElection,
+  VotesModelSlot,
+} from '@citizenrun/shared';
+import { LAUNCH_EASE_WEIGHTS, eachZone, seededRandom } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from './lib/repo-root.ts';
 import {
   DEFAULT_BASE_URL,
+  EASE_PROOF_ELECTIONS,
+  EASE_PROOF_HOLDER_SINCE,
+  EASE_PROOF_HOLDER_UNTIL,
+  EASE_PROOF_SEED,
   FEED_PHASES,
   ProofDataUsageError,
   ProofGuardError,
+  VOTES_PROOF_ELECTIONS,
+  VOTES_PROOF_SEED,
   armMatches,
   assertLocalProofTarget,
+  assertStandInTarget,
+  expectedTargetVotes,
+  pickVotesTargets,
+  planVotesResults,
+  proofShare,
+  scoringBase,
+  trainerBase,
+  votesOfficeCount,
   changeTime,
+  addDays,
   chooseProbes,
+  easeFixtureComparison,
+  easeOfficeCount,
+  easeProofInputs,
+  easeStableWindow,
   expectedActive,
   expectedGateCounts,
   feedScaleRow,
   isOutsideRoot,
+  linearParityReport,
   monthsTouched,
   mulberry32,
   parityReport,
   parseProofDataArgs,
+  planEaseProof,
   proofEnv,
   proofHandle,
   proofLine,
@@ -31,7 +76,12 @@ import {
   rankerVersionString,
   snapshotUserOrdinal,
 } from './ml-proof-data.ts';
-import type { ProbeCandidate } from './ml-proof-data.ts';
+import type {
+  EaseProofOffice,
+  EaseProofPlan,
+  ProbeCandidate,
+  ProofOffice,
+} from './ml-proof-data.ts';
 
 const NOW = new Date('2027-03-16T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -149,6 +199,7 @@ describe('arguments', () => {
     expect(parseProofDataArgs(['--parity', '--versions', `${V1},${V2}`])).toEqual({
       mode: 'parity',
       versions: [V1, V2],
+      names: FEED_RANKER_MODELS,
       baseUrl: DEFAULT_BASE_URL,
     });
     expect(
@@ -598,5 +649,663 @@ describe('parity and lines', () => {
     expect(() =>
       proofLine('export', { export_id: '019b76da-a800-7abc-8e91-ee2b462e1571' }),
     ).not.toThrow();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The votes-to-win proof.
+
+const SEEDED_STACK = {
+  DATA_BUCKET: 'e2e-data',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'osdev',
+  DATA_SECRET_ACCESS_KEY: 'osdev-secret-key',
+  S3_FORCE_PATH_STYLE: 'true',
+};
+const STANDIN_URL = 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin';
+const VOTES_VERSION = '20270301-abcdef0';
+const TODAY = '2027-03-16';
+
+function fixtureId(n: number): string {
+  return `01960000-0000-7000-8000-${String(n).padStart(12, '0')}`;
+}
+
+function daysFrom(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00.000Z`) + days * DAY).toISOString().slice(0, 10);
+}
+
+function fixtureElection(
+  n: number,
+  electionDate: string,
+  filingDeadline: string | null,
+  turnoutClass: ScoringElection['turnoutClass'] = 'midterm_general',
+): ScoringElection {
+  return {
+    id: fixtureId(1000 + n),
+    electionDate,
+    kind: 'general',
+    party: null,
+    filingOpens: null,
+    filingDeadline,
+    filingDeadlineTime: null,
+    turnoutClass,
+  };
+}
+
+/** A fixture office: a public electorate of 12,000 adults on exact geometry, a table estimate and one general election 200 days on. */
+function fixtureOffice(n: number, overrides: Partial<ProofOffice> = {}): ProofOffice {
+  return {
+    id: fixtureId(n),
+    slug: `fixture-office-${String(n)}`,
+    officeTypeId: 'city-council',
+    state: 'ZZ',
+    electorate: null,
+    electorateKind: 'public',
+    population18: 12_000,
+    geometryQuality: 'exact',
+    decidedIn: 'general',
+    votesToWin: 1_000,
+    votesEstimated: true,
+    elections: [fixtureElection(n, daysFrom(TODAY, 200), daysFrom(TODAY, 120))],
+    zone: 'America/New_York',
+    ...overrides,
+  };
+}
+
+function leafModel(slot: VotesModelSlot, leaf: number): unknown {
+  const alpha = VOTES_MODEL_ALPHAS[slot];
+  return {
+    format: 'gbdt-v1',
+    name: VOTES_MODEL_NAMES[slot],
+    version: VOTES_VERSION,
+    lightgbm_version: '4.7.0',
+    objective: alpha === null ? 'regression' : 'quantile',
+    sigmoid: null,
+    quantile_alpha: alpha,
+    num_tree_per_iteration: 1,
+    average_output: false,
+    feature_names: [...VOTES_MODEL_FEATURES],
+    categories: {
+      office_type: [...VOTES_MODEL_CODES.office_type],
+      state: [...VOTES_MODEL_CODES.state],
+      turnout_class: [...VOTES_MODEL_CODES.turnout_class],
+    },
+    trees: [{ leaf_value: leaf }],
+  };
+}
+
+function counterIds(): () => string {
+  let n = 0;
+  return () => {
+    n += 1;
+    return fixtureId(5000 + n);
+  };
+}
+
+describe('the votes-to-win proof', () => {
+  it('parses the votes modes', () => {
+    expect(parseProofDataArgs(['--votes', '--state', 's.json'])).toEqual({
+      mode: 'votes',
+      statePath: 's.json',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--votes-check', '--phase', 'model', '--state', 's.json'])).toEqual({
+      mode: 'votes-check',
+      phase: 'model',
+      statePath: 's.json',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--votes-check', '--phase', 'table', '--state', 's.json'])).toEqual({
+      mode: 'votes-check',
+      phase: 'table',
+      statePath: 's.json',
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--score-timing', '--version', VOTES_VERSION])).toEqual({
+      mode: 'score-timing',
+      version: VOTES_VERSION,
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(
+      parseProofDataArgs([
+        '--parity',
+        '--versions',
+        VOTES_VERSION,
+        '--names',
+        'votes_share,votes_share_q10,votes_share_q90',
+      ]),
+    ).toEqual({
+      mode: 'parity',
+      versions: [VOTES_VERSION],
+      names: ['votes_share', 'votes_share_q10', 'votes_share_q90'],
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--parity', '--versions', VOTES_VERSION])).toMatchObject({
+      names: FEED_RANKER_MODELS,
+    });
+    expect(
+      parseProofDataArgs(['--parity', '--versions', VOTES_VERSION, '--names', 'votes_share']),
+    ).toMatchObject({ names: ['votes_share'] });
+
+    const refused: { argv: string[]; flag: string }[] = [
+      { argv: ['--votes'], flag: '--state' },
+      { argv: ['--votes-check', '--state', 's.json'], flag: '--phase' },
+      { argv: ['--votes-check', '--phase', 'model'], flag: '--state' },
+      { argv: ['--votes-check', '--phase', 'both', '--state', 's.json'], flag: '--phase' },
+      { argv: ['--score-timing', '--version', '2027-03-01'], flag: '--version' },
+      { argv: ['--score-timing'], flag: '--version' },
+      {
+        argv: ['--parity', '--versions', VOTES_VERSION, '--names', 'feed_engage,votes_share'],
+        flag: '--names',
+      },
+      {
+        argv: ['--parity', '--versions', VOTES_VERSION, '--names', 'votes_point'],
+        flag: '--names',
+      },
+      {
+        argv: ['--parity', '--versions', VOTES_VERSION, '--names', 'votes_share,votes_share'],
+        flag: '--names',
+      },
+      { argv: ['--votes-gate'], flag: '--votes-gate' },
+      {
+        argv: ['--votes', '--state', 's.json', '--session-file', '/tmp/s'],
+        flag: '--session-file',
+      },
+      { argv: ['--votes', '--state', 's.json', '--version', VOTES_VERSION], flag: '--version' },
+    ];
+    for (const entry of refused) {
+      expect(usageMessage(entry.argv)).toContain(entry.flag);
+    }
+  });
+
+  it('the stand-in guard', () => {
+    expect(() => {
+      assertStandInTarget(
+        proofEnv({ ...SEEDED_STACK, DATABASE_URL: STANDIN_URL }, DEFAULT_BASE_URL),
+      );
+    }).not.toThrow();
+    const refused: Record<string, string>[] = [
+      {
+        ...SEEDED_STACK,
+        DATABASE_URL: 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_e2e',
+      },
+      {
+        ...SEEDED_STACK,
+        DATABASE_URL: 'postgresql://citizenrun:citizenrun@db.example.test:5432/citizenrun_standin',
+      },
+      { ...SEEDED_STACK, DATABASE_URL: STANDIN_URL, DATA_BUCKET: 'data' },
+    ];
+    for (const env of refused) {
+      expect(() => {
+        assertStandInTarget(proofEnv(env, DEFAULT_BASE_URL));
+      }).toThrow(ProofGuardError);
+    }
+    expect(() => {
+      assertLocalProofTarget(
+        proofEnv({ ...SEEDED_STACK, DATABASE_URL: STANDIN_URL }, DEFAULT_BASE_URL),
+      );
+    }).toThrow(ProofGuardError);
+  });
+
+  it('two bases', () => {
+    const zero = fixtureOffice(1, { electorate: 0, population18: 9_000 });
+    expect(trainerBase(zero)).toBe(9_000);
+    expect(scoringBase(zero)).toBe(0);
+    const members = fixtureOffice(2, { electorate: null, electorateKind: 'members' });
+    expect(trainerBase(members)).toBeNull();
+    expect(scoringBase(members)).toBeNull();
+    const approximate = fixtureOffice(3, {
+      geometryQuality: 'county_approx',
+      population18: 40_000,
+    });
+    expect(trainerBase(approximate)).toBeNull();
+    expect(scoringBase(approximate)).toBeNull();
+    const exact = fixtureOffice(4);
+    expect(trainerBase(exact)).toBe(12_000);
+    expect(scoringBase(exact)).toBe(12_000);
+  });
+
+  it('proof shares stay in range and fall with the electorate', () => {
+    const mean = (base: number): number => {
+      const rnd = seededRandom(VOTES_PROOF_SEED);
+      let sum = 0;
+      for (let draw = 0; draw < 1000; draw += 1) {
+        const share = proofShare(base, draw, 1.0, rnd);
+        expect(share).toBeGreaterThanOrEqual(0.02);
+        expect(share).toBeLessThanOrEqual(0.9);
+        sum += share;
+      }
+      return sum / 1000;
+    };
+    expect(mean(1_000)).toBeGreaterThan(mean(1_000_000));
+    for (const base of [10, 1_000, 1e12]) {
+      const full = seededRandom(VOTES_PROOF_SEED);
+      const scaled = seededRandom(VOTES_PROOF_SEED);
+      for (let draw = 0; draw < 50; draw += 1) {
+        expect(proofShare(base, draw, 0.8, scaled)).toBeCloseTo(
+          0.8 * proofShare(base, draw, 1.0, full),
+          12,
+        );
+      }
+    }
+    // The clamp comes before the factor: 0.94 clamps at 0.9 and 0.002 at 0.02, then 0.8 scales them.
+    expect(proofShare(0.001, 2, 0.8, () => 1)).toBeCloseTo(0.8 * 0.9, 12);
+    expect(proofShare(1e12, 0, 0.8, () => 0)).toBeCloseTo(0.8 * 0.02, 12);
+  });
+
+  it('plans three general results per office', () => {
+    const offices = [fixtureOffice(1), fixtureOffice(2, { electorate: 400 })];
+    const rows = planVotesResults(offices, seededRandom(VOTES_PROOF_SEED), counterIds());
+    expect(rows).toHaveLength(6);
+    expect(rows.map((r) => [r.officeId, r.electionDate, r.turnoutClass])).toEqual(
+      offices.flatMap((o) => VOTES_PROOF_ELECTIONS.map((e) => [o.id, e.date, e.turnoutClass])),
+    );
+    let contested = 0;
+    for (const row of rows) {
+      const base = row.officeId === offices[0]?.id ? 12_000 : 400;
+      expect(row.sourceKey).toBe(`proof:votes:${row.officeId}:${row.electionDate}`);
+      expect(row).toMatchObject({ kind: 'general', party: null, certified: true });
+      expect(row.totalVotes).toBeGreaterThanOrEqual(1);
+      expect(row.totalVotes).toBeLessThanOrEqual(base);
+      if (row.contested) {
+        contested += 1;
+        expect(row.winnerVotes).toBe(Math.ceil(row.totalVotes * 0.55));
+        expect(row.marginVotes).toBe(2 * row.winnerVotes - row.totalVotes);
+      } else {
+        expect(row.winnerVotes).toBe(row.totalVotes);
+        expect(row.marginVotes).toBeNull();
+      }
+    }
+    expect(contested).toBeGreaterThan(0);
+    expect(planVotesResults(offices, seededRandom(VOTES_PROOF_SEED), counterIds())).toEqual(rows);
+    // The script's own source gives the same plan as the testing entry's.
+    expect(planVotesResults(offices, mulberry32(VOTES_PROOF_SEED), counterIds())).toEqual(rows);
+    expect(() =>
+      planVotesResults(
+        [fixtureOffice(3, { electorateKind: 'members' })],
+        seededRandom(1),
+        counterIds(),
+      ),
+    ).toThrow(RangeError);
+  });
+
+  it("synthetic lines outnumber the sample's", () => {
+    expect(votesOfficeCount(10, 2000)).toEqual({ count: 50 });
+    expect(votesOfficeCount(500, 2000)).toEqual({ count: 500 });
+    expect(votesOfficeCount(500, 400)).toEqual({ error: 'too_few_offices', needed: 500 });
+    expect(votesOfficeCount(0, 49)).toEqual({ error: 'too_few_offices', needed: 50 });
+    expect(votesOfficeCount(0, 50)).toEqual({ count: 50 });
+  });
+
+  it('targets are general-decided estimates away from any deadline', () => {
+    const offices = [
+      fixtureOffice(6),
+      fixtureOffice(1, { decidedIn: 'primary' }),
+      fixtureOffice(2, { votesEstimated: false }),
+      fixtureOffice(3, {
+        elections: [fixtureElection(3, daysFrom(TODAY, 200), daysFrom(TODAY, 2))],
+      }),
+      fixtureOffice(4, { electorate: 0, population18: 9_000 }),
+      fixtureOffice(5),
+    ];
+    expect(pickVotesTargets(offices, TODAY)).toEqual([fixtureId(5), fixtureId(6)]);
+    // An election day near today is as unsafe as a deadline; a past-only office has no target.
+    const near = fixtureOffice(7, { elections: [fixtureElection(7, daysFrom(TODAY, -3), null)] });
+    const past = fixtureOffice(8, { elections: [fixtureElection(8, daysFrom(TODAY, -40), null)] });
+    expect(pickVotesTargets([near, past], TODAY)).toEqual([]);
+
+    const twelve = Array.from({ length: 12 }, (_, i) => fixtureOffice(100 - i));
+    expect(pickVotesTargets(twelve, TODAY)).toEqual(
+      Array.from({ length: 10 }, (_, i) => fixtureId(89 + i)),
+    );
+  });
+
+  it("expected votes rebuild the job's inputs", () => {
+    const now = new Date(`${TODAY}T15:00:00.000Z`);
+    const models = compileVotesModels({
+      point: leafModel('point', 0.23),
+      q10: leafModel('q10', 0.11),
+      q90: leafModel('q90', 0.41),
+    });
+    const office = fixtureOffice(1, {
+      elections: [fixtureElection(1, daysFrom(TODAY, 200), null, 'standalone_local')],
+    });
+    expect(expectedTargetVotes(models, office, now)).toEqual({
+      votesToWin: 1518,
+      votesLow: 726,
+      votesHigh: 2706,
+      votesEstimated: true,
+    });
+    const pastOnly = fixtureOffice(2, {
+      elections: [fixtureElection(2, daysFrom(TODAY, -30), null, 'standalone_local')],
+    });
+    expect(expectedTargetVotes(models, pastOnly, now)).toBeNull();
+    expect(expectedTargetVotes(models, fixtureOffice(3, { electorate: 0 }), now)).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The Ease calibration proof.
+
+const EV = '20270401-abcdef0';
+const ML_OUT = join(repoRoot(), 'ml', 'out');
+
+function counterId(): () => string {
+  let n = 0;
+  return () => {
+    n += 1;
+    return `00000000-0000-7000-8000-${n.toString(16).padStart(12, '0')}`;
+  };
+}
+
+function fixtureOffices(count: number): EaseProofOffice[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `0196ffff-0000-7000-8000-${(i + 1).toString(16).padStart(12, '0')}`,
+    slug: `fixture-office-${String(i + 1)}`,
+  }));
+}
+
+function plan(count: number, rnd = mulberry32(EASE_PROOF_SEED)): EaseProofPlan {
+  return planEaseProof(fixtureOffices(count), rnd, counterId());
+}
+
+/** A sign-fixed calibration's weights, as the calibration tests use them. */
+const CAL: EaseWeights = {
+  ...LAUNCH_EASE_WEIGHTS,
+  version: 'calibrated-20281212-abc1234',
+  intercept: 0.9,
+  weights: {
+    votes_to_win: -1.3,
+    uncontested: 0.6,
+    open_seat: 0,
+    margin: 0.4,
+    incumbent_cash: -0.2,
+    cash_advantage: -0.25,
+    ballot_cost: -0.35,
+    deadline_pressure: -0.5,
+  },
+};
+
+const RANGES: Readonly<Record<string, (v: number) => boolean>> = {
+  votes_to_win: (v) => Number.isInteger(v) && v >= 100 && v <= 100_000,
+  uncontested: (v) => [0, 0.5, 1].includes(v),
+  open_seat: (v) => v === 0 || v === 1,
+  margin_pct: (v) => v >= 0 && v <= 60 && Math.abs(v * 10 - Math.round(v * 10)) < 1e-9,
+  incumbent_cash: (v) => Number.isInteger(v) && v >= 1000 && v <= 1_000_000_000,
+  ballot_cost: (v) => v >= 0 && v <= 1,
+  deadline_pressure: (v) => [0, 0.5, 1].includes(v),
+};
+const WEIGHT_OF: Readonly<Record<string, keyof EaseWeights['weights']>> = {
+  votes_to_win: 'votes_to_win',
+  uncontested: 'uncontested',
+  open_seat: 'open_seat',
+  margin_pct: 'margin',
+  incumbent_cash: 'incumbent_cash',
+  ballot_cost: 'ballot_cost',
+  deadline_pressure: 'deadline_pressure',
+};
+
+describe('the Ease calibration proof', () => {
+  it('parses the Ease modes', () => {
+    const out = join(ML_OUT, 'ease-calibration', EV);
+    const weights = join(tmpdir(), 'ml-proof-data-test', 'ease-weights.json');
+    expect(parseProofDataArgs(['--ease', '--state', 's.json'])).toEqual({
+      mode: 'ease',
+      statePath: resolve('s.json'),
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--ease-files', '--version', EV, '--out', out])).toEqual({
+      mode: 'ease-files',
+      version: EV,
+      outDir: out,
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--ease-compare', '--weights', weights])).toEqual({
+      mode: 'ease-compare',
+      weightsPath: weights,
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(parseProofDataArgs(['--ease-check', '--phase', 'active', '--state', 's.json'])).toEqual({
+      mode: 'ease-check',
+      phase: 'active',
+      statePath: resolve('s.json'),
+      baseUrl: DEFAULT_BASE_URL,
+    });
+    expect(
+      parseProofDataArgs(['--parity', '--versions', EV, '--names', 'ease_calibration']),
+    ).toMatchObject({ mode: 'parity', versions: [EV], names: ['ease_calibration'] });
+    expect(parseProofDataArgs(['--clear-models', '--names', 'ease_calibration'])).toMatchObject({
+      mode: 'clear-models',
+      names: ['ease_calibration'],
+    });
+    const cases: { argv: string[]; flag: string }[] = [
+      { argv: ['--ease'], flag: '--state' },
+      { argv: ['--ease-check', '--phase', 'both', '--state', 's.json'], flag: '--phase' },
+      { argv: ['--ease-files', '--version', '2027-04-01', '--out', out], flag: '--version' },
+      {
+        argv: ['--ease-files', '--version', EV, '--out', join(repoRoot(), 'packages')],
+        flag: '--out must be under ml/out',
+      },
+      { argv: ['--ease-files', '--version', EV, '--out', ML_OUT], flag: '--out' },
+      { argv: ['--ease-compare'], flag: '--weights' },
+      {
+        argv: ['--parity', '--versions', EV, '--names', 'ease_calibration,votes_share'],
+        flag: '--names',
+      },
+      { argv: ['--ease-gate', '--state', 's.json'], flag: '--ease-gate' },
+      { argv: ['--ease', '--state', 's.json', '--session-file', '/tmp/s'], flag: '--session-file' },
+    ];
+    for (const entry of cases) {
+      expect(usageMessage(entry.argv)).toContain(entry.flag);
+    }
+  });
+
+  it('Ease proof inputs are stored rows', () => {
+    const rows = easeProofInputs(mulberry32(EASE_PROOF_SEED));
+    expect(rows.map((row) => row.key)).toEqual([...EASE_INPUT_KEYS]);
+    expect(() => EaseInputsSchema.parse(rows)).not.toThrow();
+    const rnd = mulberry32(EASE_PROOF_SEED);
+    const seen = new Map<string, { known: number; unknown: number }>();
+    for (let i = 0; i < 1000; i += 1) {
+      const drawn = easeProofInputs(rnd);
+      expect(() => EaseInputsSchema.parse(drawn)).not.toThrow();
+      const x = easeFeatureValues(drawn, EASE_WEIGHTS);
+      for (const row of drawn) {
+        const weight = WEIGHT_OF[row.key];
+        if (weight === undefined) {
+          expect(row.known, row.key).toBe(false);
+        }
+        if (!row.known) {
+          expect(row.value).toBeNull();
+          expect(row.contribution).toBe(0);
+        } else {
+          if (weight === undefined) throw new Error(`${row.key} has no weight`);
+          expect(row.value).not.toBeNull();
+          expect(RANGES[row.key]?.(row.value ?? Number.NaN), row.key).toBe(true);
+          expect(row.contribution).toBe(EASE_WEIGHTS.weights[weight] * x[weight] + 0);
+        }
+        expect(row.source_url).toBeNull();
+        expect(row.checked_at).toBeNull();
+        expect(row).not.toHaveProperty('note');
+        const count = seen.get(row.key) ?? { known: 0, unknown: 0 };
+        count[row.known ? 'known' : 'unknown'] += 1;
+        seen.set(row.key, count);
+      }
+    }
+    for (const key of Object.keys(WEIGHT_OF)) {
+      expect(seen.get(key)?.known, key).toBeGreaterThan(0);
+      expect(seen.get(key)?.unknown, key).toBeGreaterThan(0);
+    }
+    expect(seen.get('lean')?.known).toBe(0);
+  });
+
+  it('plans three decided elections per office', () => {
+    const two = plan(2);
+    expect(two.people.filter((p) => p.role === 'holder')).toHaveLength(2);
+    expect(two.elections).toHaveLength(6);
+    const offices = fixtureOffices(2);
+    const windows: Record<string, [string, string]> = {
+      '2020-11-03': ['2020-08-25', '2020-07-26'],
+      '2022-11-08': ['2022-08-30', '2022-07-31'],
+      '2024-11-05': ['2024-08-27', '2024-07-28'],
+    };
+    two.elections.forEach((e, i) => {
+      const office = offices[Math.floor(i / 3)];
+      const planned = EASE_PROOF_ELECTIONS[i % 3];
+      if (office === undefined || planned === undefined) throw new Error('bad index');
+      expect(e.officeId).toBe(office.id);
+      expect(e.date).toBe(planned.date);
+      expect(e.turnoutClass).toBe(planned.turnoutClass);
+      expect(e.sourceKey).toBe(`proof:ease:${office.id}:${planned.date}`);
+      expect([e.filingDeadline, e.filingOpens]).toEqual(windows[planned.date]);
+      expect(e.ease).toBe(recomputeEase(e.inputs, EASE_WEIGHTS).ease);
+      expect(e.totalVotes).toBe(2 * (e.votesToWin ?? 1000));
+      expect(e.winnerVotes).toBe(Math.floor((e.totalVotes * 3) / 5));
+      expect(e.marginVotes).toBe(e.winnerVotes - (e.totalVotes - e.winnerVotes));
+    });
+    expect(plan(2)).toEqual(two);
+    expect(plan(2, seededRandom(EASE_PROOF_SEED))).toEqual(two);
+    expect(plan(60, seededRandom(EASE_PROOF_SEED))).toEqual(plan(60));
+  });
+
+  it('newcomer labels follow the holder rule', () => {
+    const p = plan(20);
+    const people = new Map(p.people.map((person) => [person.id, person]));
+    const wins = new Map<string, number>();
+    for (const e of p.elections) {
+      const winner = people.get(e.winnerPersonId);
+      if (winner === undefined) throw new Error('no winner');
+      wins.set(winner.id, (wins.get(winner.id) ?? 0) + 1);
+      expect(winner.officeId).toBe(e.officeId);
+      if (e.newcomer) {
+        expect(winner.role).toBe('newcomer');
+      } else {
+        expect(winner.role).toBe('holder');
+        expect(EASE_PROOF_HOLDER_SINCE <= e.filingDeadline).toBe(true);
+        expect(EASE_PROOF_HOLDER_UNTIL >= e.filingDeadline).toBe(true);
+      }
+    }
+    const holders = p.people.filter((person) => person.role === 'holder');
+    const newcomers = p.people.filter((person) => person.role === 'newcomer');
+    expect(holders.map((h) => h.ordinal)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+    expect(newcomers.map((n) => n.ordinal)).toEqual(
+      Array.from({ length: newcomers.length }, (_, i) => i + 1),
+    );
+    expect(newcomers.length).toBeGreaterThan(0);
+    for (const n of newcomers) {
+      expect(wins.get(n.id)).toBe(1);
+    }
+  });
+
+  it('the generator gives open seats a negative effect', () => {
+    const p = plan(1000);
+    const rate = (open: number): number => {
+      const chosen = p.elections.filter((e) =>
+        e.inputs.some((row) => row.key === 'open_seat' && row.known && row.value === open),
+      );
+      return chosen.filter((e) => e.newcomer).length / chosen.length;
+    };
+    expect(rate(1)).toBeLessThan(rate(0));
+  });
+
+  it('ease office count', () => {
+    expect(easeOfficeCount(60)).toEqual({ count: 60 });
+    expect(easeOfficeCount(500)).toEqual({ count: 60 });
+    expect(easeOfficeCount(59)).toEqual({ error: 'too_few_offices', needed: 60 });
+  });
+
+  it('calendar days', () => {
+    expect(addDays('2024-03-01', -1)).toBe('2024-02-29');
+    expect(addDays('2020-11-03', -70)).toBe('2020-08-25');
+    expect(easeStableWindow('2027-03-01')).toEqual({ from: '2027-02-28', to: '2027-04-02' });
+    expect(easeStableWindow('2028-02-28')).toEqual({ from: '2028-02-27', to: '2028-03-31' });
+  });
+
+  it('hand-worked fixtures under both weight files', () => {
+    const lines = easeFixtureComparison(LAUNCH_EASE_WEIGHTS, CAL);
+    const expected = [
+      ['E3', -0.16909681234384455, 46, -0.34111834698136106, 42],
+      ['E4', 2.4347805529783737, 92, 1.5713883807926234, 83],
+      ['E6', -2.6230792572765065, 7, -3.2795482131449623, 4],
+    ] as const;
+    expect(lines.map((l) => l.name)).toEqual(['E3', 'E4', 'E6']);
+    expected.forEach(([name, bz, be, az, ae], i) => {
+      const line = lines[i];
+      if (line === undefined) throw new Error(name);
+      expect(Math.abs(line.beforeZ - bz), name).toBeLessThan(1e-9);
+      expect(line.beforeEase, name).toBe(be);
+      expect(Math.abs(line.afterZ - az), name).toBeLessThan(1e-9);
+      expect(line.afterEase, name).toBe(ae);
+    });
+  });
+
+  it('linear parity report', () => {
+    const signs = {
+      votes_to_win: -1,
+      uncontested: 1,
+      open_seat: 1,
+      margin: 1,
+      incumbent_cash: -1,
+      cash_advantage: -1,
+      ballot_cost: -1,
+      deadline_pressure: -1,
+    } as const;
+    const model: LinearModelFile = {
+      format: 'linear-v1',
+      name: 'ease_calibration',
+      version: EV,
+      link: 'logit',
+      intercept: 0.9,
+      features: Object.entries(CAL.weights).map(([name, coef]) => ({
+        name,
+        coef,
+        mean: 0,
+        scale: 1,
+        sign: signs[name as keyof typeof signs],
+      })),
+      metrics: {},
+    };
+    const rnd = seededRandom(7);
+    const rows = Array.from({ length: 200 }, () => {
+      const features: Record<string, number> = {};
+      for (const name of Object.keys(CAL.weights)) {
+        features[name] = rnd() * 2 - 1;
+      }
+      return {
+        features,
+        raw: linearRaw(model, features),
+        prediction: linearPredict(model, features),
+      };
+    });
+    const parity = { format: 'parity-v1', model: { name: model.name, version: EV }, rows };
+    const expected = {
+      featureNames: Object.keys(CAL.weights),
+      categories: {},
+      format: 'linear-v1' as const,
+    };
+    const modelJson = JSON.stringify(model);
+    const report = linearParityReport(modelJson, '{}', JSON.stringify(parity), expected);
+    expect(report.validate).toBeNull();
+    expect(report.rows).toBe(200);
+    expect(report.maxRawDiff).toBe(0);
+    expect(report.maxPredictionDiff).toBe(0);
+    expect(report.features).toBe(8);
+    expect(report.bytes).toBe(Buffer.byteLength(modelJson, 'utf8'));
+    const first = rows[0];
+    if (first === undefined) throw new Error('no row');
+    first.raw += 1e-8;
+    const moved = linearParityReport(modelJson, '{}', JSON.stringify(parity), expected);
+    expect(moved.validate).toBe('parity_failed');
+    expect(moved.maxRawDiff).toBeGreaterThanOrEqual(1e-8 * 0.99);
+    const empty = linearParityReport('{}', '{}', JSON.stringify(parity), expected);
+    expect(empty).toMatchObject({
+      rows: 0,
+      maxRawDiff: 0,
+      maxPredictionDiff: 0,
+      features: 0,
+      bytes: 0,
+    });
+    expect(empty.validate).not.toBeNull();
   });
 });
