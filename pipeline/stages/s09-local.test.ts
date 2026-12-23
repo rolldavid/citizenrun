@@ -2238,8 +2238,9 @@ describe('stage 9 beside stage 9b (B4)', () => {
       { source_key: 'census:991002', kind: 'township' as const, name: 'Ithaca town' },
     ];
     expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, units)).toBe('census:991001');
-    // Still refuses ambiguity when two cities share the same name or when kind is town.
-    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'town' }, units)).toBeNull();
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'town' }, units)).toBe('census:991002');
+    // Still refuses ambiguity when two cities share the same name or when kind is omitted.
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: null }, units)).toBeNull();
     expect(
       directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, [
         ...units,
@@ -3013,5 +3014,529 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(byOffice.get(R_COUNCIL(3))?.since).toBe('2023-01-02');
     expect(byOffice.get(R_COUNCIL(3))?.term_end).toBe('2029-01-04');
     expect(byOffice.get(R_COUNCIL(3))?.field_meta['term_end']).toBeDefined();
+  });
+});
+
+describe('live cloud drop and matching leak fixes', () => {
+  it('disambiguates town/village/city/borough/township by legal-class suffix and matches abbreviated Twp/Boro and Port county names without guessing duplicates', () => {
+    const units = [
+      { source_key: 'census:360001', kind: 'township' as const, name: 'Avon town' },
+      { source_key: 'census:360002', kind: 'city' as const, name: 'Avon village' },
+      { source_key: 'census:360003', kind: 'township' as const, name: 'Albion town' },
+      { source_key: 'census:360004', kind: 'township' as const, name: 'Albion town' },
+      { source_key: 'census:360005', kind: 'city' as const, name: 'Albion village' },
+      { source_key: 'census:340001', kind: 'city' as const, name: 'Boonton town' },
+      { source_key: 'census:340002', kind: 'township' as const, name: 'Boonton township' },
+      { source_key: 'census:420001', kind: 'township' as const, name: 'Fixture township' },
+      { source_key: 'census:420002', kind: 'city' as const, name: 'Sample borough' },
+      {
+        source_key: 'census:530001',
+        kind: 'special_district' as const,
+        name: 'Cedar County Port District',
+      },
+    ];
+    // NY town vs village of the same name: each resolves uniquely by legal class.
+    expect(directoryUnit({ unit_name: 'Avon', unit_kind: 'town' }, units)).toBe('census:360001');
+    expect(directoryUnit({ unit_name: 'Avon', unit_kind: 'village' }, units)).toBe('census:360002');
+    // Duplicate towns of the same name MUST stay null (never guess!), while unique village matches.
+    expect(directoryUnit({ unit_name: 'Albion', unit_kind: 'town' }, units)).toBeNull();
+    expect(directoryUnit({ unit_name: 'Albion', unit_kind: 'village' }, units)).toBe(
+      'census:360005',
+    );
+    // NJ town vs township of the same name: each resolves uniquely.
+    expect(directoryUnit({ unit_name: 'Boonton', unit_kind: 'town' }, units)).toBe('census:340001');
+    expect(directoryUnit({ unit_name: 'Boonton', unit_kind: 'township' }, units)).toBe(
+      'census:340002',
+    );
+    // Abbreviated Twp/Boro suffixes fold cleanly.
+    expect(directoryUnit({ unit_name: 'Fixture Twp.', unit_kind: 'township' }, units)).toBe(
+      'census:420001',
+    );
+    expect(directoryUnit({ unit_name: 'Sample Boro', unit_kind: 'borough' }, units)).toBe(
+      'census:420002',
+    );
+    // WA Port of <County> matches <County> County Port District.
+    expect(
+      directoryUnit({ unit_name: 'Port of Cedar', unit_kind: 'special_district' }, units),
+    ).toBe('census:530001');
+  });
+
+  it('recognizes Louisiana Police Jury / Police Juror as a parish governing-body member', () => {
+    expect(
+      directoryRole({ office_title: 'Police Juror', body_name: 'Police Jury', role: null }),
+    ).toBe('member');
+    expect(directoryRole({ office_title: 'Police Juror', body_name: null, role: null })).toBe(
+      'member',
+    );
+  });
+
+  it('places NJ COANJ, KS KRODA, IN IRA, MS MSCHCA, NE NECAA/NSA, and ME MCCA county row officers cleanly', () => {
+    const njCounty = rowJurisdiction('census:340013', {
+      state: 'NJ',
+      kind: 'county',
+      name: 'Fixture County',
+    });
+    const njSheriff = rowOffice('nj-fixture-sheriff', {
+      jurisdiction_key: njCounty.source_key,
+      office_type_id: 'sheriff',
+      title: 'Fixture County Sheriff',
+      placeholder: false,
+      seats: 1,
+    });
+    const njSurrogate = rowOffice('nj-fixture-surrogate', {
+      jurisdiction_key: njCounty.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Fixture County Surrogate',
+      placeholder: false,
+      seats: 1,
+    });
+    const njRegistrar = rowOffice('nj-fixture-registrar', {
+      jurisdiction_key: njCounty.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Fixture County Registrar of Deeds',
+      placeholder: false,
+      seats: 1,
+    });
+    const meCounty = rowJurisdiction('census:230003', {
+      state: 'ME',
+      kind: 'county',
+      name: 'Sample County',
+    });
+    const meSheriff = rowOffice('me-sample-sheriff', {
+      jurisdiction_key: meCounty.source_key,
+      office_type_id: 'sheriff',
+      title: 'Sample County Sheriff',
+      placeholder: false,
+      seats: 1,
+    });
+    const meRegNorth = rowOffice('me-sample-reg-north', {
+      jurisdiction_key: meCounty.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Sample County Register of Deeds, Northern District',
+      placeholder: false,
+      seats: 1,
+    });
+    const meComm1 = rowOffice('me-sample-comm-1', {
+      jurisdiction_key: meCounty.source_key,
+      office_type_id: 'county-commission',
+      title: 'Sample County Commissioner, District 1',
+      placeholder: false,
+      seats: 1,
+    });
+    const ksCounty = rowJurisdiction('census:200001', {
+      state: 'KS',
+      kind: 'county',
+      name: 'Cedar County',
+    });
+    const ksReg = rowOffice('ks-cedar-register', {
+      jurisdiction_key: ksCounty.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Cedar County Register of Deeds',
+      placeholder: false,
+      seats: 1,
+    });
+    const inCounty = rowJurisdiction('census:180001', {
+      state: 'IN',
+      kind: 'county',
+      name: 'Pine County',
+    });
+    const inRec = rowOffice('in-pine-recorder', {
+      jurisdiction_key: inCounty.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Pine County Recorder',
+      placeholder: false,
+      seats: 1,
+    });
+    const msCounty = rowJurisdiction('census:280001', {
+      state: 'MS',
+      kind: 'county',
+      name: 'Oak County',
+    });
+    const msClerk = rowOffice('ms-oak-chancery-clerk', {
+      jurisdiction_key: msCounty.source_key,
+      office_type_id: 'county-row-other',
+      title: 'Oak County Chancery Clerk',
+      placeholder: false,
+      seats: 1,
+    });
+    const neCounty = rowJurisdiction('census:310001', {
+      state: 'NE',
+      kind: 'county',
+      name: 'Birch County',
+    });
+    const neAtty = rowOffice('ne-birch-attorney', {
+      jurisdiction_key: neCounty.source_key,
+      office_type_id: 'district-attorney',
+      title: 'Birch County Attorney',
+      placeholder: false,
+      seats: 1,
+    });
+    const neSheriff = rowOffice('ne-birch-sheriff', {
+      jurisdiction_key: neCounty.source_key,
+      office_type_id: 'sheriff',
+      title: 'Birch County Sheriff',
+      placeholder: false,
+      seats: 1,
+    });
+
+    const allOffices = [
+      njSheriff,
+      njSurrogate,
+      njRegistrar,
+      meSheriff,
+      meRegNorth,
+      meComm1,
+      ksReg,
+      inRec,
+      msClerk,
+      neAtty,
+      neSheriff,
+    ];
+    const records = new Map(allOffices.map((o) => [o.slug, o]));
+    const rows = [
+      makeDirectoryRow({
+        directory: 'nj-coanj-officers',
+        unit: { state: 'NJ', name: 'Fixture County', kind: 'county', county: null },
+        officeTitle: 'Sheriff',
+        holder: {
+          full: 'Avery Fixture',
+          first: 'Avery',
+          middle: null,
+          last: 'Fixture',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://coanj.com/member-list/sheriffs/',
+        quote: 'Fixture County — Sheriff: Avery Fixture',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'nj-coanj-officers',
+        unit: { state: 'NJ', name: 'Fixture County', kind: 'county', county: null },
+        officeTitle: 'Surrogate',
+        holder: {
+          full: 'Morgan Fixture',
+          first: 'Morgan',
+          middle: null,
+          last: 'Fixture',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://coanj.com/member-list/surrogates/',
+        quote: 'Fixture County — Surrogate: Morgan Fixture',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'nj-coanj-officers',
+        unit: { state: 'NJ', name: 'Fixture County', kind: 'county', county: null },
+        officeTitle: 'Register of Deeds and Mortgages',
+        holder: {
+          full: 'Casey Fixture',
+          first: 'Casey',
+          middle: null,
+          last: 'Fixture',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://coanj.com/member-list/registers/',
+        quote: 'Fixture County — Register of Deeds and Mortgages: Casey Fixture',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', name: 'Sample County', kind: 'county', county: null },
+        officeTitle: 'Sheriff',
+        holder: {
+          full: 'Riley Sample',
+          first: 'Riley',
+          middle: null,
+          last: 'Sample',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.mainecounties.org/directory.html',
+        quote: 'Sample County | Sheriff | Riley Sample',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', name: 'Sample County', kind: 'county', county: null },
+        officeTitle: 'Register of Deeds',
+        seat: 'North',
+        holder: {
+          full: 'Quinn Sample',
+          first: 'Quinn',
+          middle: null,
+          last: 'Sample',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.mainecounties.org/directory.html',
+        quote: 'Sample County | Register of Deeds North | Quinn Sample',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', name: 'Sample County', kind: 'county', county: null },
+        officeTitle: 'County Commissioner',
+        bodyName: 'Board of County Commissioners',
+        seat: 'District 1',
+        holder: {
+          full: 'Taylor Sample',
+          first: 'Taylor',
+          middle: null,
+          last: 'Sample',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.mainecounties.org/directory.html',
+        quote: 'Sample County | Commissioner District 1 | Taylor Sample',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'me-mcca-county-officials',
+        unit: { state: 'ME', name: 'Sample County', kind: 'county', county: null },
+        officeTitle: 'District Attorney',
+        holder: {
+          full: 'Jordan Multi',
+          first: 'Jordan',
+          middle: null,
+          last: 'Multi',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.mainecounties.org/directory.html',
+        quote: 'Sample County | District Attorney | Jordan Multi',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'ks-kroda-registers-of-deeds',
+        unit: { state: 'KS', name: 'Cedar County', kind: 'county', county: null },
+        officeTitle: 'Register of Deeds',
+        holder: {
+          full: 'Skyler Cedar',
+          first: 'Skyler',
+          middle: null,
+          last: 'Cedar',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://ksrods.com/contact-information/',
+        quote: 'Cedar County | Register of Deeds | Skyler Cedar',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'in-ira-recorders',
+        unit: { state: 'IN', name: 'Pine County', kind: 'county', county: null },
+        officeTitle: 'County Recorder',
+        holder: {
+          full: 'Drew Pine',
+          first: 'Drew',
+          middle: null,
+          last: 'Pine',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://indianarecorders.org/about-us/map-of-indiana-counties/',
+        quote: 'Pine County | County Recorder | Drew Pine',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'ms-mschca-chancery-clerks',
+        unit: { state: 'MS', name: 'Oak County', kind: 'county', county: null },
+        officeTitle: 'Chancery Clerk',
+        holder: {
+          full: 'Emery Oak',
+          first: 'Emery',
+          middle: null,
+          last: 'Oak',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.mschca.org/directory/',
+        quote: 'Oak County | Chancery Clerk | Emery Oak',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'ne-necaa-county-attorneys',
+        unit: { state: 'NE', name: 'Birch County', kind: 'county', county: null },
+        officeTitle: 'County Attorney',
+        holder: {
+          full: 'Finley Birch',
+          first: 'Finley',
+          middle: null,
+          last: 'Birch',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://necaa.org/county-attorneys/',
+        quote: 'Birch County | County Attorney | Finley Birch',
+        readOn: '2026-12-23',
+      }),
+      makeDirectoryRow({
+        directory: 'ne-nsa-sheriffs',
+        unit: { state: 'NE', name: 'Birch County', kind: 'county', county: null },
+        officeTitle: 'Sheriff',
+        holder: {
+          full: 'Harper Birch',
+          first: 'Harper',
+          middle: null,
+          last: 'Birch',
+          suffix: null,
+          nickname: null,
+        },
+        sourceUrl: 'https://www.nebraskasheriffsassociation.com/sheriffs-1',
+        quote: 'Birch County | Sheriff | Harper Birch',
+        readOn: '2026-12-23',
+      }),
+    ]
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+
+    const placed = placeDirectoryRows({
+      rows,
+      units: [njCounty, meCounty, ksCounty, inCounty, msCounty, neCounty],
+      offices: allOffices.map(bodyOfficeOf),
+      records,
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['nj-fixture-sheriff', 'Avery Fixture'],
+      ['nj-fixture-surrogate', 'Morgan Fixture'],
+      ['nj-fixture-registrar', 'Casey Fixture'],
+      ['me-sample-sheriff', 'Riley Sample'],
+      ['me-sample-reg-north', 'Quinn Sample'],
+      ['me-sample-comm-1', 'Taylor Sample'],
+      ['ks-cedar-register', 'Skyler Cedar'],
+      ['in-pine-recorder', 'Drew Pine'],
+      ['ms-oak-chancery-clerk', 'Emery Oak'],
+      ['ne-birch-attorney', 'Finley Birch'],
+      ['ne-birch-sheriff', 'Harper Birch'],
+    ]);
+    // Multi-county Maine District Attorney must remain office_not_body, never guessed onto a county.
+    expect(placed.counts['office_not_body']).toBe(1);
+  });
+
+  it('places WA Island County Republican PCOs and TX Denton County Democratic Precinct Chairs onto their expanded party offices', () => {
+    const waParty = rowJurisdiction('party:WA:53029:republican', {
+      state: 'WA',
+      kind: 'party',
+      name: 'Island County Republican Party',
+    });
+    const waOffice = rowOffice('wa-island-rep-pco-101', {
+      jurisdiction_key: waParty.source_key,
+      office_type_id: 'party-precinct-committee',
+      title: 'Island County Republican Party Precinct Committee Officer, Precinct 101',
+      district_key: 'tiger:vtd:53029000101',
+      partisan: true,
+      placeholder: false,
+      seats: 1,
+    });
+    const waRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'wa-island-republican-pcos',
+        unit: {
+          state: 'WA',
+          kind: null,
+          name: 'Island County Republican Party',
+          county: 'Island County',
+        },
+        officeTitle: 'Precinct Committee Officer, Precinct 101',
+        seat: '101',
+        holder: {
+          full: 'Avery Fixture',
+          first: 'Avery',
+          middle: null,
+          last: 'Fixture',
+          suffix: null,
+          nickname: null,
+        },
+        party: 'republican',
+        sourceUrl: 'https://www.islandcountygop.net/pco-s',
+        quote: 'Island County Republican Party … Precinct #101 … PCO … Avery Fixture',
+        readOn: '2026-12-23',
+      }),
+    );
+    expect(waRow).not.toBeNull();
+    const waPlaced = placeDirectoryRows({
+      rows: waRow ? [waRow] : [],
+      units: [waParty],
+      offices: [bodyOfficeOf(waOffice)],
+      records: new Map([[waOffice.slug, waOffice]]),
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(waPlaced.holdings).toHaveLength(1);
+    expect(waPlaced.holdings[0]?.officeKey).toBe('wa-island-rep-pco-101');
+    expect(waPlaced.holdings[0]?.rosterParty).toBe('republican');
+
+    const txParty = rowJurisdiction('party:TX:48121:democratic', {
+      state: 'TX',
+      kind: 'party',
+      name: 'Denton County Democratic Party',
+    });
+    const txDistrictKey = 'precinct:TX:48121:1211001';
+    const txOffice = rowOffice('tx-denton-dem-pct-1001', {
+      jurisdiction_key: txParty.source_key,
+      office_type_id: 'party-precinct-committee',
+      title: 'Denton County Democratic Party Precinct Chair, Precinct 1001',
+      district_key: txDistrictKey,
+      partisan: true,
+      placeholder: false,
+      seats: 1,
+    });
+    const txRef = officeRef(txOffice.slug, {
+      jurisdiction_key: txParty.source_key,
+      jurisdiction_kind: 'party',
+      office_type_id: 'party-precinct-committee',
+      district_key: txDistrictKey,
+      county_geoid: '48121',
+      origin: 's04-expand',
+      ramp: 'precinct',
+      party: 'democratic',
+      party_selection: 'primary_ballot',
+      partisan: true,
+      schedule: 'tx_party_primary',
+      track_set: 'tx_party_office',
+      template_key: 'precinct-chair',
+      seats: 1,
+      template_seats: 1,
+      identity: `${txParty.source_key}|precinct-chair|${txDistrictKey}`,
+    });
+    const txRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'tx-denton-democratic-precinct-chairs',
+        unit: { state: 'TX', kind: null, name: 'Denton County Democratic Party', county: null },
+        officeTitle: 'Precinct Chair, Precinct 1001',
+        seat: '1001',
+        holder: {
+          full: 'Morgan Fixture',
+          first: 'Morgan',
+          middle: null,
+          last: 'Fixture',
+          suffix: null,
+          nickname: null,
+        },
+        party: 'democratic',
+        sourceUrl: 'https://www.dentondemocrats.org/precinct-chairs',
+        quote: 'Precinct Chairs - Denton County Democratic Party … Precinct 1001 … Morgan Fixture',
+        readOn: '2026-12-23',
+      }),
+    );
+    expect(txRow).not.toBeNull();
+    const txPlaced = placeDirectoryRows({
+      rows: txRow ? [txRow] : [],
+      units: [txParty],
+      offices: [bodyOfficeOf(txOffice)],
+      refs: [txRef],
+      records: new Map([[txOffice.slug, txOffice]]),
+      outcomes: { 'tx-denton-democratic-precinct-chairs': 'ok' },
+      checkedAt: '2026-12-23T12:00:00.000Z',
+      today: '2026-12-23',
+    });
+    expect(txPlaced.holdings).toHaveLength(1);
+    expect(txPlaced.holdings[0]?.officeKey).toBe('tx-denton-dem-pct-1001');
+    expect(txPlaced.holdings[0]?.rosterParty).toBe('democratic');
   });
 });
