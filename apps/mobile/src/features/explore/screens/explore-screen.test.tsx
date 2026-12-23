@@ -142,10 +142,10 @@ const SECTIONS = [
   'Sort by',
   'Issue',
   'Where',
-  'Pays at least',
+  'Minimum pay',
   'Fits around a job',
   'Time each week',
-  'Filing closes',
+  'Filing closes within',
   'Impact on your issues',
   'Ease',
 ] as const;
@@ -1096,7 +1096,7 @@ describe('ExploreScreenView', () => {
     draw(withSearch(fixtures.exploreGrid, { onQueryChange, onFocusChange }));
     const field = screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField);
     expect(screen.getByRole('textbox', { name: 'Search offices and places' })).toBe(field);
-    expect(field.getAttribute('placeholder')).toBe('Offices or places');
+    expect(field.getAttribute('placeholder')).toBe('Offices, places or people');
     act(() => {
       field.focus();
     });
@@ -1292,7 +1292,7 @@ describe('ExploreScreenView', () => {
     const row = screen.getByTestId(EXPLORE_TEST_IDS.sortChips);
     const chips = within(row).getAllByRole('radio');
     expect(chips.map((chip) => chip.textContent)).toEqual([
-      'Easiest',
+      'Easiest to win',
       'Most impact on my issues',
       'Most pay',
     ]);

@@ -156,7 +156,7 @@ describe('SignInScreenView', () => {
 
   it('methods order and names', () => {
     const root = draw(fixtures.signInMethods);
-    expect(title()).toBe('Sign in or create an account');
+    expect(title()).toBe('Sign up or log in');
     const offered = ['auth.apple-button', 'auth.google-button', 'auth.email-option'];
     const options = [...root.querySelectorAll('[data-testid]')]
       .map((element) => element.getAttribute('data-testid') ?? '')

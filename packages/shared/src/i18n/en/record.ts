@@ -152,6 +152,7 @@ export const record = {
     measureLine: '{{identifier}}: {{title}}. Voted {{date}}.',
   },
   ui: {
+    figure: { sideCount: '{{k, number}} of {{count, number}}' },
     report: {
       open: 'Report a problem',
       title: 'Report a problem',

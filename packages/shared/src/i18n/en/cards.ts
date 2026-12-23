@@ -78,6 +78,10 @@ export const cards = {
     daysDate_one: '{{count}} day · {{date}}',
     daysDate_other: '{{count}} days · {{date}}',
     closes: 'Closes {{date}}',
+    captionYears_one: 'year',
+    captionYears_other: 'years',
+    filed: 'Filed',
+    candidate: 'Candidate',
   },
   caution: {
     shared: 'Check filing details with your election office.',
@@ -98,6 +102,7 @@ export const cards = {
     daysToFile_other: 'Days to file',
     closes: 'closes {{date}}',
     closesYear: 'closes {{date}}',
+    filingCloses: 'Filing closes',
     filingClosed: 'closed',
     filing: 'Filing',
     noneSet: 'none set',

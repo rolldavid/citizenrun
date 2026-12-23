@@ -56,12 +56,14 @@ describe('NotFoundScreenView', () => {
     sized(COMPACT);
     const root = draw();
     const titles = screen.getAllByRole('heading', { level: 1 });
-    expect(titles.map((title) => title.textContent)).toEqual(['This page does not exist.']);
+    expect(titles.map((title) => title.textContent)).toEqual(['That page is not here']);
     expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect(document.activeElement).toBe(titles[0]);
-    expect(within(root).getByText('Check the link, or start from Home.')).toBeTruthy();
+    expect(
+      within(root).getByText('The link may be old, or the page may have been removed.'),
+    ).toBeTruthy();
     const home = screen.getByTestId('system.not-found-home');
-    expect(home.textContent).toBe('Go to Home');
+    expect(home.textContent).toBe('Explore offices');
     expect(home.getAttribute('role')).toBe('link');
     expect(home.getAttribute('href')).toBe('/');
     // One way on, and nothing else to press.
