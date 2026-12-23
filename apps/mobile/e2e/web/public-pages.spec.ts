@@ -1,9 +1,17 @@
 /// <reference lib="dom" />
-import { expect, test } from '@playwright/test';
-import type { Locator, Page } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { PostViewPageSchema } from '@citizenrun/shared';
+import { chromium, expect, test } from '@playwright/test';
+import type { Browser, BrowserContext, Locator, Page, Request, TestInfo } from '@playwright/test';
+import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { operationPath, pathOf } from './helpers/api.ts';
+import { seedUser, signedInState } from './helpers/session.ts';
 
 // TEST-public-pages, `record and funding may appear in snippets` (D-949): the Record and Funding
 // blocks of a person's page, their entry rows and each funding and record pointer line of an
@@ -106,5 +114,700 @@ test.describe('record and funding may appear in snippets', () => {
       expect(await insideNoSnippet(pointer)).toBe(false);
     }
     await expectNoA11yViolations(page);
+  });
+});
+
+// TEST-public-pages, the Playwright half: on the built stack, the server's hero and page data, the
+// app's take-over of the four public pages, their layout shift, the public footer and its sign-in
+// links, `data-nosnippet` on user content, the document title, D-165's Lighthouse preset and the
+// information links. Logged-out pages are opened in a new context with no session and one client
+// address (TC-26); signed-in pages as seed user 01. No step takes a screenshot.
+
+const { appbar, landing, post, profile, settings } = SELECTORS;
+const publicIds = SELECTORS.public;
+
+const MOBILE_DIR = resolve(import.meta.dirname, '../..');
+const REPO_ROOT = resolve(import.meta.dirname, '../../../..');
+/** The seeded stack's facts (TC-33), written at each start of the stack. */
+const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
+/** The one client address of a visitor with no session. */
+const VISITOR_ADDRESS = '198.51.100.200';
+/** The seed's fixed synthetic accounts: a poster, and an account with a public declaration. */
+const POSTER = 'seed_user_02';
+const DECLARER = 'seed_user_04';
+const SIGNED_IN = seedUser('seed_user_01');
+/** BUD-public-cls: under 0.1. */
+const LAYOUT_SHIFT_MAX = 0.1;
+/** BUD-public-lcp: under 2.5 seconds. */
+const LCP_MAX_MS = 2500;
+/** D-165's simulated throttling, as the record must show it ran. */
+const D165_THROTTLING = {
+  rttMs: 150,
+  throughputKbps: 1638.4,
+  uploadThroughputKbps: 750,
+  cpuSlowdownMultiplier: 4,
+};
+/** The runner's three attempts at a run, each stopped after 180 seconds, and its own start. */
+const LIGHTHOUSE_SPAWN_TIMEOUT_MS = 3 * 180_000 + 30_000;
+const LIGHTHOUSE_TEST_TIMEOUT_MS = LIGHTHOUSE_SPAWN_TIMEOUT_MS + 30_000;
+const NO_CANDIDACY = {
+  type: 'owner-check',
+  description:
+    'the sample holds no candidacy (OI-local-fetches): seed step 080-candidates wrote no claim',
+} as const;
+
+const SeedFactsSchema = z
+  .object({
+    officeWithDeadline: z.string().min(1),
+    claimedPerson: z.string().min(1).nullable(),
+    postOfSeed02: z.uuid().optional(),
+  })
+  .loose();
+type SeedFacts = z.infer<typeof SeedFactsSchema>;
+
+const ProfileRunningSchema = z
+  .object({
+    running: z.array(z.object({ office: z.object({ slug: z.string().min(1) }).loose() }).loose()),
+  })
+  .loose();
+
+const LighthouseRecordSchema = z
+  .object({
+    settings: z.object({
+      formFactor: z.string(),
+      throttlingMethod: z.string(),
+      throttling: z.object({
+        rttMs: z.number(),
+        throughputKbps: z.number(),
+        uploadThroughputKbps: z.number(),
+        cpuSlowdownMultiplier: z.number(),
+      }),
+    }),
+    pages: z.array(
+      z
+        .object({
+          path: z.string(),
+          runs: z.array(
+            z
+              .object({
+                lcpMs: z.number(),
+                cls: z.number(),
+                lcpElement: z
+                  .object({ selector: z.string().nullable(), snippet: z.string().nullable() })
+                  .nullable(),
+                lcpPaint: z
+                  .object({ nodeName: z.string().nullable(), imageUrl: z.string().nullable() })
+                  .nullable(),
+              })
+              .loose(),
+          ),
+        })
+        .loose(),
+    ),
+  })
+  .loose();
+
+/** Every failed attempt of each page of a record, read when the runner exits non-zero. */
+const LighthouseFailuresSchema = z
+  .object({
+    pages: z.array(
+      z
+        .object({
+          failedAttempts: z.array(
+            z.object({ run: z.number(), attempt: z.number(), reason: z.string() }).loose(),
+          ),
+        })
+        .loose(),
+    ),
+  })
+  .loose();
+
+type PageName = 'office' | 'person' | 'user' | 'post';
+/** A public page: its path, the id of its footer and the element drawn once the app has it. */
+type PublicPage = { name: PageName; path: string; footer: string; ready: string };
+
+/** The seed facts this journey reads; a missing file or key fails it. */
+function seedFacts(): SeedFacts {
+  return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8')));
+}
+
+/**
+ * The newest live post of seed account 02: the seed fact `postOfSeed02`, or, while the facts file
+ * does not carry it, the same post read from E-USR-02, which lists an account's posts newest first.
+ */
+async function postOfSeed02(context: BrowserContext): Promise<string> {
+  const fact = seedFacts().postOfSeed02;
+  if (fact !== undefined) {
+    return fact;
+  }
+  const answer = await context.request.get(pathOf('listUserPosts', POSTER), {
+    headers: { 'X-OS-Client': 'web' },
+  });
+  expect(answer.status(), 'E-USR-02 lists the posts').toBe(200);
+  const newest = PostViewPageSchema.parse(await answer.json()).items.find(
+    (entry) => entry.status === 'live',
+  );
+  if (newest === undefined) {
+    throw new Error(`${POSTER} has no live post`);
+  }
+  return newest.id;
+}
+
+/**
+ * The four public pages. While the sample holds no candidacy the person's page is left out and the
+ * test says so in an annotation.
+ */
+async function publicPages(context: BrowserContext, testInfo: TestInfo): Promise<PublicPage[]> {
+  const facts = seedFacts();
+  const pages: PublicPage[] = [
+    {
+      name: 'office',
+      path: `/office/${facts.officeWithDeadline}`,
+      footer: office.publicFooter,
+      ready: office.dealLine,
+    },
+  ];
+  if (facts.claimedPerson === null) {
+    testInfo.annotations.push(NO_CANDIDACY);
+  } else {
+    pages.push({
+      name: 'person',
+      path: `/c/${facts.claimedPerson}`,
+      footer: publicIds.footer,
+      ready: person.screen,
+    });
+  }
+  pages.push(
+    { name: 'user', path: `/u/${POSTER}`, footer: publicIds.footer, ready: profile.content },
+    {
+      name: 'post',
+      path: `/p/${await postOfSeed02(context)}`,
+      footer: publicIds.footer,
+      ready: post.content,
+    },
+  );
+  return pages;
+}
+
+function isDesktop(testInfo: TestInfo): boolean {
+  return testInfo.project.name.startsWith('desktop');
+}
+
+function baseUrlOf(testInfo: TestInfo): string {
+  const base = testInfo.project.use.baseURL;
+  if (base === undefined) {
+    throw new Error('The project has no base URL');
+  }
+  return base;
+}
+
+/** A new context with no session, sending the visitor's one client address. */
+function visitorContext(browser: Browser): Promise<BrowserContext> {
+  return browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { 'x-real-ip': VISITOR_ADDRESS },
+  });
+}
+
+/** A new context signed in as seed user 01, sending its one client address. */
+async function signedInContext(browser: Browser, testInfo: TestInfo): Promise<BrowserContext> {
+  return browser.newContext({
+    storageState: await signedInState(browser, baseUrlOf(testInfo), SIGNED_IN),
+    extraHTTPHeaders: { 'x-real-ip': SIGNED_IN.address },
+  });
+}
+
+/** The paths of the images the server's #os-hero offers on a page, for either color scheme. */
+async function heroImages(browser: Browser, path: string): Promise<string[]> {
+  const context = await visitorContext(browser);
+  try {
+    const answer = await context.request.get(path);
+    expect(answer.status(), path).toBe(200);
+    const page = await context.newPage();
+    const sources = await page.evaluate(
+      (html) =>
+        [
+          ...new DOMParser()
+            .parseFromString(html, 'text/html')
+            .querySelectorAll('#os-hero img, #os-hero source'),
+        ].map((each) => each.getAttribute('src') ?? each.getAttribute('srcset') ?? ''),
+      await answer.text(),
+    );
+    return sources.map((source) => new URL(source, answer.url()).pathname);
+  } finally {
+    await context.close();
+  }
+}
+
+/** Sums every layout shift without recent input into a test-only global the page never reads. */
+async function observeLayoutShift(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __layoutShift: number }; // a test-only global the page never reads
+    w.__layoutShift = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as {
+        value: number;
+        hadRecentInput: boolean;
+      }[]) {
+        // layout-shift entries
+        if (!e.hadRecentInput) w.__layoutShift += e.value;
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+}
+
+function layoutShift(page: Page): Promise<number> {
+  return page.evaluate(() => (window as unknown as { __layoutShift: number }).__layoutShift);
+}
+
+/** Waits for the take-over: the server's hero is gone and the page's footer is drawn. */
+async function takenOver(page: Page, target: PublicPage): Promise<void> {
+  await expect(page.getByTestId(target.ready).first()).toBeVisible();
+  await expect(page.locator('#os-hero')).toHaveCount(0);
+  await expect(page.getByTestId(target.footer)).toBeVisible();
+}
+
+/** The path and the `next` parameter of a URL or link, read against the base URL. */
+function signInTarget(href: string, base: string): { path: string; next: string | null } {
+  const url = new URL(href, base);
+  return { path: url.pathname, next: url.searchParams.get('next') };
+}
+
+test.describe('the public pages are taken over from the server', () => {
+  test('the server sends the hero and the page data', async ({ browser }, testInfo) => {
+    const context = await visitorContext(browser);
+    try {
+      for (const target of await publicPages(context, testInfo)) {
+        const answer = await context.request.get(target.path);
+        expect(answer.status(), target.path).toBe(200);
+        const body = await answer.text();
+        expect(body.split('id="os-hero"').length - 1, `${target.name}: one hero`).toBe(1);
+        expect(
+          body.split('<script type="application/json" id="os-page-data">').length - 1,
+          `${target.name}: one page-data block`,
+        ).toBe(1);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('the office page renders from the page data before the API answers', async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolveGate) => {
+      release = resolveGate;
+    });
+    const continued: Promise<void>[] = [];
+    let held = 0;
+    try {
+      await page.route('**/v1/offices/**', async (route) => {
+        held += 1;
+        const done = gate.then(() => route.continue());
+        continued.push(done);
+        await done;
+      });
+      const { officeWithDeadline } = seedFacts();
+      const path = `/office/${officeWithDeadline}`;
+      await page.goto(path);
+      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await expect(page.locator('#os-page-data')).toHaveCount(0);
+      await expect
+        .poll(() => held, { message: 'a request to the office is held' })
+        .toBeGreaterThan(0);
+      release();
+      await Promise.all(continued);
+      await page.waitForLoadState('networkidle');
+      expect(new URL(page.url()).pathname).toBe(path);
+      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      await expectNoA11yViolations(page);
+    } finally {
+      release();
+      await context.close();
+    }
+  });
+
+  test('user and post pages make no read on mount', async ({ browser }, testInfo) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      const targets = (await publicPages(context, testInfo)).filter(
+        (target) => target.name === 'user' || target.name === 'post',
+      );
+      for (const target of targets) {
+        const readPath =
+          target.name === 'user' ? `/v1/users/${POSTER}` : `/v1/posts/${target.path.slice(3)}`;
+        const reads: string[] = [];
+        const onRequest = (request: Request): void => {
+          if (new URL(request.url()).pathname === readPath) {
+            reads.push(request.method());
+          }
+        };
+        page.on('request', onRequest);
+        await page.goto(target.path);
+        await expect(page.getByTestId(target.ready).first()).toBeVisible();
+        await page.waitForLoadState('networkidle');
+        page.off('request', onRequest);
+        expect(reads, `${target.name}: no read on mount`).toEqual([]);
+        await expectNoA11yViolations(page);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('layout shift stays under 0.1 during the take-over', async ({ browser }, testInfo) => {
+    const context = await visitorContext(browser);
+    try {
+      for (const target of await publicPages(context, testInfo)) {
+        const page = await context.newPage();
+        await observeLayoutShift(page);
+        await page.goto(target.path);
+        await takenOver(page, target);
+        await page.waitForLoadState('networkidle');
+        expect(await layoutShift(page), `${target.name}: layout shift`).toBeLessThan(
+          LAYOUT_SHIFT_MAX,
+        );
+        await expectNoA11yViolations(page);
+        await page.close();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('layout shift stays under 0.1 with the bar closed', async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      const target: PublicPage = {
+        name: 'office',
+        path: `/office/${seedFacts().officeWithDeadline}`,
+        footer: office.publicFooter,
+        ready: office.dealLine,
+      };
+      await page.goto(target.path);
+      await takenOver(page, target);
+      const close = page.getByTestId(appbar.close);
+      await close.click();
+      await expect(close).toHaveCount(0);
+      // A new page load with the bar closed, so the reserved slot applies.
+      await observeLayoutShift(page);
+      await page.goto(target.path);
+      await takenOver(page, target);
+      await page.waitForLoadState('networkidle');
+      expect(await layoutShift(page)).toBeLessThan(LAYOUT_SHIFT_MAX);
+      await expect(page.getByTestId(appbar.close)).toHaveCount(0);
+      await expectNoA11yViolations(page);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("a signed-in visitor's page is taken over too", async ({ browser }, testInfo) => {
+    const context = await signedInContext(browser, testInfo);
+    const page = await context.newPage();
+    try {
+      await observeLayoutShift(page);
+      const targets = [
+        { path: `/office/${seedFacts().officeWithDeadline}`, ready: office.dealLine },
+        { path: `/u/${POSTER}`, ready: profile.content },
+      ];
+      for (const target of targets) {
+        const me = page.waitForResponse(
+          (response) =>
+            response.request().method() === 'GET' &&
+            new URL(response.url()).pathname === operationPath('getMe'),
+        );
+        await page.goto(target.path);
+        expect((await me).status(), 'E-ME-01 answers the session').toBe(200);
+        await expect(page.getByTestId(target.ready)).toBeVisible();
+        await expect(page.locator('#os-hero')).toHaveCount(0);
+        await page.waitForLoadState('networkidle');
+        await expect(page.getByTestId(office.publicFooter)).toHaveCount(0);
+        await expect(page.getByTestId(publicIds.footer)).toHaveCount(0);
+        await expect(page.locator('#os-hero')).toHaveCount(0);
+        expect(await layoutShift(page), `${target.path}: layout shift`).toBeLessThan(
+          LAYOUT_SHIFT_MAX,
+        );
+        await expectNoA11yViolations(page);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('logged-out visitors get the footer', async ({ browser }, testInfo) => {
+    const base = baseUrlOf(testInfo);
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      for (const target of await publicPages(context, testInfo)) {
+        await page.goto(target.path);
+        await takenOver(page, target);
+        const footer = page.getByTestId(target.footer);
+        const inOrder = await footer.evaluate((root) => {
+          const open = root.querySelector('[data-testid="public.open-in-app"]');
+          const signUp = root.querySelector('[data-testid="public.sign-up"]');
+          return (
+            open !== null &&
+            signUp !== null &&
+            (open.compareDocumentPosition(signUp) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+          );
+        });
+        expect(inOrder, `${target.name}: "Open in app" before "Sign up" in the footer`).toBe(true);
+        if (target.name === 'office' && isDesktop(testInfo)) {
+          // The action card stays in the right column beside the footer.
+          await expect(page.getByTestId(office.followButton).filter({ visible: true })).toHaveCount(
+            1,
+          );
+        }
+        const hrefs = await page
+          .getByTestId(publicIds.signUp)
+          .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+        expect(hrefs.length, `${target.name}: a sign-up link`).toBeGreaterThan(0);
+        for (const href of hrefs) {
+          expect(href, `${target.name}: the sign-up link has an href`).not.toBeNull();
+          expect(signInTarget(href ?? '', base).next, `${target.name}: next`).toBe(target.path);
+        }
+        await expectNoA11yViolations(page);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('actions lead to sign-in when logged out', async ({ browser }, testInfo) => {
+    const base = baseUrlOf(testInfo);
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    const writes: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() === 'POST' && new URL(request.url()).pathname.startsWith('/v1/')) {
+        writes.push(new URL(request.url()).pathname);
+      }
+    });
+    try {
+      const facts = seedFacts();
+      let path: string;
+      let ready: string;
+      let action: string;
+      if (isDesktop(testInfo)) {
+        path = `/office/${facts.officeWithDeadline}`;
+        ready = office.dealLine;
+        action = office.followButton;
+      } else if (facts.claimedPerson === null) {
+        testInfo.annotations.push(NO_CANDIDACY);
+        path = `/u/${POSTER}`;
+        ready = profile.content;
+        action = profile.follow;
+      } else {
+        path = `/c/${facts.claimedPerson}`;
+        ready = person.screen;
+        action = person.follow;
+      }
+      await page.goto(path);
+      await expect(page.getByTestId(ready).first()).toBeVisible();
+      await expect(page.locator('#os-hero')).toHaveCount(0);
+      await page.getByTestId(action).filter({ visible: true }).click();
+      await expect(page).toHaveURL((url) => url.pathname === '/sign-in');
+      expect(signInTarget(page.url(), base)).toEqual({ path: '/sign-in', next: path });
+      expect(writes, 'no write was sent').toEqual([]);
+      await expectNoA11yViolations(page);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('every other route goes to the landing page', async ({ browser }) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      await page.goto('/explore');
+      await expect(page).toHaveURL(
+        (url) => url.pathname === '/' && url.search === '?next=%2Fexplore',
+      );
+      await expect(page.getByTestId(landing.signUp)).toBeVisible();
+      await expectNoA11yViolations(page);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test('user content carries data-nosnippet', async ({ browser }, testInfo) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      const answer = await context.request.get(`/v1/users/${DECLARER}`, {
+        headers: { 'X-OS-Client': 'web' },
+      });
+      expect(answer.status(), 'E-USR-01 answers the profile').toBe(200);
+      const declared = ProfileRunningSchema.parse(await answer.json()).running[0]?.office.slug;
+      if (declared === undefined) {
+        throw new Error(`${DECLARER} has no public declaration (seed step 040-declarations)`);
+      }
+      await page.goto(`/office/${declared}`);
+      await expect(page.getByTestId(office.declaredRunners)).toBeVisible();
+      await expect(page.getByTestId(office.declaredRunners)).toHaveAttribute('data-nosnippet');
+      await expect(page.getByTestId(office.posts)).toHaveAttribute('data-nosnippet');
+      await expectNoA11yViolations(page);
+
+      const ids: Partial<Record<PageName, string>> = {
+        person: person.posts,
+        user: profile.content,
+        post: post.content,
+      };
+      for (const target of await publicPages(context, testInfo)) {
+        const id = ids[target.name];
+        if (id === undefined) {
+          continue;
+        }
+        await page.goto(target.path);
+        await takenOver(page, target);
+        await expect(page.getByTestId(id), `${target.name}: ${id}`).toHaveAttribute(
+          'data-nosnippet',
+        );
+        await expectNoA11yViolations(page);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("the document title is the server's title", async ({ browser }, testInfo) => {
+    const context = await visitorContext(browser);
+    const page = await context.newPage();
+    try {
+      for (const target of await publicPages(context, testInfo)) {
+        const answer = await context.request.get(target.path);
+        expect(answer.status(), target.path).toBe(200);
+        const html = await answer.text();
+        await page.goto(target.path);
+        // The server's title, decoded as a browser decodes it.
+        const serverTitle = await page.evaluate(
+          (text) => new DOMParser().parseFromString(text, 'text/html').title,
+          html,
+        );
+        expect(serverTitle, `${target.name}: the server sends a title`).not.toBe('');
+        await takenOver(page, target);
+        await expect(page).toHaveTitle(serverTitle);
+        await expectNoA11yViolations(page);
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("the office page passes D-165's Lighthouse preset", async ({
+    browser,
+    baseURL,
+  }, testInfo) => {
+    test.setTimeout(LIGHTHOUSE_TEST_TIMEOUT_MS);
+    if (baseURL === undefined) {
+      throw new Error('The project has no base URL');
+    }
+    const path = `/office/${seedFacts().officeWithDeadline}`;
+    const out = testInfo.outputPath('lighthouse.json');
+    const code = await new Promise<number | null>((resolveRun, rejectRun) => {
+      const child = spawn(
+        'pnpm',
+        [
+          'perf:lighthouse',
+          '--base-url',
+          new URL(baseURL).origin,
+          '--paths',
+          path,
+          '--runs',
+          '1',
+          '--environment',
+          'ci',
+          '--out',
+          out,
+        ],
+        {
+          cwd: REPO_ROOT,
+          env: { ...process.env, CHROME_PATH: chromium.executablePath() },
+          stdio: ['ignore', 'ignore', 'pipe'],
+          timeout: LIGHTHOUSE_SPAWN_TIMEOUT_MS,
+          killSignal: 'SIGKILL',
+        },
+      );
+      child.stderr.resume();
+      child.on('error', rejectRun);
+      child.on('close', (exitCode) => {
+        resolveRun(exitCode);
+      });
+    });
+    // A failed attempt's reason (the end of Lighthouse's error output) names why it gave no result.
+    const failed = existsSync(out)
+      ? JSON.stringify(
+          LighthouseFailuresSchema.parse(JSON.parse(readFileSync(out, 'utf8'))).pages.map(
+            (each) => each.failedAttempts,
+          ),
+        )
+      : 'no record';
+    expect(code, `perf:lighthouse exits 0; failed attempts: ${failed}`).toBe(0);
+    await testInfo.attach('lighthouse.json', { path: out, contentType: 'application/json' });
+    const record = LighthouseRecordSchema.parse(JSON.parse(readFileSync(out, 'utf8')));
+    expect(record.settings).toEqual({
+      formFactor: 'mobile',
+      throttlingMethod: 'simulate',
+      throttling: D165_THROTTLING,
+    });
+    expect(record.pages).toHaveLength(1);
+    const runs = record.pages[0]?.runs ?? [];
+    expect(runs).toHaveLength(1);
+    const [run] = runs;
+    expect(run?.lcpMs, 'largest paint').toBeLessThan(LCP_MAX_MS);
+    expect(run?.cls, 'layout shift').toBeLessThan(LAYOUT_SHIFT_MAX);
+    // The largest paint is the injected hero. The app removes the hero when it takes over, and once
+    // the browser has also freed it Lighthouse cannot look it up; the trace, written at the paint,
+    // still gives the element's class or its image, which only the hero draws.
+    const found = `${run?.lcpElement?.selector ?? ''} ${run?.lcpElement?.snippet ?? ''}`.trim();
+    const image = run?.lcpPaint?.imageUrl ?? null;
+    if (image !== null) {
+      expect(
+        await heroImages(browser, path),
+        'the largest paint is an image of the hero',
+      ).toContain(new URL(image).pathname);
+    }
+    if (found !== '' || image === null) {
+      expect(
+        found === '' ? run?.lcpPaint?.nodeName : found,
+        'the largest paint is in the hero',
+      ).toContain('os-hero');
+    }
+  });
+
+  test('information links open the server pages', async ({ browser }, testInfo) => {
+    const base = baseUrlOf(testInfo);
+    const context = await signedInContext(browser, testInfo);
+    const page = await context.newPage();
+    try {
+      const steps = [
+        { from: '/settings/about', row: settings.aboutSupport },
+        { from: '/settings', row: settings.rowSupport },
+      ];
+      for (const step of steps) {
+        await page.goto(step.from);
+        await page.getByTestId(step.row).click();
+        await expect(page).toHaveURL((url) => url.pathname === '/support');
+        expect(context.pages(), 'the same tab').toHaveLength(1);
+        const actions = await page
+          .locator('form')
+          .evaluateAll((forms) => forms.map((form) => form.getAttribute('action')));
+        expect(
+          actions.some(
+            (action) => action !== null && new URL(action, base).pathname === '/support',
+          ),
+          `${step.row}: the support form`,
+        ).toBe(true);
+        await expectNoA11yViolations(page);
+      }
+    } finally {
+      await context.close();
+    }
   });
 });

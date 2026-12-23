@@ -226,7 +226,7 @@ describe('Iowa courts part', () => {
     expect(track?.whereToFile?.value).toBe('the state commissioner of elections');
     expect(track?.whereToFile?.citation.citation).toBe('Iowa Code § 46.20');
     expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.petitionDue).toBeNull();
     expect(track?.withdrawalDeadline).toBeNull();
     const [track2028] = rules.filingTracks({

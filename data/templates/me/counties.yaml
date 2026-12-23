@@ -4731,7 +4731,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
+            quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
+            citation: '33 M.R.S. §605'
         pay: null
         pay_range: null
         benefits: null
@@ -4780,7 +4785,12 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
+            quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
+            citation: '33 M.R.S. §605'
         pay: null
         pay_range: null
         benefits: null
@@ -4829,7 +4839,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
+            quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
+            citation: '33 M.R.S. §605'
         pay: null
         pay_range: null
         benefits: null
@@ -4878,7 +4893,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/33/title33sec605.html'
+            quote: 'The deputy register shall receive an annual salary as established by the register and approved by the county commissioners.'
+            citation: '33 M.R.S. §605'
         pay: null
         pay_range: null
         benefits: null
@@ -4927,7 +4947,17 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/18-C/title18-Csec1-506.html'
+            quote: 'The deputy register is entitled to receive an annual salary established by the register and approved by the county commissioners.'
+            citation: '18-C M.R.S. §1-506'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'The fees to which judges of probate are entitled by law must be taxed and collected and paid over by the registers of probate to the county treasurers by the 15th day of every month following the month in which they were collected for the use of their counties'
+            citation: '4 M.R.S. §301'
         pay:
           local: true
         pay_range: null
@@ -4977,7 +5007,17 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/18-C/title18-Csec1-506.html'
+            quote: 'The deputy register is entitled to receive an annual salary established by the register and approved by the county commissioners.'
+            citation: '18-C M.R.S. §1-506'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+            quote: 'The fees to which judges of probate are entitled by law must be taxed and collected and paid over by the registers of probate to the county treasurers by the 15th day of every month following the month in which they were collected for the use of their counties'
+            citation: '4 M.R.S. §301'
         pay:
           local: true
         pay_range: null

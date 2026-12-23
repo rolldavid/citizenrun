@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { LinearModelFile } from '../model-file.ts';
 import { NAME_PAIR_NICKNAMES, NAME_PAIRS } from './__fixtures__/name-pairs.fixtures.ts';
 import type { NamePairFixture } from './__fixtures__/name-pairs.fixtures.ts';
 import { middleConflict, suffixConflict } from './conflicts.ts';
 import { decideFilingMatch, matchFeatures } from './match.ts';
-import type { MatchCandidate } from './match.ts';
+import type { MatchCandidate, MatchDecision, QueueReason } from './match.ts';
 import { nameKey } from './name-key.ts';
 import { nicknameHit } from './nickname.ts';
 import { parseName } from './parse.ts';
@@ -86,6 +87,9 @@ describe('decideFilingMatch', () => {
         } else {
           expect(fixture.reasons).toEqual([]);
         }
+        // No matcher, however it is left out, is the same decision.
+        expect(decideFilingMatch(candidates, undefined)).toEqual(decision);
+        expect(decideFilingMatch(candidates, null)).toEqual(decision);
       });
     }
   });
@@ -147,6 +151,260 @@ describe('decideFilingMatch', () => {
         { ...exact, personId: 'p2' },
       ]),
     ).toEqual({ decision: 'match', personId: 'p2', confidence: 1 });
+  });
+});
+
+// p = 1 / (1 + e^-(10 * name_sim - 5)).
+const TEST_MATCHER: LinearModelFile = {
+  format: 'linear-v1',
+  name: 'filing_matcher',
+  version: '20270401-abcdef0',
+  link: 'logit',
+  intercept: -5,
+  features: [
+    { name: 'name_sim', coef: 10, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_office', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_place', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'alias_hit', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'party_match', coef: 0, mean: 0, scale: 1, sign: 0 },
+  ],
+  metrics: {},
+};
+
+// As TEST_MATCHER, and an alias hit adds 3 to the raw score.
+const ALIAS_MATCHER: LinearModelFile = {
+  format: 'linear-v1',
+  name: 'filing_matcher',
+  version: '20270401-abcdef0',
+  link: 'logit',
+  intercept: -5,
+  features: [
+    { name: 'name_sim', coef: 10, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_office', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_place', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'alias_hit', coef: 3, mean: 0, scale: 1, sign: 0 },
+    { name: 'party_match', coef: 0, mean: 0, scale: 1, sign: 0 },
+  ],
+  metrics: {},
+};
+
+// p is about 2e-9 for every candidate.
+const LOW_MATCHER: LinearModelFile = {
+  format: 'linear-v1',
+  name: 'filing_matcher',
+  version: '20270401-abcdef0',
+  link: 'logit',
+  intercept: -20,
+  features: [
+    { name: 'name_sim', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_office', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_place', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'alias_hit', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'party_match', coef: 0, mean: 0, scale: 1, sign: 0 },
+  ],
+  metrics: {},
+};
+
+const BASE: MatchCandidate = {
+  personId: '00000000-0000-7000-8000-00000000000a',
+  sameOffice: true,
+  sameJurisdiction: true,
+  nameSim: 0.5,
+  lastSim: 0.5,
+  firstSim: 0.5,
+  sameLast: false,
+  sameFirstInitial: false,
+  nicknameHit: false,
+  suffixConflict: false,
+  middleConflict: false,
+  aliasHit: false,
+  partyMatch: null,
+  notSamePerson: false,
+};
+
+const SIMILAR: QueueReason = 'name_similar_in_jurisdiction';
+const TOLERANCE = 1e-12;
+
+function expectClose(actual: number | undefined, expected: number): void {
+  expect(Math.abs((actual ?? NaN) - expected)).toBeLessThanOrEqual(TOLERANCE);
+}
+
+/** What a decision says, without its numbers. */
+function outcomeOf(decision: MatchDecision): unknown {
+  switch (decision.decision) {
+    case 'match':
+      return { decision: 'match', personId: decision.personId };
+    case 'queue':
+      return {
+        decision: 'queue',
+        suggested: decision.suggested.map((s) => ({ personId: s.personId, reasons: s.reasons })),
+      };
+    case 'new':
+      return { decision: 'new' };
+  }
+}
+
+/** The number behind each person a decision names: a match's confidence, a suggestion's score. */
+function scoresOf(decision: MatchDecision): { personId: string; score: number }[] {
+  switch (decision.decision) {
+    case 'match':
+      return [{ personId: decision.personId, score: decision.confidence }];
+    case 'queue':
+      return decision.suggested.map((s) => ({ personId: s.personId, score: s.score }));
+    case 'new':
+      return [];
+  }
+}
+
+/** The one-candidate queue decision with these reasons and this score. */
+function expectQueued(decision: MatchDecision, reasons: QueueReason[], score: number): void {
+  expect(outcomeOf(decision)).toEqual({
+    decision: 'queue',
+    suggested: [{ personId: BASE.personId, reasons }],
+  });
+  expectClose(scoresOf(decision)[0]?.score, score);
+}
+
+function expectMatched(decision: MatchDecision, confidence: number): void {
+  expect(outcomeOf(decision)).toEqual({ decision: 'match', personId: BASE.personId });
+  expectClose(scoresOf(decision)[0]?.score, confidence);
+}
+
+describe('decideFilingMatch with a matcher', () => {
+  it('with a matcher the fixture pairs decide by p', () => {
+    const changed = new Map<number, QueueReason[]>([
+      [12, [SIMILAR]],
+      [13, [SIMILAR, 'same_office_last_similar']],
+      [14, [SIMILAR, 'same_office_last_similar']],
+      [15, [SIMILAR]],
+    ]);
+    for (const fixture of NAME_PAIRS) {
+      const label = `row ${String(fixture.id)}`;
+      const candidates = candidatesOf(fixture);
+      const decision = decideFilingMatch(candidates, TEST_MATCHER);
+      const reasons = changed.get(fixture.id);
+      expect(outcomeOf(decision), label).toEqual(
+        reasons === undefined
+          ? outcomeOf(decideFilingMatch(candidates))
+          : { decision: 'queue', suggested: [{ personId: candidates[0]?.personId, reasons }] },
+      );
+      for (const { personId, score } of scoresOf(decision)) {
+        const candidate = candidates.find((c) => c.personId === personId);
+        const r = Math.round((candidate?.nameSim ?? NaN) * 10_000) / 10_000;
+        expectClose(score, 1 / (1 + Math.exp(-(10 * r - 5))));
+      }
+    }
+  });
+
+  it('either side of 0.92', () => {
+    const above = { ...BASE, nameSim: 0.75 };
+    expectMatched(decideFilingMatch([above], TEST_MATCHER), 0.9241418199787566);
+    expectQueued(decideFilingMatch([above]), [SIMILAR], 0.75);
+    expectQueued(
+      decideFilingMatch([{ ...BASE, nameSim: 0.74 }], TEST_MATCHER),
+      [SIMILAR],
+      0.9168273035060777,
+    );
+  });
+
+  it('either side of 0.60', () => {
+    const above = { ...BASE, nameSim: 0.55 };
+    expectQueued(decideFilingMatch([above], TEST_MATCHER), [SIMILAR], 0.6224593312018546);
+    expect(decideFilingMatch([above])).toEqual({ decision: 'new' });
+    expect(decideFilingMatch([{ ...BASE, nameSim: 0.54 }], TEST_MATCHER)).toEqual({
+      decision: 'new',
+    });
+  });
+
+  it('auto needs the same office', () => {
+    expectQueued(
+      decideFilingMatch([{ ...BASE, nameSim: 0.95, sameOffice: false }], TEST_MATCHER),
+      [SIMILAR],
+      0.9890130573694068,
+    );
+  });
+
+  it('a conflict blocks auto', () => {
+    for (const conflict of [{ suffixConflict: true }, { middleConflict: true }]) {
+      expectQueued(
+        decideFilingMatch([{ ...BASE, nameSim: 1, ...conflict }], TEST_MATCHER),
+        [SIMILAR, 'conflict_on_exact_match'],
+        0.9933071490757153,
+      );
+    }
+  });
+
+  it('the conflict rule keeps the name similarity', () => {
+    const conflicted = { ...BASE, nameSim: 0.95, middleConflict: true };
+    expectQueued(
+      decideFilingMatch([conflicted], LOW_MATCHER),
+      ['conflict_on_exact_match'],
+      2.0611536181902037e-9,
+    );
+    expect(decideFilingMatch([{ ...conflicted, middleConflict: false }], LOW_MATCHER)).toEqual({
+      decision: 'new',
+    });
+  });
+
+  it('a nickname hit never auto-matches with a matcher', () => {
+    const nickname = { ...BASE, nicknameHit: true, sameLast: true };
+    expectQueued(
+      decideFilingMatch([{ ...nickname, nameSim: 0.95 }], TEST_MATCHER),
+      [SIMILAR, 'nickname_same_last'],
+      0.9890130573694068,
+    );
+    expectQueued(
+      decideFilingMatch([{ ...nickname, nameSim: 0.6, aliasHit: true }], ALIAS_MATCHER),
+      [SIMILAR, 'nickname_same_last'],
+      0.9820137900379085,
+    );
+  });
+
+  it('an alias hit can carry a pair past 0.92', () => {
+    const alias = { ...BASE, nameSim: 0.7, aliasHit: true };
+    expectMatched(decideFilingMatch([alias], ALIAS_MATCHER), 0.9933071490757153);
+    expectQueued(decideFilingMatch([alias]), [SIMILAR], 0.7);
+  });
+
+  it('a split pair never matches', () => {
+    const split = { ...BASE, nameSim: 1, notSamePerson: true };
+    expect(decideFilingMatch([split], TEST_MATCHER)).toEqual({ decision: 'new' });
+    const other = { ...BASE, personId: '00000000-0000-7000-8000-00000000000b', nameSim: 0.3 };
+    expect(decideFilingMatch([split, other], TEST_MATCHER)).toEqual({ decision: 'new' });
+  });
+
+  it('two auto candidates are ambiguous', () => {
+    const a = { ...BASE, nameSim: 1 };
+    const b = { ...a, personId: '00000000-0000-7000-8000-00000000000b' };
+    const decision = decideFilingMatch([b, a], TEST_MATCHER);
+    expect(outcomeOf(decision)).toEqual({
+      decision: 'queue',
+      suggested: [
+        { personId: a.personId, reasons: ['ambiguous'] },
+        { personId: b.personId, reasons: ['ambiguous'] },
+      ],
+    });
+    for (const { score } of scoresOf(decision)) {
+      expectClose(score, 0.9933071490757153);
+    }
+  });
+
+  it('suggestions are ordered by p', () => {
+    const other = { ...BASE, sameOffice: false };
+    const decision = decideFilingMatch(
+      [
+        { ...other, personId: 'x', nameSim: 0.62 },
+        { ...other, personId: 'y', nameSim: 0.9 },
+        { ...other, personId: 'z', nameSim: 0.65, aliasHit: true },
+      ],
+      ALIAS_MATCHER,
+    );
+    expect(decision.decision).toBe('queue');
+    const scores = scoresOf(decision);
+    expect(scores.map((s) => s.personId)).toEqual(['z', 'y', 'x']);
+    expectClose(scores[0]?.score, 0.9890130573694068);
+    expectClose(scores[1]?.score, 0.9820137900379085);
+    expectClose(scores[2]?.score, 0.7685247834990175);
   });
 });
 

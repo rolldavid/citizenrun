@@ -316,6 +316,25 @@ function primaryFee(contestDate: IsoDate): Computed<FeeRule> | null {
     : null;
 }
 
+const PRIMARY_FEE_OR_PETITION_RULE = cite(
+  'Tex. Elec. Code § 172.021(b)',
+  CH172,
+  'An application must, in addition to complying with Section 141.031, be accompanied by the appropriate filing fee or a petition in lieu of the filing fee that satisfies the requirements prescribed by Section 141.062.',
+  '2011-09-01',
+);
+const PRIMARY_WITHDRAWAL = cite(
+  'Tex. Elec. Code § 172.052(a)',
+  CH172,
+  'A candidate for nomination may not withdraw from the general primary election after the first day after the date of the regular filing deadline for the general primary election.',
+  '2015-09-01',
+);
+const GENERAL_WITHDRAWAL = cite(
+  'Tex. Elec. Code § 145.032',
+  'https://tcss.legis.texas.gov/resources/EL/htm/EL.145.htm',
+  'A candidate may not withdraw from the general election after the 74th day before election day.',
+  '2005-09-01',
+);
+
 function partyPrimaryTrack(contestRef: ContestRef): TrackOut {
   const deadline = primaryDeadline(yearOf(contestRef.date));
   return {
@@ -324,11 +343,16 @@ function partyPrimaryTrack(contestRef: ContestRef): TrackOut {
     opensOn: { value: daysBefore(deadline, 30), citation: PRIMARY_OPENS },
     closesTime: SIX_PM,
     fee: primaryFee(contestRef.date),
+    signatures: { value: { kind: 'none' }, citation: PRIMARY_FEE_OR_PETITION_RULE },
     // A district's two percent of its governor vote is far above 500, so the lesser is 500.
     alternatives: [
       { kind: 'petition_in_lieu_of_fee', signatures: fixedSignatures(500, PETITION_IN_LIEU) },
     ],
     whereToFile: PRIMARY_FILING_AUTHORITY,
+    withdrawalDeadline: {
+      value: addDays(deadline, 1),
+      citation: PRIMARY_WITHDRAWAL,
+    },
   };
 }
 
@@ -351,6 +375,10 @@ function independentTrack(contestRef: ContestRef, holidays: StateHolidays): Trac
     fee: { value: { kind: 'none' }, citation: INDEPENDENT_PETITION_ONLY },
     signatures: fixedSignatures(500, INDEPENDENT_SIGNATURES),
     whereToFile: { value: 'the secretary of state', citation: INDEPENDENT_FILED_WITH },
+    withdrawalDeadline: {
+      value: daysBefore(novemberElectionDay(year), 74),
+      citation: GENERAL_WITHDRAWAL,
+    },
   };
 }
 

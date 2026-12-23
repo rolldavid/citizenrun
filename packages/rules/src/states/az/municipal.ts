@@ -285,6 +285,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | 
     ...emptyTrack('write_in', closesOn),
     opensOn: opens ? computed(daysBefore(contest.date, 150), citation) : null,
     closesTime: computed('17:00', citation),
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed(CLERK, CITY_CLERK),
   };
 }

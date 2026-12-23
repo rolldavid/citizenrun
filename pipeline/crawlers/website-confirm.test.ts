@@ -50,4 +50,37 @@ describe('the home page names the unit', () => {
   it('a unit whose name keys to nothing is never named', () => {
     expect(namesUnit(page('The County', null), 'County of the')).toBe(false);
   });
+
+  it('normalizes geographic and district abbreviations while preserving numbers', () => {
+    expect(namesUnit(page('Saint Fixture County, ZZ', null), 'St. Fixture County')).toBe(true);
+    expect(namesUnit(page('Mount Fixture Twp.', null), 'Mt. Fixture township')).toBe(true);
+    expect(namesUnit(page('Fort Fixture Boro', null), 'Ft. Fixture borough')).toBe(true);
+    expect(
+      namesUnit(
+        page('Fixture Valley ISD | Home', null),
+        'Fixture Valley Independent School District',
+      ),
+    ).toBe(true);
+    expect(
+      namesUnit(
+        page('Fixture Valley Public Schools', null),
+        'Fixture Valley Community School Corporation',
+      ),
+    ).toBe(true);
+    expect(
+      namesUnit(
+        page('Fixture Creek SWCD', null),
+        'Fixture Creek Soil & Water Conservation District',
+      ),
+    ).toBe(true);
+    expect(namesUnit(page('Fixture Pine FPD', null), 'Fixture Pine Fire Protection District')).toBe(
+      true,
+    );
+    expect(
+      namesUnit(page('Fixture School District #4', null), 'Fixture School District No. 4'),
+    ).toBe(true);
+    expect(
+      namesUnit(page('Fixture School District #42', null), 'Fixture School District No. 4'),
+    ).toBe(false);
+  });
 });

@@ -6,8 +6,10 @@ import type { ViewStyle } from 'react-native';
 import { Button } from '@/ui/components/button';
 import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
+import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
+import { noSnippet } from '@/ui/web-attrs';
 
 import { ROWS } from './office-facts';
 import { OfficeFundingPointer } from './office-funding-pointer';
@@ -25,6 +27,13 @@ const SHOW_ALL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
 const DECLARED: ViewStyle = { marginTop: space.x4 };
 const DECLARED_ROWS: ViewStyle = { ...ROWS, marginTop: space.x2 };
 
+/** Out of a screen reader's way: the loading row after the first, which says nothing new. */
+const QUIET = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
 /**
  * Block 15: the people who filed for the office, then the people who say they are running, both
  * counted in the section's head. Every person who filed gets the same row: the name, the status of
@@ -36,6 +45,9 @@ const DECLARED_ROWS: ViewStyle = { ...ROWS, marginTop: space.x2 };
  * match or the declaration is reported; a visitor's rows have none, and keep the tag at the right.
  * Right under a filed person's row, the control that opens their positions on the viewer's issues
  * and the campaign's own links, the same for every candidate who has either (D-943, D-945).
+ * While the page shows the data it came with, the people who say they are running are not known
+ * yet: the head carries no count and loading rows stand in their place. Everything a person only
+ * says of themselves is in one view that search engines are told not to quote (INV-19).
  */
 export function OfficeRunning({
   data,
@@ -43,7 +55,7 @@ export function OfficeRunning({
   ctx,
   stale,
 }: OfficeBlockProps & { stale: boolean }): JSX.Element {
-  const { report, signedIn } = data;
+  const { report, signedIn, userContentPending } = data;
   const running = presentRunning(
     data.candidates,
     data.declaredRunners,
@@ -84,11 +96,16 @@ export function OfficeRunning({
     <View>
       <SectionHeader
         label={t('office:section.running')}
-        trailing={
-          <Text role="meta" tone="secondary" tabular={true}>
-            {running.count}
-          </Text>
-        }
+        // The count takes in the people who say they are running: none is drawn before they are known.
+        {...(userContentPending
+          ? {}
+          : {
+              trailing: (
+                <Text role="meta" tone="secondary" tabular={true}>
+                  {running.count}
+                </Text>
+              ),
+            })}
       />
       {running.rows.length === 0 ? null : (
         <View style={ROWS}>
@@ -128,10 +145,24 @@ export function OfficeRunning({
           <Button variant="quiet" {...running.showAll} />
         </View>
       )}
-      {declared === null ? null : (
+      {userContentPending ? (
+        <View style={DECLARED}>
+          <View testID={OFFICE_TEST_IDS.declaredRunners} {...noSnippet()}>
+            <Text role="caption" tone="secondary">
+              {t('office:running.says')}
+            </Text>
+            <View style={DECLARED_ROWS}>
+              <Skeleton shape="row" />
+              <View {...QUIET}>
+                <Skeleton shape="row" />
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : declared === null ? null : (
         <View style={DECLARED}>
           {/* The one view that holds everything a person only says of themselves. */}
-          <View testID={OFFICE_TEST_IDS.declaredRunners}>
+          <View testID={OFFICE_TEST_IDS.declaredRunners} {...noSnippet()}>
             <Text role="caption" tone="secondary">
               {declared.head}
             </Text>

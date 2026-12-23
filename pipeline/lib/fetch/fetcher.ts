@@ -39,6 +39,7 @@ import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
 import { readHostModes, recordHostResult, repairHostState } from './host-modes.ts';
 import { NO_MODE_RULES, effectiveMode } from './modes.ts';
 import type { HostModes, ModeRules } from './modes.ts';
+import { isUrlTermsUnread } from './policy.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
@@ -1451,10 +1452,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (unread === undefined || unread.size === 0) {
       return false;
     }
-    const governing = effectiveMode(url, deps.modeRules ?? NO_MODE_RULES, {});
-    return (
-      governing.mode === 'browser' && governing.sourceId !== null && unread.has(governing.sourceId)
-    );
+    return isUrlTermsUnread(url, deps.modeRules ?? NO_MODE_RULES, unread);
   };
 
   /**

@@ -1285,7 +1285,7 @@ function track(
     petitionOpens: null,
     petitionDue: null,
     fee: feeFor(office, contestYear),
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: period.opens.citation },
     alternatives: signatures === null ? [] : [{ kind: 'petition_in_lieu_of_fee', signatures }],
     whereToFile: whereToFile(office),
     withdrawalDeadline: null,
@@ -1373,7 +1373,7 @@ function committeeTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: { value: { kind: 'fixed', cents: 7_500 }, citation: FEE_COMMITTEE },
-      signatures: null,
+      signatures: { value: { kind: 'none' }, citation: period.opens.citation },
       alternatives: [
         {
           kind: 'petition_in_lieu_of_fee',

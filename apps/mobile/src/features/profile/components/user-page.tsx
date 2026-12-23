@@ -5,6 +5,7 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
+import { PublicFooter } from '@/features/nudges';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
 import { EmptyState } from '@/ui/components/empty-state';
@@ -17,6 +18,7 @@ import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
 import { presentOfficeRow } from '@/ui/present/present-office-row';
 import { space } from '@/ui/tokens';
+import { noSnippet } from '@/ui/web-attrs';
 
 import type { UserProfileViewModel } from '../view-models/user-profile.types';
 
@@ -73,8 +75,10 @@ function RunningRow({
 
 /**
  * The ready page: the header, the offices the account runs for in public, then its posts. Only
- * what the view-model holds is drawn: no issue and no place of the account (INV-18). The screen
- * loads this module on demand (D-1058).
+ * what the view-model holds is drawn: no issue and no place of the account (INV-18). All of it is
+ * the account's own, so one view holds it that search engines are told not to quote (INV-19). A
+ * visitor with no session on the web finds the public footer under the page at every width. The
+ * screen loads this module on demand (D-1058).
  */
 export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }): JSX.Element {
   const { t, locale } = useUserT();
@@ -109,6 +113,10 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
   };
 
   const header = <UserHeader data={data} stale={stale} t={t} />;
+  const footer =
+    data.publicPage === null
+      ? {}
+      : { footer: <PublicFooter chrome={data.publicPage} testID="public.footer" /> };
   const overlays = (
     <>
       <Menu
@@ -136,12 +144,15 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
           appBar={appBar}
           scroll={false}
           offline={stale}
+          {...footer}
           testID={USER_TEST_IDS.screen}
         >
           <MenuAnchor anchor={anchor} />
-          <ScrollView style={FILL} contentContainerStyle={STATE}>
-            {header}
-          </ScrollView>
+          <View style={FILL} testID={USER_TEST_IDS.content} {...noSnippet()}>
+            <ScrollView style={FILL} contentContainerStyle={STATE}>
+              {header}
+            </ScrollView>
+          </View>
         </Screen>
         {overlays}
       </>
@@ -176,19 +187,22 @@ export function UserPage({ vm, onBack }: { vm: ReadyUser; onBack: () => void }):
         appBar={appBar}
         scroll={false}
         offline={stale}
+        {...footer}
         testID={USER_TEST_IDS.screen}
       >
         <MenuAnchor anchor={anchor} />
-        <PostGrid
-          posts={data.posts}
-          top={top}
-          empty={<EmptyState art="none" title={t('profile:user.noPosts')} />}
-          t={t}
-          onRefresh={data.onRefresh}
-          refreshing={vm.refreshing}
-          restoreKey={`/u/${profile.handle}#grid`}
-          testID={USER_TEST_IDS.postGrid}
-        />
+        <View style={FILL} testID={USER_TEST_IDS.content} {...noSnippet()}>
+          <PostGrid
+            posts={data.posts}
+            top={top}
+            empty={<EmptyState art="none" title={t('profile:user.noPosts')} />}
+            t={t}
+            onRefresh={data.onRefresh}
+            refreshing={vm.refreshing}
+            restoreKey={`/u/${profile.handle}#grid`}
+            testID={USER_TEST_IDS.postGrid}
+          />
+        </View>
       </Screen>
       {overlays}
     </>

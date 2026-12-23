@@ -145,7 +145,7 @@ describe('WV school and education rules', () => {
       ['petition_in_lieu_of_fee', { kind: 'fixed', count: 100 }],
     ]);
     expect(nonpartisan?.alternatives[0]?.signatures.citation.citation).toBe('W. Va. Code § 3-5-8a');
-    expect(nonpartisan?.signatures).toBeNull();
+    expect(nonpartisan?.signatures?.value).toEqual({ kind: 'none' });
     expect(nonpartisan?.whereToFile?.value).toBe('the clerk of the county commission');
     expect(nonpartisan?.withdrawalDeadline?.value).toBe('2026-02-17');
     expect(writeIn?.track).toBe('write_in');

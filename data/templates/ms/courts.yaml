@@ -322,7 +322,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2013/html/HB/0700-0799/HB0788IN.htm'
+        quote: 'The Court of Appeals shall have the power to determine or otherwise dispose of any appeal or other proceeding assigned to it by the Supreme Court. The jurisdiction of the Court of Appeals is limited to those matters which have been assigned to it by the Supreme Court.'
+        citation: 'Miss. Code Ann. § 9-4-3(1)'
     pay:
       kind: salary
       amount_cents: 16846700
@@ -405,7 +410,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2013/html/HB/0700-0799/HB0788IN.htm'
+        quote: 'The Court of Appeals shall have the power to determine or otherwise dispose of any appeal or other proceeding assigned to it by the Supreme Court. The jurisdiction of the Court of Appeals is limited to those matters which have been assigned to it by the Supreme Court.'
+        citation: 'Miss. Code Ann. § 9-4-3(1)'
     pay:
       kind: salary
       amount_cents: 16846700
@@ -488,7 +498,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2013/html/HB/0700-0799/HB0788IN.htm'
+        quote: 'The Court of Appeals shall have the power to determine or otherwise dispose of any appeal or other proceeding assigned to it by the Supreme Court. The jurisdiction of the Court of Appeals is limited to those matters which have been assigned to it by the Supreme Court.'
+        citation: 'Miss. Code Ann. § 9-4-3(1)'
     pay:
       kind: salary
       amount_cents: 16846700
@@ -571,7 +586,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2013/html/HB/0700-0799/HB0788IN.htm'
+        quote: 'The Court of Appeals shall have the power to determine or otherwise dispose of any appeal or other proceeding assigned to it by the Supreme Court. The jurisdiction of the Court of Appeals is limited to those matters which have been assigned to it by the Supreme Court.'
+        citation: 'Miss. Code Ann. § 9-4-3(1)'
     pay:
       kind: salary
       amount_cents: 16846700
@@ -654,7 +674,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2013/html/HB/0700-0799/HB0788IN.htm'
+        quote: 'The Court of Appeals shall have the power to determine or otherwise dispose of any appeal or other proceeding assigned to it by the Supreme Court. The jurisdiction of the Court of Appeals is limited to those matters which have been assigned to it by the Supreme Court.'
+        citation: 'Miss. Code Ann. § 9-4-3(1)'
     pay:
       kind: salary
       amount_cents: 16846700

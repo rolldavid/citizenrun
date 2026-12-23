@@ -35,6 +35,7 @@ import {
   LAWS_2023_FROM,
   OTHER_FILING_DAY,
   OTHER_SIGNATURES,
+  PETITION_OFFICE_NO_FEE,
   PRIMARY_WITHDRAWAL,
   PRIMARY_WRITE_IN,
   partisanContests,
@@ -238,7 +239,7 @@ function pecPartyPrimary(contest: ContestRef): TrackOut {
     closesTime: computed(PEC_CLOSE, OTHER_FILING_DAY),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee: contest.date >= LAWS_2023_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures:
       contest.date < LAWS_2023_FROM
         ? null
@@ -269,7 +270,7 @@ function pecWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesTime: computed(PEC_CLOSE, citation),
     petitionOpens: null,
     petitionDue: generalPetition ? day : null,
-    fee: null,
+    fee: generalPetition ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures: generalPetition
       ? computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation)
       : null,
@@ -295,7 +296,7 @@ function pecIndependent(contest: ContestRef, holidays: StateHolidays): TrackOut 
     closesTime: computed(PEC_CLOSE, INDEPENDENT_DAY),
     petitionOpens: null,
     petitionDue: day,
-    fee: null,
+    fee: contest.date >= LAWS_2023_FROM ? computed({ kind: 'none' }, PETITION_OFFICE_NO_FEE) : null,
     signatures: null,
     alternatives: [],
     whereToFile: PEC_WHERE,

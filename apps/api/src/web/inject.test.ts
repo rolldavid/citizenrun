@@ -88,6 +88,22 @@ describe('the head and the data block', () => {
     expect(head).not.toContain('rel="preload"');
   });
 
+  it('a WebP preload names its type and no other does', () => {
+    const webp = renderHeadTags(META, 'Fixture App', {
+      preloadSrc: '/og/office/x.webp?format=share&theme=light&v=0123456789abcdef',
+      heroCss: false,
+    });
+    expect(webp.split('\n')).toContain(
+      '<link rel="preload" as="image" href="/og/office/x.webp?format=share&amp;theme=light&amp;v=0123456789abcdef" type="image/webp" fetchpriority="high">',
+    );
+    const jpeg = renderHeadTags(META, 'Fixture App', {
+      preloadSrc: '/m/u/x/1080.jpg?webp=no',
+      heroCss: false,
+    });
+    expect(jpeg).toContain('rel="preload"');
+    expect(jpeg).not.toContain('type="image/webp"');
+  });
+
   it('the hero stylesheet is written raw', () => {
     expect(PUBLIC_HERO_CSS).toContain('>');
     const head = renderHeadTags(META, 'Fixture App', { preloadSrc: null, heroCss: true });
@@ -97,8 +113,8 @@ describe('the head and the data block', () => {
     );
   });
 
-  it('the visible summary is held back by default and written when switched on', () => {
-    expect(PUBLIC_HERO_SUMMARY_ON).toBe(false);
+  it('the visible summary is written by default and held back when switched off', () => {
+    expect(PUBLIC_HERO_SUMMARY_ON).toBe(true);
     const hero = '<div id="os-hero" class="os-hero os-hero--office"><h1>County Clerk</h1></div>';
     const preloadSrc = '/og/office/x.png?format=share&theme=light&v=0123456789abcdef';
     const data = buildPublicPageData({
@@ -121,14 +137,13 @@ describe('the head and the data block', () => {
       heroCss: false,
     });
 
-    const held = publicPageResult(parts);
+    const held = publicPageResult(parts, false);
     expect(held).toEqual({
       kind: 'page',
       head: withoutSummary,
       body: block,
       noindexHeader: true,
     });
-    expect(publicPageResult(parts, false)).toEqual(held);
     if (held.kind !== 'page') {
       throw new Error('a page was built');
     }
@@ -139,12 +154,14 @@ describe('the head and the data block', () => {
     expect(held.head).not.toContain('rel="preload"');
     expect(held.body).not.toContain('os-hero');
 
-    expect(publicPageResult(parts, true)).toEqual({
+    const shown = publicPageResult(parts);
+    expect(shown).toEqual({
       kind: 'page',
       head: withSummary,
       body: hero + block,
       noindexHeader: true,
     });
+    expect(publicPageResult(parts, true)).toEqual(shown);
     expect(withSummary.endsWith(`<style>${PUBLIC_HERO_CSS}</style>`)).toBe(true);
     expect(withSummary).toContain('rel="preload"');
   });

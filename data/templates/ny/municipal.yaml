@@ -1705,7 +1705,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
+            quote: 'The department of audit, headed by the city auditor, shall: (1) Conduct, at least annually, an audit (commonly known as a post-audit) of the affairs of every officer, department and board of the city, including the board of education and the Syracuse Housing Authority.'
+            citation: 'Syracuse City Charter § 5-501(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2622,7 +2627,22 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. General City Law § 20(24)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/MHR21/'
+            quote: 'Every local law shall be certified by the clerk after its passage by such body and shall be presented to the elective chief executive officer, if any, for approval by him. If such officer approves it, he shall sign it and return it to such clerk; it shall then be deemed to have been adopted. If he disapproves it, he shall return it to the clerk with his objections stated in writing'
+            citation: 'N.Y. Municipal Home Rule Law § 21; N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -2652,7 +2672,47 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GCT20/'
+            quote: 'To regulate and limit the height, bulk and location of buildings hereafter erected, to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area, and for said purposes to divide the city into districts.'
+            citation: 'N.Y. General City Law § 20(24)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GCT20/'
+            quote: 'To levy and collect taxes on real and personal property for any public or municipal purpose.'
+            citation: 'N.Y. General City Law § 20(4)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GCT20/'
+            quote: 'To lay out, establish, construct, maintain, operate, alter and discontinue streets, sewers and drainage systems, water supply systems, and lighting systems, for lighting streets, public buildings and public places'
+            citation: 'N.Y. General City Law § 20(7)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GCT20/'
+            quote: 'To lay out, establish, construct, maintain, operate, alter and discontinue streets, sewers and drainage systems, water supply systems, and lighting systems, for lighting streets, public buildings and public places'
+            citation: 'N.Y. General City Law § 20(7)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GCT20/'
+            quote: 'To maintain order, enforce the laws, protect property and preserve and care for the safety, health, comfort and general welfare of the inhabitants of the city and visitors thereto; and for any of said purposes to regulate and license occupations and businesses.'
+            citation: 'N.Y. General City Law § 20(13)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GCT20/'
+            quote: 'To establish, maintain, manage and administer hospitals, sanitaria, dispensaries, public baths, almshouses, workhouses, reformatories, jails and other charitable and correctional institutions'
+            citation: 'N.Y. General City Law § 20(15)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GMU11/'
+            quote: 'The governing board of any local government or, if the governing board so delegates, the chief fiscal officer or other officer having custody of the moneys may temporarily invest moneys not required for immediate expenditure'
+            citation: 'N.Y. General Municipal Law § 11(2)(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
         pay: null
         pay_range: null
         benefits: null
@@ -2861,7 +2921,37 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN261/'
+            quote: 'the town board is hereby empowered by local law or ordinance to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes'
+            citation: 'N.Y. Town Law § 261'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN64/'
+            quote: 'Shall have the general management and control of the finances of the town and shall designate in the manner provided by section ten of the general municipal law the depositaries in which the supervisor, town clerk, tax collector, tax receiver, and trustees of the freeholders and commonalty of a town shall deposit and secure all moneys coming into their hands by virtue of their offices.'
+            citation: 'N.Y. Town Law § 64(1)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN109/'
+            quote: 'The preliminary budget as submitted or amended shall be finally adopted by resolution of the town board not later than the twentieth day of November, except that in towns in Westchester and Monroe counties not later than the twentieth day of December.'
+            citation: 'N.Y. Town Law § 109(2)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN150/'
+            quote: 'The town board of any town may establish a police department and appoint a chief of police and such officers as may be needed and fix their compensation.'
+            citation: 'N.Y. Town Law § 150(1)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN198/'
+            quote: 'After a water district shall have been established, the town board may construct, maintain, extend, repair and regulate water works, wells, reservoirs, or basins for the purpose of supplying the inhabitants of any water district in such town, with pure and wholesome water for domestic and commercial uses, and for protection against fire'
+            citation: 'N.Y. Town Law § 198(3)(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "agreement" means the result of the exchange of mutual promises between the chief executive officer of a public employer and an employee organization which becomes a binding contract, for the period set forth therein, except as to any provisions therein which require approval by a legislative body, and as to those provisions, shall become binding when the appropriate legislative body gives its approval.'
+            citation: 'N.Y. Civil Service Law § 201(12)'
         pay: null
         pay_range: null
         benefits: null

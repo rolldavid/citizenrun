@@ -260,6 +260,22 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'cambridge-council': OTHER_COUNCIL,
   'lowell-council-at-large': OTHER_COUNCIL,
   'lowell-council-district': OTHER_COUNCIL,
+  'city-council': [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 2],
+    ['tax-abatements', 2],
+    ['police-jail-budget', 2],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+  ],
+  'town-select-board': [
+    ['property-tax-levy', 2],
+    ['property-assessment', 1],
+    ['poll-worker-appointments', 2],
+    ['police-jail-budget', 2],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+  ],
   // c. 51, § 15: the town clerk sits on the board of registrars of voters.
   'town-clerk': [['election-administration', 2]],
   // c. 44, § 55: the treasurer invests the revenue cash the town does not need yet.
@@ -349,10 +365,14 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(entry('town-moderator').powers.map((p) => [p.power, p.relevance])).toEqual([
       ['election-administration', 1],
     ]);
-    // A placeholder office gets no power rows (PIPE-expand step 2), so neither the select board
-    // nor the council each unread city's charter sizes carries any.
-    expect(entry('town-select-board').powers).toEqual([]);
-    expect(entry('city-council').powers).toEqual([]);
+    // Placeholder entries carry their statute powers in the template, while expanded placeholder
+    // offices get no power rows.
+    expect(entry('town-select-board').powers.map((p) => [p.power, p.relevance])).toEqual(
+      STATUTE_POWERS['town-select-board'],
+    );
+    expect(entry('city-council').powers.map((p) => [p.power, p.relevance])).toEqual(
+      STATUTE_POWERS['city-council'],
+    );
 
     const cases: [string, string, string][] = [
       [BOSTON_CITY, 'Boston city Mayor', 'boston-mayor'],

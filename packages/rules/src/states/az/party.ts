@@ -330,7 +330,7 @@ function writeInTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN_DEADLINE),
     alternatives: [],
     whereToFile: regular ? computed('the county elections officer', WRITE_IN_COUNTY) : null,
     withdrawalDeadline: null,

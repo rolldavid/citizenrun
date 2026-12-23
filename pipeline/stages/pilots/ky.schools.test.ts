@@ -285,7 +285,7 @@ describe('KY school and education boards', () => {
       tracks.map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time, t.where_to_file]),
     ).toEqual([
       ['nonpartisan', '2027-11-03', '2028-06-06', '16:00', 'the county clerk'],
-      ['write_in', '2027-11-03', '2028-09-11', '16:00', null],
+      ['write_in', '2027-11-03', '2028-09-11', '16:00', 'the county clerk'],
     ]);
   });
 });

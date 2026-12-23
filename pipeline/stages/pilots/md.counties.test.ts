@@ -497,9 +497,16 @@ describe('Maryland statute pass, county', () => {
         title,
       ).toBe(true);
     }
-    // The clerk is a county row office: no national default and no statute power, so no rows.
+    // The clerk is a county row office with no national default, carrying its statutory transfer-tax
+    // collection power under Tax-Property § 13-208.
     expect(defaults.get('county-row-other')).toBeUndefined();
-    expect(powerRows(CALVERT, 'Clerk of the Circuit Court for Calvert County')).toEqual([]);
+    expect(
+      powerRows(CALVERT, 'Clerk of the Circuit Court for Calvert County').map((r) => [
+        r.power_id,
+        r.relevance,
+        r.source_url,
+      ]),
+    ).toEqual([['public-fund-investment', 1, section('gtp', '13-208')]]);
   });
 
   it('terms start as the law says', () => {

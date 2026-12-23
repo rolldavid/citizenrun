@@ -473,10 +473,17 @@ describe('New Jersey statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The PERS and TPAF entries have no powers list: their type's default (pension-investment 3,
-    // data/relevance-defaults.yaml) with no quote.
+    // Under N.J.S.A. 52:18A-83(a)(1) (P.L. 2011, c. 78, § 28), PERS and TPAF each designate an
+    // elected board member to serve on the State Investment Council.
     for (const title of [PERS, TPAF]) {
-      expect(powersOf(title), title).toEqual([['pension-investment', 3, null, null]]);
+      expect(powersOf(title), title).toEqual([
+        [
+          'pension-investment',
+          2,
+          'https://pub.njleg.gov/Bills/2010/PL11/78_.HTM',
+          "Each of the following agencies, namely, the Board of Trustees of the Public Employees' Retirement System, the Board of Trustees of the Teachers' Pension and Annuity Fund, and the Board of Trustees of the Police and Firemen's Retirement System of New Jersey, shall designate one board member elected to serve on the board, to serve as a member of the State Investment Council herein established.",
+        ],
+      ]);
     }
   });
 

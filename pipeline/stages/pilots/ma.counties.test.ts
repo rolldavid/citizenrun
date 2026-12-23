@@ -526,14 +526,45 @@ describe('Massachusetts statute pass, county', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The registers and clerks give no powers (no power id names recording deeds, probate records
-    // or court files) and county-row-other has no national default, so they have no rows.
-    for (const key of ['norfolk-register-of-deeds', 'norfolk-register-of-probate']) {
-      expect(entry(key).powers, key).toEqual([]);
-    }
+    // The register of deeds and clerk give no powers (no power id names recording deeds or court
+    // files) and county-row-other has no national default, so they have no rows. The register of
+    // probate sits on the county board of examiners under M.G.L. c. 54, § 122.
+    expect(entry('norfolk-register-of-deeds').powers).toEqual([]);
+    expect(entry('norfolk-register-of-probate').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['election-administration', 1],
+    ]);
     expect(powerRows(NORFOLK_COUNTY, 'Norfolk County Register of Deeds')).toEqual([]);
-    expect(powerRows(STATE, 'Norfolk County Register of Probate')).toEqual([]);
-    expect(powerRows(STATE, 'Norfolk County Clerk of Courts')).toEqual([]);
+    expect(
+      powerRows(STATE, 'Norfolk County Register of Probate').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      [
+        'election-administration',
+        1,
+        'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122',
+      ],
+    ]);
+    expect(
+      powerRows(STATE, 'Norfolk County Clerk of Courts').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'https://malegislature.gov/Laws/GeneralLaws/PartIV/TitleII/Chapter276/Section57',
+      ],
+      [
+        'election-administration',
+        1,
+        'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section122',
+      ],
+    ]);
     // A commissioner entry with statute powers carries no default the pass could not quote: the
     // county chapters grant no zoning, building code, abatement, wage standard, jail budget or
     // health power, so those national defaults are gone.

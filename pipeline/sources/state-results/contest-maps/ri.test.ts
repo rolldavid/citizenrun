@@ -317,6 +317,56 @@ describe('Rhode Island General Assembly placement', () => {
     expect(
       resolveOffice(row('Non-Partisan School Committee City of Newport', 'Newport'), localParse),
     ).toBe('ri-newport-school');
+    // Council/Fire/School Member forms, bare `Council Town of ...`, and hyphenated school districts.
+    expect(resolveOffice(row('City Council Member Ward 8 Warwick', 'Warwick'), localParse)).toBe(
+      'ri-warwick-ward-8',
+    );
+    expect(
+      resolveOffice(
+        row('Fire Committee Member Town of Cumberland District 2', 'Cumberland'),
+        localParse,
+      ),
+    ).toBe('ri-cumberland-fire-2');
+    const hyphenParse: ParseContext = {
+      ...localParse,
+      jurisdictions: [
+        ...localParse.jurisdictions,
+        { key: 'census:440007', kind: 'township', name: 'Barrington town', parentKey: null },
+        {
+          key: 'census:440103',
+          kind: 'school_district',
+          name: 'Bristol-Warren Regional School District',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...localParse.offices,
+        {
+          slug: 'ri-barrington-council',
+          title: 'Town Council member, Barrington town',
+          jurisdictionKey: 'census:440007',
+          districtKey: 'tiger:cousub:4400105140',
+          officeTypeId: 'township-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-bristol-warren-school',
+          title: 'Bristol-Warren Regional School Committee',
+          jurisdictionKey: 'census:440103',
+          districtKey: 'census:440103',
+          officeTypeId: 'school-board',
+          seats: 9,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('Council Town of Barrington', 'Barrington'), hyphenParse)).toBe(
+      'ri-barrington-council',
+    );
+    expect(
+      resolveOffice(row('Non-Partisan School Committee Bristol-Warren', null), hyphenParse),
+    ).toBe('ri-bristol-warren-school');
     // Title names Warwick while precincts are West Warwick: must stay null.
     expect(
       resolveOffice(row('Town Council Ward 2 Warwick', 'West Warwick'), localParse),

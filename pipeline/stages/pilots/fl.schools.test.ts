@@ -53,6 +53,10 @@ const MIAMI_DADE_KEYS = Array.from(
 const OWN_KEYS: ReadonlySet<string> = new Set([
   ...MIAMI_DADE_KEYS,
   'orange-school-board',
+  'broward-school-board',
+  'palm-beach-school-board',
+  'pinellas-school-board',
+  'hillsborough-school-board',
   'school-board',
   'superintendent-of-schools-a',
   'superintendent-of-schools-b',
@@ -214,6 +218,10 @@ describe('Florida school and education boards fragment', () => {
     expect(entries.map((o) => o.key)).toEqual([
       ...MIAMI_DADE_KEYS,
       'orange-school-board',
+      'broward-school-board',
+      'palm-beach-school-board',
+      'pinellas-school-board',
+      'hillsborough-school-board',
       'school-board',
       'superintendent-of-schools-a',
       'superintendent-of-schools-b',
@@ -229,7 +237,7 @@ describe('Florida school and education boards fragment', () => {
   it('the school district types and the placeholder entry', () => {
     const types = template.government_types.filter((t) => t.kind === 'school_district');
     expect(types.map((t) => [t.key, t.school_levels, t.elected.value, t.offices.length])).toEqual([
-      ['school-district', ['03 - ELEMENTARY AND SECONDARY'], true, 13],
+      ['school-district', ['03 - ELEMENTARY AND SECONDARY'], true, 17],
       // Art. IX, s. 8(c): each college's trustees are appointed by the governor.
       ['florida-college', ['04 - POST-SECONDARY'], false, 0],
     ]);
@@ -248,7 +256,14 @@ describe('Florida school and education boards fragment', () => {
             .map((o) => o.applies_to?.name_pattern),
         ),
       ].sort(),
-    ).toEqual(['^Dade County School District$', '^Orange County School District$']);
+    ).toEqual([
+      '^Broward County School District$',
+      '^Dade County School District$',
+      '^Hillsborough County School District$',
+      '^Orange County School District$',
+      '^Palm Beach County School District$',
+      '^Pinellas County School District$',
+    ]);
     // Every board is on a nonpartisan ballot (Art. IX, s. 4(a)); superintendents on the party one.
     for (const o of entries) {
       expect(o.partisan?.value, o.key).toBe(o.office_type === 'school-superintendent');
@@ -644,7 +659,7 @@ describe('Florida statute pass, school', () => {
     // the nth weekday of a month) cannot hold, so no entry writes one and each office's term end
     // stays "not known yet".
     const own = mergedOwn();
-    expect(own).toHaveLength(13);
+    expect(own).toHaveLength(17);
     for (const entry of own) {
       expect(entry.term_start, entry.key).toBeNull();
     }

@@ -6,12 +6,16 @@ import { extractHtmlText } from '../../text-html.ts';
 import { groundFinding, textKeys } from '../../../extract/grounding.ts';
 import type { CanonicalValue } from '../../../extract/canonical.ts';
 import type { GoverningBodyRole } from '../../../crawl/registry-schema.ts';
+import { cmsFamilyToken, detectCmsFamily } from './cms.ts';
+import type { CmsFamily } from './cms.ts';
 import { schoolList } from './school.ts';
 import { readMembers } from './members.ts';
 import type { BodyMember, MemberFamily } from './members.ts';
 import { readSentences } from './sentences.ts';
 import type { FindingTarget, SentenceField } from './sentences.ts';
 
+export type { CmsFamily } from './cms.ts';
+export { CMS_FAMILIES, cmsFamilyFromToken, cmsFamilyToken, detectCmsFamily } from './cms.ts';
 export type { BodyMember, MemberFamily, MemberRole } from './members.ts';
 export {
   AT_LARGE_LABEL,
@@ -23,6 +27,15 @@ export {
 } from './members.ts';
 export type { FindingTarget, SentenceField } from './sentences.ts';
 export { termFromText, writtenDate } from './terms.ts';
+export { fingerprintDirectory, rankDirectoryCandidates } from './directory-fingerprint.ts';
+export type {
+  DirectoryFingerprintInput,
+  DirectoryFingerprintResult,
+  DirectoryPlatform,
+  DomainConfidenceTier,
+  RejectionReason,
+  UniversalParser,
+} from './directory-fingerprint.ts';
 
 /** A grounded value a page's sentence states, in its canonical form (PIPE-grounding step 6). */
 export type BodyFinding = {
@@ -37,6 +50,7 @@ export type BodyFinding = {
 export type BodyPageRead = {
   readonly url: string;
   readonly role: GoverningBodyRole;
+  readonly cmsFamily: CmsFamily;
   readonly family: MemberFamily | null;
   readonly members: readonly BodyMember[];
   readonly findings: readonly BodyFinding[];
@@ -59,9 +73,14 @@ export function readBodyPage(page: {
 }): BodyPageRead {
   const text = extractHtmlText(page.html);
   const keys = textKeys(text);
+  const cmsFamily = detectCmsFamily({ url: page.url, html: page.html });
+  const cmsToken = cmsFamilyToken(cmsFamily);
   const counts: Record<string, number> = {};
   const bump = (name: string, by = 1) => {
     if (by > 0) counts[name] = (counts[name] ?? 0) + by;
+  };
+  const bumpCms = (reason: string, by = 1) => {
+    if (by > 0) bump(`cms_${cmsToken}_${reason}`, by);
   };
   const list = readMembers(
     page.html,
@@ -82,10 +101,15 @@ export function readBodyPage(page: {
     list.members.length > 0 &&
     list.members.length < page.schoolBoard.seats &&
     (list.family === 'table' || list.family === 'council_roster');
+  const atLargeDistrictCms =
+    page.schoolBoard !== undefined &&
+    list.family === 'district_cms' &&
+    list.members.length > 0 &&
+    list.members.every((m) => m.seat === null);
   const candidates =
     page.schoolBoard &&
     !list.tooMany &&
-    (!list.members.length || numberedGeneric || incompleteGeneric) &&
+    (!list.members.length || numberedGeneric || incompleteGeneric || atLargeDistrictCms) &&
     (page.role === 'members' || page.role === 'home')
       ? schoolList(text, keys, page.schoolBoard.seats, page.today, page.html)
       : [];
@@ -112,13 +136,28 @@ export function readBodyPage(page: {
       ))
       ? candidates
       : [];
-  for (const [reason, n] of Object.entries(list.skipped)) bump(`member_${reason}`, n);
+  for (const [reason, n] of Object.entries(list.skipped)) {
+    bump(`member_${reason}`, n);
+    if (reason === 'not_a_member' || reason === 'unreadable_name') {
+      bumpCms(`member_${reason}`, n);
+    }
+  }
   if (list.tooMany) bump('member_list_too_long');
+  const resolvedMembers = school.length ? school : list.members;
+  if (page.role === 'members' && resolvedMembers.length === 0 && !list.tooMany) {
+    bump('body_no_members');
+    bumpCms('body_no_members');
+  }
   const sentences = readSentences(text, {
     compensationPage: page.role === 'compensation',
     today: page.today,
   });
-  for (const [reason, n] of Object.entries(sentences.skipped)) bump(reason, n);
+  for (const [reason, n] of Object.entries(sentences.skipped)) {
+    bump(reason, n);
+    if (reason === 'meeting_no_time' || reason === 'meeting_ambiguous') {
+      bumpCms(reason, n);
+    }
+  }
   const kept: BodyFinding[] = [];
   const failedGroups = new Set<number>();
   for (const reading of sentences.readings) {
@@ -139,8 +178,9 @@ export function readBodyPage(page: {
   return {
     url: page.url,
     role: page.role,
+    cmsFamily,
     family: school.length ? 'school_board' : list.family,
-    members: school.length ? school : list.members,
+    members: resolvedMembers,
     findings: kept.filter((f) => f.group === null || !failedGroups.has(f.group)),
     counts,
   };

@@ -454,10 +454,13 @@ function nonpartisanWriteIn(
   if (!fromDay(WRITE_IN_NONPARTISAN, contest)) {
     return null;
   }
-  const affidavit = emptyTrack(
-    'write_in',
-    shortened(daysBefore(contest.date, 64), WRITE_IN_NONPARTISAN, holidays),
-  );
+  const affidavit: TrackOut = {
+    ...emptyTrack(
+      'write_in',
+      shortened(daysBefore(contest.date, 64), WRITE_IN_NONPARTISAN, holidays),
+    ),
+    signatures: computed({ kind: 'none' }, WRITE_IN_NONPARTISAN),
+  };
   // The district's designated election official takes the affidavit. The board
   // secretary provision in 22-31-107(2) is for the petition and written notice.
   const year = yearOf(contest.date);
@@ -555,10 +558,13 @@ function partisanWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut
     return null;
   }
   const days = contest.kind === 'primary' ? 67 : 110;
-  return emptyTrack(
-    'write_in',
-    shortened(daysBefore(contest.date, days), WRITE_IN_PARTISAN, holidays),
-  );
+  return {
+    ...emptyTrack(
+      'write_in',
+      shortened(daysBefore(contest.date, days), WRITE_IN_PARTISAN, holidays),
+    ),
+    signatures: computed({ kind: 'none' }, WRITE_IN_PARTISAN),
+  };
 }
 
 function present(tracks: readonly (TrackOut | null)[]): readonly TrackOut[] {

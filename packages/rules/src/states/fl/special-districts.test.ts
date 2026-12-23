@@ -190,7 +190,7 @@ describe('Florida special-districts family rules', () => {
     expect(evaluateFee(track?.fee?.value ?? { kind: 'none' }, office(FIRE_COMMISSIONER, 'f'))).toBe(
       2500,
     );
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     expect(track?.alternatives).toHaveLength(1);
     const [alternative] = track?.alternatives ?? [];
     expect(alternative?.kind).toBe('petition_in_lieu_of_fee');

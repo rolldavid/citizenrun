@@ -144,6 +144,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Multnomah County Elections: https://services5.arcgis.com/
 - U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
+- Pennsylvania Department of State: https://www.pa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Arizona Secretary of State: https://seethemoney.az.gov/

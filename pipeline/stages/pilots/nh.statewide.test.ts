@@ -20,6 +20,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -597,13 +598,24 @@ describe('New Hampshire statute pass, statewide', () => {
   });
 
   it('terms start as the law says', () => {
-    // RSA 653:10: "State officers-elect shall assume office on the date set by the New Hampshire
-    // Constitution." The Constitution's page refuses automated reads, so neither the chambers nor
-    // the Governor carry a term start; none is taken from RSA 14:2-b's organizational convening.
-    expect([
-      chamber('state-senate').term_start,
-      chamber('state-house').term_start,
-      mergedEntry('governor').term_start,
-    ]).toEqual([null, null, null]);
+    // N.H. Const. pt. II, art. 3 (General Court Orientation Manual): legislators' terms begin on
+    // Organization Day, the first Wednesday of December in the election year. The Governor's
+    // inauguration date is not constitutionally fixed to a single calendar day.
+    const rule = {
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'wed' as const },
+      year_offset: 0,
+    };
+    for (const type of ['state-senate', 'state-house'] as const) {
+      const start = chamber(type).term_start;
+      expect(start?.value, type).toEqual(rule);
+      expect(start?.source_url, type).toBe(
+        'https://gc.nh.gov/orientation/documents/handbooks/New%20Legislator%20Orientation%20Manual.pdf',
+      );
+      expect(start === null ? null : termStartDate(start.value, 2026), type).toBe('2026-12-02');
+      expect(start === null ? null : termStartDate(start.value, 2028), type).toBe('2028-12-06');
+    }
+    expect(mergedEntry('governor').term_start).toBeNull();
   });
 });

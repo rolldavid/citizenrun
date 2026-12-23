@@ -154,7 +154,7 @@ describe('ri-boe-results index and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 1,
+      parserVersion: 2,
     });
   });
 
@@ -177,7 +177,10 @@ describe('ri-boe-results index and downloads', () => {
     expect(riLongZip(decodeText((await sample('data-2024-general_election.html')).bytes))).toBe(
       'rigen2024l.zip',
     );
+    expect(riLongZip('<a href="files/rispec2023l.zip">Special</a>')).toBe('files/rispec2023l.zip');
+    expect(riLongZip('<a href="RIPPP2024L.ZIP">PPP</a>')).toBe('RIPPP2024L.ZIP');
     expect(riLongZip('<html></html>')).toBeNull();
+    expect(riElectionDate(JSON.stringify({ election_date: '2024-09-10' }))).toBe('2024-09-10');
   });
 
   it('lists the dates from 2018 on and downloads a date’s long file', async () => {
@@ -217,5 +220,36 @@ describe('ri-boe-results index and downloads', () => {
       ['fetch', data.url],
       ['download', zip.url],
     ]);
+  });
+
+  it('accepts 262-character trimmed lines, N flags, and special-election file names', () => {
+    const pad = (s: string, n: number) => s.padEnd(n, ' ').slice(0, n);
+    // Construct a 262-character line (trimmed trailing space, flag omitted) with synthetic candidate.
+    // 1-4 contest, 5-7 cand, 8-11 prec, 12-17 votes, 18-101 counts, 102-104 party, 105-107 dtype,
+    // 108-111 dcode, 112-167 contest title (56), 168-205 cand name (38), 206-235 prec name (30),
+    // 236-260 dist name (25), 261-262 votes allowed (2).
+    const line262 =
+      '0001' +
+      '001' +
+      '0101' +
+      '000100' +
+      '0'.repeat(84) +
+      'DEM' +
+      'SEN' +
+      '0001' +
+      pad('Senator in General Assembly District 1', 56) +
+      pad('Synthetic Candidate', 38) +
+      pad('Barrington 0101A', 30) +
+      pad('District 1', 25) +
+      '01';
+    expect(line262.length).toBe(262);
+    const list = parseRiText(`${line262}\n`, 'rispec2023l.txt');
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      contestName: 'Senator in General Assembly District 1',
+      jurisdictionText: 'Barrington',
+      electionLabel: 'Special Election',
+      candidates: [{ name: 'Synthetic Candidate', partyText: 'DEM', votes: 100, writeIn: false }],
+    });
   });
 });

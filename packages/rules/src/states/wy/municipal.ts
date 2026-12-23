@@ -216,7 +216,7 @@ function application(ctx: FilingContext): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: FEE_CENTS }, WINDOW),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WINDOW),
     alternatives: [],
     whereToFile: computed('the municipal clerk', WINDOW),
     withdrawalDeadline: null,

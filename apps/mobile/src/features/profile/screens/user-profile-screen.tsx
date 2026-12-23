@@ -13,7 +13,9 @@ import { space } from '@/ui/tokens';
 
 import { PostGridLoading } from '../components/post-grid-loading';
 import { errorSentence } from '../components/use-person-t';
+import { useTakeOver } from '../components/use-take-over';
 import { useUserT } from '../components/use-user-t';
+import { UserDocumentTitle } from '../components/user-document-title';
 import { useUserPage } from '../components/user-page-loader';
 import { USER_TEST_IDS } from '../components/user-test-ids';
 import { useUserProfileViewModel } from '../view-models/use-user-profile-view-model';
@@ -81,6 +83,12 @@ function UserStates({ vm }: { vm: UserProfileViewModel }): JSX.Element {
   const { t } = useUserT();
   // What draws a loaded account arrives on demand, asked for while the account is on the way.
   const page = useUserPage();
+  // The server's #os-hero stays while the loading blocks stand under it, and leaves in the commit
+  // that first draws the account, or the sentence that says the page's code could not be fetched.
+  useTakeOver(
+    vm.status === 'ready' ? vm.data.publicPage : null,
+    vm.status === 'ready' && (page.parts !== null || page.failed),
+  );
   switch (vm.status) {
     case 'loading':
       return <UserLoading />;
@@ -175,7 +183,12 @@ export function UserProfileScreen({ handle }: UserProfileScreenProps): JSX.Eleme
   const vm = useUserProfileViewModel({ handle });
   return (
     <>
-      <head.Title>{t('common:documentTitle', { title: AT + handle })}</head.Title>
+      {/* One title a status: the title of the account's public page once the account is known. */}
+      {vm.status === 'ready' ? (
+        <UserDocumentTitle profile={vm.data.profile} />
+      ) : (
+        <head.Title>{t('common:documentTitle', { title: AT + handle })}</head.Title>
+      )}
       <UserProfileScreenView vm={vm} />
     </>
   );

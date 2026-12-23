@@ -758,4 +758,85 @@ describe('sentences', () => {
       expect(only(page(excluded).findings, 'meeting_times'), excluded).toEqual([]);
     }
   });
+
+  it('recovers 1st & 3rd, slash-ordinal, every-2nd, and table-formatted meeting schedules while rejecting ambiguous or other-body tables', () => {
+    for (const [sentence, expected] of [
+      ['The City Council meets on the 1st & 3rd Tue at 6:30 PM.', ['evenings']],
+      ['Regular meetings convene 1st/3rd Mon at 7:00 p.m.', ['evenings']],
+      ['The Board of Trustees meets every 2nd & 4th Thu at 9:00 a.m.', ['daytime']],
+      ['Village Board meetings are held every 2nd Wed at 6:00 p.m.', ['evenings']],
+    ] as const) {
+      const read = page(sentence, 'meetings');
+      expect(only(read.findings, 'meeting_times'), sentence).toEqual([
+        { value: expected, target: 'members' },
+      ]);
+      expect(read.counts['meeting_no_time']).toBeUndefined();
+    }
+
+    // Key-value table rows (`Meeting Day | ...` followed by `Meeting Time | ...`).
+    const kvTableHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Meeting Day</th><td>1st &amp; 3rd Tuesday of each month</td></tr>
+      <tr><th>Meeting Time</th><td>7:00 p.m.</td></tr>
+    </table></main>`;
+    const kvTable = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: kvTableHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(kvTable.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(kvTable)).toBe(true);
+
+    // Heading-scoped schedule table where "Meeting" is in the heading and row has recurrence + time.
+    const scheduleTableHtml = `<main><h2>Regular Meeting Schedule</h2><table>
+      <tr><th>Day</th><th>Time</th><th>Location</th></tr>
+      <tr><td>1st &amp; 3rd Monday</td><td>6:30 PM</td><td>Council Chambers</td></tr>
+    </table></main>`;
+    const scheduleTable = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: scheduleTableHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(scheduleTable.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(scheduleTable)).toBe(true);
+
+    // Consistent multi-row dated regular meeting schedule table (`Date | Time`).
+    const datedTableHtml = `<main><h2>2026 Regular Meeting Schedule</h2><table>
+      <tr><th>Date</th><th>Time</th></tr>
+      <tr><td>January 12, 2026</td><td>7:00 PM</td></tr>
+      <tr><td>February 9, 2026</td><td>7:00 PM</td></tr>
+      <tr><td>March 9, 2026</td><td>7:00 PM</td></tr>
+    </table></main>`;
+    const datedTable = readBodyPage({
+      url: 'https://www.fixture.example.gov/meetings',
+      html: datedTableHtml,
+      role: 'meetings',
+      today: TODAY,
+    });
+    expect(only(datedTable.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(datedTable)).toBe(true);
+
+    // Rejects other-body tables, single-date tables, and mixed-time dated tables.
+    for (const badHtml of [
+      `<main><h2>Planning Commission Meeting Schedule</h2><table><tr><th>Day</th><th>Time</th></tr><tr><td>1st &amp; 3rd Monday</td><td>7:00 PM</td></tr></table></main>`,
+      `<main><h2>2026 Regular Meeting Schedule</h2><table><tr><th>Date</th><th>Time</th></tr><tr><td>January 12, 2026</td><td>7:00 PM</td></tr></table></main>`,
+      `<main><h2>2026 Regular Meeting Schedule</h2><table><tr><th>Date</th><th>Time</th></tr><tr><td>January 12, 2026</td><td>9:00 AM</td></tr><tr><td>February 9, 2026</td><td>7:00 PM</td></tr></table></main>`,
+      `<main><h2>Special Meetings</h2><table><tr><th>Date</th><th>Time</th></tr><tr><td>January 12, 2026</td><td>7:00 PM</td></tr><tr><td>February 9, 2026</td><td>7:00 PM</td></tr></table></main>`,
+    ]) {
+      const badRead = readBodyPage({
+        url: 'https://www.fixture.example.gov/meetings',
+        html: badHtml,
+        role: 'meetings',
+        today: TODAY,
+      });
+      expect(only(badRead.findings, 'meeting_times'), badHtml).toEqual([]);
+    }
+  });
 });

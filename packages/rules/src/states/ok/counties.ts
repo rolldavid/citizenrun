@@ -314,7 +314,7 @@ function filerTrack(
     fee: attorney
       ? computed({ kind: 'fixed', cents: DISTRICT_ATTORNEY_FEE_CENTS }, FEE_DISTRICT_ATTORNEY)
       : computed({ kind: 'fixed', cents: COUNTY_FEE_CENTS }, FEE_COUNTY),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, attorney ? FEE_DISTRICT_ATTORNEY : FEE_COUNTY),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',

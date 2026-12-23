@@ -73,13 +73,26 @@ describe('PostScreenView before the code of a loaded post has arrived', () => {
     setViewport(...COMPACT);
     fetching.fails = true;
     fetching.hold();
-    renderWithProviders(<PostScreenView vm={fixtures.postPhoto} />);
+    // A visitor with no session on the web: the screen tells the footer's chrome once it has
+    // drawn in the server hero's place.
+    const onReady = vi.fn();
+    const post = fixtures.postSignedOut;
+    if (post.data.publicPage === null) {
+      throw new Error('the fixture is not a public page');
+    }
+    const vm = {
+      ...post,
+      data: { ...post.data, publicPage: { ...post.data.publicPage, onReady } },
+    };
+    renderWithProviders(<PostScreenView vm={vm} />);
 
     // The post has answered and its code has not: the frame a loading post has, with no jump to it.
     expectLoadingFrame();
     await vi.waitFor(() => {
       expect(fetching.asked).toBe(1);
     });
+    // Under the loading frame the server's hero stays.
+    expect(onReady).not.toHaveBeenCalled();
 
     // The code cannot be fetched: the screen says so, as it does for a post that did not load.
     await act(async () => {
@@ -91,6 +104,8 @@ describe('PostScreenView before the code of a loaded post has arrived', () => {
     ).toBeTruthy();
     expect(screen.getByText('Something went wrong. Try again.')).toBeTruthy();
     expect(screen.queryByTestId(STAND_IN)).toBeNull();
+    // The sentence is the screen's own: the hero leaves for it.
+    expect(onReady).toHaveBeenCalledTimes(1);
 
     // Another try asks again, and waits in the loading frame.
     fetching.fails = false;
@@ -108,5 +123,6 @@ describe('PostScreenView before the code of a loaded post has arrived', () => {
     });
     expect(await screen.findByTestId(STAND_IN)).toBeTruthy();
     expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(onReady).toHaveBeenCalledTimes(1);
   });
 });

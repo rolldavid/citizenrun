@@ -4,8 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { PostDocumentTitle } from '@/features/post/components/post-document-title';
 import { usePostReady } from '@/features/post/components/post-ready-loader';
 import { POST_NAMESPACES, errorSentence, usePostT } from '@/features/post/components/use-post-t';
+import { useTakeOver } from '@/features/post/components/use-take-over';
 import type { PostViewModel } from '@/features/post/view-models/post.types';
 import { usePostViewModel } from '@/features/post/view-models/use-post-view-model';
 import { goBack } from '@/lib/navigation';
@@ -91,6 +93,12 @@ function PostStates({ vm }: { vm: PostViewModel }): JSX.Element {
   const { t } = usePostT();
   // What draws a loaded post arrives on demand, asked for while the post itself is on its way.
   const ready = usePostReady();
+  // The server's #os-hero stays while the loading frame stands under it, and leaves in the commit
+  // that first draws the post, or the sentence that says the post's code could not be fetched.
+  useTakeOver(
+    vm.status === 'ready' ? vm.data.publicPage : null,
+    vm.status === 'ready' && (ready.parts !== null || ready.failed),
+  );
   switch (vm.status) {
     case 'loading':
       return <PostLoading />;
@@ -179,7 +187,12 @@ export function PostScreen({ id }: { id: string }): JSX.Element {
   useFocusBackOnLeave();
   return (
     <>
-      <head.Title>{t('common:documentTitle', { title: t('post:title') })}</head.Title>
+      {/* One title a status: the title of the post's public page once the post is known. */}
+      {vm.status === 'ready' ? (
+        <PostDocumentTitle post={vm.data.entry.post} />
+      ) : (
+        <head.Title>{t('common:documentTitle', { title: t('post:title') })}</head.Title>
+      )}
       <PostScreenView vm={vm} />
     </>
   );

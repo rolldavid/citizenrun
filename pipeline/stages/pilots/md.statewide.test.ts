@@ -576,10 +576,13 @@ describe('Maryland statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The Lieutenant Governor has "only the duties delegated to him by the Governor" (art. II,
-    // § 1A) and its type has no default: no rows.
-    expect(entry('lieutenant-governor').powers).toEqual([]);
-    expect(powerRowsOf(slugOf('Lieutenant Governor of Maryland'))).toEqual([]);
+    // The Lieutenant Governor carries art. II, § 6(b)'s acting-Governor authority with quote.
+    expect(entry('lieutenant-governor').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['state-legislation', 1],
+    ]);
+    expect(powerRowsOf(slugOf('Lieutenant Governor of Maryland'))).toEqual(
+      asRows(entry('lieutenant-governor').powers),
+    );
     // The Comptroller's default public-fund-investment is not carried: art. VI gives the deposit
     // of State money to the Treasurer, whom the General Assembly chooses.
     expect(entry('comptroller').powers.map((p) => p.power)).toEqual(['pension-investment']);

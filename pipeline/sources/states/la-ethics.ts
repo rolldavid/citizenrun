@@ -124,7 +124,17 @@ const REPORT_NUMBER = /^(?:LA-)?([0-9]{1,12})$/u;
 const US_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: .*)?$/u;
 const ISO_PREFIX = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/u;
 /** The classes whose rows are only ever totals, never named. */
-const UNNAMED_CLASSES: ReadonlySet<string> = new Set(['IND', 'CAN']);
+const UNNAMED_CLASSES: ReadonlySet<string> = new Set([
+  'IND',
+  'CAN',
+  'CHR',
+  'TRE',
+  'PRE',
+  'DTR',
+  'BEN',
+  'OFF',
+  'ANO',
+]);
 
 // ---------------------------------------------------------------------------------------------
 // Errors
@@ -407,6 +417,13 @@ export function statewideOfficesAgreeingWith(
 const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   IND: 'individual',
   CAN: 'self',
+  CHR: 'individual',
+  TRE: 'individual',
+  PRE: 'individual',
+  DTR: 'individual',
+  BEN: 'individual',
+  OFF: 'individual',
+  ANO: 'individual',
   LEG: 'organisation',
   BUS: 'organisation',
   PAC: 'organisation',
@@ -414,6 +431,9 @@ const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   OTH: 'organisation',
   COM: 'organisation',
   PCM: 'organisation',
+  FIN: 'organisation',
+  'R/E': 'organisation',
+  SCM: 'organisation',
 };
 
 const CHAMBERS: Readonly<Record<string, Chamber>> = {
@@ -722,8 +742,9 @@ export function makeLaEthicsAdapter(
     if (UNNAMED_CLASSES.has(contributorClass)) {
       // The name and ZIP code are hashed and the row classified here; neither is kept.
       const zip = trimmed(record, LA_COUNT_COLUMNS.zip);
+      const countable = counting && contributorClass !== 'ANO';
       const contributor =
-        counting && contributorName !== ''
+        countable && contributorName !== ''
           ? classifier.hash(contributorName, zip === '' ? null : zip)
           : null;
       kept.push({
@@ -745,7 +766,7 @@ export function makeLaEthicsAdapter(
               )
             : NO_CATEGORY,
         contributor,
-        counted: counting,
+        counted: countable,
       });
       filer.years.add(yearOf(date));
       return;

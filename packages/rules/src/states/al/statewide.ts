@@ -95,6 +95,7 @@ const APRIL = 4;
 const MAY = 5;
 
 const SOS = 'https://www.sos.alabama.gov/sites/default/files';
+const AL_ADMIN_CALENDAR_2024 = `${SOS}/election-2024/2024AdminCalendar.pdf`;
 /** The Secretary of State's Administrative Calendar of the 2026 statewide election. */
 export const AL_ADMIN_CALENDAR_2026 = `${SOS}/election-2026/AdminCalendar%20-2026.pdf`;
 /** The Secretary of State's 2026 Independent Candidate Ballot Access sheet. */
@@ -125,6 +126,26 @@ function cite(
 ): Citation {
   return { citation, sourceUrl, quote, validFrom, validTo };
 }
+
+const PRIMARY_WITHDRAWAL_76 = cite(
+  'Ala. Code § 17-6-21(c)',
+  AL_ADMIN_CALENDAR_2024,
+  'The deadline for persons who do not wish to accept nomination in a primary is 76 days before the date of the election. [§ 17-6-21(c)]',
+  RULES_FROM,
+  '2024-12-31',
+);
+const PRIMARY_WITHDRAWAL_71 = cite(
+  'Ala. Code § 17-6-21(c)',
+  AL_ADMIN_CALENDAR_2026,
+  'The deadline for persons who do not wish to accept nomination in a primary is 71 days before the date of the election. [§ 17-6-21(c)]',
+  '2025-01-01',
+);
+const GENERAL_WITHDRAWAL_71 = cite(
+  'Ala. Code § 17-6-21(c)',
+  AL_ADMIN_CALENDAR_2026,
+  'The last day candidates can withdraw their name from ballot is 71 days before the date of the election. [§ 17-6-21(c)]',
+  '2025-01-01',
+);
 
 const PRESIDENTIAL_PRIMARY = cite(
   'Ala. Code § 17-13-3(b)',
@@ -401,19 +422,26 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
  * Veterans' Day observed). The qualifying fee is not read from the Code, so it is not given.
  */
 function partyPrimary(primary: IsoDate): TrackOut {
+  const year = yearOf(primary);
   return {
     ...track('party_primary', {
       value: addDays(primary, -DECLARATION_DAYS_BEFORE),
       citation: DECLARATION,
     }),
     closesTime: { value: FIVE_PM, citation: DECLARATION },
+    signatures: { value: { kind: 'none' }, citation: DECLARATION },
     whereToFile: { value: 'The party’s state chair', citation: DECLARATION },
+    withdrawalDeadline:
+      year <= 2024
+        ? { value: addDays(primary, -76), citation: PRIMARY_WITHDRAWAL_76 }
+        : { value: addDays(primary, -71), citation: PRIMARY_WITHDRAWAL_71 },
   };
 }
 
 /** An independent's petition: with the Secretary of State by 5 p.m. on the day of the primary. */
 function independent(general: IsoDate): TrackOut {
-  const primary = alPrimary(yearOf(general));
+  const year = yearOf(general);
+  const primary = alPrimary(year);
   return {
     ...track('independent', { value: primary.value, citation: PETITION }),
     closesTime: { value: FIVE_PM, citation: PETITION },
@@ -423,6 +451,8 @@ function independent(general: IsoDate): TrackOut {
       citation: PETITION_SIGNERS,
     },
     whereToFile: { value: 'Secretary of State', citation: PETITION_WITH_SECRETARY },
+    withdrawalDeadline:
+      year >= 2025 ? { value: addDays(general, -71), citation: GENERAL_WITHDRAWAL_71 } : null,
   };
 }
 

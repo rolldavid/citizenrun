@@ -235,7 +235,7 @@ function partyPrimaryTrack(office: OfficeRef, year: number): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: fee(office, 'announcement'),
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, FILING_PERIOD),
     alternatives: feeAlternatives(office),
     whereToFile: computed('the clerk of the county commission', WHERE_ANNOUNCEMENT),
     withdrawalDeadline: computed(withdrawal, PRIMARY_WITHDRAWAL),

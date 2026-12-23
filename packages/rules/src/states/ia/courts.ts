@@ -125,7 +125,7 @@ function retentionTrack(contest: ContestRef): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: localNominationFee(closesOn.value),
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: DECLARATION },
     alternatives: [],
     whereToFile: { value: 'the state commissioner of elections', citation: DECLARATION },
     withdrawalDeadline: null,

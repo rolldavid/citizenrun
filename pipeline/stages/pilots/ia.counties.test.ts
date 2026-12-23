@@ -505,9 +505,9 @@ describe('Iowa statute pass, county', () => {
       expect(rows.map((p) => p.power_id)).not.toContain('local-wage-labor-standards');
       expect(rows.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
     }
-    // The board's placeholder entry gives none: its office is a placeholder, which has no powers
-    // (PIPE-expand step 2), until a county's size and plan are cited.
-    expect(countyEntry('county-commission-placeholder').powers).toEqual([]);
+    // The board's placeholder entry carries the statewide county board powers; its expanded
+    // placeholder office still gets no power rows until a county's size and plan are cited.
+    expect(countyEntry('county-commission-placeholder').powers).toHaveLength(9);
     expect(powerRows(DES_MOINES_COUNTY, 'Des Moines County Board of Supervisors')).toEqual([]);
     // The auditor's default election-rules-enforcement (statewide rules, 47.1) is not carried.
     expect(
