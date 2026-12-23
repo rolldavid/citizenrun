@@ -53218,3 +53218,1756 @@
   notes: 'Verified 2026-12-23: results.enr.clarityelections.com/robots.txt returns 404 (absent, allowed). Live parse of the May 19, 2026 Primary detail XML (as of 2026-06-09) emitted 47 sitting Republican County Committee ballot winners with zero contact PII.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: az-azleague-municipal
+  kind: crawl_host
+  name: 'League of Arizona Cities and Towns Local Government Directory'
+  publisher: 'League of Arizona Cities and Towns'
+  url: https://lgd.azleague.org/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected mayors, vice mayors, and council members across all 91 incorporated Arizona cities and towns published by the League of Arizona Cities and Towns. No website terms of use found in the 2026-12-23 review. Reads only official name, municipal title, municipality name, and term expiration year; mailto links are discarded at parse.'
+  licence_spdx: null
+  attribution: 'League of Arizona Cities and Towns'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AZ
+  hosts: [lgd.azleague.org]
+  robots_decisions:
+    - {
+        url: 'https://lgd.azleague.org/?post_type=gov&s=Mayor',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://lgd.azleague.org/?post_type=gov&s=Councilmember',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: lgd.azleague.org/robots.txt disallows only /wp-admin/ (Crawl-delay: 10). Two GET requests cover sitting mayors, vice mayors, and council members across all 91 Arizona municipalities with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-ctas-county-officers
+  kind: crawl_host
+  name: 'Tennessee CTAS County Clerks and Registers of Deeds Directory'
+  publisher: 'University of Tennessee County Technical Assistance Service'
+  url: https://www.ctas.tennessee.edu/county-directory
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2026-12-23
+  basis: 'State university public service directory of sitting elected Tennessee County Clerks and Registers of Deeds (Tenn. Const. art. VII, § 1) across all 95 counties. Privacy statement restricts only graphics/image reproduction with no limit on reading or reusing public county official listings. Reads only County and Official Name cells.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [www.ctas.tennessee.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.ctas.tennessee.edu/county-clerks',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.ctas.tennessee.edu/registers-of-deeds',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.ctas.tennessee.edu/robots.txt allows /county-clerks and /registers-of-deeds. Reads all 95 county clerks and 95 registers of deeds with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nm-counties-officers
+  kind: crawl_host
+  name: 'New Mexico Counties Member Directory (County Officers)'
+  publisher: 'New Mexico Counties'
+  url: https://www.nmcounties.org/member-directory/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected New Mexico County Assessors, Sheriffs, Treasurers, and Probate Judges across all 33 counties published by New Mexico Counties. No website terms of use found in the 2026-12-23 review. Reads only official name, office role, and county taxonomy badge; phone and email links are never parsed.'
+  licence_spdx: null
+  attribution: 'New Mexico Counties'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NM
+  hosts: [www.nmcounties.org]
+  robots_decisions:
+    - {
+        url: 'https://www.nmcounties.org/member-directory/?_sft_directory_position=assessor',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.nmcounties.org/member-directory/?_sft_directory_position=sheriff',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.nmcounties.org/robots.txt disallows only /wp-admin/ and /calendar-2/. Reads sitting elected New Mexico county assessors, sheriffs, treasurers, and probate judges with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-ilsaap-states-attorneys
+  kind: crawl_host
+  name: "Illinois State's Attorneys Appellate Prosecutor Directory of State's Attorneys"
+  publisher: "Illinois State's Attorneys Appellate Prosecutor"
+  url: https://www.ilsaap.org/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: "Official state-agency PDF directory of all 102 sitting elected Illinois county State's Attorneys (Ill. Const. art. VI, § 19) published by the Illinois State's Attorneys Appellate Prosecutor. No restrictive website terms found in the 2026-12-23 review. Reads only County, State's Attorney name, Party, and publication date; phones, cities/ZIPs, and faxes are discarded at parse."
+  licence_spdx: null
+  attribution: "Illinois State's Attorneys Appellate Prosecutor"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.ilsaap.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ilsaap.org/wp-json/wp/v2/media?per_page=10&search=newstatesattorneysdirectory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.ilsaap.org/wp-content/uploads/2026/09/newstatesattorneysdirectory105.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: "Verified 2026-12-23: www.ilsaap.org/robots.txt sets User-agent: * Disallow: (empty). Live parse of the 2026 PDF returns all 102 sitting Illinois County State's Attorneys with zero contact PII."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-issda-sheriffs
+  kind: crawl_host
+  name: "Iowa State Sheriffs' & Deputies' Association Sheriff Directory"
+  publisher: "Iowa State Sheriffs' & Deputies' Association"
+  url: https://www.issda.org/issda-sheriff-directory
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: "Public statewide PDF directory of all 99 sitting elected Iowa county sheriffs (Iowa Code § 39.17) published by the Iowa State Sheriffs' & Deputies' Association. No website terms of use found in the 2026-12-23 review. Reads only county headings and Sheriff lines; chief deputies, phones, faxes, emails, and street addresses are discarded at parse."
+  licence_spdx: null
+  attribution: "Iowa State Sheriffs' & Deputies' Association"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IA
+  hosts: [www.issda.org]
+  robots_decisions:
+    - {
+        url: 'https://www.issda.org/issda-sheriff-directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.issda.org/assets/2024Temp-Folder/20261106%20ISSDA%20Directory.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.issda.org/robots.txt allows /issda-sheriff-directory and /assets/. Live parse of the November 2026 PDF returns sitting Iowa county sheriffs across all 99 counties with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-scatt-officers
+  kind: crawl_host
+  name: 'South Carolina Association of Auditors, Treasurers, and Tax Collectors Directory'
+  publisher: 'South Carolina Association of Auditors, Treasurers, and Tax Collectors'
+  url: https://www.scatt.org/auditors/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected South Carolina County Auditors and County Treasurers (S.C. Code §§ 12-39-10, 12-45-10) across all 46 counties published by SCATT. No website terms of use found in the 2026-12-23 review. Reads only county headings and official names; mailto links are discarded at parse.'
+  licence_spdx: null
+  attribution: 'South Carolina Association of Auditors, Treasurers, and Tax Collectors'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: SC
+  hosts: [www.scatt.org]
+  robots_decisions:
+    - {
+        url: 'https://www.scatt.org/auditors/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.scatt.org/treasurers/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.scatt.org/robots.txt disallows only /wp-admin/. Reads sitting elected South Carolina county auditors and treasurers across all 46 counties with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-ctao-treasurers
+  kind: crawl_host
+  name: 'County Treasurers Association of Ohio Membership Directory'
+  publisher: 'County Treasurers Association of Ohio'
+  url: https://www.ohiocountytreasurers.org/aws/CTAO/directory/user_run?group=15549&size=0&submit=Search
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public Membership Directory PDF of sitting elected Ohio County Treasurers (Ohio R.C. § 321.01, excluding charter-appointed Cuyahoga and Summit counties) published by CTAO. No website terms of use found in the 2026-12-23 review. Reads only county heading, Treasurer name, and validated official treasurer website; addresses, phones, faxes, emails, and chief deputies are discarded at parse.'
+  licence_spdx: null
+  attribution: 'County Treasurers Association of Ohio'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiocountytreasurers.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ohiocountytreasurers.org/aws/CTAO/directory/user_run?group=15549&size=0&submit=Search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.ohiocountytreasurers.org/aws/CTAO/asset_manager/get_file/952428?ver=1',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.ohiocountytreasurers.org/robots.txt blocks only BLEXBot and allows all other user agents. Live parse of the June 2026 PDF returns sitting elected Ohio County Treasurers with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-sdsaa-states-attorneys
+  kind: crawl_host
+  name: "South Dakota State's Attorneys Association Directory"
+  publisher: "South Dakota State's Attorneys Association"
+  url: https://sdstatesattorneys.org/sd-states-attorneys/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: "Public statewide directory of sitting elected South Dakota County State's Attorneys (S.D. Const. art. IX, § 1) across all 66 counties published by SDSAA. No website terms of use found in the 2026-12-23 review. Reads only county headings and official names; street addresses, PO boxes, phones, and faxes are discarded at parse."
+  licence_spdx: null
+  attribution: "South Dakota State's Attorneys Association"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: SD
+  hosts: [sdstatesattorneys.org]
+  robots_decisions:
+    - {
+        url: 'https://sdstatesattorneys.org/sd-states-attorneys/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: "Verified 2026-12-23: sdstatesattorneys.org/robots.txt sets User-agent: * Disallow: (empty). Live parse returns sitting South Dakota County State's Attorneys with zero contact PII."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-proda-recorders
+  kind: crawl_host
+  name: 'Pennsylvania Recorders of Deeds Association County Officials Directory'
+  publisher: 'Pennsylvania Recorders of Deeds Association'
+  url: https://padeeds.com/county-officials
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of sitting elected Pennsylvania County Recorders of Deeds (16 Pa.C.S. § 12301, including statutory combined Register/Recorder and eighth-class row offices; excluding charter-appointed counties) published by PRODA. No website terms of use found in the 2026-12-23 review. Reads only county name, official name, and validated official website link.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Recorders of Deeds Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [padeeds.com]
+  robots_decisions:
+    - {
+        url: 'https://padeeds.com/county-officials',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: padeeds.com/robots.txt returns 404 (default allow). Reads sitting elected Pennsylvania Recorders of Deeds across all 59 non-charter counties with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-chicago-alderpersons
+  kind: crawl_host
+  name: 'City of Chicago Data Portal Ward Offices (Alderpersons)'
+  publisher: 'City of Chicago'
+  url: https://data.cityofchicago.org/Administration-Finance/Ward-Offices/htai-wnw4
+  terms_url: https://www.chicago.gov/city/en/narr/foia/data_disclaimer.html
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Chicago open-data Socrata dataset (htai-wnw4) listing all 50 sitting elected City Council Alderpersons (65 ILCS 20/21-22(a)). City of Chicago open data terms permit free public access and reuse with standard liability disclaimers. Queries only ward and alderman fields via $select so addresses, phones, faxes, and emails are never fetched.'
+  licence_spdx: null
+  attribution: 'City of Chicago'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [data.cityofchicago.org]
+  robots_decisions:
+    - {
+        url: 'https://data.cityofchicago.org/resource/htai-wnw4.json?$select=ward,alderman&$limit=100',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: data.cityofchicago.org/robots.txt allows /resource/ (Crawl-delay: 1). Live parse returns all 50 sitting Chicago Alderpersons (Wards 1-50) with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-pacga-prosecutors
+  kind: crawl_host
+  name: "Prosecuting Attorneys' Council of Georgia District Attorneys Directory"
+  publisher: "Prosecuting Attorneys' Council of Georgia"
+  url: https://pacga.org/find-your-prosecutor/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: "Public statewide directory of sitting elected Georgia Judicial Circuit District Attorneys (Ga. Const. art. VI, § 8, ¶ 1) published by the Prosecuting Attorneys' Council of Georgia. No website terms of use found in the 2026-12-23 review. Reads only the judicial circuit name and District Attorney title/name; addresses, phones, faxes, and email links are discarded at parse."
+  licence_spdx: null
+  attribution: "Prosecuting Attorneys' Council of Georgia"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: GA
+  hosts: [pacga.org]
+  robots_decisions:
+    - {
+        url: 'https://pacga.org/find-your-prosecutor/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://pacga.org/find-your-prosecutor/court/alapaha',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: pacga.org/robots.txt disallows only /wp-content/uploads/ and /wp-content/video-library/. Reads sitting elected Georgia Judicial Circuit District Attorneys with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-iarss-superintendents
+  kind: crawl_host
+  name: 'Illinois Association of Regional Superintendents of Schools Directory'
+  publisher: 'Illinois Association of Regional Superintendents of Schools'
+  url: https://iarss.org/web-directory/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide directory of all 35 sitting elected Illinois Regional Superintendents of Schools (105 ILCS 5/3A-6) published by IARSS. No website terms of use found in the 2026-12-23 review. Reads only listing titles matching Regional Superintendent ROE numbers, excluding assistants and Cook County ISC directors; contact fields are discarded at parse.'
+  licence_spdx: null
+  attribution: 'Illinois Association of Regional Superintendents of Schools'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [iarss.org]
+  robots_decisions:
+    - {
+        url: 'https://iarss.org/web-directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: iarss.org/robots.txt disallows only /wp-admin/. Live parse returns all 35 sitting elected Illinois Regional Superintendents of Schools with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-fpda-public-defenders
+  kind: crawl_host
+  name: 'Florida Public Defender Association Elected Public Defenders Roster'
+  publisher: 'Florida Public Defender Association'
+  url: https://www.flpda.org/board-of-directors
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public statewide roster of all 20 sitting elected Florida Judicial Circuit Public Defenders (Fla. Const. art. V, § 18) published by the Florida Public Defender Association. No website terms of use found in the 2026-12-23 review. Reads only Public Defender name, circuit number, and validated official circuit office link.'
+  licence_spdx: null
+  attribution: 'Florida Public Defender Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.flpda.org]
+  robots_decisions:
+    - {
+        url: 'https://www.flpda.org/board-of-directors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.flpda.org/robots.txt disallows only /administrator/. Live parse returns all 20 sitting elected Florida Judicial Circuit Public Defenders with zero contact PII.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-berks-democratic-committee
+  kind: crawl_host
+  name: 'Berks County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Berks County Office of Election Services'
+  url: https://www.berkspa.gov/getmedia/3b6ee6f8-7498-47d9-bf3c-ab7203d0517e/Summary-Report-5-19-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Berks County May 19, 2026 General Primary ES&S Summary Results Report PDF (25 P.S. § 2837). No website terms of use found in the 2026-12-23 review. Contains only contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Berks County Office of Election Services'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.berkspa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.berkspa.gov/getmedia/3b6ee6f8-7498-47d9-bf3c-ab7203d0517e/Summary-Report-5-19-2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.berkspa.gov/robots.txt returns 200 with no Disallow directives. Emits deterministic ballot-listed Democratic County Committeeperson winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-berks-republican-committee
+  kind: crawl_host
+  name: 'Berks County Republican County Committee Elected May 19, 2026'
+  publisher: 'Berks County Office of Election Services'
+  url: https://www.berkspa.gov/getmedia/3b6ee6f8-7498-47d9-bf3c-ab7203d0517e/Summary-Report-5-19-2026.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Berks County May 19, 2026 General Primary ES&S Summary Results Report PDF (25 P.S. § 2837). No website terms of use found in the 2026-12-23 review. Contains only contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Berks County Office of Election Services'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.berkspa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.berkspa.gov/getmedia/3b6ee6f8-7498-47d9-bf3c-ab7203d0517e/Summary-Report-5-19-2026.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.berkspa.gov/robots.txt returns 200 with no Disallow directives. Emits deterministic ballot-listed Republican County Committee winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-chester-democratic-committee
+  kind: crawl_host
+  name: 'Chester County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Chester County Voter Services'
+  url: https://www.chesco.org/DocumentCenter/View/85012/CHESTER_2026-PRIMARY_OFFICIAL-SUMMARY-RESULTS
+  terms_url: https://www.chesco.org/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Chester County May 19, 2026 General Primary ES&S Summary Results Report PDF (25 P.S. § 2837; 230 of 230 precincts reporting). Copyright page reviewed 2026-12-23 contains standard CivicPlus notice with no restriction on public-record election results extraction. Zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Chester County Voter Services'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.chesco.org]
+  robots_decisions:
+    - {
+        url: 'https://www.chesco.org/DocumentCenter/View/85012/CHESTER_2026-PRIMARY_OFFICIAL-SUMMARY-RESULTS',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.chesco.org/robots.txt allows /DocumentCenter/ under User-agent *. Emits deterministic ballot-listed Democratic County Committee Member winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-chester-republican-committee
+  kind: crawl_host
+  name: 'Chester County Republican County Committee Elected May 19, 2026'
+  publisher: 'Chester County Voter Services'
+  url: https://www.chesco.org/DocumentCenter/View/85012/CHESTER_2026-PRIMARY_OFFICIAL-SUMMARY-RESULTS
+  terms_url: https://www.chesco.org/copyright
+  terms_read_on: 2026-12-23
+  basis: 'Official Chester County May 19, 2026 General Primary ES&S Summary Results Report PDF (25 P.S. § 2837; 230 of 230 precincts reporting). Copyright page reviewed 2026-12-23 contains standard CivicPlus notice with no restriction on public-record election results extraction. Zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Chester County Voter Services'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.chesco.org]
+  robots_decisions:
+    - {
+        url: 'https://www.chesco.org/DocumentCenter/View/85012/CHESTER_2026-PRIMARY_OFFICIAL-SUMMARY-RESULTS',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.chesco.org/robots.txt allows /DocumentCenter/ under User-agent *. Emits deterministic ballot-listed Republican County Committee Member winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-northampton-democratic-committee
+  kind: crawl_host
+  name: 'Northampton County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Northampton County Elections Office'
+  url: https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/PE26%20Summary%20Results_2320.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Northampton County May 19, 2026 General Primary ES&S Summary Results Report PDF (25 P.S. § 2837; 155 of 155 precincts reporting). No website terms of use found in the 2026-12-23 review. Contains only contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Northampton County Elections Office'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.norcopa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/PE26%20Summary%20Results_2320.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.norcopa.gov/robots.txt allows all paths under User-agent *. Emits deterministic ballot-listed Democratic Committee Member winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-northampton-republican-committee
+  kind: crawl_host
+  name: 'Northampton County Republican County Committee Elected May 19, 2026'
+  publisher: 'Northampton County Elections Office'
+  url: https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/PE26%20Summary%20Results_2320.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Northampton County May 19, 2026 General Primary ES&S Summary Results Report PDF (25 P.S. § 2837; 155 of 155 precincts reporting). No website terms of use found in the 2026-12-23 review. Contains only contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Northampton County Elections Office'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.norcopa.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.norcopa.gov/corecode/uploads/document6/uploaded_pdfs/corecode/PE26%20Summary%20Results_2320.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.norcopa.gov/robots.txt allows all paths under User-agent *. Emits deterministic ballot-listed Republican Committee Persons winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-centre-democratic-committee
+  kind: crawl_host
+  name: 'Centre County Democratic County Committee Elected May 19, 2026'
+  publisher: 'Centre County Office of Elections'
+  url: https://centrecountypa.gov/DocumentCenter/View/43878/Election-Summary
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Centre County May 19, 2026 Gubernatorial Primary ES&S Summary Results Report PDF (25 P.S. § 2837; 87 of 87 precincts reporting). No website terms of use found in the 2026-12-23 review. Contains only contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Centre County Office of Elections'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [centrecountypa.gov]
+  robots_decisions:
+    - {
+        url: 'https://centrecountypa.gov/DocumentCenter/View/43878/Election-Summary',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: centrecountypa.gov/robots.txt allows /DocumentCenter/ under User-agent *. Emits deterministic ballot-listed Democratic County Committee Precinct Person winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-ocean-democratic-committee
+  kind: crawl_host
+  name: 'Ocean County Official Democratic County Committee List (2026-2030)'
+  publisher: 'Ocean County Clerk'
+  url: https://co.ocean.nj.us/WebContentFiles/71b61b7e-dd73-4f0c-8071-3845443018a9.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official 2026-2030 Ocean County Clerk Democratic County Committee PDF (N.J.S.A. 19:5-3, updated 2026-10-22). No website terms of use found in the 2026-12-23 review. Reads only municipality, election district, sitting member name, and selection code; drops street address, city, state, and ZIP columns by coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Ocean County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [co.ocean.nj.us]
+  robots_decisions:
+    - {
+        url: 'https://co.ocean.nj.us/WebContentFiles/71b61b7e-dd73-4f0c-8071-3845443018a9.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: co.ocean.nj.us/robots.txt disallows only /RCERoomBookingForm and allows /WebContentFiles/. Drops all residential address columns before row construction and skips Vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-ocean-republican-committee
+  kind: crawl_host
+  name: 'Ocean County Official Republican County Committee List (2026-2030)'
+  publisher: 'Ocean County Clerk'
+  url: https://co.ocean.nj.us/WebContentFiles/28e41854-5e5c-4962-92b3-04f62c19fa8e.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official 2026-2030 Ocean County Clerk Republican County Committee PDF (N.J.S.A. 19:5-3, updated 2026-10-02). No website terms of use found in the 2026-12-23 review. Reads only municipality, election district, sitting member name, and selection code; drops street address, city, state, and ZIP columns by coordinate at parse time.'
+  licence_spdx: null
+  attribution: 'Ocean County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [co.ocean.nj.us]
+  robots_decisions:
+    - {
+        url: 'https://co.ocean.nj.us/WebContentFiles/28e41854-5e5c-4962-92b3-04f62c19fa8e.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: co.ocean.nj.us/robots.txt disallows only /RCERoomBookingForm and allows /WebContentFiles/. Drops all residential address columns before row construction and skips Vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-bay-democratic-delegates
+  kind: crawl_host
+  name: 'Bay County Democratic Precinct Delegates Elected August 4, 2026'
+  publisher: 'Bay County Clerk'
+  url: https://www.baycountymi.gov/Documents/Departments/Clerk/Elections/Election%20Results/August%204,%202026%20Primary%20Summary%20Official.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Bay County Clerk August 4, 2026 Primary Election ES&S Summary Results Report PDF (MCL 168.623a, 2026-2028 term). No website terms of use found in the 2026-12-23 review. Contains only precinct delegate contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Bay County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.baycountymi.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.baycountymi.gov/Documents/Departments/Clerk/Elections/Election%20Results/August%204,%202026%20Primary%20Summary%20Official.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.baycountymi.gov/robots.txt returns 200 with no Disallow directives. Emits deterministic ballot-listed Democratic Precinct Delegate winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-bay-republican-delegates
+  kind: crawl_host
+  name: 'Bay County Republican Precinct Delegates Elected August 4, 2026'
+  publisher: 'Bay County Clerk'
+  url: https://www.baycountymi.gov/Documents/Departments/Clerk/Elections/Election%20Results/August%204,%202026%20Primary%20Summary%20Official.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Bay County Clerk August 4, 2026 Primary Election ES&S Summary Results Report PDF (MCL 168.623a, 2026-2028 term). No website terms of use found in the 2026-12-23 review. Contains only precinct delegate contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Bay County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.baycountymi.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.baycountymi.gov/Documents/Departments/Clerk/Elections/Election%20Results/August%204,%202026%20Primary%20Summary%20Official.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.baycountymi.gov/robots.txt returns 200 with no Disallow directives. Emits deterministic ballot-listed Republican Precinct Delegate winners strictly outvoting cutoff ties and all write-in totals.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-williamson-democratic-committeepersons
+  kind: crawl_host
+  name: 'Williamson County Democratic Precinct Committeepersons Elected March 17, 2026'
+  publisher: 'Williamson County Clerk'
+  url: https://www.williamsoncountyil.gov/wp-content/uploads/2026/11/NUMBER-KEY-CANVASS-002.txt
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Williamson County Clerk March 17, 2026 General Primary EL52 Numbered Key Canvass text report (10 ILCS 5/7-8(b), 2026-2028 term). No website terms of use found in the 2026-12-23 review. Contains only contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Williamson County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.williamsoncountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.williamsoncountyil.gov/wp-content/uploads/2026/11/NUMBER-KEY-CANVASS-002.txt',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.williamsoncountyil.gov/robots.txt allows all paths under User-agent *. Emits deterministic Democratic Precinct Committeeperson winners strictly outvoting ties and write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-williamson-republican-committeepersons
+  kind: crawl_host
+  name: 'Williamson County Republican Precinct Committeepersons Elected March 17, 2026'
+  publisher: 'Williamson County Clerk'
+  url: https://www.williamsoncountyil.gov/wp-content/uploads/2026/11/NUMBER-KEY-CANVASS-002.txt
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Williamson County Clerk March 17, 2026 General Primary EL52 Numbered Key Canvass text report (10 ILCS 5/7-8(b), 2026-2028 term). No website terms of use found in the 2026-12-23 review. Contains only contest labels, candidate ballot names, and vote totals with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Williamson County Clerk'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.williamsoncountyil.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.williamsoncountyil.gov/wp-content/uploads/2026/11/NUMBER-KEY-CANVASS-002.txt',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.williamsoncountyil.gov/robots.txt allows all paths under User-agent *. Emits deterministic Republican Precinct Committeeperson winners strictly outvoting ties and write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-tazewell-democratic-committeepersons
+  kind: crawl_host
+  name: 'Tazewell County Democratic Precinct Committeepersons Elected March 17, 2026'
+  publisher: 'Tazewell County Clerk & Recorder of Deeds'
+  url: https://tazewell-il.gov/wp-content/uploads/2026/04/2026-GP-Finail-DEM-PC.pdf
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Tazewell County Clerk March 17, 2026 General Primary Final Results Democratic Precinct Committeeperson PDF (10 ILCS 5/7-8(b), 2026-2028 term, 82 of 82 precincts reporting). No website terms of use found in the 2026-12-23 review. Zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Tazewell County Clerk & Recorder of Deeds'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [tazewell-il.gov]
+  robots_decisions:
+    - {
+        url: 'https://tazewell-il.gov/wp-content/uploads/2026/04/2026-GP-Finail-DEM-PC.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: tazewell-il.gov/robots.txt allows all paths under User-agent *. Emits deterministic Democratic Precinct Committeeperson winners strictly outvoting ties and write-ins.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-diego-democratic-central-committee
+  kind: crawl_host
+  name: 'Public Ballot Members — San Diego County Democratic Central Committee'
+  publisher: 'San Diego County Democratic Party'
+  url: https://www.sddemocrats.org/cc.html
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official county party central committee roster of sitting voter-elected Public Ballot Members across Assembly Districts 74-80 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-23 review. Published page contains only Assembly District headings and member names with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'San Diego County Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.sddemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sddemocrats.org/cc.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.sddemocrats.org/robots.txt allows /cc.html under User-agent *. Emits only Public Ballot Members across ADs 74-80 and omits Ex Officio, Designated, Lifetime, Standing Committee, and Vacant rows.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-san-mateo-democratic-central-committee
+  kind: crawl_host
+  name: 'Elected Members — San Mateo County Democratic Central Committee'
+  publisher: 'San Mateo County Democratic Party'
+  url: https://www.smcdems.org/members
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official county party central committee roster of sitting voter-elected members across Supervisorial Districts 1-5 (Cal. Elec. Code § 7200 et seq.). No website terms of use found in the 2026-12-23 review. Published table contains only district headings, member names, and city labels with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'San Mateo County Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.smcdems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.smcdems.org/members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.smcdems.org/robots.txt allows /members under User-agent *. Reads only Elected Members table columns paired with Supervisorial District headings and strips city suffixes at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-wam-municipal
+  kind: crawl_host
+  name: 'Wyoming Association of Municipalities 2026 Municipal Directory'
+  publisher: 'Wyoming Association of Municipalities'
+  url: https://wyomuni.org/wp-content/uploads/2026/03/WAM-Directory-2026-rev.3.19.26.pdf
+  terms_url: https://wyomuni.org/disclaimer-page/
+  terms_read_on: 2026-12-23
+  basis: 'Official 2026 Wyoming Association of Municipalities directory PDF covering Wyoming cities and towns with sitting elected Mayors, Councilmembers, term end years, forms of government, meeting schedules, and official municipal websites. Reviewed disclaimer contains no restriction on automated reading or noncommercial civic reuse.'
+  licence_spdx: null
+  attribution: 'Wyoming Association of Municipalities'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WY
+  hosts: [wyomuni.org]
+  robots_decisions:
+    - {
+        url: 'https://wyomuni.org/wp-content/uploads/2026/03/WAM-Directory-2026-rev.3.19.26.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: wyomuni.org/robots.txt disallows only /wp-json/ and /?rest_route= and allows /wp-content/uploads/. Extracts only the Elected Officials table per municipality and skips appointed Key Personnel and all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-idals-swcd-commissioners
+  kind: crawl_host
+  name: 'Iowa Department of Agriculture and Land Stewardship SWCD Commissioners'
+  publisher: 'Iowa Department of Agriculture and Land Stewardship'
+  url: https://costshare.iowaagriculture.gov/districts
+  terms_url: https://www.iowa.gov/policies
+  terms_read_on: 2026-12-23
+  basis: 'Official Iowa Department of Agriculture and Land Stewardship portal publishing sitting nonpartisan elected Soil and Water Conservation District Commissioners (Iowa Code § 161A.5) across all 100 Iowa SWCDs. State of Iowa policies contain no restriction on automated reading for noncommercial civic use.'
+  licence_spdx: null
+  attribution: 'Iowa Department of Agriculture and Land Stewardship'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IA
+  hosts: [costshare.iowaagriculture.gov]
+  robots_decisions:
+    - {
+        url: 'https://costshare.iowaagriculture.gov/districts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: costshare.iowaagriculture.gov/robots.txt disallows only /ecommerce, /accounts/, and /gdpr. Reads only the Commissioners table (First Name, Last Name, Job Title) on each district page and ignores Staff tables and all contact info.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-aac-county-officers
+  kind: crawl_host
+  name: 'Association of Arkansas Counties Elected County Row Officers'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/county-search/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Association of Arkansas Counties directory of sitting elected constitutional county row officers (Sheriff, County Clerk, Treasurer, Tax Collector, Assessor, Coroner) across all 75 Arkansas counties. No website terms of use found in the 2026-12-23 review.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AR
+  hosts: [www.arcounties.org]
+  robots_decisions:
+    - {
+        url: 'https://www.arcounties.org/county-search/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.arcounties.org/counties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.arcounties.org/robots.txt disallows only /scripts. Complements ar.ts by reading the six elected county row offices omitted from arcourts.gov while discarding all phone, fax, and address lines at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-macdc-drain-commissioners
+  kind: crawl_host
+  name: 'Michigan Association of County Drain Commissioners Directory'
+  publisher: 'Michigan Association of County Drain Commissioners'
+  url: https://macdc.us/members/contact-your-drain-commissioner/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official statewide association directory of sitting elected Michigan County Drain Commissioners and Water Resources Commissioners (MCL 280.21). No website terms of use found in the 2026-12-23 review.'
+  licence_spdx: null
+  attribution: 'Michigan Association of County Drain Commissioners'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [macdc.us]
+  robots_decisions:
+    - {
+        url: 'https://macdc.us/members/contact-your-drain-commissioner/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: macdc.us/robots.txt disallows only /wp-admin/. Reads only county name and Drain Commissioner name from embedded Mapplic JSON and skips appointed Road Commission entries and all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-district-judges
+  kind: crawl_host
+  name: 'Arkansas Judiciary State District Court Judges Directory'
+  publisher: 'Arkansas Judiciary'
+  url: https://www.arcourts.gov/directories/district-courts
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Arkansas Judiciary directory of sitting nonpartisan elected State District Court Judges queried by numbered judicial district. Public state court directory with no restrictive terms found in the 2026-12-23 review.'
+  licence_spdx: null
+  attribution: 'Arkansas Judiciary'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AR
+  hosts: [www.arcourts.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.arcourts.gov/directories/district-courts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.arcourts.gov/robots.txt allows /directories/district-courts. Reads only District Judge rows and skips clerks, multi-subdivision districts, and all address/phone/fax columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-appellate-judges
+  kind: crawl_host
+  name: 'Missouri Judicial Branch Supreme Court and Court of Appeals Judges'
+  publisher: 'Supreme Court of Missouri'
+  url: https://www.courts.mo.gov/page.jsp?id=133
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Missouri Judicial Branch directories of sitting retention-elected Supreme Court of Missouri and Missouri Court of Appeals (Eastern, Southern, and Western District) judges (Mo. Const. art. V, § 25). Public state judiciary pages with no restrictive terms found in the 2026-12-23 review.'
+  licence_spdx: null
+  attribution: 'Supreme Court of Missouri'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MO
+  hosts: [www.courts.mo.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=133',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=134',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=212',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.courts.mo.gov/page.jsp?id=229',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.courts.mo.gov/robots.txt allows all four appellate judge pages. Reads only judge titles and names from official biography links with zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-11cir-judges
+  kind: crawl_host
+  name: 'Eleventh Judicial Circuit of Florida Judicial Directory (Miami-Dade County)'
+  publisher: 'Eleventh Judicial Circuit of Florida'
+  url: https://www.jud11.flcourts.org/About-the-Court/Judges/Judicial-Directory
+  terms_url: https://www.jud11.flcourts.org/Disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official Eleventh Judicial Circuit of Florida directory of sitting elected Circuit Judges (Judicial Circuit 11) and Miami-Dade County Court Judges. Public court disclaimer reviewed 2026-12-23 contains no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Eleventh Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.jud11.flcourts.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jud11.flcourts.org/About-the-Court/Judges/Judicial-Directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.jud11.flcourts.org/robots.txt returns 404 (unrestricted). Extracts only Circuit Judge and County Judge card names and division codes, skipping Senior/Magistrate entries and all contact info.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-9cir-judges
+  kind: crawl_host
+  name: 'Ninth Judicial Circuit of Florida Judges Directory (Orange & Osceola Counties)'
+  publisher: 'Ninth Judicial Circuit Court of Florida'
+  url: https://ninthcircuit.org/about/judges
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Ninth Judicial Circuit Court of Florida directory of sitting elected Circuit Judges (Judicial Circuit 9) and Orange County and Osceola County Court Judges. Public court website with no restrictive terms found in the 2026-12-23 review.'
+  licence_spdx: null
+  attribution: 'Ninth Judicial Circuit Court of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [ninthcircuit.org]
+  robots_decisions:
+    - {
+        url: 'https://ninthcircuit.org/about/judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: ninthcircuit.org/robots.txt allows /about/judges. Reads only .judge__name and .judge__type (Circuit, Orange County, Osceola County) and skips vacant division placeholders and all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-12cir-judges
+  kind: crawl_host
+  name: 'Twelfth Judicial Circuit of Florida Circuit Court Judges Directory'
+  publisher: 'Twelfth Judicial Circuit of Florida'
+  url: https://www.jud12.flcourts.org/About/Judges
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Twelfth Judicial Circuit of Florida directory of sitting elected Circuit Court Judges (DeSoto, Manatee, and Sarasota Counties). Public court website with no restrictive terms found in the 2026-12-23 review.'
+  licence_spdx: null
+  attribution: 'Twelfth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.jud12.flcourts.org]
+  robots_decisions:
+    - {
+        url: 'https://www.jud12.flcourts.org/About/Judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.jud12.flcourts.org/robots.txt allows /About/Judges. Emits only Circuit Court Judge cards and skips Magistrates, Hearing Officers, TBD entries, and all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-19cir-judges
+  kind: crawl_host
+  name: 'Nineteenth Judicial Circuit of Florida Judges Directory'
+  publisher: 'Nineteenth Judicial Circuit of Florida'
+  url: https://www.circuit19.org/judges
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Nineteenth Judicial Circuit of Florida directory of sitting elected Circuit Judges (Judicial Circuit 19) and County Court Judges for Indian River, Martin, Okeechobee, and St. Lucie Counties. Public court website with no restrictive terms found in the 2026-12-23 review.'
+  licence_spdx: null
+  attribution: 'Nineteenth Judicial Circuit of Florida'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [www.circuit19.org]
+  robots_decisions:
+    - {
+        url: 'https://www.circuit19.org/judges',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.circuit19.org/robots.txt disallows only /wp-admin/. Reads only judge headings and Circuit/County role and county tags; skips Magistrates, Hearing Officers, assistants, and emails.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-appellate-judges
+  kind: crawl_host
+  name: 'Judicial Branch of California Supreme Court and Courts of Appeal Justices'
+  publisher: 'Judicial Branch of California'
+  url: https://supreme.courts.ca.gov/about-court/justices-court
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-23
+  basis: 'Official Judicial Branch of California directories of sitting retention-elected Justices of the Supreme Court of California and all six California Courts of Appeal districts (Cal. Const. art. VI, § 16). Judicial Council of California terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Judicial Branch of California'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [supreme.courts.ca.gov, appellate.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://supreme.courts.ca.gov/about-court/justices-court',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://appellate.courts.ca.gov/district-courts/1dca/justices',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: supreme.courts.ca.gov and appellate.courts.ca.gov robots.txt allow all justices pages. Extracts only current sitting justices (stopping before Former Justices) with zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-oc-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Orange Judicial Officers Directory'
+  publisher: 'Superior Court of California, County of Orange'
+  url: https://www.occourts.org/general-information/judicial-officers
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-23
+  basis: 'Official Orange County Superior Court directory of sitting elected Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Orange'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.occourts.org]
+  robots_decisions:
+    - {
+        url: 'https://www.occourts.org/general-information/judicial-officers',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.occourts.org/robots.txt allows /general-information/judicial-officers. Reads only elected judge names and departments, skipping appointed Commissioners ((COMM.)) and phone columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-alameda-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Alameda Judicial Directory'
+  publisher: 'Superior Court of California, County of Alameda'
+  url: https://www.alameda.courts.ca.gov/general-information/judicial-directory-and-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-23
+  basis: 'Official Alameda County Superior Court Judicial Directory and Assignments PDF listing sitting elected Alameda County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Alameda'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.alameda.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.alameda.courts.ca.gov/general-information/judicial-directory-and-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.alameda.courts.ca.gov/robots.txt allows /general-information/ and /system/files/. Extracts only sitting judges from the Judicial Officer column and skips Commissioners (Comm.), unassigned departments, and all contact info.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-fresno-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Fresno Judicial Assignments'
+  publisher: 'Superior Court of California, County of Fresno'
+  url: https://www.fresno.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-23
+  basis: 'Official Fresno County Superior Court Judicial Assignments table listing sitting elected Fresno County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Fresno'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.fresno.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.fresno.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.fresno.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Skips Commissioners, Retired Judges, Pro Tems, Closed/Vacant rows, and phone columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-stanislaus-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Stanislaus Judicial Assignments'
+  publisher: 'Superior Court of California, County of Stanislaus'
+  url: https://www.stanislaus.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-23
+  basis: 'Official Stanislaus County Superior Court Judicial Assignments table listing sitting elected Stanislaus County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Stanislaus'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.stanislaus.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.stanislaus.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.stanislaus.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Reads only Dept and Judge columns with zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-monterey-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Monterey Judicial Assignments'
+  publisher: 'Superior Court of California, County of Monterey'
+  url: https://www.monterey.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-23
+  basis: 'Official Monterey County Superior Court Judicial Assignments table listing sitting elected Monterey County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Monterey'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.monterey.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.monterey.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.monterey.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Reads only Hon. judge lines and skips appointed Commissioners (Comm.) and all contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-marin-judges
+  kind: crawl_host
+  name: 'Superior Court of California, County of Marin Judicial Assignments'
+  publisher: 'Superior Court of California, County of Marin'
+  url: https://www.marin.courts.ca.gov/general-information/judicial-assignments
+  terms_url: https://www.courts.ca.gov/11529.htm
+  terms_read_on: 2026-12-23
+  basis: 'Official Marin County Superior Court Judicial Assignments table listing sitting elected Marin County Superior Court Judges (Cal. Const. art. VI, § 16(b)). California Judicial Branch terms reviewed 2026-12-23 contain no restriction on automated reading or civic reuse.'
+  licence_spdx: null
+  attribution: 'Superior Court of California, County of Marin'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: CA
+  hosts: [www.marin.courts.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.marin.courts.ca.gov/general-information/judicial-assignments',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.marin.courts.ca.gov/robots.txt allows /general-information/judicial-assignments. Reads only Judge rows and skips Traffic Referees, Commissioners, and phone columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-waco-officers
+  kind: crawl_host
+  name: 'Washington Association of County Officials (WACO) County Officers Directory'
+  publisher: 'Washington Association of County Officials'
+  url: https://countyofficials.org/m/directory
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting elected Washington county Assessors, Auditors, Clerks, Coroners, Prosecuting Attorneys, Sheriffs, and Treasurers across all 39 Washington counties (Wash. Const. art. XI, § 5). No terms of use page published on countyofficials.org as of 2026-12-23. Reads only officer name, canonical office title, and county department badge; discards phones and emails at parse.'
+  licence_spdx: null
+  attribution: 'Washington Association of County Officials'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [countyofficials.org]
+  robots_decisions:
+    - {
+        url: 'https://countyofficials.org/m/directory',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: countyofficials.org/robots.txt blocks only Baiduspider and Yandex; allows CitizenRunBot on /m/directory. Discards phone numbers and emails at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-ctat-treasurers
+  kind: crawl_host
+  name: "County Treasurers' Association of Texas (CTAT) Directory"
+  publisher: 'Denton County, Texas / County Treasurers Association of Texas'
+  url: https://apps.dentoncounty.gov/Website/trs/Directory.asp
+  terms_url: https://www.dentoncounty.gov/privacy
+  terms_read_on: 2026-12-23
+  basis: 'Official Denton County government web application publishing the statewide Texas County Treasurers directory (Tex. Const. art. XVI, § 44). Privacy policy reviewed 2026-12-23 governs visitor logs and states no restriction on automated reading or reuse. Reads only county name and sitting treasurer name; skips counties marked No Elected Treasurer.'
+  licence_spdx: null
+  attribution: 'Denton County, Texas'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TX
+  hosts: [apps.dentoncounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://apps.dentoncounty.gov/Website/trs/Directory.asp',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: apps.dentoncounty.gov/robots.txt blocks only Amazonbot; allows /Website/trs/Directory.asp. Contains no personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-pacourts-clerks
+  kind: crawl_host
+  name: 'Unified Judicial System of Pennsylvania: Prothonotaries, Clerks of Courts, and Registers of Wills'
+  publisher: 'Administrative Office of Pennsylvania Courts'
+  url: https://www.pacourts.us/courts/courts-of-common-pleas/prothonotaries
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Unified Judicial System of Pennsylvania county court officer directories covering Prothonotaries, Clerks of Courts, and Registers of Wills (16 Pa.C.S. § 14102). No site terms restricting automated reading or reuse found on 2026-12-23. Reads only county and sitting official name; drops courthouse addresses, phones, and faxes at parse.'
+  licence_spdx: null
+  attribution: 'Unified Judicial System of Pennsylvania'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.pacourts.us]
+  robots_decisions:
+    - {
+        url: 'https://www.pacourts.us/courts/courts-of-common-pleas/prothonotaries',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.pacourts.us/courts/courts-of-common-pleas/clerks-of-courts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+    - {
+        url: 'https://www.pacourts.us/courts/courts-of-common-pleas/registers-of-wills',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.pacourts.us/robots.txt returned 404 (all paths allowed). Maps each county officer to its exact 16 Pa.C.S. § 14102 county-class office title and excludes appointed home-rule directors.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mo-mcta-treasurers
+  kind: crawl_host
+  name: 'Missouri County Treasurers Association (MCTA) Directory'
+  publisher: 'Missouri County Treasurers Association'
+  url: https://www.motreasurers.org/directory/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting elected Missouri County Treasurers (RSMo § 54.010). No terms of use or privacy policy page found on www.motreasurers.org on 2026-12-23. Reads only county name and sitting treasurer name; contains no personal contact fields.'
+  licence_spdx: null
+  attribution: 'Missouri County Treasurers Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MO
+  hosts: [www.motreasurers.org]
+  robots_decisions:
+    - {
+        url: 'https://www.motreasurers.org/directory/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.motreasurers.org/robots.txt disallows only /wp-admin/ and allows /directory/. Contains no contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tn-ctas-circuit-clerks
+  kind: crawl_host
+  name: 'Tennessee CTAS Circuit Court Clerks Directory'
+  publisher: 'University of Tennessee County Technical Assistance Service'
+  url: https://www.ctas.tennessee.edu/circuit-court-clerks
+  terms_url: https://www.ctas.tennessee.edu/privacy-statement
+  terms_read_on: 2026-12-23
+  basis: 'Official public directory of sitting elected Tennessee Circuit Court Clerks across all 95 counties (Tenn. Const. art. VI, § 13). Privacy statement restricts only graphics reproduction and states no restriction on automated reading or reuse of public official listings.'
+  licence_spdx: null
+  attribution: 'University of Tennessee County Technical Assistance Service'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: TN
+  hosts: [www.ctas.tennessee.edu]
+  robots_decisions:
+    - {
+        url: 'https://www.ctas.tennessee.edu/circuit-court-clerks',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.ctas.tennessee.edu/robots.txt allows /circuit-court-clerks. Reads only county and official name columns; drops addresses, phones, and emails at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: in-acccind-clerks
+  kind: crawl_host
+  name: 'Association of Clerks of Circuit Courts of Indiana (ACCCIND) Directory'
+  publisher: 'Association of Clerks of Circuit Courts of Indiana'
+  url: https://acccind.org/indiana-clerks/
+  terms_url: https://acccind.org/terms-conditions/
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting elected Indiana Clerks of the Circuit Court across all 92 Indiana counties (Ind. Const. art. 6, § 2). Terms and conditions reviewed 2026-12-23 contain no prohibition on automated reading or reuse. Reads only clerk name, county, and party; drops emails, phones, faxes, and addresses at parse.'
+  licence_spdx: null
+  attribution: 'Association of Clerks of Circuit Courts of Indiana'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IN
+  hosts: [acccind.org]
+  robots_decisions:
+    - {
+        url: 'https://acccind.org/indiana-clerks/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: acccind.org/robots.txt sets User-Agent: * with empty Disallow. Discards all emails, phones, faxes, and street addresses at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ne-judicial-district-clerks
+  kind: crawl_host
+  name: 'Nebraska Judicial Branch: Clerks of the District Court Directory'
+  publisher: 'Nebraska Judicial Branch'
+  url: https://nebraskajudicial.gov/directories/district-court-contacts
+  terms_url: https://www.nebraska.gov/privacypol.html
+  terms_read_on: 2026-12-23
+  basis: 'Official Nebraska Judicial Branch directory of Clerks of the District Court across Nebraska counties (Neb. Rev. Stat. § 32-524). Reads only clerk name and county columns; addresses, phones, faxes, and emails are discarded at parse.'
+  licence_spdx: null
+  attribution: 'Nebraska Judicial Branch'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NE
+  hosts: [nebraskajudicial.gov]
+  robots_decisions:
+    - {
+        url: 'https://nebraskajudicial.gov/directories/district-court-contacts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: nebraskajudicial.gov/robots.txt allows /directories/district-court-contacts. Excludes interim clerks and discards all contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-caaok-assessors
+  kind: crawl_host
+  name: 'County Assessor Association of Oklahoma (CAAOK) Current Assessors Directory'
+  publisher: 'County Assessor Association of Oklahoma'
+  url: https://caaok.org/current-assessors/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting elected County Assessors across all 77 Oklahoma counties (Okla. Const. art. XVII, § 2; 19 O.S. § 131). No terms of use or privacy policy page found on caaok.org on 2026-12-23. Reads only county and assessor name columns; addresses, emails, and phones are dropped at parse.'
+  licence_spdx: null
+  attribution: 'County Assessor Association of Oklahoma'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OK
+  hosts: [caaok.org]
+  robots_decisions:
+    - {
+        url: 'https://caaok.org/current-assessors/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: caaok.org/robots.txt disallows only /wp-admin/ and allows /current-assessors/. Discards all addresses, emails, and phone numbers at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-ctao-treasurers
+  kind: crawl_host
+  name: 'County Treasurers Association of Oklahoma (CTAO) Directory'
+  publisher: 'County Treasurers Association of Oklahoma'
+  url: https://okctao.com/index.php/treasurers-by-county-alphabetical/
+  terms_url: https://okctao.com/index.php/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Public alphabetical table of sitting elected County Treasurers across all 77 Oklahoma counties (Okla. Const. art. XVII, § 2; 19 O.S. § 131). Privacy policy reviewed 2026-12-23 governs visitor cookies and states no restriction on automated reading or reuse. Contains only treasurer name and county columns.'
+  licence_spdx: null
+  attribution: 'County Treasurers Association of Oklahoma'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OK
+  hosts: [okctao.com]
+  robots_decisions:
+    - {
+        url: 'https://okctao.com/index.php/treasurers-by-county-alphabetical/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: okctao.com/robots.txt disallows only /wp-admin/ and allows /index.php/treasurers-by-county-alphabetical/. Contains zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-laa-assessors
+  kind: crawl_host
+  name: "Louisiana Assessors' Association (LAA) Parish Assessors Directory"
+  publisher: "Louisiana Assessors' Association"
+  url: https://www.louisianaassessors.org/about-assessors/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Public directory of sitting elected Parish Assessors across Louisiana parishes (La. Const. art. VII, § 24). No terms of use page found on www.louisianaassessors.org on 2026-12-23. Reads only parish headings and assessor names; discards addresses, P.O. boxes, phones, faxes, emails, and deputy lines at parse.'
+  licence_spdx: null
+  attribution: "Louisiana Assessors' Association"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: LA
+  hosts: [www.louisianaassessors.org]
+  robots_decisions:
+    - {
+        url: 'https://www.louisianaassessors.org/about-assessors/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.louisianaassessors.org/robots.txt sets User-agent: * with empty Disallow. Discards all contact details and chief deputy lines at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-cpc-solicitors
+  kind: crawl_host
+  name: 'South Carolina Commission on Prosecution Coordination Circuit Solicitors Directory'
+  publisher: 'South Carolina Commission on Prosecution Coordination'
+  url: https://scprosecutors.sc.gov/circuitsolicitors
+  terms_url: https://scprosecutors.sc.gov/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official directory of all 16 sitting elected South Carolina Circuit Solicitors covering all 46 counties (S.C. Const. art. V, § 24; S.C. Code § 1-7-310). Privacy policy reviewed 2026-12-23 bars commercial solicitation using personal data and places no restriction on reading public officeholder rosters.'
+  licence_spdx: null
+  attribution: 'South Carolina Commission on Prosecution Coordination'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: SC
+  hosts: [scprosecutors.sc.gov]
+  robots_decisions:
+    - {
+        url: 'https://scprosecutors.sc.gov/circuitsolicitors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: scprosecutors.sc.gov/robots.txt returned 404 (all paths allowed). Reads only circuit headings and sitting solicitor names with zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-oakland-commission
+  kind: crawl_host
+  name: 'Oakland County Board of Commissioners Roster'
+  publisher: 'Oakland County, Michigan'
+  url: https://www.oaklandcountymi.gov/government/board-of-commissioners/commissioners
+  terms_url: https://www.oaklandcountymi.gov/government/terms-of-use
+  terms_read_on: 2026-12-23
+  basis: 'Official Oakland County government directory of all 19 sitting elected county commissioners (MCL § 46.401). Oakland County Open Data Terms of Use expressly permit retrieving, copying, and reusing published public records for any lawful purpose.'
+  licence_spdx: null
+  attribution: 'Oakland County, Michigan'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.oaklandcountymi.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.oaklandcountymi.gov/government/board-of-commissioners/commissioners',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.oaklandcountymi.gov/robots.txt allows /government/board-of-commissioners/commissioners. Contains zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-erie-legislature
+  kind: crawl_host
+  name: 'Erie County Legislature Roster'
+  publisher: 'Erie County, New York'
+  url: https://www4.erie.gov/legislature/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official Erie County Legislature roster of all 11 sitting elected county legislators by district. No terms of use page found on www4.erie.gov on 2026-12-23. Reads only legislator name and district number; contains no personal contact fields.'
+  licence_spdx: null
+  attribution: 'Erie County, New York'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NY
+  hosts: [www4.erie.gov]
+  robots_decisions:
+    - {
+        url: 'https://www4.erie.gov/legislature/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www4.erie.gov/robots.txt allows /legislature/. Contains zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-princegeorges-council
+  kind: crawl_host
+  name: "Prince George's County Council Roster"
+  publisher: "Prince George's County Council, Maryland"
+  url: https://pgccouncil.us/27/The-Council
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: "Official Prince George's County Council roster of sitting elected district and at-large councilmembers. No terms of use page found on pgccouncil.us on 2026-12-23. Reads only councilmember names, leadership roles, and district/at-large seats."
+  licence_spdx: null
+  attribution: "Prince George's County Council, Maryland"
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MD
+  hosts: [pgccouncil.us]
+  robots_decisions:
+    - {
+        url: 'https://pgccouncil.us/27/The-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: pgccouncil.us/robots.txt blocks only Baiduspider and Yandex; allows /27/The-Council. Contains zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-detroit-council
+  kind: crawl_host
+  name: 'Detroit City Council Roster'
+  publisher: 'City of Detroit, Michigan'
+  url: https://detroitmi.gov/government/city-council
+  terms_url: https://detroitmi.gov/privacy
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Detroit roster of all 9 sitting elected Detroit City Council members (Detroit City Charter § 3-107). Privacy statement reviewed 2026-12-23 governs visitor logs and places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'City of Detroit, Michigan'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [detroitmi.gov]
+  robots_decisions:
+    - {
+        url: 'https://detroitmi.gov/government/city-council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: detroitmi.gov/robots.txt allows /government/city-council. Reads only member names, districts/at-large seats, and President/President Pro Tem roles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-king-council
+  kind: crawl_host
+  name: 'Metropolitan King County Council Roster'
+  publisher: 'King County, Washington'
+  url: https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts
+  terms_url: https://kingcounty.gov/en/shared-topics/about-king-county/website/terms-of-use
+  terms_read_on: 2026-12-23
+  basis: 'Official King County government directory of all 9 sitting elected Metropolitan King County Councilmembers with current term dates. Terms of Use reviewed 2026-12-23 cite the Washington Public Records Act and place no restriction on reading public officeholder rosters.'
+  licence_spdx: null
+  attribution: 'King County, Washington'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [kingcounty.gov]
+  robots_decisions:
+    - {
+        url: 'https://kingcounty.gov/en/dept/council/governance-leadership/county-council/councilmembers-districts',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: kingcounty.gov/robots.txt allows /en/dept/council/governance-leadership/county-council/councilmembers-districts. Discards phone numbers and emails at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-loudoun-supervisors
+  kind: crawl_host
+  name: 'Loudoun County Board of Supervisors Roster'
+  publisher: 'Loudoun County, Virginia'
+  url: https://www.loudoun.gov/86/Board-of-Supervisors
+  terms_url: https://www.loudoun.gov/904/Privacy-Practices-Security-Policy
+  terms_read_on: 2026-12-23
+  basis: 'Official Loudoun County government roster of all 9 sitting elected Board of Supervisors members (Va. Code § 15.2-1400). Privacy policy reviewed 2026-12-23 governs visitor logs and places no restriction on automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Loudoun County, Virginia'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: VA
+  hosts: [www.loudoun.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.loudoun.gov/86/Board-of-Supervisors',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.loudoun.gov/robots.txt blocks only Baiduspider and Yandex; allows /86/Board-of-Supervisors. Contains zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-mesa-council
+  kind: crawl_host
+  name: 'Mesa Mayor and City Council Roster'
+  publisher: 'City of Mesa, Arizona'
+  url: https://www.mesaaz.gov/Government/Mayor-City-Council
+  terms_url: https://www.mesaaz.gov/Government/ADA-Policies-Disclaimer
+  terms_read_on: 2026-12-23
+  basis: 'Official City of Mesa government roster of the sitting elected Mayor and all 6 City Councilmembers by district. Disclaimer reviewed 2026-12-23 places no restriction on automated reading or reuse of public official rosters.'
+  licence_spdx: null
+  attribution: 'City of Mesa, Arizona'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: AZ
+  hosts: [www.mesaaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.mesaaz.gov/Government/Mayor-City-Council',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.mesaaz.gov/robots.txt allows /Government/Mayor-City-Council. Contains zero personal contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

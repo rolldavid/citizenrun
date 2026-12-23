@@ -67,6 +67,10 @@ describe('parseWaJurisdiction & parseWaSeat', () => {
       name: 'Mapleton SD 403',
       kind: 'school_district',
     });
+    expect(parseWaJurisdiction('MAPLETON PUBLIC SCHOOLS', ['school_district'])).toEqual({
+      name: 'Mapleton Public Schools',
+      kind: 'school_district',
+    });
     expect(parseWaJurisdiction('PORT OF CEDAR BAY', ['special_district'])).toEqual({
       name: 'Port of Cedar Bay',
       kind: 'special_district',
@@ -79,6 +83,12 @@ describe('parseWaJurisdiction & parseWaSeat', () => {
     expect(parseWaSeat('City Council Member Pos. 2')).toBe('Position 2');
     expect(parseWaSeat('Commissioner District No. 2')).toBe('District 2');
     expect(parseWaSeat('Commissioner Dist. 03')).toBe('District 3');
+    expect(parseWaSeat('Subdistrict 2')).toBe('District 2');
+    expect(parseWaSeat('Sub-District 03')).toBe('District 3');
+    expect(parseWaSeat('Commissioner 2')).toBe('Position 2');
+    expect(parseWaSeat('School Director 4')).toBe('Position 4');
+    expect(parseWaSeat('03')).toBe('Position 3');
+    expect(parseWaSeat('0')).toBeNull();
     expect(parseWaSeat('Council Member Seat A')).toBe('Seat A');
     expect(parseWaSeat('Council Member At-Large')).toBe('At Large');
     expect(parseWaSeat('')).toBeNull();

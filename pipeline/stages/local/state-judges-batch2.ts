@@ -2,12 +2,25 @@
 // onto their exact non-placeholder judicial offices in `s09-local`.
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import { z } from 'zod';
+import { AR_DISTRICT_JUDGES } from '../../sources/state-local-rosters/ar-district-judges.ts';
 import { AZ_APPELLATE_JUDGES } from '../../sources/state-local-rosters/az-appellate-judges.ts';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { CA_ALAMEDA_JUDGES } from '../../sources/state-local-rosters/ca-alameda-judges.ts';
+import { CA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ca-appellate-judges.ts';
+import { CA_FRESNO_JUDGES } from '../../sources/state-local-rosters/ca-fresno-judges.ts';
+import { CA_MARIN_JUDGES } from '../../sources/state-local-rosters/ca-marin-judges.ts';
+import { CA_MONTEREY_JUDGES } from '../../sources/state-local-rosters/ca-monterey-judges.ts';
+import { CA_OC_JUDGES } from '../../sources/state-local-rosters/ca-oc-judges.ts';
+import { CA_STANISLAUS_JUDGES } from '../../sources/state-local-rosters/ca-stanislaus-judges.ts';
+import { FL_11CIR_JUDGES } from '../../sources/state-local-rosters/fl-11cir-judges.ts';
+import { FL_12CIR_JUDGES } from '../../sources/state-local-rosters/fl-12cir-judges.ts';
+import { FL_19CIR_JUDGES } from '../../sources/state-local-rosters/fl-19cir-judges.ts';
+import { FL_9CIR_JUDGES } from '../../sources/state-local-rosters/fl-9cir-judges.ts';
 import { GA_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ga-appellate-judges.ts';
 import { ID_TRIAL_JUDGES } from '../../sources/state-local-rosters/id-trial-judges.ts';
 import { IL_SUPREME_COURT } from '../../sources/state-local-rosters/il-supreme-court.ts';
 import { KY_APPELLATE_JUDGES } from '../../sources/state-local-rosters/ky-appellate-judges.ts';
+import { MO_APPELLATE_JUDGES } from '../../sources/state-local-rosters/mo-appellate-judges.ts';
 import { MT_SUPREME_COURT } from '../../sources/state-local-rosters/mt-supreme-court.ts';
 import { OH_SUPREME_COURT } from '../../sources/state-local-rosters/oh-supreme-court.ts';
 import { OR_JUDGES } from '../../sources/state-local-rosters/or-judges.ts';
@@ -19,11 +32,23 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
 
 const BATCH2_KEYS_BY_STATE: Readonly<Record<string, readonly string[]>> = {
+  AR: [AR_DISTRICT_JUDGES.key],
   AZ: [AZ_APPELLATE_JUDGES.key, AZ_MARICOPA_JUDGES.key],
+  CA: [
+    CA_APPELLATE_JUDGES.key,
+    CA_OC_JUDGES.key,
+    CA_ALAMEDA_JUDGES.key,
+    CA_FRESNO_JUDGES.key,
+    CA_STANISLAUS_JUDGES.key,
+    CA_MONTEREY_JUDGES.key,
+    CA_MARIN_JUDGES.key,
+  ],
+  FL: [FL_11CIR_JUDGES.key, FL_9CIR_JUDGES.key, FL_12CIR_JUDGES.key, FL_19CIR_JUDGES.key],
   GA: [GA_APPELLATE_JUDGES.key],
   ID: [ID_TRIAL_JUDGES.key],
   IL: [IL_SUPREME_COURT.key],
   KY: [KY_APPELLATE_JUDGES.key],
+  MO: [MO_APPELLATE_JUDGES.key],
   MT: [MT_SUPREME_COURT.key],
   OH: [OH_SUPREME_COURT.key],
   OR: [OR_JUDGES.key],

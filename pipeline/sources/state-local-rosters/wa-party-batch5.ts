@@ -3,8 +3,10 @@
 // islandcountygop.net. Skips vacant seats and appointed precinct captains, and
 // strips all email addresses at parse time.
 import { nameKey } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import type { DirectoryHolder } from '../../stages/local/state.ts';
 import {
   cleanRows,
   countsOf,
@@ -28,6 +30,7 @@ export const ISLAND_GOP_PAGES = [
   'https://www.islandcountygop.net/copy-of-pco-for-100-s-1',
 ] as const;
 const UNIT_NAME = 'Island County Republican Party';
+const UNIT_KEY = 'party:WA:53029:republican';
 const ROLE_PREFIX = 'Precinct Committee Officer, Precinct ';
 const SEP = ' … ';
 
@@ -60,6 +63,43 @@ const NON_INCUMBENT =
 
 export function waBatch5Period(day: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/u.test(day) && day >= '2026-12-01' && day < '2028-12-01';
+}
+
+export function waBatch5Title(unitName: string, title: string, seat: string | null): string | null {
+  return unitName === UNIT_NAME && seat && /^\d{3}$/u.test(seat) && title === ROLE_PREFIX + seat
+    ? unitName + ' ' + title
+    : null;
+}
+
+export function waBatch5Unit(
+  row: DirectoryHolder,
+  units: readonly Pick<BJurisdiction, 'kind' | 'name' | 'source_key' | 'state'>[],
+  today: string,
+): string | null {
+  if (
+    row.directory !== DIRECTORY ||
+    row.unit_kind !== null ||
+    row.unit_name !== UNIT_NAME ||
+    row.roster_party !== 'republican' ||
+    row.term_start !== null ||
+    row.term_end !== null ||
+    !row.name ||
+    !row.seat ||
+    !/^\d{3}$/u.test(row.seat) ||
+    row.office_title !== ROLE_PREFIX + row.seat ||
+    row.source_url !== INDEX_URL ||
+    !waBatch5Period(today) ||
+    !waBatch5Period(row.read_on) ||
+    row.read_on > today ||
+    !(Date.parse(today) - Date.parse(row.read_on) <= 7 * 86_400_000)
+  )
+    return null;
+
+  const found = units.filter(
+    (u) =>
+      u.source_key === UNIT_KEY && u.kind === 'party' && u.state === 'WA' && u.name === UNIT_NAME,
+  );
+  return found.length === 1 ? UNIT_KEY : null;
 }
 
 function cleanText(raw: string): string {
