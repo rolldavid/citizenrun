@@ -221,11 +221,13 @@ jobs:
           cat > "$RUNNER_TEMP/maestro-run.sh" <<EOF
           #!/usr/bin/env bash
           set -euo pipefail
-          # The stack's map URLs name localhost; the app's API origin stays 10.0.2.2.
+          # The stack's map and upload URLs name localhost; the app's API origin stays 10.0.2.2.
           adb reverse tcp:8080 tcp:8080
           adb reverse tcp:8090 tcp:8090
+          adb reverse tcp:8333 tcp:8333
           args=(-e "APP_ID=\$(jq -r .variants.development.androidPackage brand.json)")
           args+=(-e "APP_SCHEME=\$(jq -r .variants.development.scheme brand.json)")
+          args+=(-e "HELPER_EMAIL=seed_user_17@example.test")
           args+=(-e "PUSH_CONFIGURED=${push}")
           facts=apps/mobile/e2e/.stack/seed-facts.json
           if [ -f "\$facts" ]; then
