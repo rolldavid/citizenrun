@@ -74,14 +74,14 @@ const STEM: ViewStyle = {
 
 /** What a pointer shows over each handle, before the box is turned. */
 const CURSOR = {
-  nw: 'nwse-resize',
-  se: 'nwse-resize',
-  ne: 'nesw-resize',
-  sw: 'nesw-resize',
-  w: 'ew-resize',
-  e: 'ew-resize',
-  turn: 'grab',
-} as const satisfies Readonly<Record<HandleName, string>>;
+  nw: { cursor: 'nwse-resize' },
+  se: { cursor: 'nwse-resize' },
+  ne: { cursor: 'nesw-resize' },
+  sw: { cursor: 'nesw-resize' },
+  w: { cursor: 'ew-resize' },
+  e: { cursor: 'ew-resize' },
+  turn: { cursor: 'grab' },
+} as Readonly<Record<HandleName, ViewStyle>>;
 
 function Knob({ name }: { name: HandleName }): JSX.Element {
   switch (name) {
@@ -136,7 +136,7 @@ function Handle({
     };
   }, [live, id, name, across, down, width, height, scale]);
   return (
-    <Animated.View style={[TARGET, { cursor: CURSOR[name] } as ViewStyle, at]} testID={testID}>
+    <Animated.View style={[TARGET, CURSOR[name], at]} testID={testID}>
       <Knob name={name} />
     </Animated.View>
   );
