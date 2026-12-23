@@ -49,6 +49,7 @@ export {
   messageReportIsAbout,
   readMessageForLegalHold,
   readReportContext,
+  reassignConversations,
   removeMessage,
   restoreMessage,
   selectExportMessages,

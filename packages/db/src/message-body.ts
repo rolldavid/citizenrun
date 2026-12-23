@@ -754,6 +754,41 @@ export async function trimHeldConversations(
   );
 }
 
+/** J-account.delete: hands the conversations one user is in to another user row: the member columns, the member row (its read marker, mute and clear time reset) and the messages sent. */
+export async function reassignConversations(
+  tx: Tx,
+  args: { conversationIds: readonly string[]; from: string; to: string },
+): Promise<void> {
+  if (args.conversationIds.length === 0) {
+    return;
+  }
+  const ids = idArray(args.conversationIds);
+  const { from, to } = args;
+  // The pair is stored in uuid order, so both columns are written again.
+  // index: conversations_pkey
+  await tx.execute(
+    sql`update conversations c
+        set user_a = least(n.other, ${to}::uuid), user_b = greatest(n.other, ${to}::uuid),
+            requested_by = case when c.requested_by = ${from}::uuid then ${to}::uuid
+                                else c.requested_by end
+        from (select id, case when user_a = ${from}::uuid then user_b else user_a end as other
+              from conversations
+              where id = any(${ids}) and ${from}::uuid in (user_a, user_b)) n
+        where c.id = n.id`,
+  );
+  // index: conversation_members_pkey
+  await tx.execute(
+    sql`update conversation_members
+        set user_id = ${to}::uuid, last_read_id = null, muted = false, cleared_at = null
+        where conversation_id = any(${ids}) and user_id = ${from}::uuid`,
+  );
+  // index: messages_thread
+  await tx.execute(
+    sql`update messages set sender_id = ${to}::uuid
+        where conversation_id = any(${ids}) and sender_id = ${from}::uuid`,
+  );
+}
+
 /** J-cleanup.retention rule N19: reports.context set null, context_cleared_at set, 90 days after decided_at. */
 export async function clearReportContexts(tx: Tx, args: { decidedBefore: Date }): Promise<number> {
   // At most 10,000 rows per call; the job calls it until it returns 0.

@@ -1,5 +1,6 @@
 import {
   messageReportIsAbout,
+  reassignConversations,
   selectReportedMessages,
   trimHeldConversations,
   users,
@@ -170,8 +171,7 @@ export function emptiedUser(): SQL {
     and not exists (select 1 from auth_identities ai where ai.user_id = u.id))`;
 }
 
-// Hands the kept rows from one user row to another. The members of a conversation are stored in
-// uuid order, so both columns are written again.
+// Hands the kept rows from one user row to another.
 async function reassign(tx: Tx, hold: ReportHold, from: string, to: string): Promise<void> {
   const kept = uuids([...hold.postIds, ...hold.emptiedPostIds]);
   // index: posts_pkey, comments_pkey, declarations_pkey
@@ -187,27 +187,7 @@ async function reassign(tx: Tx, hold: ReportHold, from: string, to: string): Pro
     sql`update declarations set user_id = ${to}::uuid
         where id = any(${uuids(hold.declarationIds)}) and user_id = ${from}::uuid`,
   );
-  const conversations = uuids(hold.conversationIds);
-  // index: conversations_pkey, conversation_members_pkey, messages_thread
-  await tx.execute(
-    sql`update conversations c
-        set user_a = least(n.other, ${to}::uuid), user_b = greatest(n.other, ${to}::uuid),
-            requested_by = case when c.requested_by = ${from}::uuid then ${to}::uuid
-                                else c.requested_by end
-        from (select id, case when user_a = ${from}::uuid then user_b else user_a end as other
-              from conversations
-              where id = any(${conversations}) and ${from}::uuid in (user_a, user_b)) n
-        where c.id = n.id`,
-  );
-  await tx.execute(
-    sql`update conversation_members
-        set user_id = ${to}::uuid, last_read_id = null, muted = false, cleared_at = null
-        where conversation_id = any(${conversations}) and user_id = ${from}::uuid`,
-  );
-  await tx.execute(
-    sql`update messages set sender_id = ${to}::uuid
-        where conversation_id = any(${conversations}) and sender_id = ${from}::uuid`,
-  );
+  await reassignConversations(tx, { conversationIds: hold.conversationIds, from, to });
 }
 
 // Cuts the kept rows down to what the hold names and takes them off every surface by their own
