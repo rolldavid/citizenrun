@@ -26,6 +26,9 @@ describe('the tile layer table', () => {
       'districts-county': { minzoom: 5, maxzoom: 12 },
       'districts-local': { minzoom: 8, maxzoom: 12 },
       mask: { minzoom: 3, maxzoom: 10 },
+      'districts-special': { minzoom: 9, maxzoom: 12 },
+      precincts: { minzoom: 12, maxzoom: 12 },
+      labels: { minzoom: 3, maxzoom: 13 },
     });
     expect(Object.keys(TILE_LAYER_ZOOMS).sort()).toEqual([...TILE_LAYERS].sort());
     expect(layerShowsZoom('districts-local', 7)).toBe(false);
