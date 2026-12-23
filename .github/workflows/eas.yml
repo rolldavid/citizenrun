@@ -46,6 +46,9 @@ jobs:
         env:
           PLATFORM: ${{ inputs.platform }}
         run: test "$PLATFORM" = android || { echo "closed-test builds Android only"; exit 1; }
+      - name: Production Android builds need the signing certificate on the API
+        if: "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (inputs.profile == 'production' && inputs.platform != 'ios')"
+        run: pnpm exec tsx scripts/release/android-certificate.ts
       - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9.0.2
         with:
           eas-version: 27.11.0
