@@ -19,7 +19,7 @@ We collect only what the service needs to work:
 
 - **Email address.** The address that comes with your sign-in method: the one you type for an email code, or the one Apple or Google shares when you sign in with them. Apple may give us a private relay address instead of your real one.
 - **Profile.** Your handle, name, bio, link and profile photo.
-- **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form.
+- **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
 - **Agreements.** Which versions of these documents you agreed to and when.
 - **Issue picks.** The issues you choose during sign-up, used to rank your feed.
@@ -68,9 +68,9 @@ These are the only outside parties that receive data from the service, what they
 - **Geoapify** receives the address text you type, to suggest addresses, with no identifier. The request comes from our server, so Geoapify does not see your network address. It generally keeps a request for up to 24 hours.
 - **The US Census Geocoder** receives an address you type, to find your districts, with no identifier.
 - **Anthropic** provides the AI model we use, for two jobs. First, it screens public captions, comments and bios that our keyword filter holds, that someone reports or that come from an account less than 7 days old, and smaller copies of some photos our automatic check is unsure about. A comment goes with the caption of the post it answers. We ask for no separate permission for this. No handle, user id, email or other identifier is attached, and direct messages are never sent. Second, our data jobs send it public records, with no information about any user: government web pages, documents, bills and meeting minutes; pages that officials, candidates and their campaigns publish; the votes, bills, official acts and statements on a person's public record; and the employer, occupation and organization names written in campaign finance filings, without the donor's name, address or amount. It extracts facts about offices, sorts donations by industry and summarizes public records. Anthropic deletes what we send, and its answers, within 30 days. It may keep content its safety systems flag for up to 2 years, and safety scores for up to 7 years. Its terms do not let it train its models on this content.
-- **The Expo push service**, **Apple's push service** and **Google's push service** deliver notifications to your device. They receive your push token and the notification text, including message previews unless you switch previews off.
+- **The Expo push service**, **Apple's push service** and **Google's push service** deliver notifications to your device. They receive your push token and the notification text, including message previews unless you switch previews off. When your phone registers for notifications, it also sends the Expo push service the app's id and a random identifier made for each install of the app, and that service sees your device's network address.
 - **Apple and Google sign-in** handle the sign-in itself when you choose them. If you sign in with Apple, we keep Apple's refresh token, encrypted, so that we can revoke it when you delete your account.
-- **Google's device backup**, on Android phones that support it, keeps a random sign-in key, encrypted, so that you stay signed in when you move to a new phone; the key carries no email, handle or account id, and we keep only its public half, until that session ends.
+- **Google's device backup**, on Android phones that support it, can keep a random sign-in key, encrypted, so that you stay signed in when you move to a new phone. The key carries no email, handle or account id. We accept a new key only in the first 24 hours of a session. We keep only its public half, until the session that made it ends. After that the key no longer works.
 - **OpenFreeMap**, through **Cloudflare**, serves the map. Your device fetches the map directly, so they receive your device's network address and the map area you view. OpenFreeMap's normal logs hold neither; a failed request may be logged with both. It deletes these logs after 7 days, and keeps logs of an incident for at most 30 days.
 - **Expo's update service** hears from your phone when the app checks for an update. It receives your device's network address, platform and app version, a random identifier made for each install of the app, the ids of the update in use and of the one built into the app and, after a crash, up to 1,024 characters of the last error. Expo keeps this for the period Expo's terms set.
 - **GitHub** runs our open-source code and data jobs. It receives pseudonymous files for training the models that rank feeds and searches, searches that were typed at least five times, and exports of reports about wrong data, all without a user id. Its machines also process the public filings we read.
@@ -91,7 +91,7 @@ Search engines index our pages about offices, officials, candidates, political c
 
 ## How long we keep data
 
-Our cleanup runs every hour for some kinds of data and every night for the rest, so something can stay for up to 2 days after its period ends. "Until deletion" means until you delete your account.
+Our cleanup runs every hour for some kinds of data and every night for the rest, so something can stay for up to 2 days after its period ends. The public files our data jobs use are cleaned up once a week, so they can stay for up to 8 days after theirs. "Until deletion" means until you delete your account.
 
 ### Your account
 
@@ -100,6 +100,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Sign-in methods: until deletion.
 - Apple's refresh token: until deletion, or until Apple tells us it has ended.
 - Session tokens: 90 days after you last use them, and never longer than 1 year.
+- The public half of an Android sign-in key: until the session that made it ends.
 - Sign-in codes and other one-time sign-in tokens: 1 day.
 - Age record: until deletion.
 - Agreements: until deletion.
@@ -107,7 +108,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Private calendar feed address: until you change it or switch off the feed.
 - Push tokens and time zone: 180 days after we last saw the phone. Delivery receipts: 48 hours.
 - Suspension status and reason: until deletion.
-- Keyed hashes of a suspended identity: permanently, or 1 year for an account closed because its owner was under 18.
+- Keyed hashes of a suspended identity: permanently, or 1 year for an account closed because its owner was under 18. Those of an account deleted while under a legal hold: permanently.
 - Keyed hash of a deleted account's handle: 90 days.
 
 ### Your choices and activity
@@ -172,15 +173,17 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Training files: rewritten every week, with no user id.
 - Trained models: permanently. They hold no user data.
 - The register of models: permanently. A retired model's file is cleared from it after 90 days.
-- Candidate lists as officials published them: 400 days, in storage that only our own jobs can read. They can hold a candidate's home address, which we never show.
+- Candidate lists as officials published them: 400 days for the copies our data jobs download. Lists we saved by hand, and some we collected through a web browser, stay permanently. All of them are in private storage. They can hold a candidate's home address, which we never show.
 - Answers you choose to give about an election's outcome: kept only as totals, permanently.
 - Reports about a wrong vote, amount or label: 1 year after the decision.
 - Items hidden during a dispute, and corrections we apply: 1 year after they end.
 - Replies on a claimed candidate page: until you delete them, the claim ends, or deletion.
 - The list of places where voting records are switched on: permanently. It holds no user data.
 - If we email officials or committees about their record, the log of those notices: permanently. The addresses: 90 days.
-- Raw campaign finance filings, which name donors: at most 7 days. The transactions behind a figure we show stay in private storage while that figure is in use, and saved committee pages for 400 days after we last relied on them.
-- On your device: your sign-in session (a cookie on the web), your theme, notices you dismissed, text you have written and not yet posted or sent (up to 30 days) and, on phones, form details you asked the app to remember. Logging out clears all of these but the theme and the dismissed notices.
+- Original federal campaign finance filings, which name donors: until the job that reads them ends. One that a stopped job leaves behind is deleted after 7 days, unless it still has to be read.
+- Files that public agencies publish in bulk, some of which name donors, such as state campaign finance records: the two newest copies of each file, in private storage. A file for a past year is no longer replaced, so its last copies stay permanently. So do files we saved by hand, and some we collected through a web browser.
+- The transactions behind a federal campaign finance figure we show: in private storage while that figure is in use. Saved committee pages: 400 days after we last relied on them. Working files made from state records, without individual donors' names, can stay permanently.
+- On your device: your sign-in session (a cookie on the web), your theme, notices you dismissed, text you have written and not yet posted or sent (up to 30 days), on phones the form details you asked the app to remember, and on Android the sign-in key for a new phone. Logging out clears all of these but the theme and the dismissed notices.
 
 ## Deleting your account
 
@@ -190,11 +193,11 @@ A few things are kept after deletion:
 
 - Material under a legal hold, until the hold ends.
 - Reports you made, with your account unlinked from them.
-- Content of yours that is under an open report, until the report is decided, and for at most 30 days. The rest of your account does not wait for it.
+- Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
 - If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
 - Copies of messages taken when a conversation was reported, until 90 days after the report is decided.
 - Moderation records of decisions about your content or your account.
-- Keyed hashes of the identity of a suspended account, so it cannot sign up again.
+- Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
 - When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
@@ -205,7 +208,7 @@ You can export your data in settings, once a day. The export holds your profile,
 
 ## Adults only
 
-{{appName}} is for people aged 18 and over. When you sign up in the phone app, we check the age signal from your device's app store. Where the store gives no signal, and on the web, we record that no check was made. We never ask for your date of birth. If we learn that an account belongs to someone under 18, we suspend it and delete it. If the person is under 13, we delete the account promptly.
+{{appName}} is for people aged 18 and over. When you sign up in the phone app, we check the age signal from your device's app store. Where the store gives no signal, and on the web, we record that no check was made. We never ask for your date of birth. If we learn that an account belongs to someone under 18, we suspend it and delete it. If the person is under 13, we delete the account promptly, with any content that is under an open report.
 
 ## Your choices
 

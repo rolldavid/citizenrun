@@ -83,6 +83,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Sign-in methods:', 'until deletion'],
   ["Apple's refresh token:", 'until deletion'],
   ['Session tokens:', '90 days'],
+  ['The public half of an Android sign-in key:', 'until the session that made it ends'],
   ['Sign-in codes and other one-time sign-in tokens:', '1 day'],
   ['Age record:', 'until deletion'],
   ['Agreements:', 'until deletion'],
@@ -150,7 +151,9 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Replies on a claimed candidate page:', 'the claim ends'],
   ['The list of places where voting records are switched on:', 'permanently'],
   ['If we email officials or committees about their record, the log of those notices:', '90 days'],
-  ['Raw campaign finance filings, which name donors:', '7 days'],
+  ['Original federal campaign finance filings, which name donors:', '7 days'],
+  ['Files that public agencies publish in bulk, some of which name donors', 'permanently'],
+  ['The transactions behind a federal campaign finance figure we show:', '400 days'],
   ['On your device:', '30 days'],
 ];
 
@@ -551,6 +554,12 @@ describe('required content', () => {
       expect(itemOf(kept, start), start).toContain(period);
     }
     expect(items(kept)).toHaveLength(RETENTION.length);
+    // Not every copy goes: the files saved by hand stay.
+    expect(itemOf(kept, 'Candidate lists as officials published them:')).toContain('permanently');
+    expect(itemOf(kept, 'Files that public agencies publish in bulk')).toContain(
+      'the two newest copies of each file',
+    );
+    expect(kept).toContain('cleaned up once a week');
   });
 
   it('the privacy policy says who holds what when a report is open at deletion', () => {
@@ -583,6 +592,20 @@ describe('required content', () => {
       'last error',
     ]) {
       expect(updates, text).toContain(text);
+    }
+    const push = itemOf(recipients, '**The Expo push service**');
+    for (const text of [
+      'push token',
+      'notification text',
+      "the app's id",
+      'a random identifier made for each install of the app',
+      'network address',
+    ]) {
+      expect(push, text).toContain(text);
+    }
+    const deviceBackup = itemOf(recipients, "**Google's device backup**");
+    for (const text of ['public half', 'first 24 hours', 'until the session that made it ends']) {
+      expect(deviceBackup, text).toContain(text);
     }
   });
 

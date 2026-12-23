@@ -24,11 +24,11 @@ A few records stay after your account is deleted, because the law or the safety 
 
 - Material under a legal hold, until the hold ends.
 - Reports you made, with your account unlinked from them.
-- Content of yours that is under an open report, until the report is decided, and for at most 30 days. The rest of your account does not wait for it.
+- Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
 - If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
 - Copies of messages taken when a conversation was reported, until 90 days after the report is decided.
 - Moderation records of decisions about your content or your account.
-- Keyed hashes of the identity of a suspended account, so it cannot sign up again.
+- Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days, so that restoring a backup cannot bring the account back.
 - When you delete your account, your photos and videos are deleted at once, with no copy in the holding area. A copy already there, because a moderator or our cleanup removed the item earlier, is deleted within 7 days.
