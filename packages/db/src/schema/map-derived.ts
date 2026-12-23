@@ -53,6 +53,26 @@ export const districtLabels = pgTable(
 
 export type DistrictLabelRow = typeof districtLabels.$inferSelect;
 
+/** The name of a place the Census lists that has no government: a name alone, tied to no district (D-1095). */
+export const placeLabels = pgTable(
+  'place_labels',
+  {
+    geoid: text('geoid').primaryKey(),
+    state: char('state', { length: 2 }).notNull(),
+    name: text('name').notNull(),
+    minZoom: smallint('min_zoom').notNull(),
+    /** Smaller wins where two names collide. */
+    rank: integer('rank').notNull(),
+    point: point3857('point').notNull(),
+  },
+  (table) => [
+    check('place_labels_min_zoom_check', sql`${table.minZoom} between 0 and 22`),
+    index('place_labels_point').using('gist', table.point),
+  ],
+);
+
+export type PlaceLabelRow = typeof placeLabels.$inferSelect;
+
 /** The Web Mercator shape of a special district or a voting precinct that has one of its own. */
 export const specialShapes = pgTable(
   'special_shapes',

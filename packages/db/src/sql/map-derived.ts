@@ -67,9 +67,11 @@ export function districtKindSql(d: SQL): SQL {
 
 /**
  * The name the map writes: the district's own, without the word the Census adds to say what a place
- * legally is, and without the map-year note of a precinct.
+ * legally is, and without the map-year note of a precinct. Massachusetts cities that call themselves
+ * a town are listed as "Winthrop Town city"; elsewhere, as in Charles Town, the word is the name's.
  */
-function labelNameSql(name: SQL, kind: SQL): SQL {
+function labelNameSql(sourceName: SQL, kind: SQL, state: SQL): SQL {
+  const name = sql`(case when ${state} = 'MA' then regexp_replace(${sourceName}, ' Town city$', '') else ${sourceName} end)`;
   return sql`(case ${kind}
     when 'city' then regexp_replace(${name}, ' (city|CDP|town|village|borough|municipality|corporation|(metro|metropolitan|consolidated|unified) government|urban county)( \\(balance\\))?$', '')
     when 'township' then regexp_replace(
@@ -112,7 +114,7 @@ export async function refreshDistrictLabels(db: Db | Tx): Promise<number> {
   from districts d join jurisdictions j on j.id = d.jurisdiction_id
   where ${drawable(sql`d`)} and d.label_point is not null
 ), named as materialized (
-  select b.*, ${labelNameSql(sql`b.source_name`, sql`b.kind`)} as short_name from base b
+  select b.*, ${labelNameSql(sql`b.source_name`, sql`b.kind`, sql`b.state`)} as short_name from base b
 ), twins as materialized (
   -- The place each subdivision shares its name and ground with.
   select distinct on (n.id) n.id, p.population
@@ -146,6 +148,66 @@ export async function refreshDistrictLabels(db: Db | Tx): Promise<number> {
          district_labels.min_zoom, district_labels.rank)
         is distinct from (excluded.level, excluded.kind, excluded.state, excluded.name, excluded.min_zoom, excluded.rank)
      or not st_equals(district_labels.point, excluded.point)
+  returning 1
+)
+select ((select count(*) from gone) + (select count(*) from put))::int as n`,
+  );
+}
+
+/** A place the Census names that has no government of its own. */
+export type CensusPlace = {
+  geoid: string;
+  state: string;
+  name: string;
+  lng: number;
+  lat: number;
+  /** Null where the Census gives none. */
+  population: number | null;
+};
+
+/**
+ * Rewrites place_labels from `places`, in the states that have district labels; run it after
+ * refreshDistrictLabels. A place gives way to a district label of its own Census code, and to a
+ * city's or a township's of the same name on the same ground.
+ */
+export async function refreshPlaceLabels(
+  db: Db | Tx,
+  places: readonly CensusPlace[],
+): Promise<number> {
+  return written(
+    db,
+    sql`with given as materialized (
+  select p.geoid, p.state, p.name, p.population, st_setsrid(st_makepoint(p.lng, p.lat), 4326) as at
+  from jsonb_to_recordset(${JSON.stringify(places)}::jsonb)
+    as p(geoid text, state text, name text, lng float8, lat float8, population int)
+), named as materialized (
+  -- index: none: every label is read once per run
+  select l.state, d.source_key, l.kind, l.district_id,
+         regexp_replace(l.name, '( Charter)? Township$', '') as name
+  from district_labels l join districts d on d.id = l.district_id
+), taken as materialized (
+  select g.geoid from given g join named n on n.source_key = 'tiger:place:' || g.geoid
+  union
+  -- index: districts_pkey
+  select g.geoid from given g
+  join named n on n.state = g.state and n.name = g.name and n.kind in ('city', 'township')
+  join districts d on d.id = n.district_id and st_intersects(d.geom, g.at)
+), want as materialized (
+  select g.geoid, g.state, g.name, ${minZoomSql(sql`'city'`, sql`g.population`)} as min_zoom,
+         -coalesce(g.population, 0) as rank, st_transform(g.at, 3857) as point
+  from given g
+  where g.state in (select state from named) and g.geoid not in (select geoid from taken)
+), gone as (
+  delete from place_labels l where not exists (select 1 from want w where w.geoid = l.geoid)
+  returning 1
+), put as (
+  insert into place_labels (geoid, state, name, min_zoom, rank, point)
+  select geoid, state, name, min_zoom, rank, point from want
+  on conflict (geoid) do update set state = excluded.state, name = excluded.name,
+    min_zoom = excluded.min_zoom, rank = excluded.rank, point = excluded.point
+  where (place_labels.state, place_labels.name, place_labels.min_zoom, place_labels.rank)
+        is distinct from (excluded.state, excluded.name, excluded.min_zoom, excluded.rank)
+     or not st_equals(place_labels.point, excluded.point)
   returning 1
 )
 select ((select count(*) from gone) + (select count(*) from put))::int as n`,
