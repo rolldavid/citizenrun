@@ -15200,7 +15200,7 @@
   robots_checked_on: 2026-12-08
   ci_status: unknown
   notes: 'The candidate committee forms data/forms/hi.yaml lists (Electronic Filing Form, Affidavit To Voluntarily Agree With Campaign Expenditure Limits, Statement Of Intent To Seek Public Funds) and the Commission data sets on hicscdata.hawaii.gov (contributions, expenditures, other receipts, loans, unpaid expenditures, durable assets, affidavits and statements of intent; no report summary or ending cash balance). robots.txt allowed the form paths on 2026-12-08. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the forms are link only until the owner seeds them.'
-  hosts: [ags.hawaii.gov, hicscdata.hawaii.gov]
+  hosts: [ags.hawaii.gov]
   link_only: true
   mode: manual
   mode_reason: terms_forbid
