@@ -84,7 +84,7 @@ const RETRYABLE: readonly [string, StubReply][] = [
   ['a server error', apiError(500, 'internal')],
   ['a proxy error', { kind: 'empty', status: 502 }],
   ['a rate limit', apiError(429, 'rate_limited', { retryAfterSeconds: 60 })],
-  ['no certificate on the server', apiError(503, 'provider_not_configured')],
+  ['no certificate, or another one, on the server', apiError(503, 'provider_not_configured')],
   ['an expired nonce', apiError(422, 'nonce_invalid')],
   ['no answer', { kind: 'hang' }],
 ];
@@ -208,6 +208,20 @@ describe('restoreSession', () => {
       expect(sessionFake.calls).toEqual([]);
       expect(readMeFromCache(queryClient.get())).toBeNull();
     });
+  });
+
+  it('signs in at the next cold start once the server lists the certificate of this app', async () => {
+    stub.use([
+      route(NONCE_PATH, NONCE_ANSWER),
+      route(RESTORE_PATH, apiError(503, 'provider_not_configured')),
+    ]);
+    await expect(restoreSession()).resolves.toBe(false);
+    expect(ops()).not.toContain('clear');
+    expect(restoreKey.isClearPending()).toBe(false);
+
+    stub.use([route(NONCE_PATH, NONCE_ANSWER), route(RESTORE_PATH, json(200, RESTORED))]);
+    await expect(restoreSession()).resolves.toBe(true);
+    expect(sessionFake.calls).toEqual([{ op: 'adopt', hasToken: true }]);
   });
 
   it.each([
