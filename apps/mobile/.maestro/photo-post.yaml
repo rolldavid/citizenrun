@@ -43,10 +43,12 @@ onFlowComplete:
     when:
       platform: iOS
     commands:
+      # One photo of this year, as the picker names it: the tab and the grid begin with the word too.
       - tapOn:
-          text: 'Photo.*'
+          text: 'Photo, [^,]+, \d+:\d+.[AP]M'
           index: 0
-      - tapOn: 'Add'
+      # "Add" until iOS 26; iOS 27 draws a tick that is read as "Done".
+      - tapOn: 'Add|Done'
 - extendedWaitUntil:
     visible:
       id: 'post.crop-confirm'
@@ -76,7 +78,12 @@ onFlowComplete:
     index: 0
 - assertVisible:
     id: 'post.tag-office-chosen-.*'
-- hideKeyboard
+# On an iPhone the grabber is above the keyboard, and hiding it takes a drag over the list's rows.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 # The sheet is closed by its grabber, a button: the sheet does not follow a drag yet.
 - tapOn:
     id: 'post.tag-sheet-grabber'

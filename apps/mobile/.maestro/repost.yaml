@@ -40,8 +40,12 @@ onFlowComplete:
 - tapOn:
     id: 'post.repost-note'
 - inputText: A line from the phone.
-# The dialog does not move for the keyboard, which covers its buttons on a small screen.
-- hideKeyboard
+# The dialog does not move for the keyboard, which covers its buttons on a small Android screen.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
 - tapOn:
     id: 'post.repost-confirm'
 # The dialog closes once the repost is stored.
@@ -53,9 +57,21 @@ onFlowComplete:
     file: scripts/repost-assert.js
     env:
       EXPECT: reposted
-- assertVisible:
-    id: 'post.repost-count'
-    text: ${output.repost.count}
+# An iPhone reads the count as part of the button's name ("Repost, 1 repost").
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: 'post.repost-count'
+          text: ${output.repost.count}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: 'post.repost-button'
+          text: '.*, ${output.repost.count} reposts?'
 - launchApp:
     stopApp: true
     clearState: false
@@ -76,9 +92,21 @@ onFlowComplete:
     file: scripts/repost-assert.js
     env:
       EXPECT: reposted
-- assertVisible:
-    id: 'post.repost-count'
-    text: ${output.repost.count}
+# An iPhone reads the count as part of the button's name ("Repost, 1 repost").
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: 'post.repost-count'
+          text: ${output.repost.count}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: 'post.repost-button'
+          text: '.*, ${output.repost.count} reposts?'
 # A reposted post's control takes the repost back with one press and no dialog.
 - tapOn:
     id: 'post.repost-button'

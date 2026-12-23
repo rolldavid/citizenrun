@@ -72,11 +72,12 @@ onFlowComplete:
     when:
       platform: iOS
     commands:
+      # One photo of this year, as the picker names it: the tab and the grid begin with the word too.
       - tapOn:
-          text: 'Photo.*'
+          text: 'Photo, [^,]+, \d+:\d+.[AP]M'
           index: 0
       - tapOn:
-          text: 'Add'
+          text: 'Add|Done'
           optional: true
 - tapOn:
     id: 'messages.send'
