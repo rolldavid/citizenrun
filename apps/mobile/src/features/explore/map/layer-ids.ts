@@ -33,7 +33,8 @@ export const COHORT_LIST: readonly number[] = Array.from(
 export const RING_SIZES = ['medium', 'large'] as const;
 /**
  * The name layers of `cr-labels`, bottom to top; the map library places the topmost first, so a
- * state's name wins a place over a city's, and a city's over a county's.
+ * state's name wins a place over a city's, and a city's over a county's. `place` is a place with
+ * no government of its own: its name gives way to every district of its size.
  */
 export const LABEL_LAYERS = [
   'precinct',
@@ -41,6 +42,7 @@ export const LABEL_LAYERS = [
   'local',
   'chamber',
   'congress',
+  'place',
   'township',
   'county',
   'city',
@@ -94,6 +96,11 @@ export const LABEL_LAYER_IDS: readonly string[] = [...LABEL_LAYERS]
   .reverse()
   .map((name) => `cr-label-${name}`);
 
+/** The name layers a press or a hover reads: a place with no government of its own opens nothing. */
+const PRESSED_LABEL_IDS: readonly string[] = LABEL_LAYER_IDS.filter(
+  (id) => id !== 'cr-label-place',
+);
+
 /** Whether a layer is one of the name layers. */
 export function isLabelLayer(layerId: string): boolean {
   return LABEL_LAYER_IDS.includes(layerId);
@@ -104,5 +111,5 @@ export function isLabelLayer(layerId: string): boolean {
  * bubble, a name, then the chosen level's district under the point.
  */
 export function interactiveLayerIds(level: MapLevel): string[] {
-  return ['cr-pins-hit', 'cr-bubbles-hit', ...LABEL_LAYER_IDS, `cr-${level}-fill`];
+  return ['cr-pins-hit', 'cr-bubbles-hit', ...PRESSED_LABEL_IDS, `cr-${level}-fill`];
 }

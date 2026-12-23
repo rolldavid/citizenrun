@@ -1524,22 +1524,33 @@
     "minzoom": null,
     "maxzoom": null,
     "filter": [
-      "match",
+      "all",
       [
-        "get",
-        "kind"
+        "match",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "water",
+          "fire",
+          "hospital",
+          "soil",
+          "transit",
+          "power",
+          "other"
+        ],
+        true,
+        false
       ],
       [
-        "water",
-        "fire",
-        "hospital",
-        "soil",
-        "transit",
-        "power",
-        "other"
-      ],
-      true,
-      false
+        "==",
+        [
+          "get",
+          "level"
+        ],
+        "special"
+      ]
     ],
     "layout": {
       "visibility": "none",
@@ -1691,6 +1702,49 @@
     },
     "paint": {
       "text-color": "#996FDA",
+      "text-halo-color": "#0C0F24",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-label-place",
+    "type": "symbol",
+    "source": "cr-labels",
+    "sourceLayer": "labels",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "get",
+        "kind"
+      ],
+      [
+        "place"
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "visible",
+      "text-field": [
+        "get",
+        "name"
+      ],
+      "text-font": [
+        "Noto Sans Regular"
+      ],
+      "text-size": 12,
+      "text-max-width": 8,
+      "symbol-sort-key": [
+        "get",
+        "rank"
+      ]
+    },
+    "paint": {
+      "text-color": "#A9AFD0",
       "text-halo-color": "#0C0F24",
       "text-halo-width": 2
     },

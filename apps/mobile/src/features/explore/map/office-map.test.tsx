@@ -927,6 +927,48 @@ describe('OfficeMap', () => {
     );
   });
 
+  it('the name of a place with no government opens nothing: the district under it answers', async () => {
+    vi.useFakeTimers();
+    try {
+      const onSelectionChange = vi.fn();
+      draw({ onSelectionChange });
+      ready();
+      mapFake.scriptCamera(CAMERA);
+      // Such a name has no id, no district and no level.
+      const name: MapFeature = {
+        layerId: 'cr-label-place',
+        sourceId: 'cr-labels',
+        id: null,
+        properties: { name: 'Fixture Place', kind: 'place', rank: 9 },
+        point: [-80, 35.5],
+        bounds: null,
+      };
+      const under = district(7, 'Fixture District 7');
+      act(() => {
+        mapFake.emitHover(hitOn([name, under], [-80, 35.5]));
+        vi.advanceTimersByTime(500);
+      });
+      expect(screen.getByTestId('explore.map-tooltip').textContent).toBe(
+        'Federal · Fixture District 7, 4 offices',
+      );
+      act(() => {
+        mapFake.emitHover(hitOn([name], [-80, 35.5]));
+        vi.advanceTimersByTime(500);
+      });
+      expect(screen.queryByTestId('explore.map-tooltip')).toBeNull();
+      await act(async () => {
+        mapFake.emitPress(hitOn([name, under], [-80, 35.5]));
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(onSelectionChange.mock.calls[0]?.[0]).toMatchObject({
+        kind: 'district',
+        districtId: 'd_fixture_district_7',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('the level control is the key: five levels, each with its word, glyph and line', () => {
     const onLevelChange = vi.fn();
     draw({ onLevelChange, level: 'county' }, { size: DESKTOP });

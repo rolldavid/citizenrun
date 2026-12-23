@@ -202,7 +202,10 @@ function hoverTargetOf(hit: MapHit, level: MapLevel, context: PinContext): Hover
           };
     }
   }
-  const named = hit.features.find((feature) => isLabelLayer(feature.layerId));
+  // Only a name that a press would open: the name of a place with no government says nothing more.
+  const named = hit.features.find(
+    (feature) => isLabelLayer(feature.layerId) && labelSelectionFrom(feature) !== null,
+  );
   if (named !== undefined) {
     return {
       kind: 'district',

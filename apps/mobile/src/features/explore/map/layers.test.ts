@@ -367,10 +367,10 @@ describe('layers', () => {
   it('layer ids are stable', () => {
     const withHover = dataLayerIds(true);
     const without = dataLayerIds(false);
-    expect(withHover).toHaveLength(88);
-    expect(without).toHaveLength(78);
-    expect(new Set(withHover).size).toBe(88);
-    expect(new Set(without).size).toBe(78);
+    expect(withHover).toHaveLength(89);
+    expect(without).toHaveLength(79);
+    expect(new Set(withHover).size).toBe(89);
+    expect(new Set(without).size).toBe(79);
     for (const { state } of LAYER_TEST_STATES) {
       expect(buildLayers(state, fixtureDeps('light', true)).map((spec) => spec.id)).toEqual(
         withHover,
@@ -436,7 +436,7 @@ describe('layers', () => {
       }
     }
     // Both reduced-motion values and every layer id were drawn.
-    expect(seen.size).toBe(88 * 2);
+    expect(seen.size).toBe(89 * 2);
   });
 
   it('only the chosen level is filled, in its own color', () => {
@@ -599,8 +599,15 @@ describe('layers', () => {
       'fill-opacity': 1,
     });
     expect(byId(selected, 'cr-county-sel-line').paint['line-color']).toBe(color.light.text);
-    // The other districts are not dimmed by a selection: fading means "does not match the filters".
+    // A district of another level is selected: the chosen level's districts keep their fill.
     expect(byId(selected, 'cr-local-fill').paint['fill-opacity']).toBe(1);
+    // A district of the chosen level is selected: the others dim, under its own strong fill.
+    const own = buildLayers(
+      { ...stateNamed('county'), selectedDistrict: { source: 'county', tileId: 101 } },
+      fixtureDeps('light', true),
+    );
+    expect(byId(own, 'cr-county-fill').paint['fill-opacity']).toBe(opacity.mapDim);
+    expect(byId(own, 'cr-county-sel-fill').paint['fill-opacity']).toBe(1);
     // The selected district's name is drawn by the overlay, one size up, and left out of its layer.
     expect(byId(selected, 'cr-label-county').filter).toEqual([
       'all',
@@ -661,7 +668,7 @@ describe('layers', () => {
       }
     }
     const always = LABEL_LAYERS.filter((name) => LABEL_STYLES[name].onlyWith === null);
-    expect(always).toEqual(['precinct', 'township', 'county', 'city', 'state']);
+    expect(always).toEqual(['precinct', 'place', 'township', 'county', 'city', 'state']);
     // Every kind the tiles name is drawn by exactly one layer.
     const kinds = LABEL_LAYERS.flatMap((name) => LABEL_STYLES[name].kinds);
     expect(new Set(kinds).size).toBe(kinds.length);
@@ -675,6 +682,7 @@ describe('layers', () => {
         'hospital',
         'lower',
         'other',
+        'place',
         'power',
         'precinct',
         'school',
@@ -693,6 +701,12 @@ describe('layers', () => {
     expect(state.layout['text-letter-spacing']).toBe(0.08);
     expect(state.layout['text-size']).toBe(13);
     expect(byId(layers, 'cr-label-city').layout['text-transform']).toBeUndefined();
+    // A court district of another level also has the kind "other": only the special level's are named here.
+    expect(byId(layers, 'cr-label-special').filter).toEqual([
+      'all',
+      ['match', ['get', 'kind'], [...LABEL_STYLES.special.kinds], true, false],
+      ['==', ['get', 'level'], 'special'],
+    ]);
   });
 
   it('a tile version without the newer sources draws what it has', () => {
@@ -875,7 +889,9 @@ describe('layers', () => {
       'cr-label-precinct',
       'cr-county-fill',
     ]);
+    // A place with no government of its own opens nothing, so the pointer and a press go through its name.
     expect(LABEL_LAYER_IDS).toHaveLength(LABEL_LAYERS.length);
+    expect(LABEL_LAYER_IDS).toContain('cr-label-place');
     const levels: readonly MapLevel[] = MAP_LEVELS;
     for (const level of levels) {
       for (const id of interactiveLayerIds(level)) expect(dataLayerIds(false)).toContain(id);

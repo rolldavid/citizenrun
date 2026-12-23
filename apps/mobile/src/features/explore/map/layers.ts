@@ -258,6 +258,8 @@ function fillLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
   // Special districts lie over one another: their fill is light, so two of them still read as two.
   const full = level === 'special' ? deps.tokens.dim : 1;
   const shape = shapeFilter(level);
+  // MAP-selection: with a district of this level selected the others dim; its own strong fill lies above.
+  const others = state.selectedDistrict?.source === level;
   return [
     layer(`cr-${level}-fill`, 'fill', source, DISTRICTS_LAYER, ANCHOR_FILL, {
       ...(shape === null ? {} : { filter: shape }),
@@ -266,9 +268,11 @@ function fillLayers(state: MapLayerState, deps: MapLayerDeps, level: MapLevel): 
         'fill-color': deps.hover
           ? ['case', HOVERED, L.fillStrong[level], L.fill[level]]
           : L.fill[level],
-        'fill-opacity': state.levels[level].shown
-          ? fadeUnmatched(state.match, 'district', full, full * deps.tokens.dim)
-          : 0,
+        'fill-opacity': !state.levels[level].shown
+          ? 0
+          : others
+            ? full * deps.tokens.dim
+            : fadeUnmatched(state.match, 'district', full, full * deps.tokens.dim),
         'fill-opacity-transition': X,
       },
     }),
@@ -418,11 +422,13 @@ type LabelStyle = {
   capitals: boolean;
 };
 
-/** The names of `cr-labels` by layer (D-1087): states, counties, cities and precincts always; the rest with their level. */
+/** The names of `cr-labels` by layer (D-1087): states, counties, cities, places and precincts always; the rest with their level. */
 export const LABEL_STYLES: Readonly<Record<LabelLayer, LabelStyle>> = {
   state: { kinds: ['state'], level: 'state', onlyWith: null, weight: 'bold', capitals: true },
   city: { kinds: ['city'], level: 'local', onlyWith: null, weight: 'regular', capitals: false },
   county: { kinds: ['county'], level: 'county', onlyWith: null, weight: 'bold', capitals: false },
+  // A place the Census names that has no government of its own: no level, so no level color.
+  place: { kinds: ['place'], level: null, onlyWith: null, weight: 'regular', capitals: false },
   township: {
     kinds: ['township'],
     level: 'local',
@@ -479,7 +485,10 @@ function labelLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] {
   const selected = state.selectedDistrict?.tileId ?? null;
   return LABEL_LAYERS.map((name) => {
     const style = LABEL_STYLES[name];
-    const kinds: StyleExpression = ['match', ['get', 'kind'], [...style.kinds], true, false];
+    const ofKind: StyleExpression = ['match', ['get', 'kind'], [...style.kinds], true, false];
+    // "other" is also the kind of a court district of another level: a special name is one of the special level.
+    const kinds: StyleExpression =
+      name === 'special' ? ['all', ofKind, ['==', ['get', 'level'], 'special']] : ofKind;
     return layer(`cr-label-${name}`, 'symbol', LABELS_SOURCE, LABELS_LAYER, ANCHOR_TOP, {
       filter: selected === null ? kinds : ['all', kinds, ['!=', ['id'], selected]],
       layout: {
