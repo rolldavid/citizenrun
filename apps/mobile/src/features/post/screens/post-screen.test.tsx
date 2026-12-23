@@ -470,9 +470,10 @@ describe('PostScreenView', () => {
   });
 
   it('the loading card stands where the post does', () => {
-    /** The view that places the loading card: the one round the card that holds the 4:5 box. */
+    /** The view that places the loading card: the one round the card whose inset holds the 4:5 box. */
     const placed = (): HTMLElement => {
-      const place = screen.getByTestId('post.media-hero').parentElement?.parentElement;
+      const place =
+        screen.getByTestId('post.media-hero').parentElement?.parentElement?.parentElement;
       if (!(place instanceof HTMLElement)) throw new Error('the loading card stands in no view');
       return place;
     };
@@ -1773,20 +1774,22 @@ describe('the post as the place a grid photo lands', () => {
       const where = String(viewport[0]);
       const target = screen.getByTestId('post.media-hero');
       expect(screen.getByTestId('post.screen').contains(target), where).toBe(true);
-      // The target is as wide as the card it stands in, and as high as the 4:5 block in it.
+      // The target is as wide as the card's inset it stands in, and as high as the 4:5 block in it.
       for (const property of ['width', 'height', 'margin', 'padding'] as const) {
         expect(target.style[property], `${where} ${property}`).toBe('');
       }
       const block = loadingBlockOf(target);
       expect(block.style.width, where).toBe('100%');
       expect(['0.8', '0.8 / 1'], where).toContain(block.style.aspectRatio);
-      const card = target.parentElement;
-      expect(['', '0px'], where).toContain(card?.style.paddingLeft);
-      expect(['', '0px'], where).toContain(card?.style.paddingRight);
+      // The inset is the one the post's own media has.
+      const inset = target.parentElement;
+      if (inset === null) throw new Error('the box stands in the inset of a card');
+      expect(inset.style.paddingLeft, where).toBe(`${String(space.x2)}px`);
+      expect(inset.style.paddingRight, where).toBe(`${String(space.x2)}px`);
       // Over the box the card's header is as high as the header of the post's card, so the box
       // stands where the media will; under it the lines keep the card's padding.
-      const header = target.previousElementSibling;
-      const under = target.nextElementSibling;
+      const header = inset.previousElementSibling;
+      const under = inset.nextElementSibling;
       if (!(header instanceof HTMLElement) || !(under instanceof HTMLElement)) {
         throw new Error('the loading card has a header over its box and lines under it');
       }

@@ -21,10 +21,11 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 import { noSnippet } from '@/ui/web-attrs';
 
-import { CommentListRow, CommentsHeading, PostComposer, TagRows } from './post-comments';
+import { CommentListRow, CommentsHeading, PostComposer, TagChips } from './post-comments';
 import { PostMediaBox } from './post-media';
 import { PostOverlays, isOverlayOpen, usePostMenu } from './post-menus';
 import { PanesFrame } from './post-panes-frame';
+import type { PanesFrameProps } from './post-panes-frame';
 import { PostShortcuts } from './post-shortcuts';
 import { commentItems } from './present-comment';
 import type { CommentItem } from './present-comment';
@@ -58,11 +59,13 @@ function typeOf(item: CommentItem): string {
  */
 function Panes({
   vm,
+  form,
   row,
   heroKey,
   settled = true,
 }: {
   vm: ReadyPost;
+  form: PanesFrameProps['form'];
   /** Reaches the row of the two panes, for a caller that reads where it stands. */
   row?: RefObject<HostInstance | null>;
   /** The key the post shares with the grid cells that open it; null on no route of a post. */
@@ -110,7 +113,7 @@ function Panes({
           <LinkifiedText text={post.caption} role="body" testID="post.caption" />
         </View>
       )}
-      <TagRows tags={data.tags} />
+      <TagChips tags={data.tags} />
       <CommentsHeading data={data} />
     </View>
   );
@@ -123,6 +126,7 @@ function Panes({
         enabled={data.state === 'live' && !vm.stale && focused}
       />
       <PanesFrame
+        form={form}
         {...(row === undefined ? {} : { row })}
         media={
           <MediaBoxContext
@@ -131,6 +135,7 @@ function Panes({
               onDoubleTap: post.viewer.liked || actions === null ? null : entry.onToggleLike,
               onOpen: null,
               testID: null,
+              pagers: form === 'dialog' ? 'inside' : 'outside',
             }}
           >
             <PostMediaBox data={data} active={active} heroKey={heroKey} settled={settled} />
@@ -262,7 +267,7 @@ export function PostDialogPanes({
 }): JSX.Element {
   const row = useRef<HostInstance | null>(null);
   useFocusBack(row, vm.data.entry.href);
-  return <Panes vm={vm} row={row} heroKey={heroKey} settled={settled} />;
+  return <Panes vm={vm} form="dialog" row={row} heroKey={heroKey} settled={settled} />;
 }
 
 /**
@@ -294,7 +299,7 @@ export function PostPanesPage({
       testID="post.screen"
     >
       <View style={PAGE} testID="post.content" {...noSnippet()}>
-        <Panes vm={vm} heroKey={heroKey} />
+        <Panes vm={vm} form="page" heroKey={heroKey} />
       </View>
     </Screen>
   );
