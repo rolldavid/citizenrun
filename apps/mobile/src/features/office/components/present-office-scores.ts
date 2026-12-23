@@ -19,6 +19,7 @@ import type {
 import { createElement } from 'react';
 
 import { dealDepthOf } from '@/features/office/view-models/office.build';
+import type { OfficeReadyData } from '@/features/office/view-models/office.types';
 import { DEPTH_TEST_IDS, officeDepthOf } from '@/lib/view-models/depth';
 import type { OfficeDepth, ResultDepth } from '@/lib/view-models/depth.types';
 import type { DealLineProps } from '@/ui/components/deal-line';
@@ -222,6 +223,18 @@ export function presentDealParts(
     }
   });
   return parts;
+}
+
+/** Whether the page can write a sentence of the deal, or lets the viewer choose its one issue. */
+export function hasDeal(
+  data: Pick<OfficeReadyData, 'office' | 'issues' | 'sections' | 'singleIssue'>,
+  t: TFunction,
+): boolean {
+  return (
+    data.singleIssue !== null ||
+    data.sections.deal.some((id) => id !== 'impact') ||
+    dealImpact(data.office, data.issues, t) !== null
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -447,7 +460,7 @@ export type LeanProps = {
 
 /**
  * How the district votes (L-lean-label): the bar, its label and whether the primary decides. The
- * party words keep their ends, and the bar fills from the end the district leans to (C-LeanBar).
+ * two sides keep their ends, and the disc stands between them where the district votes (C-LeanBar).
  * Null for a nonpartisan office with no lean to show.
  */
 export function presentLean(office: OfficeDetail, t: TFunction): LeanProps | null {
@@ -470,8 +483,8 @@ export function presentLean(office: OfficeDetail, t: TFunction): LeanProps | nul
       text: worded?.text ?? null,
       approximate: worded?.approximate ?? false,
       // Positive points lean Democratic: that word stands at the start end.
-      leadingLabel: t('common:party.democratic'),
-      trailingLabel: t('common:party.republican'),
+      leadingLabel: t('office:lean.moreDemocratic'),
+      trailingLabel: t('office:lean.moreRepublican'),
       accessibilityLabel: label,
       testID: OFFICE_TEST_IDS.lean,
     },

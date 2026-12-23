@@ -228,8 +228,8 @@ describe('how the district votes', () => {
       points: 4.2,
       text: 'D+4',
       approximate: false,
-      leadingLabel: 'Democratic',
-      trailingLabel: 'Republican',
+      leadingLabel: 'More Democratic',
+      trailingLabel: 'More Republican',
       testID: 'office.lean',
     });
     expect(ready?.label).toBe('How the district votes: D+4.');
@@ -250,8 +250,8 @@ describe('how the district votes', () => {
     expect(republican?.bar).toMatchObject({
       points: -0.5,
       text: 'R+1',
-      leadingLabel: 'Democratic',
-      trailingLabel: 'Republican',
+      leadingLabel: 'More Democratic',
+      trailingLabel: 'More Republican',
     });
     expect(republican?.label).toBe('How the district votes: R+1.');
 
@@ -262,7 +262,7 @@ describe('how the district votes', () => {
       points: null,
       text: null,
       approximate: false,
-      leadingLabel: 'Democratic',
+      leadingLabel: 'More Democratic',
     });
     expect(unknown?.label).toBe('How the district votes is not known yet.');
     // An office whose kind of ballot nobody knows still shows that the lean is not known.

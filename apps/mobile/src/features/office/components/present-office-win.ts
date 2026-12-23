@@ -34,7 +34,8 @@ export function presentWin(
   ctx: CardContext,
   page: Pick<OfficePageActions, 'proofBind'>,
 ): WinPathProps | null {
-  const { win } = data;
+  // A part nobody knows is named under the card, so the card holds the known ones.
+  const win = { ...data.win, parts: data.win.parts.filter((part) => part.state === 'known') };
   if (win.parts.length === 0) {
     return null;
   }

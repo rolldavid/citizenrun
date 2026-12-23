@@ -57,6 +57,7 @@ export type OfficeBuildInput = {
     onShowAll: () => void;
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
+    onSignInToReport: () => void;
     onRefresh: () => void;
     onOpenMap: (slug: string) => void; // MAP-mini-map: opens Explore's map on the office's district
     onTogglePart?: (key: WinPartKey) => void; // block 3c: opens a part, or closes the open one
@@ -285,6 +286,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
           onReset: fieldReport.reset,
         }
       : null,
+    onSignInToReport: signedIn ? null : callbacks.onSignInToReport,
     onOpenSource: callbacks.onOpenSource,
     onRefresh: callbacks.onRefresh,
   };

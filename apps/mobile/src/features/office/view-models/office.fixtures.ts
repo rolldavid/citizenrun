@@ -713,6 +713,7 @@ const officeReadyData: OfficeReadyData = {
   posts: null,
   where: { district: OFFICE.district, outline: OFFICE.outline, style: null, onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
+  onSignInToReport: null,
   share: noop,
   shareMenu: fixtureShareMenu(),
   menu: fixtureItemMenu({ onShare: noop }),
@@ -968,6 +969,7 @@ export const officeSignedOut: OfficeViewModel = ready({
   }),
   signedIn: false,
   fieldReport: null,
+  onSignInToReport: noop,
   repostFlow: null,
 });
 
@@ -1051,7 +1053,7 @@ export const officeGaps: OfficeViewModel = ready({
     votesEstimated: true,
     votesBasis: 'estimate',
     partisan: true,
-    lean: { points: -31, basis: 'precinct_2020_2024', approximate: false },
+    lean: { points: -31, basis: 'precinct', approximate: false },
     seats: 1,
     bodySize: 3,
     seatsUpNext: null,
@@ -1519,6 +1521,7 @@ export const officeCandidatesSignedOut: OfficeViewModel = ready({
   ...withCandidates(FOUR_FILED, 4, [AMES_RUNNING], false),
   signedIn: false,
   fieldReport: null,
+  onSignInToReport: noop,
   repostFlow: null,
 });
 
@@ -1604,6 +1607,7 @@ const loggedOutData: OfficeReadyData = {
   actions: { ...SINGLE_ISSUE_DATA.actions, following: false, bookmarked: false },
   signedIn: false,
   fieldReport: null,
+  onSignInToReport: noop,
   repostFlow: null,
   declaredRunners: {
     entries: LOGGED_OUT_RUNNERS.map(declaredRunnerEntry),

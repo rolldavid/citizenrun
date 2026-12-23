@@ -16,11 +16,8 @@ import type { Fact } from './present-office';
 /** The facts whose value is a sentence or a list, and the one that stands under the pay: each takes a whole row. */
 const WIDE: ReadonlySet<string> = new Set([
   'payMaxCents',
-  'benefits',
   'payChangeNote',
   'whereToFile',
-  'electionDate',
-  'costToRunCents',
   'cashOnHandCents',
 ]);
 
@@ -31,8 +28,13 @@ const ICONS: Readonly<Record<string, IconName>> = {
   termYears: 'calendar',
   termPayCents: 'coins',
   effectiveHourlyCents: 'coins',
+  benefits: 'check',
+  fitsDayJob: 'info',
+  meetingTimes: 'clock',
   filingFeeCents: 'coins',
-  signaturesRequired: 'people',
+  signaturesRequired: 'edit',
+  whereToFile: 'pin',
+  electionDate: 'calendar',
   seatsUpNext: 'people',
   costToRunCents: 'coins',
   cashOnHandCents: 'coins',

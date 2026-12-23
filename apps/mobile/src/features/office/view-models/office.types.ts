@@ -66,6 +66,7 @@ export type OfficeReadyData = {
   posts: Paged<{ post: PostView; href: Href }> | null; // SCR-office-slug block 16; null while the first page loads, fails or is empty
   where: DistrictMapModel; // MAP-mini-map: opens Explore's map on the district; null with no outline
   fieldReport: OfficeFieldReport | null; // null when logged out
+  onSignInToReport: (() => void) | null; // "Tell us a source" for a visitor: sign-in, then back here; null when logged in
   share: (() => void) | null; // SCR-office-slug: opens the share menu on the office's link
   shareMenu: ShareMenuViewModel; // SCR-office-slug: the open share menu, or its closed state
   menu: ItemMenu; // SCR-office-slug: onShare set, every other member null for every viewer; rows are reported from their own control

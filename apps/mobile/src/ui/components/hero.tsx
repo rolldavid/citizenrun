@@ -16,6 +16,7 @@ import { GradientSurface } from './gradient-surface';
 import { Pill } from './pill';
 import type { PillProps } from './pill';
 import { useHeroTop } from './screen';
+import { Skeleton } from './skeleton';
 import { Text } from './text';
 
 export type HeroProps = {
@@ -24,7 +25,8 @@ export type HeroProps = {
   pill?: PillProps | null;
   /** Look only: what stands above the title in place of a pill: the lockup on welcome. */
   mark?: ReactNode;
-  title: string;
+  /** Null while it loads: bars stand in its place, and the hero has no heading yet. */
+  title: string | null;
   /** Default 'display'. */
   titleRole?: 'display' | 'title';
   /** One or two lines under the title. */
@@ -45,6 +47,8 @@ export type HeroProps = {
 
 /** How far short of the right edge the title column ends: the strong part of the coral glow. */
 const CLEAR_OF_GLOW = space.x12 + space.x2;
+/** The bars that stand for a title and its lines while they load. */
+const LOADING_LINES = 3;
 /** The room under the hero's last line. */
 const UNDER_LAST_LINE = space.x8 + space.x3;
 
@@ -79,10 +83,10 @@ const OVERLAP: ViewStyle = { marginTop: -size.heroOverlap };
  * C-Hero: the top of welcome, of sign-up and of the office page: the one hero of a screen. The
  * hero gradient with its two glows and two round lower corners, behind the status bar; an optional
  * white pill or the lockup, the title and one or two lines, kept clear of the strong part of the
- * coral glow. A
- * drawing stands on a white plate at the right of the title, or before it on a wide block, at its
- * light-theme colors in both themes. What is given as `overlap` rides up over the lower edge. The title is the screen's
- * heading; the hero grows with its text and never stands inside a card.
+ * coral glow. A drawing stands on a white plate at the right of the title, or before it on a wide
+ * block, at its light-theme colors in both themes. What is given as `overlap` rides up over the
+ * lower edge. The title is the screen's heading; the hero grows with its text and never stands
+ * inside a card.
  */
 export function Hero({
   appBar = null,
@@ -165,15 +169,19 @@ export function Hero({
             }
           >
             <View style={stacked ? TITLE_BLOCK : TITLE_COLUMN}>
-              <Text
-                ref={titleRef}
-                role={titleRole}
-                tone="onHero"
-                heading={1}
-                {...(titleLines === undefined || large ? {} : { numberOfLines: titleLines })}
-              >
-                {title}
-              </Text>
+              {title === null ? (
+                <Skeleton shape="line" lines={LOADING_LINES} tone="hero" />
+              ) : (
+                <Text
+                  ref={titleRef}
+                  role={titleRole}
+                  tone="onHero"
+                  heading={1}
+                  {...(titleLines === undefined || large ? {} : { numberOfLines: titleLines })}
+                >
+                  {title}
+                </Text>
+              )}
               {lines.length === 0 ? null : (
                 <View style={LINES}>
                   {lines.map((line, index) => (

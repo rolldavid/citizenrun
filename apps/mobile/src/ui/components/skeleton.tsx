@@ -18,6 +18,8 @@ export type SkeletonProps = {
   height?: number;
   /** Of a 'line'. Default 1. */
   lines?: number;
+  /** Look only. 'hero': on a gradient surface, in both themes. Default 'page'. */
+  tone?: 'page' | 'hero';
 };
 
 /** A text bar is this share of the line of text it stands for. */
@@ -87,12 +89,15 @@ export function Skeleton({
   width,
   height = size.listRowMin,
   lines = 1,
+  tone = 'page',
 }: SkeletonProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   // MO-loading: the pulse stops while another screen covers this one.
   const pulse = usePulse(useScreenFocused());
-  const ground = { backgroundColor: theme.color.skeleton };
+  const ground = {
+    backgroundColor: tone === 'hero' ? theme.color.heroGlass : theme.color.skeleton,
+  };
 
   const block = (style: ViewStyle, key?: number): JSX.Element => (
     <View key={key} style={[style, ground]} />

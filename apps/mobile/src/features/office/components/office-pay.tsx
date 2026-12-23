@@ -12,6 +12,7 @@ import { textScale } from '@/ui/tokens';
 
 import { FactGrid, SOURCES, UNDER, WashFigure, saidWith } from './office-facts';
 import type { WashPress } from './office-facts';
+import { UnknownLine } from './office-missing';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
@@ -23,7 +24,7 @@ import { presentPay } from './present-office';
  * tile's does (C-FactTile), so it stands whole inside its panel on a phone: a figure is never cut.
  * Where only the most the law allows is known, the figure is that as a wash tile, with "up to"
  * before it: never the pay itself (D-317). The figure and every tile with a proof of its own open
- * that proof, and carry the one caption that says a value is disputed or past its target (D-945).
+ * that proof, and what nobody knows is one line under them. They carry the one caption that says a value is disputed or past its target (D-945).
  */
 export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
@@ -42,8 +43,10 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           onPress,
           testID: `${OFFICE_TEST_IDS.proofOpen}-pay`,
         };
-  let stated: JSX.Element;
-  if (figure.kind === 'upTo') {
+  let stated: JSX.Element | null = null;
+  if (figure === null) {
+    stated = null;
+  } else if (figure.kind === 'upTo') {
     stated = (
       <FactTiles>
         <FactTile {...figure.tile} />
@@ -71,9 +74,12 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
     <View>
       <SectionHeader label={t('office:section.pay')} />
       {stated}
-      <View style={UNDER}>
-        <FactGrid rows={pay.rows} />
-      </View>
+      {pay.rows.length === 0 ? null : (
+        <View style={stated === null ? null : UNDER}>
+          <FactGrid rows={pay.rows} />
+        </View>
+      )}
+      <UnknownLine data={data} t={t} section="pay" />
       {pay.sources.length === 0 ? null : (
         <View style={SOURCES}>
           {pay.sources.map((source) => (

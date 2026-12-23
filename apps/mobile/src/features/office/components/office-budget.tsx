@@ -16,9 +16,12 @@ import { presentBudget } from './present-office';
  * Under the figure one caption: what the sum counts, by the name of the survey it is from, or the
  * words that say it is disputed or past its target (D-945). The panel opens the figure's footing.
  */
-export function OfficeBudget({ data, t, ctx }: OfficeBlockProps): JSX.Element {
+export function OfficeBudget({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
   const page = useOfficeSheets();
   const budget = presentBudget(data.office, t, ctx, page, data.depth);
+  if (budget === null) {
+    return null;
+  }
   const caption = budget.mark?.text ?? budget.caption;
   return (
     <View>

@@ -1,12 +1,18 @@
 import { useMapStyle } from '../data/use-map-style';
-import type { PublicDeclarationView } from '@citizenrun/shared';
+import type { OfficeDetail, PublicDeclarationView, TFunction } from '@citizenrun/shared';
 import { useCallback, useMemo, useState } from 'react';
 
 import { usePublicPageChrome } from '@/features/nudges';
 import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { getI18n } from '@/lib/i18n';
-import { openExploreOnOffice, publicPageUrl, useFeedOriginReporter } from '@/lib/navigation';
+import {
+  navigateTo,
+  openExploreOnOffice,
+  publicPageUrl,
+  signInHref,
+  useFeedOriginReporter,
+} from '@/lib/navigation';
 import { askForAccount } from '@/lib/pending-action';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
@@ -18,6 +24,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 import type { WinPartKey } from '@/lib/view-models/win.types';
 import { links } from '@/platform/links';
 
+import { officeSignUpSubject } from '../components/office-page-loader';
 import { useOfficePostPages } from '../data/office-posts';
 import { useFieldReport } from '../data/use-field-report';
 import { useIssues } from '../data/use-issues';
@@ -29,6 +36,8 @@ import { useOfficePageAnswer } from '../data/use-office-page-answer';
 import { useOfficeToggles } from '../data/use-office-toggles';
 import { usePersonFollowToggle } from '../data/use-person-follow-toggle';
 import { useRunOffice } from '../data/use-run-office';
+
+import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 import { buildOffice, officeActionEvent } from './office.build';
 import type { OfficeReadyData, OfficeViewModel } from './office.types';
@@ -139,13 +148,23 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         };
 
   const detail = office.data;
+  /** What the sign-up prompt shows of this office. */
+  const subjectOf = (from: OfficeDetail): SignUpSubject =>
+    // The typed t accepts catalog keys only; a presenter passes each key as a plain string.
+    officeSignUpSubject(from, getI18n().t as unknown as TFunction, {
+      locale: getI18n().language,
+      now: new Date(),
+    });
   const signInFirst = (kind: 'follow_office' | 'bookmark_office'): boolean => {
     if (signedIn) {
       return false;
     }
-    // A signed-out press sends no request: it goes to sign-in, and is finished after it.
+    // A signed-out press sends no request: the visitor is asked in place, and it is finished after.
     if (detail !== undefined) {
-      askForAccount({ kind, officeId: detail.id, slug: detail.slug });
+      askForAccount(
+        { kind, officeId: detail.id, slug: detail.slug },
+        { subject: subjectOf(detail) },
+      );
     }
     return true;
   };
@@ -172,7 +191,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         if (signedIn && online && pendingOfficeId !== detail.id) {
           reportAction('run');
         }
-        run(detail, { openPlan: true });
+        run(detail, { openPlan: true, subject: subjectOf(detail) });
       }
     },
     onToggleFollow: () => {
@@ -203,6 +222,10 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
     },
     onTogglePerson: (personId: string) => {
       choose({ openPerson: openPerson === personId ? null : personId });
+    },
+    // A report needs an account: a visitor signs in and comes back to this page.
+    onSignInToReport: () => {
+      navigateTo(signInHref(`/office/${slug}`));
     },
     onOpenSource: (url: string) => {
       void links.openExternal(url);

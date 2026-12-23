@@ -20,10 +20,12 @@ import { Tag } from '@/ui/components/tag';
 import { Text, TextScaleLimit } from '@/ui/components/text';
 import { elevationStyle } from '@/ui/elevation';
 import { usePressMotion } from '@/ui/motion';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { color, radius, size, space } from '@/ui/tokens';
 
 import { useOfficeSheets } from './office-sheets';
+import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentHero } from './present-office';
 
@@ -38,9 +40,11 @@ export type OfficeHeroProps = {
 /** The drawing's side on the hero's plate. */
 const DRAWING = size.avatar.xl;
 
-// Under the tiles: the holder's row, then the tiles' sources.
-const UNDER_TILES: ViewStyle = { marginTop: space.x3 };
-const SOURCES: ViewStyle = { marginTop: space.x1 };
+/** The lines of the page the title may take, with its drawing beside it. */
+const TITLE_LINES = 2;
+
+// The first facts, one under another as close as two tiles stand: the tiles, the holder, the source.
+const FIRST: ViewStyle = { gap: space.x2 + space.pip, marginTop: -size.heroOverlap };
 
 /** A drawing on the plate keeps its light colors in both themes: the plate is white in both. */
 const PLATE_ROLES = {
@@ -246,21 +250,12 @@ function HolderCard({
 /**
  * Block 1: the page's hero (C-Hero, D-907). The bar with the way back and the share action, the
  * lead issue, the office as the page's heading, its place and election and its drawing on the
- * gradient; over its lower edge the three
- * facts a person asks first; then the holder as a row card and the tiles' sources. Every word is
- * text, read in the order it is drawn, and none of it is cut at any text size.
+ * gradient. The first facts ride over its edge (`OfficeFirstFacts`).
  */
 export function OfficeHero({ data, t, ctx, onBack }: OfficeHeroProps): JSX.Element {
   const page = useOfficeSheets();
+  const layout = useBreakpoint();
   const hero = presentHero(data, t, ctx, page);
-  // Every link opens the complete sheet. Combine equal confidence levels without
-  // masking a weaker source or changing which evidence is available.
-  const first = hero.sources[0];
-  const combined =
-    first !== undefined &&
-    hero.sources.length > 1 &&
-    first.confidence === 'high' &&
-    hero.sources.every((row) => row.confidence === 'high');
   return (
     <Hero
       appBar={{
@@ -278,60 +273,66 @@ export function OfficeHero({ data, t, ctx, onBack }: OfficeHeroProps): JSX.Eleme
                 testID: OFFICE_TEST_IDS.share,
               },
       }}
+      form={layout.breakpoint === 'compact' ? 'bleed' : 'block'}
       pill={hero.pill}
       title={hero.title}
       titleRole="title"
+      titleLines={TITLE_LINES}
       lines={hero.lines}
       drawing={<OfficeArtSvg id={hero.illustrationId} size={DRAWING} roles={PLATE_ROLES} />}
-      overlap={
-        <>
-          <FactTiles>
-            {hero.tiles.map(({ key, ...tile }) => (
-              <FactTile key={key} {...tile} />
-            ))}
-          </FactTiles>
-          {hero.holder === null ? null : (
-            <View style={UNDER_TILES}>
-              {hero.holder.kind === 'person' ? (
-                <HolderCard
-                  person={hero.holder.row}
-                  title={hero.holder.row.name ?? hero.holder.row.handle ?? ''}
-                  handle={hero.holder.row.name === null ? null : hero.holder.row.handle}
-                  line={hero.holder.row.line}
-                  tags={hero.holder.row.tags ?? []}
-                  note={hero.holder.row.note ?? null}
-                  href={hero.holder.row.href}
-                  testID={hero.holder.row.testID}
-                />
-              ) : (
-                <HolderCard
-                  person={null}
-                  title={hero.holder.title}
-                  handle={null}
-                  line={hero.holder.line}
-                  tags={[]}
-                  note={null}
-                  href={null}
-                  testID={hero.holder.testID}
-                />
-              )}
-            </View>
-          )}
-          {hero.sources.length === 0 ? null : (
-            <View style={SOURCES}>
-              {combined ? (
-                <SourceLink
-                  {...first}
-                  text={t('office:sources.view', { count: hero.sources.length })}
-                />
-              ) : (
-                hero.sources.map((source) => <SourceLink key={source.testID} {...source} />)
-              )}
-            </View>
-          )}
-        </>
-      }
       testID={OFFICE_TEST_IDS.heroSurface}
     />
+  );
+}
+
+/**
+ * The first facts of the page, over the hero's edge: its two strongest facts, the filing deadline
+ * where no action card says it, the holder as a row card, and the one row for their sources. A fact
+ * nobody knows is not drawn. Every word is text, and none of it is cut at any text size.
+ */
+export function OfficeFirstFacts({ data, t, ctx }: OfficeBlockProps): JSX.Element | null {
+  const page = useOfficeSheets();
+  const layout = useBreakpoint();
+  const hero = presentHero(data, t, ctx, page);
+  const { leads, holder, source } = hero;
+  // Beside the page the action card says when filing closes.
+  const deadline = layout.showsRightColumn ? null : hero.deadline;
+  if (leads.length === 0 && deadline === null && holder === null && source === null) {
+    return null;
+  }
+  return (
+    <View style={FIRST} testID={OFFICE_TEST_IDS.firstFacts}>
+      {leads.length === 0 && deadline === null ? null : (
+        <FactTiles>
+          {[...leads, ...(deadline === null ? [] : [deadline])].map(({ key, ...tile }) => (
+            <FactTile key={key} {...tile} />
+          ))}
+        </FactTiles>
+      )}
+      {holder === null ? null : holder.kind === 'person' ? (
+        <HolderCard
+          person={holder.row}
+          title={holder.row.name ?? holder.row.handle ?? ''}
+          handle={holder.row.name === null ? null : holder.row.handle}
+          line={holder.row.line}
+          tags={holder.row.tags ?? []}
+          note={holder.row.note ?? null}
+          href={holder.row.href}
+          testID={holder.row.testID}
+        />
+      ) : (
+        <HolderCard
+          person={null}
+          title={holder.title}
+          handle={null}
+          line={holder.line}
+          tags={[]}
+          note={null}
+          href={null}
+          testID={holder.testID}
+        />
+      )}
+      {source === null ? null : <SourceLink {...source} />}
+    </View>
   );
 }

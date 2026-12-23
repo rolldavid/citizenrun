@@ -6,6 +6,7 @@ import type { ViewStyle } from 'react-native';
 
 import type { OfficeReadyData } from '@/features/office/view-models/office.types';
 import { ActionRow } from '@/ui/components/action-row';
+import { DaysLeftBlock } from '@/ui/components/fact-tile';
 import { GroupCard } from '@/ui/components/group-card';
 import { Meter } from '@/ui/components/meter';
 import { Text } from '@/ui/components/text';
@@ -23,16 +24,21 @@ export type OfficeActionCardProps = {
   onOpenPanel: (panel: OfficePanel) => void;
 };
 
-const CARD: ViewStyle = { gap: space.x4 };
-// The day count stands on the baseline of the line that names its date.
-const DAYS: ViewStyle = { flexDirection: 'row', alignItems: 'baseline', gap: space.x3 };
-const LINE: ViewStyle = { flex: 1 };
-const METERS: ViewStyle = { gap: space.x3 };
+const CARD: ViewStyle = { gap: space.x3 };
+// The day count beside the line that names its date.
+const FILING: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x3,
+  paddingVertical: space.x1,
+};
+const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+const METERS: ViewStyle = { gap: space.x2 };
 
 /**
- * The action card of the wide layout, in the right column: the actions stacked, the days left
- * beside the date they are counted to, and the two meters, on one raised card. A meter has no
- * panel here: it moves the page to the effort section and opens its panel there.
+ * The action card of the wide layout, beside the page: the actions, the days left with the date
+ * they are counted to, and the meters that are known, on one raised card. What nobody knows is not
+ * drawn. A meter has no panel here: it moves the page to the effort section and opens it there.
  */
 export function OfficeActionCard({
   data,
@@ -41,41 +47,43 @@ export function OfficeActionCard({
   onOpenPanel,
 }: OfficeActionCardProps): JSX.Element {
   const { office } = data;
-  const card = presentActionCard(office, t, ctx);
+  const { filing, meters } = presentActionCard(office, t, ctx);
   return (
     <View testID={OFFICE_TEST_IDS.actionCard}>
       <GroupCard>
         <View style={CARD}>
           <ActionRow {...presentActions(office, data.actions, t)} layout="stacked" />
-          {card.days === null ? (
-            <Text role="caption">{card.closingLine}</Text>
-          ) : (
+          {filing === null ? null : (
             // The count follows the clock: the wrapper is what a journey's screenshot masks.
-            <View style={DAYS} testID={OFFICE_TEST_IDS.actionCardDaysLive}>
-              <Text role="numeralTitle" accessibilityLabel={card.days.label}>
-                {card.days.figure}
-              </Text>
-              <View style={LINE}>
-                <Text role="caption">{card.closingLine}</Text>
+            <View
+              style={FILING}
+              {...(filing.days === null ? {} : { testID: OFFICE_TEST_IDS.actionCardDaysLive })}
+            >
+              {filing.days === null ? null : <DaysLeftBlock {...filing.days} />}
+              <View style={WORDS}>
+                <Text role="label">{filing.head}</Text>
+                {filing.caution === null ? null : (
+                  <Text role="caption" tone="secondary">
+                    {filing.caution}
+                  </Text>
+                )}
               </View>
             </View>
           )}
-          <View style={METERS}>
-            <Meter
-              form="page"
-              {...card.ease}
-              onPress={() => {
-                onOpenPanel('ease');
-              }}
-            />
-            <Meter
-              form="page"
-              {...card.impact}
-              onPress={() => {
-                onOpenPanel('impact');
-              }}
-            />
-          </View>
+          {meters.length === 0 ? null : (
+            <View style={METERS}>
+              {meters.map(({ panel, meter }) => (
+                <Meter
+                  key={panel}
+                  form="feed"
+                  {...meter}
+                  onPress={() => {
+                    onOpenPanel(panel);
+                  }}
+                />
+              ))}
+            </View>
+          )}
         </View>
       </GroupCard>
     </View>
