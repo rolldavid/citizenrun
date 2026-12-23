@@ -20,17 +20,33 @@ const MONTHS: readonly string[] = [
 
 const WRITTEN_DATE =
   /\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2}),?\s+(\d{4})\b/iu;
+const NUMERIC_DATE = /(?<!\d)(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/u;
 
 /** The date and kind a label names; null when it names no real date or not exactly one of primary and general. */
 export function electionOfLabel(label: string): { date: string; kind: ElectionKind } | null {
-  const match = WRITTEN_DATE.exec(label);
-  if (match === null) {
-    return null;
+  let year: number;
+  let month: number;
+  let day: number;
+  const written = WRITTEN_DATE.exec(label);
+  if (written !== null) {
+    month = MONTHS.indexOf((written[1] ?? '').toLowerCase()) + 1;
+    year = Number(written[3]);
+    day = Number(written[2]);
+  } else {
+    const numeric = NUMERIC_DATE.exec(label);
+    if (numeric === null) {
+      return null;
+    }
+    month = Number(numeric[1]);
+    day = Number(numeric[2]);
+    year = Number(numeric[3]);
   }
-  const month = MONTHS.indexOf((match[1] ?? '').toLowerCase()) + 1;
-  const [year, day] = [Number(match[3]), Number(match[2])];
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
     return null;
   }
   const primary = /\bprimary\b/iu.test(label);

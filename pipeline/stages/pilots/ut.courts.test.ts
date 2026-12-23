@@ -379,11 +379,16 @@ describe('Utah statute pass, court', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // No id covers the juvenile court's jurisdiction over minors (78A-6-103), so the trial judge's
-    // national defaults stand, unquoted.
+    // Utah Code § 78A-6-103(1)(a) vests original criminal jurisdiction over offenses committed by
+    // minors in the juvenile court, replacing the unquoted national defaults.
     expect(powersOf('Judge of the Juvenile Court, Second Judicial District')).toEqual([
-      { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
-      { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+      {
+        power_id: 'bail-and-sentencing',
+        relevance: 3,
+        quote:
+          'the juvenile court has original jurisdiction over: (a) a felony, misdemeanor, infraction, or violation of an ordinance, under municipal, state, or federal law, that was committed by a child;',
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S103_2025110120250507.html',
+      },
     ]);
     // Both appellate courts carry statutory appellate jurisdiction under Utah Code §§ 78A-3-102
     // and 78A-4-103.

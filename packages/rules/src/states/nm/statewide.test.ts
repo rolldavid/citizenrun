@@ -234,16 +234,20 @@ describe('NM statewide part', () => {
         base: 'last_governor',
       });
       expect(t.signatures?.citation.citation).toBe('NMSA 1978, § 1-8-33(B)');
+      expect(t.fee?.value).toEqual({ kind: 'none' });
+      expect(t.fee?.citation.quote).toContain('do not pay a filing fee');
       if (t.signatures !== null) {
         expect(evaluateSignatures(t.signatures.value, { office: governor })).toBeNull();
       }
       const legislative = only(house, primary('2026-06-02', 'republican'), 'party_primary');
+      expect(legislative.fee?.value).toEqual({ kind: 'none' });
       expect(legislative.signatures?.value).toEqual({
         kind: 'percent_of_votes',
         percent: 3,
         base: 'last_governor',
       });
       const indep = only(treasurer, general('2026-11-03'), 'independent');
+      expect(indep.fee?.value).toEqual({ kind: 'none' });
       expect([indep.signatures?.value, indep.signatures?.citation.citation]).toEqual([
         { kind: 'percent_of_votes', percent: 2, base: 'last_governor' },
         'NMSA 1978, § 1-8-51(C)',
@@ -254,6 +258,7 @@ describe('NM statewide part', () => {
       expect(indep.withdrawalDeadline?.citation.citation).toBe('NMSA 1978, § 1-10-6(D)');
       const genWriteIn = only(treasurer, general('2026-11-03'), 'write_in');
       expect(genWriteIn.petitionDue?.value).toBe('2026-06-25');
+      expect(genWriteIn.fee?.value).toEqual({ kind: 'none' });
       expect(genWriteIn.signatures?.value).toEqual({
         kind: 'percent_of_votes',
         percent: 1,

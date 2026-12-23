@@ -279,7 +279,7 @@ function writeInTrack(date: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('the election authority', WRITE_IN),
     withdrawalDeadline: null,

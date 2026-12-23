@@ -163,7 +163,12 @@ statewide:
       source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=1B&enactments=false'
       quote: 'Each candidate who shall seek a nomination for Governor, under any method provided by law for such nomination, including primary elections, shall at the time of filing for said office designate a candidate for Lieutenant Governor, and the names of the said candidate for Governor and Lieutenant Governor shall be listed on the primary election ballot, or otherwise considered for nomination jointly with each other.'
       citation: 'Md. Const. art. II, § 1B'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=6&enactments=false'
+        quote: 'The Lieutenant Governor shall serve as acting Governor when notified in writing by the Governor that the Governor will be temporarily unable to perform the duties of the Governor’s office.'
+        citation: 'Md. Const. art. II, § 6(b)'
     pay:
       kind: 'salary'
       amount_cents: 17500000

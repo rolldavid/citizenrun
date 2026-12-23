@@ -295,8 +295,11 @@ describe('Maine statute pass, school', () => {
       ['school-governance', 3, `${TITLE_20A}1051.html`, '20-A M.R.S. 1051(2)'],
       ['public-employee-bargaining', 2, `${TITLE_20A}13201.html`, '20-A M.R.S. 13201(1)'],
     ]);
-    // The trustees apportion the committee and borrow (1651(2)); no power id covers either.
-    expect(listed('csd-board-of-trustees')).toEqual([]);
+    // The trustees apportion the committee (1651(2)(C)) and borrow/manage district funds (1702(1)(A)).
+    expect(listed('csd-board-of-trustees')).toEqual([
+      ['school-governance', 2, `${TITLE_20A}1651.html`, '20-A M.R.S. 1651(2)(C)'],
+      ['public-fund-investment', 2, `${TITLE_20A}1702.html`, '20-A M.R.S. 1702(1)(A)'],
+    ]);
     expect(entry('sad-board-of-directors').powers[0]?.quote).toBe(
       'The school board shall elect, by majority vote of the full membership, the superintendent.',
     );

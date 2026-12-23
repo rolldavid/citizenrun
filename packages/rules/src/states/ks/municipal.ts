@@ -303,6 +303,19 @@ function baseTrack(kind: TrackKind, closes: Computed<IsoDate>): TrackOut {
   };
 }
 
+const TOWNSHIP_PRIMARY_WITHDRAWAL = cite(
+  'K.S.A. 25-306a',
+  revisor(25, '025_003_0006a'),
+  'filed with the secretary of state in the case of national and state offices or with the county election officer in the case of county and township offices not later than 12:00 noon, on the day fixed for the deadline for filing of a petition for nomination or the declaration of intent to become a candidate in accordance with K.S.A. 25-205, and amendments thereto.',
+  L1992_CH161,
+);
+const TOWNSHIP_NOMINATION_WITHDRAWAL = cite(
+  'K.S.A. 25-306b(a)',
+  revisor(25, '025_003_0006b'),
+  'Except as provided by this section, no person who has been nominated by any means for any national, state, county or township office may be withdrawn from nomination after the day of the primary election.',
+  L1992_CH161,
+);
+
 function cityTracks(contest: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
   if (contest.kind !== 'primary' || contest.date < CITY_DECLARATION.validFrom) {
     return [];
@@ -312,6 +325,7 @@ function cityTracks(contest: ContestRef, holidays: StateHolidays): readonly Trac
     {
       ...baseTrack('nonpartisan', closes),
       fee: computed({ kind: 'fixed', cents: 2000 }, CITY_FEE),
+      signatures: computed({ kind: 'none' }, CITY_FEE),
       whereToFile: computed('the county election officer', CITY_DECLARATION),
     },
   ];
@@ -325,7 +339,9 @@ function townshipTracks(contest: ContestRef, holidays: StateHolidays): readonly 
       {
         ...baseTrack('party_primary', closes),
         fee: computed({ kind: 'fixed', cents: 100 }, TOWNSHIP_FEE),
+        signatures: computed({ kind: 'none' }, TOWNSHIP_FEE),
         whereToFile: computed('the county election officer', TOWNSHIP_WHERE),
+        withdrawalDeadline: computed(closes.value, TOWNSHIP_PRIMARY_WITHDRAWAL),
       },
     ];
   }
@@ -341,6 +357,7 @@ function townshipTracks(contest: ContestRef, holidays: StateHolidays): readonly 
           before ? INDEPENDENT_SIGNERS_BEFORE : INDEPENDENT_SIGNERS_NOW,
         ),
         whereToFile: computed('the county election officer', due.citation),
+        withdrawalDeadline: computed(augustPrimaryDate(year), TOWNSHIP_NOMINATION_WITHDRAWAL),
       },
     ];
   }

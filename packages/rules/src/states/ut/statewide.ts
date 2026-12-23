@@ -790,6 +790,7 @@ function writeIn(ctx: FilingContext): TrackOut {
   return {
     ...track('write_in', computed(closes, rule.citation)),
     closesTime: computed('17:00', rule.citation),
+    signatures: computed({ kind: 'none' }, rule.citation),
   };
 }
 

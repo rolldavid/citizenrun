@@ -262,8 +262,7 @@ function nonpartisanTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'percent_of_annual_pay', percent: 3 }, LOCAL_FEE),
-      // No signatures unless the candidate files a pauper's affidavit in place of the fee.
-      signatures: null,
+      signatures: computed({ kind: 'none' }, NONPARTISAN_QUALIFYING),
       alternatives: [pauper({ kind: 'percent_of_registered', percent: 1 }, LOCAL_PAUPER_PETITION)],
       whereToFile: computed('the county election superintendent', NONPARTISAN_QUALIFYING),
       // No withdrawal section was read: not known yet.
@@ -290,7 +289,7 @@ function partisanTracks(contest: ContestRef): readonly TrackOut[] {
         petitionOpens: null,
         petitionDue: null,
         fee: computed({ kind: 'percent_of_annual_pay', percent: 3 }, STATE_FEE),
-        signatures: null,
+        signatures: computed({ kind: 'none' }, PARTY_QUALIFYING),
         alternatives: [
           pauper({ kind: 'percent_of_registered', percent: 0.25 }, STATEWIDE_PAUPER_PETITION),
         ],

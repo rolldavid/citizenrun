@@ -3,8 +3,7 @@
 // the page data are written either way.
 
 /**
- * Whether the four public pages write their visible summary (read by `publicPageResult`). Off: the
- * summary turns on when the app removes it after it takes over the page; until then it would stay
- * above the app.
+ * Whether the four public pages write their visible summary (read by `publicPageResult`). On: the
+ * app removes the summary once it takes the page over.
  */
-export const PUBLIC_HERO_SUMMARY_ON = false;
+export const PUBLIC_HERO_SUMMARY_ON = true;

@@ -396,6 +396,7 @@ function partyPrimary(office: OfficeRef, year: number, holidays: StateHolidays):
     ...track('party_primary', closesOn),
     closesTime: { value: FILING_HOUR, citation: closesOn.citation },
     fee: feeOf(office),
+    signatures: { value: { kind: 'none' }, citation: closesOn.citation },
     whereToFile: { value: 'State Board of Elections', citation: FILE_WITH_STATE_BOARD },
     withdrawalDeadline: withdrawal,
   };
@@ -430,6 +431,7 @@ function writeIn(general: IsoDate): TrackOut {
     ...track('write_in', due),
     closesTime: { value: PETITION_HOUR, citation: due.citation },
     fee: { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE },
+    signatures: { value: { kind: 'none' }, citation: due.citation },
     whereToFile: { value: 'State Board of Elections', citation: FILE_WITH_STATE_BOARD },
   };
 }

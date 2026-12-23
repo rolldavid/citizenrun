@@ -3,10 +3,12 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { OfficeLoading } from '@/features/office/components/office-loading';
 import { useOfficePage } from '@/features/office/components/office-page-loader';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { errorSentence, useOfficeT } from '@/features/office/components/use-office-t';
+import { useTakeOver } from '@/features/office/components/use-take-over';
 import type { OfficeViewModel } from '@/features/office/view-models/office.types';
 import { useOfficeViewModel } from '@/features/office/view-models/use-office-view-model';
 import { goBack } from '@/lib/navigation';
@@ -50,6 +52,12 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
   const { t } = useOfficeT();
   // What draws a loaded office arrives on demand, asked for while the office is on the way.
   const page = useOfficePage();
+  // The server's #os-hero stays while the loading blocks stand under it, and leaves in the commit
+  // that first draws the office, or the sentence that says its code could not be fetched.
+  useTakeOver(
+    vm.status === 'ready' ? vm.data.publicPage : null,
+    vm.status === 'ready' && (page.parts !== null || page.failed),
+  );
   switch (vm.status) {
     case 'loading':
       return <OfficeLoading />;
@@ -137,10 +145,14 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
 export function OfficeScreen({ slug }: OfficeScreenProps): JSX.Element {
   const { t } = useOfficeT();
   const vm = useOfficeViewModel(slug);
-  const title = vm.status === 'ready' ? vm.data.office.title : t('office:documentTitle');
   return (
     <>
-      <head.Title>{t('common:documentTitle', { title })}</head.Title>
+      {/* One title a status: the title of the office's public page once the office is known. */}
+      {vm.status === 'ready' ? (
+        <OfficeDocumentTitle office={vm.data.office} />
+      ) : (
+        <head.Title>{t('common:documentTitle', { title: t('office:documentTitle') })}</head.Title>
+      )}
       <OfficeScreenView vm={vm} />
     </>
   );

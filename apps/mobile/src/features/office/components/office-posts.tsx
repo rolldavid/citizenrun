@@ -10,6 +10,7 @@ import { MediaGrid, mediaGridLayout } from '@/ui/components/media-grid';
 import { SectionHeader } from '@/ui/components/section-header';
 import { presentPostCell } from '@/ui/present/post-cell';
 import { space } from '@/ui/tokens';
+import { noSnippet } from '@/ui/web-attrs';
 
 import { OFFICE_TEST_IDS } from './office-test-ids';
 
@@ -50,6 +51,8 @@ export function OfficePosts({ posts, t }: OfficePostsProps): JSX.Element {
   return (
     <View
       testID={OFFICE_TEST_IDS.posts}
+      // What people posted is theirs: search engines are told not to quote it (INV-19).
+      {...noSnippet()}
       // The block is as wide as its grid: the grid's box takes its height from this width.
       onLayout={(event: LayoutChangeEvent) => {
         setWidth(event.nativeEvent.layout.width);

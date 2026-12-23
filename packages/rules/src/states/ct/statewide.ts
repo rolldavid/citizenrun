@@ -351,6 +351,7 @@ function writeIn(contest: ContestRef, holidays: StateHolidays): TrackOut {
   const last = early ? daysBefore(daysBefore(contest.date, 15), 14) : daysBefore(contest.date, 14);
   return track('write_in', lastDay(last, holidays, citation), {
     opensOn: computed(daysBefore(contest.date, 90), citation),
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed(SECRETARY, citation),
   });
 }

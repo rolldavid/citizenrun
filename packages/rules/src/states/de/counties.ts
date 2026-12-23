@@ -97,6 +97,11 @@ const NOTICE_WHERE = cite(
   PRIMARIES,
   WRITTEN_NOTICE.quote + ' … ' + FEE_CHECK.quote,
 );
+const INDIGENCY_PETITION = cite(
+  '15 Del. C. § 3103(d)',
+  PRIMARIES,
+  'A person who establishes indigency to the Commissioner may, in lieu of the filing fee, present a nomination petition by the deadline for notification of candidacy, in a form prescribed by the State Election Commissioner, bearing the signatures, in the manner hereinafter prescribed, of 1% of the persons who, at the time such petition is presented, are registered voters in all of the election districts in which such candidate would appear on the ballot.',
+);
 
 const UNAFFILIATED_DUE = cite(
   '15 Del. C. § 3002(b); 1 Del. C. § 501(a)(11)',
@@ -211,8 +216,13 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
     // Each party's county committee sets its own fee, at most 1% of the term's salary (15 Del. C.
     // § 3103(a)(2), (b)); no amount is law, so none is given.
     fee: null,
-    signatures: null,
-    alternatives: [],
+    signatures: computed({ kind: 'none' }, WRITTEN_NOTICE),
+    alternatives: [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed({ kind: 'percent_of_registered', percent: 1 }, INDIGENCY_PETITION),
+      },
+    ],
     whereToFile: computed(
       'Notify the county party chair or designee in writing. Deliver any filing fee by check to the Department of Elections office in your county of residence, payable to your party’s county committee.',
       NOTICE_WHERE,
@@ -257,7 +267,7 @@ function writeInTrack(year: number, general: IsoDate, holidays: StateHolidays): 
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN_DUE),
     alternatives: [],
     whereToFile: computed(
       'the Department of Elections office for the county in which the election is to be held',

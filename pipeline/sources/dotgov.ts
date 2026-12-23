@@ -40,6 +40,14 @@ export const DOTGOV_LOCAL_TYPES: ReadonlySet<string> = new Set([
   'Independent Intercity',
 ]);
 
+const CANONICAL_LOCAL_TYPES: Readonly<Record<string, string>> = {
+  city: 'City',
+  county: 'County',
+  'school district': 'School District',
+  'special district': 'Special District',
+  'independent intercity': 'Independent Intercity',
+};
+
 export type DotgovRow = {
   readonly domain: string;
   readonly domainType: string;
@@ -96,15 +104,9 @@ export function readDotgov(bytes: Uint8Array, wholeUnitsOnly = false): DotgovRow
     )
       continue;
     const domain = cell(AT_DOMAIN).toLowerCase();
-    // The current directory spells these with a lower-case “district”.
+    // The current directory spells district and intercity labels in sentence case.
     // Keep the canonical labels for joins and reject unknown government types.
-    const type = cell(AT_TYPE);
-    const domainType =
-      type === 'School district'
-        ? 'School District'
-        : type === 'Special district'
-          ? 'Special District'
-          : type;
+    const domainType = CANONICAL_LOCAL_TYPES[cell(AT_TYPE).toLowerCase()] ?? '';
     const organization = cell(AT_ORGANIZATION);
     const state = cell(AT_STATE).toUpperCase();
     if (

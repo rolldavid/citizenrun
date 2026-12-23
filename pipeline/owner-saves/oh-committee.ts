@@ -28,7 +28,8 @@ export async function prepareOhio(files: readonly string[], dir: string, now: Da
     const file = await realpath(path);
     const info = await lstat(path);
     const board = ohioCommitteeSources.find(
-      (s) => basename(file).toLowerCase() === s.county.toLowerCase() + '.html',
+      (s) =>
+        basename(file).toLowerCase() === s.county.toLowerCase().replace(/\s+/gu, '-') + '.html',
     );
     if (
       inside(file, root) ||
@@ -58,7 +59,7 @@ if (entry && resolve(entry) === fileURLToPath(import.meta.url)) {
       'Save permitted public committee screens by hand outside both the repository and OWNER_SAVES_DIR. Use --to "$OWNER_SAVES_DIR" --official-screens <county.html> ... to confirm official origin and permitted reuse.\n',
     );
     for (const board of ohioCommitteeSources)
-      process.stderr.write(board.county.toLowerCase() + '.html\n');
+      process.stderr.write(board.county.toLowerCase().replace(/\s+/gu, '-') + '.html\n');
     process.exitCode = 1;
   } else {
     try {

@@ -520,16 +520,16 @@ describe('Indiana statute pass, county', () => {
         expect(power.quote.trim().length, `${key} ${power.power}`).toBeGreaterThan(40);
       }
     }
-    // The placeholder bodies get no powers, and the offices whose functions no power id names keep
-    // none.
-    for (const key of [
-      'board-of-commissioners',
-      'county-council',
-      'recorder',
-      'coroner',
-      'marion-recorder',
-      'marion-coroner',
-    ]) {
+    // The placeholder bodies carry their statewide fiscal and board-of-finance powers on the
+    // template entry; offices whose functions no power id names keep none.
+    expect(entries.get('board-of-commissioners')?.powers.map((p) => p.power)).toEqual([
+      'public-fund-investment',
+    ]);
+    expect(entries.get('county-council')?.powers.map((p) => p.power)).toEqual([
+      'public-employee-bargaining',
+      'police-jail-budget',
+    ]);
+    for (const key of ['recorder', 'coroner', 'marion-recorder', 'marion-coroner']) {
       expect(entries.get(key)?.powers, key).toEqual([]);
     }
 

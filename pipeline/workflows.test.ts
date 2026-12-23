@@ -16,6 +16,7 @@ import { parse } from 'yaml';
 import { z } from 'zod';
 import { parseCron } from './lib/cron.ts';
 import { loadSources } from './lib/data-files.ts';
+import { readSources, scheduleBelowTarget } from './lib/freshness.ts';
 import { repoRoot } from './lib/paths.ts';
 import { DOCUMENT_SCOPES } from './records/documents.ts';
 import { RESULTS_STATES, STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
@@ -3361,6 +3362,11 @@ describe('the schedules of data/sources.yaml', () => {
       }
     }
     expect(jobs).toBeGreaterThan(50);
+  });
+
+  it('no read source is scheduled less often than its cadence needs', async () => {
+    const below = (await readSources()).filter((entry) => scheduleBelowTarget(entry));
+    expect(below.map((entry) => entry.id)).toEqual([]);
   });
 
   it('a job that names other crons does not admit this one', () => {

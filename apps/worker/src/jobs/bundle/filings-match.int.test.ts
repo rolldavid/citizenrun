@@ -16,7 +16,10 @@ import {
   insertFilingTrack,
   insertFollow,
   insertJurisdiction,
+  insertModelVersion,
   insertOffice,
+  insertOfficeholder,
+  insertPerson,
   insertResult,
   insertUser,
   putTestObject,
@@ -29,7 +32,7 @@ import {
   filingMatchReceiptKey,
   FilingMatchReceiptSchema,
 } from '@citizenrun/shared';
-import type { BFiling, BundleManifest, JobPayload } from '@citizenrun/shared';
+import type { BFiling, BundleManifest, JobPayload, LinearModelFile } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -49,6 +52,23 @@ const ELECTION_DATE = '2027-11-02';
 const LIST_URL = 'https://example.test/zz-list';
 const NOTICE_DELAY_MS = 1800 * 1000;
 const TIME_TOLERANCE_MS = 60_000;
+
+// A filing matcher whose probability is 1 / (1 + e^-(10 * name_sim - 5)) (L-linear-format).
+const TEST_MATCHER: LinearModelFile = {
+  format: 'linear-v1',
+  name: 'filing_matcher',
+  version: '20270401-abcdef0',
+  link: 'logit',
+  intercept: -5,
+  features: [
+    { name: 'name_sim', coef: 10, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_office', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'same_place', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'alias_hit', coef: 0, mean: 0, scale: 1, sign: 0 },
+    { name: 'party_match', coef: 0, mean: 0, scale: 1, sign: 0 },
+  ],
+  metrics: {},
+};
 
 type Seat = { jurisdictionId: string; officeId: string; officeSlug: string; electionId: string };
 type MatchPayload = JobPayload<'filings.match'>;
@@ -231,6 +251,42 @@ async function bulkCandidacies(target: Seat, n: number): Promise<BFiling[]> {
   return rows;
 }
 
+async function activateMatcher(model: Record<string, unknown>): Promise<void> {
+  await insertModelVersion(db, {
+    name: 'filing_matcher',
+    version: '20270401-abcdef0',
+    objectKey: 'models/filing_matcher/20270401-abcdef0/model.json',
+    model,
+    metrics: {},
+    status: 'active',
+    activatedAt: clock().now(),
+  });
+}
+
+/** John Smith holds the seat, and a bundle carries John Smyth's filing for it. */
+async function smythBundle(): Promise<{ bundleId: string; personId: string; row: BFiling }> {
+  const office = await seat();
+  const person = await insertPerson(db, {
+    name: 'John Smith',
+    firstName: 'John',
+    lastName: 'Smith',
+  });
+  await insertOfficeholder(db, { officeId: office.officeId, personId: person.id });
+  const row = fixtureFilingRow({
+    officeHint: office.officeSlug,
+    raw: { name: 'John Smyth', first_name: 'John', last_name: 'Smyth', source_url: LIST_URL },
+  });
+  const bundle = await publish([row]);
+  return { bundleId: bundle.id, personId: person.id, row };
+}
+
+/** The filings.* lines captured so far, in order. */
+function filingsLines(): Record<string, unknown>[] {
+  return captureLogs()
+    .lines.map((line) => line.parsed)
+    .filter((line) => typeof line.event === 'string' && line.event.startsWith('filings.'));
+}
+
 beforeEach(async () => {
   db = getTestDb();
   minute = 0;
@@ -292,7 +348,13 @@ describe('J-filings.match', () => {
       .lines.filter((line) => line.parsed.event === 'filings.matched')
       .map((line) => line.parsed);
     expect(matched).toEqual([
-      expect.objectContaining({ bundleId: bundle.id, status: 'matched', created: 1 }),
+      expect.objectContaining({
+        bundleId: bundle.id,
+        status: 'matched',
+        created: 1,
+        matcher: 'none',
+        matcherVersion: null,
+      }),
     ]);
     expect(JSON.stringify(matched)).not.toContain('Newcomer');
 
@@ -308,6 +370,80 @@ describe('J-filings.match', () => {
       { user_id: declarer.id, type: 'claim_prompt' },
       { user_id: follower.id, type: 'new_filing' },
     ]);
+  });
+
+  it('the job decides with the active matcher and logs it', async () => {
+    await activateMatcher(TEST_MATCHER);
+    const { bundleId, personId, row } = await smythBundle();
+    await loadAndMatch(bundleId);
+    const [queued] = await db.execute<{
+      reason: string;
+      suggested: { person_id: string; score: number }[];
+    }>(
+      sql`select reason, suggested from unmatched_filings where filing_key = ${row.filing_key}`,
+      'objects',
+    );
+    expect(queued?.reason).toBe('queue');
+    expect(queued?.suggested.map((s) => s.person_id)).toEqual([personId]);
+    const p = 1 / (1 + Math.exp(-(10 * 0.5714 - 5)));
+    expect(Math.abs((queued?.suggested[0]?.score ?? NaN) - p)).toBeLessThanOrEqual(1e-12);
+    expect(await candidacyStatus(row.filing_key)).toBeUndefined();
+    expect(filingsLines().filter((line) => line.event === 'filings.matched')).toEqual([
+      expect.objectContaining({
+        bundleId,
+        queued: 1,
+        matcher: 'active',
+        matcherVersion: '20270401-abcdef0',
+      }),
+    ]);
+    expect(filingsLines().some((line) => line.event === 'filings.matcher_unusable')).toBe(false);
+  });
+
+  it('with no active matcher the log says none', async () => {
+    const { bundleId, row } = await smythBundle();
+    await loadAndMatch(bundleId);
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+    expect(
+      await count(
+        sql`select count(*)::int as n from people
+            where id = ${civicId('people', `filing:${row.filing_key}`)}::uuid`,
+      ),
+    ).toBe(1);
+    expect(filingsLines().filter((line) => line.event === 'filings.matched')).toEqual([
+      expect.objectContaining({ bundleId, created: 1, matcher: 'none', matcherVersion: null }),
+    ]);
+  });
+
+  it('an unusable matcher is logged at warn', async () => {
+    const [first, second, ...rest] = TEST_MATCHER.features;
+    await activateMatcher({ ...TEST_MATCHER, features: [second, first, ...rest] });
+    const { bundleId, row } = await smythBundle();
+    await loadAndMatch(bundleId);
+    // The launch rules: a new person.
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+    const lines = filingsLines();
+    const warnings = lines.filter((line) => line.event === 'filings.matcher_unusable');
+    expect(warnings).toEqual([
+      expect.objectContaining({
+        level: 'warn',
+        bundleId,
+        version: '20270401-abcdef0',
+        reason: 'bad_model',
+      }),
+    ]);
+    const matched = lines.filter((line) => line.event === 'filings.matched');
+    expect(matched).toEqual([
+      expect.objectContaining({ matcher: 'unusable', matcherVersion: '20270401-abcdef0' }),
+    ]);
+    expect(lines.indexOf(warnings[0] ?? {})).toBeLessThan(lines.indexOf(matched[0] ?? {}));
+    for (const { raw } of captureLogs().lines) {
+      for (const secret of ['John', 'Smyth', row.filing_key, 'coef', 'intercept', 'name_sim']) {
+        expect(raw.includes(secret), 'a log line holds a name, a key or the model').toBe(false);
+      }
+    }
+    // The stored model's intercept and coefficients, as the value of any field of the job's lines.
+    const values = [...warnings, ...matched].flatMap((line) => Object.values(line));
+    expect(values.filter((value) => value === -5 || value === 10)).toEqual([]);
   });
 
   it('a known filing updates status only', async () => {

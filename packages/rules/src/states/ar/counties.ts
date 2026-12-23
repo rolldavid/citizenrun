@@ -423,6 +423,7 @@ function partyPrimaryTrack(period: FilingPeriod): TrackOut {
     closesTime: computed('12:00', period.citation),
     // The county committee sets the fee (§ 7-7-301(a)): no amount is given.
     fee: null,
+    signatures: computed({ kind: 'none' }, PARTY_WHERE),
     whereToFile: computed(
       'The county clerk, with the party certificate the county committee of the political party issues',
       PARTY_WHERE,
@@ -479,7 +480,7 @@ function nonpartisanTrack(period: FilingPeriod, holidays: StateHolidays): TrackO
     ),
     petitionDue: computed(petitionDue, NONPARTISAN_PETITION_WINDOW),
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, NONPARTISAN_FEE_PERIOD),
     alternatives: [],
     whereToFile: computed('The Secretary of State', NONPARTISAN_WHERE),
     withdrawalDeadline: null,

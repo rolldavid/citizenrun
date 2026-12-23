@@ -275,6 +275,7 @@ function partyPrimaryTrack(primary: IsoDate): TrackOut {
     closesOn: computed(daysBefore(primary, QUALIFYING_CLOSES_DAYS_BEFORE), QUALIFYING),
     closesTime: computed('12:00', QUALIFYING),
     fee: computed({ kind: 'percent_of_annual_pay', percent: 3 } as const, COUNTY_FEE),
+    signatures: computed({ kind: 'none' } as const, QUALIFYING),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -335,6 +336,7 @@ function writeInTrack(november: IsoDate): TrackOut {
     closesOn: computed(addDays(nthWeekdayOfMonth(year, 9, MONDAY, 1), 1), WRITE_IN),
     closesTime: null,
     fee: null,
+    signatures: computed({ kind: 'none' } as const, WRITE_IN),
     whereToFile: computed('The superintendent of elections in the county', WRITE_IN_WHERE),
   };
 }
@@ -354,6 +356,7 @@ function nonpartisanTracks(election: IsoDate): readonly TrackOut[] {
       closesOn: computed(closesOn, CLEC_QUALIFYING),
       closesTime: computed('12:00', CLEC_QUALIFYING),
       fee: computed({ kind: 'percent_of_annual_pay', percent: 3 } as const, COUNTY_FEE),
+      signatures: computed({ kind: 'none' } as const, CLEC_QUALIFYING),
       alternatives: [
         {
           kind: 'petition_in_lieu_of_fee',
@@ -372,6 +375,7 @@ function nonpartisanTracks(election: IsoDate): readonly TrackOut[] {
       closesOn: computed(addDays(closesOn, NONPARTISAN_WRITE_IN_DAYS_AFTER), NONPARTISAN_WRITE_IN),
       closesTime: null,
       fee: null,
+      signatures: computed({ kind: 'none' } as const, NONPARTISAN_WRITE_IN),
       whereToFile: computed('The superintendent of elections in the county', WRITE_IN_WHERE),
     },
   ];

@@ -285,7 +285,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: STATEWIDE_FEE_CENTS }, STATEWIDE_FEE),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WINDOW),
     alternatives: [],
     whereToFile: computed('the Secretary of State', WHERE_TO_FILE),
     // 22-5-220 lets a candidate withdraw before the primary and fixes no day of its own.

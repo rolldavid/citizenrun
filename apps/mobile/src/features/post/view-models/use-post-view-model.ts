@@ -4,15 +4,19 @@ import { getGetPostQueryKey, getListCommentsInfiniteQueryKey } from '@citizenrun
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 
+import { usePublicPageChrome } from '@/features/nudges';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { canGoBack, goBack, navigateTo, signInHref, useFeedOriginReporter } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { isCacheUnder, POST_CACHE_PREFIXES } from '@/lib/social-cache';
+import { usePublicHeroRemoval } from '@/lib/use-public-hero-removal';
 import type { ConfirmDelete, Notice } from '@/lib/view-models/common.types';
 import { buildUserEntry } from '@/lib/view-models/user-href';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
+import { useViewerPresence } from '@/lib/viewer';
+import { links } from '@/platform/links';
 import { storage } from '@/platform/storage';
 import { video } from '@/platform/video';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -21,6 +25,7 @@ import { usePostLikeToggle } from '../data/post-like';
 import { useRepostMutations } from '../data/use-repost-mutations';
 import { useCommentPages, usePostQuery, useReplyPages } from '../data/post-queries';
 import type { ReplyRequest } from '../data/post-queries';
+import { usePostPageAnswer } from '../data/use-post-page-answer';
 import { postUploadState } from '../data/post-upload-state';
 import {
   sendComment,
@@ -89,6 +94,13 @@ function replyTargetOf(
  */
 export function usePostViewModel(input: { id: string }): PostViewModel {
   const { id } = input;
+  // The page's own data and the public footer, asked for on every render and every platform; only
+  // their results are gated.
+  const page = usePostPageAnswer(id);
+  const chrome = usePublicPageChrome(`/p/${id}`);
+  const viewerPresence = useViewerPresence();
+  // While the session is not known yet the visitor counts as having none.
+  const publicPage = links.appPromotionSupported && viewerPresence !== 'signedIn' ? chrome : null;
   const client = useQueryClient();
   const online = useIsOnline();
   const { me } = useMe();
@@ -96,7 +108,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const { breakpoint } = useBreakpoint();
   const mute = video.useMuted();
   const { muted } = mute;
-  const postQuery = usePostQuery(id);
+  const postQuery = usePostQuery(id, page);
   const commentPages = useCommentPages(id);
   const { toggle: toggleLike } = usePostLikeToggle();
   const share = useShareMenu();
@@ -425,6 +437,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
       notice,
       report,
       block,
+      publicPage,
       presentation,
       onClose,
       onRefresh,
@@ -455,6 +468,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     post,
     postingOpen,
     presentation,
+    publicPage,
     replyPages,
     report,
     repostFlow,
@@ -464,7 +478,14 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   ]);
 
   const view = viewStateOf([postQuery.source, commentPages.source], () => data, online);
-  if (view.status !== 'ready') return view;
-  if (view.data === null) return { status: 'loading' };
-  return { ...view, data: view.data };
+  let vm: PostViewModel;
+  if (view.status !== 'ready') vm = view;
+  else if (view.data === null) vm = { status: 'loading' };
+  else vm = { ...view, data: view.data };
+  usePublicHeroRemoval({
+    tookPageData: page !== null,
+    chromeShown: publicPage !== null,
+    ready: vm.status === 'ready',
+  });
+  return vm;
 }

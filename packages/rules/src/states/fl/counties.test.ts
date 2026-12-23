@@ -326,7 +326,7 @@ describe('Florida counties family rules', () => {
         }),
       ).toBeNull();
     }
-    expect(party.signatures).toBeNull();
+    expect(party.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('write-in candidates qualify in the same period', () => {

@@ -145,7 +145,7 @@ describe('MD school and education rules', () => {
     expect(nonpartisan?.whereToFile?.value).toBe('the local board of elections of the county');
     expect(nonpartisan?.withdrawalDeadline?.value).toBe('2026-03-06');
     expect(nonpartisan?.opensOn).toBeNull();
-    expect(nonpartisan?.signatures).toBeNull();
+    expect(nonpartisan?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('a withdrawal deadline on a holiday moves to the next business day', () => {

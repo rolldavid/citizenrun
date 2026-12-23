@@ -1,0 +1,381 @@
+# DATA-funding-state-donors
+state: AZ
+reviewed_on: 2026-12-22
+donors:
+  - key: state:AZ:afscme-people
+    name: AFSCME PEOPLE
+    spellings:
+      - AFSCME PEOPLE
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-chamber-of-commerce-pac
+    name: Arizona Chamber of Commerce PAC
+    spellings:
+      - Arizona Chamber of Commerce PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-chamber-political-action-committee
+    name: Arizona Chamber Political Action Committee
+    spellings:
+      - Arizona Chamber Political Action Committee
+      - Arizona Chamber PAC
+      - AZ Chamber PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-chapter-of-naiop
+    name: Arizona Chapter of NAIOP
+    spellings:
+      - Arizona Chapter of NAIOP
+      - Arizona Chapter of NAIOP PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-leadership-fund
+    name: Arizona Leadership Fund
+    spellings:
+      - Arizona Leadership Fund
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-legislative-district-4-republican-committee
+    name: Arizona Legislative District 4 Republican Committee
+    spellings:
+      - Arizona Legislative District 4 Republican Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-list-pac
+    name: Arizona List PAC
+    spellings:
+      - Arizona List PAC
+      - Arizona List
+      - AZ List PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-pipe-trades-469
+    name: Arizona Pipe Trades 469
+    spellings:
+      - Arizona Pipe Trades 469
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-pipe-trades-469-pac-mega-standing
+    name: Arizona Pipe Trades 469 PAC {Mega Standing}
+    spellings:
+      - Arizona Pipe Trades 469 PAC {Mega Standing}
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-republican-party
+    name: ARIZONA REPUBLICAN PARTY
+    spellings:
+      - ARIZONA REPUBLICAN PARTY
+      - Republican Party of Arizona, LLC
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-society-of-anesthesiologists-political-action-committee
+    name: Arizona Society of Anesthesiologists Political Action Committee
+    spellings:
+      - Arizona Society of Anesthesiologists Political Action Committee
+      - Arizona Society of Anesthesiologists
+    decided_on: 2026-12-22
+  - key: state:AZ:arizona-technology-council-state-pac
+    name: Arizona Technology Council State PAC
+    spellings:
+      - Arizona Technology Council State PAC
+      - Arizona Technology Council PAC
+      - AZ Technology Council State PAC
+      - Arizona Technology Council
+    decided_on: 2026-12-22
+  - key: state:AZ:arizonans-for-a-better-future
+    name: Arizonans for a Better Future
+    spellings:
+      - Arizonans for a Better Future
+    decided_on: 2026-12-22
+  - key: state:AZ:az-acre-pac
+    name: AZ ACRE PAC
+    spellings:
+      - AZ ACRE PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:az-acre-pac-action-committee-for-rural-electrification
+    name: AZ ACRE PAC (ACTION COMMITTEE FOR RURAL ELECTRIFICATION)
+    spellings:
+      - AZ ACRE PAC (ACTION COMMITTEE FOR RURAL ELECTRIFICATION)
+    decided_on: 2026-12-22
+  - key: state:AZ:az-professional-firefighter-pac
+    name: AZ Professional Firefighter PAC
+    spellings:
+      - AZ Professional Firefighter PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:azld-25-democrats
+    name: AZLD 25 DEMOCRATS
+    spellings:
+      - AZLD 25 DEMOCRATS
+    decided_on: 2026-12-22
+  - key: state:AZ:climate-cabinet-pac
+    name: Climate Cabinet PAC
+    spellings:
+      - Climate Cabinet PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:cox-az-political-action-committee
+    name: Cox AZ Political Action Committee
+    spellings:
+      - Cox AZ Political Action Committee
+      - Cox AZ PAC
+      - Cox Arizona Political Action Committee
+      - Cox AZ
+      - Cox Arizona PAC
+      - Cox Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:crnas-of-arizona-pac-crnas-of-az-pac
+    name: CRNAs of Arizona PAC, CRNAs of AZ PAC
+    spellings:
+      - CRNAs of Arizona PAC, CRNAs of AZ PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:cvs-health-pac
+    name: CVS Health PAC
+    spellings:
+      - CVS Health PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:dlcc-pac
+    name: DLCC PAC
+    spellings:
+      - DLCC PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:elevance-health-inc-political-action-committee-elevance-health-pac
+    name: Elevance Health, Inc. Political Action Committee (Elevance Health PAC)
+    spellings:
+      - Elevance Health, Inc. Political Action Committee (Elevance Health PAC)
+    decided_on: 2026-12-22
+  - key: state:AZ:employees-of-rtx-corporation-pac
+    name: Employees of RTX Corporation PAC
+    spellings:
+      - Employees of RTX Corporation PAC
+      - Employees of RTX Corporation Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:enterprise-holdings-inc-pac
+    name: Enterprise Holdings, Inc. PAC
+    spellings:
+      - Enterprise Holdings, Inc. PAC
+      - Enterprise Holdings, Inc. Political Action Committee
+      - Enterprise Holdings Inc PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:freedom-club-pac
+    name: FREEDOM CLUB PAC
+    spellings:
+      - FREEDOM CLUB PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:freeport-mcmoran-az-pac
+    name: Freeport-McMoran AZ PAC
+    spellings:
+      - Freeport-McMoran AZ PAC
+      - Freeport McMoran Inc. Arizona PAC
+      - Freeport-McMoran INC AZ PAC
+      - FREEPORT-MCMORAN ARIZONA
+      - Freeport-McMoran Inc. AZ PAC
+      - Freeport-McMoran PAC
+      - Freeport McMoran Arizona PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:friends-of-dentistry-azda
+    name: Friends Of Dentistry AzDA
+    spellings:
+      - Friends Of Dentistry AzDA
+    decided_on: 2026-12-22
+  - key: state:AZ:gila-county-republican-committee
+    name: GILA COUNTY REPUBLICAN COMMITTEE
+    spellings:
+      - GILA COUNTY REPUBLICAN COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:AZ:graham-co-republican-committee
+    name: Graham Co. Republican Committee
+    spellings:
+      - Graham Co. Republican Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:graham-county-republican-committee
+    name: Graham County Republican Committee
+    spellings:
+      - Graham County Republican Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:greater-phoenix-chamber-pac
+    name: Greater Phoenix Chamber PAC
+    spellings:
+      - Greater Phoenix Chamber PAC
+      - Greater Phoenix Chamber
+    decided_on: 2026-12-22
+  - key: state:AZ:intel-political-action-committee
+    name: Intel Political Action Committee
+    spellings:
+      - Intel Political Action Committee
+      - Intel Corporation
+      - INTEL CORPORATION POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:AZ:international-association-of-sheet-metal-air-rail-transportation-workers-local-pac-201600241
+    name: International Association of Sheet Metal Air Rail Transportation Workers Local PAC-201600241
+    spellings:
+      - International Association of Sheet Metal Air Rail Transportation Workers Local PAC-201600241
+    decided_on: 2026-12-22
+  - key: state:AZ:jane-fonda-climate-pac
+    name: Jane Fonda Climate PAC
+    spellings:
+      - Jane Fonda Climate PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:kutak-rock-llp-pac
+    name: Kutak Rock LLP PAC
+    spellings:
+      - Kutak Rock LLP PAC
+      - Kutak Rock LLP Political Action Committee
+      - Kutak Rock LLP
+      - Kutak Rock PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:land-title-assoc-of-az
+    name: Land Title Assoc of AZ
+    spellings:
+      - Land Title Assoc of AZ
+      - Land Title Association of AZ Political Action Committee
+      - LAND TITLE ASSN OF AZ PAC
+      - Land Title Association of Arizona Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:legislative-district-5-republican-committee
+    name: LEGISLATIVE DISTRICT 5 REPUBLICAN COMMITTEE
+    spellings:
+      - LEGISLATIVE DISTRICT 5 REPUBLICAN COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:AZ:lhc-republicanb-mens-club
+    name: LHC Republicanb Mens Club
+    spellings:
+      - LHC Republicanb Mens Club
+    decided_on: 2026-12-22
+  - key: state:AZ:manufactured-housing-committee-of-az-pac
+    name: Manufactured Housing Committee of AZ PAC
+    spellings:
+      - Manufactured Housing Committee of AZ PAC
+      - Manufactured Housing Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:mohave-central-republican-committee
+    name: Mohave Central Republican Committee
+    spellings:
+      - Mohave Central Republican Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:mohave-county-republican-central-committee
+    name: MOHAVE COUNTY REPUBLICAN CENTRAL COMMITTEE
+    spellings:
+      - MOHAVE COUNTY REPUBLICAN CENTRAL COMMITTEE
+    decided_on: 2026-12-22
+  - key: state:AZ:pinal-county-republican-committee-llc
+    name: Pinal County Republican Committee LLC
+    spellings:
+      - Pinal County Republican Committee LLC
+      - Pinal County Republican Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:pinnacle-west
+    name: Pinnacle West
+    spellings:
+      - Pinnacle West
+      - Pinnacle West PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:pinnacle-west-capital-corporation-pac
+    name: Pinnacle West Capital Corporation PAC
+    spellings:
+      - Pinnacle West Capital Corporation PAC
+      - PINNACLE WEST CAPITAL CORPORATION POLITICAL ACTION COMMITTEE
+      - Pinnacle West Capital PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:pinnacle-west-pac-pac-1016
+    name: Pinnacle West PAC [PAC - 1016]
+    spellings:
+      - Pinnacle West PAC [PAC - 1016]
+    decided_on: 2026-12-22
+  - key: state:AZ:realtors-of-america-pac
+    name: Realtors of America PAC
+    spellings:
+      - Realtors of America PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:realtors-of-arizona
+    name: Realtors of Arizona
+    spellings:
+      - Realtors of Arizona
+      - Realtors of Arizona PAC
+      - Realtors of AZ PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:realtors-of-az-pac-rapac
+    name: REALTORS OF AZ PAC (RAPAC)
+    spellings:
+      - REALTORS OF AZ PAC (RAPAC)
+    decided_on: 2026-12-22
+  - key: state:AZ:salt-river-project
+    name: Salt River Project
+    spellings:
+      - Salt River Project
+      - Salt River Project PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:salt-river-project-political-involvement-committee
+    name: Salt River Project Political Involvement Committee
+    spellings:
+      - Salt River Project Political Involvement Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:southwest-gas-az-pac
+    name: Southwest Gas AZ PAC
+    spellings:
+      - Southwest Gas AZ PAC
+      - Southwest Gas
+      - SOUTHWEST GAS AZ POLITICAL ACTION COMMITTEE
+      - Southwest Gas Ariz
+      - Southwest Gas Arizona PAC
+      - Southwest Gas Ariz PAC
+      - Southwest Gas Arizona
+      - Southwest Gas PAC
+      - Southwest Gas Arizona Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:the-cigna-group-employee-pac
+    name: The Cigna Group Employee PAC
+    spellings:
+      - The Cigna Group Employee PAC
+      - The Cigna Group Employee Political Action Committee
+    decided_on: 2026-12-22
+  - key: state:AZ:the-geo-group-inc-pac
+    name: The GEO Group, Inc. PAC
+    spellings:
+      - The GEO Group, Inc. PAC
+      - The Geo Group PAC
+      - The GEO Group, Inc. Political Action Committee
+      - The GEO Group
+      - The Geo Group, Inc.
+    decided_on: 2026-12-22
+  - key: state:AZ:the-pac-for-america-s-future-az
+    name: The PAC for America's Future - AZ
+    spellings:
+      - The PAC for America's Future - AZ
+    decided_on: 2026-12-22
+  - key: state:AZ:trial-lawyers-for-justice-pac
+    name: TRIAL LAWYERS FOR JUSTICE PAC
+    spellings:
+      - TRIAL LAWYERS FOR JUSTICE PAC
+      - Trial Lawyers For Justice
+    decided_on: 2026-12-22
+  - key: state:AZ:u-a-of-plumbers-and-pipefitters-local-469
+    name: U.A. of Plumbers & Pipefitters Local 469
+    spellings:
+      - U.A. of Plumbers & Pipefitters Local 469
+    decided_on: 2026-12-22
+  - key: state:AZ:ufcw-local-99
+    name: UFCW Local 99
+    spellings:
+      - UFCW Local 99
+      - UFCW Local 99 PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:union-pacific-corp-fund-for-effective-government
+    name: UNION PACIFIC CORP FUND FOR EFFECTIVE GOVERNMENT
+    spellings:
+      - UNION PACIFIC CORP FUND FOR EFFECTIVE GOVERNMENT
+      - union pacific corporation fund for effective government
+      - Union Pacific Fund for Effective Government
+    decided_on: 2026-12-22
+  - key: state:AZ:unitedhealth-group
+    name: UnitedHealth Group
+    spellings:
+      - UnitedHealth Group
+      - Unitedhealth Group PAC
+      - UnitedHealth Group Inc
+    decided_on: 2026-12-22
+  - key: state:AZ:uns-energy-corporation-pac
+    name: UNS Energy Corporation PAC
+    spellings:
+      - UNS Energy Corporation PAC
+      - UNS Energy Corp PAC
+    decided_on: 2026-12-22
+  - key: state:AZ:western-states-regional-council-of-carpenters-legislative-improvement-committee
+    name: Western States Regional Council of Carpenters Legislative Improvement Committee
+    spellings:
+      - Western States Regional Council of Carpenters Legislative Improvement Committee
+      - Western States Regional Council of Carpenters Legislative Improvement Cmte
+    decided_on: 2026-12-22
+  - key: state:AZ:yavapai-county-republican-committee
+    name: YAVAPAI COUNTY REPUBLICAN COMMITTEE
+    spellings:
+      - YAVAPAI COUNTY REPUBLICAN COMMITTEE
+    decided_on: 2026-12-22

@@ -265,7 +265,7 @@ describe('Florida courts family rules', () => {
       expect(evaluateSignatures(alternative.signatures.value, { office: office(fixture) })).toBe(
         null,
       );
-      expect(track.signatures).toBeNull();
+      expect(track.signatures?.value).toEqual({ kind: 'none' });
     }
     // A circuit petition goes to each county's supervisor (s. 105.035(4)(a)); a county court
     // petition to the county's (s. 105.035(4)(b)).

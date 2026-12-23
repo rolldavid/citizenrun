@@ -300,6 +300,7 @@ describe('AZ statewide part', () => {
         '17:00',
         'A.R.S. 16-312(B)',
       ]);
+      expect(g.signatures?.value).toEqual({ kind: 'none' });
       expect(only(mine, primary('2026-07-21', 'green'), 'write_in').closesOn.value).toBe(
         '2026-05-22',
       );

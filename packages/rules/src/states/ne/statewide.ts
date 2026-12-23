@@ -427,6 +427,7 @@ function primaryFiling(ctx: FilingContext, kind: TrackKind, incumbent: boolean):
     ...track(kind, computed(closes, period), ctx.contest),
     opensOn: computed(dayIn(year, '01-05'), period),
     fee: computed(ONE_PERCENT, FEE_ONE_PERCENT),
+    signatures: computed<SignatureRule>({ kind: 'none' }, period),
     withdrawalDeadline: computed(due(dayIn(year, '03-01'), ctx.holidays), DECLINE_BY_MARCH_1),
   };
 }
@@ -443,6 +444,7 @@ function writeIn(ctx: FilingContext): TrackOut {
         ? computed(dayIn(yearOf(election), '01-05'), WRITE_IN_OPENS)
         : null,
     fee: computed(ONE_PERCENT, FEE_WRITE_IN),
+    signatures: computed<SignatureRule>({ kind: 'none' }, WRITE_IN_DUE),
   };
 }
 

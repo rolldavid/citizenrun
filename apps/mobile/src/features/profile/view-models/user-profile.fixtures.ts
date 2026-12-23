@@ -12,6 +12,8 @@ import {
 } from '@/lib/view-models/__fixtures__/social';
 import type { ReportTarget } from '@/lib/view-models/common.types';
 
+import type { PublicPageChrome } from '@/features/nudges';
+
 import { buildFollowerEntries, buildFollowingEntries } from './follow-list.build';
 import {
   CLAIMED_PERSON,
@@ -82,6 +84,7 @@ function readyData(overrides: Partial<ReadyData> = {}): ReadyData {
     menu: OTHER_MENU,
     report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
+    publicPage: null,
     onRefresh: noop,
     ...overrides,
   };
@@ -206,6 +209,36 @@ export const userSignedOut = ready(
     onOpenFollowers: null,
     onOpenFollowing: null,
     menu: SHARE_ONLY_MENU,
+  }),
+) satisfies UserProfileViewModel;
+
+/** The public footer of a web visitor with no session; the store records are not known yet. */
+const loggedOutChrome = (path: string): PublicPageChrome => ({
+  signUpHref: '/sign-in?next=' + encodeURIComponent(path),
+  onOpenInApp: () => {},
+  qr: {
+    open: false,
+    matrix: null,
+    appStoreUrl: null,
+    playStoreUrl: null,
+    onOpenStore: () => {},
+    onClose: () => {},
+  },
+  onReady: () => {},
+});
+
+// Web, no session: Follow leads to sign-in, the counts are text, only Share, the public footer.
+export const userLoggedOut = ready(
+  readyData({
+    onToggleFollow: noop,
+    onOpenFollowers: null,
+    onOpenFollowing: null,
+    followList: null,
+    messageHref: null,
+    help: null,
+    editHref: null,
+    menu: SHARE_ONLY_MENU,
+    publicPage: loggedOutChrome(`/u/${BELL.handle}`),
   }),
 ) satisfies UserProfileViewModel;
 

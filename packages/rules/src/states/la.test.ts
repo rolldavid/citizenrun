@@ -610,7 +610,7 @@ describe('Louisiana statutory qualifying fee evidence', () => {
       const row = primary(ref, 2027);
       expect(row?.fee?.value).toEqual({ kind: 'fixed', cents: 25000 });
       expect(row?.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 400 });
-      expect(row?.signatures).toBeNull();
+      expect(row?.signatures?.value).toEqual({ kind: 'none' });
       expect(row?.opensOn?.value).toBe('2027-08-03');
       expect(row?.closesOn.value).toBe('2027-08-05');
       expect(primary({ ...ref, templateKey: 'different' }, 2027)?.fee).toBeNull();

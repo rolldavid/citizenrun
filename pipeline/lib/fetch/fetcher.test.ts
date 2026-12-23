@@ -1936,6 +1936,37 @@ describe('collection modes (D-1005)', () => {
     expect(logged?.raw).not.toContain('/page');
   });
 
+  it('a provisional unread browser crawl_host on another path does not block a reviewed plain-HTTP directory adapter', async () => {
+    const charterUrl = `https://${HOST}/government/charter`;
+    const dirUrl = `https://${HOST}/directory`;
+    const { fetcher, transport } = await modeFetcher({
+      rules: [
+        {
+          ...modeRule('browser', charterUrl),
+          sourceId: 'provisional-charter',
+          hosts: [HOST],
+          reason: 'refused_plain_client',
+          termsReadOn: null,
+        },
+        {
+          ...modeRule('http', dirUrl),
+          sourceId: 'reviewed-directory',
+          hosts: [HOST],
+          reason: null,
+          termsReadOn: '2026-12-22',
+        },
+      ],
+      browser: false,
+      termsUnread: ['provisional-charter'],
+    });
+    expect((await fetcher.fetch({ url: dirUrl, class: 'adapter' })).kind).toBe('ok');
+    expect(transport.pages(HOST).map((req) => req.path)).toEqual(['/directory']);
+    expect(await fetcher.fetch({ url: charterUrl, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'terms_unread',
+    });
+  });
+
   it("with a browser it calls the path's render, and download for a download", async () => {
     const { path, calls } = fakePath();
     const { fetcher, transport, opened } = await modeFetcher({

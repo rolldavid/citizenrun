@@ -220,6 +220,50 @@ describe('official government directory as a last resort', () => {
       ).toBe(0);
       expect(unitDomains('ZZ', [u], [{ ...r, domainType: 'County' }]).size).toBe(0);
     }
+    const isd = {
+      ...place,
+      kind: 'school_district' as const,
+      name: 'Example Valley Independent School District',
+    };
+    expect(
+      unitDomains(
+        'ZZ',
+        [isd],
+        [{ ...town, domainType: 'School District', organization: 'Example Valley ISD' }],
+      ).get(owner),
+    ).toBe(site);
+    const swcd = {
+      ...place,
+      kind: 'special_district' as const,
+      name: 'Example Creek Soil & Water Conservation District',
+    };
+    expect(
+      unitDomains(
+        'ZZ',
+        [swcd],
+        [{ ...town, domainType: 'Special District', organization: 'Example Creek SWCD' }],
+      ).get(owner),
+    ).toBe(site);
+    const stTwp = { ...place, kind: 'township' as const, name: 'St. Example township' };
+    expect(
+      unitDomains(
+        'ZZ',
+        [stTwp],
+        [{ ...town, domainType: 'City', organization: 'Saint Example Twp.' }],
+      ).get(owner),
+    ).toBe(site);
+    const numbered = {
+      ...place,
+      kind: 'school_district' as const,
+      name: 'Example School District No. 12',
+    };
+    expect(
+      unitDomains(
+        'ZZ',
+        [numbered],
+        [{ ...town, domainType: 'School District', organization: 'Example SD #12' }],
+      ).get(owner),
+    ).toBe(site);
   });
   it('tests just the independent root, reads the body and keeps the earlier failed attempt', async () => {
     for (const before of [prior, { ...prior, tried: [] }]) {

@@ -158,7 +158,7 @@ describe('DE schools part', () => {
     expect(track2028.closesOn.value).toBe('2028-03-03');
     expect(track2028.closesOn.citation.citation).toBe('14 Del. C. § 1075(a)(1)a.');
     expect(track2028.fee).toBeNull();
-    expect(track2028.signatures).toBeNull();
+    expect(track2028.signatures?.value).toEqual({ kind: 'none' });
     expect(track2028.petitionDue).toBeNull();
     expect(track2028.withdrawalDeadline).toBeNull();
     expect(track2028.whereToFile?.citation.citation).toBe('14 Del. C. § 1071(b)(1)');

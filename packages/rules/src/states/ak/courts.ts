@@ -227,7 +227,7 @@ function retentionTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: court.fee,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: court.declaration },
     alternatives: [],
     whereToFile: {
       value: 'the director of the Division of Elections',

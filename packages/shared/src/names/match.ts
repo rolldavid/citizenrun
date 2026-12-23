@@ -1,4 +1,6 @@
+import type { LinearModelFile } from '../model-file.ts';
 import { roundHalfAwayFromZero } from '../num/rounding.ts';
+import { matcherProbability } from './matcher-model.ts';
 
 // L-filing-match-decision: the launch rules of D-291, over the candidates of the filing's
 // jurisdiction (L-filing-match-pool). Pure: every similarity is computed by the caller.
@@ -60,13 +62,16 @@ export type MatchFeatures = {
   suffix_conflict: boolean;
 };
 
-function isAuto(c: MatchCandidate): boolean {
-  return c.sameOffice && c.nameSim >= AUTO_MATCH_MIN && !c.suffixConflict && !c.middleConflict;
+/** A candidate with the number the two thresholds read: nameSim, or the matcher's probability. */
+type Scored = { c: MatchCandidate; score: number };
+
+function passesAuto({ c, score }: Scored): boolean {
+  return c.sameOffice && score >= AUTO_MATCH_MIN && !c.suffixConflict && !c.middleConflict;
 }
 
-function queueReasons(c: MatchCandidate): QueueReason[] {
+function queueReasons({ c, score }: Scored): QueueReason[] {
   const reasons: QueueReason[] = [];
-  if (c.sameJurisdiction && c.nameSim >= QUEUE_MIN) {
+  if (c.sameJurisdiction && score >= QUEUE_MIN) {
     reasons.push('name_similar_in_jurisdiction');
   }
   if (c.sameLast && c.nicknameHit) {
@@ -75,49 +80,57 @@ function queueReasons(c: MatchCandidate): QueueReason[] {
   if (c.sameOffice && c.lastSim >= LAST_NAME_QUEUE_MIN && c.sameFirstInitial) {
     reasons.push('same_office_last_similar');
   }
+  // A conflict on an otherwise exact name: always the name similarity, never the probability.
   if (c.sameOffice && c.nameSim >= AUTO_MATCH_MIN && (c.suffixConflict || c.middleConflict)) {
     reasons.push('conflict_on_exact_match');
   }
   return reasons;
 }
 
-// Best nameSim first, then personId.
-function byScore(a: MatchCandidate, b: MatchCandidate): number {
-  if (a.nameSim !== b.nameSim) {
-    return b.nameSim - a.nameSim;
+// Best score first, then personId.
+function byScore(a: Scored, b: Scored): number {
+  if (a.score !== b.score) {
+    return b.score - a.score;
   }
-  if (a.personId === b.personId) {
+  if (a.c.personId === b.c.personId) {
     return 0;
   }
-  return a.personId < b.personId ? -1 : 1;
+  return a.c.personId < b.c.personId ? -1 : 1;
 }
 
-/** Auto-match, queue for an admin, or create a new person (D-291). */
-export function decideFilingMatch(candidates: readonly MatchCandidate[]): MatchDecision {
-  const eligible = candidates.filter((c) => !c.notSamePerson);
-  const autos = eligible.filter(isAuto);
+/** Auto-match, queue for an admin, or create a new person (D-291); with a filing matcher, p replaces nameSim in the two thresholds (L-matcher-model). */
+export function decideFilingMatch(
+  candidates: readonly MatchCandidate[],
+  matcher?: LinearModelFile | null,
+): MatchDecision {
+  const model = matcher ?? null;
+  const eligible = candidates
+    .filter((c) => !c.notSamePerson)
+    .map((c): Scored => ({ c, score: model === null ? c.nameSim : matcherProbability(model, c) }));
+  // The model has no nickname input, so with a model a nickname hit only ever queues (D-635).
+  const autos = eligible.filter((s) => passesAuto(s) && (model === null || !s.c.nicknameHit));
   const [only] = autos;
   if (autos.length === 1 && only !== undefined) {
-    return { decision: 'match', personId: only.personId, confidence: only.nameSim };
+    return { decision: 'match', personId: only.c.personId, confidence: only.score };
   }
   if (autos.length > 1) {
     return {
       decision: 'queue',
       suggested: [...autos]
         .sort(byScore)
-        .map((c) => ({ personId: c.personId, score: c.nameSim, reasons: ['ambiguous'] })),
+        .map((s) => ({ personId: s.c.personId, score: s.score, reasons: ['ambiguous'] })),
     };
   }
   const queued = eligible
-    .map((c) => ({ c, reasons: queueReasons(c) }))
+    .map((s) => ({ ...s, reasons: queueReasons(s) }))
     .filter((q) => q.reasons.length > 0)
-    .sort((x, y) => byScore(x.c, y.c));
+    .sort(byScore);
   if (queued.length > 0) {
     return {
       decision: 'queue',
       suggested: queued.map((q) => ({
         personId: q.c.personId,
-        score: q.c.nameSim,
+        score: q.score,
         reasons: q.reasons,
       })),
     };

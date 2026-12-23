@@ -216,7 +216,7 @@ describe('Illinois municipal family', () => {
         },
         closesTime: null,
         opensOn: null,
-        signatures: null,
+        signatures: { value: { kind: 'none' } },
         fee: null,
         whereToFile: {
           value: 'the Board of Election Commissioners of the City of Chicago',

@@ -36,14 +36,22 @@ import {
   EASE_INPUT_KEYS,
   EASE_WEIGHTS,
   EaseInputsSchema,
+  VOTES_MODEL_NAMES,
+  compileVotesModels,
   effort,
   genericRunPlanTemplate,
   localDateTimeIn,
   payFactor,
   scoreOffice,
 } from '@citizenrun/shared';
-import type { EaseInputRow, OfficeScores, TurnoutClass } from '@citizenrun/shared';
-import { FakeClock } from '@citizenrun/shared/testing';
+import type {
+  CompiledVotesModels,
+  EaseInputRow,
+  EaseWeights,
+  OfficeScores,
+  TurnoutClass,
+} from '@citizenrun/shared';
+import { FakeClock, LAUNCH_EASE_WEIGHTS } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCivicLock } from '../../lib/civic-lock.ts';
@@ -51,6 +59,11 @@ import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { RetryableJobError } from '../types.ts';
 import { loadScoringBatch } from './offices-inputs.ts';
 import { createScoreOfficesJob, scoreOffices } from './offices.ts';
+import {
+  VOTES_FIXTURE_VERSION,
+  insertVotesModelRows,
+  votesFixtureModelFiles,
+} from './votes-models.fixtures.ts';
 
 // TEST-score-offices: J-score.offices on factory rows. Every date is built from the job clock's
 // local date in Chicago, so no case depends on today's date.
@@ -409,7 +422,7 @@ describe('J-score.offices', () => {
 
     const stored = await storedScores(officeId);
     const batch = await db.transaction((tx) =>
-      loadScoringBatch(tx, { afterId: null, limit: 10, now: clock.now() }),
+      loadScoringBatch(tx, { afterId: null, limit: 10, now: clock.now(), votesModels: null }),
     );
     const entry = batch.inputs.get(officeId);
     if (entry === undefined) {
@@ -420,14 +433,15 @@ describe('J-score.offices', () => {
     expect(withoutTime(stored)).toEqual(
       asStored(scoreOffice(entry.input, EASE_WEIGHTS, clock.now())),
     );
+    const launch = scoreOffice(entry.input, LAUNCH_EASE_WEIGHTS, clock.now());
 
-    expect(stored.ease).toBe(46);
+    expect(launch.ease).toBe(46);
     expect(stored.ease_confidence).toBe('high');
     expect(stored.votes_to_win).toBe(4_523);
     expect(stored.votes_estimated).toBe(false);
     expect(stored.effort?.hours).toBe(1_151);
     expect(stored.effort?.dollars).toBe(692_760);
-    expect(stored.rank_base).toBeCloseTo(0.345, 12);
+    expect(launch.rankBase).toBeCloseTo(0.345, 12);
     expect(stored.decided_in).toBe('general');
     expect(stored.entrenched).toBe(false);
     expect(stored.next_election_id).toBe(electionIds[0]);
@@ -713,7 +727,8 @@ describe('J-score.offices', () => {
     await runJob(scoreOffices, NIGHTLY, { clock });
     const stored = await storedScores(scored.officeId);
     const twinStored = await storedScores(twin.officeId);
-    expect(stored.ease).toBe(46);
+    expect(stored.ease).toBe((await expectedScores(scored.officeId, clock)).ease);
+    expect((await launchScores(scored.officeId, clock)).ease).toBe(46);
     expect({ ...withoutTime(stored), next_election_id: null }).toEqual({
       ...withoutTime(twinStored),
       next_election_id: null,
@@ -755,7 +770,8 @@ describe('J-score.offices', () => {
       changed_at: '2026-06-01T00:00:00',
     });
     await runJob(scoreOffices, NIGHTLY, { clock });
-    expect((await storedScores(officeId)).ease).toBe(46);
+    expect((await storedScores(officeId)).ease).toBe((await expectedScores(officeId, clock)).ease);
+    expect((await launchScores(officeId, clock)).ease).toBe(46);
     expect(await read()).toEqual({
       search: "'fixture':1 'words':2",
       changed_at: '2026-06-01T00:00:00',
@@ -895,7 +911,8 @@ describe('J-score.offices', () => {
       expect.objectContaining({ offices: 5, updated: 5, snapshots: 0, batches: 3 }),
     ]);
     for (const id of ids) {
-      expect((await storedScores(id)).ease, id).toBe(46);
+      expect((await storedScores(id)).ease, id).toBe((await expectedScores(id, clock)).ease);
+      expect((await launchScores(id, clock)).ease, id).toBe(46);
     }
   });
 
@@ -1126,16 +1143,44 @@ function olderOf(cashAsOf: string, checkedAt: string): string {
   return Date.parse(cash) <= Date.parse(checkedAt) ? cash : checkedAt;
 }
 
-/** The scores scoreOffice gives for the office's batch input now. */
-async function expectedScores(officeId: string, clock: FakeClock): Promise<OfficeScores> {
+/** The scores scoreOffice gives for the office's batch input now, with the given weights and votes models. */
+async function scoresWith(
+  officeId: string,
+  clock: FakeClock,
+  weights: EaseWeights,
+  votesModels: CompiledVotesModels | null = null,
+): Promise<OfficeScores> {
   const batch = await getTestDb().transaction((tx) =>
-    loadScoringBatch(tx, { afterId: null, limit: 100, now: clock.now() }),
+    loadScoringBatch(tx, { afterId: null, limit: 100, now: clock.now(), votesModels }),
   );
   const entry = batch.inputs.get(officeId);
   if (entry === undefined) {
     throw new Error('The batch holds no input for the office.');
   }
-  return scoreOffice(entry.input, EASE_WEIGHTS, clock.now());
+  return scoreOffice(entry.input, weights, clock.now());
+}
+
+/** The scores the job stores: those of the published weights. */
+async function expectedScores(
+  officeId: string,
+  clock: FakeClock,
+  votesModels: CompiledVotesModels | null = null,
+): Promise<OfficeScores> {
+  return scoresWith(officeId, clock, EASE_WEIGHTS, votesModels);
+}
+
+/** The scores under the launch weights, the weights the hand-worked values are worked with. */
+async function launchScores(officeId: string, clock: FakeClock): Promise<OfficeScores> {
+  return scoresWith(officeId, clock, LAUNCH_EASE_WEIGHTS);
+}
+
+/** One Ease input row of computed scores. */
+function inputRow(scores: OfficeScores, key: string): EaseInputRow {
+  const found = scores.easeInputs?.find((input) => input.key === key);
+  if (found === undefined) {
+    throw new Error(`No ${key} row.`);
+  }
+  return found;
 }
 
 describe('J-score.offices on every field', () => {
@@ -1400,11 +1445,17 @@ describe('J-score.offices on every field', () => {
     const unscored = await insertScoredOffice(db, {});
     await runJob(scoreOffices, NIGHTLY, { clock });
     const stored = await storedScores(officeId);
-    expect(stored.rank_base).toBeCloseTo(0.345, 12);
+    expect(withoutTime(stored)).toEqual(asStored(await expectedScores(officeId, clock)));
+    const launch = await launchScores(officeId, clock);
+    expect(launch.rankBase).toBeCloseTo(0.345, 12);
     const factor = payFactor({ cents: 17_400_000, basis: 'annual' });
     expect(stored.pay_factor).toBeCloseTo(factor, 12);
     expect(stored.confidence_factor).toBe(CONFIDENCE_FACTOR.record_activity);
-    expect(stored.overall_base).toBeCloseTo(0.345 * factor * CONFIDENCE_FACTOR.record_activity, 12);
+    expect(launch.overallBase).toBeCloseTo(0.345 * factor * CONFIDENCE_FACTOR.record_activity, 12);
+    expect(stored.overall_base).toBeCloseTo(
+      (stored.rank_base ?? Number.NaN) * factor * CONFIDENCE_FACTOR.record_activity,
+      12,
+    );
     // With no rank_base there is no overall_base; pay and relevance are still stored.
     expect(await storedScores(unscored.officeId)).toMatchObject({
       rank_base: null,
@@ -1433,7 +1484,8 @@ describe('J-score.offices on every field', () => {
     });
     await runJob(scoreOffices, NIGHTLY, { clock });
     const before = withoutTime(await storedScores(officeId));
-    expect(before.ease).toBe(46);
+    expect(before.ease).toBe((await expectedScores(officeId, clock)).ease);
+    expect((await launchScores(officeId, clock)).ease).toBe(46);
     await db.execute(
       sql`update member_votes set option = 'no'
           where roll_call_id = ${vote.rollCallId}::uuid and person_id = ${holder.id}::uuid`,
@@ -1463,7 +1515,9 @@ describe('J-score.offices on every field', () => {
       checked_at: olderOf(days.daysAgo(46), CHECKED_AT),
     });
     expect(cash.note).toBeUndefined();
-    expect(cash.contribution).toBeCloseTo(-0.075, 12);
+    expect(
+      inputRow(await launchScores(officeId, clock), 'cash_advantage').contribution,
+    ).toBeCloseTo(-0.075, 12);
     expect(withoutTime(stored)).toEqual(asStored(await expectedScores(officeId, clock)));
   });
 
@@ -1485,7 +1539,9 @@ describe('J-score.offices on every field', () => {
     await runJob(scoreOffices, NIGHTLY, { clock });
     const cash = row(await storedScores(officeId), 'cash_advantage');
     expect(cash).toMatchObject({ value: 2_500, known: true, note: 'benchmark_national' });
-    expect(cash.contribution).toBeCloseTo(-0.0375, 12);
+    expect(
+      inputRow(await launchScores(officeId, clock), 'cash_advantage').contribution,
+    ).toBeCloseTo(-0.0375, 12);
   });
 
   it('funding_on off leaves cash_advantage unknown', async () => {
@@ -1564,8 +1620,10 @@ describe('J-score.offices on every field', () => {
       const cash = row(await storedScores(id), 'cash_advantage');
       expect(cash.value, id).toBe(each.rBp);
       expect(cash.known, id).toBe(true);
-      expect(cash.contribution, id).toBeCloseTo(each.contribution, 12);
+      const launch = inputRow(await launchScores(id, clock), 'cash_advantage');
+      expect(launch.contribution, id).toBeCloseTo(each.contribution, 12);
       expect(Object.is(cash.contribution, -0), id).toBe(false);
+      expect(Object.is(launch.contribution, -0), id).toBe(false);
     }
   });
 });
@@ -1871,3 +1929,317 @@ async function votesOnTheSample(db: Db): Promise<void> {
     }
   }
 }
+
+// L-votes-to-win rule 8 in the job (D-289, D-638): four offices of one New York county, scored with
+// the turnout table, then with the fixture models. The fixture trees split only on
+// log10_electorate, so the state ZZ, which has no code, does not move a figure.
+
+const VOTES_ZONE = 'America/New_York';
+
+type VotesOffices = { a: string; b: string; c: string; d: string };
+type VotesFigures = Pick<
+  StoredScores,
+  'votes_to_win' | 'votes_low' | 'votes_high' | 'votes_estimated'
+>;
+
+function figures(
+  votesToWin: number | null,
+  votesLow: number | null,
+  votesHigh: number | null,
+  votesEstimated: boolean | null,
+): VotesFigures {
+  return {
+    votes_to_win: votesToWin,
+    votes_low: votesLow,
+    votes_high: votesHigh,
+    votes_estimated: votesEstimated,
+  };
+}
+
+/** Rule 6's table share of 10 for standalone_local; C keeps rule 4 and D has no base. */
+const TABLE_FIGURES: Readonly<Record<keyof VotesOffices, VotesFigures>> = {
+  a: figures(660, 330, 990, true),
+  b: figures(440, 220, 660, true),
+  c: figures(2_200, null, null, false),
+  d: figures(null, null, null, null),
+};
+
+/** A: log10 12,000 > 4, the right leaves; B: log10 8,000 <= 4, the left leaves. */
+const MODEL_FIGURES: Readonly<Record<keyof VotesOffices, VotesFigures>> = {
+  a: figures(792, 528, 1_386, true),
+  b: figures(1_320, 880, 1_980, true),
+  c: TABLE_FIGURES.c,
+  d: TABLE_FIGURES.d,
+};
+
+const ALL_ACTIVE = { point: 'active', q10: 'active', q90: 'active' } as const;
+
+/** The first office type of the reference table whose electorate is public. */
+async function publicOfficeType(): Promise<string> {
+  const [found] = await getTestDb().execute<{ id: string }>(
+    sql`select id from office_types where electorate = 'public' order by id limit 1`,
+    'objects',
+  );
+  if (found === undefined) {
+    throw new Error('No public office type.');
+  }
+  return found.id;
+}
+
+/** The four votes offices, each with its own district and one general 200 days ahead. */
+async function insertVotesOffices(clock: FakeClock): Promise<VotesOffices> {
+  const db = getTestDb();
+  const today = localDateTimeIn(VOTES_ZONE, clock.now()).date;
+  const shift = (n: number): string =>
+    new Date(Date.parse(`${today}T00:00:00.000Z`) + n * DAY_MS).toISOString().slice(0, 10);
+  const jurisdiction = await insertJurisdiction(db, { timezone: VOTES_ZONE });
+  const officeTypeId = await publicOfficeType();
+  const insertOne = async (spec: {
+    population18: number | null;
+    turnoutClass: TurnoutClass;
+    withResult: boolean;
+  }): Promise<string> => {
+    const district = await insertDistrict(db, {
+      jurisdictionId: jurisdiction.id,
+      geometryQuality: 'exact',
+      population18: spec.population18,
+    });
+    const office = await insertOffice(db, {
+      jurisdictionId: jurisdiction.id,
+      districtId: district.id,
+      officeTypeId,
+      partisan: false,
+      seats: 1,
+      bodySize: 1,
+      seatsUpNext: 1,
+      termYears: '4',
+    });
+    const election = await insertElection(db, {
+      officeId: office.id,
+      electionDate: shift(200),
+      kind: 'general',
+      turnoutClass: spec.turnoutClass,
+    });
+    await insertFilingTrack(db, {
+      electionId: election.id,
+      opensOn: shift(70),
+      closesOn: shift(100),
+      sourceUrl: 'https://example.test/fixture-deadline',
+      checkedAt: new Date(CHECKED_AT),
+    });
+    if (spec.withResult) {
+      await insertResult(db, {
+        officeId: office.id,
+        electionDate: shift(-400),
+        kind: 'general',
+        turnoutClass: 'midterm_general',
+        contested: true,
+        winnerVotes: 2_000,
+        totalVotes: 5_000,
+        marginVotes: null,
+        certified: true,
+        sourceUrl: 'https://example.test/fixture-result-c',
+        checkedAt: new Date(CHECKED_AT),
+      });
+    }
+    return office.id;
+  };
+  return {
+    a: await insertOne({
+      population18: 12_000,
+      turnoutClass: 'standalone_local',
+      withResult: false,
+    }),
+    b: await insertOne({
+      population18: 8_000,
+      turnoutClass: 'standalone_local',
+      withResult: false,
+    }),
+    c: await insertOne({ population18: 12_000, turnoutClass: 'midterm_general', withResult: true }),
+    d: await insertOne({ population18: null, turnoutClass: 'standalone_local', withResult: false }),
+  };
+}
+
+async function storedFigures(
+  offices: VotesOffices,
+): Promise<Record<keyof VotesOffices, VotesFigures>> {
+  const pick = async (id: string): Promise<VotesFigures> => {
+    const stored = await storedScores(id);
+    return figures(
+      stored.votes_to_win,
+      stored.votes_low,
+      stored.votes_high,
+      stored.votes_estimated,
+    );
+  };
+  return {
+    a: await pick(offices.a),
+    b: await pick(offices.b),
+    c: await pick(offices.c),
+    d: await pick(offices.d),
+  };
+}
+
+async function updatedAts(offices: VotesOffices): Promise<Record<keyof VotesOffices, string>> {
+  return {
+    a: (await storedScores(offices.a)).updated_at,
+    b: (await storedScores(offices.b)).updated_at,
+    c: (await storedScores(offices.c)).updated_at,
+    d: (await storedScores(offices.d)).updated_at,
+  };
+}
+
+function votesModelLines(): Record<string, unknown>[] {
+  return captureLogs()
+    .lines.map((line) => line.parsed)
+    .filter((line) => line.event === 'score.votes_models');
+}
+
+const MANUAL = { scope: 'all', reason: 'manual' } as const;
+
+describe('votes models', () => {
+  it('uses the active models for an office without results', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE);
+    expect((await runJob(scoreOffices, MANUAL, { clock })).outcome).toBe('completed');
+    expect(await storedFigures(offices)).toEqual(MODEL_FIGURES);
+    expect(votesModelLines()).toEqual([
+      expect.objectContaining({
+        level: 'info',
+        set: 'active',
+        active: 3,
+        versions: `${VOTES_FIXTURE_VERSION}+${VOTES_FIXTURE_VERSION}+${VOTES_FIXTURE_VERSION}`,
+      }),
+    ]);
+    // The stored row is what scoreOffice gives with the compiled fixture set.
+    const models = compileVotesModels(votesFixtureModelFiles());
+    expect(withoutTime(await storedScores(offices.a))).toEqual(
+      asStored(await expectedScores(offices.a, clock, models)),
+    );
+  });
+
+  it('keeps the table for two of three', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), {
+      point: 'active',
+      q10: 'active',
+      q90: 'candidate',
+    });
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    expect(votesModelLines()).toEqual([
+      expect.objectContaining({ set: 'incomplete', active: 2, versions: null }),
+    ]);
+  });
+
+  it('never reads candidate rows', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), {
+      point: 'candidate',
+      q10: 'candidate',
+      q90: 'candidate',
+    });
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    expect(votesModelLines()).toEqual([
+      expect.objectContaining({ set: 'none', active: 0, versions: null }),
+    ]);
+  });
+
+  it('restores the table after deactivation', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(db, ALL_ACTIVE);
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(MODEL_FIGURES);
+    const before = await updatedAts(offices);
+    // As E-ADM-45's deactivation leaves them (D-425).
+    await db.execute(
+      sql`update model_versions set status = 'retired', retired_at = now()
+          where name = any(${sql.param(Object.values(VOTES_MODEL_NAMES))}::text[])`,
+    );
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    const after = await updatedAts(offices);
+    expect(after.a > before.a).toBe(true);
+    expect(after.b > before.b).toBe(true);
+    expect(after.c).toBe(before.c);
+    expect(after.d).toBe(before.d);
+    expect(votesModelLines().map((line) => line.set)).toEqual(['active', 'none']);
+  });
+
+  it('a second run updates no row', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE);
+    await runJob(scoreOffices, MANUAL, { clock });
+    const first = await updatedAts(offices);
+    await runJob(scoreOffices, MANUAL, { clock });
+    expect(await updatedAts(offices)).toEqual(first);
+    expect(doneLines().at(-1)).toMatchObject({ offices: 4, updated: 0 });
+    expect(await storedFigures(offices)).toEqual(MODEL_FIGURES);
+  });
+
+  it('an unusable row keeps the table', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE, { q90: votesFixtureModelFiles().point });
+    expect((await runJob(scoreOffices, MANUAL, { clock })).outcome).toBe('completed');
+    expect(await storedFigures(offices)).toEqual(TABLE_FIGURES);
+    const unusable = captureLogs().lines.filter(
+      (line) => line.parsed.event === 'score.votes_models_unusable',
+    );
+    expect(unusable).toHaveLength(1);
+    expect(unusable[0]?.parsed).toMatchObject({
+      level: 'warn',
+      reason: 'name',
+      name: 'votes_share_q90',
+      version: VOTES_FIXTURE_VERSION,
+    });
+    for (const text of ['leaf_value', 'split_feature', 'trees']) {
+      expect(
+        captureLogs().lines.some((line) => line.raw.includes(text)),
+        text,
+      ).toBe(false);
+    }
+  });
+
+  it('a q10 share below 0 stores votes_low 0', async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    const q10 = votesFixtureModelFiles().q10;
+    const [tree] = q10.trees;
+    if (tree === undefined || !('right_child' in tree)) {
+      throw new Error('The q10 fixture has no split.');
+    }
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE, {
+      q10: { ...q10, trees: [{ ...tree, right_child: { leaf_value: -0.05 } }] },
+    });
+    await runJob(scoreOffices, MANUAL, { clock });
+    const stored = await storedFigures(offices);
+    expect(stored.a).toEqual(figures(792, 0, 1_386, true));
+    expect(stored.b).toEqual(MODEL_FIGURES.b);
+  });
+
+  it("Ease follows the model's votes", async () => {
+    const clock = new FakeClock();
+    const offices = await insertVotesOffices(clock);
+    await runJob(scoreOffices, MANUAL, { clock });
+    const table = await storedScores(offices.a);
+    expect(row(table, 'votes_to_win').value).toBe(660);
+    await insertVotesModelRows(getTestDb(), ALL_ACTIVE);
+    await runJob(scoreOffices, MANUAL, { clock });
+    const model = await storedScores(offices.a);
+    expect(row(model, 'votes_to_win')).toMatchObject({ value: 792, note: 'votes_estimated' });
+    expect(model.ease_confidence).toBe('low');
+    expect(model.ease).not.toBeNull();
+    expect(model.ease).not.toBe(table.ease);
+    expect(model.scale).toBe(table.scale);
+    expect(model.pivot).toBe(table.pivot);
+    expect(model.term_factor).toBe(table.term_factor);
+  });
+});

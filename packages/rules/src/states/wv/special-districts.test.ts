@@ -175,7 +175,7 @@ describe('WV special-district rules', () => {
     expect(supervisor?.withdrawalDeadline?.citation.citation).toBe('W. Va. Code § 3-5-11(b)(1)');
     expect(supervisor?.whereToFile?.value).toBe('the clerk of the county commission');
     expect(supervisor?.closesOn.citation.quote).toContain('last Saturday in January');
-    expect(supervisor?.signatures).toBeNull();
+    expect(supervisor?.signatures?.value).toEqual({ kind: 'none' });
     expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
     expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
     const [park] = tracksOf(PARK, contest);
