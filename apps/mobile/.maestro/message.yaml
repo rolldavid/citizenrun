@@ -8,6 +8,7 @@ tags:
   - m07
   - message
 ---
+- runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/message-setup.js
 - launchApp:
     clearState: true

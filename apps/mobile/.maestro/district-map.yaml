@@ -6,33 +6,10 @@ tags:
     clearState: true
     clearKeychain: true
 # Seed user 01 signs in with the email code; an account that exists goes straight in.
-- extendedWaitUntil:
-    visible:
-      id: 'auth.welcome-start'
-    timeout: 30000
-- tapOn:
-    id: 'auth.welcome-start'
-- tapOn:
-    id: 'auth.email-option'
-- tapOn:
-    id: 'auth.email-field'
-- inputText: seed_user_01@example.test
-- hideKeyboard
-- tapOn:
-    id: 'auth.email-continue'
-# The code is sent before the code step shows.
-- extendedWaitUntil:
-    visible:
-      id: 'auth.code-field'
-    timeout: 15000
-- runScript:
-    file: scripts/read-code.js
+- runFlow:
+    file: subflows/sign-in-seed.yaml
     env:
       EMAIL: seed_user_01@example.test
-- tapOn:
-    id: 'auth.code-field'
-# The field sends the code at the sixth digit.
-- inputText: ${output.code}
 - openLink: ${APP_SCHEME}://office/${officeWithDeadline}
 # The iOS simulator asks before it opens a link in the app.
 - tapOn:

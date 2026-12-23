@@ -26,6 +26,7 @@ tags:
     id: 'auth.welcome-start'
 - tapOn:
     id: 'auth.email-option'
+- runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/new-account.js
 - tapOn:
     id: 'auth.email-field'

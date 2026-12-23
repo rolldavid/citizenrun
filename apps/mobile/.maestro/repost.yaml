@@ -8,6 +8,7 @@ tags:
   - m07
   - repost
 ---
+- runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/repost-reset.js
 - launchApp:
     clearState: true
