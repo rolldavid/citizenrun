@@ -1,3 +1,4 @@
+import type { SlideDesign } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -373,6 +374,8 @@ export const postMedia = pgTable(
     sha256: text('sha256'),
     dhash: bigint('dhash', { mode: 'bigint' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+    // The words a person put on the image, and how; null for a photo or video that carries none.
+    slide: jsonb('slide').$type<SlideDesign>(),
   },
   (table) => [
     foreignKey({
@@ -388,6 +391,10 @@ export const postMedia = pgTable(
     unique('post_media_position_key').on(table.postId, table.position),
     check('post_media_kind_check', sql`${table.kind} in ('image', 'video')`),
     check('post_media_position_check', sql`${table.position} between 0 and 9`),
+    check(
+      'post_media_slide_check',
+      sql`${table.slide} is null or (${table.kind} = 'image' and jsonb_typeof(${table.slide}) = 'object')`,
+    ),
     index('post_media_upload')
       .on(table.uploadId)
       .where(sql`${table.uploadId} is not null`),
