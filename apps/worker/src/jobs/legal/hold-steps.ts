@@ -27,6 +27,7 @@ import type { JobContext } from '../../context.ts';
 import { headObject, listKeys, putObject } from '../../lib/bucket-ops.ts';
 import { deleteMediaObjects } from '../../lib/media-delete.ts';
 import { applyRepostCounter } from '../../lib/media/decide-post.ts';
+import { slidesOf } from '../../lib/media/post-words.ts';
 import { downloadToFile } from '../../lib/media/video-io.ts';
 import type { Bucket } from '../../lib/storage.ts';
 import { emitMessageRemoved } from './message-frames.ts';
@@ -71,7 +72,11 @@ export type LegalHoldSnapshot = {
     sha256: string | null;
     created_at: string;
   }[];
-  content: { caption: string | null } | { body: string | null } | { bio: string | null } | null;
+  content:
+    | { caption: string | null; slides: unknown[] }
+    | { body: string | null }
+    | { bio: string | null }
+    | null;
 };
 
 /** The copy read back from `legal` differs from the source; the job is retried. */
@@ -427,15 +432,19 @@ async function targetText(db: Db, target: HoldTarget): Promise<LegalHoldSnapshot
         .select({ caption: posts.caption })
         .from(posts)
         .where(eq(posts.id, target.id));
-      return post === undefined ? null : { caption: post.caption };
+      return post === undefined
+        ? null
+        : { caption: post.caption, slides: await slidesOf(db, target.id) };
     }
     case 'post_media': {
       const [post] = await db
-        .select({ caption: posts.caption })
+        .select({ id: posts.id, caption: posts.caption })
         .from(postMedia)
         .innerJoin(posts, eq(posts.id, postMedia.postId))
         .where(eq(postMedia.id, target.id));
-      return post === undefined ? null : { caption: post.caption };
+      return post === undefined
+        ? null
+        : { caption: post.caption, slides: await slidesOf(db, post.id) };
     }
     case 'comment': {
       const [comment] = await db
@@ -454,8 +463,8 @@ async function targetText(db: Db, target: HoldTarget): Promise<LegalHoldSnapshot
 }
 
 /**
- * Step 5: the account and upload metadata as it stands, and the target's text (a post's caption,
- * a comment's body, a user's bio). It goes into `legal_holds.user_snapshot` and nowhere else.
+ * Step 5: the account and upload metadata as it stands, and the target's text (a post's caption
+ * and its slides' designs, a comment's body, a user's bio). It goes into `legal_holds.user_snapshot` and nowhere else.
  */
 export async function buildUserSnapshot(
   db: Db,
