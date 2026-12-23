@@ -171,7 +171,27 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('OnboardingRevealScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.entries(fixtures))('%s', (name, vm) => {
+      draw(vm, STILL);
+      expectNamedControls(name);
+    });
+  });
+
   it('draws fourteen districts: the map, the line, the rows and the button', () => {
     const onDone = vi.fn<() => void>();
     draw({ ...fixtures.revealFourteen, onDone }, STILL);

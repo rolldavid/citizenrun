@@ -1,6 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import * as fixtures from '@/features/system/view-models/not-found.fixtures';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 
@@ -40,7 +41,27 @@ function draw(options: RenderWithProvidersOptions = {}): HTMLElement {
   return screen.getByTestId('system.not-found');
 }
 
+/** The roles a person works a screen by. */
+const CONTROL_ROLES = ['button', 'link', 'checkbox', 'radio', 'switch', 'textbox', 'tab'] as const;
+
+/** Every control on screen has a name a screen reader can say. */
+function expectNamedControls(fixture: string): void {
+  for (const role of CONTROL_ROLES) {
+    expect(screen.queryAllByRole(role, { name: /\S/ }), `${fixture}: ${role}`).toHaveLength(
+      screen.queryAllByRole(role).length,
+    );
+  }
+}
+
 describe('NotFoundScreenView', () => {
+  // One case per fixture, so none of them has to draw the whole set inside one time limit.
+  describe('renders every fixture with named controls', () => {
+    it.each(Object.keys(fixtures))('%s', (name) => {
+      draw();
+      expectNamedControls(name);
+    });
+  });
+
   it('renders', () => {
     for (const viewport of VIEWPORTS) {
       sized(viewport);
