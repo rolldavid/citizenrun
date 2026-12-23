@@ -238,6 +238,33 @@ describe('DeadlineLedger', () => {
     ).toBe('City Council Ward 3, Alder · closes Mon, Nov 16. 1 day left to file.');
   });
 
+  it("holds a row's text, in the order it is written, in the row's name", () => {
+    // Speech input finds a link by the words it shows: the name holds them, in their order.
+    const words = (text: string): string =>
+      text
+        .toLowerCase()
+        .replace(/[^a-z0-9 ]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    for (const state of STATE_NAMES) {
+      const props = ALL[state];
+      draw(props);
+      for (const [place, row] of rowsOf(props).entries()) {
+        const item = drawnOf(props)[place];
+        const shown = words(row.textContent);
+        expect(shown, state).toBe(
+          words(`${String(item?.office)} ${String(item?.line)} ${String(item?.daysLeft)}`),
+        );
+        expect(words(String(row.getAttribute('aria-label'))), state).toContain(shown);
+      }
+    }
+    // The count is still drawn first: the row runs from its far end.
+    draw(STATES.threeRows);
+    const card = rowsOf(STATES.threeRows)[0]?.querySelector<HTMLElement>('[style*="min-height"]');
+    expect(card?.style.flexDirection).toBe('row-reverse');
+    expect(card?.lastElementChild?.textContent).toBe('5');
+  });
+
   it('each row links to its href', () => {
     for (const state of STATE_NAMES) {
       const props = ALL[state];

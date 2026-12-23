@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { JSX, ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type {
   AccessibilityActionEvent,
   LayoutChangeEvent,
+  ScrollViewInstance,
   ViewProps,
   ViewStyle,
 } from 'react-native';
@@ -17,11 +18,12 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { isWorkletFunction, scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade, useReducedMotion, useSettleValue } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { DeadlineLine } from './deadline-line';
@@ -299,6 +301,54 @@ type ContentProps = Pick<
   onFirstHeight?: (height: number) => void;
 };
 
+// The scroll area fills the box that clips it, so its ring is drawn inside its edge.
+const RING_INSET = -(rule.focus + rule.focusGap);
+
+/** What the web's scroll element has, and a phone's scroll view has not. */
+type FocusHost = {
+  addEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
+  removeEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
+};
+
+function isFocusHost(host: unknown): host is FocusHost {
+  return (
+    typeof host === 'object' &&
+    host !== null &&
+    'addEventListener' in host &&
+    typeof host.addEventListener === 'function' &&
+    'removeEventListener' in host &&
+    typeof host.removeEventListener === 'function'
+  );
+}
+
+/**
+ * True while the list's scroll area itself has the focus (DS-focus). A browser makes an area that
+ * scrolls and holds no control a Tab stop, so the keyboard can scroll it: the loading rows and the
+ * empty line are such an area, and the stop shows the ring like any other. A phone's scroll view
+ * hears no such event and stays as it is.
+ */
+function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>): boolean {
+  const [focused, setFocused] = useState(false);
+  useLayoutEffect(() => {
+    const host: unknown = scrollRef.current?.getScrollableNode();
+    if (!isFocusHost(host)) return undefined;
+    const focus = (): void => {
+      setFocused(true);
+    };
+    const blur = (): void => {
+      setFocused(false);
+    };
+    host.addEventListener('focus', focus);
+    host.addEventListener('blur', blur);
+    return () => {
+      host.removeEventListener('focus', focus);
+      host.removeEventListener('blur', blur);
+      setFocused(false);
+    };
+  }, [scrollRef]);
+  return focused;
+}
+
 /** What stands under the header: the rows, the loading rows or the empty line, then the caution. */
 function Content({
   offices,
@@ -383,6 +433,8 @@ function Panel({
 }: MapSheetProps): JSX.Element {
   const theme = useTheme();
   const { gutter } = useBreakpoint();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollFocused = useScrollAreaFocus(scrollRef);
   return (
     <View
       {...dismissal(onClose)}
@@ -398,7 +450,15 @@ function Panel({
         onClose={onClose}
       />
       <Rule variant="soft" />
-      <ScrollView style={FILL} nestedScrollEnabled={true}>
+      <ScrollView
+        ref={scrollRef}
+        style={
+          scrollFocused
+            ? [FILL, focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
+            : FILL
+        }
+        nestedScrollEnabled={true}
+      >
         <Content
           offices={offices}
           status={status}
@@ -441,6 +501,8 @@ function Sheet({
   const theme = useTheme();
   const { t } = useTranslation('common');
   const { gutter } = useBreakpoint();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollFocused = useScrollAreaFocus(scrollRef);
   const reduced = useReducedMotion();
   const { value: top, settle } = useSettleValue(height);
 
@@ -665,7 +727,16 @@ function Sheet({
           </GestureDetector>
         </GestureHandlerRootView>
         <View style={FILL} testID={`${testID}-list`}>
-          <ScrollView nestedScrollEnabled={true} scrollIndicatorInsets={{ bottom: hidden }}>
+          <ScrollView
+            ref={scrollRef}
+            style={
+              scrollFocused
+                ? [focusRingStyle(theme, radius.none), { outlineOffset: RING_INSET }]
+                : undefined
+            }
+            nestedScrollEnabled={true}
+            scrollIndicatorInsets={{ bottom: hidden }}
+          >
             <Content
               offices={offices}
               status={status}

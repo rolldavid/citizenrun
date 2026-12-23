@@ -35,8 +35,10 @@ export type DeadlineLedgerProps = {
 export const DEADLINE_LEDGER_MAX_ROWS = 5;
 
 const ROWS: ViewStyle = { rowGap: space.x2 };
+// The day column is drawn first and written last: the row's text then runs in the order of its
+// name, office, line, count, so the name holds the text the row shows.
 const ROW: ViewStyle = {
-  flexDirection: 'row',
+  flexDirection: 'row-reverse',
   alignItems: 'center',
   minHeight: size.target,
   paddingVertical: space.x2,
@@ -86,18 +88,18 @@ function LedgerRow({ item, testID }: { item: LedgerItem; testID: string }): JSX.
             },
           ]}
         >
-          <View style={[DAY, { backgroundColor: theme.color.tintBlue }]}>
-            {/* The row's name carries the count, so a screen reader skips the bare numeral. */}
-            <Text role="numeralTitle" tabular={true} hidden={true}>
-              {String(item.daysLeft)}
-            </Text>
-          </View>
           <View style={WORDS}>
-            <WordSpace />
             <Text role="label">{item.office}</Text>
             <WordSpace />
             <Text role="caption" tone="secondary">
               {item.line}
+            </Text>
+            <WordSpace />
+          </View>
+          <View style={[DAY, { backgroundColor: theme.color.tintBlue }]}>
+            {/* The row's name carries the count, so a screen reader skips the bare numeral. */}
+            <Text role="numeralTitle" tabular={true} hidden={true}>
+              {String(item.daysLeft)}
             </Text>
           </View>
         </View>
