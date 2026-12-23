@@ -3,17 +3,17 @@ import type { CandidacyView, PersonDetail, TFunction } from '@citizenrun/shared'
 import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
+import { currentRace } from '@/features/profile/view-models/person.build';
 import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
 import type { PersonDepth, Proof } from '@/lib/view-models/depth.types';
 import type { SupportLink } from '@/lib/view-models/win.types';
+import type { CandidateHeaderProps } from '@/ui/components/candidate-header';
 import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
 import type { FilingTimelineStep } from '@/ui/components/filing-timeline';
 import type { ListRowProps } from '@/ui/components/list-row';
 import { OfficeTile } from '@/ui/components/office-tile';
-import type { PersonRowTag } from '@/ui/components/person-row';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
-import type { ProfileHeaderProps } from '@/ui/components/profile-header';
 import { formatList } from '@/ui/present/list';
 import { presentFactMark, presentFieldProof } from '@/ui/present/present-field-proof';
 import type { FieldProofBind } from '@/ui/present/present-field-proof';
@@ -22,6 +22,7 @@ import type { PartyTags } from '@/ui/present/present-party';
 import { presentPosition } from '@/ui/present/present-position';
 
 import { candidacyTagFor, timelineStatusLabel } from './candidacy-status';
+import type { CandidacyTag } from './candidacy-status';
 import { PERSON_TEST_IDS } from './person-test-ids';
 
 export { candidacyTagFor } from './candidacy-status';
@@ -29,15 +30,30 @@ export { candidacyTagFor } from './candidacy-status';
 /** What a presenter of this page reads beside the view-model: the language and the day. */
 export type PresentCtx = { locale: string; now: Date };
 
-/** One tag of the header: the status of the newest candidacy, or a party word (D-944). */
-export type PersonHeaderTag = PersonRowTag & { part: 'status' | 'party' };
-
 /**
- * C-ProfileHeader's props for a person's page, without its actions and its id. The tags by their
- * words, the status first. Where sources differ on the party, the last of the lines says so.
+ * The one line under a person's name, as a translated sentence whose office is a link: "Running for
+ * City Council, Ward 3 · Alder, ZZ · Democratic", or without "Running for" for whoever holds the
+ * office or no longer runs for it.
  */
-export type PersonHeaderParts = Omit<ProfileHeaderProps, 'actions' | 'testID' | 'tag'> & {
-  tags: readonly PersonHeaderTag[];
+export type PersonLine = {
+  i18nKey:
+    | 'profile:person.runningLine'
+    | 'profile:person.runningLinePlain'
+    | 'profile:person.officeLine'
+    | 'profile:person.officeLinePlain';
+  /** `party` is empty in the two sentences that name none. */
+  values: { office: string; place: string; party: string };
+  officeHref: string;
+};
+
+/** C-CandidateHeader's props for a person's page, less its elements, which the page draws. */
+export type PersonHeaderParts = Omit<
+  CandidateHeaderProps,
+  'tag' | 'line' | 'actions' | 'quiet' | 'more' | 'testID'
+> & {
+  /** Where the person stands, in one tag; null for someone with no seat and no race. */
+  tag: CandidacyTag | null;
+  line: PersonLine | null;
 };
 
 /** One tile of the Facts group: C-FactTile's props, less the press the page binds. */
@@ -101,6 +117,9 @@ function headerLink(data: PersonReadyData): { href: string; domain: string } | n
   return null;
 }
 
+/** A handle as it is written. */
+const AT = '@';
+
 const NO_PARTY: PartyTags = { tags: [], note: null };
 
 /** True for a person who holds a seat now or stands in a race: the people a party is said of. */
@@ -132,75 +151,123 @@ export function presentPersonPartyProof(
   return presentPartyProof(t('profile:facts.party'), data.depth.party, t, ctx, bind);
 }
 
+/** The office the header names, and whether the person runs for it. */
+export type PersonOffice = { office: CandidacyView['office']; running: boolean };
+
 /**
- * C-ProfileHeader's props for a person from public records. Every person gets the same header:
- * the photo or the initials, the name, the status of the newest candidacy as a tag, then the party
- * of a holder or a candidate as a word in a neutral tag (D-944), the office run for or held and
- * its place, and the followers. Where sources differ on the party every word is a tag and one line
- * says so. A profile made from a filing that nobody has claimed says so; a claimed one shows its
- * owner's handle, bio and link.
+ * The one office a person's header and its row beside the page name: the one they run for now, else
+ * the one they hold, else the one they last ran for.
  */
-export function presentPersonHeader(data: PersonReadyData, t: TFunction): PersonHeaderParts {
+export function presentPersonOffice(data: PersonReadyData, now: Date): PersonOffice | null {
+  const race = currentRace(data.person, now);
+  if (race !== null) {
+    return { office: race.office, running: true };
+  }
+  const held = data.seats.find((each) => each.seat.current);
+  const office = held?.seat.office ?? data.person.candidacies[0]?.office;
+  return office === undefined ? null : { office, running: false };
+}
+
+/** The one tag beside the name: the race's status, else that the office is held, else how it ended. */
+function tagOf(data: PersonReadyData, t: TFunction, now: Date): CandidacyTag | null {
+  const race = currentRace(data.person, now);
+  if (race !== null) {
+    return candidacyTagFor(race.status, t);
+  }
+  if (data.seats.some((each) => each.seat.current)) {
+    return { label: t('profile:person.inOffice'), variant: 'solid' };
+  }
+  const [newest] = data.person.candidacies;
+  return newest === undefined ? null : candidacyTagFor(newest.status, t);
+}
+
+/**
+ * C-CandidateHeader's props for a person from public records. Every person gets the same header:
+ * the photo or the initials, the name as people write it, one tag for where they stand, and one
+ * line that names the office, its place and the party as a word. Where sources differ on the party
+ * the line holds every party named and a note says so. A claimed page shows its owner's handle,
+ * bio and link and how many people follow it, when any do; an unclaimed one shows none of them,
+ * because it is a record of a person and no account.
+ */
+export function presentPersonHeader(
+  data: PersonReadyData,
+  t: TFunction,
+  ctx: PresentCtx,
+): PersonHeaderParts {
   const { person } = data;
-  const [newest] = person.candidacies;
-  const current = data.seats.find((each) => each.seat.current) ?? null;
   const owner = person.claimedBy;
-
-  const status = newest === undefined ? null : candidacyTagFor(newest.status, t);
+  const named = presentPersonOffice(data, ctx.now);
   const party = presentPersonParty(data, t);
-  const tags: PersonHeaderTag[] = [];
-  if (status !== null) {
-    tags.push({
-      text: status.label,
-      variant: status.variant === 'solid' ? 'solid' : 'neutral',
-      part: 'status',
-    });
-  }
-  for (const tag of party.tags) {
-    tags.push({ ...tag, part: 'party' });
+  const word =
+    party.tags.length === 0
+      ? null
+      : formatList(
+          party.tags.map((tag) => tag.text),
+          t,
+        );
+
+  const notes: { text: string; testID: string }[] = [];
+  if (party.note !== null) {
+    notes.push({ text: party.note, testID: DEPTH_TEST_IDS.personPartyNote });
   }
 
-  const lines: string[] = [];
-  const partLines: (string | null)[] = [];
-  const office = newest?.office ?? current?.seat.office ?? null;
-  if (office !== null) {
-    lines.push(t('profile:person.holds', { office: office.title, place: office.jurisdictionName }));
-    partLines.push(null);
-  }
-  // Whether a profile is claimed is its own fact: an owner hidden from this viewer still owns it.
-  if (person.origin === 'filing' && !person.claimed) {
-    lines.push(t('profile:person.fromFilings'));
-    partLines.push(PERSON_TEST_IDS.unclaimedNote);
-  }
-  if (party.note !== null) {
-    lines.push(party.note);
-    partLines.push(DEPTH_TEST_IDS.personPartyNote);
-  }
+  const followers =
+    !person.claimed || person.followerCount === 0
+      ? null
+      : t('profile:stats.followers', { count: person.followerCount });
+  const handle = owner === null ? null : AT + owner.handle;
 
   // No photo is the normal case: with neither a photo nor an owner's, the initials stand.
   const image = person.photo ?? owner?.avatar ?? null;
   return {
     image: image === null ? null : { key: image.key, url: image.url },
     name: person.name,
-    handle: owner?.handle ?? null,
-    tags,
-    lines,
+    tag: tagOf(data, t, ctx.now),
+    line:
+      named === null
+        ? null
+        : {
+            i18nKey: named.running
+              ? word === null
+                ? 'profile:person.runningLinePlain'
+                : 'profile:person.runningLine'
+              : word === null
+                ? 'profile:person.officeLinePlain'
+                : 'profile:person.officeLine',
+            values: {
+              office: named.office.title,
+              place: named.office.jurisdictionName,
+              party: word ?? '',
+            },
+            officeHref: `/office/${named.office.slug}`,
+          },
+    meta:
+      handle !== null && followers !== null
+        ? t('profile:person.meta', { handle, followers })
+        : (handle ?? followers),
+    notes,
     bio: data.claimedProfile?.bio ?? null,
     link: headerLink(data),
     // A photo from public records carries its credit; the owner's own photo has none to state.
     photoCredit:
       person.photo === null || person.photoSource === 'owner' ? null : photoCreditText(person, t),
-    stats: [
-      { id: 'followers', text: t('profile:stats.followers', { count: person.followerCount }) },
-    ],
-    notice: null,
-    note: data.owner?.photoPending === true ? t('profile:own.photoPending') : null,
-    // The tags carry their own ids: the status and the party are two parts.
-    partTestIDs: {
-      link: PERSON_TEST_IDS.website,
-      lines: partLines,
-    },
+    linkTestID: PERSON_TEST_IDS.website,
   };
+}
+
+/**
+ * Where a page nobody has claimed came from, in one sentence: it is the public record of a person
+ * and not an account. Null for a claimed page. Whether a page is claimed is its own fact: an owner
+ * hidden from this viewer still owns it.
+ */
+export function presentPersonOrigin(data: PersonReadyData, t: TFunction): string | null {
+  const { person } = data;
+  if (person.claimed) {
+    return null;
+  }
+  return person.origin === 'filing'
+    ? t('profile:person.fromFilings')
+    : t('profile:person.fromRecords');
 }
 
 /**
@@ -304,6 +371,44 @@ export function presentSeat(
   };
 }
 
+/**
+ * The office the header names as one row beside the page: with the day of the election for whoever
+ * runs for it, and with its term for whoever holds it. The row opens the office.
+ */
+export function presentPersonOfficeRow(
+  data: PersonReadyData,
+  t: TFunction,
+  ctx: PresentCtx,
+): ListRowProps | null {
+  const named = presentPersonOffice(data, ctx.now);
+  if (named === null) {
+    return null;
+  }
+  const { office } = named;
+  const held = named.running ? -1 : data.seats.findIndex((each) => each.seat.current);
+  const seat = data.seats[held];
+  const [newest] = data.person.candidacies;
+  let subtitle: string;
+  if (seat !== undefined) {
+    subtitle = presentSeat(seat, data.depth.seats[held] ?? null, t, ctx).row.subtitle;
+  } else {
+    subtitle =
+      newest === undefined
+        ? office.jurisdictionName
+        : t('profile:timeline.election', {
+            date: formatDate(newest.electionDate, ctx.locale, 'medium'),
+          });
+  }
+  return {
+    leading: createElement(OfficeTile, { illustration: null, icon: 'pin', size: 'md' }),
+    title: office.title,
+    subtitle,
+    trailing: { kind: 'chevron' },
+    href: `/office/${office.slug}`,
+    testID: PERSON_TEST_IDS.officeRow,
+  };
+}
+
 /** A value's footing as the sheet shows it; null for a value with none. */
 function proofFor(
   label: string,
@@ -399,7 +504,7 @@ export function presentPersonFacts(
       proof: proofFor(endLabel, endText, seat.termEndsOn.proof, t, ctx, bind),
       testID: id('termEnds'),
     });
-    if (data.where?.status !== 'loading') {
+    if (!data.seatPending) {
       const nextLabel = t('profile:facts.nextElection');
       const nextText =
         depth.nextElection.value === null
@@ -487,7 +592,10 @@ export type PersonSupportLink = {
 
 /** The campaign's own links, and where and when they were read. */
 export type PersonSupport = {
+  /** The links drawn with their source: the site, and each page the header has no button for. */
   links: readonly PersonSupportLink[];
+  /** The donation and volunteer pages, which the header offers to everyone but the owner. */
+  header: readonly PersonSupportLink[];
   source: {
     /** Where the links were read, and the day of the oldest check among them. */
     text: string;
@@ -538,8 +646,9 @@ function supportSourceText(links: readonly SupportLink[], date: string, t: TFunc
 /**
  * The campaign's own site and its official donation and volunteer pages (D-948), as plain outside
  * links, the same for every candidate whose campaign publishes them: each with the site it opens,
- * then where the links were read and when. A page the header offers already, as its link or as a
- * claimed profile's Donate or Volunteer, is not offered twice. The day is the oldest check among
+ * then where the links were read and when. The donation and volunteer pages go to the header's own
+ * buttons, and the sentence speaks for them too. A page the header offers already, as its link or as
+ * a claimed profile's Donate or Volunteer, is not offered twice. The day is the oldest check among
  * the links drawn, so none is said to be fresher than it is. Null where nothing is left to draw,
  * and on a retired profile.
  */
@@ -593,14 +702,20 @@ export function presentPersonSupport(
       testID: `${PERSON_TEST_IDS.supportSource}-${String(pages.length + 1)}`,
     });
   }
+  const links = drawn.map(({ id, label, link }) => ({
+    id,
+    label,
+    href: link.url,
+    host: link.host,
+    testID: `${PERSON_TEST_IDS.support}-${id}`,
+  }));
+  // The owner's header holds the ways into editing alone, so their page lists every link; and a
+  // button the profile's own page has taken already is not drawn twice, so the other one is listed.
+  const inHeader = ({ id }: PersonSupportLink): boolean =>
+    data.owner === null && id !== 'site' && data.links[id] === null;
   return {
-    links: drawn.map(({ id, label, link }) => ({
-      id,
-      label,
-      href: link.url,
-      host: link.host,
-      testID: `${PERSON_TEST_IDS.support}-${id}`,
-    })),
+    links: links.filter((link) => !inHeader(link)),
+    header: links.filter(inHeader),
     source: {
       // The check's calendar day as its instant writes it: no date is built.
       text: supportSourceText(

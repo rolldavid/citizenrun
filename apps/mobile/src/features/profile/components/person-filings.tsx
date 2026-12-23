@@ -1,0 +1,172 @@
+import type { TFunction } from '@citizenrun/shared';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import type { PersonReadyData } from '@/features/profile/view-models/person.types';
+import { DEPTH_TEST_IDS } from '@/lib/view-models/depth';
+import { WordSpace } from '@/ui/components/fact-row';
+import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import type { FieldProofProps } from '@/ui/components/field-proof-sheet';
+import { ListRow, RowNameContext } from '@/ui/components/list-row';
+import { RowIcon } from '@/ui/components/row-icon';
+import { SectionHeader } from '@/ui/components/section-header';
+import { Text } from '@/ui/components/text';
+import { space } from '@/ui/tokens';
+
+import { CandidacyTimeline } from './candidacy-timeline';
+import { PERSON_TEST_IDS } from './person-test-ids';
+import { presentSeat } from './present-person';
+import type { PersonFact, PresentCtx, PresentedSeat } from './present-person';
+
+const SECTION: ViewStyle = { paddingTop: space.x4 };
+const NONE: ViewStyle = { paddingVertical: space.x3 };
+// The offices held, each a row card.
+const ROWS: ViewStyle = { gap: space.x2 };
+
+/**
+ * The Facts group: the dated, sourced facts of a holder or a candidate as tiles, two to a row. A
+ * tile with a footing is one target that opens it. Nothing is drawn for a person with no facts.
+ */
+function PersonFacts({
+  facts,
+  label,
+  onOpen,
+}: {
+  facts: readonly PersonFact[];
+  label: string;
+  onOpen: (proof: FieldProofProps) => void;
+}): JSX.Element | null {
+  if (facts.length === 0) {
+    return null;
+  }
+  return (
+    <View style={SECTION} testID={DEPTH_TEST_IDS.personFacts}>
+      <SectionHeader label={label} />
+      <FactTiles>
+        {facts.map(({ id, proof, ...tile }) => (
+          <FactTile
+            key={id}
+            {...tile}
+            proof={proof}
+            {...(proof === null
+              ? {}
+              : {
+                  onPress: () => {
+                    onOpen(proof);
+                  },
+                })}
+          />
+        ))}
+      </FactTiles>
+    </View>
+  );
+}
+
+/**
+ * One office held, as a row card that opens the office. A term with its end is longer than a line
+ * on a phone, so it wraps and is never cut, and a date that was worked out says so under it.
+ */
+function SeatRow({
+  seat,
+  current,
+  t,
+}: {
+  seat: PresentedSeat;
+  current: boolean;
+  t: TFunction;
+}): JSX.Element {
+  const { row, line, note } = seat;
+  const leading = <RowIcon name={current ? 'pin' : 'clock'} />;
+  if (line === null) {
+    return <ListRow {...row} leading={leading} form="floating" />;
+  }
+  return (
+    <RowNameContext.Provider
+      value={
+        note === null ? line : t('common:ui.factTile.withCaption', { name: line, caption: note })
+      }
+    >
+      <ListRow
+        {...row}
+        subtitle={
+          <>
+            <WordSpace />
+            <Text role="caption" tone="secondary">
+              {row.subtitle}
+            </Text>
+            {note === null ? null : (
+              <>
+                <WordSpace />
+                <Text role="caption" tone="secondary">
+                  {note}
+                </Text>
+              </>
+            )}
+          </>
+        }
+        leading={leading}
+        form="floating"
+      />
+    </RowNameContext.Provider>
+  );
+}
+
+export type PersonFilingsProps = {
+  data: PersonReadyData;
+  facts: readonly PersonFact[];
+  /** Opens the footing of a fact. */
+  onOpenProof: (proof: FieldProofProps) => void;
+  t: TFunction;
+  ctx: PresentCtx;
+};
+
+/**
+ * What public records say of the person: the name as its source prints it where the page writes it
+ * another way, the filing timeline, the facts with their footings and the offices held.
+ */
+export function PersonFilings({
+  data,
+  facts,
+  onOpenProof,
+  t,
+  ctx,
+}: PersonFilingsProps): JSX.Element {
+  const { person, seats } = data;
+  return (
+    <View>
+      {person.nameAsFiled === null ? null : (
+        <View testID={PERSON_TEST_IDS.nameAsFiled}>
+          <Text role="caption" tone="secondary">
+            {t('profile:person.nameAsFiled')}
+          </Text>
+          <Text role="body" selectable={true}>
+            {person.nameAsFiled}
+          </Text>
+        </View>
+      )}
+      <CandidacyTimeline data={data} t={t} ctx={ctx} />
+      <PersonFacts facts={facts} label={t('profile:section.facts')} onOpen={onOpenProof} />
+      <View style={SECTION}>
+        <SectionHeader label={t('profile:person.seats')} />
+        {seats.length === 0 ? (
+          <View style={NONE}>
+            <Text role="body">{t('profile:person.noSeats')}</Text>
+          </View>
+        ) : (
+          <View style={ROWS}>
+            {seats.map((item, index) => (
+              // A person may have held one office twice, so the place in the list is in the key.
+              <SeatRow
+                key={`${item.seat.office.id}-${String(index)}`}
+                seat={presentSeat(item, data.depth.seats[index] ?? null, t, ctx)}
+                current={item.seat.current}
+                t={t}
+              />
+            ))}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}

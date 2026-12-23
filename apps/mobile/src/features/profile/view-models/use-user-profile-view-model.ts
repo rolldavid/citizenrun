@@ -21,6 +21,7 @@ import { useUserPostPages, useUserProfileQuery } from '../data/user-queries';
 
 import { buildUserProfile, redirectFor, userFollowEvent } from './user-profile.build';
 import type { UserProfileViewModel } from './user-profile.types';
+import { userSubject } from './sign-up-subject';
 import { useFollowList } from './use-follow-list';
 
 type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
@@ -164,10 +165,16 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
           toggle(user);
         },
         askToFollow: () => {
-          askForAccount({ kind: 'follow_user', userId: from.id, handle: from.handle });
+          askForAccount(
+            { kind: 'follow_user', userId: from.id, handle: from.handle },
+            { subject: userSubject(from) },
+          );
         },
         askToMessage: () => {
-          askForAccount({ kind: 'message', userId: from.id, handle: from.handle });
+          askForAccount(
+            { kind: 'message', userId: from.id, handle: from.handle },
+            { subject: userSubject(from) },
+          );
         },
         onUnblock,
         share,

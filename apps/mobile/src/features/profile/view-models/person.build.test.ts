@@ -13,7 +13,9 @@ import {
   claimPendingFor,
   claimStateFor,
   claimedProfileFor,
+  currentRace,
   helpTargetFor,
+  mapOfficeSlug,
   messageHrefFor,
   outsideLinksFor,
   personFollowEvent,
@@ -27,6 +29,7 @@ import {
   personPresident,
   personSupportLinks,
   personTermEnds,
+  personUnclaimed,
 } from './person.fixtures';
 
 function fixturePerson(): PersonDetail {
@@ -239,7 +242,7 @@ describe('buildPerson', () => {
 });
 
 describe('seat district', () => {
-  it('uses the first current office and keeps the main page independent from the district', () => {
+  it('maps the office it is given and keeps the main page independent from the district', () => {
     const office = fixtureOfficeSummary({
       outline: { svg: 'M0 0 L1000 0 L1000 1000 Z', bbox: [0, 0, 20000, 20000] },
     });
@@ -247,7 +250,10 @@ describe('seat district', () => {
     const input = { person: CAROL, seatPartisan: null, openExternal: noop, onRefresh: noop };
     const seatMap = { office, meta: null, open };
     expect(buildPerson(input).where).toBeNull();
-    expect(buildPerson({ ...input, person: { ...CAROL, seats: [] }, seatMap }).where).toBeNull();
+    // Someone who holds no seat and runs for one has a place too.
+    expect(buildPerson({ ...input, person: { ...CAROL, seats: [] }, seatMap }).where?.status).toBe(
+      'ready',
+    );
     expect(buildPerson({ ...input, seatMap: { ...seatMap, office: null } }).where).toEqual({
       status: 'loading',
     });
@@ -256,6 +262,25 @@ describe('seat district', () => {
     expect(where.map.district).toEqual(office.district);
     where.map.onOpen?.();
     expect(open).toHaveBeenCalledWith(office.slug);
+  });
+
+  it('the office mapped is the one run for, else the one held, else the last one run for', () => {
+    const [seat] = CAROL.seats;
+    if (personUnclaimed.status !== 'ready') throw new Error('the fixture is not a ready state');
+    const [race] = personUnclaimed.data.person.candidacies;
+    if (seat === undefined || race === undefined) throw new Error('the fixtures have both');
+    const run = { ...race, office: { ...race.office, slug: 'run-for' } };
+    const held = { ...seat, current: true, office: { ...seat.office, slug: 'held' } };
+    const both = { ...CAROL, seats: [held], candidacies: [run] };
+    const before = new Date('2027-05-01T12:00:00.000Z');
+    const after = new Date('2028-01-10T12:00:00.000Z');
+    expect(mapOfficeSlug(both, before)).toBe('run-for');
+    expect(currentRace(both, before)).toBe(run);
+    expect(mapOfficeSlug(both, after)).toBe('held');
+    expect(currentRace(both, after)).toBeNull();
+    expect(mapOfficeSlug({ ...both, seats: [] }, after)).toBe('run-for');
+    expect(mapOfficeSlug({ ...both, seats: [{ ...held, current: false }] }, after)).toBe('run-for');
+    expect(mapOfficeSlug({ ...both, seats: [], candidacies: [] }, before)).toBeNull();
   });
 });
 

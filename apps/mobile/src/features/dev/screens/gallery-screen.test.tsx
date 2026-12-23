@@ -131,6 +131,9 @@ import * as positionSummaryFixtures from '@/ui/components/position-summary.fixtu
 import * as postCardFixtures from '@/ui/components/post-card.fixtures';
 import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
+import * as candidateHeaderFixtures from '@/ui/components/candidate-header.fixtures';
+import * as leavePopoverFixtures from '@/ui/components/leave-popover.fixtures';
+import * as mapCardFixtures from '@/ui/components/map-card.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
 import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
@@ -399,6 +402,13 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'profile-header',
     states: Object.keys(profileHeaderFixtures.STATES),
   },
+  {
+    id: 'C-CandidateHeader',
+    slug: 'candidate-header',
+    states: Object.keys(candidateHeaderFixtures.STATES),
+  },
+  { id: 'C-MapCard', slug: 'map-card', states: Object.keys(mapCardFixtures.STATES) },
+  { id: 'C-LeavePopover', slug: 'leave-popover', states: Object.keys(leavePopoverFixtures.STATES) },
   { id: 'C-CardShell', slug: 'card-shell', states: Object.keys(cardShellFixtures.STATES) },
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
@@ -879,6 +889,9 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ChipRow',
       'C-OfficeTile',
       'C-ProfileHeader',
+      'C-CandidateHeader',
+      'C-MapCard',
+      'C-LeavePopover',
       'C-CardShell',
       'C-ActionRow',
       'C-FollowButton',

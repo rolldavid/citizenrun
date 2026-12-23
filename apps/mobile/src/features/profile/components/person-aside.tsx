@@ -1,0 +1,78 @@
+import type { TFunction } from '@citizenrun/shared';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import type { PersonReadyData } from '@/features/profile/view-models/person.types';
+import { Button } from '@/ui/components/button';
+import { ListRow } from '@/ui/components/list-row';
+import { Text } from '@/ui/components/text';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { space } from '@/ui/tokens';
+
+import { PersonPositionsGroup } from './person-positions';
+import { PersonSupportLinks } from './person-support';
+import { PERSON_TEST_IDS } from './person-test-ids';
+import { PersonWhere } from './person-where';
+import { presentPersonOfficeRow, presentPersonOrigin } from './present-person';
+import type { PersonSupport, PresentCtx } from './present-person';
+
+const STACK: ViewStyle = { gap: space.x3 };
+const UNDER_TABS: ViewStyle = { ...STACK, paddingTop: space.x8 };
+
+export type PersonAsideProps = {
+  data: PersonReadyData;
+  support: PersonSupport | null;
+  /** Record or Funding is on the screen: the page does not offer the claim beside it. */
+  besideMoney: boolean;
+  /** Shown from the cache with no connection: a claim cannot be made. */
+  stale: boolean;
+  t: TFunction;
+  ctx: PresentCtx;
+};
+
+/**
+ * What stands beside a person's tabs at expanded, and under them elsewhere: where the office is, the
+ * office as a row, where the page came from, the campaign's links with their source, and where the
+ * person stands on the viewer's issues. "Claim this profile" is one quiet button under the words
+ * that say the page is a public record.
+ */
+export function PersonAside({
+  data,
+  support,
+  besideMoney,
+  stale,
+  t,
+  ctx,
+}: PersonAsideProps): JSX.Element {
+  const expanded = useBreakpoint().breakpoint === 'expanded';
+  const { person, claim } = data;
+  const office = presentPersonOfficeRow(data, t, ctx);
+  // Elsewhere the header says it, where it is read first.
+  const origin = expanded ? presentPersonOrigin(data, t) : null;
+  const claims =
+    claim !== null && claim.status === 'none' && person.retiredAt === null && !besideMoney;
+  return (
+    <View style={expanded ? STACK : UNDER_TABS} testID={PERSON_TEST_IDS.aside}>
+      <PersonWhere t={t} where={data.where} />
+      {office === null ? null : <ListRow {...office} form="floating" />}
+      {support === null ? null : <PersonSupportLinks support={support} />}
+      {origin === null ? null : (
+        <Text role="caption" tone="secondary" testID={PERSON_TEST_IDS.unclaimedNote}>
+          {origin}
+        </Text>
+      )}
+      {claims ? (
+        <Button
+          variant="quiet"
+          label={stale ? t('common:states.offlineAction') : t('profile:person.claim')}
+          disabled={stale}
+          onPress={claim.onOpen}
+          testID={PERSON_TEST_IDS.claim}
+        />
+      ) : null}
+      {/* Another person's page starts with every summary closed. */}
+      <PersonPositionsGroup key={`positions:${person.id}`} data={data} t={t} ctx={ctx} />
+    </View>
+  );
+}

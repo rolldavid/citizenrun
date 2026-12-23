@@ -53,11 +53,8 @@ const RESTORE_BOOKMARKS = '/profile#bookmarks';
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 // What stands under the app bar starts a step below it.
 const TOP: ViewStyle = { paddingTop: space.x4 };
-// The tab words: a step under the header, and a step over the tab's first row.
-const TABS: ViewStyle = { paddingVertical: space.x4 };
-// The way to the viewer's public page stands close under the header, and the tabs close under it.
-const CLAIMED_LINK: ViewStyle = { paddingTop: space.x3, alignItems: 'flex-start' };
-const TABS_UNDER_LINK: ViewStyle = { paddingTop: space.x2, paddingBottom: space.x4 };
+// The way to the viewer's public page stands in the middle over the tabs, close under the header.
+const CLAIMED_LINK: ViewStyle = { paddingTop: space.x3, alignItems: 'center' };
 const END_ROOM: ViewStyle = { height: space.x6 };
 // The grid stands half its gap outside its cells at each side: what stands above them is set in by
 // as much, so the header keeps its place when the tab changes.
@@ -339,6 +336,7 @@ function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
             : candidacyTagFor(claimed.currentStatus, t)
         }
         editHref={data.editHref}
+        settingsHref={data.settingsHref}
         onOpenFollowers={data.onOpenFollowers}
         onOpenFollowing={data.onOpenFollowing}
       />
@@ -349,9 +347,7 @@ function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
           </Link>
         </View>
       )}
-      <View style={claimed === null ? TABS : TABS_UNDER_LINK}>
-        <OwnProfileTabs tabs={data.tabs} active={data.tab} onChange={data.onTabChange} />
-      </View>
+      <OwnProfileTabs tabs={data.tabs} active={data.tab} onChange={data.onTabChange} />
     </View>
   );
   const emptyAction: EmptyAction = {
@@ -432,9 +428,12 @@ export function OwnProfileScreenView({ vm }: { vm: OwnProfileViewModel }): JSX.E
   };
 
   // The handle and the way into settings are the viewer's: the bar shows them once the profile is.
+  // From medium up the header holds both, and there is no bar.
+  const compact = useBreakpoint().breakpoint === 'compact';
   const handle = vm.status === 'ready' ? vm.data.me.handle : null;
-  const appBar: AppBar =
-    vm.status === 'ready'
+  const appBar: AppBar | null = !compact
+    ? null
+    : vm.status === 'ready'
       ? {
           variant: 'screen',
           title: null,
@@ -446,13 +445,13 @@ export function OwnProfileScreenView({ vm }: { vm: OwnProfileViewModel }): JSX.E
             onPress: () => {
               navigateTo(vm.data.settingsHref);
             },
-            testID: 'profile.settings',
+            testID: 'profile.settings-bar',
           },
         }
       : { variant: 'screen', title: null, onBack: null };
 
   return (
-    // The same block in the profile column at every breakpoint, under its own bar. A tab's list
+    // The same block in the profile column at every breakpoint, under its bar on a phone. A tab's list
     // scrolls itself.
     <Screen
       width="profile"

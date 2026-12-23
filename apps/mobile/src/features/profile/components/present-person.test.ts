@@ -19,12 +19,14 @@ import {
   presentCandidacy,
   presentPersonFacts,
   presentPersonHeader,
+  presentPersonOfficeRow,
+  presentPersonOrigin,
   presentPersonPartyProof,
   presentPersonPositions,
   presentPersonSupport,
   presentSeat,
 } from './present-person';
-import type { PositionsBind, PresentCtx } from './present-person';
+import type { PersonHeaderParts, PositionsBind, PresentCtx } from './present-person';
 import { errorSentence } from './use-person-t';
 
 // The presenters name the office tile they hand to the row, and never draw it. The part that draws
@@ -81,11 +83,22 @@ function ballot(partisan: boolean): SeatOfficeFacts {
   return { partisan, nextElection: null, nextElectionDetail: null };
 }
 
+/** The same person with these seats and no others. */
+function withSeats(data: PersonReadyData, seats: PersonReadyData['seats']): PersonReadyData {
+  return { ...withPerson(data, { seats: seats.map((each) => each.seat) }), seats };
+}
+
 const BIND: FieldProofBind = { onReport: null, onClose: () => undefined };
 
-/** The tags of a header as their words and forms. */
-function tagsOf(data: PersonReadyData): readonly unknown[] {
-  return presentPersonHeader(data, t).tags;
+/** The header of a person, on the fixtures' day. */
+function headerOf(data: PersonReadyData, now: Date = CTX.now): PersonHeaderParts {
+  return presentPersonHeader(data, t, { ...CTX, now });
+}
+
+/** The header's line as a reader hears it, with the office's link as its words. */
+function lineOf(data: PersonReadyData, now: Date = CTX.now): string | null {
+  const { line } = headerOf(data, now);
+  return line === null ? null : t(line.i18nKey, line.values).replace(/<\/?office>/gu, '');
 }
 
 /** A party label that names no party. */
@@ -111,28 +124,18 @@ function seat(over: Partial<PersonDetail['seats'][number]>): PersonReadyData['se
 }
 
 describe('presentPersonHeader', () => {
-  it('header lines', () => {
-    expect(presentPersonHeader(OFFICEHOLDER, t).lines).toEqual([
-      'County Treasurer, Fixture Wren County',
-    ]);
-    expect(presentPersonHeader(dataOf(fixtures.personFromFilings), t).lines).toEqual([
-      'County Treasurer, Fixture Wren County',
-      'Created from public filings',
-    ]);
-    // A claimed profile is its owner's, whatever it was made from.
-    const claimed = withPerson(dataOf(fixtures.personFromFilings), { claimed: true });
-    expect(presentPersonHeader(claimed, t).lines).toEqual([
-      'County Treasurer, Fixture Wren County',
-    ]);
-    // With no office held now there is no office line.
-    expect(presentPersonHeader(dataOf(fixtures.personRetired), t).lines).toEqual([]);
+  it('one line names the office, its place and the party as a word', () => {
+    // Who runs for an office is said to run for it, and it is a link to the office.
+    expect(lineOf(CLAIMED)).toMatch(/^Running for Mayor · Fixture Alder City/u);
+    expect(headerOf(CLAIMED).line?.officeHref).toBe(`/office/${newestOf(CLAIMED).office.slug}`);
+    // Who holds one is not.
+    const known = dataOf(fixtures.personPartyKnown);
+    expect(lineOf(known)).toBe('County Treasurer · Fixture Wren County · Democratic');
+    // With no seat and no race there is no line.
+    expect(headerOf(dataOf(fixtures.personNoCurrentSeat)).line).toBeNull();
   });
 
-  it('party tag in the header', () => {
-    const known = dataOf(fixtures.personPartyKnown);
-    expect(tagsOf(known)).toEqual([{ text: 'Democratic', variant: 'neutral', part: 'party' }]);
-    expect(presentPersonHeader(known, t).lines).toEqual(['County Treasurer, Fixture Wren County']);
-    // A party the catalog has no word for is shown as it is stored.
+  it('a party the catalog has no word for is shown as it is stored', () => {
     const other = reread(OFFICEHOLDER, {
       party: 'zz_harvest_party',
       partyLabel: { ...OFFICEHOLDER.person.partyLabel, key: 'zz_harvest_party' },
@@ -141,44 +144,32 @@ describe('presentPersonHeader', () => {
         partyLabel: { ...each.partyLabel, key: 'zz_harvest_party' },
       })),
     });
-    expect(tagsOf(other)).toEqual([
-      { text: 'zz harvest party', variant: 'neutral', part: 'party' },
-    ]);
-    // An independent is a party word like any other.
-    expect(tagsOf(dataOf(fixtures.personPresident))).toEqual([
-      { text: 'Independent', variant: 'neutral', part: 'party' },
-    ]);
+    expect(headerOf(other).line?.values.party).toBe('zz harvest party');
+    // An independent is a party word like any other, and so is a fusion of two.
+    expect(headerOf(dataOf(fixtures.personPresident)).line?.values.party).toBe('Independent');
+    expect(headerOf(dataOf(fixtures.personFusion)).line?.values.party).toBe(
+      'Democratic, working families',
+    );
   });
 
-  it('two tags and the note', () => {
-    const header = presentPersonHeader(dataOf(fixtures.personPartyConflict), t);
-    expect(header.tags).toEqual([
-      { text: 'Democratic', variant: 'neutral', part: 'party' },
-      { text: 'Independent', variant: 'neutral', part: 'party' },
+  it('where sources differ the line holds each party, and a note says so', () => {
+    const header = headerOf(dataOf(fixtures.personPartyConflict));
+    expect(header.line?.values.party).toBe('Democratic and Independent');
+    expect(header.notes).toEqual([
+      { text: 'Sources differ on party.', testID: 'person.party-note' },
     ]);
-    // The note is the last of the lines, under its own id.
-    expect(header.lines).toEqual([
-      'County Treasurer, Fixture Wren County',
-      'Sources differ on party.',
-    ]);
-    expect(header.partTestIDs?.lines).toEqual([null, 'person.party-note']);
+    expect(headerOf(dataOf(fixtures.personPartyKnown)).notes).toEqual([]);
   });
 
   it('nonpartisan judge', () => {
     const judge = dataOf(fixtures.personNonpartisanJudge);
-    expect(tagsOf(judge)).toEqual([{ text: 'Nonpartisan', variant: 'neutral', part: 'party' }]);
+    expect(headerOf(judge).line?.values.party).toBe('Nonpartisan');
     // The seat's ballot is what is said, whatever party the person has.
     const member = reread(judge, { party: 'democratic' }, ballot(false));
-    expect(tagsOf(member)).toEqual([{ text: 'Nonpartisan', variant: 'neutral', part: 'party' }]);
+    expect(headerOf(member).line?.values.party).toBe('Nonpartisan');
   });
 
-  it('fusion', () => {
-    expect(tagsOf(dataOf(fixtures.personFusion))).toEqual([
-      { text: 'Democratic, working families', variant: 'neutral', part: 'party' },
-    ]);
-  });
-
-  it('a partisan seat with no party known says so once, in the dashed tag', () => {
+  it('a partisan seat with no party known says so once, in the line', () => {
     const known = dataOf(fixtures.personPartyKnown);
     const unknown = reread(
       known,
@@ -193,12 +184,7 @@ describe('presentPersonHeader', () => {
       },
       ballot(true),
     );
-    expect(tagsOf(unknown)).toEqual([
-      { text: 'Party not known yet', variant: 'unknown', part: 'party' },
-    ]);
-    expect(presentPersonHeader(unknown, t).lines).toEqual([
-      'County Treasurer, Fixture Wren County',
-    ]);
+    expect(lineOf(unknown)).toBe('County Treasurer · Fixture Wren County · Party not known yet');
     // The Facts group does not say it a second time.
     expect(presentPersonFacts(unknown, t, CTX, BIND, true).map((fact) => fact.id)).toEqual([
       'since',
@@ -216,72 +202,91 @@ describe('presentPersonHeader', () => {
         partyLabel: noParty(each.partyLabel),
       })),
     });
-    expect(tagsOf(blank)).toEqual([]);
+    expect(lineOf(blank)).toBe('County Treasurer · Fixture Wren County');
+    expect(headerOf(blank).line?.i18nKey).toBe('profile:person.officeLinePlain');
     expect(presentPersonPartyProof(blank, t, CTX, BIND)).toBeNull();
   });
 
-  it('the status of the newest candidacy stands first, then the party', () => {
-    expect(UNCLAIMED.person.party).toBe('democratic');
-    expect(tagsOf(UNCLAIMED)).toEqual([
-      { text: 'Filed', variant: 'solid', part: 'status' },
-      { text: 'Democratic', variant: 'neutral', part: 'party' },
-    ]);
+  it('one tag says where the person stands', () => {
     // Newest first: the candidacy of the coming election, not the one lost before.
     expect(CLAIMED.person.candidacies.map((each) => each.status)).toEqual(['qualified', 'lost']);
-    expect(tagsOf(CLAIMED)[0]).toEqual({ text: 'Qualified', variant: 'solid', part: 'status' });
-    // A status that is over is a neutral tag, as a party is: its place tells them apart.
-    const lost = withPerson(UNCLAIMED, {
-      candidacies: UNCLAIMED.person.candidacies.map((each) => ({ ...each, status: 'lost' })),
-    });
-    expect(tagsOf(lost)[0]).toEqual({ text: 'Lost', variant: 'neutral', part: 'status' });
-    // The tags carry their own ids, so the header names none for them.
-    expect(presentPersonHeader(CLAIMED, t).partTestIDs?.tag).toBeUndefined();
+    expect(headerOf(CLAIMED).tag).toEqual({ label: 'Qualified', variant: 'solid' });
+    expect(headerOf(UNCLAIMED).tag).toEqual({ label: 'Filed', variant: 'solid' });
+    expect(headerOf(OFFICEHOLDER).tag).toEqual({ label: 'In office', variant: 'solid' });
+    expect(headerOf(dataOf(fixtures.personNoCurrentSeat)).tag).toBeNull();
   });
 
-  it('a person with no seat and no race has no party tag', () => {
+  it('nobody runs in a race that is over, was left or was never filed for', () => {
+    const noSeat = withSeats(UNCLAIMED, []);
+    const election = newestOf(UNCLAIMED).electionDate;
+    expect(election).toBe('2027-11-02');
+    for (const [status, label] of [
+      ['won', 'Won'],
+      ['lost', 'Lost'],
+      ['withdrawn', 'Withdrew'],
+      ['disqualified', 'Disqualified'],
+      ['committee_registered', 'Committee registered'],
+    ] as const) {
+      const over = withPerson(noSeat, {
+        candidacies: noSeat.person.candidacies.map((each) => ({ ...each, status })),
+      });
+      expect(headerOf(over).tag?.label, status).toBe(label);
+      expect(lineOf(over), status).toMatch(/^County Treasurer · Fixture Wren County/u);
+    }
+    // On the day of the election the person still runs, in every place that votes; after it, not,
+    // even while the list still says "filed".
+    expect(lineOf(noSeat, new Date('2027-11-03T09:00:00.000Z'))).toMatch(/^Running for /u);
+    expect(lineOf(noSeat, new Date('2027-11-03T13:00:00.000Z'))).toMatch(/^County Treasurer · /u);
+  });
+
+  it('a holder whose race is over is in office, and one who runs is named by the race', () => {
+    const [seat] = OFFICEHOLDER.seats;
+    if (seat === undefined) throw new Error('the fixture has a seat');
+    const holder = withSeats(CLAIMED, [{ ...seat, seat: { ...seat.seat, current: true } }]);
+    expect(lineOf(holder)).toMatch(/^Running for Mayor/u);
+    const after = new Date('2028-01-10T12:00:00.000Z');
+    expect(headerOf(holder, after).tag).toEqual({ label: 'In office', variant: 'solid' });
+    expect(lineOf(holder, after)).toMatch(/^County Treasurer · /u);
+    // The row beside the page names the office of the line, with its term or the election's day.
+    expect(presentPersonOfficeRow(holder, t, CTX)).toMatchObject({
+      title: 'Mayor',
+      subtitle: 'Election on Nov 2, 2027',
+      href: headerOf(holder).line?.officeHref,
+    });
+    expect(presentPersonOfficeRow(holder, t, { ...CTX, now: after })).toMatchObject({
+      title: 'County Treasurer',
+      href: headerOf(holder, after).line?.officeHref,
+    });
+    expect(presentPersonOfficeRow(dataOf(fixtures.personNoCurrentSeat), t, CTX)).toBeNull();
+  });
+
+  it('a person with no seat and no race has no party', () => {
     const former = dataOf(fixtures.personNoCurrentSeat);
     expect(former.person.party).toBe('democratic');
     expect(former.person.candidacies).toEqual([]);
-    expect(tagsOf(former)).toEqual([]);
+    expect(headerOf(former).line).toBeNull();
     expect(presentPersonPartyProof(former, t, CTX, BIND)).toBeNull();
   });
 
-  it('the office line is the office run for, else the office held', () => {
-    expect(presentPersonHeader(CLAIMED, t).lines).toEqual(['Mayor, Fixture Alder City']);
-    const noCandidacy = withPerson(CLAIMED, { candidacies: [] });
-    expect(presentPersonHeader(noCandidacy, t).lines).toEqual([
-      'City Council Member, Fixture Alder City',
-    ]);
-  });
-
-  it('writes Created from public filings only on an unclaimed filing profile', () => {
-    const unclaimed = presentPersonHeader(UNCLAIMED, t);
+  it('says where a page nobody has claimed came from, and nothing of the kind on a claimed one', () => {
     expect(UNCLAIMED.person.origin).toBe('filing');
-    expect(unclaimed.lines).toEqual([
-      'County Treasurer, Fixture Wren County',
-      'Created from public filings',
-    ]);
-    // The line carries its part id at its own place, and no other line carries one.
-    expect(unclaimed.partTestIDs?.lines).toEqual([null, 'person.unclaimed-note']);
-    const claimed = presentPersonHeader(withPerson(UNCLAIMED, { claimed: true }), t);
-    expect(claimed.lines).toEqual(['County Treasurer, Fixture Wren County']);
-    expect(claimed.partTestIDs?.lines).toEqual([null]);
-    // A claimed profile whose owner is hidden from this viewer is claimed all the same.
-    const hidden = presentPersonHeader(
-      withPerson(UNCLAIMED, { claimed: true, claimedBy: null }),
-      t,
+    expect(presentPersonOrigin(UNCLAIMED, t)).toBe('Created from public filings');
+    expect(presentPersonOrigin(withPerson(UNCLAIMED, { origin: 'bundle' }), t)).toBe(
+      'Created from public records',
     );
-    expect(hidden.lines).not.toContain('Created from public filings');
-    const bundle = presentPersonHeader(withPerson(UNCLAIMED, { origin: 'bundle' }), t);
-    expect(bundle.lines).not.toContain('Created from public filings');
+    expect(presentPersonOrigin(withPerson(UNCLAIMED, { claimed: true }), t)).toBeNull();
+    // A claimed profile whose owner is hidden from this viewer is claimed all the same.
+    expect(
+      presentPersonOrigin(withPerson(UNCLAIMED, { claimed: true, claimedBy: null }), t),
+    ).toBeNull();
   });
 
   it('puts the website in the header link first', () => {
     expect(CLAIMED.person.website).toBe('https://example.test/okafor');
     expect(CLAIMED.claimedProfile?.link).toBe('https://example.test/dana');
-    const header = presentPersonHeader(CLAIMED, t);
+    const header = headerOf(CLAIMED);
     expect(header.link).toEqual({ href: 'https://example.test/okafor', domain: 'example.test' });
-    expect(header.partTestIDs?.link).toBe('person.website');
+    expect(header.linkTestID).toBe('person.website');
   });
 
   it("uses the owner's link when there is no website", () => {
@@ -293,31 +298,30 @@ describe('presentPersonHeader', () => {
         linkDomain: 'owner.example.test',
       },
     };
-    expect(presentPersonHeader(data, t).link).toEqual({
+    expect(headerOf(data).link).toEqual({
       href: 'https://owner.example.test/me',
       domain: 'owner.example.test',
     });
     // Neither a website nor an owner's link: no link.
-    expect(presentPersonHeader({ ...data, claimedProfile: null }, t).link).toBeNull();
+    expect(headerOf({ ...data, claimedProfile: null }).link).toBeNull();
   });
 
-  it("a claimed profile shows its owner's handle and bio", () => {
-    const header = presentPersonHeader(CLAIMED, t);
-    expect(header.handle).toBe('test_dana');
+  it("a claimed page shows its owner's handle, followers and bio; an unclaimed one none", () => {
+    const header = headerOf(CLAIMED);
+    expect(header.meta).toBe('@test_dana · 31 followers');
     expect(header.bio).toBe('Fixture bio for a claimed candidate.');
-    // Until the owner's profile has answered there is no bio to show.
-    expect(presentPersonHeader({ ...CLAIMED, claimedProfile: null }, t).bio).toBeNull();
-    expect(presentPersonHeader(UNCLAIMED, t).handle).toBeNull();
-    expect(presentPersonHeader(UNCLAIMED, t).bio).toBeNull();
-  });
-
-  it('adds the pending photo line for the owner', () => {
-    expect(presentPersonHeader(dataOf(fixtures.personOwnPhotoPending), t).note).toBe(
-      'Your new photo is being checked.',
+    expect(headerOf(withPerson(CLAIMED, { followerCount: 1 })).meta).toBe(
+      '@test_dana · 1 follower',
     );
-    expect(OWN.owner?.photoPending).toBe(false);
-    expect(presentPersonHeader(OWN, t).note).toBeNull();
-    expect(presentPersonHeader(CLAIMED, t).note).toBeNull();
+    // Nobody yet is not a figure worth a line.
+    expect(headerOf(withPerson(CLAIMED, { followerCount: 0 })).meta).toBe('@test_dana');
+    // The owner is hidden from this viewer: the followers alone.
+    expect(headerOf(withPerson(CLAIMED, { claimedBy: null })).meta).toBe('31 followers');
+    // Until the owner's profile has answered there is no bio to show.
+    expect(headerOf({ ...CLAIMED, claimedProfile: null }).bio).toBeNull();
+    // A record of a person is no account: it has followers here, and does not wear them.
+    expect(headerOf(withPerson(UNCLAIMED, { followerCount: 12 })).meta).toBeNull();
+    expect(headerOf(UNCLAIMED).bio).toBeNull();
   });
 
   it("uses the owner's avatar when the person has no photo", () => {
@@ -325,79 +329,68 @@ describe('presentPersonHeader', () => {
     if (avatar === null) {
       throw new Error('the fixture owner has an avatar');
     }
-    const header = presentPersonHeader(withPerson(CLAIMED, { photo: null }), t);
+    const header = headerOf(withPerson(CLAIMED, { photo: null }));
     expect(header.image).toEqual({ key: avatar.key, url: avatar.url });
     // The owner's picture is no photo from public records: nothing is credited.
     expect(header.photoCredit).toBeNull();
     // With neither, the initials stand.
-    const none = withPerson(CLAIMED, { photo: null, claimedBy: null });
-    expect(presentPersonHeader(none, t).image).toBeNull();
+    expect(headerOf(withPerson(CLAIMED, { photo: null, claimedBy: null })).image).toBeNull();
   });
 
   it("the owner's own photo carries no credit line", () => {
     expect(CLAIMED.person.photo).not.toBeNull();
     expect(CLAIMED.person.photoSource).toBe('owner');
-    expect(presentPersonHeader(CLAIMED, t).photoCredit).toBeNull();
-  });
-
-  it('the followers are one whole sentence', () => {
-    expect(presentPersonHeader(CLAIMED, t).stats).toEqual([
-      { id: 'followers', text: '31 followers' },
-    ]);
-    expect(presentPersonHeader(withPerson(CLAIMED, { followerCount: 1 }), t).stats).toEqual([
-      { id: 'followers', text: '1 follower' },
-    ]);
+    expect(headerOf(CLAIMED).photoCredit).toBeNull();
   });
 
   it('photo credit', () => {
     const credited = dataOf(fixtures.personPhotoCredit);
-    const header = presentPersonHeader(credited, t);
+    const header = headerOf(credited);
     expect(header.photoCredit).toBe('Photo: Fixture Photographer, CC-BY-4.0.');
     expect(header.image).toEqual({
       key: credited.person.photo?.key,
       url: credited.person.photo?.url,
     });
-    expect(presentPersonHeader(withPerson(credited, { photoLicense: null }), t).photoCredit).toBe(
+    expect(headerOf(withPerson(credited, { photoLicense: null })).photoCredit).toBe(
       'Photo: Fixture Photographer.',
     );
     expect(
-      presentPersonHeader(withPerson(credited, { photoCredit: null, photoLicense: null }), t)
-        .photoCredit,
+      headerOf(withPerson(credited, { photoCredit: null, photoLicense: null })).photoCredit,
     ).toBe('Photo credit not known yet.');
     // No photo: the initials, and nothing to credit even when a credit is stored.
-    const noPhoto = presentPersonHeader(withPerson(credited, { photo: null }), t);
+    const noPhoto = headerOf(withPerson(credited, { photo: null }));
     expect(noPhoto.photoCredit).toBeNull();
     expect(noPhoto.image).toBeNull();
   });
 
   it('the website is a link only when it is an https address', () => {
-    expect(presentPersonHeader(OFFICEHOLDER, t).link).toEqual({
+    expect(headerOf(OFFICEHOLDER).link).toEqual({
       href: 'https://carolwynn.example',
       domain: 'carolwynn.example',
     });
     const www = withPerson(OFFICEHOLDER, { website: 'https://www.carolwynn.example/about' });
-    expect(presentPersonHeader(www, t).link).toEqual({
+    expect(headerOf(www).link).toEqual({
       href: 'https://www.carolwynn.example/about',
       domain: 'carolwynn.example',
     });
     for (const website of ['http://carolwynn.example', 'carolwynn.example', null]) {
-      expect(
-        presentPersonHeader(withPerson(OFFICEHOLDER, { website }), t).link,
-        website ?? '',
-      ).toBe(null);
+      expect(headerOf(withPerson(OFFICEHOLDER, { website })).link, website ?? '').toBe(null);
     }
   });
 
-  it('every header names the person and holds no notice', () => {
+  it('every header names the person, and an unclaimed one shows no handle', () => {
     for (const [name, vm] of Object.entries(fixtures)) {
       if (vm.status !== 'ready') {
         continue;
       }
-      const header = presentPersonHeader(vm.data, t);
-      expect(header.stats, name).toHaveLength(1);
-      expect(header.notice, name).toBeNull();
+      const header = headerOf(vm.data);
+      const owner = vm.data.person.claimedBy;
       expect(header.name, name).toBe(vm.data.person.name);
-      expect(header.handle, name).toBe(vm.data.person.claimedBy?.handle ?? null);
+      if (owner === null) {
+        expect(header.meta ?? '', name).not.toContain('@');
+      } else {
+        expect(header.meta, name).toContain(`@${owner.handle}`);
+      }
     }
   });
 });
@@ -728,7 +721,7 @@ describe('presentPersonFacts', () => {
   });
 
   it('the next election waits for the office of the seat', () => {
-    const loading: PersonReadyData = { ...OFFICEHOLDER, where: { status: 'loading' } };
+    const loading: PersonReadyData = { ...OFFICEHOLDER, seatPending: true };
     expect(presentPersonFacts(loading, t, CTX, BIND, false).map((fact) => fact.id)).toEqual([
       'party',
       'since',
@@ -889,6 +882,9 @@ describe('presentPersonSupport', () => {
           host: 'example.test',
           testID: 'person.support-site',
         },
+      ],
+      // The header has a button for each of the other two.
+      header: [
         {
           id: 'donate',
           label: "Donate on the campaign's site",
@@ -972,13 +968,15 @@ describe('presentPersonSupport', () => {
     const give = onSite(`${website}/give`);
     const other = presentPersonSupport({ ...CLAIMED, support: { ...same, donate: give } }, t, CTX);
     expect(other?.links.map((link) => [link.id, link.href])).toEqual([['donate', give.url]]);
+    expect(other?.header).toEqual([]);
     // Where the page draws no Donate button, the campaign's donation page is no repeat.
     const unoffered = presentPersonSupport(
       { ...CLAIMED, links: { ...CLAIMED.links, donate: null }, support: same },
       t,
       CTX,
     );
-    expect(unoffered?.links.map((link) => link.id)).toEqual(['donate']);
+    expect(unoffered?.links).toEqual([]);
+    expect(unoffered?.header.map((link) => link.id)).toEqual(['donate']);
     // The owner's own view has no Donate and no Volunteer button; its header link stays the site.
     const owner = presentPersonSupport(
       {
@@ -993,6 +991,7 @@ describe('presentPersonSupport', () => {
       CTX,
     );
     expect(owner?.links.map((link) => link.id)).toEqual(['donate', 'volunteer']);
+    expect(owner?.header).toEqual([]);
   });
 });
 

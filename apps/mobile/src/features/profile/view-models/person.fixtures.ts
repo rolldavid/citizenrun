@@ -157,6 +157,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     help: null,
     owner: null,
     where: null,
+    seatPending: false,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
     soliciting: showsSolicitingControl({ links, help: null }),
     record: null,
@@ -165,6 +166,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     support: supportLinksOf(person),
     // The posts block is not drawn until its first page answers.
     posts: null,
+    onRetryPosts: null,
     share: noop,
     shareMenu: fixtureShareMenu(),
     menu: fixtureItemMenu({ onShare: noop, onReport: noop }),

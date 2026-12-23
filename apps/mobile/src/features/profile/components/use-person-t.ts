@@ -1,5 +1,6 @@
 import type { ErrorCode, TFunction } from '@citizenrun/shared';
 import { useTranslation } from 'react-i18next';
+import type { UseTranslationResponse } from 'react-i18next';
 
 const PERSON_NAMESPACES = [
   'profile',
@@ -16,6 +17,11 @@ export function usePersonT(): TFunction {
   const { t } = useTranslation(PERSON_NAMESPACES);
   // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
   return t as unknown as TFunction;
+}
+
+/** The same function as react-i18next types it, for a sentence with a link in it. */
+export function usePersonLinkT(): UseTranslationResponse<typeof PERSON_NAMESPACES, undefined>['t'] {
+  return useTranslation(PERSON_NAMESPACES).t;
 }
 
 /**
