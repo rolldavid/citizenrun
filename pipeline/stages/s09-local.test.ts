@@ -3015,6 +3015,477 @@ describe('contact values in roster holdings (D-084)', () => {
     expect(byOffice.get(R_COUNCIL(3))?.term_end).toBe('2029-01-04');
     expect(byOffice.get(R_COUNCIL(3))?.field_meta['term_end']).toBeDefined();
   });
+
+  it('places and merges multi-member directory rosters onto placeholder governing bodies while preserving strict modeled capacity', () => {
+    const tnCountyUnit = rowJurisdiction('census:175693', {
+      state: 'TN',
+      kind: 'county',
+      name: 'Pickett County',
+    });
+    const tnCityUnit = rowJurisdiction('census:175826', {
+      state: 'TN',
+      kind: 'city',
+      name: 'Alamo town',
+    });
+    const laParishUnit = rowJurisdiction('census:166023', {
+      state: 'LA',
+      kind: 'county',
+      name: 'West Baton Rouge Parish',
+    });
+    const laSchoolUnit = rowJurisdiction('census:166100', {
+      state: 'LA',
+      kind: 'school_district',
+      name: 'West Baton Rouge Parish School Board',
+    });
+    const laCityUnit = rowJurisdiction('census:166200', {
+      state: 'LA',
+      kind: 'city',
+      name: 'Crowley city',
+    });
+
+    const tnCommission = rowOffice('tn-pickett-county-commission', {
+      jurisdiction_key: tnCountyUnit.source_key,
+      district_key: 'tiger:county:47137',
+      office_type_id: 'county-commission',
+      title: 'Pickett County Commission',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+    });
+    const tnCouncil = rowOffice('tn-alamo-town-governing-body', {
+      jurisdiction_key: tnCityUnit.source_key,
+      district_key: 'tiger:place:4700440',
+      office_type_id: 'city-council',
+      title: 'Alamo town Governing Body',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+    });
+    const laParishBody = rowOffice('la-west-baton-rouge-parish-governing-authority', {
+      jurisdiction_key: laParishUnit.source_key,
+      district_key: 'tiger:county:22121',
+      office_type_id: 'county-commission',
+      title: 'West Baton Rouge Parish Governing Authority',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+    });
+    const laSchoolBoard = rowOffice('la-west-baton-rouge-parish-school-board', {
+      jurisdiction_key: laSchoolUnit.source_key,
+      district_key: 'tiger:unsd:2201920',
+      office_type_id: 'school-board',
+      title: 'West Baton Rouge Parish School Board',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+    });
+    const laCityCouncil = rowOffice('la-crowley-city-governing-authority', {
+      jurisdiction_key: laCityUnit.source_key,
+      district_key: 'tiger:place:2218650',
+      office_type_id: 'city-council',
+      title: 'Crowley city Governing Authority',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+    });
+    const laCityMayor = rowOffice('la-crowley-city-mayor', {
+      jurisdiction_key: laCityUnit.source_key,
+      district_key: 'tiger:place:2218650',
+      office_type_id: 'mayor',
+      title: 'Crowley city Mayor',
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+    });
+    const modeledBoard = rowOffice('tn-bartlett-city-board-of-aldermen', {
+      jurisdiction_key: 'census:134919',
+      district_key: 'tiger:place:4703440',
+      office_type_id: 'city-council',
+      title: 'Bartlett city Board of Aldermen',
+      placeholder: false,
+      seats: 2,
+      body_size: 2,
+    });
+    const modeledCityUnit = rowJurisdiction('census:134919', {
+      state: 'TN',
+      kind: 'city',
+      name: 'Bartlett city',
+    });
+
+    const allOffices = [
+      tnCommission,
+      tnCouncil,
+      laParishBody,
+      laSchoolBoard,
+      laCityCouncil,
+      laCityMayor,
+      modeledBoard,
+    ];
+    const records = new Map(allOffices.map((o) => [o.slug, o]));
+    const bodyOffices = allOffices.map(bodyOfficeOf);
+    const units = [
+      tnCountyUnit,
+      tnCityUnit,
+      laParishUnit,
+      laSchoolUnit,
+      laCityUnit,
+      modeledCityUnit,
+    ];
+
+    const mkHolder = (
+      directory: string,
+      unit: { state: string; name: string; kind: 'county' | 'city' | 'school_district' },
+      officeTitle: string,
+      bodyName: string | null,
+      seat: string | null,
+      first: string,
+      last: string,
+      sourceUrl: string,
+    ) => {
+      const full = `${first} ${last}`;
+      const row = directoryHolderOf(
+        makeDirectoryRow({
+          directory,
+          unit: { ...unit, county: null },
+          officeTitle,
+          bodyName,
+          seat,
+          holder: { full, first, middle: null, last, suffix: null, nickname: null },
+          sourceUrl,
+          quote: `${unit.name} | ${officeTitle} | ${seat ?? ''} | ${full}`,
+          readOn: '2026-11-26',
+        }),
+      );
+      if (row === null) throw new Error(`invalid fixture row for ${full}`);
+      return row;
+    };
+
+    const dirRows = [
+      // TN CTAS: 4 county commissioners on placeholder county-commission (seat: null)
+      mkHolder(
+        'tn-ctas-county-commissioners',
+        { state: 'TN', name: 'Pickett County', kind: 'county' },
+        'County Commission',
+        'County Commission',
+        null,
+        'Avery',
+        'Quill',
+        'https://www.ctas.tennessee.edu/county-commissioners',
+      ),
+      mkHolder(
+        'tn-ctas-county-commissioners',
+        { state: 'TN', name: 'Pickett County', kind: 'county' },
+        'County Commission',
+        'County Commission',
+        null,
+        'Blake',
+        'Marrow',
+        'https://www.ctas.tennessee.edu/county-commissioners',
+      ),
+      mkHolder(
+        'tn-ctas-county-commissioners',
+        { state: 'TN', name: 'Pickett County', kind: 'county' },
+        'County Commission',
+        'County Commission',
+        null,
+        'Casey',
+        'Brooks',
+        'https://www.ctas.tennessee.edu/county-commissioners',
+      ),
+      mkHolder(
+        'tn-ctas-county-commissioners',
+        { state: 'TN', name: 'Pickett County', kind: 'county' },
+        'County Commission',
+        'County Commission',
+        null,
+        'Dana',
+        'Reyes',
+        'https://www.ctas.tennessee.edu/county-commissioners',
+      ),
+      // TN MTAS: mix of unlabeled and ward/district-labeled aldermen on placeholder city-council
+      mkHolder(
+        'tn-mtas-governing-bodies',
+        { state: 'TN', name: 'Alamo', kind: 'city' },
+        'Board of Aldermen',
+        'Board of Aldermen',
+        null,
+        'Morgan',
+        'Patel',
+        'https://www.mtas.tennessee.edu/governing_body',
+      ),
+      mkHolder(
+        'tn-mtas-governing-bodies',
+        { state: 'TN', name: 'Alamo', kind: 'city' },
+        'Board of Aldermen',
+        'Board of Aldermen',
+        'Ward 2',
+        'Riley',
+        'Bennett',
+        'https://www.mtas.tennessee.edu/governing_body',
+      ),
+      // Bogus non-seat label must still be rejected as seat_unknown
+      mkHolder(
+        'tn-mtas-governing-bodies',
+        { state: 'TN', name: 'Alamo', kind: 'city' },
+        'Board of Aldermen',
+        'Board of Aldermen',
+        'City Treasurer',
+        'Jordan',
+        'Ellis',
+        'https://www.mtas.tennessee.edu/governing_body',
+      ),
+      // LA SOS: parish council members with district labels + at-large on parish placeholder
+      mkHolder(
+        'la-sos-local-officials',
+        { state: 'LA', name: 'West Baton Rouge Parish', kind: 'county' },
+        'Parish Council Member',
+        'Parish Council',
+        'District 1',
+        'Taylor',
+        'Landry',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=245_0',
+      ),
+      mkHolder(
+        'la-sos-local-officials',
+        { state: 'LA', name: 'West Baton Rouge Parish', kind: 'county' },
+        'Parish Council Member',
+        'Parish Council',
+        'District 2',
+        'Quinn',
+        'Fontenot',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=245_0',
+      ),
+      // LA SOS: school board members with district labels on school-board placeholder
+      mkHolder(
+        'la-sos-local-officials',
+        { state: 'LA', name: 'West Baton Rouge Parish School Board', kind: 'school_district' },
+        'School Board Member',
+        'School Board',
+        'District 1',
+        'Skyler',
+        'Trahan',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=255_0',
+      ),
+      mkHolder(
+        'la-sos-local-officials',
+        { state: 'LA', name: 'West Baton Rouge Parish School Board', kind: 'school_district' },
+        'School Board Member',
+        'School Board',
+        'District 2',
+        'Drew',
+        'Comeaux',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=255_0',
+      ),
+      // Second agreeing directory on LA school board upgrades both holders to high confidence
+      mkHolder(
+        'la-ebr-school-boards',
+        { state: 'LA', name: 'West Baton Rouge Parish School Board', kind: 'school_district' },
+        'School Board Member',
+        'School Board',
+        'District 1',
+        'Skyler',
+        'Trahan',
+        'https://data.brla.gov/resource/xsvu-n9w3.json',
+      ),
+      mkHolder(
+        'la-ebr-school-boards',
+        { state: 'LA', name: 'West Baton Rouge Parish School Board', kind: 'school_district' },
+        'School Board Member',
+        'School Board',
+        'District 2',
+        'Drew',
+        'Comeaux',
+        'https://data.brla.gov/resource/xsvu-n9w3.json',
+      ),
+      // LA SOS: municipal aldermen (ward/division + at-large) on municipal placeholder
+      mkHolder(
+        'la-sos-local-officials',
+        { state: 'LA', name: 'Crowley', kind: 'city' },
+        'Alderman',
+        'Board of Aldermen',
+        'Ward 1, Division A',
+        'Parker',
+        'Cormier',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=310_0',
+      ),
+      mkHolder(
+        'la-sos-local-officials',
+        { state: 'LA', name: 'Crowley', kind: 'city' },
+        'Alderman at Large',
+        'Board of Aldermen',
+        'At Large',
+        'Hayden',
+        'LeBlanc',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=308_0',
+      ),
+      // LA Mayor placeholder: 2 conflicting mayors MUST STILL be rejected as over_seats
+      mkHolder(
+        'la-sos-municipal-mayors',
+        { state: 'LA', name: 'Crowley', kind: 'city' },
+        'Mayor',
+        null,
+        null,
+        'Jamie',
+        'Arceneaux',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0',
+      ),
+      mkHolder(
+        'la-sos-municipal-mayors',
+        { state: 'LA', name: 'Crowley', kind: 'city' },
+        'Mayor',
+        null,
+        null,
+        'Reese',
+        'Dupont',
+        'https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=300_0',
+      ),
+      // Modeled non-placeholder 2-seat board with 3 names MUST STILL be rejected as over_seats
+      mkHolder(
+        'tn-mtas-governing-bodies',
+        { state: 'TN', name: 'Bartlett', kind: 'city' },
+        'Board of Aldermen',
+        'Board of Aldermen',
+        null,
+        'Sam',
+        'Alpha',
+        'https://www.mtas.tennessee.edu/governing_body',
+      ),
+      mkHolder(
+        'tn-mtas-governing-bodies',
+        { state: 'TN', name: 'Bartlett', kind: 'city' },
+        'Board of Aldermen',
+        'Board of Aldermen',
+        null,
+        'Alex',
+        'Beta',
+        'https://www.mtas.tennessee.edu/governing_body',
+      ),
+      mkHolder(
+        'tn-mtas-governing-bodies',
+        { state: 'TN', name: 'Bartlett', kind: 'city' },
+        'Board of Aldermen',
+        'Board of Aldermen',
+        null,
+        'Chris',
+        'Gamma',
+        'https://www.mtas.tennessee.edu/governing_body',
+      ),
+    ];
+
+    const placed = placeDirectoryRows({
+      rows: dirRows,
+      units,
+      offices: bodyOffices,
+      records,
+      checkedAt: DAY_1,
+      today: '2026-11-26',
+    });
+    expect(placed.counts['seat_unknown']).toBe(1);
+    expect(placed.counts['no_office']).toBeUndefined();
+
+    const seatsMap = new Map(bodyOffices.map((o) => [o.slug, o.seats]));
+    const placeholderBodies = new Set([
+      tnCommission.slug,
+      tnCouncil.slug,
+      laParishBody.slug,
+      laSchoolBoard.slug,
+      laCityCouncil.slug,
+    ]);
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: placed.holdings,
+      seats: seatsMap,
+      placeholderBodies,
+      derived: [],
+    });
+
+    // All 4 TN commissioners, 2 TN aldermen, 2 LA parish councilors, 2 LA school board members,
+    // and 2 LA municipal aldermen are kept (12 total); the 2 conflicting LA mayors and 3 overfull
+    // modeled Bartlett aldermen are rejected as roster_over_seats (5 total).
+    expect(merged.counts['roster_over_seats']).toBe(5);
+    const byOffice = new Map<string, typeof merged.officeholders>();
+    for (const h of merged.officeholders) {
+      byOffice.set(h.office_key, [...(byOffice.get(h.office_key) ?? []), h]);
+    }
+    expect(byOffice.get(tnCommission.slug)).toHaveLength(4);
+    expect(
+      byOffice
+        .get(tnCouncil.slug)
+        ?.map((h) => h.seat_label)
+        .sort(),
+    ).toEqual(['Ward 2', null]);
+    expect(
+      byOffice
+        .get(laParishBody.slug)
+        ?.map((h) => h.seat_label)
+        .sort(),
+    ).toEqual(['District 1', 'District 2']);
+    expect(byOffice.get(laSchoolBoard.slug)).toHaveLength(2);
+    expect(
+      byOffice.get(laSchoolBoard.slug)?.every((h) => h.field_meta['person']?.confidence === 'high'),
+    ).toBe(true);
+    expect(
+      byOffice
+        .get(laCityCouncil.slug)
+        ?.map((h) => h.seat_label)
+        .sort(),
+    ).toEqual(['At Large', 'Ward 1, Division A']);
+    expect(byOffice.get(laCityMayor.slug)).toBeUndefined();
+    expect(byOffice.get(modeledBoard.slug)).toBeUndefined();
+  });
+
+  it('rejects conflicting multi-directory sources and runaway rosters above the ceiling on placeholder governing bodies', () => {
+    const slug = 'tn-pickett-county-commission';
+    const placeholderBodies = new Set([slug]);
+
+    // Two conflicting directories adding distinct people to the same placeholder body reject all.
+    const conflicting = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(slug, 'Commissioner Avery Quill', {
+          kind: 'directory',
+          directory: 'dir-a',
+          name: 'Avery Quill',
+          first: 'Avery',
+          last: 'Quill',
+        }),
+        holding(slug, 'Commissioner Blake Marrow', {
+          kind: 'directory',
+          directory: 'dir-b',
+          name: 'Blake Marrow',
+          first: 'Blake',
+          last: 'Marrow',
+        }),
+      ],
+      seats: new Map([[slug, 1]]),
+      placeholderBodies,
+      derived: [],
+    });
+    expect(conflicting.officeholders).toEqual([]);
+    expect(conflicting.counts['roster_over_seats']).toBe(2);
+
+    // A single directory exceeding the 45-member governing-body ceiling rejects all.
+    const runaway = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: Array.from({ length: 46 }, (_, i) =>
+        holding(slug, `Member First${String(i)} Last${String(i)}`, {
+          kind: 'directory',
+          directory: 'dir-a',
+          name: `First${String(i)} Last${String(i)}`,
+          first: `First${String(i)}`,
+          last: `Last${String(i)}`,
+        }),
+      ),
+      seats: new Map([[slug, 1]]),
+      placeholderBodies,
+      derived: [],
+    });
+    expect(runaway.officeholders).toEqual([]);
+    expect(runaway.counts['roster_over_seats']).toBe(46);
+  });
 });
 
 describe('live cloud drop and matching leak fixes', () => {

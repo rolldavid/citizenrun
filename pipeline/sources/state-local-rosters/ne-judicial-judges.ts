@@ -106,8 +106,8 @@ function resolveOfficeTitle(
     if (districtNum !== null && districtNum >= 1 && districtNum <= 6) {
       const d = String(districtNum);
       return {
-        officeTitle: `Judge of the Nebraska Supreme Court, District ${d}`,
-        seat: `District ${d}`,
+        officeTitle: `Judge of the Nebraska Supreme Court, Supreme Court Judicial District ${d}`,
+        seat: `Supreme Court Judicial District ${d}`,
         role: 'Justice',
       };
     }
@@ -118,8 +118,8 @@ function resolveOfficeTitle(
     if (districtNum !== null && districtNum >= 1 && districtNum <= 6) {
       const d = String(districtNum);
       return {
-        officeTitle: `Judge of the Nebraska Court of Appeals, District ${d}`,
-        seat: `District ${d}`,
+        officeTitle: `Judge of the Nebraska Court of Appeals, Supreme Court Judicial District ${d}`,
+        seat: `Supreme Court Judicial District ${d}`,
         role: /\bChief\s+Judge\b/iu.test(rawTitle) ? 'Chief Judge' : 'Judge',
       };
     }
