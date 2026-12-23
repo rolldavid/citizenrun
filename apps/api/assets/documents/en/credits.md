@@ -126,6 +126,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - San Francisco Ethics Commission: https://data.sf.gov/
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
 - Pennsylvania Department of State: https://www.pa.gov/
+- State of Hawaii Campaign Spending Commission: https://hicscdata.hawaii.gov/
 
 ## Sources
 
@@ -243,6 +244,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
 - [Pennsylvania Department of State](https://www.pa.gov/)
+- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
 
 ## Government websites
 
@@ -313,6 +315,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [San Francisco Ethics Commission](https://data.sf.gov/)
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
 - [Pennsylvania Department of State](https://www.pa.gov/)
+- [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
 
 ## Maps
 
