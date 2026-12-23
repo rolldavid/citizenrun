@@ -90,7 +90,7 @@ const POST = {
 function post(slug: string, over: Partial<PostCardProps> = {}): PostCardProps {
   return {
     ...POST,
-    captionLines: 3,
+    captionLines: 2,
     media: onePhoto(slug),
     actions: actions(slug),
     itemKey: `fixture-post-${slug}`,

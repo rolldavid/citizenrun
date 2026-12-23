@@ -21,7 +21,7 @@ describe('presentPostCell', () => {
   it("a post cell uses the 320-wide image and the author's alt", () => {
     const photo = fixturePhotoMedia(0);
     const cell = presentPostCell(
-      { post: fixturePost({ media: [photo, fixturePhotoMedia(1)], mediaCount: 2 }), href: HREF },
+      { post: fixturePost({ media: [photo], mediaCount: 1 }), href: HREF },
       t,
     );
     // The first photo's small copy, with the photo's own color while it loads.
@@ -47,6 +47,21 @@ describe('presentPostCell', () => {
       t,
     );
     expect(cell.alt).toBe('Photo by @test_ames');
+  });
+
+  it('marks a post of several slides and a video, and says the words on a slide', () => {
+    const cellOf = (
+      over: Parameters<typeof fixturePost>[0],
+    ): ReturnType<typeof presentPostCell> => {
+      const post = fixturePost(over);
+      return presentPostCell({ post, href: `/p/${post.id}` }, t);
+    };
+    const first = { ...fixturePhotoMedia(0), description: 'Vote Tuesday' };
+    const slides = cellOf({ media: [first, fixturePhotoMedia(1)], mediaCount: 2 });
+    expect(slides.mark).toBe('slides');
+    expect(slides.alt).toBe('Vote Tuesday');
+    expect(cellOf({ media: [first], mediaCount: 1 })).not.toHaveProperty('mark');
+    expect(cellOf({ media: [fixtureVideoMedia()], mediaCount: 1 }).mark).toBe('video');
   });
 
   it('a video cell uses its poster', () => {

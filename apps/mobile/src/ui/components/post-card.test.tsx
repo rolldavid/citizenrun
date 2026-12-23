@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { heartFilledPath } from '@/ui/icons/heart-filled';
 import { motion } from '@/ui/motion';
-import { color, fixed, gesture, size } from '@/ui/tokens';
+import { color, fixed, gesture, radius, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { pressOrder } from './__fixtures__/following-link';
@@ -258,7 +258,7 @@ describe('PostCard', () => {
     expect(STATES.photo).toMatchObject({
       context: CONTEXT,
       caption: CAPTION,
-      captionLines: 3,
+      captionLines: 2,
       href: POST_PAGE,
       commentsLabel: 'View all 12 comments',
       ageLabel: '2 h',
@@ -740,8 +740,8 @@ describe('PostCard', () => {
     expect(box.textContent).toBe('');
     // The media, and nothing over them while no heart plays.
     expect(box.childElementCount).toBe(1);
-    // No rounded mask, no frame and no tint of the box's own.
-    expect(box.style.borderRadius).toBe('');
+    // The box has corners inside the card's own, and no frame and no tint.
+    expect(box.style.borderRadius).toBe(`${String(radius.row)}px`);
     expect(box.style.borderWidth).toBe('');
     expect(box.style.opacity).toBe('');
     // The caption is under the box, in the meta block.

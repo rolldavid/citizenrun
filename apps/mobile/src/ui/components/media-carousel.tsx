@@ -90,7 +90,7 @@ function Page({
   onFocusChange,
 }: {
   item: Item;
-  /** The size of a page among others; null for the one page of a box, which fills it. */
+  /** The size of a page among others; null for the one page of a box, which fills it and is cut to its corners. */
   box: Box | null;
   testID: string;
   onFocusChange: (focused: boolean) => void;
@@ -99,8 +99,10 @@ function Page({
   const reduced = useReducedMotion();
   const flat = averageColor(item.blurhash) ?? theme.color.well;
   const square = isSquare(item);
+  const { corner = radius.none } = useContext(MediaBoxContext);
+  const cut = box === null && corner > 0 ? { borderRadius: corner } : null;
   return (
-    <View style={[box ?? FILL, { backgroundColor: square ? theme.color.well : flat }]}>
+    <View style={[box ?? FILL, { backgroundColor: square ? theme.color.well : flat }, cut]}>
       <MediaTapLayer label={item.alt} testID={testID} onFocusChange={onFocusChange}>
         {square ? (
           <View style={SQUARE_HOLD} pointerEvents="none">
@@ -119,7 +121,7 @@ function Page({
             accessibilityLabel={item.alt}
             // The web's box round the picture takes the role, so it carries the name as well.
             aria-label={item.alt}
-            style={COVER}
+            style={cut === null ? COVER : [COVER, cut]}
           />
         </Suspense>
       </MediaTapLayer>
@@ -131,7 +133,8 @@ function Page({
  * C-MediaCarousel: one to ten photos in the shared 4:5 box, on the well, with square corners of its
  * own. Pages snap, one a swipe (MO-carousel), and nothing moves inside one. The page counter is the
  * only thing drawn over a photo; from the medium shell up two pager buttons stand outside the box,
- * shown under a pointer or with focus inside the carousel.
+ * shown under a pointer or with focus inside the carousel. Where the box has no room beside it, the
+ * box asks for them on its own edges, and there they always show.
  */
 export function MediaCarousel({
   items,
@@ -146,7 +149,8 @@ export function MediaCarousel({
   const jumpAnimated = useCarouselJumpAnimated();
   // In a card each page is a link, which takes focus. Anywhere else nothing inside the pager
   // does, so the pager itself is the stop a keyboard reaches, and the arrow keys page it.
-  const pagerIsStop = useContext(MediaBoxContext).href === null;
+  const { href, corner = radius.none, pagers = 'outside', onPage } = useContext(MediaBoxContext);
+  const pagerIsStop = href === null;
   const scroller = useRef<ScrollViewInstance>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastOffset = useRef(0);
@@ -222,6 +226,7 @@ export function MediaCarousel({
     // The page shown changes nothing a list lays out.
     setPage(next, true);
     onIndexChange?.(next);
+    onPage?.(next);
   };
 
   /** Scrolling has come to rest at `offset`: the nearest page is the page in view. */
@@ -295,7 +300,11 @@ export function MediaCarousel({
 
   return (
     <View
-      style={[ROOT, { backgroundColor: theme.color.well }]}
+      style={[
+        ROOT,
+        { backgroundColor: theme.color.well },
+        corner > 0 ? { borderRadius: corner } : null,
+      ]}
       testID={testID}
       onLayout={onLayout}
       {...within.rootProps}
@@ -315,6 +324,7 @@ export function MediaCarousel({
           // has the focus: a phone draws an outline that has a width whether or not it has focus.
           style={[
             FILL,
+            corner > 0 ? { borderRadius: corner } : null,
             pagerIsStop && pageFocused
               ? { outlineColor: theme.color.focusRing, outlineWidth: rule.focus }
               : null,
@@ -381,6 +391,7 @@ export function MediaCarousel({
           count={count}
           onMove={jump}
           visible={within.visible}
+          place={pagers}
           onFocusChange={within.onFocusChange}
           testID={testID}
         />

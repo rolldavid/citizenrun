@@ -26,6 +26,8 @@ const PAGER: ViewStyle = {
 };
 const PAGER_PREVIOUS: ViewStyle = { left: -PAGER_ROOM, alignItems: 'flex-start' };
 const PAGER_NEXT: ViewStyle = { right: -PAGER_ROOM, alignItems: 'flex-end' };
+const INSIDE_PREVIOUS: ViewStyle = { left: size.mediaControlInset, alignItems: 'flex-start' };
+const INSIDE_NEXT: ViewStyle = { right: size.mediaControlInset, alignItems: 'flex-end' };
 // Shown and hidden by a cut. A hidden button takes no pointer.
 const SHOWN: ViewStyle = { opacity: 1, pointerEvents: 'auto' };
 const HIDDEN: ViewStyle = { opacity: 0, pointerEvents: 'none' };
@@ -73,6 +75,8 @@ export type CarouselPagerButtonsProps = {
   /** Called with the page a button asks for: the one before or the one after. */
   onMove: (index: number) => void;
   visible: boolean;
+  /** 'outside' (default): beside the box. 'inside': on its edges, always shown, and only where there is a page to go to. */
+  place?: 'outside' | 'inside';
   /** True when focus comes to either button, false when it has left both. */
   onFocusChange?: (focused: boolean) => void;
   testID: string;
@@ -105,6 +109,7 @@ export function CarouselPagerButtons({
   count,
   onMove,
   visible,
+  place = 'outside',
   onFocusChange,
   testID,
 }: CarouselPagerButtonsProps): JSX.Element | null {
@@ -118,7 +123,8 @@ export function CarouselPagerButtons({
 
   // In a list the buttons stand past the edges of the scroller, which would cut them: the list
   // keeps their room.
-  useListSideRoom(count > 1 ? LIST_ROOM : 0);
+  const inside = place === 'inside';
+  useListSideRoom(count > 1 && !inside ? LIST_ROOM : 0);
 
   const atStart = index <= 0;
   const atEnd = index >= count - 1;
@@ -141,13 +147,20 @@ export function CarouselPagerButtons({
   if (count <= 1) {
     return null;
   }
-  const place = visible ? SHOWN : HIDDEN;
+  const shown = visible || inside ? SHOWN : HIDDEN;
+  const variant = inside ? 'media' : 'framed';
   return (
     <>
-      <View style={[PAGER, PAGER_PREVIOUS, place]}>
+      <View
+        style={[
+          PAGER,
+          inside ? INSIDE_PREVIOUS : PAGER_PREVIOUS,
+          inside && atStart ? HIDDEN : shown,
+        ]}
+      >
         <IconButton
           icon="back"
-          variant="framed"
+          variant={variant}
           size="sm"
           label={t('ui.carousel.previous')}
           disabled={atStart}
@@ -161,10 +174,10 @@ export function CarouselPagerButtons({
           testID={`${testID}-previous`}
         />
       </View>
-      <View style={[PAGER, PAGER_NEXT, place]}>
+      <View style={[PAGER, inside ? INSIDE_NEXT : PAGER_NEXT, inside && atEnd ? HIDDEN : shown]}>
         <IconButton
           icon="chevronRight"
-          variant="framed"
+          variant={variant}
           size="sm"
           label={t('ui.carousel.next')}
           disabled={atEnd}

@@ -1,12 +1,14 @@
 import { assertNever } from '@citizenrun/shared';
+import { useContext } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useTheme } from '@/ui/theme';
-import { space } from '@/ui/tokens';
+import { radius, space } from '@/ui/tokens';
 
+import { MediaBoxContext } from './media-tap-layer';
 import { Notice } from './notice';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
@@ -48,9 +50,12 @@ export function PostStateBlock({ state, text, onRetry, testID }: PostStateBlockP
   const theme = useTheme();
   const { t } = useTranslation('common');
 
+  const { corner = radius.none } = useContext(MediaBoxContext);
+  const cut: ViewStyle | null = corner > 0 ? { borderRadius: corner, overflow: 'hidden' } : null;
+
   if (state === 'processing') {
     return (
-      <View style={ROOT} testID={testID}>
+      <View style={[ROOT, cut]} testID={testID}>
         <Skeleton shape="canvas" />
         <View style={PROCESSING_TEXT}>
           <Text role="caption">{text}</Text>
@@ -91,7 +96,7 @@ export function PostStateBlock({ state, text, onRetry, testID }: PostStateBlockP
   };
 
   return (
-    <View style={[ROOT, { backgroundColor: theme.color.well }]} testID={testID}>
+    <View style={[ROOT, cut, { backgroundColor: theme.color.well }]} testID={testID}>
       <View style={MIDDLE}>{drawn()}</View>
     </View>
   );
