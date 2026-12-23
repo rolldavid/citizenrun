@@ -887,8 +887,8 @@ export const SPACING_MS = {
   search: 1_050,
   list: 550,
   office: 110,
-  // civic_read allows an address with no account 240 a minute.
-  visitorOffice: 260,
+  // One replica allows an address with no account 120 a minute, half of civic_read's limit.
+  visitorOffice: 520,
 } as const;
 
 type PaceKind = keyof typeof SPACING_MS;

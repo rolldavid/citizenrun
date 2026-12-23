@@ -1053,7 +1053,7 @@ describe('main', () => {
     expect(Object.fromEntries(h.counts)).toEqual({ list: 5 + 200, office: 200, search: 200 });
     const times = h.starts.get('office') ?? [];
     for (let i = 1; i < times.length; i += 1) {
-      expect((times[i] ?? 0) - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(250);
+      expect((times[i] ?? 0) - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(500);
     }
     for (const headers of h.headersSeen) {
       expect(headers.get('Authorization')).toBeNull();
