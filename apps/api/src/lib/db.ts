@@ -9,11 +9,15 @@ export type Pool = ReturnType<typeof createPool>;
 const API_POOL_MAX = 10;
 const API_APPLICATION_NAME = 'api';
 
-/** The API's `pg` pool on `DATABASE_URL`. Opens no connection itself. */
+/**
+ * The API's `pg` pool on `DATABASE_URL`. Opens no connection itself. Just-in-time compilation is off:
+ * the API's statements are short, and compiling one took longer than running it.
+ */
 export function createApiPool(env: ApiEnv): Pool {
   return createPool(env.DATABASE_URL, {
     max: API_POOL_MAX,
     applicationName: API_APPLICATION_NAME,
+    jit: false,
   });
 }
 

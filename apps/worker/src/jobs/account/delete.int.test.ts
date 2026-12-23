@@ -8,6 +8,7 @@ import {
   bannedIdentities,
   bookmarks,
   claims,
+  comments,
   createEnqueue,
   declarations,
   emailCodes,
@@ -21,6 +22,7 @@ import {
   notifications,
   people,
   personMerges,
+  postMedia,
   postTags,
   posts,
   pushTickets,
@@ -34,6 +36,7 @@ import {
   userDistricts,
   users,
 } from '@citizenrun/db';
+import type { AuthIdentityRow } from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -43,35 +46,39 @@ import {
   insertComment,
   insertLegalHold,
   insertLike,
+  insertModerationFlag,
+  insertPost,
   insertReport,
+  insertRepost,
   insertUser,
   listTestKeys,
   makeReport,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
-import { HANDLE_HOLD_DAYS, JOB_PAYLOADS, newId } from '@citizenrun/shared';
+import { HANDLE_HOLD_DAYS, JOB_PAYLOADS, ReportReasonSchema, newId } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, gte, lt, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import type { EveryKind, EveryKindOptions } from '../../testing/every-kind.ts';
 import { insertEveryKind } from '../../testing/every-kind.ts';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { createFakeOutbound } from '../../testing/fakes/outbound.ts';
 import type { FakeOutbound } from '../../testing/fakes/outbound.ts';
-import { peekQueue, runJob } from '../../testing/job.ts';
+import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
+import { legalHoldJob } from '../legal/hold.ts';
+import { notifyEmail } from '../notify/email.ts';
 import {
-  DELETION_DEFER_MAX_DAYS,
-  DELETION_DEFER_SECONDS,
   accountDelete,
   clearClaimedProfile,
   conversationMediaPrefix,
   postMediaPrefixes,
   userMediaPrefixes,
 } from './delete.ts';
+import { REPORT_HOLD_CHECK_SECONDS, REPORT_HOLD_MAX_DAYS } from './report-hold.ts';
 
 // TEST-account-deletion: the scenario, markAccountDeleting as DELETE /v1/me calls it, then the job.
 
@@ -488,6 +495,93 @@ async function reportActiveConversation(
     });
     return row.id;
   });
+}
+
+// Every column that references users and still names the user, with its rows; `{}` when none does.
+async function rowsNaming(userId: string): Promise<Record<string, number>> {
+  const found: Record<string, number> = {};
+  for (const { table, column } of await userForeignKeys()) {
+    const count = await rowsHolding(table, column, userId);
+    if (count > 0) {
+      found[`${table}.${column}`] = count;
+    }
+  }
+  return found;
+}
+
+// The columns of the user row that hold something but their defaults, but the four every row has.
+async function filledColumns(userId: string): Promise<Record<string, unknown>> {
+  const bare = await insertBareUser();
+  const [row] = await getTestDb().select().from(users).where(eq(users.id, userId));
+  const [empty] = await getTestDb().select().from(users).where(eq(users.id, bare));
+  await getTestDb().delete(users).where(eq(users.id, bare));
+  if (row === undefined || empty === undefined) {
+    throw new Error('The user row is gone.');
+  }
+  const filled: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(row)) {
+    if (['id', 'status', 'createdAt', 'deletionRequestedAt'].includes(name)) {
+      continue;
+    }
+    if (JSON.stringify(value) !== JSON.stringify(empty[name as keyof typeof empty])) {
+      filled[name] = value;
+    }
+  }
+  return filled;
+}
+
+// A user row of defaults only.
+async function insertBareUser(): Promise<string> {
+  const id = newId();
+  await getTestDb().insert(users).values({ id });
+  return id;
+}
+
+// Every row and object a held account can still have, as one value to compare.
+async function heldState(kind: EveryKind): Promise<unknown> {
+  const db = getTestDb();
+  const list = (statement: ReturnType<typeof sql>): Promise<unknown> =>
+    db.execute(statement, 'objects');
+  return {
+    rows: await rowsNaming(kind.user.id),
+    user: await db.select().from(users).where(eq(users.id, kind.user.id)),
+    posts: await list(sql`select * from posts order by id`),
+    comments: await list(sql`select * from comments order by id`),
+    media: await list(sql`select * from post_media order by id`),
+    tags: await list(sql`select * from post_tags order by post_id, target_type, target_id`),
+    flags: await list(sql`select * from moderation_flags order by id`),
+    reports: await list(sql`select * from reports order by id`),
+    declarations: await list(sql`select * from declarations order by id`),
+    conversations: await list(sql`select * from conversations order by id`),
+    messages: await list(sql`select * from messages order by id`),
+    handles: await list(sql`select * from reserved_handles order by handle_hash`),
+    bans: (await bansStored()).length,
+    objects: await objectsOf(kind.user.id),
+    postObjects: await postObjectsOf(kind.social.postIds),
+    conversationObjects: await conversationObjectsOf([kind.social.activeConversationId]),
+    replay: await listTestKeys('backups', 'replay/deletions/'),
+  };
+}
+
+// The sign-in methods of a user, by provider.
+async function signInsOf(userId: string): Promise<AuthIdentityRow[]> {
+  return getTestDb()
+    .select()
+    .from(authIdentities)
+    .where(eq(authIdentities.userId, userId))
+    .orderBy(authIdentities.provider, authIdentities.subject);
+}
+
+async function decide(reportId: string, status: 'actioned' | 'dismissed'): Promise<void> {
+  await getTestDb()
+    .update(reports)
+    .set({ status, decidedAt: new Date() })
+    .where(eq(reports.id, reportId));
+}
+
+async function run(userId: string, clock: FakeClock, skipDeferral = false): Promise<void> {
+  const result = await runJob(accountDelete, { userId, skipDeferral }, { clock });
+  expect(result.outcome).toBe('completed');
 }
 
 beforeEach(async () => {
@@ -1355,49 +1449,676 @@ describe('J-account.delete', () => {
     }
   });
 
-  it('waits for an open report, at most 30 days', async () => {
+  it('an open report on a post keeps that post alone', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
-    await insertReport(getTestDb(), {
-      reporterId: kind.other.id,
+    const reported = kind.social.postIds[0] ?? '';
+    const other = kind.social.postIds[1] ?? '';
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
       targetType: 'post',
-      targetId: kind.social.postIds[1] ?? '',
+      targetId: reported,
+      reason: 'threat',
     });
+    // What hangs on the reported post and is not reported: a like and another user's repost.
+    await insertLike(getTestDb(), { userId: kind.social.friendId, postId: reported });
+    const theirRepost = await insertRepost(getTestDb(), {
+      original: reported,
+      authorId: kind.other.id,
+      status: 'live',
+    });
+    const [before] = await getTestDb().select().from(posts).where(eq(posts.id, reported));
     await markDeleting(kind.user.id);
     const payload = { userId: kind.user.id, skipDeferral: false };
 
     const sentAt = Date.now();
-    const deferred = await runJob(accountDelete, payload, { clock });
+    const first = await runJob(accountDelete, payload, { clock });
 
-    expect(deferred.outcome).toBe('completed');
-    expect(await userCount(kind.user.id)).toBe(1);
+    expect(first.outcome).toBe('completed');
+    // The one row that names the user is the reported post.
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'posts.author_id': 1 });
+    const [post] = await getTestDb().select().from(posts).where(eq(posts.id, reported));
+    expect(post).toEqual({
+      ...before,
+      // Held by its own status, beside the author's, and with no counter left.
+      status: 'held',
+      likeCount: 0,
+      commentCount: 0,
+      repostCount: 0,
+      rankedLikeCount: 0,
+      rankedCommentCount: 0,
+      rankedRepostCount: 0,
+    });
+    expect(post?.caption).toBe(before?.caption);
+    expect(before?.caption).not.toBeNull();
+    // The user row holds nothing but its id and its times: no email, name, handle or setting.
+    expect(await filledColumns(kind.user.id)).toEqual({});
+    expect(
+      await getTestDb()
+        .select({ status: users.status })
+        .from(users)
+        .where(eq(users.id, kind.user.id)),
+    ).toEqual([{ status: 'deleting' }]);
+    // No stand-in row is left behind.
+    expect(await getTestDb().select().from(users).where(eq(users.status, 'deleting'))).toHaveLength(
+      1,
+    );
+    // The rows with no foreign key.
+    for (const table of ['app_events', 'feed_events', 'feed_features']) {
+      expect(await rowsHolding(table, 'user_id', kind.user.id), table).toBe(0);
+    }
+    expect(await rateKeysOf(kind.user.id)).toBe(0);
+    expect(await suggestionsOf(kind.user.id)).toBe(0);
+    expect(await sharedCardsNaming(kind.user.id)).toBe(0);
+    expect(
+      await getTestDb().select().from(emailCodes).where(eq(emailCodes.email, kind.user.email)),
+    ).toEqual([]);
+    expect(
+      await getTestDb()
+        .select()
+        .from(follows)
+        .where(and(eq(follows.targetType, 'user'), eq(follows.targetId, kind.user.id))),
+    ).toEqual([]);
+    // The other rows of the post: its media and tag stay, the comment and the repost are gone.
+    expect(
+      (await getTestDb().select().from(postMedia).where(eq(postMedia.postId, reported))).map(
+        (row) => [row.id, row.uploadId],
+      ),
+    ).toEqual([[kind.social.postMediaIds[0], null]]);
+    expect(await rowsHolding('post_tags', 'post_id', reported)).toBe(1);
+    expect(await rowsHolding('likes', 'post_id', reported)).toBe(0);
+    expect(await rowsHolding('comments', 'post_id', reported)).toBe(0);
+    expect(await rowsHolding('posts', 'id', theirRepost.id)).toBe(0);
+    // The flags on the post and its media stay for the review; the comment's and the user's go.
+    const flags = await getTestDb()
+      .select({ id: moderationFlags.id, type: moderationFlags.targetType })
+      .from(moderationFlags);
+    expect(
+      flags.filter((row) => row.id !== kind.social.otherFlagId).map((row) => row.type),
+    ).toEqual(expect.arrayContaining(['post', 'post_media']));
+    expect(flags).toHaveLength(3);
+    // Of the objects, the post's media alone.
+    expect(await objectsOf(kind.user.id)).toEqual([]);
+    expect(await postObjectsOf([other])).toEqual([]);
+    const kept = await postObjectsOf([reported]);
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.every((key) => key.startsWith(`posts/${reported}/`))).toBe(true);
+    expect(await conversationObjectsOf([kind.social.activeConversationId])).toEqual([]);
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+    // The rest of a finished deletion happened in this run.
+    expect(first.mailer.sent.map((mail) => mail.to)).toEqual([[kind.user.email]]);
+    expect(await getTestDb().select().from(reservedHandles)).toHaveLength(1);
+    expect(await listTestKeys('backups', 'replay/deletions/')).toHaveLength(1);
+    expect(await storedCounters(kind.social.otherPostId)).toEqual(
+      await trueCounters(kind.social.otherPostId),
+    );
+    // The next look is queued with the change.
     const queued = await queuedDeletionsOf(kind.user.id);
     expect(queued.map((job) => job.data)).toEqual([payload]);
     const delayMs = (queued[0]?.startAfter.getTime() ?? 0) - sentAt;
-    expect(Math.abs(delayMs - DELETION_DEFER_SECONDS * 1000)).toBeLessThan(60_000);
-    expect(DELETION_DEFER_SECONDS).toBe(86_400);
-    expect(lines('account.delete.deferred')).toEqual([
-      expect.objectContaining({ reason: 'open_report' }),
+    expect(REPORT_HOLD_CHECK_SECONDS).toBe(3600);
+    expect(Math.abs(delayMs - REPORT_HOLD_CHECK_SECONDS * 1000)).toBeLessThan(60_000);
+    expect(lines('account.delete.held')).toEqual([
+      expect.objectContaining({ reason: 'open_report', heldPosts: 1, heldComments: 0 }),
     ]);
-    // Nothing is deleted while it waits.
-    expect(await objectsOf(kind.user.id)).toEqual([...kind.objectKeys.user].sort());
-    expect(await getTestDb().select().from(moderationFlags)).toHaveLength(5);
+    expect(anyLineHolds(kind.user.id)).toBe(false);
+    expect(anyLineHolds(kind.user.email)).toBe(false);
+    expect(anyLineHolds(marker())).toBe(false);
 
-    // A minute short of 30 days after the request it still waits.
-    expect(DELETION_DEFER_MAX_DAYS).toBe(30);
-    const thirtyDaysAgo = clock.now().getTime() - DELETION_DEFER_MAX_DAYS * DAY_MS;
-    await setRequestedAt(kind.user.id, new Date(thirtyDaysAgo + 60_000));
-    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
-    expect(await userCount(kind.user.id)).toBe(1);
-    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(2);
-
-    // At 30 days it proceeds with the report still open.
-    await setRequestedAt(kind.user.id, new Date(thirtyDaysAgo));
-    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    // The decision releases it: the next run leaves nothing.
+    await decide(report.id, 'dismissed');
+    await run(kind.user.id, clock);
     expect(await userCount(kind.user.id)).toBe(0);
-    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(2);
+    expect(await rowsHolding('posts', 'id', reported)).toBe(0);
+    expect(await postObjectsOf([reported])).toEqual([]);
+    expect(await getTestDb().select({ id: moderationFlags.id }).from(moderationFlags)).toEqual([
+      { id: kind.social.otherFlagId },
+    ]);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
+    // The report itself is kept.
+    expect(await rowsHolding('reports', 'id', report.id)).toBe(1);
+  });
 
-    // With skipDeferral it proceeds at once.
+  it('held content goes at 30 days when the report is never decided', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const reported = kind.social.postIds[0] ?? '';
+    await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
+      targetType: 'post',
+      targetId: reported,
+    });
+    await markDeleting(kind.user.id);
+    await setRequestedAt(kind.user.id, clock.now());
+    await run(kind.user.id, clock);
+
+    // A minute short of 30 days after the request it is still held, and the next run is set for
+    // the end of the 30 days, not for the hour.
+    expect(REPORT_HOLD_MAX_DAYS).toBe(30);
+    clock.advance(REPORT_HOLD_MAX_DAYS * DAY_MS - 60_000);
+    const sentAt = Date.now();
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(1);
+    expect(await rowsHolding('posts', 'id', reported)).toBe(1);
+    const queued = await queuedDeletionsOf(kind.user.id);
+    const soonest = Math.min(...queued.map((job) => job.startAfter.getTime()));
+    expect(Math.abs(soonest - sentAt - 60_000)).toBeLessThan(30_000);
+
+    clock.advance(60_000);
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await rowsHolding('posts', 'id', reported)).toBe(0);
+    expect(await postObjectsOf([reported])).toEqual([]);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(queued.length);
+    // One entry for the run that emptied the account and one for the last.
+    expect(await listTestKeys('backups', 'replay/deletions/')).toHaveLength(2);
+  });
+
+  it('a second run with the report still open changes nothing', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock, { suspended: true });
+    for (const target of [
+      { targetType: 'post', targetId: kind.social.postIds[0] ?? '' },
+      { targetType: 'comment', targetId: kind.social.userCommentId },
+      { targetType: 'user', targetId: kind.user.id },
+    ]) {
+      await insertReport(getTestDb(), { reporterId: kind.social.friendId, ...target });
+    }
+    await reportActiveConversation(kind, 'conversation');
+    await markDeleting(kind.user.id);
+    await run(kind.user.id, clock);
+    const first = await heldState(kind);
+    expect(await storedCounters(kind.social.otherPostId)).toEqual(
+      await trueCounters(kind.social.otherPostId),
+    );
+
+    const second = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(second.outcome).toBe('completed');
+    expect(await heldState(kind)).toEqual(first);
+    expect(second.mailer.sent).toHaveLength(0);
+  });
+
+  it('a run stopped before its last step resumes with the same result', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const reported = kind.social.postIds[0] ?? '';
+    await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
+      targetType: 'post',
+      targetId: reported,
+    });
+    await markDeleting(kind.user.id);
+    const payload = { userId: kind.user.id, skipDeferral: false };
+
+    // The next run cannot be queued, so the last transaction rolls back whole.
+    const stopped = await runJob(accountDelete, payload, {
+      clock,
+      jobId: newId(),
+      enqueue: () => Promise.reject(new Error('fixture: no queue')),
+    });
+    expect(stopped.outcome).toBe('failed');
+    expect(await rowsHolding('comments', 'id', kind.social.userCommentId)).toBe(1);
+    expect(await queuedDeletionsOf(kind.user.id)).toEqual([]);
+
+    await run(kind.user.id, clock);
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'posts.author_id': 1 });
+    expect(await filledColumns(kind.user.id)).toEqual({});
+    expect((await postObjectsOf([reported])).length).toBeGreaterThan(0);
+    expect(await storedCounters(kind.social.otherPostId)).toEqual(
+      await trueCounters(kind.social.otherPostId),
+    );
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
+  });
+
+  it('an open report on a comment keeps the comment, not the replies', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.other.id,
+      targetType: 'comment',
+      targetId: kind.social.userCommentId,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'comments.author_id': 1 });
+    const [comment] = await getTestDb()
+      .select({ body: comments.body, status: comments.status })
+      .from(comments)
+      .where(eq(comments.id, kind.social.userCommentId));
+    expect(comment).toEqual({ body: expect.stringContaining(marker()), status: 'held' });
+    expect(await rowsHolding('comments', 'id', kind.social.otherReplyId)).toBe(0);
+    expect(await postObjectsOf(kind.social.postIds)).toEqual([]);
+    expect(await storedCounters(kind.social.otherPostId)).toEqual(
+      await trueCounters(kind.social.otherPostId),
+    );
+
+    await decide(report.id, 'actioned');
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await rowsHolding('comments', 'id', kind.social.userCommentId)).toBe(0);
+    expect(await storedCounters(kind.social.otherPostId)).toEqual(
+      await trueCounters(kind.social.otherPostId),
+    );
+  });
+
+  it('a reported comment on their own post leaves the post empty', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const postId = kind.social.postIds[0] ?? '';
+    const parent = await insertComment(getTestDb(), { postId, authorId: kind.user.id });
+    const reply = await insertComment(getTestDb(), {
+      postId,
+      authorId: kind.user.id,
+      parentId: parent.id,
+    });
+    await insertReport(getTestDb(), {
+      reporterId: kind.other.id,
+      targetType: 'comment',
+      targetId: reply.id,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+
+    expect(await rowsNaming(kind.user.id)).toEqual({
+      'comments.author_id': 1,
+      'posts.author_id': 1,
+    });
+    expect(await rowsHolding('comments', 'id', reply.id)).toBe(1);
+    const [post] = await getTestDb()
+      .select({ id: posts.id, caption: posts.caption, status: posts.status })
+      .from(posts)
+      .where(eq(posts.authorId, kind.user.id));
+    expect(post).toEqual({ id: postId, caption: null, status: 'held' });
+    expect(await rowsHolding('post_media', 'post_id', postId)).toBe(0);
+    expect(await rowsHolding('post_tags', 'post_id', postId)).toBe(0);
+    expect(await postObjectsOf([postId])).toEqual([]);
+  });
+
+  it('an open report on the profile keeps what the review shows of it', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const [before] = await getTestDb().select().from(users).where(eq(users.id, kind.user.id));
+    const bioFlag = await insertModerationFlag(getTestDb(), {
+      targetType: 'user',
+      targetId: kind.user.id,
+      field: 'bio',
+    });
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.other.id,
+      targetType: 'user',
+      targetId: kind.user.id,
+      reason: 'impersonation',
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+
+    expect(await rowsNaming(kind.user.id)).toEqual({});
+    const filled = await filledColumns(kind.user.id);
+    const shown = ['avatarKey', 'bio', 'bioAiScreenStatus', 'bioHeld', 'handle', 'link', 'name'];
+    expect(Object.keys(filled).filter((name) => !shown.includes(name))).toEqual([]);
+    const [after] = await getTestDb().select().from(users).where(eq(users.id, kind.user.id));
+    for (const name of ['handle', 'name', 'bio', 'link', 'avatarKey'] as const) {
+      expect(after?.[name], name).toEqual(before?.[name]);
+    }
+    expect(filled['handle']).toBe(kind.user.handle);
+    // The current avatar's objects, and no upload, export or older picture.
+    const avatarPrefix = (before?.avatarKey ?? '').replace(/[^/]+$/, '');
+    expect(await objectsOf(kind.user.id)).toEqual(
+      kind.objectKeys.user
+        .filter((key) => avatarPrefix !== '' && key.startsWith(avatarPrefix))
+        .sort(),
+    );
+    expect(await rowsHolding('moderation_flags', 'id', bioFlag.id)).toBe(1);
+
+    await decide(report.id, 'dismissed');
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await objectsOf(kind.user.id)).toEqual([]);
+    expect(await rowsHolding('moderation_flags', 'id', bioFlag.id)).toBe(0);
+  });
+
+  it('an open report on a declaration keeps it with the name it is made in', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const [declared] = await getTestDb()
+      .select()
+      .from(declarations)
+      .where(and(eq(declarations.userId, kind.user.id), eq(declarations.isPublic, true)));
+    if (declared === undefined) {
+      throw new Error('The scenario has no public declaration of the user.');
+    }
+    await insertReport(getTestDb(), {
+      reporterId: kind.other.id,
+      targetType: 'declaration',
+      targetId: declared.id,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'declarations.user_id': 1 });
+    expect(Object.keys(await filledColumns(kind.user.id)).sort()).toEqual(['handle', 'name']);
+    const [held] = await getTestDb()
+      .select()
+      .from(declarations)
+      .where(eq(declarations.id, declared.id));
+    expect(held).toEqual({
+      ...declared,
+      hiddenAt: clock.now(),
+      ballotLine: null,
+      planState: {},
+      nameInAlerts: false,
+      announcedAt: null,
+    });
+  });
+
+  it('of two reported items, the decided one goes first', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const [first = '', second = ''] = kind.social.postIds;
+    const one = await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
+      targetType: 'post',
+      targetId: first,
+    });
+    await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
+      targetType: 'post',
+      targetId: second,
+    });
+    await markDeleting(kind.user.id);
+    await run(kind.user.id, clock);
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'posts.author_id': 2 });
+
+    await decide(one.id, 'actioned');
+    await run(kind.user.id, clock);
+
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'posts.author_id': 1 });
+    expect(await rowsHolding('posts', 'id', first)).toBe(0);
+    expect(await postObjectsOf([first])).toEqual([]);
+    expect((await postObjectsOf([second])).length).toBeGreaterThan(0);
+  });
+
+  it('a child-safety report keeps the identity a legal hold records', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const reported = kind.social.postIds[0] ?? '';
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.social.friendId,
+      targetType: 'post',
+      targetId: reported,
+      reason: 'child_safety',
+    });
+    const signIns = await signInsOf(kind.user.id);
+    expect(signIns.map((row) => row.provider)).toEqual(['apple', 'email', 'google']);
+    const [before] = await getTestDb().select().from(users).where(eq(users.id, kind.user.id));
+    const [original] = await getTestDb()
+      .select()
+      .from(uploads)
+      .where(eq(uploads.id, kind.social.uploadIds[0] ?? ''));
+    await markDeleting(kind.user.id);
+    const first = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+    expect(first.outcome).toBe('completed');
+
+    // The post, the sign-in methods and the one original the snapshot reads; nothing else.
+    expect(await rowsNaming(kind.user.id)).toEqual({
+      'auth_identities.user_id': 3,
+      'posts.author_id': 1,
+      'uploads.user_id': 1,
+    });
+    expect(Object.keys(await filledColumns(kind.user.id)).sort()).toEqual([
+      'email',
+      'emailStatus',
+      'handle',
+    ]);
+    expect(await objectsOf(kind.user.id)).toEqual([original?.key]);
+    const held = await signInsOf(kind.user.id);
+    for (const row of held) {
+      expect(row).toEqual({
+        ...row,
+        refreshTokenEnc: null,
+        clientId: null,
+        isPrivateEmail: null,
+        email: null,
+        emailVerified: null,
+      });
+    }
+    // Nothing finds it by its value and nothing is sent to it.
+    expect(await getTestDb().select().from(users).where(eq(users.email, kind.user.email))).toEqual(
+      [],
+    );
+    const mail = await runJob(notifyEmail, {
+      template: 'signin_method_added',
+      userId: kind.user.id,
+      provider: 'google',
+    });
+    expect(mail.mailer.sent).toEqual([]);
+
+    // The address and the sign-in methods open a new account, which the checks leave alone.
+    const again = newId();
+    await getTestDb().insert(users).values({ id: again, email: kind.user.email });
+    await getTestDb()
+      .insert(authIdentities)
+      .values(signIns.map(({ provider, subject }) => ({ userId: again, provider, subject })));
+    const state = await heldState(kind);
+    await run(kind.user.id, clock);
+    expect(await heldState(kind)).toEqual(state);
+    expect(await signInsOf(again)).toHaveLength(3);
+
+    // A legal hold started now records what it would have recorded before the deletion.
+    const holdId = newId();
+    const holding = await runJob(
+      legalHoldJob,
+      {
+        holdId,
+        reason: 'ncmec_report',
+        targetType: 'post',
+        targetId: reported,
+        adminId: kind.other.id,
+      },
+      { clock },
+    );
+    expect(holding.outcome).toBe('completed');
+    const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.userSnapshot).toEqual({
+      user: {
+        id: kind.user.id,
+        handle: kind.user.handle,
+        email: kind.user.email,
+        created_at: before?.createdAt.toISOString(),
+      },
+      identities: signIns.map(({ provider, subject }) => ({ provider, subject })),
+      uploads: [
+        {
+          id: original?.id,
+          key: original?.key,
+          content_type: original?.contentType,
+          bytes: original?.bytes,
+          sha256: original?.sha256,
+          created_at: original?.createdAt.toISOString(),
+        },
+      ],
+      content: { caption: expect.stringContaining(marker()) },
+    });
+    expect(stored?.objectKeys).toContain(`holds/${holdId}/${original?.key ?? ''}`);
+
+    // Decided, everything of the account goes; the hold and the new account stay.
+    await decide(report.id, 'dismissed');
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await signInsOf(kind.user.id)).toEqual([]);
+    expect(await objectsOf(kind.user.id)).toEqual([]);
+    expect(await userCount(again)).toBe(1);
+    expect(await signInsOf(again)).toHaveLength(3);
+    expect(await rowsHolding('legal_holds', 'id', holdId)).toBe(1);
+    // The legal hold leaves the ban a suspension for it would: of the plain values, not the held.
+    const ring = testKeys();
+    expect(new Set((await bansStored()).map((ban) => ban.identityHash))).toEqual(
+      new Set([
+        keyedHash(ring, { kind: 'email', email: kind.user.email }),
+        ...signIns.map((row) =>
+          keyedHash(ring, {
+            kind: 'subject',
+            provider: row.provider as 'email' | 'apple' | 'google',
+            subject: row.subject,
+          }),
+        ),
+      ]),
+    );
+    expect((await bansStored()).every((ban) => ban.reason === 'legal')).toBe(true);
+
+    for (const value of [kind.user.email, kind.user.handle, kind.user.id]) {
+      expect(anyLineHolds(value)).toBe(false);
+    }
+    for (const { subject } of signIns) {
+      expect(anyLineHolds(subject)).toBe(false);
+    }
+  });
+
+  it('a held identity goes with a dismissal, at 30 days, and before other held content', async () => {
+    for (const end of ['dismissed', 'days', 'other'] as const) {
+      const clock = new FakeClock();
+      const kind = await scenario(clock);
+      const target = { targetType: 'post', targetId: kind.social.postIds[0] ?? '' };
+      const report = await insertReport(getTestDb(), {
+        reporterId: kind.social.friendId,
+        reason: 'child_safety',
+        ...target,
+      });
+      if (end === 'other') {
+        await insertReport(getTestDb(), {
+          reporterId: kind.social.blockedId,
+          reason: 'spam',
+          ...target,
+        });
+      }
+      await markDeleting(kind.user.id);
+      await setRequestedAt(kind.user.id, clock.now());
+      await run(kind.user.id, clock);
+      expect(await signInsOf(kind.user.id)).toHaveLength(3);
+
+      if (end === 'days') {
+        clock.advance(REPORT_HOLD_MAX_DAYS * DAY_MS);
+      } else {
+        await decide(report.id, 'dismissed');
+      }
+      await run(kind.user.id, clock);
+
+      expect(await signInsOf(kind.user.id)).toEqual([]);
+      expect(await objectsOf(kind.user.id)).toEqual([]);
+      // No hold and no suspension, so no ban, as after any deletion.
+      expect(await bansStored()).toEqual([]);
+      if (end === 'other') {
+        // The other report still keeps the post, and no identity with it.
+        expect(await rowsNaming(kind.user.id)).toEqual({ 'posts.author_id': 1 });
+        expect(await filledColumns(kind.user.id)).toEqual({});
+      } else {
+        expect(await userCount(kind.user.id)).toBe(0);
+      }
+    }
+  });
+
+  it('no other report reason keeps the identity', async () => {
+    const clock = new FakeClock();
+    const others = ReportReasonSchema.options.filter((reason) => reason !== 'child_safety');
+    expect(others).toHaveLength(ReportReasonSchema.options.length - 1);
+    for (const reason of others) {
+      const author = await insertUser(getTestDb(), {}, { now: clock.now() });
+      await getTestDb()
+        .insert(authIdentities)
+        .values({ userId: author.id, provider: 'google', subject: `fixture-${author.id}` });
+      const post = await insertPost(getTestDb(), { authorId: author.id });
+      await insertReport(getTestDb(), { targetType: 'post', targetId: post.id, reason });
+      await markDeleting(author.id);
+      await run(author.id, clock);
+      expect(await rowsNaming(author.id), reason).toEqual({ 'posts.author_id': 1 });
+      expect(await filledColumns(author.id), reason).toEqual({});
+    }
+  });
+
+  it('waits for a decision with nothing else locked', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    // The run lowers the counters of the other user's post, which a decision on the comment locks.
+    const report = await insertReport(getTestDb(), {
+      reporterId: kind.other.id,
+      targetType: 'comment',
+      targetId: kind.social.userCommentId,
+    });
+    await markDeleting(kind.user.id);
+
+    const running: Promise<void>[] = [];
+    await getTestDb().transaction(async (admin) => {
+      await admin.execute(sql`select id from reports where id = ${report.id}::uuid for update`);
+      running.push(run(kind.user.id, clock));
+      await vi.waitFor(
+        async () => {
+          const [row] = await admin.execute<{ waiting: boolean }>(
+            sql`select exists (select 1 from pg_locks l
+                  join pg_stat_activity a on a.pid = l.pid
+                  where not l.granted and a.datname = current_database()) as waiting`,
+            'objects',
+          );
+          expect(row?.waiting).toBe(true);
+        },
+        { timeout: 15_000, interval: 50 },
+      );
+      // `nowait` fails at once when the waiting run holds the row.
+      await admin.execute(
+        sql`select id from posts where id = ${kind.social.otherPostId}::uuid for update nowait`,
+      );
+    });
+    await Promise.all(running);
+    expect(await rowsNaming(kind.user.id)).toEqual({ 'comments.author_id': 1 });
+  });
+
+  it('waits while a legal hold on their content is being made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const holdId = newId();
+    // The admin asked for the hold and dismissed the report; the hold's job has not run yet.
+    await createEnqueue(await createTestBoss())('legal.hold', {
+      holdId,
+      reason: 'ncmec_report',
+      targetType: 'post',
+      targetId: kind.social.postIds[0] ?? '',
+      adminId: kind.other.id,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock, true);
+    expect(await signInsOf(kind.user.id)).toHaveLength(3);
+    expect(lines('account.delete.waiting')).toEqual([
+      expect.objectContaining({ reason: 'legal_hold' }),
+    ]);
+    expect((await queuedDeletionsOf(kind.user.id)).map((job) => job.data)).toEqual([
+      { userId: kind.user.id, skipDeferral: true },
+    ]);
+
+    expect((await runQueued({ queues: ['legal.hold'], clock })).map((job) => job.outcome)).toEqual([
+      'completed',
+    ]);
+    await run(kind.user.id, clock, true);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
+  });
+
+  it('skipDeferral keeps nothing', async () => {
+    const clock = new FakeClock();
     const minor = await scenario(clock);
     await insertReport(getTestDb(), {
       reporterId: minor.other.id,
@@ -1405,12 +2126,7 @@ describe('J-account.delete', () => {
       targetId: minor.user.id,
     });
     await markDeleting(minor.user.id);
-    const skipped = await runJob(
-      accountDelete,
-      { userId: minor.user.id, skipDeferral: true },
-      { clock },
-    );
-    expect(skipped.outcome).toBe('completed');
+    await run(minor.user.id, clock, true);
     expect(await userCount(minor.user.id)).toBe(0);
     expect(await queuedDeletionsOf(minor.user.id)).toEqual([]);
   });
@@ -1424,6 +2140,26 @@ describe('J-account.delete', () => {
       targetType: 'user',
       targetId: kind.other.id,
     });
+    // And their open report on a message the other user sent them.
+    const filedId = newId();
+    await getTestDb().transaction(async (tx) => {
+      await tx.insert(reports).values(
+        makeReport({
+          id: filedId,
+          reporterId: kind.user.id,
+          targetType: 'message',
+          targetId: kind.social.otherMessageId,
+          reason: 'harassment',
+        }),
+      );
+      await attachReportContext(tx, {
+        reportId: filedId,
+        reporterId: kind.user.id,
+        conversationId: kind.social.activeConversationId,
+        anchorMessageId: kind.social.otherMessageId,
+        kind: 'message',
+      });
+    });
     await markDeleting(kind.user.id);
 
     const result = await runJob(
@@ -1435,6 +2171,17 @@ describe('J-account.delete', () => {
     expect(result.outcome).toBe('completed');
     expect(await userCount(kind.user.id)).toBe(0);
     expect(await queuedDeletionsOf(kind.user.id)).toEqual([]);
+    // The report they filed stays open for the moderators, with its captured messages and no reporter.
+    const [filed] = await getTestDb()
+      .select({
+        reporterId: reports.reporterId,
+        status: reports.status,
+        captured: sql<boolean>`${reports.context} is not null`,
+      })
+      .from(reports)
+      .where(eq(reports.id, filedId));
+    expect(filed).toEqual({ reporterId: null, status: 'open', captured: true });
+    expect(await rowsHolding('conversations', 'id', kind.social.activeConversationId)).toBe(0);
   });
 
   it('legal holds do not delay it', async () => {
@@ -1734,34 +2481,59 @@ describe('J-account.delete', () => {
     expect(await membershipsOf(kind.social.sharedCardThirdUserId, conversationId)).toBe(1);
   });
 
-  it('an open report on a conversation waits, at most 30 days', async () => {
+  it('an open report on a conversation keeps its reported messages, at most 30 days', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
-    await reportActiveConversation(kind, 'conversation');
+    const reportId = await reportActiveConversation(kind, 'conversation');
     await markDeleting(kind.user.id);
     const payload = { userId: kind.user.id, skipDeferral: false };
     const conversations = [kind.social.activeConversationId];
 
-    const sentAt = Date.now();
     expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
 
     expect(await userCount(kind.user.id)).toBe(1);
-    const queued = await queuedDeletionsOf(kind.user.id);
-    expect(queued.map((job) => job.data)).toEqual([payload]);
-    const delayMs = (queued[0]?.startAfter.getTime() ?? 0) - sentAt;
-    expect(Math.abs(delayMs - DELETION_DEFER_SECONDS * 1000)).toBeLessThan(60_000);
-    expect(lines('account.delete.deferred')).toEqual([
-      expect.objectContaining({ reason: 'open_report' }),
-    ]);
-    // Nothing is deleted while it waits: the conversation, its photos and the shared card.
-    expect(await rowsHolding('conversations', 'id', kind.social.activeConversationId)).toBe(1);
+    expect((await queuedDeletionsOf(kind.user.id)).map((job) => job.data)).toEqual([payload]);
+    expect(await filledColumns(kind.user.id)).toEqual({});
+    // The conversation stays with the reported photo message alone: the text around it is in the
+    // report. The request the user started, and everything else, is gone.
+    const naming = await rowsNaming(kind.user.id);
+    const [userA = '', userB = ''] = [kind.user.id, kind.other.id].sort();
+    const [conversation] = await getTestDb().execute(
+      sql`select user_a, user_b, requested_by from conversations
+          where id = ${kind.social.activeConversationId}::uuid`,
+      'objects',
+    );
+    expect(conversation).toMatchObject({ user_a: userA, user_b: userB });
+    expect(naming).toEqual({
+      [userA === kind.user.id ? 'conversations.user_a' : 'conversations.user_b']: 1,
+      ...(conversation?.['requested_by'] === kind.user.id
+        ? { 'conversations.requested_by': 1 }
+        : {}),
+      'conversation_members.user_id': 1,
+      'messages.sender_id': 1,
+    });
+    expect(await rowsHolding('conversations', 'id', kind.social.requestConversationId)).toBe(0);
+    expect(
+      await getTestDb().execute(
+        sql`select id from messages where conversation_id = ${kind.social.activeConversationId}::uuid`,
+        'objects',
+      ),
+    ).toEqual([{ id: kind.social.userPhotoMessageId }]);
+    expect(
+      await getTestDb().execute(
+        sql`select last_message_id, last_preview from conversations
+            where id = ${kind.social.activeConversationId}::uuid`,
+        'objects',
+      ),
+    ).toEqual([{ last_message_id: null, last_preview: null }]);
     expect(await conversationObjectsOf(conversations)).toEqual(
       [...kind.social.userPhotoKeys].sort(),
     );
-    expect(await getTestObject('media', kind.social.otherBlockedOriginalKey)).not.toBeNull();
-    expect(await sharedCardsNaming(kind.user.id)).toBe(1);
+    expect(await getTestObject('media', kind.social.otherBlockedOriginalKey)).toBeNull();
+    expect(await sharedCardsNaming(kind.user.id)).toBe(0);
+    expect(await rowsHolding('reports', 'id', reportId)).toBe(1);
 
-    // 31 days after the request it proceeds with the report still open.
+    // 31 days after the request it goes with the report still open.
     await setRequestedAt(kind.user.id, new Date(clock.now().getTime() - 31 * DAY_MS));
     expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
     expect(await userCount(kind.user.id)).toBe(0);
@@ -1783,7 +2555,7 @@ describe('J-account.delete', () => {
     expect(await queuedDeletionsOf(minor.user.id)).toEqual([]);
   });
 
-  it('an open report on one of their messages waits', async () => {
+  it('an open report on one of their messages keeps that message', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
     await reportActiveConversation(kind, 'message');
@@ -1798,9 +2570,11 @@ describe('J-account.delete', () => {
     expect(result.outcome).toBe('completed');
     expect(await userCount(kind.user.id)).toBe(1);
     expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
-    expect(lines('account.delete.deferred')).toEqual([
-      expect.objectContaining({ reason: 'open_report' }),
+    expect(lines('account.delete.held')).toEqual([
+      expect.objectContaining({ reason: 'open_report', heldMessages: 1 }),
     ]);
+    expect(await rowsHolding('messages', 'id', kind.social.userPhotoMessageId)).toBe(1);
+    expect(await rowsHolding('messages', 'id', kind.social.otherMessageId)).toBe(0);
 
     // A report on a message of a conversation the user is not in does not wait.
     const outside = await scenario(clock);

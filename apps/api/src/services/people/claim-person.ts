@@ -79,7 +79,7 @@ async function claimLimitWait(tx: Tx, userId: string, now: Date): Promise<number
 }
 
 /** E-PPL-05: writes one pending claim and answers its code and the claims address. */
-export function claimPerson(
+export async function claimPerson(
   deps: Deps,
   input: { viewer: ClaimViewer; personId: string; body: ClaimPersonBody; now: Date },
 ): Promise<ClaimPersonResponse> {
@@ -87,15 +87,16 @@ export function claimPerson(
   // Claims are off while the claims address is unset; nothing is read (D-798).
   const sendTo = deps.env.CLAIMS_EMAIL;
   if (sendTo === null) {
-    return Promise.reject(new ApiError('unavailable'));
+    throw new ApiError('unavailable');
   }
+  const flags = await flagsOf(deps).readAhead();
   return deps.db.transaction(async (tx) => {
     // One claim at a time per user, so the 30-day count below is exact.
     await tx.execute(
       sql`select pg_advisory_xact_lock(hashtextextended('claims:' || ${viewer.userId}::text, 0))`,
     );
     const person = await personRowOf(tx, input.personId);
-    if (!(await candidateToolsOn(flagsOf(deps), await personToolsState(tx, person.id)))) {
+    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id)))) {
       throw new ApiError('candidate_tools_off');
     }
     const site = parseSafeUrl(body.website);

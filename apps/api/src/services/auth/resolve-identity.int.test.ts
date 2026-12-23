@@ -1,4 +1,4 @@
-import { authIdentities, users } from '@citizenrun/db';
+import { authIdentities, heldIdentity, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
 import { LEGAL_VERSIONS } from '@citizenrun/shared';
@@ -549,6 +549,37 @@ describe('banned identities (row 3)', () => {
     await db.execute(sql`update app_flags set enabled = true where key = 'signups_open'`);
     flagsOf(testApp.deps).invalidate();
     await expect(full(creationFlagsOf(testApp.deps))).resolves.toBeUndefined();
+  });
+
+  it('an identity held for a report signs nobody in and is free for a new account', async () => {
+    const { db } = testApp.deps;
+    const address = 'left-us@example.test';
+    // The row J-account.delete leaves while a child-safety report is open.
+    const gone = await insertUser(db, { status: 'deleting', email: null });
+    await db
+      .update(users)
+      .set({ email: heldIdentity(gone.id, address), emailStatus: 'disabled' })
+      .where(eq(users.id, gone.id));
+    await db.insert(authIdentities).values([
+      { userId: gone.id, provider: 'email', subject: heldIdentity(gone.id, address) },
+      {
+        userId: gone.id,
+        provider: 'google',
+        subject: heldIdentity(gone.id, 'fixture-google-gone'),
+      },
+    ]);
+
+    // The same person comes back: a new account, as after any deletion, and not `account_deleting`.
+    const back = await signInWith(emailIdentity(address));
+    expect(back).toMatchObject({ resolution: { kind: 'new' }, created: true });
+    expect(back.userId).not.toBe(gone.id);
+    const google = await signInWith(googleIdentity('fixture-google-gone', address, { hd: true }));
+    expect(google).toMatchObject({
+      resolution: { kind: 'existing', userId: back.userId, attachedNow: true },
+    });
+    // Neither account touches the other's row.
+    expect((await userRow(gone.id))?.email).toBe(heldIdentity(gone.id, address));
+    expect((await userRow(back.userId ?? ''))?.email).toBe(address);
   });
 
   it('a ban made under the previous key still matches', async () => {

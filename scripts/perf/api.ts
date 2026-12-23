@@ -738,9 +738,17 @@ export function buildRecord(
   };
 }
 
-/** True when there is at least one item and every item's state is `expected`. */
-export function mineStateCheck(items: readonly { state: string }[], expected: string): boolean {
-  return items.length > 0 && items.every((item) => item.state === expected);
+/**
+ * True when there is at least one ordinary office and every one's state is `expected`. A special
+ * district, such as an electric cooperative, can serve a county of the neighbouring state, so its
+ * offices don't count.
+ */
+export function mineStateCheck(
+  items: readonly { state: string; level: string }[],
+  expected: string,
+): boolean {
+  const ordinary = items.filter((item) => item.level !== 'special');
+  return ordinary.length > 0 && ordinary.every((item) => item.state === expected);
 }
 
 export const PERF_CLIENT = 'ios/1.4.0';
@@ -1051,7 +1059,10 @@ async function locate(
     `/v1/offices?scope=mine&limit=${String(MINE_LIMIT)}`,
     { pace: 'list' },
   );
-  const items = itemsOf(mine.body).map((item) => ({ state: stringField(item, 'state') }));
+  const items = itemsOf(mine.body).map((item) => ({
+    state: stringField(item, 'state'),
+    level: stringField(item, 'level'),
+  }));
   if (!mineStateCheck(items, state)) {
     throw new MeasureError(`point ${String(index)} did not resolve to ${state}`);
   }

@@ -5,7 +5,8 @@ import type { Logger } from '@citizenrun/shared';
 // The bound scan of L-office-list step 3 (PB-11): a personal `opportunity`, `overall` or
 // `impact` list over a state or the nation, exact without scoring every office. Each round reads
 // the next rows of every state still being read; the page is certain once its (limit + 1)th value
-// is strictly above every bound still unread.
+// is strictly above every bound still unread. Once that value is known, a round reads only the rows
+// whose bound can still reach it.
 
 export const BOUND_SCAN_FIRST_BATCH_STATE = 2_000; // L-office-list
 export const BOUND_SCAN_FIRST_BATCH_NATION = 200; // L-office-list
@@ -68,6 +69,11 @@ export function boundHolds(
   return unreadBounds.every((bound) => key > bound);
 }
 
+/** The (limit + 1)th key found so far, which an unread row must reach to change the page; null with fewer rows. */
+export function floorOf(found: readonly ScanRow[], limit: number): number | null {
+  return [...found].sort(compareRanked)[limit]?.key ?? null;
+}
+
 type StateScan = {
   state: string;
   read: number;
@@ -124,7 +130,14 @@ export async function boundScanPage(
       afterId: scan.lastId,
       take: takes.get(scan.state) ?? 0,
     }));
-    const round = await rankedScanRound(db, { sort, viewerId, states, filters, todayPagoPago });
+    const round = await rankedScanRound(db, {
+      sort,
+      viewerId,
+      states,
+      filters,
+      todayPagoPago,
+      minKey: floorOf(found, limit),
+    });
     for (const row of round.rows) {
       if (isAfterCursor(row, cursor)) {
         found.push(row);

@@ -13,6 +13,7 @@ import {
 } from '../../lib/ai-spend.ts';
 import type { AiSpendTarget } from '../../lib/ai-spend.ts';
 import { decidePost } from '../../lib/media/decide-post.ts';
+import type { DecideContext } from '../../lib/media/decide-post.ts';
 import { decideContextOf } from '../../lib/media/post-media.ts';
 import {
   authorOf,
@@ -102,7 +103,7 @@ async function waitsFor(tx: Tx, item: ScreenItem, reason: Reason): Promise<boole
 // The keyword decision (step 7): keyword content stays held for the admin, reported content stays
 // as it is, other new-account content goes live.
 async function applyFallback(
-  ctx: JobContext,
+  decide: DecideContext,
   tx: Tx,
   item: ScreenItem,
   reason: Reason,
@@ -113,13 +114,13 @@ async function applyFallback(
   switch (item.kind) {
     case 'caption':
       // An open keyword flag holds the post once its media are done; otherwise it goes live.
-      await decidePost(tx, item.postId, decideContextOf(ctx));
+      await decidePost(tx, item.postId, decide);
       return;
     case 'comment':
       if (reason === 'keyword') {
         await commentToHeld(tx, item.commentId);
       } else {
-        await commentToLive(tx, item.commentId, ctx.enqueue);
+        await commentToLive(tx, item.commentId, decide.enqueue);
       }
       return;
     case 'bio':
@@ -131,7 +132,7 @@ async function applyFallback(
 }
 
 async function applyAllow(
-  ctx: JobContext,
+  decide: DecideContext,
   tx: Tx,
   item: ScreenItem,
   reason: Reason,
@@ -143,10 +144,10 @@ async function applyAllow(
   await resolveOpenHolds(tx, item.target, 'keyword', now);
   switch (item.kind) {
     case 'caption':
-      await decidePost(tx, item.postId, decideContextOf(ctx));
+      await decidePost(tx, item.postId, decide);
       return;
     case 'comment':
-      await commentToLive(tx, item.commentId, ctx.enqueue);
+      await commentToLive(tx, item.commentId, decide.enqueue);
       return;
     case 'bio':
       await releaseBio(tx, item.userId);
@@ -180,6 +181,7 @@ async function settleAndApply(
   outcome: Outcome,
   spend: { id: string; result: ScreenResult } | null,
 ): Promise<boolean> {
+  const decide = await decideContextOf(ctx);
   return ctx.db.transaction(async (tx) => {
     const item = await loadScreenItem(tx, payload.kind, payload.targetId, true);
     if (spend !== null) {
@@ -192,13 +194,13 @@ async function settleAndApply(
       if (outcome.status !== null) {
         await setScreenStatus(tx, item, outcome.status);
       }
-      await applyFallback(ctx, tx, item, payload.reason);
+      await applyFallback(decide, tx, item, payload.reason);
       return true;
     }
     await setScreenStatus(tx, item, 'ok');
     await insertAiRow(tx, item.target, outcome.verdict, now);
     if (outcome.verdict.decision === 'allow') {
-      await applyAllow(ctx, tx, item, payload.reason, now);
+      await applyAllow(decide, tx, item, payload.reason, now);
     } else {
       await applyHold(tx, item);
     }

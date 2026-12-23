@@ -82,17 +82,53 @@ function round(
   viewerId: string,
   states: RankedStateCursor[],
   sort: RankedSort = 'opportunity',
+  options: { minKey?: number | null; filters?: OfficeListFilters } = {},
 ) {
   return rankedScanRound(db, {
     sort,
     viewerId,
     states,
-    filters: NO_FILTERS,
+    filters: options.filters ?? NO_FILTERS,
     todayPagoPago: TODAY,
+    minKey: options.minKey ?? null,
   });
 }
 
 describe('rankedScanRound', () => {
+  it('a key to reach leaves out the rows whose bound is below it and keeps those that equal it', async () => {
+    const db = getTestDb();
+    const zz = await stateOffices(db, 'ZZ', [0.9, 0.8, 0.7, 0.7, 0.6, 0.3]);
+    const viewerId = await viewer(db);
+    const cursor = { state: 'ZZ', afterBound: null, afterId: null, take: 10 };
+    const all = await round(db, viewerId, [cursor]);
+    expect(all.states[0]?.read).toBe(6);
+    // 100 × 0.7 is 70: both rows at that bound could still tie with the key.
+    const some = await round(db, viewerId, [cursor], 'opportunity', { minKey: 70 });
+    expect(some.states[0]?.read).toBe(4);
+    expect(some.rows.map((row) => row.id).sort()).toEqual(indexOrder(zz).slice(0, 4).sort());
+    expect(await round(db, viewerId, [cursor], 'opportunity', { minKey: 91 })).toEqual({
+      rows: [],
+      states: [],
+    });
+  });
+
+  it('a filter every row passes gives the rows and keys of no filter', async () => {
+    const db = getTestDb();
+    await stateOffices(db, 'ZZ', [0.9, 0.8, 0.5, 0.3]);
+    const viewerId = await viewer(db);
+    const cursor = { state: 'ZZ', afterBound: null, afterId: null, take: 3 };
+    const byId = (rows: readonly { id: string; key: number }[]) =>
+      [...rows].sort((a, b) => (a.id < b.id ? -1 : 1));
+    for (const sort of ['opportunity', 'overall', 'impact'] as const) {
+      const plain = await round(db, viewerId, [cursor], sort);
+      const filtered = await round(db, viewerId, [cursor], sort, {
+        filters: { ...NO_FILTERS, minEase: 0 },
+      });
+      expect(byId(filtered.rows), sort).toEqual(byId(plain.rows));
+      expect(filtered.states, sort).toEqual(plain.states);
+    }
+  });
+
   it("a round reads each state's next rows in index order and reports its last bound", async () => {
     const db = getTestDb();
     const zz = await stateOffices(db, 'ZZ', [0.9, 0.8, 0.8, 0.5, 0.3]);
@@ -197,6 +233,7 @@ describe('rankedScanRound', () => {
     const viewerId = await viewer(db);
     const plans = await db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
+      await tx.execute(sql`set local enable_bitmapscan = off`);
       const out = new Map<RankedSort, string>();
       for (const sort of ['opportunity', 'overall', 'impact'] as const) {
         const lines: string[] = [];
@@ -218,9 +255,13 @@ describe('rankedScanRound', () => {
       }
       return out;
     });
-    expect(plans.get('opportunity')).toContain('offices_state_rank');
-    expect(plans.get('impact')).toContain('offices_state_spt');
-    expect(plans.get('overall')).toContain('offices_state_overall');
+    // Index only: no offices row and no office_issues row is read to rank an office.
+    expect(plans.get('opportunity')).toContain('Index Only Scan using offices_state_rank');
+    expect(plans.get('impact')).toContain('Index Only Scan using offices_state_spt');
+    expect(plans.get('overall')).toContain('Index Only Scan using offices_state_overall');
+    for (const plan of plans.values()) {
+      expect(plan).toContain('Index Only Scan using office_issues_pkey');
+    }
   });
 });
 

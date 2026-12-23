@@ -1,28 +1,50 @@
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { AiLabelsTotalSchema, AiMonthTotalSchema, LoaderInfoSchema } from '@citizenrun/shared';
+import { dirname, join, relative } from 'node:path';
+import {
+  AiLabelsTotalSchema,
+  AiMonthTotalSchema,
+  BFormSchema,
+  BundleManifestSchema,
+  BundlePointerSchema,
+  LoaderInfoSchema,
+} from '@citizenrun/shared';
+import type { BundleManifest } from '@citizenrun/shared';
 import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
 import type { KindManifest } from '@citizenrun/shared/kinds';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
-import { NO_FETCHER, createRunContext } from '../lib/runner.ts';
+import { NO_FETCHER, createRunContext, runStage } from '../lib/runner.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { buildFilingRows } from '../filings/run.ts';
 import { LAST_VERSION, publishLastBundle } from '../money/bundle-testing.ts';
 import { RAW_ENV } from '../money/raw-testing.ts';
 import { captureLogger } from '../testing/capture-log.ts';
-import { getTestBucket, resetStorage } from '../testing/setup.ts';
+import { filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
+import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
+import { publishFilingsBundle } from './filings-bundle.ts';
 import {
   PROMOTE_FILE,
   PromoteArtifactSchema,
+  isPromotableKey,
   requiredKindKeys,
   writeArtifact,
 } from './promote-artifact.ts';
 import type { PromoteArtifact } from './promote-artifact.ts';
-import { promoteFromDir } from './promote.ts';
-import type { PromotePlan } from './promote.ts';
+import { packFromBucket, promoteFromDir } from './promote.ts';
+import type { PromotePlan, PromoteResult } from './promote.ts';
+import {
+  fixtureStage,
+  rewriteStageOutput,
+  writeZzStageOutputs,
+  zzBundleDeps,
+  zzContext,
+  zzTemplatesDir,
+} from './testing/zz-outputs.ts';
+import { runBundle } from './writer.ts';
 
 const VERSION = LAST_VERSION;
 const NOW = new Date('2026-12-04T12:00:00.000Z');
@@ -380,17 +402,6 @@ describe('promote --from a money artifact', () => {
       bucketKeys.aiLabelsTotal(MONTH),
     ]);
   });
-
-  it('a full artifact is not promoted by this build and nothing is written', async () => {
-    const { target, dir } = await setup();
-    const artifact = await readArtifact(dir);
-    const full = '20261204T120000Z-full';
-    await writeArtifactFile(dir, { ...artifact, kind: 'full', version: full, files: [] });
-    expect(
-      await promoteFromDir(contextFor(target).ctx, { version: full, dir, dryRun: false }),
-    ).toMatchObject({ status: 'refused', reason: 'artifact_invalid' });
-    expect(await keysOf(target)).toEqual([bucketKeys.loaderInfo()]);
-  });
 });
 
 const RECORDS_VERSION = '20261205T120000Z-records';
@@ -608,5 +619,549 @@ describe('promote --from a records artifact', () => {
       }),
     ).toEqual({ status: 'refused', reason: 'loader_missing', missing: null });
     expect(await keysOf(target)).toEqual([]);
+  });
+});
+
+// The full and filings bundles, from the pipeline's home to a bucket that stands in for production's.
+
+const REVISION = 3;
+const T1 = '2026-12-04T12:00:00.000Z';
+const V1 = '20261204T120000Z-full';
+const V2 = '20261204T120100Z-full';
+const G1 = '20261204T120000Z-geometry';
+const FILINGS_VERSION = '20261204T122900Z-filings';
+const FULL_POINTER = 'bundles/index/full.json';
+const GEOMETRY_POINTER = 'bundles/index/geometry.json';
+const FILINGS_POINTER = 'bundles/index/filings.json';
+const TOTAL_KEY = bucketKeys.aiLedgerTotal(MONTH);
+const LOADER_KEY = bucketKeys.loaderInfo();
+/** Private and pipeline-only objects of the home, which no artifact may ever hold. */
+const HOME_ONLY = [
+  'raw/filings/NC/2026-12-04/fixture/120000Z.json',
+  'pipeline-state/crawl/fixture.json',
+  `cache/raw/${'c'.repeat(64)}.html`,
+  'field-reports/2026-12-04/a.ndjson.gz',
+];
+
+async function tempDir(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), 'promote-full-'));
+  dirs.push(dir);
+  return dir;
+}
+
+function sha256Of(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+async function bytesOf(bucket: DataBucket, key: string): Promise<Buffer> {
+  const bytes = await bucket.getBytes(key);
+  expect(bytes, key).not.toBeNull();
+  return Buffer.from(bytes ?? []);
+}
+
+/** Gives one more person of the ZZ output a photo of its own, stored in the home. */
+async function addPhoto(home: DataBucket, ctx: RunContext, label: string): Promise<string> {
+  const bytes = Buffer.from(`fixture photo ${label}`);
+  const sha256 = sha256Of(bytes);
+  const key = bucketKeys.asset('photos', sha256, 'jpg');
+  await home.putBytes(key, bytes, 'image/jpeg');
+  await rewriteStageOutput(ctx, 's09-people', 'ZZ', {
+    people: (rows) => {
+      const photo = rows.find((row) => row['photo'] !== null)?.['photo'];
+      const at = rows.findIndex((row) => row['photo'] === null);
+      expect(photo).toBeDefined();
+      expect(at).toBeGreaterThan(-1);
+      return rows.map((row, i) =>
+        i === at ? { ...row, photo: { ...(photo as object), asset: `../../${key}` } } : row,
+      );
+    },
+    assets: (rows) => [
+      ...rows,
+      { ...rows[0], path: key, sha256, bytes: bytes.length, content_type: 'image/jpeg' },
+    ],
+  });
+  return key;
+}
+
+async function publishFull(home: DataBucket, at: string): Promise<BundleManifest> {
+  const ctx = await zzContext(home, new Date(at), testRunId());
+  const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: REVISION });
+  const result = await runBundle(ctx, { kind: 'full', dryRun: false, states: [] }, deps);
+  expect(result.status).toBe('published');
+  const version = result.status === 'published' ? (result.fullVersion ?? '') : '';
+  return BundleManifestSchema.parse(
+    JSON.parse((await bytesOf(home, `bundles/${version}/manifest.json`)).toString('utf8')),
+  );
+}
+
+/** The home with one published ZZ full bundle: two photos, one form, and private objects beside it. */
+async function fullHome() {
+  const home = (await getTestBucket('data')).bucket;
+  const production = (await getTestBucket('production')).bucket;
+  await writeZzStageOutputs(home);
+  await putLoader(home, REVISION);
+  const ctx = await zzContext(home, new Date(T1), testRunId());
+  await addPhoto(home, ctx, 'one');
+  const pdf = Buffer.from('%PDF-1.7\n% fixture form\n%%EOF\n');
+  const form = bucketKeys.asset('forms', sha256Of(pdf), 'pdf');
+  await home.putBytes(form, pdf, 'application/pdf');
+  const written = await runStage(
+    fixtureStage('s12-forms', 'ZZ', {
+      forms: [
+        BFormSchema.parse({
+          source_key: 'ZZ|zz-notice',
+          state: 'ZZ',
+          office_type_id: null,
+          jurisdiction_key: null,
+          kind: 'declaration',
+          ballot_line: null,
+          title: 'Fixture Notice of Candidacy',
+          source_url: 'https://example.test/zz/forms/notice.pdf',
+          asset: `../../${form}`,
+          sha256: sha256Of(pdf),
+          field_map: null,
+          status: 'link_only',
+          check_by_hand: false,
+          checked_at: '2026-12-01T00:00:00.000Z',
+        }),
+      ],
+    }),
+    ctx,
+    ['ZZ'],
+    { dryRun: false },
+  );
+  expect(written.exitCode).toBe(0);
+  for (const key of HOME_ONLY) {
+    await home.putBytes(key, Buffer.from('fixture private bytes'), 'application/octet-stream');
+  }
+  await home.putJson(TOTAL_KEY, TOTAL, AiMonthTotalSchema);
+  const manifest = await publishFull(home, T1);
+  return { home, production, manifest };
+}
+
+async function pack(home: DataBucket, version: string, all: boolean): Promise<string> {
+  const dir = await tempDir();
+  const result = await packFromBucket(contextFor(home).ctx, { version, dir, all });
+  expect(result.status).toBe('packed');
+  return dir;
+}
+
+function promote(target: DataBucket, version: string, dir: string): Promise<PromoteResult> {
+  return promoteFromDir(contextFor(target).ctx, { version, dir, dryRun: false });
+}
+
+/** Production after its first complete full bundle. */
+async function promotedHome() {
+  const made = await fullHome();
+  const dir = await pack(made.home, V1, true);
+  await putLoader(made.production, REVISION);
+  const first = await promote(made.production, V1, dir);
+  expect(first.status).toBe('promoted');
+  return { ...made, dir, first };
+}
+
+async function publishFilings(home: DataBucket, dir: string): Promise<void> {
+  const ctx = filingsRunContext({ bucket: home, now: '2026-12-04T12:29:00.000Z' });
+  const rows = buildFilingRows(
+    { id: 'zz-alpha', state: 'ZZ' },
+    {
+      rows: [fixtureParsedFiling({ name: 'Alpha One' })],
+      errors: 0,
+      partyLabels: [],
+      statusLabels: [],
+    },
+  ).rows;
+  expect(
+    await publishFilingsBundle(
+      ctx,
+      [{ source: 'zz-alpha', state: 'ZZ', fetchedAt: '2026-12-04T12:20:00.000Z', rows }],
+      { writerRevision: REVISION, artifactDir: dir },
+    ),
+  ).toEqual({ status: 'published', version: FILINGS_VERSION });
+}
+
+describe('promote --from a full or filings artifact', () => {
+  it('uploads files and assets, then the manifest, then the pointers, then the month total', async () => {
+    const { home, production, manifest } = await fullHome();
+    expect(manifest.assets.map((asset) => asset.kind).sort()).toEqual(['form', 'photo', 'photo']);
+    const dir = await pack(home, V1, true);
+    await putLoader(production, REVISION);
+    const order: string[] = [];
+    const { ctx, lines } = contextFor(recording(production, order));
+    const result = await promoteFromDir(ctx, { version: V1, dir, dryRun: false });
+    const assets = manifest.assets.map((asset) => asset.path.slice('../../'.length));
+    const geometry = ['ATTRIBUTION.md', 'geometry/ZZ.ndjson.gz', 'zip_centroids.ndjson.gz'];
+    const files = ['ATTRIBUTION.md', ...manifest.files.map((file) => file.path)].sort((a, b) =>
+      Buffer.compare(Buffer.from(a), Buffer.from(b)),
+    );
+    expect(order).toEqual([
+      ...assets,
+      ...geometry.map((path) => `bundles/${G1}/${path}`),
+      `bundles/${G1}/manifest.json`,
+      ...files.map((path) => `bundles/${V1}/${path}`),
+      `bundles/${V1}/manifest.json`,
+      GEOMETRY_POINTER,
+      FULL_POINTER,
+      TOTAL_KEY,
+    ]);
+    expect(result).toEqual({
+      status: 'promoted',
+      uploaded: order.length - 3,
+      present: 0,
+      pointers: ['geometry.json', 'full.json'],
+      totalCopied: true,
+    });
+    // The stored objects, with the home's bytes and their content types, and nothing else.
+    expect(await keysOf(production)).toEqual([...order, LOADER_KEY].sort());
+    for (const key of order.slice(0, -3)) {
+      expect((await bytesOf(production, key)).equals(await bytesOf(home, key)), key).toBe(true);
+    }
+    for (const [key, type] of [
+      [assets.find((path) => path.endsWith('.jpg')), 'image/jpeg'],
+      [assets.find((path) => path.endsWith('.pdf')), 'application/pdf'],
+      [`bundles/${V1}/offices.ndjson.gz`, 'application/gzip'],
+      [`bundles/${V1}/manifest.json`, 'application/json'],
+    ] as const) {
+      expect((await production.head(key ?? ''))?.contentType, key).toBe(type);
+    }
+    expect(await production.getJson(FULL_POINTER, BundlePointerSchema)).toMatchObject({
+      kind: 'full',
+      version: V1,
+      manifest: `bundles/${V1}/manifest.json`,
+    });
+    expect(await production.getJson(GEOMETRY_POINTER, BundlePointerSchema)).toMatchObject({
+      kind: 'geometry',
+      version: G1,
+    });
+    expect(lines.find((line) => line.parsed.event === 'promote.done')?.parsed).toMatchObject({
+      version: V1,
+      kind: 'full',
+      assets: 3,
+    });
+  });
+
+  it('copies the month total and goes on without one', async () => {
+    const { home, production } = await promotedHome();
+    expect(await bytesOf(production, TOTAL_KEY)).toEqual(await bytesOf(home, TOTAL_KEY));
+    await home.delete([TOTAL_KEY]);
+    const dir = await pack(home, V1, true);
+    await production.delete(await keysOf(production));
+    await putLoader(production, REVISION);
+    expect(await promote(production, V1, dir)).toMatchObject({
+      status: 'promoted',
+      totalCopied: false,
+    });
+    expect((await keysOf(production)).filter((key) => key.startsWith('ai-ledger/'))).toEqual([]);
+  });
+
+  it('refuses without loader.json', async () => {
+    const { home, production } = await fullHome();
+    const dir = await pack(home, V1, true);
+    expect(await promote(production, V1, dir)).toEqual({
+      status: 'refused',
+      reason: 'loader_missing',
+      missing: null,
+    });
+    expect(await keysOf(production)).toEqual([]);
+  });
+
+  it('refuses an older production loader', async () => {
+    const { home, production } = await fullHome();
+    const dir = await pack(home, V1, true);
+    const at = '2026-12-04T10:00:00.000Z';
+    for (const [loader, reason] of [
+      [{ schema_version: 1, schema_revision: REVISION - 1, updated_at: at }, 'loader_too_old'],
+      [{ schema_version: 2, schema_revision: REVISION, updated_at: at }, 'loader_too_old'],
+      [{ schema_version: 1 }, 'loader_missing'],
+    ] as const) {
+      await production.putBytes(
+        LOADER_KEY,
+        Buffer.from(JSON.stringify(loader)),
+        'application/json',
+      );
+      expect(await promote(production, V1, dir)).toMatchObject({ status: 'refused', reason });
+      expect(await keysOf(production)).toEqual([LOADER_KEY]);
+    }
+  });
+
+  it('waits for the first full bundle', async () => {
+    const { home, production } = await fullHome();
+    const second = await publishFull(home, '2026-12-04T12:01:00.000Z');
+    expect(second.version).toBe(V2);
+    const incremental = await pack(home, V2, false);
+    expect((await readArtifact(incremental)).complete).toBe(false);
+    const filings = await tempDir();
+    await publishFilings(home, filings);
+    await putLoader(production, REVISION);
+    for (const [version, dir] of [
+      [V2, incremental],
+      [FILINGS_VERSION, filings],
+    ] as const) {
+      const { ctx, lines } = contextFor(production);
+      expect(await promoteFromDir(ctx, { version, dir, dryRun: false })).toEqual({
+        status: 'skipped',
+        reason: 'awaiting_first_full',
+      });
+      expect(await keysOf(production)).toEqual([LOADER_KEY]);
+      expect(lines.map((line) => line.parsed.event)).toContain('promote.skipped');
+    }
+  });
+
+  it('promotes a filings bundle once a full bundle is there', async () => {
+    const { home, production } = await promotedHome();
+    const dir = await tempDir();
+    await publishFilings(home, dir);
+    const order: string[] = [];
+    expect(await promote(recording(production, order), FILINGS_VERSION, dir)).toMatchObject({
+      status: 'promoted',
+      uploaded: 2,
+      pointers: ['filings.json'],
+    });
+    expect(order).toEqual([
+      `bundles/${FILINGS_VERSION}/filings.ndjson.gz`,
+      `bundles/${FILINGS_VERSION}/manifest.json`,
+      FILINGS_POINTER,
+      TOTAL_KEY,
+    ]);
+    expect(await production.getJson(FILINGS_POINTER, BundlePointerSchema)).toMatchObject({
+      kind: 'filings',
+      version: FILINGS_VERSION,
+    });
+  });
+
+  it('an incremental artifact completes against production', async () => {
+    const { home, production, manifest } = await promotedHome();
+    const photo = await addPhoto(home, await zzContext(home, new Date(T1), testRunId()), 'two');
+    const second = await publishFull(home, '2026-12-04T12:01:00.000Z');
+    expect(second.assets).toHaveLength(manifest.assets.length + 1);
+    expect(second.geometry_version).toBe(G1);
+    const dir = await pack(home, V2, false);
+    const held = (await readArtifact(dir)).files.map((file) => file.key);
+    expect(held.filter((key) => !key.startsWith(`bundles/${V2}/`))).toEqual([TOTAL_KEY, photo]);
+    const pointerBefore = await bytesOf(production, GEOMETRY_POINTER);
+    const order: string[] = [];
+    expect(await promote(recording(production, order), V2, dir)).toMatchObject({
+      status: 'promoted',
+      pointers: ['full.json'],
+    });
+    expect(order).not.toContain(GEOMETRY_POINTER);
+    expect(await bytesOf(production, GEOMETRY_POINTER)).toEqual(pointerBefore);
+    for (const asset of second.assets) {
+      expect(await production.head(asset.path.slice('../../'.length)), asset.path).not.toBeNull();
+    }
+    expect(await production.getJson(FULL_POINTER, BundlePointerSchema)).toMatchObject({
+      version: V2,
+    });
+  });
+
+  it('refuses an incomplete artifact once production has a full bundle', async () => {
+    const { home, production, manifest } = await promotedHome();
+    await publishFull(home, '2026-12-04T12:01:00.000Z');
+    const dir = await pack(home, V2, false);
+    await production.delete([manifest.assets[0]?.path.slice('../../'.length) ?? '']);
+    const before = await keysOf(production);
+    const { ctx, lines } = contextFor(production);
+    expect(await promoteFromDir(ctx, { version: V2, dir, dryRun: false })).toEqual({
+      status: 'refused',
+      reason: 'promote_incomplete',
+      missing: { assets: 1, geometry: 0, bundle: 0 },
+    });
+    expect(await keysOf(production)).toEqual(before);
+    // The counts are logged, never the key.
+    const logged = lines.map((line) => line.raw).join('\n');
+    expect(logged).toContain('promote_incomplete');
+    expect(logged).not.toContain(manifest.assets[0]?.sha256);
+  });
+
+  it('counts the geometry production lacks', async () => {
+    const { home, production } = await promotedHome();
+    await publishFull(home, '2026-12-04T12:01:00.000Z');
+    const dir = await pack(home, V2, false);
+    await production.delete([`bundles/${G1}/geometry/ZZ.ndjson.gz`]);
+    expect(await promote(production, V2, dir)).toMatchObject({
+      reason: 'promote_incomplete',
+      missing: { assets: 0, geometry: 1, bundle: 0 },
+    });
+    // With its manifest gone too, the geometry is still reported as missing.
+    await production.delete([`bundles/${G1}/manifest.json`]);
+    expect(await promote(production, V2, dir)).toMatchObject({
+      reason: 'promote_incomplete',
+      missing: { assets: 0, geometry: 1, bundle: 0 },
+    });
+  });
+
+  it('refuses a changed byte', async () => {
+    const { home, production, manifest } = await fullHome();
+    await putLoader(production, REVISION);
+    const changed = async (key: string) => {
+      const dir = await pack(home, V1, true);
+      const bytes = await readFile(join(dir, key));
+      bytes[bytes.length - 1] = (bytes.at(-1) ?? 0) ^ 0xff;
+      return { dir, bytes };
+    };
+    const file = `bundles/${V1}/offices.ndjson.gz`;
+    const { dir, bytes } = await changed(file);
+    await writeFile(join(dir, file), bytes);
+    expect(await promote(production, V1, dir)).toMatchObject({ reason: 'promote_checksum' });
+    // Listed with its new hash, the file, an asset or a geometry file still differs from its manifest.
+    for (const key of [
+      file,
+      `bundles/${G1}/geometry/ZZ.ndjson.gz`,
+      manifest.assets[0]?.path.slice('../../'.length) ?? '',
+    ]) {
+      const listed = await changed(key);
+      await replaceListed(listed.dir, key, listed.bytes);
+      expect(await promote(production, V1, listed.dir), key).toMatchObject({
+        status: 'refused',
+        reason: 'promote_checksum',
+      });
+    }
+    expect(await keysOf(production)).toEqual([LOADER_KEY]);
+  });
+
+  it('refuses a file outside the open-data list', async () => {
+    const { home, production } = await fullHome();
+    await putLoader(production, REVISION);
+    const dir = await pack(home, V1, true);
+    // The pack of a home full of private objects holds none of them.
+    const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+    const held = entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(dir, join(entry.parentPath, entry.name)));
+    expect(held).toContain(PROMOTE_FILE);
+    expect(held.filter((key) => key !== PROMOTE_FILE && !isPromotableKey(key))).toEqual([]);
+    await addFile(dir, 'raw/filings/NC/x.json');
+    expect(await promote(production, V1, dir)).toEqual({
+      status: 'refused',
+      reason: 'promote_unexpected_file',
+      missing: null,
+    });
+    expect(await keysOf(production)).toEqual([LOADER_KEY]);
+  });
+
+  it('never moves a pointer backwards', async () => {
+    const { home, production } = await fullHome();
+    const dir = await pack(home, V1, true);
+    await putLoader(production, REVISION);
+    const newer = {
+      kind: 'full' as const,
+      version: '20261211T120000Z-full',
+      manifest: 'bundles/20261211T120000Z-full/manifest.json',
+      published_at: '2026-12-11T12:00:00.000Z',
+    };
+    await production.putJson(FULL_POINTER, newer, BundlePointerSchema);
+    const { ctx, lines } = contextFor(production);
+    expect(await promoteFromDir(ctx, { version: V1, dir, dryRun: false })).toMatchObject({
+      status: 'promoted',
+      pointers: ['geometry.json'],
+    });
+    expect(await production.getJson(FULL_POINTER, BundlePointerSchema)).toEqual(newer);
+    expect(await production.head(`bundles/${V1}/manifest.json`)).not.toBeNull();
+    expect(
+      lines.find((line) => line.parsed.event === 'promote.pointer_kept')?.parsed,
+    ).toMatchObject({ kind: 'full', version: V1, current: newer.version });
+  });
+
+  it('a second run writes only the total', async () => {
+    const { production, dir, first } = await promotedHome();
+    const order: string[] = [];
+    expect(await promote(recording(production, order), V1, dir)).toEqual({
+      status: 'promoted',
+      uploaded: 0,
+      present: first.status === 'promoted' ? first.uploaded : -1,
+      pointers: [],
+      totalCopied: true,
+    });
+    expect(order).toEqual([TOTAL_KEY]);
+  });
+
+  it('a run stopped part-way is finished by the next', async () => {
+    const { home, production } = await fullHome();
+    const dir = await pack(home, V1, true);
+    await putLoader(production, REVISION);
+    const manifestKey = `bundles/${V1}/manifest.json`;
+    const failing: DataBucket = {
+      ...production,
+      putStream: (key, body, type) => {
+        if (key !== manifestKey) return production.putStream(key, body, type);
+        body.destroy();
+        return Promise.reject(new Error('fixture store failure'));
+      },
+    };
+    await expect(promote(failing, V1, dir)).rejects.toThrow('fixture store failure');
+    expect(await production.head(FULL_POINTER)).toBeNull();
+    expect(await production.head(GEOMETRY_POINTER)).toBeNull();
+    expect(await promote(production, V1, dir)).toMatchObject({
+      status: 'promoted',
+      uploaded: 1,
+      pointers: ['geometry.json', 'full.json'],
+    });
+  });
+
+  it("refuses the pipeline's home as the target", async () => {
+    const { home } = await fullHome();
+    const dir = await pack(home, V1, true);
+    const before = await keysOf(home);
+    expect(await promote(home, V1, dir)).toEqual({
+      status: 'refused',
+      reason: 'promote_target_is_home',
+      missing: null,
+    });
+    expect(await keysOf(home)).toEqual(before);
+  });
+
+  it('dry run writes nothing', async () => {
+    const { home, production } = await fullHome();
+    const dir = await pack(home, V1, true);
+    await putLoader(production, REVISION);
+    let planned: PromotePlan | null = null;
+    const dry = await promoteFromDir(contextFor(production).ctx, {
+      version: V1,
+      dir,
+      dryRun: true,
+      onPlan: (plan) => {
+        planned = plan;
+      },
+    });
+    expect(await keysOf(production)).toEqual([LOADER_KEY]);
+    const order: string[] = [];
+    expect(await promote(recording(production, order), V1, dir)).toEqual(dry);
+    const seen = planned as PromotePlan | null;
+    expect([...(seen?.uploads ?? []), ...(seen?.pointers ?? []), ...(seen?.totals ?? [])]).toEqual(
+      order,
+    );
+  });
+});
+
+describe('promote --pack', () => {
+  it('refuses a version the bucket does not hold and one whose files are gone', async () => {
+    const { home } = await fullHome();
+    const { ctx } = contextFor(home);
+    const dir = await tempDir();
+    expect(await packFromBucket(ctx, { version: V2, dir, all: true })).toEqual({
+      status: 'refused',
+      reason: 'not_published',
+    });
+    await home.delete([`bundles/${V1}/offices.ndjson.gz`]);
+    expect(await packFromBucket(ctx, { version: V1, dir, all: true })).toEqual({
+      status: 'refused',
+      reason: 'artifact_invalid',
+    });
+    expect(await readdir(dir)).not.toContain(PROMOTE_FILE);
+  });
+
+  it('without an earlier version is complete, and a dry run counts and writes no file', async () => {
+    const { home } = await fullHome();
+    const { ctx } = contextFor(home);
+    const dir = await tempDir();
+    const dry = await packFromBucket(ctx, { version: V1, dir, all: false, dryRun: true });
+    expect(dry).toMatchObject({ status: 'packed', complete: true });
+    expect(await readdir(dir)).toEqual([]);
+    const wet = await packFromBucket(ctx, { version: V1, dir, all: false });
+    // The written artifact holds the month total besides.
+    expect(wet).toMatchObject({
+      complete: true,
+      files: (dry.status === 'packed' ? dry.files : 0) + 1,
+    });
   });
 });

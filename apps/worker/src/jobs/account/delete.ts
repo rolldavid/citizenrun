@@ -7,6 +7,10 @@ import {
   feedEvents,
   feedFeatures,
   follows,
+  isHeldIdentity,
+  isHeldIdentitySql,
+  legalHolds,
+  plainIdentity,
   postTags,
   posts,
   rateLimits,
@@ -25,6 +29,7 @@ import {
   postPrefix,
 } from '@citizenrun/shared/storage';
 import { and, asc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { listKeys } from '../../lib/bucket-ops.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
@@ -35,13 +40,21 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
+import { enqueueNextRun } from './next-run.ts';
+import {
+  REPORT_HOLD_CHECK_SECONDS,
+  deleteAllButHold,
+  emptiedUser,
+  findReportHold,
+  holdSecondsLeft,
+  lockHoldReports,
+} from './report-hold.ts';
+import type { ReportHold } from './report-hold.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** An open report defers a deletion until the request is this many days old. */
-export const DELETION_DEFER_MAX_DAYS = 30; // J-account.delete step 2
-/** A deferred deletion runs again this many seconds later. */
-export const DELETION_DEFER_SECONDS = 86_400; // J-account.delete step 2
+/** While a legal hold is being copied, the job runs again this many seconds later. */
+export const LEGAL_HOLD_WAIT_SECONDS = 300; // J-account.delete step 0
 
 /** `messages/<conversation id>/`: one conversation's photos in `media` (L-object-keys). */
 export function conversationMediaPrefix(conversationId: string): string {
@@ -87,7 +100,10 @@ async function checkpoint(ctx: JobContext): Promise<void> {
 }
 
 type DeletingUser = {
+  /** Null also when the address is held: it is no longer theirs to write to (D-1079). */
   email: string | null;
+  /** The address as it was, held or not. */
+  plainEmail: string | null;
   emailStatus: string;
   handle: string | null;
   locale: string;
@@ -121,7 +137,8 @@ async function loadDeletingUser(ctx: JobContext, userId: string): Promise<Deleti
     return null;
   }
   return {
-    email: user.email,
+    email: user.email === null || isHeldIdentity(userId, user.email) ? null : user.email,
+    plainEmail: user.email === null ? null : plainIdentity(userId, user.email),
     emailStatus: user.emailStatus,
     handle: user.handle,
     locale: user.locale,
@@ -145,7 +162,14 @@ async function revokeApple(
       clientId: authIdentities.clientId,
     })
     .from(authIdentities)
-    .where(and(eq(authIdentities.userId, userId), eq(authIdentities.provider, 'apple')));
+    .where(
+      and(
+        eq(authIdentities.userId, userId),
+        eq(authIdentities.provider, 'apple'),
+        // A held sign-in method was revoked by the run that held it.
+        sql`not ${isHeldIdentitySql(sql`${authIdentities.userId}`, sql`${authIdentities.subject}`)}`,
+      ),
+    );
   const config = appleRevokeConfig(ctx.env);
   let appleRevoked = 0;
   let appleNotPossible = 0;
@@ -189,44 +213,49 @@ async function revokeApple(
   return { appleRevoked, appleNotPossible };
 }
 
-// Step 2 (D-407): true while a report on the user, one of their posts, comments or
-// declarations, or a message of a conversation they are in, is open and the request is less than
-// DELETION_DEFER_MAX_DAYS old. A message or conversation report names a message, so both
-// reach the conversation through `messages`. Material under a legal hold is already in `legal` and
-// never defers.
-async function hasOpenReport(
+// Step 2 (D-407): what the open reports about the user's content keep, for at most 30 days from the
+// request; null when nothing is kept. Material under a legal hold is already in `legal` and is
+// never kept here.
+async function reportHoldOf(
   ctx: JobContext,
   userId: string,
   requestedAt: Date | null,
-): Promise<boolean> {
-  if (
-    requestedAt === null ||
-    requestedAt.getTime() <= ctx.now().getTime() - DELETION_DEFER_MAX_DAYS * DAY_MS
-  ) {
-    return false;
-  }
-  // index: reports_target; posts_author, comments_author, declarations_user, messages_pkey and
-  // conversation_members_pkey for the targets
-  const [row] = await ctx.db.execute<{ open: boolean }>(
-    sql`select exists (
-          select 1 from reports r
-          where r.status = 'open'
-            and ((r.target_type = 'user' and r.target_id = ${userId}::uuid)
-              or (r.target_type = 'post'
-                  and r.target_id in (select id from posts where author_id = ${userId}::uuid))
-              or (r.target_type = 'comment'
-                  and r.target_id in (select id from comments where author_id = ${userId}::uuid))
-              or (r.target_type = 'declaration'
-                  and r.target_id in (select id from declarations where user_id = ${userId}::uuid))
-              or (r.target_type in ('message', 'conversation') and exists (
-                    select 1 from messages m
-                    join conversation_members cm
-                      on cm.conversation_id = m.conversation_id and cm.user_id = ${userId}::uuid
-                    where m.id = r.target_id)))
-        ) as open`,
+): Promise<ReportHold | null> {
+  return holdSecondsLeft(requestedAt, ctx.now()) === 0 ? null : findReportHold(ctx.db, userId);
+}
+
+// True when an earlier run already deleted all but the reported content of this account.
+async function alreadyEmptied(ctx: JobContext, userId: string): Promise<boolean> {
+  // index: users_pkey, auth_identities_user
+  const [row] = await ctx.db.execute<{ emptied: boolean }>(
+    sql`select ${emptiedUser()} as emptied from users u where u.id = ${userId}::uuid`,
     'objects',
   );
-  return row?.open === true;
+  return row?.emptied === true;
+}
+
+// True while J-legal.hold has a queued or running job on the user or their content: its snapshot
+// reads the account and its copies read the objects, so nothing is deleted under it.
+async function legalHoldRunning(ctx: JobContext, userId: string): Promise<boolean> {
+  // index: posts_author, comments_author, messages_sender; the queue holds a few jobs
+  const [row] = await ctx.db.execute<{ running: boolean }>(
+    sql`select exists (
+          select 1 from pgboss.job j
+          where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')
+            and (j.data ->> 'targetId')::uuid in (
+              select ${userId}::uuid
+              union all
+              select id from posts where author_id = ${userId}::uuid
+              union all
+              select pm.id from post_media pm join posts p on p.id = pm.post_id
+              where p.author_id = ${userId}::uuid
+              union all
+              select id from comments where author_id = ${userId}::uuid
+              union all
+              select id from messages where sender_id = ${userId}::uuid)) as running`,
+    'objects',
+  );
+  return row?.running === true;
 }
 
 // Step 3: lowers other people's counters for the rows about to cascade; each
@@ -290,12 +319,22 @@ type UnreferencedRows = {
   personMergesCleared: number;
 };
 
-// Step 4: the rows no foreign key reaches, in one transaction.
+// A uuid[] parameter.
+function uuids(ids: readonly string[]): SQL {
+  return sql`${sql.param([...ids])}::uuid[]`;
+}
+
+// Step 4: the rows no foreign key reaches, in one transaction. The flags of a reported item stay
+// with it, for the report's review; an avatar still waiting for its verdict goes, and so does its flag.
 async function deleteUnreferencedRows(
   ctx: JobContext,
   userId: string,
   email: string | null,
+  hold: ReportHold | null,
 ): Promise<UnreferencedRows> {
+  const heldPosts = uuids(hold?.postIds ?? []);
+  const heldComments = uuids(hold?.commentIds ?? []);
+  const heldProfile = hold?.profile === 'full';
   return ctx.db.transaction(async (tx) => {
     // index: email_codes_email
     const codes =
@@ -327,14 +366,19 @@ async function deleteUnreferencedRows(
     // targets (D-407)
     const flags = await tx.execute<never>(
       sql`delete from moderation_flags
-          where (target_type = 'user' and target_id = ${userId}::uuid)
+          where (target_type = 'user' and target_id = ${userId}::uuid
+                 and (not ${heldProfile}::boolean
+                   or (field is not distinct from 'avatar' and resolved_at is null)))
              or (target_type = 'post'
-                 and target_id in (select id from posts where author_id = ${userId}::uuid))
+                 and target_id in (select id from posts where author_id = ${userId}::uuid
+                                   and id <> all(${heldPosts})))
              or (target_type = 'post_media'
                  and target_id in (select pm.id from post_media pm join posts p on p.id = pm.post_id
-                                   where p.author_id = ${userId}::uuid))
+                                   where p.author_id = ${userId}::uuid
+                                     and p.id <> all(${heldPosts})))
              or (target_type = 'comment'
-                 and target_id in (select id from comments where author_id = ${userId}::uuid))`,
+                 and target_id in (select id from comments where author_id = ${userId}::uuid
+                                   and id <> all(${heldComments})))`,
     );
     // index: messages_shared_user. Other people's messages that share the user's profile read as
     // removed; the members see it on their next read, so nothing is emitted.
@@ -438,15 +482,22 @@ async function deleteAccountKeys(ctx: JobContext, keys: readonly string[]): Prom
 }
 
 // Lists the prefix and deletes every key under it with deleteAccountKeys, one listed page at a
-// time. Refuses an empty prefix or one not ending in '/' before any call, so a bug can never empty
-// the bucket.
-async function deleteAccountPrefix(ctx: JobContext, prefix: string): Promise<number> {
+// time, but the keys `keep` names. Refuses an empty prefix or one not ending in '/' before any
+// call, so a bug can never empty the bucket.
+async function deleteAccountPrefix(
+  ctx: JobContext,
+  prefix: string,
+  keep: (key: string) => boolean = () => false,
+): Promise<number> {
   if (prefix === '' || !prefix.endsWith('/')) {
     throw new RangeError('unsafe prefix');
   }
   let deleted = 0;
   let page: string[] = [];
   for await (const item of listKeys(ctx.storage.media, prefix, ctx.signal)) {
+    if (keep(item.key)) {
+      continue;
+    }
     page.push(item.key);
     if (page.length >= MEDIA_DELETE_BATCH) {
       deleted += await deleteAccountKeys(ctx, page);
@@ -496,8 +547,14 @@ async function deletePersonObjects(
 }
 
 // Step 6: every object under the user's prefixes in `media`, and under each of their posts' two
-// prefixes. Objects an active legal hold names already left the bucket (D-281).
-async function deleteObjects(ctx: JobContext, userId: string): Promise<number> {
+// prefixes; a reported post keeps its media and loses its preview images, a reported profile
+// keeps its current avatar, and a child-safety report the originals a legal hold would copy. Objects
+// an active legal hold names already left the bucket (D-281).
+async function deleteObjects(
+  ctx: JobContext,
+  userId: string,
+  hold: ReportHold | null,
+): Promise<number> {
   const prefixes = [...userMediaPrefixes(userId)];
   // index: posts_author
   const owned = await ctx.db
@@ -508,9 +565,16 @@ async function deleteObjects(ctx: JobContext, userId: string): Promise<number> {
   for (const post of owned) {
     prefixes.push(...postMediaPrefixes(post.id));
   }
+  const kept = (hold?.postIds ?? []).map((postId) => postPrefix(postId));
+  if (hold !== null && hold.avatarPrefix !== null) {
+    kept.push(hold.avatarPrefix);
+  }
+  kept.push(...(hold?.uploadKeys ?? []));
   let objects = 0;
   for (const prefix of prefixes) {
-    objects += await deleteAccountPrefix(ctx, prefix);
+    objects += await deleteAccountPrefix(ctx, prefix, (key) =>
+      kept.some((start) => key.startsWith(start)),
+    );
   }
   return objects;
 }
@@ -520,8 +584,15 @@ async function deleteObjects(ctx: JobContext, userId: string): Promise<number> {
 // the other member's unfinished or blocked photo under their own `incoming/` prefix that no
 // retention rule finds once the messages cascade. The conversation ids
 // are read before any bucket call and before step 9's cascade; the uploads are marked in a short
-// transaction after the deletes, so a crash between leaves rows the retry finds again.
-async function deleteConversationObjects(ctx: JobContext, userId: string): Promise<number> {
+// transaction after the deletes, so a crash between leaves rows the retry finds again. The photos
+// of the messages a report keeps stay.
+async function deleteConversationObjects(
+  ctx: JobContext,
+  userId: string,
+  hold: ReportHold | null,
+): Promise<number> {
+  const kept = new Set(hold?.messageKeys ?? []);
+  const keptUploads = uuids(hold?.uploadIds ?? []);
   // index: conversation_members_user
   const memberships = await ctx.db.execute<{ conversation_id: string }>(
     sql`select conversation_id from conversation_members where user_id = ${userId}::uuid
@@ -534,7 +605,9 @@ async function deleteConversationObjects(ctx: JobContext, userId: string): Promi
   }
   let objects = 0;
   for (const conversationId of conversationIds) {
-    objects += await deleteAccountPrefix(ctx, conversationMediaPrefix(conversationId));
+    objects += await deleteAccountPrefix(ctx, conversationMediaPrefix(conversationId), (key) =>
+      kept.has(key),
+    );
   }
   // index: messages_thread
   const originals = await ctx.db.execute<{ id: string; key: string }>(
@@ -542,6 +615,7 @@ async function deleteConversationObjects(ctx: JobContext, userId: string): Promi
         from messages m join uploads u on u.id = m.upload_id
         where m.conversation_id = any(${sql.param(conversationIds)}::uuid[])
           and m.upload_id is not null and u.object_deleted_at is null
+          and u.id <> all(${keptUploads})
         order by u.id`,
     'objects',
   );
@@ -585,14 +659,33 @@ function isIdentityProvider(provider: string): provider is 'email' | 'apple' | '
   return provider === 'email' || provider === 'apple' || provider === 'google';
 }
 
-// Step 7: a suspended account leaves the keyed hashes of each sign-in identity and of its
-// email, so neither can sign up again; nothing is stored in clear.
+// Why the account's identity is banned; null when it is not. A suspension carries its reason, one
+// without is recorded as `other`. A legal hold suspends an active account for `legal`; it leaves a
+// `deleting` one to this job (D-407), so the hold itself bans here.
+async function banReasonOf(
+  ctx: JobContext,
+  userId: string,
+  user: DeletingUser,
+): Promise<string | null> {
+  if (user.suspendedAt !== null) {
+    return user.suspendedReason ?? 'other';
+  }
+  // index: legal_holds_user
+  const [hold] = await ctx.db
+    .select({ id: legalHolds.id })
+    .from(legalHolds)
+    .where(and(eq(legalHolds.userId, userId), eq(legalHolds.status, 'active')))
+    .limit(1);
+  return hold === undefined ? null : 'legal';
+}
+
+// Step 7: a suspended or legally held account leaves the keyed hashes of each sign-in identity and
+// of its email, so neither can sign up again; nothing is stored in clear.
 async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser): Promise<number> {
-  if (user.suspendedAt === null) {
+  const reason = await banReasonOf(ctx, userId, user);
+  if (reason === null) {
     return 0;
   }
-  // A suspension carries its reason; one without is recorded as `other`.
-  const reason = user.suspendedReason ?? 'other';
   // index: auth_identities_user
   const identities = await ctx.db
     .select({ provider: authIdentities.provider, subject: authIdentities.subject })
@@ -607,15 +700,15 @@ async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser
       identityHash: keyedHash(ctx.keys, {
         kind: 'subject',
         provider: identity.provider,
-        subject: identity.subject,
+        subject: plainIdentity(userId, identity.subject),
       }),
       kind: 'subject',
       reason,
     });
   }
-  if (user.email !== null) {
+  if (user.plainEmail !== null) {
     rows.push({
-      identityHash: keyedHash(ctx.keys, { kind: 'email', email: user.email }),
+      identityHash: keyedHash(ctx.keys, { kind: 'email', email: user.plainEmail }),
       kind: 'email',
       reason,
     });
@@ -660,15 +753,64 @@ async function sendConfirmation(ctx: JobContext, user: DeletingUser): Promise<vo
   }
 }
 
+type DeletionCounts = Record<string, number>;
+
+// Steps 3 and 9 with an open report: the counters, then everything but what the report keeps, and
+// the next run, in one transaction, so the held content always has a run that will delete it.
+async function finishWithHold(
+  ctx: JobContext,
+  userId: string,
+  requestedAt: Date | null,
+  hold: ReportHold,
+  counts: DeletionCounts,
+): Promise<void> {
+  const now = ctx.now();
+  const startAfter = Math.max(
+    1,
+    Math.min(REPORT_HOLD_CHECK_SECONDS, holdSecondsLeft(requestedAt, now)),
+  );
+  const counted = await ctx.db.transaction(async (tx) => {
+    // Before lowerCounters, which locks other people's posts.
+    await lockHoldReports(tx, hold);
+    const lowered = await lowerCounters(tx, userId);
+    if (!(await deleteAllButHold(tx, userId, hold, now))) {
+      return null;
+    }
+    await enqueueNextRun(ctx, tx, { userId, skipDeferral: false }, startAfter);
+    return lowered;
+  });
+  if (counted === null) {
+    ctx.log.info('account.delete.skipped', { reason: 'gone' });
+    return;
+  }
+  ctx.log.info('account.delete.held', {
+    reason: 'open_report',
+    ...counts,
+    likesCounted: counted.likes,
+    commentsCounted: counted.comments,
+    repostsCounted: counted.reposts,
+    heldPosts: hold.postIds.length,
+    heldComments: hold.commentIds.length,
+    heldDeclarations: hold.declarationIds.length,
+    heldMessages: hold.messageIds.length,
+    heldProfiles: hold.profile === 'full' ? 1 : 0,
+    heldIdentities: hold.identity ? 1 : 0,
+  });
+}
+
 /**
  * J-account.delete: deletes a user marked `deleting` so that no row and no object of theirs is
- * left (L-account-deletion). Revokes Apple refresh tokens first, waits a day at a time (at most 30
- * days from the request) while a report on the user, their content or a conversation they are in
- * is open, deletes the rows no foreign key reaches and the user's objects with every photo of their
- * conversations, reserves the handle and, for a suspended account, bans its identities, writes
- * the replay entry, sends the confirmation, and last lowers other people's counters and deletes
- * the user in one transaction, so a failure anywhere leaves a `deleting` account the retry
- * finishes. Logs counts only, never an id, address or handle.
+ * left (L-account-deletion). Revokes Apple refresh tokens first, deletes the rows no foreign key
+ * reaches and the user's objects with every photo of their conversations, reserves the handle and,
+ * for a suspended account, bans its identities, writes the replay entry, sends the confirmation,
+ * and last lowers other people's counters and deletes the user in one transaction, so a failure
+ * anywhere leaves a `deleting` account the retry finishes.
+ *
+ * While a report about the user's content is open, that content alone stays, under a user row that
+ * holds nothing else (D-407), but the identity a child-safety report needs (D-1079): the same steps
+ * run around it, and the job runs again every hour until the report is decided or the request is 30
+ * days old. Logs counts only, never an id, address or
+ * handle.
  */
 export const accountDelete: JobDefinition<'account.delete'> = {
   name: 'account.delete',
@@ -682,28 +824,30 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     }
     await checkpoint(ctx);
 
-    const apple = await revokeApple(ctx, userId);
-    await checkpoint(ctx);
-
-    // An under-13 account skips the wait (D-492).
-    if (!skipDeferral && (await hasOpenReport(ctx, userId, user.deletionRequestedAt))) {
-      await ctx.enqueue(
-        'account.delete',
-        { userId, skipDeferral: false },
-        { startAfter: DELETION_DEFER_SECONDS },
+    // The wait ends with the hold's job, which is retried twice and then fails for good.
+    if (await legalHoldRunning(ctx, userId)) {
+      await ctx.db.transaction((tx) =>
+        enqueueNextRun(ctx, tx, { userId, skipDeferral }, LEGAL_HOLD_WAIT_SECONDS),
       );
-      ctx.log.info('account.delete.deferred', { reason: 'open_report' });
+      ctx.log.info('account.delete.waiting', { reason: 'legal_hold' });
       return;
     }
 
-    const rows = await deleteUnreferencedRows(ctx, userId, user.email);
+    const apple = await revokeApple(ctx, userId);
+    await checkpoint(ctx);
+
+    // An under-13 account keeps nothing (D-492).
+    const hold = skipDeferral ? null : await reportHoldOf(ctx, userId, user.deletionRequestedAt);
+    const emptied = await alreadyEmptied(ctx, userId);
+
+    const rows = await deleteUnreferencedRows(ctx, userId, user.email, hold);
     await checkpoint(ctx);
 
     const profile = await clearClaimedProfile(ctx, userId);
     await checkpoint(ctx);
 
-    const objects = await deleteObjects(ctx, userId);
-    const conversationObjectsDeleted = await deleteConversationObjects(ctx, userId);
+    const objects = await deleteObjects(ctx, userId, hold);
+    const conversationObjectsDeleted = await deleteConversationObjects(ctx, userId, hold);
     const personObjectsDeleted = await deletePersonObjects(ctx, profile);
     await checkpoint(ctx);
 
@@ -711,24 +855,21 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     const banned = await banIdentities(ctx, userId, user);
     await checkpoint(ctx);
 
-    // INV-50: `at` is the job's creation time, so a retry writes the same key and bytes.
-    await writeReplayEntry(ctx.storage.backups, 'replay/deletions', ctx.job.id, {
-      v: 1,
-      kind: 'account_deleted',
-      userHash: keyedHash(ctx.keys, { kind: 'user', userId }),
-      at: ctx.job.createdOn.toISOString(),
-    });
+    // INV-50: `at` is the job's creation time, so a retry writes the same key and bytes. The run
+    // that empties the account writes an entry, and so does the one that deletes what was held,
+    // for a backup made between them; the checks between write none.
+    if (hold === null || !emptied) {
+      await writeReplayEntry(ctx.storage.backups, 'replay/deletions', ctx.job.id, {
+        v: 1,
+        kind: 'account_deleted',
+        userHash: keyedHash(ctx.keys, { kind: 'user', userId }),
+        at: ctx.job.createdOn.toISOString(),
+      });
+    }
     await sendConfirmation(ctx, user);
     await checkpoint(ctx);
 
-    // Step 3 runs before the cascades of step 9, in their transaction.
-    const counted = await ctx.db.transaction(async (tx) => {
-      const lowered = await lowerCounters(tx, userId);
-      await tx.delete(users).where(eq(users.id, userId));
-      return lowered;
-    });
-
-    ctx.log.info('account.deleted', {
+    const counts: DeletionCounts = {
       appleRevoked: apple.appleRevoked,
       appleNotPossible: apple.appleNotPossible,
       emailCodes: rows.emailCodes,
@@ -748,6 +889,21 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       personObjectsDeleted,
       handleReserved,
       banned,
+    };
+    if (hold !== null) {
+      await finishWithHold(ctx, userId, user.deletionRequestedAt, hold, counts);
+      return;
+    }
+
+    // Step 3 runs before the cascades of step 9, in their transaction.
+    const counted = await ctx.db.transaction(async (tx) => {
+      const lowered = await lowerCounters(tx, userId);
+      await tx.delete(users).where(eq(users.id, userId));
+      return lowered;
+    });
+
+    ctx.log.info('account.deleted', {
+      ...counts,
       likesCounted: counted.likes,
       commentsCounted: counted.comments,
       repostsCounted: counted.reposts,

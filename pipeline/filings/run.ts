@@ -101,6 +101,8 @@ export type FilingsRunOptions = {
   readonly openStates?: ReadonlySet<string>;
   /** BUNDLE_SCHEMA_REVISION; only tests set it. */
   readonly writerRevision?: number;
+  /** The folder a published bundle's promotion artifact is written to; default none. */
+  readonly artifactDir?: string | null;
   /**
    * The sources the pipeline may never fetch (`localOnlySources`, D-1005): a `disallowed` outcome
    * of one is left for local collection and does not fail the run. None when not given.
@@ -1154,6 +1156,7 @@ export async function publishSources(
   ctx: RunContext,
   toPublish: readonly ReadSource[],
   writerRevision: number,
+  artifactDir: string | null = null,
 ): Promise<Publication> {
   if (toPublish.length === 0) {
     return { status: 'none' };
@@ -1174,7 +1177,7 @@ export async function publishSources(
       ...(read.national ? { national: true } : {}),
     })),
   );
-  return publishFilingsBundle(ctx, sources, { writerRevision });
+  return publishFilingsBundle(ctx, sources, { writerRevision, artifactDir });
 }
 
 /** The in-process publication of a run by hand: every attempted source changed since its last publication. */
@@ -1187,7 +1190,12 @@ async function publish(
   if (unreadable) {
     return { status: 'unreadable' };
   }
-  return publishSources(ctx, toPublish, opts.writerRevision ?? BUNDLE_SCHEMA_REVISION);
+  return publishSources(
+    ctx,
+    toPublish,
+    opts.writerRevision ?? BUNDLE_SCHEMA_REVISION,
+    opts.artifactDir ?? null,
+  );
 }
 
 /**

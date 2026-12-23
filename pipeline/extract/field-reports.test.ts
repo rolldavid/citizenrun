@@ -1,4 +1,7 @@
-import { gunzipSync } from 'node:zlib';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { Logger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -40,6 +43,7 @@ import type { FixtureAnswer, RecordingFetcher } from './__fixtures__/field-repor
 import {
   FIELD_REPORT_STATE_KEY,
   FieldReportStateError,
+  FieldReportsFromError,
   SHARED_HOSTING_DOMAINS,
   afterFetch,
   decideHost,
@@ -75,7 +79,7 @@ async function world(
 
 async function run(
   w: World,
-  opts: { now?: Date; log?: Logger; dryRun?: boolean } = {},
+  opts: { now?: Date; log?: Logger; dryRun?: boolean; fromDir?: string } = {},
 ): Promise<Awaited<ReturnType<typeof runFieldReports>>> {
   const ctx = fixtureContext({
     bucket: w.bucket,
@@ -83,7 +87,7 @@ async function run(
     now: opts.now ?? FIXTURE_NOW,
     log: opts.log ?? quietLog(),
   });
-  return runFieldReports(ctx, { dryRun: opts.dryRun ?? false });
+  return runFieldReports(ctx, { dryRun: opts.dryRun ?? false, fromDir: opts.fromDir ?? null });
 }
 
 async function stateOf(w: World): Promise<FieldReportState> {
@@ -854,6 +858,38 @@ describe('exports, the state file and privacy', () => {
     const second = await run(w, { now: new Date(FIXTURE_NOW.getTime() + HOUR) });
     expect(second).toMatchObject({ exportsRead: 0, newReports: 0 });
     expect((await stateOf(w)).exports_read).toEqual([key]);
+  });
+
+  it('a pulled folder is read after the home exports, and an unreadable or invalid file stops nothing', async () => {
+    const w = await world();
+    const homeKey = await report(w, [exportRow(1, { source_url: null })]);
+    const dir = await mkdtemp(join(tmpdir(), 'field-reports-from-'));
+    const put = async (path: string, bytes: Uint8Array | string) => {
+      await mkdir(dirname(join(dir, path)), { recursive: true });
+      await writeFile(join(dir, path), bytes);
+    };
+    try {
+      await put('pull.json', '{"format":"some-other-format"}');
+      await expect(run(w, { fromDir: dir })).rejects.toBeInstanceOf(FieldReportsFromError);
+      await put('pull.json', '{"format":"citizenrun-field-reports-pull"}');
+      // Report 1 is the home's; the second line is not a row.
+      const rows = [exportRow(1), 'not json at all', exportRow(2, { source_url: null })];
+      const pulled = `field-reports/${EXPORT_DATE}/pulled-1.ndjson.gz`;
+      const broken = `field-reports/${EXPORT_DATE}/pulled-0.ndjson.gz`;
+      await put(
+        pulled,
+        gzipSync(rows.map((r) => (typeof r === 'string' ? r : JSON.stringify(r))).join('\n')),
+      );
+      await put(broken, 'not gzip');
+      await put(`field-reports/${EXPORT_DATE}/notes.txt`, 'not an export');
+      const result = await run(w, { fromDir: dir });
+      expect(result).toMatchObject({ exportsRead: 3, invalidRows: 1, newReports: 2 });
+      expect((await recordOf(w, 1)).export_key).toBe(homeKey);
+      expect((await recordOf(w, 2)).export_key).toBe(pulled);
+      expect((await stateOf(w)).exports_read).toEqual([homeKey, broken, pulled]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('a hostile export row is rejected whole', async () => {

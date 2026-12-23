@@ -20,6 +20,10 @@ export type RankedStateCursor = {
   take: number;
 };
 
+// A floor on the index value is lowered by this share, so that no rounding of the key's float8 can
+// leave out a row whose key would equal it.
+const FLOOR_SLACK = '0.999999999';
+
 export type RankedRound = {
   /** Rows read this round that pass every filter; key: exact Opportunity, overall or Impact (float8). */
   rows: { id: string; key: number }[];
@@ -65,9 +69,14 @@ function keyOf(sort: RankedSort, viewerId: string): SQL {
   }
 }
 
-function filtersOf(filters: OfficeListFilters, todayPagoPago: string, viewerId: string): SQL {
+/** The filters over `o`, `t` and `j`; null when the list has none. */
+function filtersOf(
+  filters: OfficeListFilters,
+  todayPagoPago: string,
+  viewerId: string,
+): SQL | null {
   const parts = officeListFilterSql(filters, todayPagoPago, personalImpactSql(viewerId, 'o'));
-  return parts.length === 0 ? sql`true` : sql.join(parts, sql` and `);
+  return parts.length === 0 ? null : sql.join(parts, sql` and `);
 }
 
 type RoundDbRow = {
@@ -81,7 +90,11 @@ type RoundDbRow = {
   last_bound_value: number | null;
 };
 
-/** One round of the bound scan in one statement: each state's next `take` rows in index order, scored and filtered. */
+/**
+ * One round of the bound scan in one statement: each state's next `take` rows in index order, scored
+ * and filtered. With `minKey` the rows that cannot reach that key (100 × the index value is below it)
+ * are not read, so a state that reads fewer than `take` has nothing left that could.
+ */
 export async function rankedScanRound(
   db: Db | Tx,
   input: {
@@ -90,6 +103,8 @@ export async function rankedScanRound(
     states: readonly RankedStateCursor[];
     filters: OfficeListFilters;
     todayPagoPago: string;
+    /** The smallest key still of use to the caller; null or absent reads every row. */
+    minKey?: number | null;
   },
 ): Promise<RankedRound> {
   if (input.states.length === 0) {
@@ -102,6 +117,25 @@ export async function rankedScanRound(
   const afterBounds = input.states.map((s) => s.afterBound ?? FIRST_BOUND);
   const afterIds = input.states.map((s) => s.afterId ?? FIRST_ID);
   const takes = input.states.map((s) => s.take);
+  const minKey = input.minKey ?? null;
+  const floor =
+    minKey === null
+      ? sql``
+      : sql`and ${bound} >= ${String(minKey)}::numeric / 100 * ${sql.raw(FLOOR_SLACK)}`;
+  const key = sql`(${keyOf(input.sort, input.viewerId)})::float8`;
+  const filters = filtersOf(input.filters, input.todayPagoPago, input.viewerId);
+  // With no filter every row read passes and is scored where it is read; the offices, their types and
+  // their jurisdictions are joined only for a filter.
+  const readKey = filters === null ? sql`, ${key} as key` : sql``;
+  const pass =
+    filters === null
+      ? sql`select rd.id, rd.key from rd`
+      : sql`select rd.id, ${key} as key
+          from rd
+          join offices o on o.id = rd.id
+          join office_types t on t.id = o.office_type_id
+          join jurisdictions j on j.id = o.jurisdiction_id
+          where ${filters}`;
   // index: offices_state_rank (opportunity), offices_state_overall (overall), offices_state_spt
   // (impact); offices_pkey, office_types_pkey, jurisdictions_pkey, office_issues_pkey, user_issues_pkey
   const rows = await db.execute<RoundDbRow>(
@@ -113,12 +147,13 @@ export async function rankedScanRound(
           select r.*
           from st
           cross join lateral (
-            select o.id, o.state, ${bound} as bound
+            select o.id, o.state, ${bound} as bound${readKey}
             from offices o
             where o.state = st.state and o.retired_at is null and not o.placeholder
               and ${bound} is not null
               and ${bound} <= st.after_bound
               and (${bound} < st.after_bound or o.id > st.after_id)
+              ${floor}
             order by ${bound} desc nulls last, o.id
             limit st.take
           ) r
@@ -130,12 +165,7 @@ export async function rankedScanRound(
         ),
         counts as (select state, count(*)::int as read from rd group by state),
         pass as (
-          select rd.id, (${keyOf(input.sort, input.viewerId)})::float8 as key
-          from rd
-          join offices o on o.id = rd.id
-          join office_types t on t.id = o.office_type_id
-          join jurisdictions j on j.id = o.jurisdiction_id
-          where ${filtersOf(input.filters, input.todayPagoPago, input.viewerId)}
+          ${pass}
         )
         select 'row' as kind, id, key, null::text as state, null::int as read,
                null::text as last_bound, null::uuid as last_id, null::float8 as last_bound_value
@@ -198,7 +228,7 @@ export async function rankedNullRows(
           where o.state = st.state and o.retired_at is null and not o.placeholder
             and ${bound} is null
             and ${after}
-            and ${filtersOf(input.filters, input.todayPagoPago, input.viewerId)}
+            and ${filtersOf(input.filters, input.todayPagoPago, input.viewerId) ?? sql`true`}
           order by ${bound} desc nulls last, o.id
           limit ${input.take}
         ) x

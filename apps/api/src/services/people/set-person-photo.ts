@@ -19,12 +19,13 @@ export async function setPersonPhoto(
   input: { viewerId: string; personId: string; uploadKey: string; now: Date },
 ): Promise<PersonDetail> {
   const { viewerId, now } = input;
+  const flags = await flagsOf(deps).readAhead();
   const personId = await deps.db.transaction(async (tx) => {
     const person = await personRowOf(tx, input.personId, { lock: true });
     if (person.claimedBy !== viewerId) {
       throw new ApiError('forbidden');
     }
-    if (!(await candidateToolsOn(flagsOf(deps), await personToolsState(tx, person.id)))) {
+    if (!(await candidateToolsOn(flags, await personToolsState(tx, person.id)))) {
       throw new ApiError('candidate_tools_off');
     }
     // Not the viewer's, another purpose or kind, consumed, or its object gone: 422 (D-248, D-472).
