@@ -279,8 +279,27 @@ export const STATES = {
     status: 'loading',
     testID: 'gallery.media-grid-photos-loading',
   },
+  // Explore's grid under a pointer: each cell draws its inner outline. PREVIEW holds the state.
+  hover: {
+    columns: 2,
+    gap: 'pip',
+    cells: sixCells('gallery.media-grid-hover'),
+    status: 'ready',
+    testID: 'gallery.media-grid-hover',
+  },
+  // Explore's grid held down: each cell's content moves as a press moves it. PREVIEW holds the state.
+  pressed: {
+    columns: 2,
+    gap: 'pip',
+    cells: sixCells('gallery.media-grid-pressed'),
+    status: 'ready',
+    testID: 'gallery.media-grid-pressed',
+  },
 } as const satisfies Readonly<Record<string, MediaGridProps>>;
 
-export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
+export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {
+  hover: { hovered: true },
+  pressed: { pressed: true },
+};
 
 export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};
