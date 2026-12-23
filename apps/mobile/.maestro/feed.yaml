@@ -2,6 +2,9 @@ appId: ${APP_ID}
 tags:
   - m06
   - feed
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true

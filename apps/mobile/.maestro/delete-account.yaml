@@ -5,6 +5,9 @@ appId: ${APP_ID}
 tags:
   - m01
   - delete-account
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - runFlow: signup.yaml
 - openLink: ${APP_SCHEME}://settings/delete-account

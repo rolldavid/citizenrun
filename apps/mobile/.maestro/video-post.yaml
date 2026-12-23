@@ -7,6 +7,9 @@ appId: ${APP_ID}
 tags:
   - m05
   - video-post
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -49,8 +52,10 @@ tags:
     visible:
       id: 'post.submit'
     timeout: 30000
+# The upload row is on screen for a few seconds, so the tap does not wait for the screen to rest.
 - tapOn:
     id: 'post.submit'
+    waitToSettleTimeoutMs: 200
 # Home, at once: the phone compresses the clip and sends it under the upload row.
 - extendedWaitUntil:
     visible:

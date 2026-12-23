@@ -7,6 +7,9 @@ appId: ${APP_ID}
 tags:
   - m07
   - message
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/message-setup.js

@@ -7,6 +7,9 @@ appId: ${APP_ID}
 tags:
   - m07
   - repost
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - runScript: scripts/clear-sign-in-limits.js
 - runScript: scripts/repost-reset.js
@@ -37,6 +40,8 @@ tags:
 - tapOn:
     id: 'post.repost-note'
 - inputText: A line from the phone.
+# The dialog does not move for the keyboard, which covers its buttons on a small screen.
+- hideKeyboard
 - tapOn:
     id: 'post.repost-confirm'
 # The dialog closes once the repost is stored.
@@ -54,6 +59,11 @@ tags:
 - launchApp:
     stopApp: true
     clearState: false
+# A link opened before the app has started is lost, so Home shows first.
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-home'
+    timeout: 30000
 - openLink: ${APP_SCHEME}://p/${output.repost.postId}
 - tapOn:
     text: 'Open'

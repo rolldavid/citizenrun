@@ -7,6 +7,9 @@ appId: ${APP_ID}
 tags:
   - m05
   - photo-post
+# Android ends a stopped app's task a second later, and with it an app started again by then.
+onFlowComplete:
+  - stopApp
 ---
 - launchApp:
     clearState: true
@@ -74,17 +77,17 @@ tags:
 - assertVisible:
     id: 'post.tag-office-chosen-.*'
 - hideKeyboard
-# The sheet is closed by drawing it down by its grabber.
-- swipe:
-    from:
-      id: 'post.tag-sheet-grabber'
-    direction: DOWN
+# The sheet is closed by its grabber, a button: the sheet does not follow a drag yet.
+- tapOn:
+    id: 'post.tag-sheet-grabber'
 - extendedWaitUntil:
     notVisible:
       id: 'post.tag-sheet'
     timeout: 15000
+# The post is processed within seconds, so the tap does not wait for the screen to rest.
 - tapOn:
     id: 'post.submit'
+    waitToSettleTimeoutMs: 200
 # Home, at once: the post is sent, then processed.
 - extendedWaitUntil:
     visible:
