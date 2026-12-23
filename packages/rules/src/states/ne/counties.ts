@@ -294,6 +294,7 @@ function writeInDue(election: IsoDate, holidays: StateHolidays): IsoDate {
 }
 
 type TrackFields = Pick<TrackOut, 'track' | 'opensOn' | 'closesOn' | 'petitionDue' | 'fee'> & {
+  readonly signatures?: TrackOut['signatures'];
   readonly withdrawalDeadline?: Computed<IsoDate> | null;
 };
 
@@ -302,7 +303,7 @@ function track(fields: TrackFields): TrackOut {
     ...fields,
     closesTime: computed('17:00', FIVE_PM),
     petitionOpens: null,
-    signatures: null,
+    signatures: fields.signatures ?? null,
     alternatives: [],
     whereToFile: computed('the election commissioner or county clerk', WHERE_TO_FILE),
     withdrawalDeadline: fields.withdrawalDeadline ?? null,
@@ -318,6 +319,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesOn: computed(writeInDue(contest.date, holidays), WRITE_IN_DUE),
     petitionDue: null,
     fee: computed(PERCENT_FEE, WRITE_IN_FEE),
+    signatures: computed({ kind: 'none' } as const, WRITE_IN_DUE),
   });
 }
 
@@ -339,6 +341,7 @@ function filingTracks(
         closesOn: computed(rolledDay(year, 2, 15, holidays), INCUMBENT_PERIOD),
         petitionDue: null,
         fee: computed(PERCENT_FEE, FEE),
+        signatures: computed({ kind: 'none' } as const, INCUMBENT_PERIOD),
         withdrawalDeadline: decline,
       }),
       track({
@@ -347,6 +350,7 @@ function filingTracks(
         closesOn: computed(rolledDay(year, 3, 1, holidays), OTHERS_PERIOD),
         petitionDue: null,
         fee: computed(PERCENT_FEE, FEE),
+        signatures: computed({ kind: 'none' } as const, OTHERS_PERIOD),
         withdrawalDeadline: decline,
       }),
       writeInTrack(contest, holidays),

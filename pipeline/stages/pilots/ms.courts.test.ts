@@ -649,12 +649,24 @@ describe('Mississippi statute pass, court', () => {
     const circuit = powerRows('state:MS', CIRCUIT_FIRST_TITLE);
     expect(circuit.map((p) => p.power_id)).not.toContain('housing-court');
     expect(circuit.every((p) => p.quote !== null)).toBe(true);
-    // The Court of Appeals' entries give none, and their type has no national default.
+    // The Court of Appeals carries Miss. Code Ann. § 9-4-3(1)'s appellate-disposition power, and
+    // its type has no national default.
     expect(defaults.get('state-appellate-judge')).toBeUndefined();
-    expect(entry('court-of-appeals-judge-district-1').powers).toEqual([]);
     expect(
-      powerRows('state:MS', 'Judge of the Court of Appeals of Mississippi, First District'),
-    ).toEqual([]);
+      entry('court-of-appeals-judge-district-1').powers.map((p) => [p.power, p.relevance]),
+    ).toEqual([['bail-and-sentencing', 2]]);
+    expect(
+      powerRows('state:MS', 'Judge of the Court of Appeals of Mississippi, First District').map(
+        (p) => [p.power_id, p.relevance, p.source_url, p.quote !== null],
+      ),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'https://billstatus.ls.state.ms.us/documents/2013/html/HB/0700-0799/HB0788IN.htm',
+        true,
+      ],
+    ]);
   });
 
   it('trial courts sit on their county unions', () => {

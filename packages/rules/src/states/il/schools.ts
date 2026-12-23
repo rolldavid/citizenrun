@@ -151,12 +151,15 @@ function collegeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
       : nonpartisanBase;
   return [
     nonpartisan,
-    track(
-      'write_in',
-      null,
-      computed(businessDay(daysBefore(contest.date, 61), holidays), WRITE_IN_ELECTION),
-      computed('the election authority', WRITE_IN_WHERE),
-    ),
+    {
+      ...track(
+        'write_in',
+        null,
+        computed(businessDay(daysBefore(contest.date, 61), holidays), WRITE_IN_ELECTION),
+        computed('the election authority', WRITE_IN_WHERE),
+      ),
+      signatures: computed({ kind: 'none' }, WRITE_IN_ELECTION),
+    },
   ];
 }
 

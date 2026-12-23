@@ -180,7 +180,7 @@ function boardTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: computed({ kind: 'fixed', cents: FEE_CENTS }, FILING_FEE),
-      signatures: null,
+      signatures: computed<SignatureRule>({ kind: 'none' }, FILING_PERIOD),
       alternatives: [
         {
           kind: 'petition_in_lieu_of_fee',

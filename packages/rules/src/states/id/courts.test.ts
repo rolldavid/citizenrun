@@ -239,9 +239,10 @@ describe('Idaho courts part', () => {
     );
     expect(districtTrack?.whereToFile?.value).toBe('the Secretary of State');
     expect(districtTrack?.signatures?.value).toEqual({ kind: 'none' });
-    // The court of appeals' fee is not stated in the sections read.
+    // Court of appeals judges are elected in the same method and manner as Supreme Court justices (1-2404(4)(f)).
     const [appealsTrack] = rules.filingTracks({ office: appeals, contest: at });
-    expect([appealsTrack?.fee, appealsTrack?.alternatives]).toEqual([null, []]);
+    expect(appealsTrack?.fee?.value).toEqual({ kind: 'fixed', cents: 30_000 });
+    expect(appealsTrack?.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 1000 });
   });
 
   it('the 2026 declaration window', () => {

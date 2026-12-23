@@ -172,7 +172,7 @@ function nonpartisanTracks(contestRef: ContestRef, holidays: StateHolidays): rea
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN_CLOSES),
     alternatives: [],
     whereToFile: computed('the county elections officer', WRITE_IN_WHERE),
     withdrawalDeadline: null,

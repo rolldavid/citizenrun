@@ -187,7 +187,12 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
           quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
           citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2900-2999/SB2913IN.htm'
+            quote: 'The clerk of the board of supervisors, as county auditor, is authorized and required to examine the accounts, dockets and records of clerks, sheriffs and other officers of his county, to ascertain if any money payable into the county treasury is properly chargeable to them, and he shall charge them with such money.'
+            citation: 'Miss. Code Ann. § 19-17-17; Miss. Const. art. VI, § 170'
         pay: null
         pay_range: null
         benefits: null
@@ -783,7 +788,12 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
           quote: "Assessments made pursuant to subsection (1)(e) and (f) of Section 23-15-297, shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
           citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
+        powers:
+          - power: jail-and-patrol
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1200-1299/HB1270IN.htm'
+            quote: 'It shall be the duty of every constable to keep and preserve the peace within his county, by faithfully aiding and assisting in executing the criminal laws of the state; to give information, without delay, to some justice court judge or other proper officer, of all riots, routs and unlawful assemblies, and of every violation of the penal laws which may come to his knowledge in any manner whatsoever; to execute and return all process, civil and criminal, lawfully directed to him, according to the command thereof'
+            citation: 'Miss. Code Ann. § 19-19-5(1)'
         pay: null
         pay_range: null
         benefits: null

@@ -452,6 +452,7 @@ function writeIn(ctx: FilingContext): TrackOut {
         ? computed(daysBefore(ctx.contest.date, 150), rule.citation)
         : null,
     closesTime: computed('17:00', rule.citation),
+    signatures: computed({ kind: 'none' }, rule.citation),
     whereToFile: destination(ctx.office, '16-312(C)'),
   };
 }

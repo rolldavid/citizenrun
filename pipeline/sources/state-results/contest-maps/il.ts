@@ -1,0 +1,707 @@
+// Illinois results contest map: federal, statewide constitutional offices, General Assembly,
+// Supreme Court & Appellate Court (1st-5th Districts, election & retention), Circuit Courts
+// (Cook County, numbered circuits, resident circuit judges), Cook County charter offices & Board
+// of Review, county row officers, municipal & township offices, school & community college boards,
+// and special districts matched against data/templates/il/*.yaml.
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { normaliseOfficeText } from '../../../filings/filing-key.ts';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { senateSeatOfYear } from './senate.ts';
+
+const STATE_KEY = 'state:IL';
+const STATE_FIPS = '17';
+
+export type IlResultsContestRule = {
+  readonly id: string;
+  readonly test: RegExp;
+  readonly resolve: (
+    m: RegExpExecArray,
+    row: AllowedFilingRow,
+    parse: ParseContext,
+  ) => string | null;
+};
+
+const ORDINAL_TO_NUM: Readonly<Record<string, number>> = {
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+  eighth: 8,
+  ninth: 9,
+  tenth: 10,
+  eleventh: 11,
+  twelfth: 12,
+  thirteenth: 13,
+  fourteenth: 14,
+  fifteenth: 15,
+  sixteenth: 16,
+  seventeenth: 17,
+  eighteenth: 18,
+  nineteenth: 19,
+  twentieth: 20,
+  'twenty-first': 21,
+  'twenty first': 21,
+  'twenty-second': 22,
+  'twenty second': 22,
+  'twenty-third': 23,
+  'twenty third': 23,
+  'twenty-fourth': 24,
+  'twenty fourth': 24,
+};
+
+const NUM_TO_ORDINAL: Readonly<Record<number, string>> = {
+  1: 'first',
+  2: 'second',
+  3: 'third',
+  4: 'fourth',
+  5: 'fifth',
+  6: 'sixth',
+  7: 'seventh',
+  8: 'eighth',
+  9: 'ninth',
+  10: 'tenth',
+  11: 'eleventh',
+  12: 'twelfth',
+  13: 'thirteenth',
+  14: 'fourteenth',
+  15: 'fifteenth',
+  16: 'sixteenth',
+  17: 'seventeenth',
+  18: 'eighteenth',
+  19: 'nineteenth',
+  20: 'twentieth',
+  21: 'twenty-first',
+  22: 'twenty-second',
+  23: 'twenty-third',
+  24: 'twenty-fourth',
+};
+
+const REJECT_PATTERN =
+  /\b(?:(?:us|u\.s\.|united states) president|president(?:ial)? (?:and|&|\/) vice president|president of the united states|presidential electors?|vice president|electors?|constitutional amendment|advisory question|referendum|proposition|ballot (?:measure|question)|precinct committeeperson|committeem[ae]n|ward committeeperson|township committeeperson|delegate to the)\b|^president$/u;
+
+const PARTY_PREFIX =
+  /^(?:(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?(?: primary)?(?:\s*[-:]\s*|\s+))+/u;
+const PARTY_TAIL =
+  /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic|republican|libertarian|green|nonpartisan|dem|rep|lib)(?: party)?|\s*\((?:democratic|republican|libertarian|green|dem|rep|d|r|l|np)\))+$/u;
+const SPECIAL_TAIL =
+  /(?:\s*(?:-|\u2013|\u2014|\()?\s*(?:unexpired (?:\d+[- ]year )?term|special(?: election)?|to fill (?:a )?vacancy|full term|\d+[- ]year term)\)?)+$/u;
+
+function cleanHeading(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/\bu\.?\s*s\.?\s+/gu, 'us ')
+    .replace(/,\s*/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(PARTY_PREFIX, '')
+    .replace(PARTY_TAIL, '')
+    .replace(SPECIAL_TAIL, '')
+    .replace(PARTY_TAIL, '')
+    .replace(/\s+(?:-|\u2013|\u2014)\s+/gu, ' ')
+    .trim();
+}
+
+function rx(source: string): RegExp {
+  return new RegExp(`^${source}$`, 'u');
+}
+
+function pickOne(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const real = offices.filter((office) => !office.placeholder);
+  const [only] = real;
+  if (real.length === 1 && only !== undefined) return only.slug;
+  const dated = real.filter((office) =>
+    parse.elections.some(
+      (election) => election.officeSlug === office.slug && election.date === row.election_date,
+    ),
+  );
+  const [first] = dated;
+  return dated.length === 1 && first !== undefined ? first.slug : null;
+}
+
+function parseOrdOrNum(raw: string): number | null {
+  const trimmed = raw.trim().toLowerCase();
+  if (trimmed === '') return null;
+  if (trimmed in ORDINAL_TO_NUM) return ORDINAL_TO_NUM[trimmed] ?? null;
+  const n = Number(trimmed);
+  return Number.isSafeInteger(n) && n >= 1 ? n : null;
+}
+
+function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): number | null {
+  const fromTitle = m.groups?.[name] ?? '';
+  if (fromTitle !== '') {
+    const parsed = parseOrdOrNum(fromTitle);
+    if (parsed !== null) return parsed;
+  }
+  if (row.district_text === null) return null;
+  const norm = normaliseOfficeText(row.district_text);
+  const parsed =
+    /^(?:(?:congressional |senate |representative |house |judicial |appellate |board of review |county board |ward |council )?(?:district|dist|circuit|ward) )?0*(\d{1,3})(?:st|nd|rd|th)?$/u.exec(
+      norm,
+    )?.[1];
+  if (parsed === undefined) return null;
+  const n = Number(parsed);
+  return Number.isSafeInteger(n) && n >= 1 ? n : null;
+}
+
+function statewideByTitle(officeTypeId: string, title: string) {
+  return (_m: RegExpExecArray, row: AllowedFilingRow, parse: ParseContext): string | null =>
+    pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === STATE_KEY &&
+          office.officeTypeId === officeTypeId &&
+          normaliseOfficeText(office.title) === title,
+      ),
+      row,
+      parse,
+    );
+}
+
+function tigerSeat(
+  officeTypeId: string,
+  layer: 'cd' | 'sldu' | 'sldl',
+  width: 2 | 3,
+  maxDistrict: number,
+) {
+  return (m: RegExpExecArray, row: AllowedFilingRow, parse: ParseContext): string | null => {
+    const n = readNumber(m, row);
+    if (n === null || n < 1 || n > maxDistrict) return null;
+    const key = `tiger:${layer}:${STATE_FIPS}${String(n).padStart(width, '0')}`;
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === STATE_KEY &&
+          office.officeTypeId === officeTypeId &&
+          office.districtKey === key,
+      ),
+      row,
+      parse,
+    );
+  };
+}
+
+function countyBase(name: string): string {
+  const norm = normaliseOfficeText(name)
+    .replace(/\s+county$/u, '')
+    .trim();
+  return norm === 'county' ? '' : norm;
+}
+
+function ilCounty(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const fromNamed = countyBase(named);
+  const wanted = fromNamed !== '' ? fromNamed : countyBase(row.jurisdiction_text ?? '');
+  if (wanted === '') return null;
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'county' && countyBase(unit.name) === wanted,
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function ilCity(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const norm = normaliseOfficeText(raw)
+    .replace(/^(?:city|village|town) of /u, '')
+    .replace(/ (?:city|village|town)$/u, '')
+    .trim();
+  if (norm === '') return null;
+  const names = new Set([norm, `${norm} city`, `${norm} village`, `${norm} town`]);
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function ilTownship(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const norm = normaliseOfficeText(raw)
+    .replace(/ township$/u, '')
+    .trim();
+  if (norm === '') return null;
+  const names = new Set([norm, `${norm} township`]);
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'township' && names.has(normaliseOfficeText(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function ilSchoolDistrict(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const clean = (raw: string) =>
+    normaliseOfficeText(raw)
+      .replace(/ (?:board of education|board of trustees|school board)$/u, '')
+      .trim();
+  const wanted = clean(named !== '' ? named : (row.jurisdiction_text ?? ''));
+  if (wanted === '') return null;
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'school_district' && clean(unit.name) === wanted,
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+function seatMatches(office: ContestOffice, unitKey: string, label: string, num: number): boolean {
+  const slugLabel = `${label}-${String(num)}`;
+  if (
+    office.districtKey === `parent_fallback:${unitKey}:${slugLabel}` ||
+    office.districtKey.endsWith(`:${slugLabel}`)
+  ) {
+    return true;
+  }
+  const normTitle = normaliseOfficeText(office.title);
+  return (
+    normTitle.endsWith(`, ${label} ${String(num)}`) ||
+    normTitle.endsWith(` ${label} ${String(num)}`)
+  );
+}
+
+const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly suffix: string }>> = {
+  sheriff: { type: 'sheriff', suffix: 'sheriff' },
+  clerk: { type: 'county-clerk', suffix: 'clerk' },
+  treasurer: { type: 'county-treasurer', suffix: 'treasurer' },
+  "state's attorney": { type: 'district-attorney', suffix: "state's attorney" },
+  'states attorney': { type: 'district-attorney', suffix: "state's attorney" },
+  recorder: { type: 'county-row-other', suffix: 'recorder' },
+  'clerk of the circuit court': {
+    type: 'county-row-other',
+    suffix: 'clerk of the circuit court',
+  },
+  'circuit clerk': { type: 'county-row-other', suffix: 'clerk of the circuit court' },
+  auditor: { type: 'county-row-other', suffix: 'auditor' },
+  assessor: { type: 'county-assessor', suffix: 'assessor' },
+};
+
+const CIRCUIT_ORDINAL_PATTERN =
+  'first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|twenty[- ]first|twenty[- ]second|twenty[- ]third|twenty[- ]fourth';
+
+export const IL_RESULTS_CONTEST_RULES: readonly IlResultsContestRule[] = [
+  {
+    id: 'us-senate',
+    test: rx('(?:us|united states) senat(?:or|e)'),
+    resolve: (_m, row, parse) => {
+      const placed = pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === STATE_KEY &&
+            office.officeTypeId === 'us-senate',
+        ),
+        row,
+        parse,
+      );
+      return placed ?? senateSeatOfYear(row, parse);
+    },
+  },
+  {
+    id: 'us-house',
+    test: rx(
+      String.raw`(?:(?:us|united states) representative|representative in congress)(?: (?:congressional )?district (?<n>\d{1,2}))?|(?<ord>\d{1,2})(?:st|nd|rd|th) congressional district(?: representative)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || '' },
+      }) as RegExpExecArray;
+      return tigerSeat('us-house', 'cd', 2, 17)(merged, row, parse);
+    },
+  },
+  {
+    id: 'governor',
+    test: rx(
+      '(?:illinois )?governor(?: (?:and|&) (?:lieutenant|lt\\.?) governor)?(?: of illinois)?',
+    ),
+    resolve: statewideByTitle('governor', 'governor of illinois'),
+  },
+  {
+    id: 'lieutenant-governor',
+    test: rx('(?:illinois )?(?:lieutenant|lt\\.?) governor(?: of illinois)?'),
+    resolve: statewideByTitle('statewide-executive-other', 'lieutenant governor of illinois'),
+  },
+  {
+    id: 'attorney-general',
+    test: rx('(?:illinois )?attorney general(?: of illinois)?'),
+    resolve: statewideByTitle('attorney-general', 'attorney general of illinois'),
+  },
+  {
+    id: 'secretary-of-state',
+    test: rx('(?:illinois )?secretary of state(?: of illinois)?'),
+    resolve: statewideByTitle('secretary-of-state', 'illinois secretary of state'),
+  },
+  {
+    id: 'comptroller',
+    test: rx('(?:illinois )?(?:state )?comptroller(?: of illinois)?'),
+    resolve: statewideByTitle('statewide-executive-other', 'illinois comptroller'),
+  },
+  {
+    id: 'treasurer',
+    test: rx('(?:illinois )?(?:state )?treasurer(?: of illinois)?'),
+    resolve: statewideByTitle('state-treasurer', 'illinois treasurer'),
+  },
+  {
+    id: 'state-senate',
+    test: rx(
+      String.raw`(?:illinois )?state senat(?:or|e)(?: (?:senate )?(?:district|dist) (?<n>\d{1,2}))?|(?<ord>\d{1,2})(?:st|nd|rd|th) (?:state )?senate district`,
+    ),
+    resolve: (m, row, parse) => {
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || '' },
+      }) as RegExpExecArray;
+      return tigerSeat('state-senate', 'sldu', 3, 59)(merged, row, parse);
+    },
+  },
+  {
+    id: 'state-house',
+    test: rx(
+      String.raw`(?:illinois )?(?:state )?representative(?: in the general assembly)?(?: (?:representative |house )?(?:district|dist) (?<n>\d{1,3}))?|(?<ord>\d{1,3})(?:st|nd|rd|th) representative district`,
+    ),
+    resolve: (m, row, parse) => {
+      const merged = Object.assign([], m, {
+        groups: { n: m.groups?.['ord'] || m.groups?.['n'] || '' },
+      }) as RegExpExecArray;
+      return tigerSeat('state-house', 'sldl', 3, 118)(merged, row, parse);
+    },
+  },
+  {
+    id: 'supreme-court',
+    test: rx(
+      String.raw`(?:illinois )?(?:justice of the )?supreme court(?: justice)? (?:(?<word>first|second|third|fourth|fifth)|(?<ord>[1-5])(?:st|nd|rd|th)|judicial district (?<n>[1-5])|district (?<n2>[1-5]))(?: judicial)?(?: district)?(?: \(?(?<ret>retention)\)?)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const raw =
+        m.groups?.['word'] || m.groups?.['ord'] || m.groups?.['n'] || m.groups?.['n2'] || '';
+      const dist = raw !== '' ? parseOrdOrNum(raw) : readNumber(m, row);
+      if (dist === null || dist < 1 || dist > 5) return null;
+      const ordWord = NUM_TO_ORDINAL[dist];
+      if (ordWord === undefined) return null;
+      const suffix = m.groups?.['ret'] ? ' (retention)' : '';
+      return statewideByTitle(
+        'state-appellate-judge',
+        `illinois supreme court justice, ${ordWord} district${suffix}`,
+      )(m, row, parse);
+    },
+  },
+  {
+    id: 'appellate-court',
+    test: rx(
+      String.raw`(?:illinois )?(?:judge|justice) of the appellate court(?: (?:(?<word1>first|second|third|fourth|fifth)|(?<ord1>[1-5])(?:st|nd|rd|th)) (?:judicial )?district| district (?<n1>[1-5]))(?: \(?(?<ret1>retention)\)?)?|(?:illinois )?appellate court (?:justice|judge) (?:(?<word2>first|second|third|fourth|fifth)|(?<ord2>[1-5])(?:st|nd|rd|th)|district (?<n2>[1-5]))(?: judicial)?(?: district)?(?: \(?(?<ret2>retention)\)?)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const raw =
+        m.groups?.['word1'] ||
+        m.groups?.['ord1'] ||
+        m.groups?.['n1'] ||
+        m.groups?.['word2'] ||
+        m.groups?.['ord2'] ||
+        m.groups?.['n2'] ||
+        '';
+      const dist = raw !== '' ? parseOrdOrNum(raw) : readNumber(m, row);
+      if (dist === null || dist < 1 || dist > 5) return null;
+      const ordWord = NUM_TO_ORDINAL[dist];
+      if (ordWord === undefined) return null;
+      const isRet = Boolean(m.groups?.['ret1'] || m.groups?.['ret2']);
+      const suffix = isRet ? ' (retention)' : '';
+      return statewideByTitle(
+        'state-appellate-judge',
+        `illinois appellate court justice, ${ordWord} district${suffix}`,
+      )(m, row, parse);
+    },
+  },
+  {
+    id: 'cook-circuit-court',
+    test: rx(
+      String.raw`(?:judge of the )?(?:cook county )?circuit court(?: of cook county)?(?: judge)?`,
+    ),
+    resolve: (_m, row, parse) =>
+      statewideByTitle('trial-judge', 'judge of the circuit court of cook county')(_m, row, parse),
+  },
+  {
+    id: 'resident-circuit-judge',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .'-]+?) county )?resident circuit judge (?:(?<word>${CIRCUIT_ORDINAL_PATTERN})|(?<ord>\d{1,2})(?:st|nd|rd|th)|circuit (?<n>\d{1,2}))(?: judicial)?(?: circuit)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = ilCounty(m.groups?.['county'] ?? '', row, parse);
+      const raw = m.groups?.['word'] || m.groups?.['ord'] || m.groups?.['n'] || '';
+      const num = raw !== '' ? parseOrdOrNum(raw) : null;
+      if (county === null || num === null || num < 1 || num > 24) return null;
+      const ordWord = NUM_TO_ORDINAL[num];
+      if (ordWord === undefined) return null;
+      const wanted = `${normaliseOfficeText(county.name)} resident circuit judge, ${ordWord} circuit`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === county.key &&
+            office.officeTypeId === 'trial-judge' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'circuit-court-judge',
+    test: rx(
+      String.raw`(?:judge of the )?circuit court(?: judge)? (?:(?<word>${CIRCUIT_ORDINAL_PATTERN})|(?<ord>\d{1,2})(?:st|nd|rd|th)|circuit (?<n>\d{1,2}))(?: judicial)?(?: circuit)?(?: \(?(?<ret>retention)\)?)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const raw = m.groups?.['word'] || m.groups?.['ord'] || m.groups?.['n'] || '';
+      const num = raw !== '' ? parseOrdOrNum(raw) : null;
+      if (num === null || num < 1 || num > 24) return null;
+      const ordWord = NUM_TO_ORDINAL[num];
+      if (ordWord === undefined) return null;
+      const suffix = m.groups?.['ret'] ? ' (retention)' : '';
+      return statewideByTitle(
+        'trial-judge',
+        `judge of the circuit court, ${ordWord} circuit${suffix}`,
+      )(m, row, parse);
+    },
+  },
+  {
+    id: 'cook-board-president',
+    test: rx(
+      String.raw`president(?: of the)? cook county board(?: of commissioners)?|cook county board president`,
+    ),
+    resolve: (_m, row, parse) => {
+      const cook = ilCounty('cook', row, parse);
+      if (cook === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === cook.key &&
+            office.officeTypeId === 'county-executive',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'cook-board-of-review',
+    test: rx(
+      String.raw`(?:cook county )?(?:commissioner of the )?board of review(?: (?:district|dist) (?<n>[1-3]))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const cook = ilCounty('cook', row, parse);
+      const n = readNumber(m, row);
+      if (cook === null || n === null || n < 1 || n > 3) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === cook.key &&
+            office.officeTypeId === 'board-of-review' &&
+            seatMatches(office, cook.key, 'district', n),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'county-commission',
+    test: rx(
+      String.raw`(?:(?<county>[a-z .'-]+?) )?(?:county )?(?:board of commissioners|county board)(?: member| commissioner)?(?: (?:district|dist) (?<n>\d{1,2}))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = ilCounty(m.groups?.['county'] ?? '', row, parse);
+      if (county === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === county.key &&
+          office.officeTypeId === 'county-commission',
+      );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        return pickOne(
+          seats.filter((office) => seatMatches(office, county.key, 'district', n)),
+          row,
+          parse,
+        );
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
+    id: 'county-row-officer',
+    test: rx(
+      String.raw`(?:(?:county )?(?<role1>clerk of the circuit court|circuit clerk|state'?s attorney|sheriff|clerk|treasurer|recorder|auditor|assessor)|(?<county>[a-z .'-]+?) (?:county )?(?<role2>clerk of the circuit court|circuit clerk|state'?s attorney|sheriff|clerk|treasurer|recorder|auditor|assessor))`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = ilCounty(m.groups?.['county'] ?? '', row, parse);
+      const role = COUNTY_ROLES[m.groups?.['role1'] || m.groups?.['role2'] || ''];
+      if (county === null || role === undefined) return null;
+      const wanted = `${normaliseOfficeText(county.name)} ${role.suffix}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === county.key &&
+            office.officeTypeId === role.type &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'township-office',
+    test: rx(
+      String.raw`(?:(?<twp>[a-z .'-]+?) )?township (?<role>supervisor|clerk|board of trustees|trustees?|highway commissioner)`,
+    ),
+    resolve: (m, row, parse) => {
+      const twp = ilTownship(m.groups?.['twp'] ?? '', row, parse);
+      if (twp === null) return null;
+      const roleRaw = m.groups?.['role'] ?? '';
+      let type = 'township-officer';
+      let suffix = roleRaw;
+      if (roleRaw === 'supervisor') {
+        type = 'township-board';
+        suffix = 'supervisor';
+      } else if (roleRaw.includes('trustee')) {
+        type = 'township-board';
+        suffix = 'board of trustees';
+      }
+      const wanted = `${normaliseOfficeText(twp.name)} ${suffix}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === twp.key &&
+            office.officeTypeId === type &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-mayor',
+    test: rx(
+      String.raw`(?:(?:city mayor|village president|mayor) (?:city|village|town) of (?<city2>[a-z .'-]+)|(?:(?<city1>(?!city\b|village\b)[a-z .'-]+?) )?(?:city mayor|village president|mayor))`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = ilCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'mayor',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-officer',
+    test: rx(
+      String.raw`(?:(?:city |village )?(?<role1>clerk|treasurer) (?:city|village|town) of (?<city2>[a-z .'-]+)|(?:(?<city1>(?!city\b|village\b)[a-z .'-]+?) )?(?:city |village )?(?<role2>clerk|treasurer))`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = ilCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      const role = m.groups?.['role1'] || m.groups?.['role2'] || '';
+      if (city === null || role === '') return null;
+      const wanted = `${normaliseOfficeText(city.name)} ${role}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-officer' &&
+            normaliseOfficeText(office.title) === wanted,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'city-council',
+    test: rx(
+      String.raw`(?:(?<city1>[a-z .'-]+?) )?(?:alder(?:person|man|woman)|(?:city )?council(?: member)?|village trustee|board of trustees)(?: ward (?<n>\d{1,2}))?(?: (?:city|village|town) of (?<city2>[a-z .'-]+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const city = ilCity(m.groups?.['city1'] || m.groups?.['city2'] || '', row, parse);
+      if (city === null) return null;
+      const seats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === city.key &&
+          office.officeTypeId === 'city-council',
+      );
+      const n = readNumber(m, row);
+      if (n !== null) {
+        return pickOne(
+          seats.filter((office) => seatMatches(office, city.key, 'ward', n)),
+          row,
+          parse,
+        );
+      }
+      return pickOne(seats, row, parse);
+    },
+  },
+  {
+    id: 'school-board',
+    test: rx(
+      String.raw`(?:(?<school>[a-z0-9 .'-]+?) )?(?:board of education|school board|community college(?: district)?(?: board of trustees)?)(?: member)?`,
+    ),
+    resolve: (m, row, parse) => {
+      const school = ilSchoolDistrict(m.groups?.['school'] ?? '', row, parse);
+      if (school === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === school.key &&
+            (office.officeTypeId === 'school-board' ||
+              office.officeTypeId === 'community-college-board'),
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+];
+
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  if (parse.state !== 'IL') return null;
+  const raw = normaliseOfficeText(row.office_text);
+  if (raw === '' || REJECT_PATTERN.test(raw)) return null;
+  const text = cleanHeading(row.office_text);
+  for (const rule of IL_RESULTS_CONTEST_RULES) {
+    const match = rule.test.exec(text);
+    if (match !== null) {
+      const placed = rule.resolve(match, row, parse);
+      if (placed !== null) return placed;
+    }
+  }
+  return null;
+}

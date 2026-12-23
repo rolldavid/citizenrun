@@ -88,7 +88,7 @@ function countyText(raw: Uint8Array, date: string): readonly ContestTally[] {
       last,
       first,
       middle,
-      former,
+      ,
       count,
       flag,
       recount,
@@ -111,12 +111,11 @@ function countyText(raw: Uint8Array, date: string): readonly ContestTally[] {
       !/^\d{1,8}$/u.test(status) ||
       !/^[1-9]\d?$/u.test(county) ||
       Number(county) > 83 ||
-      !/^[1-9]\d{0,11}$/u.test(id) ||
+      !/^-?[1-9]\d{0,11}$/u.test(id) ||
       !/^\d{1,9}$/u.test(count) ||
-      (flag !== '' && flag !== 'Y') ||
-      former ||
-      recount ||
-      elected
+      (flag !== '' && flag !== 'Y' && flag !== 'W') ||
+      (recount !== '' && recount !== '*') ||
+      (elected !== '' && elected !== 'N' && elected !== 'E')
     ) {
       invalid('unexpected county result fields');
     }
@@ -125,9 +124,13 @@ function countyText(raw: Uint8Array, date: string): readonly ContestTally[] {
     votes += Number(count);
     // Questions contribute to both file totals, never to a candidate tally.
     const key = JSON.stringify([office, district, status, title]);
-    if (order === '99' || /^PROPOSAL\b/iu.test(title)) {
+    const isStateProposal = /^STATE PROPOSAL\s*-\s*\d+-\d+\b/iu.test(title);
+    if (order === '99' || /^PROPOSAL\b/iu.test(title) || isStateProposal) {
       const answer = last.toUpperCase();
-      if (
+      if (isStateProposal) {
+        if (first || middle || flag || (answer !== 'YES' && answer !== 'NO'))
+          invalid('unexpected proposal row');
+      } else if (
         !/^PROPOSAL \d+-\d+$/u.test(title) ||
         status !== office ||
         order !== '99' ||
@@ -136,8 +139,9 @@ function countyText(raw: Uint8Array, date: string): readonly ContestTally[] {
         middle ||
         flag ||
         (answer !== 'YES' && answer !== 'NO')
-      )
+      ) {
         invalid('unexpected proposal row');
+      }
       const ballot = key + ':' + county;
       const answers = proposals.get(ballot) ?? new Set<string>();
       if (answers.has(answer)) invalid('duplicate proposal choice');
@@ -148,11 +152,14 @@ function countyText(raw: Uint8Array, date: string): readonly ContestTally[] {
     // District padding, status and the full title matter. A court can elect judges to both
     // full and partial terms under one set of codes.
     const seats =
-      /\b(?:\d+ YEAR TERMS?|PARTIAL TERM ENDING \d+\/\d+\/\d+) \(([1-9]\d?)\) POSITIONS?$/u.exec(
+      /\b(?:\d+ YEAR TERMS?|PARTIAL TERM ENDING \d+\/\d+\/\d+) \(([1-9]\d?)\) POSITIONS?(?:\s+FILES\s+(?:IN\s+.+\s+|WITH\s+)COUNTY)?$/iu.exec(
         title,
       )?.[1];
-    if (!seats || !first || !party || !/^[1-8]$/u.test(order))
+    if (!seats || !first || !party || !/^(?:[1-8]|97|999)$/u.test(order))
       invalid('unexpected candidate or position count');
+    const isWriteIn = flag === 'Y' || flag === 'W' || order === '999';
+    const partyText =
+      party.toUpperCase() === 'WRITE-IN' || party.toUpperCase() === 'NON PARTISAN' ? null : party;
     const name = [first, middle, last].filter(Boolean).join(' ').replace(/\s+/gu, ' ');
     if (name.length > 200 || choiceRole(name) !== 'candidate')
       invalid('unexpected candidate label');
@@ -179,8 +186,8 @@ function countyText(raw: Uint8Array, date: string): readonly ContestTally[] {
     race.rows.add(row);
     race.contest.add({
       choice: name,
-      namedWriteIn: flag === 'Y' ? name : null,
-      partyText: party,
+      namedWriteIn: isWriteIn ? name : null,
+      partyText,
       votes: Number(count),
       place,
       magnitude: Number(seats),

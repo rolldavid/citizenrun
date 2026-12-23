@@ -3,7 +3,14 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseContextFromFile } from '../../testing/filings.ts';
 import type { ParseContext } from '../../filings/types.ts';
-import { contestRow, inventoryGroup, kindFromLabel, resolveResultContest } from './contest.ts';
+import { PIPELINE_STATES } from '../../lib/states.ts';
+import {
+  CONTEST_MAPS,
+  contestRow,
+  inventoryGroup,
+  kindFromLabel,
+  resolveResultContest,
+} from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
 import type { ContestTally, ResultsState } from './types.ts';
@@ -411,6 +418,10 @@ describe('resolveResultContest through the contest inventory', () => {
         resolver: 'filing_map',
       }),
     ).toBeNull();
+  });
+
+  it('registers a contest map for every state and the District of Columbia (51/51)', () => {
+    expect(Object.keys(CONTEST_MAPS).sort()).toEqual(PIPELINE_STATES.map((s) => s.code).sort());
   });
 
   it('builds the resolver’s contest from the tally’s texts', () => {

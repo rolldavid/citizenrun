@@ -32,7 +32,11 @@ describe('Illinois precinct committeeperson petitions', () => {
         fee: null,
         alternatives: [],
       });
-      expect(writeIn).toMatchObject({ track: 'write_in', signatures: null, petitionDue: null });
+      expect(writeIn).toMatchObject({
+        track: 'write_in',
+        signatures: { value: { kind: 'none' } },
+        petitionDue: null,
+      });
     }
   });
 

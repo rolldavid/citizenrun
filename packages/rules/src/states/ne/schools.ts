@@ -422,6 +422,7 @@ function writeInTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
       election >= WRITE_IN_OPENING_FROM
         ? computed(`${String(yearOf(election))}-01-05`, WRITE_IN_OPENS)
         : null,
+    signatures: computed({ kind: 'none' }, WRITE_IN_DUE),
   };
 }
 
@@ -436,6 +437,7 @@ function primaryTracks(
   const form = (kind: TrackKind, closes: IsoDate, citation: Citation): TrackOut => ({
     ...track(office, kind, computed(due(closes, holidays), citation)),
     opensOn: computed(`${String(year)}-01-05`, citation),
+    signatures: computed({ kind: 'none' }, citation),
     withdrawalDeadline: decline,
   });
   return [
@@ -478,6 +480,7 @@ function generalOnlyTracks(
   const form = (kind: TrackKind, closes: IsoDate, citation: Citation): TrackOut => ({
     ...track(office, kind, computed(due(closes, holidays), citation)),
     opensOn: computed(`${String(year)}-01-05`, citation),
+    signatures: computed({ kind: 'none' }, citation),
     withdrawalDeadline: decline,
   });
   return [

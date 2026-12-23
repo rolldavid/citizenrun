@@ -1,0 +1,363 @@
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { resolveOffice } from './ky.ts';
+
+function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): AllowedFilingRow {
+  return {
+    name: 'Fixture One',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: officeText,
+    district_text: null,
+    jurisdiction_text: null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: '2024-11-05',
+    source_url: 'https://elect.ky.gov/',
+    ...overrides,
+  };
+}
+
+const JURISDICTIONS: readonly ContestJurisdiction[] = [
+  { key: 'state:KY', kind: 'state', name: 'Kentucky', parentKey: null },
+  { key: 'census:210001', kind: 'county', name: 'Kenton County', parentKey: null },
+  {
+    key: 'census:210100',
+    kind: 'city',
+    name: 'Louisville/Jefferson County metro government',
+    parentKey: null,
+  },
+  {
+    key: 'census:210101',
+    kind: 'city',
+    name: 'Lexington-Fayette urban county',
+    parentKey: null,
+  },
+  {
+    key: 'census:210200',
+    kind: 'school_district',
+    name: 'Kenton County School District',
+    parentKey: null,
+  },
+  {
+    key: 'census:210300',
+    kind: 'special_district',
+    name: 'Kenton County Soil and Water Conservation District',
+    parentKey: null,
+  },
+];
+
+const OFFICES: readonly ContestOffice[] = [
+  {
+    slug: 'ky-us-sen-c3',
+    title: 'U.S. Senator, Class 3',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:state:21',
+    officeTypeId: 'us-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-cd-4',
+    title: 'U.S. Representative, Congressional District 4',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:cd:2104',
+    officeTypeId: 'us-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-gov',
+    title: 'Governor of Kentucky',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:state:21',
+    officeTypeId: 'governor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-ag',
+    title: 'Attorney General of Kentucky',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:state:21',
+    officeTypeId: 'attorney-general',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-sos',
+    title: 'Secretary of State of Kentucky',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:state:21',
+    officeTypeId: 'secretary-of-state',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-treas',
+    title: 'State Treasurer of Kentucky',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:state:21',
+    officeTypeId: 'state-treasurer',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-aud',
+    title: 'Auditor of Public Accounts of Kentucky',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:state:21',
+    officeTypeId: 'statewide-executive-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-agr',
+    title: 'Commissioner of Agriculture of Kentucky',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:state:21',
+    officeTypeId: 'statewide-executive-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-sen-23',
+    title: 'State Senator, District 23',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:sldu:21023',
+    officeTypeId: 'state-senate',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-house-65',
+    title: 'State Representative, District 65',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'tiger:sldl:21065',
+    officeTypeId: 'state-house',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-sc-6',
+    title: 'Justice of the Supreme Court of Kentucky, Sixth Supreme Court District',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'county_union:KY:court-supreme-district-6',
+    officeTypeId: 'state-appellate-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-coa-6',
+    title: 'Judge of the Court of Appeals of Kentucky, Sixth Appellate District',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'county_union:KY:court-appeals-district-6',
+    officeTypeId: 'state-appellate-judge',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-circ-16',
+    title: 'Circuit Judge, Sixteenth Judicial Circuit',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'county_union:KY:court-circuit-16',
+    officeTypeId: 'trial-judge',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-dist-16',
+    title: 'District Judge, Sixteenth Judicial District',
+    jurisdictionKey: 'state:KY',
+    districtKey: 'county_union:KY:court-district-16',
+    officeTypeId: 'trial-judge',
+    seats: 4,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-ca-16',
+    title: "Commonwealth's Attorney, Sixteenth Judicial Circuit",
+    jurisdictionKey: 'state:KY',
+    districtKey: 'county_union:KY:ca-circuit-16',
+    officeTypeId: 'district-attorney',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-kenton-je',
+    title: 'Kenton County Judge/Executive',
+    jurisdictionKey: 'census:210001',
+    districtKey: 'tiger:county:21117',
+    officeTypeId: 'county-executive',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-kenton-comm-2',
+    title: 'Kenton County Commissioner, District 2',
+    jurisdictionKey: 'census:210001',
+    districtKey: 'parent_fallback:census:210001:district-2',
+    officeTypeId: 'county-commission',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-kenton-pva',
+    title: 'Kenton County Property Valuation Administrator',
+    jurisdictionKey: 'census:210001',
+    districtKey: 'tiger:county:21117',
+    officeTypeId: 'county-assessor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-kenton-jailer',
+    title: 'Kenton County Jailer',
+    jurisdictionKey: 'census:210001',
+    districtKey: 'tiger:county:21117',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-jefferson-clerk',
+    title: 'Jefferson County Clerk',
+    jurisdictionKey: 'census:210100',
+    districtKey: 'tiger:county:21111',
+    officeTypeId: 'county-clerk',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-lou-mayor',
+    title: 'Louisville/Jefferson County metro government Mayor',
+    jurisdictionKey: 'census:210100',
+    districtKey: 'tiger:place:2148006',
+    officeTypeId: 'mayor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-lou-council-5',
+    title: 'Louisville/Jefferson County metro government Council Member, District 5',
+    jurisdictionKey: 'census:210100',
+    districtKey: 'parent_fallback:census:210100:district-5',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-kenton-sb-3',
+    title: 'Kenton County School District Board of Education Member, Division 3',
+    jurisdictionKey: 'census:210200',
+    districtKey: 'parent_fallback:census:210200:division-3',
+    officeTypeId: 'school-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ky-kenton-swcd',
+    title: 'Kenton County Soil and Water Conservation District Board of Supervisors',
+    jurisdictionKey: 'census:210300',
+    districtKey: 'census:210300',
+    officeTypeId: 'soil-water-conservation-board',
+    seats: 7,
+    placeholder: false,
+  },
+];
+
+const PARSE: ParseContext = {
+  state: 'KY',
+  today: '2026-12-01',
+  checkedAt: '2026-12-01T00:00:00Z',
+  jurisdictions: JURISDICTIONS,
+  districts: [],
+  offices: OFFICES,
+  elections: [],
+  tracks: [],
+  officeholders: [],
+};
+
+describe('KY results contest map', () => {
+  it('resolves federal, statewide executive, and legislative contests', () => {
+    expect(
+      resolveOffice(row('United States Senator', { election_date: '2022-11-08' }), PARSE),
+    ).toBe('ky-us-sen-c3');
+    expect(resolveOffice(row('U.S. Representative, District 4'), PARSE)).toBe('ky-cd-4');
+    expect(resolveOffice(row('Governor and Lieutenant Governor'), PARSE)).toBe('ky-gov');
+    expect(resolveOffice(row('Attorney General'), PARSE)).toBe('ky-ag');
+    expect(resolveOffice(row('Secretary of State'), PARSE)).toBe('ky-sos');
+    expect(resolveOffice(row('State Treasurer'), PARSE)).toBe('ky-treas');
+    expect(resolveOffice(row('Auditor of Public Accounts'), PARSE)).toBe('ky-aud');
+    expect(resolveOffice(row('Commissioner of Agriculture'), PARSE)).toBe('ky-agr');
+    expect(resolveOffice(row('State Senator, District 23'), PARSE)).toBe('ky-sen-23');
+    expect(resolveOffice(row('State Representative, District 65'), PARSE)).toBe('ky-house-65');
+  });
+
+  it('resolves appellate, circuit, district courts, and Commonwealth Attorney contests', () => {
+    expect(resolveOffice(row('Supreme Court Justice, 6th Supreme Court District'), PARSE)).toBe(
+      'ky-sc-6',
+    );
+    expect(resolveOffice(row('Court of Appeals Judge, 6th Appellate District'), PARSE)).toBe(
+      'ky-coa-6',
+    );
+    expect(resolveOffice(row('Circuit Judge, 16th Judicial Circuit, Division 2'), PARSE)).toBe(
+      'ky-circ-16',
+    );
+    expect(resolveOffice(row('District Judge, 16th Judicial District, Division 1'), PARSE)).toBe(
+      'ky-dist-16',
+    );
+    expect(resolveOffice(row("Commonwealth's Attorney, 16th Judicial Circuit"), PARSE)).toBe(
+      'ky-ca-16',
+    );
+  });
+
+  it('resolves county officers, consolidated Louisville Metro, school boards, and conservation districts', () => {
+    expect(
+      resolveOffice(row('County Judge/Executive', { jurisdiction_text: 'Kenton County' }), PARSE),
+    ).toBe('ky-kenton-je');
+    expect(
+      resolveOffice(
+        row('County Commissioner, District 2', { jurisdiction_text: 'Kenton County' }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-comm-2');
+    expect(
+      resolveOffice(
+        row('Property Valuation Administrator', { jurisdiction_text: 'Kenton County' }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-pva');
+    expect(resolveOffice(row('Kenton County Jailer'), PARSE)).toBe('ky-kenton-jailer');
+    expect(resolveOffice(row('Jefferson County Clerk'), PARSE)).toBe('ky-jefferson-clerk');
+    expect(resolveOffice(row('Louisville Mayor'), PARSE)).toBe('ky-lou-mayor');
+    expect(resolveOffice(row('Louisville Metro Council, District 5'), PARSE)).toBe(
+      'ky-lou-council-5',
+    );
+    expect(
+      resolveOffice(
+        row('Board of Education Member, Division 3', { jurisdiction_text: 'Kenton County' }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-sb-3');
+    expect(
+      resolveOffice(
+        row('Soil and Water Conservation District Supervisor', {
+          jurisdiction_text: 'Kenton County',
+        }),
+        PARSE,
+      ),
+    ).toBe('ky-kenton-swcd');
+  });
+
+  it('rejects presidential, constables, amendments, and wrong state', () => {
+    expect(resolveOffice(row('President and Vice President'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Constable'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Constitutional Amendment 1'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Governor'), { ...PARSE, state: 'TN' })).toBeNull();
+  });
+});

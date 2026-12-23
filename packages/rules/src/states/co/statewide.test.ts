@@ -263,10 +263,12 @@ describe('CO statewide part', () => {
     await eachZone(() => {
       // 1-4-1102(1): 67 days before the 2028 primary (27 June) is Friday 21 April; 110 before the
       // 2028 general election (7 November) is Thursday 20 July.
-      expect(only(house, primary('2028-06-27', 'republican'), 'write_in').closesOn.value).toBe(
-        '2028-04-21',
-      );
-      expect(only(house, general('2028-11-07'), 'write_in').closesOn.value).toBe('2028-07-20');
+      const primaryWriteIn = only(house, primary('2028-06-27', 'republican'), 'write_in');
+      expect(primaryWriteIn.closesOn.value).toBe('2028-04-21');
+      expect(primaryWriteIn.signatures?.value).toEqual({ kind: 'none' });
+      const generalWriteIn = only(house, general('2028-11-07'), 'write_in');
+      expect(generalWriteIn.closesOn.value).toBe('2028-07-20');
+      expect(generalWriteIn.signatures?.value).toEqual({ kind: 'none' });
     });
   });
 

@@ -138,6 +138,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Multnomah County Elections', url: 'https://services5.arcgis.com/' },
   { name: 'U.S. Fire Administration, National Fire Department Registry', url: 'https://apps.usfa.fema.gov/' },
   { name: 'Minnesota Campaign Finance and Public Disclosure Board', url: 'https://cfb.mn.gov/' },
+  { name: 'Pennsylvania Department of State', url: 'https://www.pa.gov/' },
   { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },
   { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },
   { name: 'Arizona Secretary of State', url: 'https://seethemoney.az.gov/' },

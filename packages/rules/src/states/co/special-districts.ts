@@ -233,7 +233,7 @@ function selfNominationTracks(
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, SELF_NOMINATION),
     alternatives: [],
     whereToFile: computed(
       'the designated election official of the special district, or, if none has been designated, the presiding officer or the secretary of its board of directors',
@@ -249,7 +249,7 @@ function selfNominationTracks(
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     // Preserve the affidavit's own recipient proof. Section 303(4)'s
     // alternative officers apply only to a self-nomination.

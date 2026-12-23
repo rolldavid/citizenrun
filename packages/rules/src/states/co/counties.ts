@@ -388,7 +388,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, WRITE_IN),
   });
 }
 
@@ -448,7 +448,7 @@ function denverTracks(contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       petitionDue: null,
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' } as const, DENVER_WRITE_IN),
     }),
   ];
 }

@@ -125,7 +125,7 @@ describe('Missouri independent petitions without last-election voters for this o
       run('mo_court_retention', 'mo_court_retention', 'trial-judge', 'retention').tracks,
     ).toEqual([]);
     const { tracks } = run('mo_county_partisan', 'mo_county_presidential', 'sheriff', 'primary');
-    expect(tracks).toMatchObject([{ track: 'party_primary', fee_cents: 10000, signatures: null }]);
+    expect(tracks).toMatchObject([{ track: 'party_primary', fee_cents: 10000, signatures: 0 }]);
     expect(tracks[0]?.field_meta.where_to_file?.rule_citation).not.toContain('115.321');
   });
 });

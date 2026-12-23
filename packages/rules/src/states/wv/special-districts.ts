@@ -153,7 +153,7 @@ function nonpartisanTrack(office: OfficeRef, year: number): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed<FeeRule>({ kind: 'fixed', cents: 1000 }, TEN_DOLLARS),
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, FILING_PERIOD),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',

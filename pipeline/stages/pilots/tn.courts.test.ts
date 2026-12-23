@@ -490,7 +490,9 @@ describe('Tennessee courts family', () => {
         t.closes_time,
         t.where_to_file,
       ]),
-    ).toEqual([['independent', '2022-02-07', '2022-04-07', '12:00', null]]);
+    ).toEqual([
+      ['independent', '2022-02-07', '2022-04-07', '12:00', 'the county election commission'],
+    ]);
   });
 });
 

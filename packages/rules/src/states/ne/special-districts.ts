@@ -156,6 +156,12 @@ type Filing = {
 const SECRETARY_OF_STATE = computed('the Secretary of State', WITH_SECRETARY_OF_STATE);
 const COUNTY_OFFICER = computed('the election commissioner or county clerk', WITH_COUNTY);
 
+const AIRPORT_UNPAID = cite(
+  '3-611',
+  'Neb. Rev. Stat. 3-611; Neb. Rev. Stat. 32-608(4)',
+  'The members of the board shall not be entitled to compensation for their services but shall be entitled to reimbursement of expenses paid or incurred in the performance of the duties imposed upon them by the provisions of sections 3-601 to 3-622 … No filing fee shall be required for any candidate filing for an office in which a per diem is paid rather than a salary or for which there is a salary of less than five hundred dollars per year.',
+);
+
 const FILING_BY_KEY: Readonly<Record<string, Filing>> = {
   'metropolitan-utilities-directors': {
     whereToFile: SECRETARY_OF_STATE,
@@ -167,8 +173,11 @@ const FILING_BY_KEY: Readonly<Record<string, Filing>> = {
     whereToFile: COUNTY_OFFICER,
     fee: computed<FeeRule>({ kind: 'none' }, NO_FEE_UNPAID),
   },
-  // The members' pay (3-611) was not read: the fee stays unknown.
-  'county-airport-authority-members': { whereToFile: COUNTY_OFFICER, fee: null },
+  // Board members serve without compensation (3-611), so no filing fee applies (32-608(4)).
+  'county-airport-authority-members': {
+    whereToFile: COUNTY_OFFICER,
+    fee: computed<FeeRule>({ kind: 'none' }, AIRPORT_UNPAID),
+  },
 };
 
 function yearOf(d: IsoDate): number {
@@ -254,6 +263,7 @@ function writeInTrack(election: IsoDate, filing: Filing | undefined, holidays: S
   return track('write_in', computed(lastDay(secondFriday, holidays), WRITE_IN), {
     opensOn: computed(`${String(yearOf(election))}-01-05`, WRITE_IN),
     closesTime: computed('17:00', FIVE_PM),
+    signatures: computed({ kind: 'none' }, WRITE_IN),
     whereToFile: filing?.whereToFile ?? null,
     fee: filing?.fee ?? null,
   });
@@ -286,10 +296,12 @@ function nonpartisanTracks(
   return [
     track('incumbent', computed(lastDay(`${String(year)}-02-15`, holidays), INCUMBENT_CLOSES), {
       ...shared,
+      signatures: computed({ kind: 'none' }, INCUMBENT_CLOSES),
       withdrawalDeadline: computed(lastDay(`${String(year)}-03-01`, holidays), WITHDRAWAL),
     }),
     track('nonpartisan', computed(lastDay(`${String(year)}-03-01`, holidays), OTHERS_CLOSE), {
       ...shared,
+      signatures: computed({ kind: 'none' }, OTHERS_CLOSE),
       withdrawalDeadline: computed(lastDay(`${String(year)}-03-01`, holidays), WITHDRAWAL),
     }),
     writeInTrack(contestRef.date, filing, holidays),
@@ -310,6 +322,7 @@ function roadImprovementTracks(
       computed(lastDay(daysBefore(contestRef.date, 45), holidays), ROAD_FILING),
       {
         fee: computed<FeeRule>({ kind: 'fixed', cents: 500 }, ROAD_FILING),
+        signatures: computed({ kind: 'none' }, ROAD_FILING),
         whereToFile: computed(
           'the county clerk or election commissioner of the county in which the greater proportion in area of the district is located',
           ROAD_FILING,

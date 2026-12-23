@@ -443,6 +443,8 @@ function normalise(value: string): string {
     .toLowerCase()
     .replace(/&/g, ' and ')
     .replace(/\bsaint\b/g, 'st')
+    .replace(/\bmount\b/g, 'mt')
+    .replace(/\bfort\b/g, 'ft')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()} `;
 }
@@ -469,6 +471,7 @@ const TRAILING_SCHOOL = new Set([
   'dist',
   'system',
   'corporation',
+  'corp',
   'unified',
   'independent',
   'consolidated',
@@ -477,6 +480,12 @@ const TRAILING_SCHOOL = new Set([
   'isd',
   'usd',
   'cusd',
+  'ccsd',
+  'chsd',
+  'ufsd',
+  'hsd',
+  'esd',
+  'csd',
   'sd',
   'joint',
   'union',
@@ -564,19 +573,23 @@ function schoolAliases(unitName: string, agencyName: string): ReadonlySet<string
     .replace(/\bccsd\b/, 'community consolidated school district')
     .replace(/\bcusd\b/, 'community unit school district')
     .replace(/\bchsd\b/, 'community high school district')
+    .replace(/\bufsd\b/, 'union free school district')
     .replace(/\bhsd\b/, 'high school district')
     .replace(/\besd\b/, 'elementary school district')
     .replace(/\bisd\b/, 'independent school district')
+    .replace(/\busd\b/, 'unified school district')
+    .replace(/\bcsc\b/, 'community school corporation')
     .replace(/\bsd\b/, 'school district')
-    .replace(/\bsch dist\b/, 'school district');
+    .replace(/\bsch dist\b/, 'school district')
+    .replace(/\bdist\b/, 'district');
   const names = new Set<string>();
   if (
     (expanded !== census && expanded + ' school district' !== census) ||
-    !/^[a-z0-9 ].+ school district(?: \d+[a-z]?)?$/.test(census)
+    !/^[a-z0-9 ].+ school (?:district|corporation)(?: \d+[a-z]?)?$/.test(census)
   )
     return names;
   names.add(census);
-  if (/\b(?:ccsd|cusd|chsd|hsd|esd|sd)\b/.test(agency)) names.add(agency);
+  if (/\b(?:ccsd|cusd|chsd|ufsd|hsd|esd|isd|usd|csc|sd)\b/.test(agency)) names.add(agency);
   // "Local Schools" and "Local School District" retain the local
   // qualifier. Do not turn a specific district into "Town Schools".
   if (
@@ -790,10 +803,13 @@ const SITE_PLATFORM_MARKERS: readonly (readonly [BodyPlatform, RegExp])[] = [
   ['civicplus', /civicplus|\/agendacenter\b|\/documentcenter\/view\//i],
   ['granicus', /granicus\.com|govaccess/i],
   ['revize', /revize/i],
-  ['finalsite', /finalsite/i],
+  ['finalsite', /finalsite|fsConstituentItem|fsElementContent/i],
   ['edlio', /edlio/i],
   ['apptegy', /apptegy|thrillshare/i],
   ['blackboard', /schoolwires|blackboard\.com/i],
+  ['schoolmessenger', /schoolmessenger|sharpschool/i],
+  ['parentsquare', /parentsquare/i],
+  ['townweb', /townweb/i],
   ['municode', /municodeweb\.com/i],
   ['wordpress', /\/wp-content\/|\/wp-includes\//i],
   ['drupal', /drupal/i],

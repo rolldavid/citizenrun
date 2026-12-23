@@ -277,6 +277,7 @@ describe('New Mexico counties family rules', () => {
 
   it('signature percentages evaluate to null', () => {
     const da = trackOf(FIRST_DISTRICT_ATTORNEY, PRIMARY_2026, 'party_primary');
+    expect(da.fee?.value).toEqual({ kind: 'none' });
     expect(da.signatures?.value).toEqual({
       kind: 'percent_of_votes',
       percent: 3,
@@ -288,6 +289,10 @@ describe('New Mexico counties family rules', () => {
         : evaluateSignatures(da.signatures.value, { office: office(FIRST_DISTRICT_ATTORNEY, 's') }),
     ).toBeNull();
     const independent = trackOf(SANTA_FE_SHERIFF, GENERAL_2026, 'independent');
+    expect(independent.fee?.value).toEqual({ kind: 'none' });
+    expect(trackOf(SANTA_FE_SHERIFF, GENERAL_2026, 'write_in').fee?.value).toEqual({
+      kind: 'none',
+    });
     expect(independent.signatures?.value).toEqual({
       kind: 'percent_of_votes',
       percent: 2,

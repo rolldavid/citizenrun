@@ -345,14 +345,15 @@ describe('South Carolina courts part', () => {
       'the county board of voter registration and elections',
     );
     expect(primary?.whereToFile?.citation.citation).toBe('S.C. Code § 7-11-15(A)(3)');
-    expect(primary?.signatures).toBeNull();
+    expect(primary?.signatures?.value).toEqual({ kind: 'none' });
     const [petition] = rules.filingTracks({
       office: probate,
       contest: { date: '2026-11-03', kind: 'general', party: null },
     });
     expect(petition?.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 5 });
     expect(petition?.signatures?.citation.quote).toContain('more than ten thousand');
-    expect(petition?.fee).toBeNull();
+    expect(petition?.fee?.value).toEqual({ kind: 'none' });
+    expect(petition?.fee?.citation.sourceUrl).toBe('https://scvotes.gov/candidates/');
     expect(petition?.whereToFile?.citation.citation).toBe('S.C. Code § 7-11-70');
   });
 

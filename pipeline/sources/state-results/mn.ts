@@ -33,11 +33,114 @@ export type MnResultsLayout = {
 };
 
 /**
- * The layouts found in saved data files, one per layout. None yet: no data file has been read (the
- * host challenged the fetcher), and a layout is added only with the saved file it was read from, so
- * until then every file is refused as an unknown header.
+ * Header-based delimited layouts, if any. Minnesota's official media files are headerless
+ * 16-column semicolon-delimited files parsed directly by `parseMnText`.
  */
 export const MN_RESULTS_LAYOUTS: readonly MnResultsLayout[] = [];
+
+const MN_MEDIA_COLUMNS = 16;
+const ELECT_COUNT = /\(Elect\s+([1-9]\d*)\)/iu;
+const MN_AGGREGATE_WRITEIN = /^write[- ]?ins?\**$/iu;
+const MN_QUESTION_CHOICES: ReadonlySet<string> = new Set(['YES', 'NO']);
+
+function isMnMediaRow(cells: readonly string[]): boolean {
+  if (cells.length !== MN_MEDIA_COLUMNS) return false;
+  return (
+    cleanCell(cells[0]) === 'MN' &&
+    /^\d+$/u.test(cleanCell(cells[3])) &&
+    /^\d+$/u.test(cleanCell(cells[13]))
+  );
+}
+
+function isCountyOnlyRace(officeId: string, officeName: string): boolean {
+  return (
+    /^04\d\d$/u.test(officeId) ||
+    /\bcounty\b/iu.test(officeName) ||
+    /\bsoil and water conservation district\b/iu.test(officeName)
+  );
+}
+
+function parseMnMediaLines(lines: readonly string[]): readonly ContestTally[] {
+  const contests = new Map<
+    string,
+    { contest: ContestAccumulator; unit: string | null; choices: Set<string> }
+  >();
+  for (const line of lines) {
+    const cells = line.split(';');
+    if (cells.length !== MN_MEDIA_COLUMNS) {
+      throw new ResultsFormatError(SOURCE_ID, 'a media row does not have 16 semicolon fields');
+    }
+    const state = cleanCell(cells[0]);
+    if (state !== 'MN') {
+      throw new ResultsFormatError(SOURCE_ID, 'a media row does not belong to MN');
+    }
+    const countyId = cleanCell(cells[1]);
+    const officeId = cleanCell(cells[3]);
+    const officeName = cleanCell(cells[4]);
+    const district = cleanCell(cells[5]) || null;
+    const rawCandidate = cleanCell(cells[7]);
+    const suffix = cleanCell(cells[8]);
+    const party = cleanCell(cells[10]);
+    const votes = countCell(SOURCE_ID, cells[13]);
+
+    if (!/^\d+$/u.test(officeId)) {
+      throw new ResultsFormatError(SOURCE_ID, 'a media row has an invalid office id');
+    }
+    if (officeName === '') {
+      throw new ResultsFormatError(SOURCE_ID, 'a row names no contest');
+    }
+    if (votes === null || votes < 0) {
+      throw new ResultsFormatError(SOURCE_ID, 'a vote cell is missing or negative');
+    }
+
+    const countyUnit = countyId !== '' && isCountyOnlyRace(officeId, officeName) ? countyId : null;
+    const key = `${officeId}\u0000${officeName}\u0000${district ?? ''}\u0000${countyUnit ?? ''}`;
+    let entry = contests.get(key);
+    if (entry === undefined) {
+      entry = {
+        contest: new ContestAccumulator(officeName, {
+          districtText: district,
+          partyText: null,
+          electionLabel: null,
+        }),
+        unit: countyUnit,
+        choices: new Set<string>(),
+      };
+      contests.set(key, entry);
+    }
+
+    const electMatch = ELECT_COUNT.exec(officeName);
+    const magnitude = electMatch?.[1] !== undefined ? Number(electMatch[1]) : null;
+    const fullName =
+      suffix !== '' && !rawCandidate.toLowerCase().endsWith(suffix.toLowerCase())
+        ? `${rawCandidate} ${suffix}`
+        : rawCandidate;
+    const isAggregateWriteIn = MN_AGGREGATE_WRITEIN.test(rawCandidate);
+    const isWriteInParty = party.toUpperCase() === 'WI';
+    const partyText = party === '' || party.toUpperCase() === 'NP' || isWriteInParty ? null : party;
+
+    if (fullName !== '') {
+      entry.choices.add(fullName.toUpperCase());
+    }
+    entry.contest.add({
+      choice: isAggregateWriteIn ? 'WRITE-IN' : fullName,
+      namedWriteIn: !isAggregateWriteIn && isWriteInParty && fullName !== '' ? fullName : null,
+      partyText,
+      votes,
+      place: countyId || null,
+      magnitude,
+    });
+  }
+
+  const tallies: ContestTally[] = [];
+  for (const { contest, unit, choices } of contests.values()) {
+    if (choices.size > 0 && [...choices].every((choice) => MN_QUESTION_CHOICES.has(choice))) {
+      continue;
+    }
+    tallies.push(contest.tally(SOURCE_ID, unit ?? undefined));
+  }
+  return sortTallies(tallies);
+}
 
 function records(text: string, delimiter: string): string[][] {
   try {
@@ -58,7 +161,7 @@ function firstLine(text: string): string {
   return end === -1 ? text : text.slice(0, end);
 }
 
-function layoutOf(text: string, layouts: readonly MnResultsLayout[]): MnResultsLayout {
+function tryLayoutOf(text: string, layouts: readonly MnResultsLayout[]): MnResultsLayout | null {
   const line = firstLine(text);
   for (const layout of layouts) {
     let header: readonly string[] | undefined;
@@ -75,7 +178,7 @@ function layoutOf(text: string, layouts: readonly MnResultsLayout[]): MnResultsL
       return layout;
     }
   }
-  throw new ResultsFormatError(SOURCE_ID, 'the data file has a header no known layout has');
+  return null;
 }
 
 /** The index of a layout's column; a layout naming a column its header lacks is a programming error. */
@@ -94,7 +197,16 @@ export function parseMnText(
   text: string,
   layouts: readonly MnResultsLayout[] = MN_RESULTS_LAYOUTS,
 ): readonly ContestTally[] {
-  const layout = layoutOf(text, layouts);
+  const layout = tryLayoutOf(text, layouts);
+  if (layout === null) {
+    const stripped = text.startsWith('\uFEFF') ? text.slice(1) : text;
+    const lines = stripped.split(/\r?\n/u).filter((line) => line.trim() !== '');
+    const first = lines[0];
+    if (first !== undefined && isMnMediaRow(first.split(';'))) {
+      return parseMnMediaLines(lines);
+    }
+    throw new ResultsFormatError(SOURCE_ID, 'the data file has a header no known layout has');
+  }
   const cols = {
     contest: columnOf(layout, layout.contest),
     county: columnOf(layout, layout.county),
@@ -154,7 +266,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // data/sources.yaml records no certified label for this host.
   certifiedLabel: null,
-  parserVersion: 1,
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(null);

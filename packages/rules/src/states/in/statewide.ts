@@ -558,6 +558,7 @@ function writeIn(ctx: FilingContext): TrackOut {
   return {
     ...blankTrack('write_in', closes, NOON),
     opensOn: computed(daysBefore(inPrimaryDay(year), 118), writeInOpens(ctx.contest.date)),
+    signatures: computed<SignatureRule>({ kind: 'none' }, closes.citation),
     whereToFile: computed(DIVISION, writeInCloses(ctx.contest.date)),
     withdrawalDeadline: computed(due(dayIn(year, '07-15'), ctx.holidays), WRITE_IN_WITHDRAWN),
   };

@@ -105,6 +105,16 @@ const RANGE = new RegExp(
 );
 /** A cell or line that is only a range: `2023-2027`, `Jan 2023 – Dec 2026`. */
 const BARE_RANGE = new RegExp(String.raw`^${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}$`, 'iu');
+/** A parenthetical date range: `Trustee Area 4 (2024–2028)`, `Director (Jan 2024 - Dec 2028)`. */
+const PAREN_RANGE = new RegExp(
+  String.raw`\(\s*${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}\s*\)`,
+  'iu',
+);
+/** A trailing range after an explicit inline separator: `Seat 3 | 2024–2028`, `Zone 5 — 2024-2028`. */
+const SEPARATED_RANGE = new RegExp(
+  String.raw`(?:[|•·—–]|\s-\s)\s*${DATE_GROUP}\s*(?:-|–|—)\s*${DATE_GROUP}\s*$`,
+  'iu',
+);
 /** `Term expires December 2026`, `Term ends: 12/31/2026`, `Term Exp.: 2028`, `serving through 2027`. */
 const END = new RegExp(
   String.raw`\b(?:(?:current\s+)?term(?:\s+of\s+office)?\s*(?:expires?|expiration(?:\s+date)?|exp\b\.?|ends?|ending)|expires|serv(?:es|ing)\s+(?:through|thru|until)|term\s*:?\s*(?:through|thru|until))(?![a-z])\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
@@ -117,13 +127,18 @@ const START = new RegExp(
 );
 
 /**
- * The term a line of text states: a range after `term`, `serving` or `in office`, or a cell that is
- * only a range, or an end (`term expires`) and a start (`took office`) stated apart. Either side is
- * null when not stated; null when neither is, or when the end is before the start.
+ * The term a line of text states: a range after `term`, `serving` or `in office`, a cell that is
+ * only a range, a parenthetical or separator-delimited date range, or an end (`term expires`) and
+ * a start (`took office`) stated apart. Either side is null when not stated; null when neither is,
+ * or when the end is before the start.
  */
 export function termFromText(raw: string): WrittenTerm | null {
   const text = raw.replace(/\s+/g, ' ').trim();
-  const range = RANGE.exec(text) ?? BARE_RANGE.exec(text);
+  const range =
+    RANGE.exec(text) ??
+    BARE_RANGE.exec(text) ??
+    PAREN_RANGE.exec(text) ??
+    SEPARATED_RANGE.exec(text);
   let start: string | null = null;
   let end: string | null = null;
   if (range !== null) {
