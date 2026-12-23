@@ -523,7 +523,7 @@ export async function readMdCsv(
     }
     onRecord(record);
   }
-  if (width < 0) return MD_CONTRIBUTION_COLUMNS[0];
+  if (width < 0) return sawBanner || counts.csvErrors > 0 ? MD_CONTRIBUTION_COLUMNS[0] : null;
   return null;
 }
 

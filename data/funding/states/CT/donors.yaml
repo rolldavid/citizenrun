@@ -1,0 +1,9 @@
+# DATA-funding-state-donors
+state: CT
+reviewed_on: '2026-12-23'
+donors:
+  - key: state:CT:matt-for-connecticut
+    name: 'Matt for Connecticut'
+    spellings:
+      - 'Matt for Connecticut'
+    decided_on: '2026-12-23'
