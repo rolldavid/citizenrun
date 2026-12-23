@@ -128,7 +128,8 @@ const WORDS: ViewStyle = { flexShrink: 1 };
 
 /**
  * Where the layer stands. `shell`: over the app, centered above the bottom chrome on a phone and in
- * the content slot at medium and expanded, right of the rail where one is drawn (PC6A-27).
+ * the content slot at medium and expanded, right of the rail where one is drawn (PC6A-27) and
+ * above the footer of a screen that has one.
  * `screen`: the same place, drawn by a screen that fills the window and brings a theme of its own.
  * `window`: inside an overlay that covers the window, centered in it. `sheet`: with a sheet on a
  * phone, over its top edge or, on a tall sheet, above its footer.
@@ -159,6 +160,9 @@ function placeOf(place: ToastPlace, layout: Layout, chrome: Chrome): ViewStyle {
   }
   // A screen that fills the window stands where the app does.
   const overApp = place === 'shell' || place === 'screen';
+  // A screen's footer stays at the bottom of its column at every width: the toast stands above
+  // it, so it never lies over the footer's button. An overlay covers the footer.
+  const wideBottom = (overApp ? chrome.bottomChrome : 0) + space.x6;
   switch (layout.breakpoint) {
     case 'compact': {
       // An overlay covers the tab bar and the footer: the toast stands above the bottom inset.
@@ -166,14 +170,14 @@ function placeOf(place: ToastPlace, layout: Layout, chrome: Chrome): ViewStyle {
       return { ...sides, bottom: (covered ? chrome.bottomChrome : chrome.bottomInset) + space.x4 };
     }
     case 'medium':
-      return { ...sides, left: overApp ? chrome.rail : 0, bottom: space.x6 };
+      return { ...sides, left: overApp ? chrome.rail : 0, bottom: wideBottom };
     case 'expanded': {
       if (!overApp) {
-        return { ...sides, bottom: space.x6 };
+        return { ...sides, bottom: wideBottom };
       }
       // The capped row the shell centers in the window, and the rail at its left.
       const margin = (layout.width - Math.min(layout.width, size.contentMax)) / 2;
-      return { ...sides, left: margin + chrome.rail, right: margin, bottom: space.x6 };
+      return { ...sides, left: margin + chrome.rail, right: margin, bottom: wideBottom };
     }
     default:
       return assertNever(layout.breakpoint);
