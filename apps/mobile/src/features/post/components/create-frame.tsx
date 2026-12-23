@@ -26,8 +26,11 @@ export type CreateFrameProps = {
    * at the left.
    */
   media: ReactNode;
-  /** How the media stands in the dialog's pane: filling it, or in a 4:5 box of its own height. */
-  mediaFit: 'fill' | 'box';
+  /**
+   * How the media stands in the dialog's pane: filling it, clear of its edges on the dialog's own
+   * ground, or in a 4:5 box of its own height.
+   */
+  mediaFit: 'fill' | 'inset' | 'box';
   /** The stage's controls, at the gutter on the screen and in the pane at the right of the dialog. */
   controls: ReactNode;
   /** What is said above the stage's button; null while there is nothing to say. */
@@ -86,6 +89,9 @@ const PANE_BOXED: ViewStyle = { paddingBottom: space.x4 };
 // Takes the focus and draws no ring: it only gives focus somewhere to stand.
 const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+// As far from the pane's edges as the controls at the right are from theirs, so a media with an
+// edge and rounded corners of its own is drawn whole.
+const INSET: ViewStyle = { ...FILL, padding: space.x4 };
 const SIDE: ViewStyle = { width: size.messagesList };
 const SIDE_BODY: ViewStyle = { flex: 1, padding: space.x4 };
 const SIDE_CONTROLS: ViewStyle = { flex: 1 };
@@ -228,18 +234,19 @@ function DialogFrame({
         <View
           style={[
             MEDIA_PANE,
-            mediaFit === 'fill' ? { backgroundColor: theme.color.well } : PANE_BOXED,
+            mediaFit === 'fill' ? { backgroundColor: theme.color.well } : null,
+            mediaFit === 'box' ? PANE_BOXED : null,
           ]}
         >
-          {mediaFit === 'fill' ? (
-            <>
-              <View style={[SIZER, bound]} />
-              <View style={FILL}>{media}</View>
-            </>
-          ) : (
+          {mediaFit === 'box' ? (
             <View style={[BOXED, boundBoxed]} onLayout={onBoxLayout}>
               {media}
             </View>
+          ) : (
+            <>
+              <View style={[SIZER, bound]} />
+              <View style={mediaFit === 'fill' ? FILL : INSET}>{media}</View>
+            </>
           )}
         </View>
         <View style={{ width: rule.hairline, backgroundColor: theme.color.rule }} />
