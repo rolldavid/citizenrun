@@ -1,16 +1,10 @@
 // MAP-controller: turns the map's props into the layer module's MapLayerState and owns every timer
-// of the map: the level crossfade, the slot flips, the pulse, today, the viewport throttle and the
-// hover delay. A pure core that the hook wraps, so the timers are tested without rendering a map.
+// of the map: the level crossfade, the pulse, today, the viewport throttle and the hover delay. A pure core that the hook wraps, so the timers are tested without rendering a map.
 // Camera values are kept in memory for the life of the map only and leave it through the callback.
 // MAP-first-open-sequence is a pure reducer here, driven by the core's two timers and the surface's
 // events as OfficeMap passes them on.
-import {
-  mapToday,
-  mercatorBoundsToLngLat,
-  outlineBoxArea,
-  outlineToGeoJson,
-} from '@citizenrun/shared';
-import type { MapArea } from '@citizenrun/shared';
+import { mapToday, outlineToGeoJson } from '@citizenrun/shared';
+import type { MapArea, TileFilterKeys } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import type {
@@ -24,15 +18,11 @@ import type {
 import { motion, useReducedMotion } from '@/ui/motion';
 import { gesture } from '@/ui/tokens';
 
-import { boundsCentre } from './camera';
 import { MAP_LEVELS } from './layers';
-import type { ColorSlot, MapColorMode, MapLayerState, MapLevel, MapMetric } from './layers';
-import type {
-  MapSelection,
-  MapViewerDistrict,
-  MapViewport,
-  OutlineInput,
-} from './office-map.types';
+import type { MapLayerState, MapLevel } from './layers';
+import { buildMatchCount } from './match-count';
+import type { MapFilter, MatchCount } from './match-count';
+import type { MapSelection, MapViewport } from './office-map.types';
 
 export const VIEWPORT_THROTTLE_MS = 250; // MAP-office-map: onViewportChange at most once every 250 ms
 export const TODAY_TICK_MS = 60_000; // PC7B-15
@@ -71,17 +61,18 @@ export type FirstOpenControls = {
   jumped(): void;
 };
 
+/** What is under the pointer. `count` is the offices that pass the filters; `level` the level whose word starts the tooltip. */
 export type HoverTarget =
-  | { kind: 'district'; name: string | null; count: number | null }
-  | { kind: 'place'; title: string | null; count: number }
+  | { kind: 'district'; name: string | null; count: number | null; level: MapLevel | null }
+  | { kind: 'place'; title: string | null; count: number; level: MapLevel }
   | { kind: 'bubble'; count: number };
 
 export type ControllerInput = {
   level: MapLevel;
-  slot: ColorSlot; // the requested colors: { mode: colorModeFor(...), metric }
+  filter: MapFilter; // what narrows the map: the chosen issue and the filters a tile can answer
+  filterKeys: TileFilterKeys | undefined; // MapMeta.filterKeys; absent for an older tile version
   selection: MapSelection | null;
   selectionLabel: { text: string; point: LngLat; below: boolean } | null;
-  viewerDistricts: readonly MapViewerDistrict[];
   area: MapArea;
   zoom: number | null; // the last camera-idle zoom
   focused: boolean; // the screen is focused and the app is in the foreground
@@ -89,13 +80,11 @@ export type ControllerInput = {
   firstOpenSequence: boolean; // MAP-first-open-sequence: read once, when the core is created
   homeBounds: LngLatBounds | null; // MAP-first-open: read once, with firstOpenSequence
   clusterBelowZoom: number;
-  youLabel: string; // explore:map.youTag
 };
 
 export type ControllerSnapshot = {
   layerState: MapLayerState;
   overlay: MapFeatureCollection; // MAP-layers: the cr-overlay features
-  activeSlot: ColorSlot; // what the fills show now: the legend's colors
   surfaceKey: 'motion' | 'reduced';
   tooltip: { target: HoverTarget; point: ScreenPoint } | null;
   firstOpen: { phase: FirstOpenPhase; jumpOnReady: boolean }; // MAP-first-open-sequence
@@ -124,13 +113,11 @@ export type MapControllerCore = {
   dispose(): void;
 };
 
-type Slot = 'a' | 'b';
 type LevelState = { visible: boolean; shown: boolean };
 type Handle = ReturnType<typeof globalThis.setTimeout>;
 
-/** A crossfade in flight: a level switch or a slot flip, before (frame) or after (fade) its next frame. */
+/** A level switch in flight, before (frame) or after (fade) its next frame. */
 type LevelRun = { from: MapLevel; to: MapLevel; stage: 'frame' | 'fade'; timer: unknown };
-type SlotRun = { target: Slot; stage: 'frame' | 'fade'; timer: unknown };
 
 const defaultClock: ControllerClock = {
   now: () => new Date(),
@@ -148,16 +135,6 @@ const defaultClock: ControllerClock = {
     clearInterval(handle as Handle);
   },
 };
-
-/** MAP-office-map's color mode: one issue chip, else "My issues", which is 'all' for a viewer with none. */
-export function colorModeFor(
-  colorBy: { issueId: string | null; metric: MapMetric },
-  viewerIssueIds: readonly string[],
-): MapColorMode {
-  if (colorBy.issueId !== null) return { kind: 'issue', issueId: colorBy.issueId };
-  if (viewerIssueIds.length > 0) return { kind: 'mine', issueIds: viewerIssueIds };
-  return { kind: 'all' };
-}
 
 /** True when two cameras are the same place: zoom within 0.01 and centre within 1e-6 degrees. */
 export function sameCamera(a: MapCamera, b: MapCamera): boolean {
@@ -210,20 +187,16 @@ export function firstOpenReduce(state: FirstOpenState, event: FirstOpenEvent): F
 }
 
 /** What the layer state shows in a phase. */
-export function firstOpenShows(phase: FirstOpenPhase): {
-  level: boolean;
-  pins: boolean;
-  viewer: boolean;
-} {
+export function firstOpenShows(phase: FirstOpenPhase): { level: boolean; pins: boolean } {
   switch (phase) {
     case 'waiting':
     case 'flying':
-      return { level: false, pins: false, viewer: false };
+      return { level: false, pins: false };
     case 'districts':
-      return { level: true, pins: false, viewer: true };
+      return { level: true, pins: false };
     case 'done':
     case 'off':
-      return { level: true, pins: true, viewer: true };
+      return { level: true, pins: true };
   }
 }
 
@@ -244,10 +217,6 @@ function same(a: unknown, b: unknown): boolean {
   );
 }
 
-function otherSlot(slot: Slot): Slot {
-  return slot === 'a' ? 'b' : 'a';
-}
-
 /** The level visible and, unless the first open holds it back, shown; no other level visible. */
 function startLevels(level: MapLevel, shown: boolean): Record<MapLevel, LevelState> {
   const levels = {} as Record<MapLevel, LevelState>;
@@ -257,21 +226,16 @@ function startLevels(level: MapLevel, shown: boolean): Record<MapLevel, LevelSta
   return levels;
 }
 
-/** MAP-selection: the selected district drawn from its tile feature, when it is of the shown level. */
-function selectedDistrictOf(
-  selection: MapSelection | null,
-  level: MapLevel,
-): MapLayerState['selectedDistrict'] {
+/**
+ * MAP-selection: the selected district drawn from its tile feature, whatever level is chosen: a
+ * precinct from the precinct tiles, any other district from its level's.
+ */
+function selectedDistrictOf(selection: MapSelection | null): MapLayerState['selectedDistrict'] {
   if (selection?.kind !== 'district' || selection.outline !== null) return null;
-  return selection.level === level ? { level, tileId: selection.tileId } : null;
-}
-
-/** MAP-your-districts: the shown level's exact districts. */
-function viewerDistrictsOf(
-  districts: readonly MapViewerDistrict[],
-  level: MapLevel,
-): MapViewerDistrict[] {
-  return districts.filter((district) => district.exact && district.level === level);
+  return {
+    source: selection.districtKind === 'precinct' ? 'precinct' : selection.level,
+    tileId: selection.tileId,
+  };
 }
 
 function pointFeature(
@@ -281,11 +245,8 @@ function pointFeature(
   return { type: 'Feature', id: null, geometry: { type: 'Point', coordinates: point }, properties };
 }
 
-/**
- * MAP-layers' cr-overlay: the selection's outline and label, and one You tag on the smallest of the
- * viewer's districts (PC7B-25). `you` is false until the first open draws the viewer's districts.
- */
-function buildOverlay(input: ControllerInput, you: boolean): MapFeatureCollection {
+/** MAP-layers' cr-overlay: the selection's outline, when no tile draws it, and its name. */
+function buildOverlay(input: ControllerInput): MapFeatureCollection {
   const features: MapGeoJsonFeature[] = [];
   const { selection, selectionLabel } = input;
   if (selection?.kind === 'district' && selection.outline !== null) {
@@ -298,20 +259,6 @@ function buildOverlay(input: ControllerInput, you: boolean): MapFeatureCollectio
         properties: { kind: 'outline' },
       });
     }
-  }
-  // The smallest outline's box wins; a tie keeps the earlier in the list.
-  let smallest: { labelPoint: LngLat | null; outline: OutlineInput; area: number } | null = null;
-  for (const district of you ? viewerDistrictsOf(input.viewerDistricts, input.level) : []) {
-    if (district.outline === null) continue;
-    const area = outlineBoxArea(district.outline.bbox);
-    if (smallest === null || area < smallest.area) {
-      smallest = { labelPoint: district.labelPoint, outline: district.outline, area };
-    }
-  }
-  if (smallest !== null) {
-    const point =
-      smallest.labelPoint ?? boundsCentre(mercatorBoundsToLngLat(smallest.outline.bbox));
-    features.push(pointFeature(point, { kind: 'you', label: input.youLabel }));
   }
   if (selectionLabel !== null) {
     features.push(
@@ -341,14 +288,7 @@ export function createMapControllerCore(
   let pinsTimer: unknown = null;
   let level = initial.level;
   let levels = startLevels(initial.level, !runs);
-  let slots: { a: ColorSlot; b: ColorSlot; active: Slot } = {
-    a: initial.slot,
-    b: initial.slot,
-    active: 'a',
-  };
-  let pendingSlot: ColorSlot | null = null;
   let levelRun: LevelRun | null = null;
-  let slotRun: SlotRun | null = null;
   let today = mapToday(initial.area, time.now());
   let pulse: MapLayerState['pulse'] = 'high';
   let pulseTimer: unknown = null;
@@ -366,17 +306,24 @@ export function createMapControllerCore(
     return input.reducedMotion ? motion.duration.fade : motion.duration.levelCrossfade;
   }
 
-  function currentOverlay(you: boolean): MapFeatureCollection {
-    const inputs = [
-      input.selection,
-      input.selectionLabel,
-      input.viewerDistricts,
-      input.level,
-      input.youLabel,
-      you,
-    ];
+  let matchInputs: readonly unknown[] = [];
+  let match: MatchCount = buildMatchCount(initial.filter, initial.filterKeys, today);
+
+  /** The filters' count, rebuilt only when a filter, the tile version's keys or the day changes. */
+  function currentMatch(): MatchCount {
+    const inputs = [input.filter, input.filterKeys, today];
+    if (inputs.some((each, index) => each !== matchInputs[index])) {
+      matchInputs = inputs;
+      const next = buildMatchCount(input.filter, input.filterKeys, today);
+      if (!same(next, match)) match = next;
+    }
+    return match;
+  }
+
+  function currentOverlay(): MapFeatureCollection {
+    const inputs = [input.selection, input.selectionLabel];
     if (!same(inputs, overlayInputs)) {
-      const next = buildOverlay(input, you);
+      const next = buildOverlay(input);
       overlayInputs = inputs;
       if (!same(next, overlay)) overlay = next;
     }
@@ -385,24 +332,19 @@ export function createMapControllerCore(
 
   function build(): ControllerSnapshot {
     const shows = firstOpenShows(firstOpen.phase);
-    const selectedDistrict = selectedDistrictOf(input.selection, input.level);
-    const own = shows.viewer
-      ? viewerDistrictsOf(input.viewerDistricts, input.level).map((district) => district.tileId)
-      : [];
-    const viewerTileIds = {} as Record<MapLevel, readonly number[]>;
-    for (const each of MAP_LEVELS) viewerTileIds[each] = each === input.level ? own : [];
     const layerState: MapLayerState = {
       levels: {
         federal: { ...levels.federal },
         state: { ...levels.state },
-        local: { ...levels.local },
         county: { ...levels.county },
+        local: { ...levels.local },
+        special: { ...levels.special },
       },
-      slots: { ...slots },
-      dimmed: selectedDistrict !== null,
-      selectedDistrict,
+      chosen: level,
+      match: currentMatch(),
+      issueId: input.filter.issueId,
+      selectedDistrict: selectedDistrictOf(input.selection),
       selectedPlaceTileId: input.selection?.kind === 'place' ? input.selection.tileId : null,
-      viewerTileIds,
       today,
       pinsShown: shows.pins,
       pulse,
@@ -410,8 +352,7 @@ export function createMapControllerCore(
     };
     return {
       layerState,
-      overlay: currentOverlay(shows.viewer),
-      activeSlot: slots[slots.active],
+      overlay: currentOverlay(),
       surfaceKey: input.reducedMotion ? 'reduced' : 'motion',
       tooltip,
       firstOpen: { phase: firstOpen.phase, jumpOnReady: firstOpen.jumpOnReady },
@@ -449,7 +390,7 @@ export function createMapControllerCore(
     if (firstOpen.phase === before.phase) return;
     watchdogTimer = stopTimeout(watchdogTimer);
     pinsTimer = stopTimeout(pinsTimer);
-    // The districts fade in under the level's own crossfade; the You outline and tag cut in with them.
+    // The districts fade in under the level's own crossfade.
     if (!firstOpenShows(before.phase).level && firstOpenShows(firstOpen.phase).level) {
       levels = { ...levels, [level]: { visible: true, shown: true } };
     }
@@ -531,57 +472,6 @@ export function createMapControllerCore(
     });
   }
 
-  // MAP-issue-metric's recolor, done at once: the hidden slot takes the colors and becomes active.
-  function flipAtOnce(slot: ColorSlot): void {
-    const hidden = otherSlot(slots.active);
-    slots = { ...slots, [hidden]: slot, active: hidden };
-  }
-
-  function finishSlotRun(): void {
-    if (slotRun === null) return;
-    stopTimeout(slotRun.timer);
-    if (slotRun.stage === 'frame') slots = { ...slots, active: slotRun.target };
-    slotRun = null;
-    const pending = pendingSlot;
-    pendingSlot = null;
-    if (pending !== null && !same(pending, slots[slots.active])) flipAtOnce(pending);
-  }
-
-  // MAP-issue-metric: the new colors go into the hidden slot; next frame the slots cross; a request
-  // during the crossfade waits as the one pending request and runs when it ends.
-  function recolour(slot: ColorSlot): void {
-    if (!input.focused || !running) {
-      flipAtOnce(slot);
-      return;
-    }
-    const target = otherSlot(slots.active);
-    slots = { ...slots, [target]: slot };
-    const run: SlotRun = { target, stage: 'frame', timer: null };
-    slotRun = run;
-    time.nextFrame(() => {
-      if (slotRun !== run) return;
-      slots = { ...slots, active: target };
-      run.stage = 'fade';
-      run.timer = time.setTimeout(() => {
-        if (slotRun !== run) return;
-        slotRun = null;
-        const pending = pendingSlot;
-        pendingSlot = null;
-        if (pending !== null && !same(pending, slots[slots.active])) recolour(pending);
-        publish();
-      }, crossfadeMs());
-      publish();
-    });
-  }
-
-  function requestSlot(slot: ColorSlot): void {
-    if (slotRun !== null) {
-      pendingSlot = same(slot, slots[slotRun.target]) ? null : slot;
-      return;
-    }
-    if (!same(slot, slots[slots.active])) recolour(slot);
-  }
-
   function refreshToday(): void {
     today = mapToday(input.area, time.now());
   }
@@ -620,7 +510,6 @@ export function createMapControllerCore(
   /** The background: running crossfades end at once, and every timer and interval is cleared. */
   function sleep(): void {
     finishLevelRun();
-    finishSlotRun();
     flushViewport();
     tooltipTimer = stopTimeout(tooltipTimer);
     watchdogTimer = stopTimeout(watchdogTimer);
@@ -649,7 +538,6 @@ export function createMapControllerCore(
         if (firstOpenShows(firstOpen.phase).level) switchLevel(next.level);
         else swapLevel(next.level);
       }
-      requestSlot(next.slot);
       if (next.area !== previous.area || (next.focused && !wasAwake)) refreshToday();
       syncIntervals();
       publish();
@@ -726,47 +614,44 @@ export function useMapController(input: Omit<ControllerInput, 'reducedMotion'>):
   );
   const {
     level,
-    slot,
+    filter,
+    filterKeys,
     selection,
     selectionLabel,
-    viewerDistricts,
     area,
     zoom,
     focused,
     clusterBelowZoom,
-    youLabel,
     firstOpenSequence,
     homeBounds,
   } = input;
   useEffect(() => {
     core.update({
       level,
-      slot,
+      filter,
+      filterKeys,
       selection,
       selectionLabel,
-      viewerDistricts,
       area,
       zoom,
       focused,
       reducedMotion,
       clusterBelowZoom,
-      youLabel,
       firstOpenSequence,
       homeBounds,
     });
   }, [
     core,
     level,
-    slot,
+    filter,
+    filterKeys,
     selection,
     selectionLabel,
-    viewerDistricts,
     area,
     zoom,
     focused,
     reducedMotion,
     clusterBelowZoom,
-    youLabel,
     firstOpenSequence,
     homeBounds,
   ]);

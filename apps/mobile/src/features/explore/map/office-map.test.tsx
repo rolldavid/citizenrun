@@ -18,9 +18,10 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 import { ReducedMotionOverride } from '@/ui/motion';
 
+import { NO_FILTER, RENT_PAID } from './__fixtures__/layer-states.fixtures';
 import {
   FIXTURE_COVERAGE_TWO,
-  FIXTURE_VIEWER_DISTRICTS,
+  FIXTURE_MAP_META_OLD,
   officeMapProps,
 } from './__fixtures__/office-map.fixtures';
 import { boundsAtMaxZoom } from './home-bounds';
@@ -85,7 +86,7 @@ const BUBBLE: MapFeature = {
 
 function district(id: number, name: string): MapFeature {
   return {
-    layerId: 'cr-federal-fill-a',
+    layerId: 'cr-federal-fill',
     sourceId: 'cr-districts-federal',
     id,
     properties: { district_id: `d_fixture_district_${String(id)}`, name, n: 4 },
@@ -104,9 +105,10 @@ const PLACE: MapSelection = {
   tileId: 1030,
   point: [-80, 35.5],
   officeCount: 1,
-  issueOfficeCount: null,
+  matchCount: null,
   officeSlug: 'fixture-office-1030',
   topType: 'city-council',
+  level: 'local',
   sizeBucket: 'medium',
 };
 
@@ -115,6 +117,7 @@ const DISTRICT: MapSelection = {
   districtId: 'd_fixture_district_7',
   tileId: 7,
   level: 'federal',
+  districtKind: null,
   name: 'Fixture District 7',
   officeCount: 4,
   outline: null,
@@ -226,13 +229,17 @@ describe('OfficeMap', () => {
   it('the surface receives its props', () => {
     draw();
     const props = lastProps();
-    expect(props.styleUrl.endsWith('style-light.json?v=t0abcdef0001')).toBe(true);
+    // The base map without place names: every name on the map is drawn from our own tiles.
+    expect(props.styleUrl.endsWith('base-light.json?v=t0abcdef0001')).toBe(true);
     expect(props.sourceIds).toEqual([
-      'cr-districts-federal',
-      'cr-districts-state',
+      'cr-precincts',
+      'cr-districts-special',
       'cr-districts-local',
       'cr-districts-county',
+      'cr-districts-state',
+      'cr-districts-federal',
       'cr-mask',
+      'cr-labels',
       'cr-offices',
     ]);
     expect(Object.keys(props.geojson)).toEqual(['cr-overlay']);
@@ -248,6 +255,26 @@ describe('OfficeMap', () => {
     expect(props.webStyle?.css).toBe(MAP_WEB_CSS);
     expect(props.webStyle?.cssVariables['--cr-map-attrib-label']).toBe('"Map data"');
     expect(props.accessibilityLabel).toBe('Map of districts and offices');
+  });
+
+  it('a tile version made before the levels keeps its own names and draws the layers it has', () => {
+    draw({ meta: FIXTURE_MAP_META_OLD });
+    const props = lastProps();
+    expect(props.styleUrl.endsWith('style-light.json?v=t0abcdef0001')).toBe(true);
+    expect(props.sourceIds).toEqual([
+      'cr-districts-local',
+      'cr-districts-county',
+      'cr-districts-state',
+      'cr-districts-federal',
+      'cr-mask',
+      'cr-offices',
+    ]);
+    expect(props.layerIds).toEqual(
+      dataLayerIds(true).filter((id) => !/special|precinct|cr-label-/.test(id)),
+    );
+    // The level control offers only the levels the tiles draw.
+    expect(screen.queryByTestId('explore.level-special')).toBeNull();
+    expect(screen.queryByTestId('explore.level-local')).not.toBeNull();
   });
 
   it('the Explore map passes the render mode the container check chose', () => {
@@ -301,7 +328,7 @@ describe('OfficeMap', () => {
 
   it('the theme reloads the style', () => {
     draw({}, { theme: 'dark' });
-    expect(lastProps().styleUrl.endsWith('style-dark.json?v=t0abcdef0001')).toBe(true);
+    expect(lastProps().styleUrl.endsWith('base-dark.json?v=t0abcdef0001')).toBe(true);
   });
 
   it('a press on a pin selects the place', async () => {
@@ -383,7 +410,7 @@ describe('OfficeMap', () => {
     expect(fit?.opts.maxZoom).toBe(14);
     expect(fit?.opts.durationMs).toBe(240);
     expect(onSelectionChange).toHaveBeenCalledWith(DISTRICT, 'press');
-    expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual(['cr-federal-fill-a']);
+    expect(callsOf('queryRenderedFeatures').at(-1)?.layerIds).toEqual(['cr-federal-fill']);
 
     drawn.redraw({ selection: DISTRICT });
     const label = lastProps().geojson['cr-overlay']?.features.find(
@@ -467,7 +494,7 @@ describe('OfficeMap', () => {
         vi.advanceTimersByTime(500);
       });
       expect(screen.getByTestId('explore.map-tooltip').textContent).toBe(
-        'Fixture District 7, 4 offices',
+        'Federal · Fixture District 7, 4 offices',
       );
 
       act(() => {
@@ -511,7 +538,7 @@ describe('OfficeMap', () => {
         vi.advanceTimersByTime(500);
       });
       expect(screen.getByTestId('explore.map-tooltip').textContent).toBe(
-        'Fixture council seat 1030',
+        'Local · Fixture council seat 1030',
       );
       act(() => {
         mapFake.emitHover(hitOn([BUBBLE], [-80.2, 35.4]));
@@ -533,7 +560,7 @@ describe('OfficeMap', () => {
     expect(screen.queryByTestId('explore.map-loading')).not.toBeNull();
     expect(disabled('explore.map-near-me')).toBe('true');
     expect(disabled('explore.map-jump')).toBe('true');
-    expect(disabled('explore.map-legend-title')).toBe('true');
+    expect(disabled('explore.map-key')).toBe('true');
     expect(screen.queryByTestId('explore.map-notice')).toBeNull();
 
     ready();
@@ -541,7 +568,7 @@ describe('OfficeMap', () => {
     expect(screen.queryByTestId('explore.map-loading')).toBeNull();
     expect(disabled('explore.map-near-me')).not.toBe('true');
     expect(disabled('explore.map-jump')).not.toBe('true');
-    expect(disabled('explore.map-legend-title')).not.toBe('true');
+    expect(disabled('explore.map-key')).not.toBe('true');
 
     act(() => {
       mapFake.emitStatus({ kind: 'error', code: 'map.style_failed' });
@@ -745,15 +772,16 @@ describe('OfficeMap', () => {
     expect(callsOf('flyTo')).toHaveLength(1);
   });
 
-  it('level change clears', () => {
+  it('a level change keeps the selected place', () => {
     const onSelectionChange = vi.fn();
     const drawn = draw({ onSelectionChange, selection: DISTRICT });
     ready();
-    expect(onSelectionChange).not.toHaveBeenCalled();
     drawn.redraw({ onSelectionChange, selection: DISTRICT, level: 'state' });
-    expect(onSelectionChange).toHaveBeenCalledTimes(1);
-    expect(onSelectionChange).toHaveBeenCalledWith(null, 'clear');
+    expect(onSelectionChange).not.toHaveBeenCalled();
     expect(lastProps().interactiveLayerIds).toEqual(interactiveLayerIds('state'));
+    // The district is still drawn as selected, from its own level's tiles.
+    const selected = lastProps().layers.find((layer) => layer.id === 'cr-federal-sel-line');
+    expect(selected?.filter).toEqual(['==', ['id'], 7]);
   });
 
   it('keeps a selection that arrives with its level', () => {
@@ -792,18 +820,214 @@ describe('OfficeMap', () => {
     expect(callsOf('flyTo')[0]?.opts.durationMs).toBe(0);
   });
 
-  it('your districts', () => {
-    draw({ level: 'local', viewerDistricts: FIXTURE_VIEWER_DISTRICTS });
-    const you = lastProps().geojson['cr-overlay']?.features.filter(
-      (feature) => feature.properties['kind'] === 'you',
-    );
-    expect(you).toHaveLength(1);
-    expect(you?.[0]?.properties['label']).toBe('You');
+  it("marks nothing as the viewer's: no tag, no outline and no person", () => {
+    draw({
+      level: 'local',
+      homeBounds: mercatorBoundsToLngLat([-8_910_000, 4_225_000, -8_890_000, 4_245_000]),
+    });
+    ready();
+    expect(lastProps().geojson['cr-overlay']?.features).toEqual([]);
+    expect(lastProps().layerIds.some((id) => id.includes('you'))).toBe(false);
+    expect(mapFake.markers()).toEqual([]);
+    expect(document.body.textContent).not.toContain('You');
   });
 
-  it('draws no You tag on a level the viewer has no district of', () => {
-    draw({ level: 'federal', viewerDistricts: FIXTURE_VIEWER_DISTRICTS });
-    expect(lastProps().geojson['cr-overlay']?.features).toEqual([]);
+  it('draws only what passes the filters, and says when one cannot be drawn', () => {
+    const drawn = draw({ level: 'local' });
+    ready();
+    const layer = (id: string): MapLayerSpec => {
+      const found = lastProps().layers.find((each) => each.id === id);
+      if (found === undefined) throw new Error(`no layer ${id}`);
+      return found;
+    };
+    const fill = layer('cr-local-fill').paint['fill-color'];
+    expect(JSON.stringify(layer('cr-pins-hit').filter)).not.toContain('c:');
+    expect(screen.queryByTestId('explore.map-impact-note')).toBeNull();
+
+    drawn.redraw({ level: 'local', filter: RENT_PAID });
+    expect(JSON.stringify(layer('cr-pins-hit').filter)).toContain('c:l2112.1');
+    expect(JSON.stringify(layer('cr-bubbles-0-disc').filter)).toContain('c:l2112.1');
+    expect(Array.isArray(layer('cr-local-fill').paint['fill-opacity'])).toBe(true);
+    // Nothing is recolored: the fill is the level's own.
+    expect(layer('cr-local-fill').paint['fill-color']).toEqual(fill);
+
+    drawn.redraw({ level: 'local', filter: NO_FILTER, impactFilterSet: true });
+    expect(screen.getByTestId('explore.map-impact-note').textContent).toBe(
+      'The map does not use the Impact filter. The list does.',
+    );
+  });
+
+  it('a pin under a filter is named with the offices that pass it', () => {
+    vi.useFakeTimers();
+    try {
+      draw({ level: 'local', filter: RENT_PAID });
+      ready();
+      const several = pin(1031, -80);
+      act(() => {
+        mapFake.emitHover(
+          hitOn(
+            [{ ...several, properties: { ...several.properties, count: 5, 'c:l2112.1': 2 } }],
+            [-80, 35.5],
+          ),
+        );
+        vi.advanceTimersByTime(500);
+      });
+      expect(screen.getByTestId('explore.map-tooltip').textContent).toBe('Local · 2 offices');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a name on the map is pressed like its district', async () => {
+    const onSelectionChange = vi.fn();
+    draw({ onSelectionChange, level: 'local' });
+    ready();
+    mapFake.scriptCamera(CAMERA);
+    const name: MapFeature = {
+      layerId: 'cr-label-county',
+      sourceId: 'cr-labels',
+      id: 70,
+      properties: {
+        name: 'Fixture County',
+        level: 'county',
+        kind: 'county',
+        rank: 2,
+        district_id: 'd_fixture_district_70',
+      },
+      point: [-80.1, 35.3],
+      bounds: null,
+    };
+    await settle(() => {
+      mapFake.emitPress(hitOn([name], [-80.1, 35.3]));
+    });
+    expect(onSelectionChange).toHaveBeenCalledWith(
+      {
+        kind: 'district',
+        districtId: 'd_fixture_district_70',
+        tileId: 70,
+        level: 'county',
+        districtKind: 'county',
+        name: 'Fixture County',
+        officeCount: null,
+        outline: null,
+      },
+      'press',
+    );
+  });
+
+  it('the level control is the key: five levels, each with its word, glyph and line', () => {
+    const onLevelChange = vi.fn();
+    draw({ onLevelChange, level: 'county' }, { size: DESKTOP });
+    ready();
+    const group = screen.getByTestId('explore.level');
+    const radios = [...group.querySelectorAll('[role="radio"]')];
+    expect(radios.map((radio) => radio.getAttribute('aria-label'))).toEqual([
+      'Federal',
+      'State',
+      'County',
+      'Local',
+      'Special',
+    ]);
+    expect(radios.map((radio) => radio.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'false',
+      'true',
+      'false',
+      'false',
+    ]);
+    // With room every cell says its word; each has its glyph and a sample of its line.
+    for (const radio of radios) {
+      expect(radio.querySelectorAll('svg').length, radio.getAttribute('aria-label') ?? '').toBe(2);
+    }
+    expect(group.textContent).toBe('FederalStateCountyLocalSpecial');
+    // No second key where the control says the words.
+    expect(screen.queryByTestId('explore.map-key')).toBeNull();
+    // Only one cell is a tab stop, and the arrow keys move the choice.
+    expect(radios.filter((radio) => radio.getAttribute('tabindex') === '0')).toHaveLength(1);
+    fireEvent.keyDown(group, { key: 'ArrowRight' });
+    expect(onLevelChange).toHaveBeenLastCalledWith('local');
+    fireEvent.keyDown(group, { key: 'ArrowLeft' });
+    expect(onLevelChange).toHaveBeenLastCalledWith('state');
+    fireEvent.click(screen.getByTestId('explore.level-special'));
+    expect(onLevelChange).toHaveBeenLastCalledWith('special');
+  });
+
+  it('on a narrow map only the chosen level says its word, and a key lists the rest', () => {
+    draw({ level: 'county' });
+    ready();
+    expect(screen.getByTestId('explore.level').textContent).toBe('County');
+    expect(screen.queryByTestId('explore.map-key-list')).toBeNull();
+    fireEvent.click(screen.getByTestId('explore.map-key'));
+    const list = screen.getByTestId('explore.map-key-list');
+    expect(list.getAttribute('role')).toBe('list');
+    expect([...list.querySelectorAll('[role="listitem"]')].map((row) => row.textContent)).toEqual([
+      'Federal',
+      'State',
+      'County',
+      'Local',
+      'Special',
+    ]);
+    fireEvent.keyDown(list, { key: 'Escape' });
+    expect(screen.queryByTestId('explore.map-key-list')).toBeNull();
+  });
+
+  it('a level whose districts start closer says so, in the control and the key', () => {
+    mapFake.scriptCamera({ ...CAMERA, zoom: 6 });
+    draw({ level: 'county' });
+    ready();
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 6 });
+    });
+    expect(screen.getByTestId('explore.level-local').getAttribute('aria-label')).toBe(
+      'Local, zoom in to see it',
+    );
+    expect(screen.getByTestId('explore.level-special').getAttribute('aria-label')).toBe(
+      'Special, zoom in to see it',
+    );
+    expect(screen.getByTestId('explore.level-county').getAttribute('aria-label')).toBe('County');
+    fireEvent.click(screen.getByTestId('explore.map-key'));
+    const rows = [
+      ...screen.getByTestId('explore.map-key-list').querySelectorAll('[role="listitem"]'),
+    ];
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Federal',
+      'State',
+      'County',
+      'Localzoom in',
+      'Specialzoom in',
+    ]);
+  });
+
+  it('the wide map button: words and the key with room, the icon alone on a narrow map', () => {
+    const onToggle = vi.fn();
+    const drawn = draw({ wide: { on: false, onToggle } }, { size: DESKTOP });
+    ready();
+    const button = screen.getByTestId('explore.map-wide');
+    expect(button.tagName).toBe('BUTTON');
+    expect(button.getAttribute('aria-label')).toBe('Wider map');
+    expect(button.textContent).toBe('Wider map');
+    expect(screen.queryByTestId('explore.map-wide-key')).toBeNull();
+    fireEvent.click(button);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    // It is the first control of the map in the tab order.
+    expect(document.body.querySelector('button, [role="radio"]')).toBe(button);
+    // And it comes before the map itself, which takes the keys after it.
+    const map = screen.getByTestId('explore.map');
+    expect(button.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+
+    drawn.redraw({ wide: { on: true, onToggle } });
+    const back = screen.getByTestId('explore.map-wide');
+    expect(back.getAttribute('aria-label')).toBe('Show the list');
+    // The key that also brings the list back is named beside it, for the eye only.
+    const key = screen.getByTestId('explore.map-wide-key');
+    expect(key.textContent).toBe('Esc');
+    expect(key.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('no wide map button where there is no list beside the map', () => {
+    draw();
+    ready();
+    expect(screen.queryByTestId('explore.map-wide')).toBeNull();
   });
 
   it('the status line', () => {
@@ -827,16 +1051,12 @@ describe('OfficeMap', () => {
     expect(named('explore.level-county')).toEqual(['radio', 'County']);
     expect(named('explore.level-state')).toEqual(['radio', 'State']);
     expect(named('explore.level-federal')).toEqual(['radio', 'Federal']);
+    expect(named('explore.level-special')).toEqual(['radio', 'Special']);
     expect(screen.getByTestId('explore.level-federal').getAttribute('aria-checked')).toBe('true');
     expect(named('explore.map-near-me')).toEqual(['button', 'Near me']);
     expect(named('explore.map-jump')).toEqual(['button', 'Jump to a region']);
     expect(named('explore.map-zoom-in')).toEqual(['button', 'Zoom in']);
     expect(named('explore.map-zoom-out')).toEqual(['button', 'Zoom out']);
-    expect(named('explore.map-legend-title')).toEqual(['button', 'Opportunity for any issue']);
-    expect(named('explore.map-legend')).toEqual([
-      'group',
-      'Opportunity for any issue Five steps, from under 5 to 50 or more out of 100.',
-    ]);
     for (const element of document.querySelectorAll('[data-testid]')) {
       expect(element.getAttribute('data-testid')).toMatch(TEST_ID);
     }
@@ -971,15 +1191,11 @@ describe('OfficeMap, the first open', () => {
   const C0: MapCamera = { center: [-98.5, 39.5], zoom: 3, bounds: [-124.9, 24.4, -66.9, 49.4] };
   /** A fixture camera over the home area, where the flight ends. */
   const C1: MapCamera = { center: [-79.95, 35.5], zoom: 11, bounds: [-80.2, 35.3, -79.7, 35.7] };
-  const NO_VIEWER = ['==', ['id'], -1];
-  /** The viewer filter over the fixture's two exact local districts. */
-  const VIEWER = ['match', ['id'], 101, true, 102, true, false];
   const TIMERS = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] as const;
 
   function firstOpen(overrides: Partial<OfficeMapProps> = {}): Partial<OfficeMapProps> {
     return {
       level: 'local',
-      viewerDistricts: FIXTURE_VIEWER_DISTRICTS,
       homeBounds: HOME,
       firstOpenSequence: true,
       ...overrides,
@@ -994,7 +1210,7 @@ describe('OfficeMap, the first open', () => {
 
   function localDistrict(id: number): MapFeature {
     return {
-      layerId: 'cr-local-fill-a',
+      layerId: 'cr-local-fill',
       sourceId: 'cr-districts-local',
       id,
       properties: {
@@ -1036,17 +1252,12 @@ describe('OfficeMap, the first open', () => {
   it('first open creates the surface on the region’s fit box with nothing drawn', () => {
     draw(firstOpen());
     expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
-    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(0);
-    expect(layerOf('cr-local-fill-a').layout['visibility']).toBe('visible');
+    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(0);
+    expect(layerOf('cr-local-fill').layout['visibility']).toBe('visible');
     expect(layerOf('cr-local-line').paint['line-opacity']).toBe(0);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
     expect(layerOf('cr-bubbles-0-disc').paint['circle-opacity']).toBe(0);
-    expect(layerOf('cr-local-you-line').filter).toEqual(NO_VIEWER);
-    expect(
-      lastProps().geojson['cr-overlay']?.features.filter(
-        (feature) => feature.properties['kind'] === 'you',
-      ),
-    ).toEqual([]);
+    expect(lastProps().geojson['cr-overlay']?.features).toEqual([]);
     expect(lastProps().layerIds).toEqual(dataLayerIds(true));
     expect(callsOf('fitBounds')).toEqual([]);
   });
@@ -1076,19 +1287,15 @@ describe('OfficeMap, the first open', () => {
       await settle(ready);
       // The opening camera's own idle, arriving late, draws nothing.
       idle(C0);
-      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(0);
-      expect(layerOf('cr-local-you-line').filter).toEqual(NO_VIEWER);
+      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(0);
+      // The lines that frame the level wait with it.
+      expect(layerOf('cr-county-line').paint['line-opacity']).toBe(0);
 
       idle(C1);
-      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
-      expect(layerOf('cr-local-fill-b').paint['fill-opacity']).toBe(0);
+      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
       expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
-      expect(layerOf('cr-local-you-line').filter).toEqual(VIEWER);
-      expect(
-        lastProps().geojson['cr-overlay']?.features.filter(
-          (feature) => feature.properties['kind'] === 'you',
-        ),
-      ).toHaveLength(1);
+      expect(layerOf('cr-county-line').paint['line-opacity']).toBe(1);
+      expect(lastProps().geojson['cr-overlay']?.features).toEqual([]);
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
 
       pass(299);
@@ -1104,9 +1311,9 @@ describe('OfficeMap, the first open', () => {
       draw(firstOpen());
       await settle(ready);
       pass(1499);
-      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(0);
+      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(0);
       pass(1);
-      expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+      expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
       pass(300);
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
     });
@@ -1242,7 +1449,7 @@ describe('OfficeMap, the first open', () => {
     expect(again.center[1]).toBeCloseTo(C1.center[1], 2);
     expect(lastProps().initialBounds).not.toEqual(REGIONS.lower48.fit);
     // The sequence is over: everything is drawn, and the new surface gets no flight.
-    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
     await settle(ready);
     expect(callsOf('fitBounds')).toHaveLength(1);
@@ -1267,7 +1474,7 @@ describe('OfficeMap, the first open', () => {
     expect(lastProps().initialBounds).toEqual(
       boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
     );
-    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
 
     await settle(ready);
@@ -1285,10 +1492,9 @@ describe('OfficeMap, the first open', () => {
     expect(lastProps().initialBounds).toEqual(
       boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
     );
-    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
     expect(layerOf('cr-local-line').paint['line-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
-    expect(layerOf('cr-local-you-line').filter).toEqual(VIEWER);
     await settle(ready);
     expect(callsOf('fitBounds')).toEqual([]);
     expect(callsOf('flyTo')).toEqual([]);
@@ -1300,7 +1506,7 @@ describe('OfficeMap, the first open', () => {
     expect(lastProps().initialBounds).toEqual(
       boundsAtMaxZoom(HOME, { width: PHONE[0], height: PHONE[1] }, lastProps().initialPadding, 12),
     );
-    expect(layerOf('cr-local-fill-a').paint['fill-opacity']).toBe(1);
+    expect(layerOf('cr-local-fill').paint['fill-opacity']).toBe(1);
     expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
     await settle(ready);
     expect(callsOf('fitBounds')).toEqual([]);

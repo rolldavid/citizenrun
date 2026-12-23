@@ -1,19 +1,12 @@
-// MAP-office-map, MAP-selection, MAP-your-districts: the shapes OfficeMap takes and reports. Types
+// MAP-office-map, MAP-selection: the shapes OfficeMap takes and reports. Types
 // only; the component and its rules live beside this file.
-import type {
-  Coverage,
-  Issue,
-  Level,
-  MapArea,
-  MapMeta,
-  OfficeType,
-  Outline,
-} from '@citizenrun/shared';
+import type { Coverage, Level, MapArea, MapMeta, OfficeType, Outline } from '@citizenrun/shared';
 import type { Ref } from 'react';
 
 import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
 
-import type { MapLevel, MapMetric } from './layers';
+import type { MapLevel } from './layers';
+import type { MapFilter } from './match-count';
 
 /** MAP-outline: an outline as OfficeSummary.outline carries it. */
 export type OutlineInput = Outline;
@@ -30,7 +23,9 @@ export type MapSelection =
       kind: 'district';
       districtId: string; // districts.id: the sheet lists E-EXP-01 district=<id>
       tileId: number;
-      level: Level; // 'special' has no layer
+      level: Level;
+      /** The tile's `kind` (a county, a city, a school district, a precinct); null when no tile said. */
+      districtKind: string | null;
       name: string | null; // districts.name when known
       officeCount: number | null; // the tile's n
       outline: OutlineInput | null; // set when the district has no tile feature; drawn from cr-overlay
@@ -41,10 +36,11 @@ export type MapSelection =
       tileId: number;
       point: LngLat; // the pin's own point
       officeCount: number; // the tile's count
-      issueOfficeCount: number | null; // the tile's n:<issue> in issue mode
+      matchCount: number | null; // the offices of the place that pass the filters; null with no filter
       officeSlug: string | null; // set when the place has one office
       topType: string; // office type id: the marker's glyph
-      sizeBucket: 'small' | 'medium' | 'large';
+      level: MapLevel; // the level whose color the pin is drawn in
+      sizeBucket: 'medium' | 'large';
     };
 
 export type MapViewerDistrict = {
@@ -72,14 +68,15 @@ export type OfficeMapProps = {
   ref?: Ref<OfficeMapHandle>;
   meta: MapMeta; // E-TILE-05
   coverage: Coverage; // E-TILE-06
-  issues: readonly Issue[]; // E-REF-01, in sort order
-  officeTypes: readonly OfficeType[]; // E-REF-02: glyph names
-  viewerIssueIds: readonly string[]; // the viewer's issues; [] when logged out or none
-  viewerDistricts: readonly MapViewerDistrict[]; // E-ME-18; [] when none
+  officeTypes: readonly OfficeType[]; // E-REF-02: glyph names and levels
   homeBounds: LngLatBounds | null; // MAP-first-open
   sessionViewport: MapViewport | null; // what the map last showed in this session
   level: MapLevel;
-  colorBy: { issueId: string | null; metric: MapMetric }; // issueId null is "My issues"
+  filter: MapFilter; // what narrows the map: the chosen issue and the filters a tile can answer
+  /** Whether a filter is set that the map cannot apply (Impact): the map says so. */
+  impactFilterSet: boolean;
+  /** Wider map (desktop only): null where the map has no list beside it to hide. */
+  wide: { on: boolean; onToggle: () => void } | null;
   selection: MapSelection | null;
   highlight: { tileId: number; level: MapLevel } | null; // a list row hovered on a desktop
   cameraRequest: MapCameraRequest | null; // acted on once, when its seq changes
@@ -88,7 +85,6 @@ export type OfficeMapProps = {
   firstOpenSequence: boolean; // MAP-first-open-sequence; declared, not yet run
   testID: string; // 'explore.map'
   onLevelChange: (level: MapLevel) => void;
-  onMetricChange: (metric: MapMetric) => void;
   onSelectionChange: (
     selection: MapSelection | null,
     cause: 'press' | 'neighbor' | 'key' | 'clear',

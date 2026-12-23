@@ -10,7 +10,7 @@ export type {
   OfficeMapHandle,
   OfficeMapProps,
 } from './map/office-map.types';
-export type { MapLevel, MapMetric } from './map/layers';
+export type { MapLevel } from './map/layers';
 export { boundsAtMaxZoom, homeBounds } from './map/home-bounds';
 export { selectionForOffice } from './map/selection';
 export { DistrictRevealPin, useDistrictReveal } from './map/use-district-reveal';

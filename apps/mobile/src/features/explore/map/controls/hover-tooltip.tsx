@@ -10,6 +10,7 @@ import { Text } from '@/ui/components/text';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, z } from '@/ui/tokens';
 
+import { useLevelWord } from '../level-words';
 import type { HoverTarget } from '../use-map-controller';
 
 export type HoverTooltipProps = {
@@ -33,17 +34,32 @@ export function HoverTooltip({ target, point, mapWidth }: HoverTooltipProps): JS
   const theme = useTheme();
   const { t } = useTranslation(['explore']);
 
+  const wordOf = useLevelWord();
+
+  // The level's word comes first: the level is never told by the color of what is under the pointer alone.
   const text = ((): string | null => {
     switch (target.kind) {
-      case 'district':
-        // A district with no name, or with no count, says nothing: no value is made up.
-        return target.name === null || target.count === null
-          ? null
-          : t('explore:map.tooltipDistrict', { name: target.name, count: target.count });
+      case 'district': {
+        // A district with no name says nothing: no value is made up. A name alone has no count.
+        if (target.name === null) return null;
+        const words =
+          target.count === null
+            ? null
+            : t('explore:map.tooltipDistrict', { name: target.name, count: target.count });
+        if (target.level === null) return words;
+        const level = wordOf(target.level);
+        return words === null
+          ? t('explore:map.tooltipName', { level, name: target.name })
+          : t('explore:map.tooltipLevel', { level, text: words });
+      }
       case 'place':
-        return target.count === 1 && target.title !== null
-          ? target.title
-          : t('explore:map.tooltipOffices', { count: target.count });
+        return t('explore:map.tooltipLevel', {
+          level: wordOf(target.level),
+          text:
+            target.count === 1 && target.title !== null
+              ? target.title
+              : t('explore:map.tooltipOffices', { count: target.count }),
+        });
       case 'bubble':
         return t('explore:map.tooltipOffices', { count: target.count });
     }
