@@ -228,10 +228,59 @@ function apiOriginOf(
   return { apiOrigin: `https://${host}`, apiVariant };
 }
 
+type VariantIcons = {
+  icon: string;
+  ios: string | { light: string; dark: string; tinted: string };
+  adaptive: NonNullable<NonNullable<ExpoConfig['android']>['adaptiveIcon']>;
+};
+
+const ADAPTIVE_MARK = './assets/images/adaptive-icon.png';
+const ADAPTIVE_MONOCHROME = './assets/images/adaptive-icon-monochrome.png';
+
+// The three apps can be on one phone, so each has its own icon: the store's is the white mark on the
+// gradient field, development's the white mark on ink and staging's the cobalt mark on white. A
+// launcher that tints its icons shows the same silhouette for all three; their names differ.
+const ICONS: Readonly<Record<VariantName, VariantIcons>> = {
+  production: {
+    icon: './assets/images/icon.png',
+    // In the dark appearance the mark alone on the system's own ground; the tinted one is gray.
+    ios: {
+      light: './assets/images/icon.png',
+      dark: './assets/images/ios-icon-dark.png',
+      tinted: './assets/images/ios-icon-tinted.png',
+    },
+    adaptive: {
+      foregroundImage: ADAPTIVE_MARK,
+      monochromeImage: ADAPTIVE_MONOCHROME,
+      // The background layer is fixed.appIconField, the stops of gradient.hero, drawn with no glow.
+      backgroundImage: './assets/images/adaptive-icon-background.png',
+    },
+  },
+  staging: {
+    icon: './assets/images/icon-staging.png',
+    ios: './assets/images/icon-staging.png',
+    adaptive: {
+      foregroundImage: './assets/images/adaptive-icon-staging.png',
+      monochromeImage: ADAPTIVE_MONOCHROME,
+      backgroundColor: '#FFFFFF', // fixed.white
+    },
+  },
+  development: {
+    icon: './assets/images/icon-development.png',
+    ios: './assets/images/icon-development.png',
+    adaptive: {
+      foregroundImage: ADAPTIVE_MARK,
+      monochromeImage: ADAPTIVE_MONOCHROME,
+      backgroundColor: '#111433', // fixed.ink
+    },
+  },
+};
+
 /** The Expo configuration of one variant, built from the brand data, the native texts and the build's variables. */
 export function buildConfig(input: BuildInput): ExpoConfig {
   const { variant, brand, strings, env } = input;
   const v = brand.variants[variant];
+  const icons = ICONS[variant];
   const isDevelopment = variant === 'development';
   const linkHost = isDevelopment ? null : v.host;
   const { owner, projectId } = brand.expo;
@@ -252,17 +301,12 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     version: '1.0.0',
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
-    icon: './assets/images/icon.png',
+    icon: icons.icon,
     runtimeVersion: { policy: 'fingerprint' },
     ...(projectId === null ? {} : { updates: { url: `https://u.expo.dev/${projectId}` } }),
     ios: {
       bundleIdentifier: v.iosBundleId,
-      // The mark on the icon's field; in the dark and tinted appearances the mark alone, on the system's ground.
-      icon: {
-        light: './assets/images/icon.png',
-        dark: './assets/images/ios-icon-dark.png',
-        tinted: './assets/images/ios-icon-tinted.png',
-      },
+      icon: icons.ios,
       supportsTablet: false,
       usesAppleSignIn: true,
       config: { usesNonExemptEncryption: false },
@@ -281,12 +325,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
     },
     android: {
       package: v.androidPackage,
-      adaptiveIcon: {
-        foregroundImage: './assets/images/adaptive-icon.png',
-        monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-        // The background layer is fixed.appIconField, the stops of gradient.hero, drawn with no glow.
-        backgroundImage: './assets/images/adaptive-icon-background.png',
-      },
+      adaptiveIcon: icons.adaptive,
       ...(linkHost === null
         ? {}
         : {

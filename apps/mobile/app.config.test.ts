@@ -616,6 +616,32 @@ describe('buildConfig', () => {
     ]);
   });
 
+  it('the three variants have icons of their own', () => {
+    const [development, staging, production] = (
+      ['development', 'staging', 'production'] as const
+    ).map((variant) => build(variant));
+    expect(development?.icon).toBe('./assets/images/icon-development.png');
+    expect(development?.ios?.icon).toBe(development?.icon);
+    expect(development?.android?.adaptiveIcon).toEqual({
+      foregroundImage: './assets/images/adaptive-icon.png',
+      monochromeImage: './assets/images/adaptive-icon-monochrome.png',
+      backgroundColor: fixed.ink,
+    });
+    expect(staging?.icon).toBe('./assets/images/icon-staging.png');
+    expect(staging?.ios?.icon).toBe(staging?.icon);
+    expect(staging?.android?.adaptiveIcon).toEqual({
+      foregroundImage: './assets/images/adaptive-icon-staging.png',
+      monochromeImage: './assets/images/adaptive-icon-monochrome.png',
+      backgroundColor: fixed.white,
+    });
+    const icons = [development, staging, production].map((config) => config?.icon ?? '');
+    expect(new Set(icons).size).toBe(3);
+    const files = [...icons, staging?.android?.adaptiveIcon?.foregroundImage ?? ''];
+    for (const file of files) {
+      expect(existsSync(resolve(MOBILE_DIR, file)), file).toBe(true);
+    }
+  });
+
   it('plugin and permission texts come from the native catalog', () => {
     const config = build('staging');
     expect(config.ios?.infoPlist).toMatchObject({

@@ -90,7 +90,10 @@ describe('identity images', () => {
         [`${IMAGES}/icon.png`, 1024, 1024, false],
         [`${IMAGES}/ios-icon-dark.png`, 1024, 1024, true],
         [`${IMAGES}/ios-icon-tinted.png`, 1024, 1024, false],
+        [`${IMAGES}/icon-development.png`, 1024, 1024, false],
+        [`${IMAGES}/icon-staging.png`, 1024, 1024, false],
         [`${IMAGES}/adaptive-icon.png`, 1024, 1024, true],
+        [`${IMAGES}/adaptive-icon-staging.png`, 1024, 1024, true],
         [`${IMAGES}/adaptive-icon-monochrome.png`, 1024, 1024, true],
         [`${IMAGES}/adaptive-icon-background.png`, 1024, 1024, false],
         [`${IMAGES}/notification-icon.png`, 96, 96, true],
@@ -98,6 +101,9 @@ describe('identity images', () => {
         [`${IMAGES}/splash-icon.png`, 708, 128, true],
         [`${IMAGES}/splash-icon-dark.png`, 708, 128, true],
         ['apps/mobile/public/apple-touch-icon.png', 180, 180, false],
+        ['apps/mobile/public/icon-192.png', 192, 192, true],
+        ['apps/mobile/public/icon-512.png', 512, 512, true],
+        ['apps/mobile/public/icon-maskable-512.png', 512, 512, false],
       ],
     );
   });
@@ -240,9 +246,49 @@ describe('identity images', () => {
     expect(at(icon, FAVICON.side - 1, FAVICON.side - 1)[3]).toBe(0);
     expect(hex(at(icon, FAVICON.side / 2, 1))).toBe(fixed.cobalt.toUpperCase());
     expect(hex(at(icon, 1, FAVICON.side / 2))).toBe(fixed.cobalt.toUpperCase());
+    // At 16, 32 and 48 pixels the disc's edges fall on whole pixels.
+    for (const side of [16, 32, 48]) {
+      expect(Number.isInteger((side * (1 - FAVICON.markShare)) / 2), String(side)).toBe(true);
+    }
     // The smallest disc, under the centre.
     const unit = (FAVICON.side * FAVICON.markShare) / 64;
     expect(hex(at(icon, FAVICON.side / 2, FAVICON.side / 2 + 10 * unit))).toBe('#FFFFFF');
+  });
+
+  it('the development and staging icons are the same drawing in two flat pairs of colors', async () => {
+    const side = ICON_SIDE;
+    const pairs = [
+      ['development', fixed.ink, fixed.white],
+      ['staging', fixed.white, fixed.cobalt],
+    ] as const;
+    for (const [variant, field, mark] of pairs) {
+      const icon = await drawn(`${IMAGES}/icon-${variant}.png`);
+      expect(hex(at(icon, 0, 0)), variant).toBe(field.toUpperCase());
+      expect(hex(at(icon, side - 1, side - 1)), variant).toBe(field.toUpperCase());
+      expect(hex(at(icon, side / 2, side / 2 + (12 * side) / MARK_TILE.size)), variant).toBe(
+        mark.toUpperCase(),
+      );
+    }
+    // The staging foreground is the store build's, in the other color.
+    const staging = await drawn(`${IMAGES}/adaptive-icon-staging.png`);
+    const store = await drawn(`${IMAGES}/adaptive-icon.png`);
+    expect(inked(staging)).toEqual(inked(store));
+    expect(hex(at(staging, side / 2, side / 2 + (12 * side * 48) / (108 * MARK.disc)))).toBe(
+      fixed.cobalt.toUpperCase(),
+    );
+  });
+
+  it("the web manifest's icons: a tile with clear corners, and a full field every mask can cut", async () => {
+    for (const side of [192, 512]) {
+      const tile = await drawn(`apps/mobile/public/icon-${String(side)}.png`);
+      expect(at(tile, 0, 0)[3], String(side)).toBe(0);
+      expect(at(tile, side - 1, side - 1)[3], String(side)).toBe(0);
+      expect(at(tile, side / 2, 1)[3], String(side)).toBe(255);
+    }
+    const maskable = await drawn('apps/mobile/public/icon-maskable-512.png');
+    expect(at(maskable, 0, 0)[3]).toBe(255);
+    // A mask keeps a circle four fifths of the side across; the disc is inside it.
+    expect(MARK.disc / MARK_TILE.size).toBeLessThan(0.8);
   });
 
   it('the splash images are the lockup: the tile, then the name in the text color of the theme', async () => {
