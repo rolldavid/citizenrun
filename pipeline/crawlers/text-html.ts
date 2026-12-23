@@ -1,6 +1,6 @@
 // PIPE-text-extract step 1: the main text of an HTML page, the exact text grounding reads (D-285).
 import { load } from 'cheerio';
-import { streamlineCards } from './streamline.ts';
+import { streamlineCards, streamlineSpecialDistrictCards } from './streamline.ts';
 
 // Form controls are removed, not forms: ASP.NET pages wrap the whole body in one `<form>`, so
 // removing the form would remove the page.
@@ -100,8 +100,18 @@ function textOf(root: DomNode): string {
  */
 export function extractHtmlText(html: string): string {
   const $ = load(html);
-  if (html.includes('teaser') && html.includes('Position:') && html.includes('Term:')) {
-    for (const { header } of streamlineCards($)?.cards ?? []) {
+  if (
+    html.includes('teaser') &&
+    (html.includes('Position:') ||
+      html.includes('Title:') ||
+      html.includes('Office:') ||
+      html.includes('Division:') ||
+      html.includes('Seat:'))
+  ) {
+    const metro = html.includes('Term:') ? streamlineCards($)?.cards : undefined;
+    const cards =
+      metro !== undefined && metro.length > 0 ? metro : streamlineSpecialDistrictCards($)?.cards;
+    for (const { header } of cards ?? []) {
       header.before(header.children('h3'));
     }
   }
