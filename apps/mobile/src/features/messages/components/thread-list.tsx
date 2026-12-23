@@ -36,8 +36,12 @@ export type ThreadListProps = {
 type ListStatus = Paged<unknown>['status'];
 
 const WAITING: ViewStyle = { paddingBottom: space.x2 };
-// Where a message's menu opens from: a box at the message's own side, as high as its row.
-const MENU_ANCHOR: ViewStyle = { position: 'absolute', top: 0, bottom: 0, width: size.target };
+// Where a message's menu opens from: a box at the message's own side, as high as its row. A menu
+// lines its end edge up with its box's. A received message's box is as wide as a menu, so its menu
+// starts at the message's own edge and stays in the thread, off the list beside it.
+const MENU_ANCHOR: ViewStyle = { position: 'absolute', top: 0, bottom: 0 };
+const OWN_ANCHOR: ViewStyle = { width: size.target };
+const RECEIVED_ANCHOR: ViewStyle = { width: size.popoverMin };
 
 function keyOf(row: ThreadRow): string {
   return row.key;
@@ -113,7 +117,11 @@ export function ThreadList({
                 }}
                 collapsable={false}
                 pointerEvents="none"
-                style={[MENU_ANCHOR, isOwn ? { right: gutter } : { left: gutter }]}
+                testID="messages.bubble-anchor"
+                style={[
+                  MENU_ANCHOR,
+                  isOwn ? [OWN_ANCHOR, { right: gutter }] : [RECEIVED_ANCHOR, { left: gutter }],
+                ]}
               />
             </View>
           );
