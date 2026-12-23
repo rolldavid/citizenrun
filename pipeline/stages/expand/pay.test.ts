@@ -640,9 +640,9 @@ describe('statuteApplies', () => {
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
   la: [laRules, 90, 'b0fe2812bab69099c45ef73cf251a3e9573df44679a25543e384ea36e98ec648'],
   va: [vaRules, 46, '084f37d959124d5d45e7f5840d03dca92e38b1356482acde2dde7f8f82ea3f9c'],
-  nc: [ncRules, 35, '794cb2491d5c96b1ecdefce25af967ca2f186e52e7f7053efbaf825e5fea4199'],
+  nc: [ncRules, 36, '03a303b255c6b57f00b2fa939c61e65816032dd34d53c07f21c8dfced6ffa361'],
   tx: [txRules, 321, '642f224d151f920371f6ca85a24f98ae277cc391f50a0b88ad420ca6ec6df729'],
-  wa: [waRules, 146, '31fc6668be726f8bce8901821f0e556070d66cb18ead7d4c8bda290108f60eb0'],
+  wa: [waRules, 153, '39890c2750889f5ee0baa78e281f8af5fd58e85d2f1bbd88dd70509900cdae97'],
 };
 
 describe('the pilots', () => {

@@ -210,7 +210,7 @@ const SELECT_SUMS = sumSelect(WA_TEXT_COLUMNS).join(',');
 /** The same query when they do not (the register as committed). */
 const SELECT_SUMS_NO_TEXT = sumSelect({ employer: null, occupation: null }).join(',');
 const SELECT_IE =
-  'id,report_number,report_type,report_date,election_year,sponsor_name,candidate_committee_id,candidate_filer_id,portion_of_amount,for_or_against';
+  'id,report_number,report_type,report_date,election_year,sponsor_name,candidate_committee_id,candidate_filer_id,candidate_office_type,portion_of_amount,for_or_against';
 const SELECT_EXPENDITURES =
   'id,origin,report_number,committee_id,amount,itemized_or_non_itemized,expenditure_date,code,description,recipient_name,recipient_zip';
 const SELECT_SUMMARY = 'id,committee_id,election_year,filing_type,expenditures_amount,updated_at';
@@ -609,6 +609,64 @@ describe('the wa-pdc spending rows', () => {
     ]).pdcIds;
     expect(parseSpendingRows([byFiler], spendingCampaignOf(twice)).dropped).toEqual({
       ie_unjoined: 1,
+    });
+
+    // Person-shaped names and personal contact strings filed on Organization rows are withheld
+    // and never passed to the classifier.
+    const orgRow = fixtureRows('contributions-org.json')[0];
+    if (orgRow !== undefined) {
+      const classifier = recordingClassifier({ 'SMITH, JANE': 'naics-52' });
+      const parsedOrgs = parseContributionPage(
+        [
+          { ...orgRow, contributor_name: 'SMITH, JANE' },
+          { ...orgRow, contributor_name: '123 Main St' },
+        ],
+        {
+          classifier,
+          text: { employer: null, occupation: null },
+        },
+      );
+      expect(parsedOrgs.named.map((r) => [r.organisationName, r.industryKey])).toEqual([
+        [null, null],
+        [null, null],
+      ]);
+      expect(classifier.texts).toEqual([]);
+    }
+
+    // Filer-id fallback never crosses office groups: a Legislative IE row ignores a Statewide
+    // campaign of the same PDC filer id and joins only the Legislative campaign.
+    const crossGroup = new Map([
+      [
+        '100001',
+        { pdcFilerId: 'SMITH J 101', electionYear: 2024, officeGroup: 'Legislative' as const },
+      ],
+      [
+        '100002',
+        { pdcFilerId: 'SMITH J 101', electionYear: 2024, officeGroup: 'Statewide' as const },
+      ],
+    ]);
+    const crossCampaignOf = spendingCampaignOf(crossGroup);
+    expect(
+      parseSpendingRows(
+        [
+          {
+            ...byFiler,
+            candidate_filer_id: 'SMITH J 101',
+            election_year: '2024',
+            candidate_office_type: 'Legislative',
+          },
+          {
+            ...byFiler,
+            candidate_filer_id: 'SMITH J 101',
+            election_year: '2024',
+            candidate_office_type: 'Local',
+          },
+        ],
+        crossCampaignOf,
+      ),
+    ).toMatchObject({
+      spending: [expect.objectContaining({ filerId: '100001' })],
+      dropped: { ie_unjoined: 1 },
     });
 
     // The adapter yields only the window's campaigns, its filer request made first.

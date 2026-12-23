@@ -25,6 +25,7 @@ import {
   IndividualSums,
   countColumnReadable,
   organisationProposal,
+  safeOrganisationName,
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
@@ -1094,8 +1095,7 @@ export function makeVaElectAdapter(
             }
             let organisationName: string | null = null;
             if (contributorClass === 'False') {
-              const name = cell(row, 'LastOrCompanyName');
-              organisationName = name === '' ? null : name;
+              organisationName = safeOrganisationName(cell(row, 'LastOrCompanyName'));
               if (organisationName === null) {
                 bump('organisation_unnamed');
               }

@@ -5,6 +5,7 @@
 // distinct contributors of each total counted from those hashes and capped at SMALL_GROUP_MIN. No
 // name, ZIP code, employer or occupation reaches a total (12b invariant 6).
 import { createHmac, randomBytes } from 'node:crypto';
+import { looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import { SMALL_GROUP_MIN } from '@citizenrun/shared/funding';
 import type { CategoryResult, ContributorHash } from '../categories/classify.ts';
 import { normaliseText } from '../categories/employer-key.ts';
@@ -187,13 +188,31 @@ export class IndividualSums {
   }
 }
 
+/**
+ * An organisation's filed name when safe to keep and classify: null when empty, when it holds
+ * personal contact data (address, phone, email), or when it has a person's `LAST, FIRST` shape
+ * without an organisation word.
+ */
+export function safeOrganisationName(name: string | null): string | null {
+  if (name === null) {
+    return null;
+  }
+  const trimmed = name.trim();
+  if (trimmed === '' || looksPersonal(trimmed) || looksLikePersonName(trimmed)) {
+    return null;
+  }
+  return trimmed;
+}
+
 /** An organisation's row: its filed name to the classifier, whose code is only a proposal (R3). */
 export function organisationProposal(
   classifier: StateClassifier,
   name: string | null,
   cents: number,
 ): string | null {
-  return name === null
+  const safe = safeOrganisationName(name);
+  return safe === null
     ? null
-    : classifier.classify({ kind: 'organisation', name, connectedOrg: null }, null, cents).code;
+    : classifier.classify({ kind: 'organisation', name: safe, connectedOrg: null }, null, cents)
+        .code;
 }
