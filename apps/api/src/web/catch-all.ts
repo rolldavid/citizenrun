@@ -132,7 +132,7 @@ async function viewerOf(c: Context<RouterEnv>, deps: Deps): Promise<Viewer | nul
 // `/office/<seg>`, `/c/<seg>`, `/u/<seg>` and `/p/<seg>`: the four public pages (E-WEB-15 to E-WEB-18).
 const PUBLIC_PAGE_PATH = /^\/(office|c|u|p)\/([^/]+)$/;
 
-/** The page of a public path other than `/`, for this viewer; null for a path no page serves. */
+/** The page of a public path other than `/`, for this viewer; null for `/explore`, which has no page data. */
 function publicPageOf(
   deps: Deps,
   path: string,
@@ -218,7 +218,8 @@ async function landingShell(
  * session cookie answers 302 to `/?next=<path>`, an `onboarding` path 302 to `/welcome`; an
  * `unknown` path, and a `dev` path while dev routes are off, get the shell with status 404, the
  * not-found title and `noindex`; everything else gets the plain shell with the variant's display
- * name as its title. A `record_page` path gets its page. The four public pages (E-WEB-15 to
+ * name as its title. `/explore` gets that shell with `noindex`, with or without a session.
+ * A `record_page` path gets its page. The four public pages (E-WEB-15 to
  * E-WEB-18) are filled for the cookie's viewer, and `/` without a viewer is the landing page. The
  * query string never reaches `next`, and the shell sets no cookie.
  */
@@ -241,6 +242,14 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       if (page !== null) {
         return publicPageResponse(c, assets, appName, await page);
       }
+      // `/explore` (D-1088): the same bytes for everyone, with no page data and never indexed.
+      return shellResponse(
+        c,
+        assets,
+        fillShell(assets.shell, { title: appName, noindex: true }),
+        200,
+        { 'X-Robots-Tag': 'noindex' },
+      );
     }
     const needsViewer = routeClass === 'session' || routeClass === 'onboarding' || path === '/';
     const viewer = needsViewer ? await viewerOf(c, deps) : null;
