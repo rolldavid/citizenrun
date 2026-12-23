@@ -892,12 +892,18 @@ describe('Screen', () => {
     expect(screen.getByTestId('probe.footer').parentElement?.style.maxWidth).toBe('');
   });
 
-  it('a page with an aside keeps its gutter at the left and the right column beside it', () => {
+  it('a page with an aside keeps a gutter at both ends inside its scroll area, and the right column where it stood', () => {
     const box = boxAt('page', EXPANDED, { aside: <Text role="body">Run for this office</Text> });
     const area = scrollOf('probe.screen');
     expect(box.style.paddingLeft).toBe(`${String(gutter.regular)}px`);
-    expect(box.style.paddingRight).toBe('');
-    expect(area.style.maxWidth).toBe(`${String(size.officeContent + gutter.regular)}px`);
+    // The end gutter is inside what scrolls, so a focus ring or a row that reaches the gutter is
+    // not cut at the column's end.
+    expect(box.style.paddingRight).toBe(`${String(gutter.regular)}px`);
+    expect(area.style.maxWidth).toBe(`${String(size.officeContent + gutter.regular * 2)}px`);
+    // The area takes that room back out of the gap before the right column: the content is as
+    // wide as it was and the right column has not moved.
+    expect(area.style.marginRight).toBe(`${String(-gutter.regular)}px`);
+    expect(gutter.regular).toBeLessThan(size.columnGap);
     expect(area.parentElement?.style.flexDirection).toBe('row');
     const aside = screen.getByText('Run for this office');
     expect(area.contains(aside)).toBe(false);
