@@ -28,11 +28,7 @@ function muskingumFormHtml(selectedCat?: '18' | '20'): string {
 
 describe('Ohio party batch 8 (Muskingum BOE Dem/Rep, Ohio Democratic County Chairs)', () => {
   it('exports expected source IDs and period bounds', () => {
-    expect(SOURCE_IDS).toEqual([
-      'oh-muskingum-democratic-central-committee',
-      'oh-muskingum-republican-central-committee',
-      'oh-democratic-county-chairs',
-    ]);
+    expect(SOURCE_IDS).toEqual(['oh-democratic-county-chairs']);
     expect(ohioDccaPeriod('2026-12-23')).toBe(true);
     expect(ohioDccaPeriod('2025-12-31')).toBe(false);
     expect(ohioDccaPeriod('2028-07-01')).toBe(false);

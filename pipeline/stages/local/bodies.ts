@@ -169,6 +169,8 @@ export type BodyOffice = {
   readonly seats: number;
   /** The seat label of its title (`District 3`, `Division 2`, `At Large`) or of its ward key; null for none. */
   readonly label: string | null;
+  /** True when `label` came solely from a numbered jurisdiction name (`School District 1`, `Fire Protection District 2`) rather than a seat/district subdivision. */
+  readonly jurisdictionDistrictLabel?: true;
 };
 
 /** Bind only a single Colorado metropolitan district to its five-seat template. */
@@ -216,13 +218,22 @@ export function bodyOfficeOf(
     'slug' | 'jurisdiction_key' | 'office_type_id' | 'seats' | 'title' | 'district_key'
   >,
 ): BodyOffice {
+  const rawLabel = seatLabelOf(office.title) ?? officeLabel(office.title, office.district_key);
+  const seatLabel = officeSeatLabel(office.title, office.district_key);
   return {
     slug: office.slug,
     jurisdictionKey: office.jurisdiction_key,
     officeTypeId: office.office_type_id,
     seats: office.seats,
-    label: officeSeatLabel(office.title, office.district_key),
+    label: seatLabel ?? rawLabel,
+    ...(rawLabel !== null && seatLabel === null ? { jurisdictionDistrictLabel: true as const } : {}),
   };
+}
+
+function effectiveOfficeLabel(
+  office: Pick<BodyOffice, 'label' | 'jurisdictionDistrictLabel' | 'schoolBoard'>,
+): string | null {
+  return office.jurisdictionDistrictLabel === true && !office.schoolBoard ? null : office.label;
 }
 
 /** A body page's stored HTML and when it was last checked. */
@@ -330,8 +341,9 @@ export function placeMember(
   }
   const [first] = bodyOffices;
   if (first === undefined) return { listed: 'no_office' };
+  const firstLabel = effectiveOfficeLabel(first);
   if (member.seat === null) {
-    return bodyOffices.length === 1 && (first.label === null || seatKey(first.label) === 'at-large')
+    return bodyOffices.length === 1 && (firstLabel === null || seatKey(firstLabel) === 'at-large')
       ? { slug: first.slug, seat: null }
       : { listed: 'seat_unknown' };
   }
@@ -339,11 +351,18 @@ export function placeMember(
   if (wanted === null) return { listed: 'seat_unknown' };
   const found =
     wanted.id === 'at-large'
-      ? bodyOffices.filter((o) => o.label === null || seatKey(o.label) === 'at-large')
-      : bodyOffices.filter((o) => o.label !== null && placementKey(o.label)?.id === wanted.id);
+      ? bodyOffices.filter((o) => {
+          const lbl = effectiveOfficeLabel(o);
+          return lbl === null || seatKey(lbl) === 'at-large';
+        })
+      : bodyOffices.filter((o) => {
+          const lbl = effectiveOfficeLabel(o);
+          return lbl !== null && placementKey(lbl)?.id === wanted.id;
+        });
   const [match] = found;
   if (found.length === 1 && match) {
-    const target = match.label === null ? null : placementKey(match.label);
+    const matchLabel = effectiveOfficeLabel(match);
+    const target = matchLabel === null ? null : placementKey(matchLabel);
     if ((wanted.alternate || target?.alternate) && target?.kind !== wanted.kind)
       return { listed: 'seat_unknown' };
     return {
@@ -355,7 +374,7 @@ export function placeMember(
     found.length === 0 &&
     bodyOffices.length === 1 &&
     first.seats > 1 &&
-    (first.label === null || seatKey(first.label) === 'at-large') &&
+    (firstLabel === null || seatKey(firstLabel) === 'at-large') &&
     AT_LARGE_POSITION_KINDS.has(wanted.kind)
   ) {
     return { slug: first.slug, seat: member.seat };

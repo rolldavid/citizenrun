@@ -20,11 +20,7 @@ import {
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, HolderName } from './types.ts';
 
-export const SOURCE_IDS = [
-  'oh-muskingum-democratic-central-committee',
-  'oh-muskingum-republican-central-committee',
-  'oh-democratic-county-chairs',
-] as const;
+export const SOURCE_IDS = ['oh-democratic-county-chairs'] as const;
 
 const MUSKINGUM_URL = 'https://lookup.boe.ohio.gov/vtrapp/muskingum/cnm.aspx';
 const OHDCCA_URL = 'https://www.ohiodcca.org/who-we-are/find-your-county-chair/';
@@ -32,7 +28,7 @@ const SEP = ' … ';
 const HIDDEN = ['__VIEWSTATE', '__VIEWSTATEGENERATOR', '__EVENTVALIDATION'] as const;
 
 export const OH_MUSKINGUM_DEMOCRATIC_COMMITTEE: DirectorySource = {
-  key: SOURCE_IDS[0],
+  key: 'oh-muskingum-democratic-central-committee',
   state: 'OH',
   name: 'Elected Officials, DEM CENT COMM (Muskingum County)',
   publisher: 'Muskingum County Board of Elections',
@@ -47,7 +43,7 @@ export const OH_MUSKINGUM_DEMOCRATIC_COMMITTEE: DirectorySource = {
 };
 
 export const OH_MUSKINGUM_REPUBLICAN_COMMITTEE: DirectorySource = {
-  key: SOURCE_IDS[1],
+  key: 'oh-muskingum-republican-central-committee',
   state: 'OH',
   name: 'Elected Officials, REP CENT COMM (Muskingum County)',
   publisher: 'Muskingum County Board of Elections',
@@ -62,7 +58,7 @@ export const OH_MUSKINGUM_REPUBLICAN_COMMITTEE: DirectorySource = {
 };
 
 export const OH_DEMOCRATIC_COUNTY_CHAIRS: DirectorySource = {
-  key: SOURCE_IDS[2],
+  key: SOURCE_IDS[0],
   state: 'OH',
   name: 'County Chairs | Ohio Democratic County Chairs Association',
   publisher: 'Ohio Democratic County Chairs Association',
@@ -215,7 +211,7 @@ function personId(holder: HolderName): string {
 // --- 1 & 2. Muskingum County BOE Democratic & Republican Central Committees ---
 
 type MuskingumSpec = {
-  readonly key: (typeof SOURCE_IDS)[0] | (typeof SOURCE_IDS)[1];
+  readonly key: string;
   readonly party: 'democratic' | 'republican';
   readonly partyLetter: 'D' | 'R';
   readonly partyLabel: 'Democratic' | 'Republican';
@@ -225,7 +221,7 @@ type MuskingumSpec = {
 };
 
 const MUSKINGUM_DEM_SPEC: MuskingumSpec = {
-  key: SOURCE_IDS[0],
+  key: OH_MUSKINGUM_DEMOCRATIC_COMMITTEE.key,
   party: 'democratic',
   partyLetter: 'D',
   partyLabel: 'Democratic',
@@ -236,7 +232,7 @@ const MUSKINGUM_DEM_SPEC: MuskingumSpec = {
 };
 
 const MUSKINGUM_REP_SPEC: MuskingumSpec = {
-  key: SOURCE_IDS[1],
+  key: OH_MUSKINGUM_REPUBLICAN_COMMITTEE.key,
   party: 'republican',
   partyLetter: 'R',
   partyLabel: 'Republican',
@@ -445,7 +441,7 @@ export function ohioDccaPeriod(day: string): boolean {
 }
 
 export function parseOhioDemocraticChairs(html: string, day: string): DirectoryRead {
-  const key = SOURCE_IDS[2];
+  const key = OH_DEMOCRATIC_COUNTY_CHAIRS.key;
   const invalid = { kind: 'format', directory: key, url: OHDCCA_URL } as const;
   if (!ohioDccaPeriod(day)) return invalid;
 
@@ -599,7 +595,10 @@ async function readMuskingumParty(
   ctx: RunContext,
   party: 'democratic' | 'republican',
 ): Promise<DirectoryRead> {
-  const key = party === 'democratic' ? SOURCE_IDS[0] : SOURCE_IDS[1];
+  const key =
+    party === 'democratic'
+      ? OH_MUSKINGUM_DEMOCRATIC_COMMITTEE.key
+      : OH_MUSKINGUM_REPUBLICAN_COMMITTEE.key;
   const first = await fetchStreamHtml(ctx, key, MUSKINGUM_URL, 2_000_000);
   if (typeof first !== 'string') return first;
   const form = muskingumFormBody(first, party);
@@ -618,7 +617,7 @@ export function readMuskingumRepublicanCommittee(ctx: RunContext): Promise<Direc
 }
 
 export async function readOhioDemocraticChairs(ctx: RunContext): Promise<DirectoryRead> {
-  const key = SOURCE_IDS[2];
+  const key = OH_DEMOCRATIC_COUNTY_CHAIRS.key;
   if (!ohioDccaPeriod(ctx.today)) return { kind: 'not_found', directory: key, url: OHDCCA_URL };
   const html = await fetchStreamHtml(ctx, key, OHDCCA_URL, 1_500_000);
   if (typeof html !== 'string') return html;

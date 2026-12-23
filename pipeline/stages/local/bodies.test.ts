@@ -476,18 +476,24 @@ describe('seat placement', () => {
       ),
     ).toEqual({ listed: 'seat_unknown' });
     // Numbered jurisdiction names (`School District 1`, `Fire Protection District 2`) are not seat labels.
-    expect(
-      office('zz-sd-1', SCHOOLS, 'school-board', 'Seattle School District 1 Director', 5).label,
-    ).toBeNull();
-    expect(
-      office(
-        'zz-fpd-2',
-        WATER,
-        'fire-district-board',
-        'King County Fire Protection District 2 Commissioner',
-        3,
-      ).label,
-    ).toBeNull();
+    const sd1 = office('zz-sd-1', SCHOOLS, 'school-board', 'Seattle School District 1 Director', 5);
+    expect(sd1.jurisdictionDistrictLabel).toBe(true);
+    expect(placeMember({ role: 'member', seat: null }, [sd1], [sd1])).toEqual({
+      slug: 'zz-sd-1',
+      seat: null,
+    });
+    const fpd2 = office(
+      'zz-fpd-2',
+      WATER,
+      'fire-district-board',
+      'King County Fire Protection District 2 Commissioner',
+      3,
+    );
+    expect(fpd2.jurisdictionDistrictLabel).toBe(true);
+    expect(placeMember({ role: 'member', seat: 'Position 2' }, [fpd2], [fpd2])).toEqual({
+      slug: 'zz-fpd-2',
+      seat: 'Position 2',
+    });
     expect(
       office(
         'zz-pud-d2',
