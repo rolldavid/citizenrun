@@ -136,6 +136,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Office of Campaign Finance: https://maps2.dcgis.dc.gov/
 - Pennsylvania Department of State: https://www.pa.gov/
 - State of Hawaii Campaign Spending Commission: https://hicscdata.hawaii.gov/
+- West Virginia State Tax Division: https://tax.wv.gov/
+- City of Bloomington: https://data.bloomington.in.gov/
+- City of Baton Rouge and Parish of East Baton Rouge: https://data.brla.gov/
 
 ## Sources
 
@@ -263,6 +266,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
 - [Pennsylvania Department of State](https://www.pa.gov/)
 - [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
+- [West Virginia State Tax Division](https://tax.wv.gov/)
+- [City of Bloomington](https://data.bloomington.in.gov/)
+- [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 
 ## Government websites
 
@@ -341,6 +347,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Office of Campaign Finance](https://maps2.dcgis.dc.gov/)
 - [Pennsylvania Department of State](https://www.pa.gov/)
 - [State of Hawaii Campaign Spending Commission](https://hicscdata.hawaii.gov/)
+- [West Virginia State Tax Division](https://tax.wv.gov/)
+- [City of Bloomington](https://data.bloomington.in.gov/)
+- [City of Baton Rouge and Parish of East Baton Rouge](https://data.brla.gov/)
 
 ## Maps
 
