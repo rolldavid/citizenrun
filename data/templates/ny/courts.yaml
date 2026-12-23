@@ -55,7 +55,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -131,7 +137,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -207,7 +219,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -283,7 +301,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -359,7 +383,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -435,7 +465,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -511,7 +547,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -587,7 +629,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -663,7 +711,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -739,7 +793,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -815,7 +875,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -891,7 +957,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -967,7 +1039,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
         quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
         citation: 'N.Y. Crim. Proc. Law § 530.40'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 23730000
+      period: 'year'
+      source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+      quote: 'Supreme Court Justice $232,600 $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 Supreme Court Justice annual salary'
     pay_range: null
     benefits: null
     eligibility:
@@ -2033,7 +2111,12 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+            quote: "The surrogate's court shall have jurisdiction over all actions and proceedings relating to the affairs of decedents, probate of wills, administration of estates and actions and proceedings arising thereunder or pertaining thereto, guardianship of the property of minors"
+            citation: 'N.Y. Const. art. VI, § 12(d)'
         pay: null
         pay_range:
           min_cents: 22560000
@@ -2190,7 +2273,12 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+            quote: "The surrogate's court shall have jurisdiction over all actions and proceedings relating to the affairs of decedents, probate of wills, administration of estates and actions and proceedings arising thereunder or pertaining thereto, guardianship of the property of minors"
+            citation: 'N.Y. Const. art. VI, § 12(d)'
         pay: null
         pay_range:
           min_cents: 22560000
@@ -2269,7 +2357,12 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S12'
+            quote: "The surrogate's court shall have jurisdiction over all actions and proceedings relating to the affairs of decedents, probate of wills, administration of estates and actions and proceedings arising thereunder or pertaining thereto, guardianship of the property of minors"
+            citation: 'N.Y. Const. art. VI, § 12(d)'
         pay: null
         pay_range:
           min_cents: 22560000
@@ -2351,7 +2444,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2422,7 +2521,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2564,7 +2669,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2635,7 +2746,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2706,7 +2823,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2777,7 +2900,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2848,7 +2977,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2919,7 +3054,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -2990,7 +3131,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3061,7 +3208,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3132,7 +3285,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3203,7 +3362,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3274,7 +3439,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3345,7 +3516,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3487,7 +3664,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3558,7 +3741,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3629,7 +3818,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3700,7 +3895,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3771,7 +3972,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3842,7 +4049,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3913,7 +4126,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -3984,7 +4203,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4055,7 +4280,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4126,7 +4357,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4197,7 +4434,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4268,7 +4511,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4339,7 +4588,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4410,7 +4665,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4481,7 +4742,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4552,7 +4819,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4623,7 +4896,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4694,7 +4973,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4765,7 +5050,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4836,7 +5127,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -4978,7 +5275,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -5049,7 +5352,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:
@@ -5120,7 +5429,13 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
             quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
             citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 22080000
+          period: 'year'
+          source_url: 'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city'
+          quote: 'City Court Judge 100% $216,400 $220,800'
+          citation: 'New York State Comptroller, bulletin UCS-360, April 1, 2026 full-time City Court Judge annual salary'
         pay_range: null
         benefits: null
         eligibility:

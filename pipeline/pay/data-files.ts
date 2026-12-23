@@ -135,7 +135,9 @@ export const SocrataPayrollFileSchema = z.strictObject({
         rate_kind: z.enum(['rate', 'paid']),
         period: z.enum(['year', 'month']),
         year_column: z.string().nullable(),
-        // The years read, each its own request and edition (D-1024): from PAY_FIRST_YEAR to the
+        /** How `year_column` stores years: plain integer/text year (default) or an ISO calendar date. */
+        year_column_kind: z.enum(['year', 'date']).optional(),
+        // The years read, each its own request and edition: from PAY_FIRST_YEAR to the
         // newest the dataset holds. A year left out of the list is not read.
         year_values: z.array(z.int().min(PAY_FIRST_YEAR).max(2100)).min(1).max(100).nullable(),
         positions: z.array(PositionMapRowSchema).min(1).max(40),
@@ -324,6 +326,9 @@ export async function loadSocrataPayroll(dir: string = dataDir()): Promise<Socra
     }
     if (dataset.year_column === null && dataset.year_values !== null) {
       problems.push(`${where}: year_values need the year_column they filter`);
+    }
+    if (dataset.year_column === null && dataset.year_column_kind !== undefined) {
+      problems.push(`${where}: year_column_kind needs a year_column`);
     }
     const years = dataset.year_values ?? [];
     if (years.some((year, j) => j > 0 && year <= (years[j - 1] ?? year))) {

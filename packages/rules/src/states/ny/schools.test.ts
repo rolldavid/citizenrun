@@ -182,7 +182,7 @@ describe('NY school and education rules', () => {
       petition?.closesTime?.value,
       petition?.whereToFile?.value,
       petition?.signatures,
-      petition?.fee,
+      petition?.fee?.value,
     ]).toEqual([
       'nonpartisan',
       null,
@@ -191,7 +191,7 @@ describe('NY school and education rules', () => {
       '17:00',
       'the clerk of the school district',
       null,
-      null,
+      { kind: 'none' },
     ]);
     expect(petition?.closesOn.citation.citation).toBe('N.Y. Gen. Constr. Law § 25-a(1)');
   });

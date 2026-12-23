@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color } from '@/ui/tokens';
+import { color, radius } from '@/ui/tokens';
 
 import { Link } from './link';
 import { InteractionPreview } from './pressable';
@@ -244,22 +244,26 @@ describe('Prose', () => {
     expect(first.parentElement?.style.marginBottom).toBe('12px');
   });
 
-  it('an unordered list marks each item with a small square', () => {
-    for (const scale of [1, 1.3]) {
-      draw(STATES.aboutPage, { textScale: scale });
-      const list = screen.getAllByRole('list')[0];
-      if (list === undefined) {
-        throw new Error('the page draws no list');
-      }
-      for (const item of within(list).getAllByRole('listitem')) {
-        const square = item.firstElementChild?.firstElementChild as HTMLElement;
-        expect(square.style.width).toBe('6px');
-        expect(square.style.height).toBe('6px');
-        expect(square.style.borderRadius).toBe('0px');
-        expect(square.style.backgroundColor).toBe(written(color.light.text));
-        // At the middle of the item's first line, at the text size in use.
-        expect(parseFloat(square.style.marginTop)).toBeCloseTo((22 * scale - 6) / 2);
-        expect(square.textContent).toBe('');
+  it('an unordered list marks each item with a small round marker that uses the brand token', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        draw(STATES.aboutPage, { textScale: scale, theme });
+        const list = screen.getAllByRole('list')[0];
+        if (list === undefined) {
+          throw new Error('the page draws no list');
+        }
+        for (const item of within(list).getAllByRole('listitem')) {
+          const marker = item.firstElementChild?.firstElementChild as HTMLElement;
+          expect(marker.style.width).toBe('6px');
+          expect(marker.style.height).toBe('6px');
+          // Round, and in the brand color of the theme in use: never a square in the text color.
+          expect(marker.style.borderRadius).toBe(`${String(radius.full)}px`);
+          expect(marker.style.backgroundColor).toBe(written(color[theme].brand));
+          expect(marker.style.backgroundColor).not.toBe(written(color[theme].text));
+          // At the middle of the item's first line, at the text size in use.
+          expect(parseFloat(marker.style.marginTop)).toBeCloseTo((22 * scale - 6) / 2);
+          expect(marker.textContent).toBe('');
+        }
       }
     }
   });

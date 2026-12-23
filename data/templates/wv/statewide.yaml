@@ -84,7 +84,13 @@ statewide:
         source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
         quote: 'The general supervision of the free schools of the State shall be vested in the West Virginia board of education which shall perform such duties as may be prescribed by law. The board shall consist of nine members to be appointed by the governor, by and with the advice and consent of the senate'
         citation: 'W. Va. Const. art. XII, § 2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19042400
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Governor shall be equal to the amount set as Grade 15, Step 10 on the Salary Table For Locality Pay Area of Rest of U.S. at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year term of office beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(c); OPM Salary Table 2025-RUS, Grade 15 Step 10 ($190,424 for 2025-2028 term)'
     pay_range: null
     benefits: null
     eligibility:
@@ -154,7 +160,13 @@ statewide:
         source_url: 'https://code.wvlegislature.gov/3-1A-6/'
         quote: 'Except for those rules required by the provisions of section five of this article to be promulgated by the commission, the Secretary of State shall have the authority, after consultation with the state Election Commission, of which he or she is a member, to make, amend and rescind such orders and to promulgate legislative rules, in accordance with the provisions of chapter twenty-nine-a of this code, as may be necessary to standardize and make effective the provisions of this chapter.'
         citation: 'W. Va. Code § 3-1A-6(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
     pay_range: null
     benefits: null
     eligibility:
@@ -214,7 +226,13 @@ statewide:
         source_url: 'https://code.wvlegislature.gov/5-3-2/'
         quote: 'he shall, when requested by the prosecuting attorney of a county wherein a state institution of correction is located, provide attorneys for appointment as special prosecuting attorneys to assist the prosecuting attorney of said county in the prosecution of criminal proceedings when, in the opinion of the circuit judge of said county, or a justice of the West Virginia Supreme Court of Appeals, extraordinary circumstances exist at said institution which render the financial resources of the office of the prosecuting attorney inadequate to prosecute said cases'
         citation: 'W. Va. Code § 5-3-2'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
     pay_range: null
     benefits: null
     eligibility:
@@ -284,7 +302,13 @@ statewide:
         source_url: 'https://code.wvlegislature.gov/12-6-3/'
         quote: 'The governor, the state auditor and the state treasurer or their designees shall serve as members of the board.'
         citation: 'W. Va. Code § 12-6-3(b)(3)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
     pay_range: null
     benefits: null
     eligibility:
@@ -349,7 +373,13 @@ statewide:
         source_url: 'https://code.wvlegislature.gov/12-6C-4/'
         quote: 'The board shall consist of five directors, as follows: (1) The Governor, the State Treasurer, and the State Auditor or their designees.'
         citation: 'W. Va. Code § 12-6C-4(c)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
     pay_range: null
     benefits: null
     eligibility:
@@ -409,7 +439,13 @@ statewide:
         source_url: 'https://code.wvlegislature.gov/19-21A-4/'
         quote: 'The State Commissioner of Agriculture, who is the chairperson of the committee;'
         citation: 'W. Va. Code § 19-21A-4(a)(2)(D)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13764600
+      period: 'year'
+      source_url: 'https://code.wvlegislature.gov/6-7-2/'
+      quote: 'The salary of the Attorney General, Auditor, Secretary of State, Commissioner of Agriculture, and the Treasurer shall be equal to the amount set as Grade 15, Step 4 on the Salary Table General Schedule Increase at the beginning of that calendar year and shall not be increased or diminished for the duration of the four year terms of each of those offices beginning in that calendar year.'
+      citation: 'W. Va. Code § 6-7-2(d); OPM Salary Table 2025-GS, Grade 15 Step 4 ($137,646 for 2025-2028 term)'
     pay_range: null
     benefits: null
     eligibility:

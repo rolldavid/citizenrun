@@ -40,6 +40,8 @@ const CARD_HEADER_ROW: ViewStyle = {
 };
 const CARD_HEADER_BARS: ViewStyle = { flex: 1, gap: space.x2 };
 const CARD_UNDER: ViewStyle = { paddingTop: space.x2, paddingHorizontal: space.cardPadding };
+// The room over the two panes of the loaded post's page.
+const PANES_PAGE: ViewStyle = { paddingTop: space.x4 };
 
 /** Out of a screen reader's way: every loading block after the first, which says nothing new. */
 const QUIET = {
@@ -94,11 +96,26 @@ function LoadingCard({ heroKey }: { heroKey: string | null }): JSX.Element {
 /**
  * The frame with one card and three rows standing in for the post and its comments. The screen
  * does not scroll, so its blocks do not rise as they enter (MO-entrance): the box a photo flies to
- * stands still, where the post's media will.
+ * stands still, where the post's media will. At expanded the loaded post is two panes, so the
+ * blocks that stand for it are the two panes' own, in the same width.
  */
 export function PostLoading({ heroKey, onBack }: PostLoadingProps): JSX.Element {
   const { t } = usePostT();
   const layout = useBreakpoint();
+  if (layout.breakpoint === 'expanded') {
+    return (
+      <Screen
+        width="profile"
+        scroll={false}
+        appBar={{ variant: 'screen', title: t('post:title'), onBack }}
+        testID="post.screen"
+      >
+        <View style={PANES_PAGE}>
+          <PostPanesLoading heroKey={heroKey} settled={true} />
+        </View>
+      </Screen>
+    );
+  }
   return (
     <Screen
       width="column"

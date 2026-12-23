@@ -8,6 +8,7 @@ import { useEscapeListener } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { gesture, radius, size, space, z } from '@/ui/tokens';
 
+import { useRaiseListCell } from './list-cell-layer';
 import { useOverlay } from './overlay-registry';
 import { Text } from './text';
 
@@ -116,6 +117,8 @@ export function Tooltip({ text, children }: TooltipProps): JSX.Element {
   );
   useEscapeListener(hide, shown);
   useOverlay('tooltip', shown, hide);
+  // In a list the bubble hangs over the next cell, which would be drawn over it.
+  useRaiseListCell(shown);
 
   return (
     <View style={shown ? RAISED : null}>

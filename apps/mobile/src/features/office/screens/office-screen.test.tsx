@@ -3589,3 +3589,91 @@ describe('the office page as the page of a card transition', () => {
     expect(routerCalls).toHaveLength(1);
   });
 });
+
+describe('the office page at medium and expanded widths', () => {
+  afterEach(() => {
+    cleanup();
+    setViewport(...COMPACT);
+  });
+
+  it('logged out at medium shows the public footer in place of the action row', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.officeLoggedOut);
+    expect(screen.getByTestId('office.public-footer')).toBeTruthy();
+    expect(screen.queryByTestId('office.actions')).toBeNull();
+  });
+
+  it('never draws the action row and the public footer together', () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      const where = String(viewport[0]);
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeLoggedOut);
+      expect(screen.getByTestId('office.public-footer'), where).toBeTruthy();
+      expect(screen.queryByTestId('office.actions'), where).toBeNull();
+      draw(fixtures.officeReady);
+      expect(screen.getByTestId('office.actions'), where).toBeTruthy();
+      expect(screen.queryByTestId('office.public-footer'), where).toBeNull();
+    }
+  });
+
+  it('draws the action card after the content at expanded', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.officeReady);
+    const actions = screen.getAllByTestId('office.actions');
+    expect(actions).toHaveLength(1);
+    const [row] = actions;
+    if (row === undefined) {
+      throw new Error('the page draws no actions');
+    }
+    expect(follows(screen.getByTestId('office.deal-line'), row)).toBe(true);
+    // The card is the one place the actions stand: no bar is drawn under the page.
+    expect(screen.getByTestId('office.action-card').contains(row)).toBe(true);
+  });
+
+  it('opens the filing steps as a dialog at medium', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.officeReady);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByTestId('office.steps-open'));
+    expect(screen.getByRole('dialog', { name: english('office:filing.stepsTitle') })).toBeTruthy();
+  });
+
+  it("keeps a focus ring's room round the rows that scroll inside a sheet", () => {
+    const room = `${String(rule.focus + rule.focusGap)}px`;
+    /** The area that scrolls round a control, and the box of what it scrolls. */
+    const scrollAreaOf = (control: HTMLElement): { area: HTMLElement; content: Element } => {
+      let area: HTMLElement | null = control;
+      while (area !== null && window.getComputedStyle(area).overflowY !== 'auto') {
+        area = area.parentElement;
+      }
+      const content = area?.firstElementChild ?? null;
+      if (area === null || content === null) {
+        throw new Error('the control stands in no scroll area');
+      }
+      return { area, content };
+    };
+    const sheets = [
+      {
+        open: 'office.report-open',
+        sheet: 'office.report-sheet',
+        row: 'office.report-field-whole',
+      },
+      { open: 'office.steps-open', sheet: 'office.steps-sheet', row: 'office.source-link-track-1' },
+    ];
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      for (const { open, sheet, row } of sheets) {
+        const where = `${sheet} at ${String(viewport[0])}`;
+        setViewport(viewport[0], viewport[1]);
+        draw(fixtures.officeReady);
+        fireEvent.click(screen.getByTestId(open));
+        const { area, content } = scrollAreaOf(screen.getByTestId(row));
+        expect(screen.getByTestId(sheet).contains(area), where).toBe(true);
+        // The area reaches a ring's room past its rows at each side, and the rows keep their place.
+        const reach = window.getComputedStyle(area);
+        const inside = window.getComputedStyle(content);
+        expect([reach.marginLeft, reach.marginRight], where).toEqual([`-${room}`, `-${room}`]);
+        expect([inside.paddingLeft, inside.paddingRight], where).toEqual([room, room]);
+      }
+    }
+  });
+});

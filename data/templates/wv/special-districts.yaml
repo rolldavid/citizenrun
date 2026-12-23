@@ -97,7 +97,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -184,7 +189,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -258,7 +268,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -332,7 +347,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -421,7 +441,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -495,7 +520,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -569,7 +599,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -643,7 +678,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -732,7 +772,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -806,7 +851,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -880,7 +930,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -969,7 +1024,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1043,7 +1103,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1117,7 +1182,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1191,7 +1261,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1265,7 +1340,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1339,7 +1419,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1428,7 +1513,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1502,7 +1592,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1576,7 +1671,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1650,7 +1750,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1724,7 +1829,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1813,7 +1923,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1887,7 +2002,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -1961,7 +2081,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2050,7 +2175,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2124,7 +2254,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2198,7 +2333,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2272,7 +2412,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2361,7 +2506,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2435,7 +2585,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2509,7 +2664,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2583,7 +2743,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2657,7 +2822,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2746,7 +2916,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2820,7 +2995,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2894,7 +3074,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2968,7 +3153,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3042,7 +3232,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3116,7 +3311,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3205,7 +3405,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3279,7 +3484,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3353,7 +3563,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3427,7 +3642,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3501,7 +3721,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3590,7 +3815,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3664,7 +3894,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3738,7 +3973,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3827,7 +4067,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3901,7 +4146,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3975,7 +4225,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -4064,7 +4319,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -4138,7 +4398,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -4212,7 +4477,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -4286,7 +4556,12 @@ special_districts:
             quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
             citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 3000
+          max_cents: 15000
+          source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+          quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties. The expense and per diem rate shall be established by the state committee based on availability of funds.'
+          citation: 'W. Va. Code § 19-21A-7(c) ($30 to $150 per diem per day of official duty, set by State Conservation Committee)'
         benefits: null
         eligibility:
           - kind: 'residency'

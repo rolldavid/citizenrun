@@ -232,7 +232,7 @@ function selfNominationTracks(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, SELF_NOMINATION),
     signatures: computed({ kind: 'none' }, SELF_NOMINATION),
     alternatives: [],
     whereToFile: computed(
@@ -248,7 +248,7 @@ function selfNominationTracks(
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     // Preserve the affidavit's own recipient proof. Section 303(4)'s
@@ -278,7 +278,7 @@ function rtdTracks(contestRef: ContestRef, holidays: StateHolidays): readonly Tr
     closesTime: computed('17:00', PETITION_FILED),
     petitionOpens: computed(daysBefore(contestRef.date, 173), PETITION_CIRCULATED),
     petitionDue: due,
-    fee: null,
+    fee: computed({ kind: 'none' }, PETITION_FILED),
     signatures: computed<SignatureRule>({ kind: 'fixed', count: 250 }, RTD_SIGNERS),
     alternatives: [],
     whereToFile: computed('the Secretary of State', RTD_PETITION),

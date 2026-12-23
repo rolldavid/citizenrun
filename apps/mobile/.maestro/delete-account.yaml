@@ -22,7 +22,7 @@ tags:
     element:
       id: 'settings.delete-export-first'
     direction: DOWN
-- assertVisible: 'Encrypted backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.'
+- assertVisible: 'Backups for up to 27 days, and a keyed fingerprint of the account id in our recovery log for 35 days.'
 - tapOn:
     id: 'settings.delete-action'
 - tapOn:

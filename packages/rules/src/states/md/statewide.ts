@@ -349,7 +349,10 @@ function feeOf(office: OfficeRef): Computed<FeeRule> | null {
   return amount === undefined ? null : { value: { kind: 'fixed', cents: amount }, citation: FEES };
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -357,10 +360,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

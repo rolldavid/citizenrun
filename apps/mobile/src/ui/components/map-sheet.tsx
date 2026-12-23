@@ -398,7 +398,7 @@ function Panel({
         onClose={onClose}
       />
       <Rule variant="soft" />
-      <ScrollView style={FILL} nestedScrollEnabled={true}>
+      <ScrollView style={FILL} nestedScrollEnabled={true} showsVerticalScrollIndicator={false}>
         <Content
           offices={offices}
           status={status}
@@ -665,7 +665,11 @@ function Sheet({
           </GestureDetector>
         </GestureHandlerRootView>
         <View style={FILL} testID={`${testID}-list`}>
-          <ScrollView nestedScrollEnabled={true} scrollIndicatorInsets={{ bottom: hidden }}>
+          <ScrollView
+            nestedScrollEnabled={true}
+            scrollIndicatorInsets={{ bottom: hidden }}
+            showsVerticalScrollIndicator={false}
+          >
             <Content
               offices={offices}
               status={status}

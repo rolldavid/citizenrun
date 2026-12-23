@@ -524,9 +524,16 @@ describe('Kansas statute pass, statewide', () => {
     ]);
     // The KPERS board manages, invests and reinvests the fund (74-4921(2)).
     expect(summary(TRUSTEES_KEY)).toEqual([['pension-investment', 3, KSA('ch74/074_049_0021')]]);
-    // The Lieutenant Governor assists the Governor (art. 1, § 12) and holds no power an id names;
-    // the type has no defaults, so the office has no rows.
-    expect(powerRows('lieutenant-governor')).toEqual([]);
+    // The Lieutenant Governor assists the Governor and exercises powers prescribed by law
+    // (art. 1, § 12), grounded under state-legislation at 1.
+    expect(powerRows('lieutenant-governor')).toEqual([
+      [
+        'state-legislation',
+        1,
+        CONST(1, 12),
+        'The lieutenant governor shall assist the governor and have such other powers and duties as are prescribed by law.',
+      ],
+    ]);
     // Every row of every entry carries its entry's quote and page.
     const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
     for (const entry of withPowers) {
@@ -534,6 +541,7 @@ describe('Kansas statute pass, statewide', () => {
     }
     expect(withPowers.map((e) => e.key)).toEqual([
       'governor',
+      'lieutenant-governor',
       'secretary-of-state',
       'attorney-general',
       'state-treasurer',

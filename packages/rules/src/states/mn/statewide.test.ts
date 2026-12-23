@@ -223,7 +223,7 @@ describe('MN statewide part', () => {
       expect([after.opensOn?.value, after.closesOn.value]).toEqual(['2026-05-19', '2026-10-15']);
       expect(weekdayOf(after.closesOn.value)).toBe(THURSDAY);
       expect(after.closesOn.citation.validFrom).toBe('2026-01-01');
-      expect(after.fee).toBeNull();
+      expect(after.fee?.value).toEqual({ kind: 'none' });
     });
   });
 

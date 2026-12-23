@@ -133,6 +133,7 @@ const t = createI18n().getFixedT('en') as unknown as TFunction;
 const ctx = { locale: 'en', now: FIXTURE_EXPLORE_NOW };
 const NARROW = [340, 740] as const;
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 /** The height of the box the map and its sheet are laid out in. */
 const BOX = 600;
@@ -1228,6 +1229,62 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.filter)).toBeNull();
     fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
     expect(onOpenFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('switches modes at compact and medium only', () => {
+    for (const viewport of [COMPACT, MEDIUM]) {
+      draw(fixtures.exploreGrid, viewport);
+      expect(screen.getByTestId('explore.mode-grid'), String(viewport[0])).toBeTruthy();
+      expect(screen.getByTestId('explore.mode-map'), String(viewport[0])).toBeTruthy();
+    }
+    // A desktop shows the grid beside the map, so there is nothing to switch.
+    draw(fixtures.exploreGrid, EXPANDED);
+    expect(screen.queryByTestId('explore.mode-grid')).toBeNull();
+    expect(screen.queryByTestId('explore.mode-map')).toBeNull();
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.mode)).toBeNull();
+  });
+
+  it('names the filters button at expanded', () => {
+    draw(fixtures.exploreGrid, EXPANDED);
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen).textContent).toContain(
+      t('explore:filters.button'),
+    );
+    // On a tablet it is an icon button: the name is its label, and no word is drawn.
+    draw(fixtures.exploreGrid, MEDIUM);
+    const button = screen.getByTestId(EXPLORE_TEST_IDS.filterOpen);
+    expect(nativeWords(button)).toBe('');
+    expect(button.getAttribute('aria-label')).toBe(t('explore:filters.button'));
+  });
+
+  it('opens the filters as a panel at expanded', () => {
+    draw(fixtures.exploreFiltersOpen, EXPANDED);
+    expect(screen.getByTestId('explore.filter-clear')).toBeTruthy();
+    expect(screen.queryByTestId('explore.filter-apply')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // The panel stands between the top row and the results, in the order the page reads.
+    const panel = screen.getByTestId(EXPLORE_TEST_IDS.filter);
+    expect(before(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen), panel)).toBe(true);
+    expect(before(panel, screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence))).toBe(true);
+
+    draw(fixtures.exploreFiltersOpen, MEDIUM);
+    // On a tablet the same filters are a dialog, with the button that applies them.
+    const dialog = screen.getByTestId(EXPLORE_TEST_IDS.filter);
+    expect(dialog.getAttribute('role')).toBe('dialog');
+    expect(within(dialog).getByTestId('explore.filter-apply')).toBeTruthy();
+    expect(within(dialog).getByTestId('explore.filter-clear')).toBeTruthy();
+  });
+
+  it('puts a selected place in the results column at expanded', () => {
+    draw(fixtures.exploreMapSelected, EXPANDED);
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.mapSheet)).toBeTruthy();
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+    // The place's offices come before the map in the page, as the columns stand.
+    expect(
+      before(
+        screen.getByTestId(EXPLORE_TEST_IDS.mapSheet),
+        screen.getByTestId(EXPLORE_TEST_IDS.mapStatus),
+      ),
+    ).toBe(true);
   });
 
   it('three sort chips', () => {

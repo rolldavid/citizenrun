@@ -1,10 +1,15 @@
 import type { ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
+// The room a focus ring takes outside its control. A scroll area cuts off what leaves it, so the
+// area reaches that far past its content on every side, and the content keeps its place.
+const RING_ROOM = rule.focus + rule.focusGap;
 // A long list scrolls inside its sheet and a short one takes its own height.
-const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1, margin: -RING_ROOM };
+/** The content of a sheet's scroll area: it stands a focus ring clear of the area's edge. */
+export const SHEET_SCROLL_CONTENT: ViewStyle = { padding: RING_ROOM };
 
 /** The least a scrolling sheet shows of its content in a short window. */
 const LEAST_HEIGHT = size.listRowMin * 3;

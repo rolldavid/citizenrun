@@ -57,7 +57,8 @@ party_committee:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.10'
           quote: 'the successor or successors to serve the remainder of the term shall be chosen pursuant to the rules of the duly authorized party committee, except that the successor shall have the qualifications required by this subchapter for the office.'
           citation: 'D.C. Code § 1-1001.10(d)(1)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -112,7 +113,8 @@ party_committee:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.10'
           quote: 'the successor or successors to serve the remainder of the term shall be chosen pursuant to the rules of the duly authorized party committee, except that the successor shall have the qualifications required by this subchapter for the office.'
           citation: 'D.C. Code § 1-1001.10(d)(1)'
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

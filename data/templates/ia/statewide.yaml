@@ -148,7 +148,12 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/43.123.pdf'
       quote: 'the nomination of a person for the office of lieutenant governor for the general election in the year 1990 and each four years thereafter shall be held at the state convention of the political party.'
       citation: 'Iowa Code 43.123'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'In case of the death, resignation, or removal from office of the governor, the lieutenant governor shall become governor for the remainder of the term, which shall create a vacancy in the office of lieutenant governor.'
+        citation: 'Iowa Const. art. IV, § 17'
     pay:
       kind: 'salary'
       amount_cents: 10321200

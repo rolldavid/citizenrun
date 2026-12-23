@@ -338,7 +338,11 @@ function fromDay(citation: Citation, contest: ContestRef): boolean {
   );
 }
 
-function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+type PartialWhereTrack = Omit<TrackOut, 'whereToFile'> & {
+  readonly whereToFile?: TrackOut['whereToFile'];
+};
+
+function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): Omit<TrackOut, 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -346,10 +350,10 @@ function emptyTrack(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    // Petition/assembly/write-in filing; Colorado charges no statutory filing fee.
+    fee: computed({ kind: 'none' }, closesOn.citation),
     signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -517,7 +521,7 @@ function firstBusinessDayInJanuary(year: number, holidays: StateHolidays): IsoDa
  * of the third Tuesday in March and the seventy-fifth day after the first business day in January,
  * extended to the next business day when it is not one (C.R.S. 1-1-106(4)).
  */
-function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack | null {
   if (!fromDay(PARTY_PETITIONS, contest)) {
     return null;
   }
@@ -535,7 +539,7 @@ function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackO
 }
 
 /** An unaffiliated candidate's petition: from 173 days before the general to 5 p.m. on the 117th. */
-function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack | null {
   if (!fromDay(UNAFFILIATED_OPENS, contest) || !fromDay(UNAFFILIATED_DUE, contest)) {
     return null;
   }
@@ -549,7 +553,7 @@ function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackO
 }
 
 /** The write-in affidavit: 67 days before a primary, 110 days before the general. */
-function partisanWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function partisanWriteIn(contest: ContestRef, holidays: StateHolidays): PartialWhereTrack | null {
   if (!fromDay(WRITE_IN_PARTISAN, contest)) {
     return null;
   }
@@ -563,14 +567,14 @@ function partisanWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut
   };
 }
 
-function present(tracks: readonly (TrackOut | null)[]): readonly TrackOut[] {
-  return tracks.filter((t): t is TrackOut => t !== null);
+function present(tracks: readonly (PartialWhereTrack | null)[]): readonly PartialWhereTrack[] {
+  return tracks.filter((t): t is PartialWhereTrack => t !== null);
 }
 
 function filingTracks(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
   holidays: StateHolidays,
-): readonly TrackOut[] {
+): readonly PartialWhereTrack[] {
   const { office, contest } = input;
   switch (office.trackSet) {
     case CO_SCHOOL_DIRECTOR:

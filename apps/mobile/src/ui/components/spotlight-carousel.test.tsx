@@ -4,6 +4,7 @@ import type { ReactElement, ReactNode, Ref } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getI18n } from '@/lib/i18n';
 import { linksFake } from '@/test/platform/links';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -887,6 +888,32 @@ describe('SpotlightCarousel', () => {
     setViewport(...EXPANDED);
     draw(SET);
     expect(drawn()).toEqual([true, true]);
+  });
+
+  it('has the pager buttons at medium and expanded only', () => {
+    const t = getI18n().getFixedT('en', 'common');
+    const names = [t('ui.carousel.previous'), t('ui.carousel.next')];
+    for (const [width, height] of [
+      [820, 1180],
+      [1440, 900],
+    ] as const) {
+      setViewport(width, height);
+      draw(SET);
+      for (const name of names) {
+        // Hidden until hover or focus, the buttons still reach a screen reader, and the one that
+        // can be pressed on this page stays in the Tab order.
+        const button = screen.getByRole('button', { name, hidden: true });
+        expect(button.closest('[aria-hidden]'), `${name} ${String(width)}`).toBeNull();
+        if (button.getAttribute('aria-disabled') !== 'true') {
+          expect(button.getAttribute('tabindex'), `${name} ${String(width)}`).toBe('0');
+        }
+      }
+    }
+    setViewport(390, 844);
+    draw(SET);
+    for (const name of names) {
+      expect(screen.queryByRole('button', { name, hidden: true }), name).toBeNull();
+    }
   });
 
   it('a pager button moves one page', () => {

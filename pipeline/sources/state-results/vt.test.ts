@@ -178,4 +178,61 @@ describe('vt-sos-results search page and downloads', () => {
       ['download', primary.url],
     ]);
   });
+
+  it('marks exports certified only when official winner determinations are recorded for the date', async () => {
+    const stored = {
+      date: '2022-11-08',
+      objectKey: 'k',
+      url: 'https://vt2.elstats.civera.com/api/download_search.csv',
+      sha256: '0'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-23T00:00:00Z',
+    };
+    const makeRow = (winner: string) =>
+      [
+        '999',
+        '320',
+        '2022-11-08',
+        'General Election',
+        '',
+        '',
+        '',
+        '10',
+        'Governor',
+        '',
+        '1',
+        'State',
+        'Vermont',
+        '100',
+        'Fixture Candidate',
+        '',
+        '',
+        '1',
+        'City/Town',
+        'Montpelier',
+        'Total',
+        winner,
+        '1',
+        '1',
+        'Democratic',
+        '500',
+        '',
+        '',
+        '',
+        '',
+      ].join(',');
+
+    const certifiedBytes = new TextEncoder().encode(
+      `${CIVERA_COLUMNS.join(',')}\n${makeRow('true')}\n`,
+    );
+    const pendingBytes = new TextEncoder().encode(
+      `${CIVERA_COLUMNS.join(',')}\n${makeRow('false')}\n`,
+    );
+    expect(await vtResults.certifiedStored?.(stored, certifiedBytes)).toBe(true);
+    expect(await vtResults.certifiedStored?.(stored, pendingBytes)).toBe(false);
+    expect(await vtResults.certifiedStored?.(stored, new TextEncoder().encode('invalid'))).toBe(
+      false,
+    );
+  });
 });

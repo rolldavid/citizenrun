@@ -493,8 +493,9 @@ describe('Kansas statute pass, special-district', () => {
     // body's own figure, so no pay column here.
     expect(mergedEntry('johnson-county-water-district-board').pay).toEqual({ local: true });
     expect(columns(WATER_ONE_TITLE)).toEqual([null, null, null, null, null]);
-    // No section read states a cemetery director's pay.
-    expect(mergedEntry('cemetery-district-directors').pay).toBeNull();
+    // No section read states a statutory salary for a cemetery director: marked local (`{ local: true }`),
+    // so the expanded office carries no pay figure.
+    expect(mergedEntry('cemetery-district-directors').pay).toEqual({ local: true });
     expect(columns(CEMETERY_TITLE)).toEqual([null, null, null, null, null]);
   });
 });

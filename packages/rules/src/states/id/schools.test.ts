@@ -142,7 +142,7 @@ describe('ID school and education rules', () => {
       petition?.withdrawalDeadline?.value,
     ]).toEqual(['2027-08-16', '2027-08-27', '17:00', '2027-08-27', '2027-09-03']);
     expect(petition?.signatures?.value).toEqual({ kind: 'fixed', count: 5 });
-    expect(petition?.fee).toBeNull();
+    expect(petition?.fee?.value).toEqual({ kind: 'none' });
     expect(petition?.whereToFile?.value).toBe('the county clerk');
     expect(petition?.closesOn.citation.citation).toBe('Idaho Code § 34-1404(4)');
     expect([tracks['write_in']?.closesOn.value, tracks['write_in']?.closesTime?.value]).toEqual([

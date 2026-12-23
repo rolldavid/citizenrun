@@ -178,7 +178,23 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   swcd: 'soil and water conservation district',
   pud: 'public utility district',
   gcd: 'groundwater conservation district',
+  gwcd: 'groundwater conservation district',
+  uwcd: 'underground water conservation district',
   sud: 'special utility district',
+  ud: 'utility district',
+  dd: 'drainage district',
+  nd: 'navigation district',
+  crd: 'conservation and reclamation district',
+  mwd: 'municipal water district',
+  mid: 'municipal improvement district',
+  fd: 'fire district',
+  wd: 'water district',
+  swd: 'water and sewer district',
+  hd: 'hospital district',
+  phd: 'public hospital district',
+  rfa: 'regional fire authority',
+  mpd: 'metropolitan park district',
+  prd: 'park and recreation district',
   fpd: 'fire protection district',
   lid: 'levee improvement district',
   wid: 'water improvement district',
@@ -194,8 +210,13 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   metro: 'metropolitan',
   metrop: 'metropolitan',
   muni: 'municipal',
+  mun: 'municipal',
+  munic: 'municipal',
   util: 'utility',
+  utl: 'utility',
+  utils: 'utilities',
   wtr: 'water',
+  wat: 'water',
   san: 'sanitation',
   sanit: 'sanitation',
   sew: 'sewer',
@@ -204,44 +225,81 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   recr: 'recreation',
   recreat: 'recreation',
   prk: 'park',
+  prks: 'parks',
   pk: 'park',
   pks: 'parks',
   mgmt: 'management',
+  mgt: 'management',
   hosp: 'hospital',
+  hsptl: 'hospital',
+  hosptl: 'hospital',
+  hsp: 'hospital',
   hlth: 'health',
   med: 'medical',
   svcs: 'services',
   svc: 'service',
+  serv: 'service',
+  servs: 'services',
+  srvc: 'service',
+  srvcs: 'services',
   auth: 'authority',
   emerg: 'emergency',
+  emer: 'emergency',
   prot: 'protection',
   resc: 'rescue',
   amb: 'ambulance',
   dist: 'district',
   distr: 'district',
   dists: 'districts',
+  dst: 'district',
   impr: 'improvement',
   imp: 'improvement',
   improv: 'improvement',
+  imprv: 'improvement',
   conserv: 'conservation',
   cons: 'conservation',
   conservcy: 'conservancy',
+  recl: 'reclamation',
+  reclam: 'reclamation',
   cem: 'cemetery',
+  cmtry: 'cemetery',
+  cemtry: 'cemetery',
   lib: 'library',
+  libr: 'library',
+  sewr: 'sewer',
+  hbr: 'harbor',
+  isl: 'island',
+  pen: 'peninsula',
+  lk: 'lake',
+  rvr: 'river',
+  cr: 'creek',
   pub: 'public',
   comm: 'commission',
   comn: 'commission',
   dev: 'development',
   devel: 'development',
   hsg: 'housing',
+  hous: 'housing',
   trans: 'transportation',
   transp: 'transportation',
   gen: 'general',
   bus: 'business',
   irrig: 'irrigation',
   drain: 'drainage',
+  drn: 'drainage',
+  drng: 'drainage',
+  lev: 'levee',
+  nav: 'navigation',
+  navig: 'navigation',
+  sup: 'supply',
+  supp: 'supply',
+  sply: 'supply',
+  frsh: 'fresh',
+  grndwtr: 'groundwater',
+  undrgrnd: 'underground',
   fld: 'flood',
   ctrl: 'control',
+  cntrl: 'control',
   env: 'environmental',
   spec: 'special',
   ind: 'industrial',
@@ -260,6 +318,10 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   mt: 'mount',
   st: 'saint',
   ste: 'sainte',
+  nw: 'northwest',
+  ne: 'northeast',
+  sw: 'southwest',
+  se: 'southeast',
   jct: 'junction',
   hts: 'heights',
   hgts: 'heights',
@@ -368,11 +430,14 @@ export function districtNameKey(name: string): string {
 }
 
 const FALLBACK_SINGULAR: Readonly<Record<string, string>> = {
+  counties: 'county',
   parks: 'park',
   services: 'service',
   districts: 'district',
   authorities: 'authority',
   waters: 'water',
+  utilities: 'utility',
+  supplies: 'supply',
   improvements: 'improvement',
   commissions: 'commission',
   boards: 'board',
@@ -383,15 +448,24 @@ const FALLBACK_TRAILING_KIND: ReadonlySet<string> = new Set([
   'commission',
   'board',
 ]);
+const DOTTED_ACRONYM =
+  /\b(?:m\.u\.d|w\.c\.i\.d|f\.w\.s\.d|e\.s\.d|l\.i\.d|u\.d|p\.u\.d|s\.u\.d|m\.m\.d|g\.c\.d|g\.w\.c\.d|u\.w\.c\.d|d\.d|f\.p\.d|s\.w\.c\.d|w\.i\.d|m\.w\.d|c\.r\.d|p\.h\.d|h\.d|f\.d|w\.d|w\.s\.d|r\.f\.a|m\.p\.d|p\.r\.d)\.?/giu;
+const GLUED_ACRONYM_NUM =
+  /\b(mud|wcid|fwsd|esd|lid|ud|pud|sud|mmd|gcd|gwcd|uwcd|dd|fpd|swcd|wid|mwd|crd|phd|hd|fd|wd|wsd|rfa|mpd|prd)(\d+[a-z]?)\b/giu;
 
 /**
  * Secondary special-district name key used only when exact `districtNameKey` finds zero matches.
- * Strips parenthetical qualifiers, normalises singular/plural boilerplate and common equivalent
+ * Collapses dotted acronyms (`M.U.D.` → `MUD`) and glued acronym-numbers (`MUD15` → `MUD 15`),
+ * strips parenthetical qualifiers, normalises singular/plural boilerplate and common equivalent
  * service-district wording, joins spaced alphanumeric suffixes (`1 a` → `1a`), and drops a
  * trailing generic organisational noun when at least two identifying tokens remain.
  */
 export function districtFallbackKey(name: string): string {
-  const withoutParens = name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  const withoutParens = name
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(DOTTED_ACRONYM, (m) => m.replace(/\./g, ''))
+    .replace(GLUED_ACRONYM_NUM, '$1 $2')
+    .trim();
   const base = districtNameKey(withoutParens !== '' ? withoutParens : name);
   if (base === '') return '';
   let normalized = base
@@ -401,19 +475,27 @@ export function districtFallbackKey(name: string): string {
     .replace(/\bfire protection(?:\s+district)?\b/g, 'fire district')
     .replace(/\bfire and rescue(?:\s+(?:district|authority))?\b/g, 'fire district')
     .replace(/\bfire rescue(?:\s+(?:district|authority))?\b/g, 'fire district')
-    .replace(/\bsoil and water conservation district\b/g, 'conservation district')
-    .replace(/\bsoil conservation district\b/g, 'conservation district')
+    .replace(/\bsoil(?:\s+and)?\s+water\s+conservation(?:\s+district)?\b/g, 'conservation district')
+    .replace(/\bsoil\s+conservation(?:\s+district)?\b/g, 'conservation district')
     .replace(/\bwater and sanitation\b/g, 'water sanitation')
     .replace(/\bwater and sewer\b/g, 'water sewer')
     .replace(/\bpark and recreation\b/g, 'park recreation')
     .replace(/\bfire and rescue\b/g, 'fire rescue')
-    .replace(/\b(\d+) ([a-z])$/g, '$1$2');
+    .replace(/\b(\d+) ([a-z])(?=$| (?:district|authority|commission|board)\b)/g, '$1$2');
   const tokens = normalized.split(' ').filter((token) => token !== '');
   if (tokens.length >= 3 && FALLBACK_TRAILING_KIND.has(tokens[tokens.length - 1] ?? '')) {
     tokens.pop();
   }
   normalized = tokens.join(' ');
   return normalized;
+}
+
+/** Order-independent fallback token bag for pass-3 matching within verified counties. */
+function districtTokenBag(name: string): string {
+  const tokens = districtFallbackKey(name)
+    .split(' ')
+    .filter((token) => token !== '' && token !== 'and');
+  return tokens.length >= 2 ? [...tokens].sort().join(' ') : '';
 }
 
 /** A listed web address as an https site URL; null when it is not a usable address. */
@@ -1290,12 +1372,17 @@ function placeDistricts(
 ): { readonly placed: Map<string, string>; readonly reasons: Map<string, SdUnmatchedReason> } {
   const byKey = new Map<string, SdUnit[]>();
   const byFallback = new Map<string, SdUnit[]>();
+  const byBag = new Map<string, SdUnit[]>();
   for (const unit of units) {
     const key = districtNameKey(unit.name);
     byKey.set(key, [...(byKey.get(key) ?? []), unit]);
     const fallbackKey = districtFallbackKey(unit.name);
     if (fallbackKey !== '') {
       byFallback.set(fallbackKey, [...(byFallback.get(fallbackKey) ?? []), unit]);
+    }
+    const bagKey = districtTokenBag(unit.name);
+    if (bagKey !== '') {
+      byBag.set(bagKey, [...(byBag.get(bagKey) ?? []), unit]);
     }
   }
   const placed = new Map<string, string>();
@@ -1326,6 +1413,8 @@ function placeDistricts(
   }
   // Second pass: only for districts with zero primary matches, against units untouched in pass 1.
   const fallbackClaims = new Map<string, string[]>();
+  const fallbackTouched = new Set<string>(touchedUnits);
+  const unmatchedForBag: SdDistrict[] = [];
   for (const district of unmatchedForFallback) {
     const ref = districtRef(district.source, district.district_id);
     const fallbackKey = districtFallbackKey(district.name);
@@ -1335,6 +1424,7 @@ function placeDistricts(
       counties.size === 0
         ? named
         : named.filter((unit) => unit.countyGeoid === null || counties.has(unit.countyGeoid));
+    for (const unit of fit) fallbackTouched.add(unit.key);
     const [only] = fit;
     if (fit.length === 1 && only !== undefined && !touchedUnits.has(only.key)) {
       placed.set(ref, only.key);
@@ -1342,9 +1432,32 @@ function placeDistricts(
       fallbackClaims.set(only.key, [...(fallbackClaims.get(only.key) ?? []), ref]);
     } else if (fit.length > 1) {
       reasons.set(ref, 'ambiguous_unit');
+    } else if (fit.length === 0) {
+      unmatchedForBag.push(district);
     }
   }
-  for (const map of [claims, fallbackClaims]) {
+  // Third pass: order-independent token-bag matching (e.g. "MUD No. 5 of Harris County" ↔
+  // "Harris County MUD No. 5") strictly within verified counties on untouched units.
+  const bagClaims = new Map<string, string[]>();
+  for (const district of unmatchedForBag) {
+    const ref = districtRef(district.source, district.district_id);
+    const bagKey = districtTokenBag(district.name);
+    const named = bagKey === '' ? [] : (byBag.get(bagKey) ?? []);
+    const counties = new Set(district.county_geoids ?? []);
+    const fit =
+      counties.size === 0
+        ? named
+        : named.filter((unit) => unit.countyGeoid === null || counties.has(unit.countyGeoid));
+    const [only] = fit;
+    if (fit.length === 1 && only !== undefined && !fallbackTouched.has(only.key)) {
+      placed.set(ref, only.key);
+      reasons.delete(ref);
+      bagClaims.set(only.key, [...(bagClaims.get(only.key) ?? []), ref]);
+    } else if (fit.length > 1) {
+      reasons.set(ref, 'ambiguous_unit');
+    }
+  }
+  for (const map of [claims, fallbackClaims, bagClaims]) {
     for (const refs of map.values()) {
       if (refs.length > 1) {
         for (const ref of refs) {

@@ -164,7 +164,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=V++++3&bid=31870&constit=y'
         quote: 'The court of appeals shall have general appellate jurisdiction in all cases except those within the exclusive jurisdiction of the supreme court.'
         citation: 'Mo. Const. art. V, § 3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19337700
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Court of Appeals judges'
     pay_range: null
     benefits: null
     eligibility:
@@ -262,7 +268,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=V++++3&bid=31870&constit=y'
         quote: 'The court of appeals shall have general appellate jurisdiction in all cases except those within the exclusive jurisdiction of the supreme court.'
         citation: 'Mo. Const. art. V, § 3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19337700
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Court of Appeals judges'
     pay_range: null
     benefits: null
     eligibility:
@@ -360,7 +372,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=V++++3&bid=31870&constit=y'
         quote: 'The court of appeals shall have general appellate jurisdiction in all cases except those within the exclusive jurisdiction of the supreme court.'
         citation: 'Mo. Const. art. V, § 3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 19337700
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Court of Appeals judges'
     pay_range: null
     benefits: null
     eligibility:

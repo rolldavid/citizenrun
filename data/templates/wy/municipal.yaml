@@ -344,7 +344,42 @@ government_types:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
           citation: 'W.S. 22-23-102'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: '(b) The governing body may divide the city or town into districts of such number, shape and area as it deems necessary, and within those districts it may regulate and restrict the erection, construction, reconstruction, alteration, repair or use of buildings, structures or land.'
+            citation: 'W.S. 15-1-601(b)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: '(xxv) Prescribe the thickness, strength and manner of constructing any buildings and the construction of fire escapes therein, and provide for their inspection;'
+            citation: 'W.S. 15-1-103(a)(xxv)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: '(xxxiv) Establish and regulate a police department, pass ordinances relating to the department and adopt job descriptions for all department personnel;'
+            citation: 'W.S. 15-1-103(a)(xxxiv)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: '(xxix) Appoint a board of health and prescribe its powers and duties and: (A) Establish quarantine ordinances; (B) Own and regulate convalescent homes, rest homes and hospitals; (C) Contract for treatment and preventive services for the mentally ill, substance abuser and developmentally disabled as provided in W.S. 35-1-611 through 35-1-628.'
+            citation: 'W.S. 15-1-103(a)(xxix)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: '(xi) Take all necessary action to plan, construct or otherwise improve, modify, repair, maintain and regulate the use of streets, including the regulation of any structures thereunder, alleys, any bridges, parks, public grounds, cemeteries and sidewalks;'
+            citation: 'W.S. 15-1-103(a)(xi)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title27.pdf'
+            quote: 'It shall be the obligation of the city, town or county, through its corporate authorities, to meet and confer in good faith with the representative or representatives of the bargaining agent within ten (10) days after receipt of written notice from said bargaining agent of the request for a meeting for collective bargaining purposes.'
+            citation: 'W.S. 27-10-104'
+          - power: 'water-supply-rates'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: 'Cities or towns may enact ordinances and make all necessary rules and regulations for the government and protection of their water works, ditches and reservoirs, and fix water rates and provide for their collection.'
+            citation: 'W.S. 15-7-101(a)(ii)'
         pay:
           local: true
         pay_range: null

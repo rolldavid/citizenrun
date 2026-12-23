@@ -490,8 +490,9 @@ describe('Texas statute pass, special-district', () => {
       expect(entry(key).pay, key).toEqual({ local: true });
       expect(pay(unit), key).toEqual([null, null, null, null]);
     }
-    // Local Gov't Code ch. 326 says nothing of a trustee's pay: not known yet.
-    expect(entry('library-district-trustees').pay).toBeNull();
+    // Local Gov't Code ch. 326 leaves trustee pay to the local district ({ local: true }), with
+    // no numeric pay columns written in the expansion.
+    expect(entry('library-district-trustees').pay).toEqual({ local: true });
     expect(pay(CANYON_LAKE_LIBRARY)).toEqual([null, null, null, null]);
 
     // § 49.060(a-1): the yearly fees may not exceed $7,200. The ceiling is the state's statute pay

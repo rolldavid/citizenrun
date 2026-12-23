@@ -59,7 +59,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -120,7 +125,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -181,7 +191,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -242,7 +257,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -303,7 +323,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -364,7 +389,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -425,7 +455,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -486,7 +521,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -547,7 +587,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -608,7 +653,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -669,7 +719,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -730,7 +785,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -791,7 +851,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -852,7 +917,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -913,7 +983,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -974,7 +1049,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1035,7 +1115,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1096,7 +1181,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1157,7 +1247,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1218,7 +1313,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1279,7 +1379,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1340,7 +1445,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1401,7 +1511,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1462,7 +1577,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1523,7 +1643,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1584,7 +1709,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1645,7 +1775,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1706,7 +1841,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1767,7 +1907,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1828,7 +1973,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1889,7 +2039,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -1950,7 +2105,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2011,7 +2171,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2072,7 +2237,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2133,7 +2303,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2194,7 +2369,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2255,7 +2435,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2316,7 +2501,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2377,7 +2567,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2438,7 +2633,12 @@ statewide:
       citation: 'Conn. Gen. Stat. § 9-423(a)'
     powers: []
     pay: null
-    pay_range: null
+    pay_range:
+      min_cents: 9046035
+      max_cents: 15076725
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+      citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
     benefits: null
     eligibility:
       - kind: 'residency'
@@ -2901,7 +3101,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -2964,7 +3169,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3027,7 +3237,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3090,7 +3305,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3153,7 +3373,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3216,7 +3441,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3281,7 +3511,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3344,7 +3579,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3407,7 +3647,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3470,7 +3715,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3533,7 +3783,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3596,7 +3851,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3659,7 +3919,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'
@@ -3722,7 +3987,12 @@ government_types:
           citation: 'Conn. Gen. Stat. § 9-423(a)'
         powers: []
         pay: null
-        pay_range: null
+        pay_range:
+          min_cents: 9046035
+          max_cents: 15076725
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: '(1) A judge of probate who serves a band 1 probate district shall receive annual compensation equal to forty-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47. ... (4) A judge of probate who serves a band 4 probate district shall receive annual compensation equal to seventy-five per cent of the compensation of a judge of the Superior Court as set forth in subsection (a) of section 51-47.'
+          citation: 'Conn. Gen. Stat. §§ 45a-95a(a)(1)–(4), 51-47(a)(3)(G) ($201,023 Superior Court base)'
         benefits: null
         eligibility:
           - kind: 'residency'

@@ -476,7 +476,12 @@ statewide:
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: "The management of the system shall continue to be vested in the Teachers' Retirement Board, whose members shall include the Treasurer, the Secretary of the Office of Policy and Management and the Commissioner of Education, or their designees, who shall be voting members of the board, ex officio."
+        citation: 'Conn. Gen. Stat. § 10-183l(a)(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -515,7 +520,12 @@ statewide:
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: "The management of the system shall continue to be vested in the Teachers' Retirement Board, whose members shall include the Treasurer, the Secretary of the Office of Policy and Management and the Commissioner of Education, or their designees, who shall be voting members of the board, ex officio."
+        citation: 'Conn. Gen. Stat. § 10-183l(a)(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -554,7 +564,12 @@ statewide:
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: "The management of the system shall continue to be vested in the Teachers' Retirement Board, whose members shall include the Treasurer, the Secretary of the Office of Policy and Management and the Commissioner of Education, or their designees, who shall be voting members of the board, ex officio."
+        citation: 'Conn. Gen. Stat. § 10-183l(a)(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -593,7 +608,12 @@ statewide:
     schedule: 'ct_pension_board'
     track_set: 'ct_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_167a.htm'
+        quote: "The management of the system shall continue to be vested in the Teachers' Retirement Board, whose members shall include the Treasurer, the Secretary of the Office of Policy and Management and the Commissioner of Education, or their designees, who shall be voting members of the board, ex officio."
+        citation: 'Conn. Gen. Stat. § 10-183l(a)(1)'
     pay:
       kind: 'none'
       amount_cents: 0

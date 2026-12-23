@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { RenderResult } from '@testing-library/react';
 import { useEffect } from 'react';
 import type { JSX } from 'react';
-import { View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { linksFake } from '@/test/platform/links';
@@ -17,6 +17,7 @@ import { HeroSourceView, HeroTransitionProvider, useHeroSource } from '@/ui/tran
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Dialog } from './dialog';
 import type { DialogProps } from './dialog';
+import { RadioGroup } from './radio-group';
 import { GROUND, PREVIEW, STATES } from './dialog.fixtures';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
@@ -465,6 +466,200 @@ describe('Dialog', () => {
     expect(frame.style.animationName).toBe('');
     expect(scrimOf(frame).style.opacity).toBe('1');
     expect(scrimOf(frame).style.transform).toBe('');
+  });
+
+  describe('keeps the keyboard inside the frame', () => {
+    const LEAVE = { label: 'Leave', variant: 'primary', testID: 'probe.leave' } as const;
+    const STAY = { label: 'Stay', variant: 'quiet', testID: 'probe.stay' } as const;
+    const never = (): void => undefined;
+
+    /** Tab, or Shift+Tab, pressed on what has the focus; true when the page is left to move it. */
+    function tab(backwards = false): boolean {
+      const from = document.activeElement;
+      if (!(from instanceof HTMLElement)) {
+        throw new Error('nothing has the focus');
+      }
+      return fireEvent.keyDown(from, { key: 'Tab', shiftKey: backwards });
+    }
+
+    /** Gives the scrim the focus, as the modal under the frame does, and lets it hand it on. */
+    async function focusScrim(): Promise<void> {
+      await act(async () => {
+        screen.getByTestId(`${PROBE}-scrim`).focus();
+        await Promise.resolve();
+      });
+    }
+
+    it('Tab from the last control goes to the first, and Shift+Tab from the first to the last', () => {
+      for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+        setViewport(viewport[0], viewport[1]);
+        draw(
+          probe({
+            actions: [
+              { ...STAY, onPress: never },
+              { ...LEAVE, onPress: never },
+            ],
+          }),
+        );
+        const stay = screen.getByTestId('probe.stay');
+        const leave = screen.getByTestId('probe.leave');
+        leave.focus();
+        // The focus is moved here, and the page moves it no further.
+        expect(tab()).toBe(false);
+        expect(document.activeElement).toBe(stay);
+        expect(tab(true)).toBe(false);
+        expect(document.activeElement).toBe(leave);
+        // Between two controls the page moves the focus itself.
+        stay.focus();
+        expect(tab()).toBe(true);
+        expect(document.activeElement).toBe(stay);
+      }
+    });
+
+    it('with one control, Tab and Shift+Tab leave the focus on it, never on the scrim', () => {
+      draw(probe({ actions: [{ ...LEAVE, onPress: never }] }));
+      const leave = screen.getByTestId('probe.leave');
+      const scrim = screen.getByTestId(`${PROBE}-scrim`);
+      leave.focus();
+      for (const backwards of [false, true]) {
+        expect(tab(backwards)).toBe(false);
+        expect(document.activeElement).toBe(leave);
+        expect(document.activeElement).not.toBe(scrim);
+      }
+    });
+
+    it('wraps to the one stop of a group, not to its first option', () => {
+      draw(
+        probe({
+          children: (
+            <RadioGroup
+              label="Reason"
+              value="second"
+              options={[
+                { value: 'first', label: 'First' },
+                { value: 'second', label: 'Second' },
+              ]}
+              onChange={never}
+              testID="probe.reason"
+            />
+          ),
+          actions: [{ ...LEAVE, onPress: never }],
+        }),
+      );
+      const [first, second] = screen.getAllByRole('radio');
+      // The group is one Tab stop: its chosen option. A script can focus the other, the keyboard
+      // cannot.
+      expect(first?.getAttribute('tabindex')).toBe('-1');
+      expect(second?.getAttribute('tabindex')).toBe('0');
+      screen.getByTestId('probe.leave').focus();
+      expect(tab()).toBe(false);
+      expect(document.activeElement).toBe(second);
+      expect(tab(true)).toBe(false);
+      expect(document.activeElement).toBe(screen.getByTestId('probe.leave'));
+    });
+
+    it('the scrim hands on a focus it is given: to the last control, or to the frame with none', async () => {
+      draw(
+        probe({
+          actions: [
+            { ...STAY, onPress: never },
+            { ...LEAVE, onPress: never },
+          ],
+        }),
+      );
+      await focusScrim();
+      expect(document.activeElement).toBe(screen.getByTestId('probe.leave'));
+      // A dialog that holds no control yet keeps the focus on its frame, which names it; the frame
+      // is no Tab stop.
+      const frame = draw(probe());
+      expect(frame.hasAttribute('tabindex')).toBe(false);
+      await focusScrim();
+      expect(document.activeElement).toBe(frame);
+      expect(frame.getAttribute('tabindex')).toBe('-1');
+      // Tab stays there while there is nothing to go to.
+      expect(tab()).toBe(false);
+      expect(tab(true)).toBe(false);
+      expect(document.activeElement).toBe(frame);
+      // Once the focus has left it, the frame takes none again.
+      act(() => {
+        frame.blur();
+      });
+      expect(frame.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('moves the focus from the frame to the first control that arrives after it opened', async () => {
+      cleanup();
+      const view = renderWithProviders(<Dialog {...probe()} />);
+      const frame = screen.getByTestId(PROBE);
+      await focusScrim();
+      expect(document.activeElement).toBe(frame);
+      await act(async () => {
+        view.rerender(
+          <Dialog
+            {...probe({
+              actions: [
+                { ...STAY, onPress: never },
+                { ...LEAVE, onPress: never },
+              ],
+            })}
+          />,
+        );
+        await Promise.resolve();
+      });
+      expect(document.activeElement).toBe(screen.getByTestId('probe.stay'));
+      expect(frame.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('wraps from a text field, which lets no key press past it', () => {
+      draw(
+        probe({
+          children: <TextInput testID="probe.field" accessibilityLabel="Note" />,
+          actions: [{ ...LEAVE, onPress: never }],
+        }),
+      );
+      const field = screen.getByTestId('probe.field');
+      const leave = screen.getByTestId('probe.leave');
+      // The field is the first stop and the button the last.
+      field.focus();
+      expect(tab(true)).toBe(false);
+      expect(document.activeElement).toBe(leave);
+      expect(tab()).toBe(false);
+      expect(document.activeElement).toBe(field);
+    });
+
+    it('leaves the keys of a layer opened from inside it to that layer', () => {
+      const outer = (innerOpen: boolean): JSX.Element => (
+        <Dialog
+          {...probe({
+            children: (
+              <Dialog
+                {...probe({
+                  open: innerOpen,
+                  testID: 'probe.inner',
+                  title: 'Inner',
+                  actions: [
+                    { label: 'Done', variant: 'primary', onPress: never, testID: 'probe.done' },
+                  ],
+                })}
+              />
+            ),
+            actions: [{ ...LEAVE, onPress: never }],
+          })}
+        />
+      );
+      cleanup();
+      const view = renderWithProviders(outer(false));
+      view.rerender(outer(true));
+      // A key pressed in the inner window reaches the outer dialog's handler through the tree. The
+      // focus is not in the outer window, so the outer dialog moves nothing.
+      const done = screen.getByTestId('probe.done');
+      done.focus();
+      expect(document.activeElement).toBe(done);
+      tab();
+      expect(document.activeElement).toBe(done);
+      tab(true);
+      expect(document.activeElement).toBe(done);
+    });
   });
 });
 

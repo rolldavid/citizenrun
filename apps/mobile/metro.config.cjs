@@ -42,6 +42,70 @@ function apiFileDefining(apiFolder, name) {
   return files.length === 1 ? files[0] : null;
 }
 
+// A value imported by name from the shared package's entry arrives as
+// `@citizenrun/shared/root/<name>` and resolves to the module that exports it, found by following
+// the entry's re-exports, so a screen's first load carries the modules it reads and not the whole
+// entry (D-448). A name found nowhere, or in more than one module, resolves to the entry.
+const ROOT_ENTRY = '@citizenrun/shared';
+const ROOT_NAME_REQUEST = /^@citizenrun\/shared\/root\/([A-Za-z_$][\w$]*)$/;
+const DECLARED =
+  /^export (?:async function\*?|function\*?|const|let|class|enum) ([A-Za-z_$][\w$]*)/gm;
+const NAMED = /^export \{([^}]*)\}(?: from '([^']+)')?/gm;
+const STAR = /^export \* from '([^']+)'/gm;
+
+const exportsByFile = new Map();
+
+/** What one module exports: the names it defines, those it passes on, and the modules it opens. */
+function exportsOf(filePath) {
+  const { mtimeMs } = fs.statSync(filePath);
+  const known = exportsByFile.get(filePath);
+  if (known && known.mtimeMs === mtimeMs) {
+    return known;
+  }
+  const source = fs.readFileSync(filePath, 'utf8');
+  const isLocal = (request) => request !== undefined && request.startsWith('.');
+  const from = (request) => path.resolve(path.dirname(filePath), request);
+  const own = new Set([...source.matchAll(DECLARED)].map((match) => match[1]));
+  const passed = new Map();
+  for (const [, clause, request] of source.matchAll(NAMED)) {
+    for (const part of clause.replace(/\/\/.*$/gm, '').split(',')) {
+      const [name, alias] = part.trim().split(/\s+as\s+/);
+      if (name === '' || name.startsWith('type ')) {
+        continue;
+      }
+      // A renamed export, or one of another package, exists under that name in this module alone.
+      if (alias !== undefined || !isLocal(request)) {
+        own.add(alias ?? name);
+      } else {
+        passed.set(name, from(request));
+      }
+    }
+  }
+  const stars = [...source.matchAll(STAR)]
+    .map((match) => match[1])
+    .filter(isLocal)
+    .map(from);
+  const found = { mtimeMs, own, passed, stars };
+  exportsByFile.set(filePath, found);
+  return found;
+}
+
+/** The modules that define `name` among those `filePath` exports. */
+function modulesDefining(filePath, name, seen = new Set()) {
+  if (seen.has(filePath)) {
+    return [];
+  }
+  seen.add(filePath);
+  const { own, passed, stars } = exportsOf(filePath);
+  if (own.has(name)) {
+    return [filePath];
+  }
+  const next = passed.get(name);
+  return next === undefined
+    ? stars.flatMap((star) => modulesDefining(star, name, seen))
+    : modulesDefining(next, name, seen);
+}
+
 const upstreamResolve = config.resolver.resolveRequest;
 
 function resolveUpstream(context, moduleName, platform) {
@@ -62,6 +126,12 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
         ? apiFileDefining(path.dirname(entry.filePath), apiName[1])
         : null;
     return filePath ? { type: 'sourceFile', filePath } : entry;
+  }
+  const rootName = ROOT_NAME_REQUEST.exec(moduleName);
+  if (rootName) {
+    const entry = resolveUpstream(context, ROOT_ENTRY, platform);
+    const files = entry.type === 'sourceFile' ? modulesDefining(entry.filePath, rootName[1]) : [];
+    return files.length === 1 ? { type: 'sourceFile', filePath: files[0] } : entry;
   }
   return resolveUpstream(context, moduleName, platform);
 };

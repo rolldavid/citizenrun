@@ -155,7 +155,8 @@ government_types:
             source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0050/part_0410/section_0100/0070-0050-0410-0100.html
             quote: The city or town council has power to fix the compensation and to prescribe the duties of all employees of the city or town, subject to the limitations mentioned in this code.
             citation: MCA 7-5-4110
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

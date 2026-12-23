@@ -208,7 +208,8 @@ function countyTrack(contest: ContestRef, holidays: StateHolidays): readonly Tra
       petitionOpens: null,
       petitionDue: due,
       fee: computed({ kind: 'none' }, COUNTY_PETITION),
-      signatures: null,
+      // N.D.C.C. § 61-24.5-06: 2% of county gubernatorial vote, capped at 300 signers.
+      signatures: computed({ kind: 'fixed', count: 300 }, COUNTY_PETITION),
       alternatives: [],
       whereToFile: computed('the county auditor', COUNTY_PETITION),
       withdrawalDeadline: null,
@@ -240,7 +241,8 @@ function cityTrack(contest: ContestRef, holidays: StateHolidays): readonly Track
       petitionOpens: computed(`${String(year)}-01-01`, CITY_CIRCULATION),
       petitionDue: due,
       fee: computed({ kind: 'none' }, CITY_PETITION),
-      signatures: null,
+      // N.D.C.C. § 40-21-07: 10% of the office's last city-election vote, capped at 300 signers.
+      signatures: computed({ kind: 'fixed', count: 300 }, CITY_PETITION),
       alternatives: [],
       whereToFile: computed('the city auditor', CITY_PETITION),
       withdrawalDeadline: computed(due.value, CITY_WITHDRAWAL),

@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
-  "include": ["e2e", "*.config.ts", "app.config.ts", "app.config.test.ts"]
+  "compilerOptions": { "types": ["node"], "jsx": "react-jsx" },
+  "include": ["e2e", "store", "*.config.ts", "app.config.ts", "app.config.test.ts"]
 }

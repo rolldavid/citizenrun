@@ -23,6 +23,8 @@ import { appendAll } from '../../lib/arrays.ts';
 
 /** The data/sources.yaml ids of data/pay/socrata-payroll.yaml's datasets (a test holds them equal). */
 export const SOURCE_IDS = [
+  'socrata-pay-databloomingtoningov-fcnf-g862',
+  'socrata-pay-databrlagov-g9vh-zeiw',
   'socrata-pay-datacambridgemagov-ixg8-tyau',
   'socrata-pay-datamacoupincountyilgov-mvgg-3mfu',
 ] as const;
@@ -98,9 +100,9 @@ function mappedTitles(dataset: SocrataPayrollDataset): string[] {
 }
 
 /**
- * The `$where` of a request: the title column in the mapped titles and, with a year column, the
- * column compared as text with the year (`::text`), so a text column ('2027') and a number column
- * (2026) are filtered alike. The year is `year`, else the dataset's newest.
+ * The `$where` of a request: the title column in the mapped titles and, with a year column, either
+ * `date_extract_y(<col>) = <year>` for calendar-date columns (`year_column_kind: 'date'`) or
+ * `<col>::text = '<year>'` for text/number year columns. The year is `year`, else the dataset's newest.
  */
 export function payrollWhere(dataset: SocrataPayrollDataset, year?: number): string {
   const title = fieldName(dataset.title_column);
@@ -109,6 +111,9 @@ export function payrollWhere(dataset: SocrataPayrollDataset, year?: number): str
     return where;
   }
   const filtered = requestYear(dataset, year);
+  if (dataset.year_column_kind === 'date') {
+    return `${where} and date_extract_y(${fieldName(dataset.year_column)}) = ${String(filtered)}`;
+  }
   return `${where} and ${fieldName(dataset.year_column)}::text = ${soqlText(String(filtered))}`;
 }
 
@@ -189,7 +194,14 @@ export function parsePayrollAnswer(
     }
     if (dataset.year_column !== null) {
       const stated = cellText(cells[dataset.year_column]);
-      if (stated === null || stated.trim() !== String(year)) {
+      const expected = String(year);
+      const matches =
+        dataset.year_column_kind === 'date'
+          ? stated !== null &&
+            /^\d{4}-\d{2}-\d{2}/.test(stated.trim()) &&
+            stated.trim().slice(0, 4) === expected
+          : stated !== null && stated.trim() === expected;
+      if (!matches) {
         throw new SocrataPayrollError('unexpected_year');
       }
     }

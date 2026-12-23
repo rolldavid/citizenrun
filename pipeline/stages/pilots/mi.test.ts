@@ -774,10 +774,18 @@ describe('Michigan statute pass, merged', () => {
     expect(powersOf('courts', STATE, 'Judge of Probate, Wayne County')).toEqual([
       ['election-administration', 2, ELECTION_COMMISSIONERS, `${MCL}168-23`],
     ]);
-    // MCL 205.753(1) 2; the Supreme Court's entry gives none and its type has no default.
+    // MCL 205.753(1) 2; the Supreme Court holds general superintending control over all courts
+    // (Mich. Const. art. VI, § 4).
     expect(cited('courts', STATE, 'Judge of the Court of Appeals, District 3')).toEqual([
       ['assessment-appeals', 2, `${MCL}205-753`],
     ]);
-    expect(powersOf('courts', STATE, 'Justice of the Supreme Court')).toEqual([]);
+    expect(powersOf('courts', STATE, 'Justice of the Supreme Court')).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'The supreme court shall have general superintending control over all courts; power to issue, hear and determine prerogative and remedial writs; and appellate jurisdiction as provided by rules of the supreme court.',
+        `${MCL}Article-VI-4`,
+      ],
+    ]);
   });
 });

@@ -50,7 +50,8 @@ special_districts:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0050/0070-0330-0210-0050.html'
             quote: 'shall prepare annual budgets and request special levies for the budgets.'
             citation: 'MCA 7-33-2105(1)(d)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -310,7 +311,8 @@ special_districts:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0150/section_0410/0070-0060-0150-0410.html'
             quote: 'A resort area district may: (a) have perpetual succession; (b) sue and be sued in any court of competent jurisdiction; (c) acquire by any legal means real and personal property necessary to the full exercise of its powers; (d) make contracts, employ labor, and do all acts necessary for the full exercise of its powers; and (e) issue and repay bonds as provided in 7-6-1542.'
             citation: 'MCA § 7-6-1541(1)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

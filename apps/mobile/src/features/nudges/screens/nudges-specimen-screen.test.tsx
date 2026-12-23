@@ -149,4 +149,22 @@ describe('NudgesSpecimenScreenView', () => {
     // With no footer in the fixture, the screen draws none.
     expect(within(draw(fixtures.nudgeAfterRun)).queryByTestId('public.footer')).toBeNull();
   });
+
+  it('the bar stands above the screen’s column, across the frame', () => {
+    setViewport(1440, 900);
+    for (const [vm, id] of [
+      [fixtures.getAppBarShowing, 'appbar.bar'],
+      [fixtures.getAppBarQrOpen, 'appbar.bar'],
+      [fixtures.getAppBarReservedSlot, 'appbar.reserved'],
+    ] as const) {
+      const column = draw(vm);
+      const bar = screen.getByTestId(id);
+      // Inside the column a wide window would cut the bar's line short, as a narrow one does.
+      expect(column.contains(bar), id).toBe(false);
+      expect(bar.compareDocumentPosition(column) & Node.DOCUMENT_POSITION_FOLLOWING, id).not.toBe(
+        0,
+      );
+    }
+    setViewport(360, 740);
+  });
 });

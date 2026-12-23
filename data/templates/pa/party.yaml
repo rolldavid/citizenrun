@@ -53,8 +53,14 @@ party_committee:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
         quote: 'Candidates for other party offices, who receive a plurality of the votes of the party electors at a primary, shall be the party officers of their respective parties.'
         citation: 'Election Code § 810, 25 P.S. § 2840'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Any vacancy happening or existing after the date of the primary in any party nomination, by reason of the death or withdrawal of any candidate after nomination, or by reason of the death before or on the day of the primary election of a candidate for nomination who had received a plurality of votes of his party electors cast for the office for which he sought nomination, may be filled by a substituted nomination made by such committee as is authorized by the rules of the party to make nominations'
+          citation: 'Election Code § 979, 25 P.S. § 2939'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:
@@ -105,8 +111,19 @@ party_committee:
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
         quote: 'State committee members, and also such party officers, including members of the National committee, as its rules provide, shall be elected by a vote of the party electors'
         citation: 'Election Code § 801(a), 25 P.S. § 2831(a)'
-      powers: []
-      pay: null
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Each political party shall be directed by a State committee, to be chosen in such a manner and for such a term of office as party rules may provide.'
+          citation: 'Election Code § 804, 25 P.S. § 2834'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'Any vacancy happening or existing after the date of the primary in any party nomination, by reason of the death or withdrawal of any candidate after nomination, or by reason of the death before or on the day of the primary election of a candidate for nomination who had received a plurality of votes of his party electors cast for the office for which he sought nomination, may be filled by a substituted nomination made by such committee as is authorized by the rules of the party to make nominations'
+          citation: 'Election Code § 979, 25 P.S. § 2939'
+      pay:
+        local: true
       pay_range: null
       benefits: null
       eligibility:

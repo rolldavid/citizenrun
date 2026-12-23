@@ -1,8 +1,8 @@
 import { useRecyclingState } from '@shopify/flash-list';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 
 import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
@@ -39,6 +39,8 @@ const OVER: ViewStyle = {
   justifyContent: 'center',
   padding: space.x3,
 };
+// The notice keeps the width it takes in the middle of the box, and never more than the box has.
+const NOTICE: ViewStyle = { maxWidth: '100%' };
 const UNDER: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
 
 /**
@@ -60,10 +62,20 @@ export function HeldMedia({
   // Another picture starts covered, in a row of a list as anywhere else (D-178).
   const [revealed, setRevealed] = useRecyclingState(false, [image.key]);
   const covered = blurred && !revealed;
+  // How tall the notice is drawn. A long sentence in a narrow box, or at a large text size, is
+  // taller than the picture's own shape: the box then grows to hold it, so the notice never runs
+  // over what stands above and below.
+  const [noticeHeight, setNoticeHeight] = useState(0);
   const ratio =
     image.width !== null && image.height !== null && image.width > 0 && image.height > 0
       ? image.width / image.height
       : 1;
+
+  const measureNotice = (event: LayoutChangeEvent): void => {
+    setNoticeHeight(Math.ceil(event.nativeEvent.layout.height));
+  };
+  const room: ViewStyle | null =
+    covered && noticeHeight > 0 ? { minHeight: noticeHeight + 2 * space.x3 } : null;
 
   const reveal = (): void => {
     setRevealed(true);
@@ -72,7 +84,7 @@ export function HeldMedia({
 
   return (
     <View testID={testID}>
-      <View style={[BOX, { aspectRatio: ratio, backgroundColor: theme.color.well }]}>
+      <View style={[BOX, { aspectRatio: ratio, backgroundColor: theme.color.well }, room]}>
         {/* The picture reaches no screen reader: the page around it says what is held. */}
         <View
           style={PICTURE}
@@ -98,11 +110,13 @@ export function HeldMedia({
         </View>
         {covered ? (
           <View style={OVER} pointerEvents="box-none">
-            <Notice
-              kind="info"
-              text={coverText}
-              action={{ label: showLabel, onPress: reveal, testID: `${testID}-show` }}
-            />
+            <View style={NOTICE} onLayout={measureNotice}>
+              <Notice
+                kind="info"
+                text={coverText}
+                action={{ label: showLabel, onPress: reveal, testID: `${testID}-show` }}
+              />
+            </View>
           </View>
         ) : null}
       </View>

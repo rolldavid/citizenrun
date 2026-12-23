@@ -467,6 +467,17 @@ describe('Vermont statute pass, statewide', () => {
     expect(summary('municipal-retirement-employee-representatives')).toEqual([
       ['pension-investment', 1, VSA('03', '017')],
     ]);
+    // The Lieutenant Governor presides over the Senate with a casting vote (Vt. Const. ch. II,
+    // § 19); the Auditor of Accounts annually audits the State's basic financial statements
+    // (32 V.S.A. § 163(1)).
+    expect(summary('lieutenant-governor')).toEqual([['state-legislation', 2, CONST]]);
+    expect(summary('auditor-of-accounts')).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'https://legislature.vermont.gov/statutes/section/32/003/00163',
+      ],
+    ]);
     // Every row of every entry carries its entry's quote and page.
     const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
     for (const entry of withPowers) {
@@ -474,8 +485,10 @@ describe('Vermont statute pass, statewide', () => {
     }
     expect(withPowers.map((e) => e.key)).toEqual([
       'governor',
+      'lieutenant-governor',
       'secretary-of-state',
       'treasurer',
+      'auditor-of-accounts',
       'attorney-general',
       'teachers-retirement-trustees',
       'municipal-retirement-employee-representatives',
@@ -484,13 +497,35 @@ describe('Vermont statute pass, statewide', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The Lieutenant Governor and the Auditor of Accounts write no powers, and their type has no
-    // defaults, so they carry none.
+    // `statewide-executive-other` has no national default; the Lieutenant Governor and Auditor of
+    // Accounts carry only their grounded constitutional and statutory grants.
     expect([...(defaults.get('statewide-executive-other') ?? [])]).toEqual([]);
-    for (const key of ['lieutenant-governor', 'auditor-of-accounts']) {
-      expect(mergedEntry(key).powers, key).toEqual([]);
-      expect(powerRows(key), key).toEqual([]);
-    }
+    expect(mergedEntry('lieutenant-governor').powers).toEqual([
+      {
+        power: 'state-legislation',
+        relevance: 2,
+        source_url: CONST,
+        quote:
+          'The Lieutenant-Governor shall be President of the Senate, except when exercising the office of Governor, or when the office of the Lieutenant-Governor shall be vacant, or in the absence of the Lieutenant-Governor, in which cases the Senate shall appoint one of its own members to be President of the Senate, pro tempore. And the President of the Senate shall have a casting vote, but no other.',
+        citation: 'Vt. Const. ch. II, § 19',
+      },
+    ]);
+    expect(powerRows('lieutenant-governor')).toEqual(
+      asRows(mergedEntry('lieutenant-governor').powers),
+    );
+    expect(mergedEntry('auditor-of-accounts').powers).toEqual([
+      {
+        power: 'public-fund-investment',
+        relevance: 2,
+        source_url: 'https://legislature.vermont.gov/statutes/section/32/003/00163',
+        quote:
+          'In addition to any other duties prescribed by law, the Auditor of Accounts shall: (1) Annually perform or contract for: (A) an audit of the basic financial statements of the State of Vermont',
+        citation: '32 V.S.A. § 163(1)',
+      },
+    ]);
+    expect(powerRows('auditor-of-accounts')).toEqual(
+      asRows(mergedEntry('auditor-of-accounts').powers),
+    );
     // The pension board's default (3) is not carried: the Commission, not the board, invests the
     // System's assets (3 V.S.A. § 523(a)); the board elects one of its members (relevance 1).
     expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);

@@ -174,7 +174,7 @@ export function VoteRowDetail({
       testID={testID}
       {...(foot === undefined ? {} : { footer: foot })}
     >
-      <ScrollView style={SCROLLER}>
+      <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
         {quote === null ? null : (
           <View testID={`${testID}-quote`}>
             <Text role="body" selectable={true}>

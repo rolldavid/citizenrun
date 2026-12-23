@@ -772,15 +772,20 @@ describe('Ohio statute pass, merged', () => {
     expect(
       ids(powers(SUMMIT_COUNTY, 'Summit County Court of Common Pleas, Juvenile Division Judge')),
     ).toEqual([['bail-and-sentencing', 2, `${ORC}2151.23`]]);
-    // The domestic relations division has no power an id names: its type's defaults, unquoted.
+    // R.C. 1923.01(A) via R.C. 2301.03: domestic relations division carries housing-court at
+    // relevance 1 instead of unquoted trial-judge defaults.
     expect(
       powers(
         SUMMIT_COUNTY,
         'Summit County Court of Common Pleas, Domestic Relations Division Judge',
       ),
     ).toEqual([
-      ['bail-and-sentencing', 3, null, null],
-      ['housing-court', 2, null, null],
+      [
+        'housing-court',
+        1,
+        `${ORC}1923.01`,
+        "any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them",
+      ],
     ]);
     // R.C. 1901.20(A)(1): the municipal court's misdemeanor jurisdiction.
     expect(ids(powers(MERCER_COUNTY, 'Celina Municipal Court Judge'))).toEqual([

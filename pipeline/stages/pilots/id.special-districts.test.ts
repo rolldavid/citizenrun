@@ -714,11 +714,10 @@ describe('Idaho statute pass, special-district', () => {
 
   it('school and district pay and ceilings', () => {
     // Each of these boards fixes its own members' pay: fire (31-1421(1)), hospital (39-1328, within
-    // $600 a year), cemetery (27-119, within $25 a day), highway (40-1314(1)) and the countywide
-    // highway boards (40-1404, 40-1404A(4), by 40-1314). Water and sewer directors (42-3209) and
-    // auditorium directors (67-4909) have a maximum only, and conservation supervisors are paid only
-    // from special project funds (22-2721(6), (7)): pay not known. A maximum is not a template field,
-    // so no office carries a pay column.
+    // $600 a year), cemetery (27-119, within $25 a day), highway (40-1314(1)), the countywide
+    // highway boards (40-1404, 40-1404A(4), by 40-1314), auditorium (67-4909), and water and sewer
+    // (42-3209). Conservation supervisors receive no regular compensation (22-2721(6)). A maximum
+    // is not a template field, so no local-pay office carries a pay column.
     for (const key of [
       'fire-protection-district-commissioners',
       'hospital-district-trustees',
@@ -727,10 +726,10 @@ describe('Idaho statute pass, special-district', () => {
       'ada-county-highway-district-commissioners',
       'countywide-highway-district-commissioners',
       'auditorium-district-directors',
+      'water-sewer-district-directors',
     ]) {
       expect(entryOf(key).pay, key).toEqual({ local: true });
     }
-    expect(entryOf('water-sewer-district-directors').pay).toBeNull();
     expect(entryOf('soil-water-conservation-district-supervisors').pay).toEqual({
       kind: 'none',
       amount_cents: 0,

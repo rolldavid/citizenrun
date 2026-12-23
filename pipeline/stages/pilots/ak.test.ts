@@ -689,11 +689,18 @@ describe('Alaska statute pass, merged', () => {
   });
 
   it('courts: the Court of Appeals reviews sentences, every justice and judge retires at seventy', () => {
-    // AS 22.07.020(b) at 2; the Supreme Court's powers match no id and its type has no default.
+    // AS 22.07.020(b) and AS 22.05.010(a), both at 2.
     expect(cited('courts', STATE, 'Judge of the Alaska Court of Appeals')).toEqual([
       ['bail-and-sentencing', 2, AS('22.07.010', '22.07.100')],
     ]);
-    expect(powersOf('courts', STATE, 'Justice of the Alaska Supreme Court')).toEqual([]);
+    expect(powersOf('courts', STATE, 'Justice of the Alaska Supreme Court')).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        'The supreme court has final appellate jurisdiction in all actions and proceedings.',
+        AS('22.05.010', '22.05.200'),
+      ],
+    ]);
     // Alaska Const. art. IV, § 11.
     for (const title of [
       'Justice of the Alaska Supreme Court',

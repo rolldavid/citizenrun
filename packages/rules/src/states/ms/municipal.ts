@@ -342,7 +342,11 @@ export function qualifyingDeadline(year: number, holidays: StateHolidays): IsoDa
   return sixtieth;
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>, hour: Citation): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+  hour: Citation,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -350,10 +354,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>, hour: Citation): Tr
     closesTime: computed('17:00', hour),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }

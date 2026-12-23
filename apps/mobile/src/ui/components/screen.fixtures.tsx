@@ -1,8 +1,9 @@
 import type { JSX } from 'react';
 import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -28,11 +29,17 @@ function paragraphs(): JSX.Element {
   );
 }
 
-/** A stand-in for the bar a flow pins to the bottom: one button at the gutter, under a rule. */
+// As wide as the screen's column, and in the middle of a wider window with it.
+const FOOT_COLUMN: ViewStyle = { width: '100%', maxWidth: size.feedColumn, alignSelf: 'center' };
+
+/**
+ * A stand-in for the bar a flow pins to the bottom: one button at the gutter, under a rule. A
+ * screen draws its footer across its slot, so a flow sets its bar in the screen's column itself.
+ */
 function Footer(): JSX.Element {
   const { gutter } = useBreakpoint();
   return (
-    <View>
+    <View style={FOOT_COLUMN}>
       <Rule variant="strong" />
       <View style={{ paddingVertical: space.x3, paddingHorizontal: gutter }}>
         <Button

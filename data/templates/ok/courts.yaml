@@ -1636,7 +1636,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -1727,7 +1732,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -1818,7 +1828,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -1909,7 +1924,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2000,7 +2020,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2091,7 +2116,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2182,7 +2212,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2273,7 +2308,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2364,7 +2404,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2455,7 +2500,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2546,7 +2596,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2637,7 +2692,12 @@ statewide:
       source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
       quote: 'there shall be submitted to the qualified electors of the state, on a separate ballot, without party designation, this question:'
       citation: '20 O.S. § 30.16'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf'
+        quote: 'There is hereby established an intermediate appellate court to be known as the Court of Civil Appeals of the State of Oklahoma which shall have the power to determine or otherwise dispose of any cases that are assigned to it by the Supreme Court.'
+        citation: '20 O.S. § 30.1'
     pay:
       kind: 'salary'
       amount_cents: 17584400
@@ -2737,7 +2797,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2836,7 +2902,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -2935,7 +3007,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3034,7 +3112,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3133,7 +3217,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3237,7 +3327,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3341,7 +3437,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3445,7 +3547,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3549,7 +3657,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3653,7 +3767,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3757,7 +3877,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3861,7 +3987,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -3960,7 +4092,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4059,7 +4197,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4158,7 +4302,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4257,7 +4407,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4361,7 +4517,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4465,7 +4627,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4564,7 +4732,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4668,7 +4842,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4772,7 +4952,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4876,7 +5062,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -4980,7 +5172,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5084,7 +5282,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5188,7 +5392,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5292,7 +5502,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5396,7 +5612,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5500,7 +5722,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5604,7 +5832,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5708,7 +5942,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5812,7 +6052,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -5916,7 +6162,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6015,7 +6267,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6114,7 +6372,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6213,7 +6477,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6317,7 +6587,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6421,7 +6697,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6525,7 +6807,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6629,7 +6917,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6733,7 +7027,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6837,7 +7137,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -6941,7 +7247,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7045,7 +7357,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7149,7 +7467,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7253,7 +7577,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7357,7 +7687,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7461,7 +7797,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7565,7 +7907,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7669,7 +8017,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -7773,7 +8127,13 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
         quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
         citation: '68 O.S. § 2880.1(A)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16770300
+      period: 'year'
+      source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+      quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+      citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
     pay_range: null
     benefits: null
     eligibility:
@@ -8098,7 +8458,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8204,7 +8570,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8310,7 +8682,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8416,7 +8794,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8522,7 +8906,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8628,7 +9018,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8734,7 +9130,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8840,7 +9242,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -8941,7 +9349,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -9047,7 +9461,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -9148,7 +9568,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:
@@ -9249,7 +9675,13 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os68.pdf'
             quote: 'Appeals from any other order of the county board of equalization shall be filed in the district court of the same county.'
             citation: '68 O.S. § 2880.1(A)'
-        pay: null
+        pay:
+          kind: 'salary'
+          amount_cents: 16770300
+          period: 'year'
+          source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656'
+          quote: '1. A judge of the district court shall receive an annual salary of One Hundred Sixty- seven Thousand Seven Hundred Three Dollars ($167,703.00);'
+          citation: '20 O.S. § 92.1A, version 2(1), Laws 2025 ch. 458 § 4. OMES Oct. 21, 2025, p. 5 and SB 1174 (2026). FY2027 state base.'
         pay_range: null
         benefits: null
         eligibility:

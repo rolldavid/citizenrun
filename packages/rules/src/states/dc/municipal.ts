@@ -160,7 +160,8 @@ function filingTracks(input: {
       closesTime: current ? computed('17:00', FIVE_PM) : null,
       petitionOpens: null,
       petitionDue: due,
-      fee: null,
+      // Petition-only filing; the District charges no filing fee.
+      fee: computed({ kind: 'none' }, due.citation),
       signatures: computed({ kind: 'fixed', count: SIGNERS_REQUIRED }, SIGNERS),
       alternatives: [],
       whereToFile: computed(

@@ -30,7 +30,8 @@ const CLASSES = [
   'operational',
 ] as const;
 
-// Every key prefix the services write. Each prefix added later is added here and to the file.
+// Every key prefix the services and the data pipeline write. Each prefix added later is added here
+// and to the file.
 const STORAGE_LOCATIONS = [
   'media/incoming/',
   'media/avatars/',
@@ -51,7 +52,58 @@ const STORAGE_LOCATIONS = [
   'media/trash/',
   'media/people/',
   'data/raw/filings/',
+  'data/funding-private/',
+  'media/civic/photos/',
+  'media/owner-saves/',
+  'data/bundles/',
+  'data/assets/',
+  'data/field-reports/',
+  'data/record-reports/',
+  'data/record-overrides/',
+  'data/notices-private/',
+  'data/owner-saves/',
+  'data/datasets/',
+  'data/collected/',
+  'data/cache/',
+  'data/ai-ledger/',
+  'data/pipeline-state/',
+  'data/stage-out/',
+  'data/extract/',
+  'data/labels/',
+  'data/ai-batches/',
+  'data/forms/',
+  'data/fixtures-capture/',
+  'data/reports/',
 ] as const;
+
+// Everyone who receives data, by the name the processor list gives them.
+const LAUNCH_RECIPIENTS = [
+  'Railway',
+  'Tigris',
+  'Resend',
+  'Geoapify',
+  'US Census Geocoder',
+  'Anthropic',
+  'Expo',
+  'Apple',
+  'Google',
+  'OpenFreeMap',
+  'Cloudflare',
+  'GitHub',
+  'NCMEC',
+] as const;
+
+// The records and funding tables and prefixes, by the start of their names.
+const RECORDS_AND_FUNDING = [
+  'record_',
+  'money_',
+  'person_replies',
+  'data/funding-private/',
+  'data/notices-private/',
+] as const;
+
+// The funding tables that hold names or sums of money given; each says it names no individual.
+const DONOR_TABLES = ['donor_entities', 'money_receipts', 'money_category_breakdowns'] as const;
 
 const PLAN_CITATIONS: readonly RegExp[] = [
   /plans\//,
@@ -200,14 +252,18 @@ describe('the data inventory', () => {
 
   it('every storage location has a row', () => {
     const rows = tableUnder(inventory, 'Storage locations');
-    const byName = new Map(rows.map((row) => [row.name, row]));
+    // A row may cover several prefixes, each named in its first cell.
+    const named = rows.flatMap((row) => ticked(row.cells.Location ?? ''));
+    const byName = new Map(
+      rows.flatMap((row) => ticked(row.cells.Location ?? '').map((name) => [name, row] as const)),
+    );
     for (const location of STORAGE_LOCATIONS) {
       const row = byName.get(location);
       expect(row, `no row for the location ${location}`).toBeDefined();
       expect(classOk(row?.cells.Class ?? ''), `the class of ${location}`).toBe(true);
       expect(row?.cells['Kept for'] ?? '', `the retention of ${location}`).not.toBe('');
     }
-    expect(rows.map((row) => row.name).sort()).toEqual([...STORAGE_LOCATIONS].sort());
+    expect(named.sort()).toEqual([...STORAGE_LOCATIONS].sort());
   });
 
   it('the media trash has a row with its seven-day retention', () => {
@@ -217,6 +273,58 @@ describe('the data inventory', () => {
     expect(trash, 'no row for media/trash/').toBeDefined();
     expect(trash?.cells['Kept for'] ?? '').toContain('7 days');
     expect(trash?.cells.Class).toBe('restricted');
+  });
+
+  it('the backup, restore-log and trash periods are stated', () => {
+    const rows = tableUnder(inventory, 'Storage locations');
+    const keptFor = (location: string): string =>
+      rows.find((row) => ticked(row.cells.Location ?? '').includes(location))?.cells['Kept for'] ??
+      '';
+    expect(keptFor('backups/pg/')).toContain('volume backups');
+    expect(keptFor('backups/pg/')).toContain('27 days');
+    expect(keptFor('backups/replay/deletions/')).toContain('35 days');
+    expect(keptFor('backups/replay/moderation/')).toContain('35 days');
+    expect(keptFor('media/trash/')).toContain('7 days');
+  });
+
+  it('every launch table and prefix has a row', () => {
+    const rows = [
+      ...tableUnder(inventory, 'Tables'),
+      ...tableUnder(inventory, 'Storage locations'),
+    ];
+    const names = rows.flatMap((row) => ticked(row.cells.Table ?? row.cells.Location ?? ''));
+    for (const start of RECORDS_AND_FUNDING) {
+      expect(
+        names.some((name) => name.startsWith(start)),
+        `no row starts with ${start}`,
+      ).toBe(true);
+    }
+    for (const table of DONOR_TABLES) {
+      const holds = rows.find((row) => row.name === table)?.cells['What it holds'] ?? '';
+      expect(holds, `${table} says it names no individual contributor`).toMatch(
+        /never an individual contributor|no individual contributor is named|no contributor, employer or occupation is named/,
+      );
+    }
+  });
+
+  it('data kept outside the tables and storage has a class and a retention', () => {
+    const rows = tableUnder(inventory, 'Outside the tables and storage');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(classOk(row.cells.Class ?? ''), `the class of: ${row.line}`).toBe(true);
+      expect(row.cells['Kept for'] ?? '', `the retention of: ${row.line}`).not.toBe('');
+    }
+    const address = rows.find((row) => row.cells.Data === 'Exact location and typed addresses');
+    expect(address?.cells['Kept for']).toBe('Not kept');
+  });
+
+  it('the processor list names every launch recipient', () => {
+    const list = tableUnder(inventory, 'Processors')
+      .map((row) => row.line)
+      .join('\n');
+    for (const recipient of LAUNCH_RECIPIENTS) {
+      expect(list, `the processor list names ${recipient}`).toContain(recipient);
+    }
   });
 
   it('every outbound host maps to a processor row', () => {

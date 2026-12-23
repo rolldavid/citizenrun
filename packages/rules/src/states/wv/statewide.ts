@@ -301,7 +301,10 @@ function feeOf(office: OfficeRef): Computed<FeeRule> {
   return { value: { kind: 'percent_of_annual_pay', percent: 1 }, citation: STATE_FEE };
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -309,10 +312,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -326,6 +326,7 @@ function partyPrimary(office: OfficeRef, year: number): TrackOut | null {
       opensOn: { value: published.opensOn, citation: published.citation },
       fee: feeOf(office),
       signatures: { value: { kind: 'none' }, citation: published.citation },
+      whereToFile: { value: 'Secretary of State', citation: published.citation },
     };
   }
   if (year < 2025) {

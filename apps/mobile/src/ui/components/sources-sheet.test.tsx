@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size, space } from '@/ui/tokens';
+import { color, rule, size, space } from '@/ui/tokens';
 
 import { SourcesSheet } from './sources-sheet';
 import type { SourcesSheetProps } from './sources-sheet';
@@ -35,6 +35,7 @@ const STATE_NAMES = ['card', 'page', 'lowNoLink', 'withCredit', 'withFooter'] as
 const ALL: Readonly<Record<StateName, SourcesSheetProps>> = STATES;
 
 const COMPACT = [360, 740] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const WORDS = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
@@ -285,6 +286,30 @@ describe('SourcesSheet', () => {
     const page = draw(STATES.page);
     expect(within(page).queryByText('Confirm with your election office.')).toBeNull();
     expect(within(page).queryAllByRole('button', { name: 'Report a mistake' })).toHaveLength(0);
+  });
+
+  it('keeps the room of a focus ring round what scrolls inside the sheet', () => {
+    const room = rule.focus + rule.focusGap;
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const frame = draw(STATES.withFooter);
+      const report = within(frame).getByRole('button', { name: 'Report a mistake' });
+      const scroller = [...frame.querySelectorAll<HTMLElement>('*')].find(
+        (part) =>
+          part.style.flexShrink === '1' && part.style.flexGrow === '0' && part.contains(report),
+      );
+      if (scroller === undefined) {
+        throw new Error('the sheet draws no scroll area');
+      }
+      // The area reaches a ring's room past its content on every side, and the content is padded
+      // by as much: a link at the edge and the button at the foot show their rings whole.
+      for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
+        expect(scroller.style[`margin${side}`], side).toBe(`${String(-room)}px`);
+        expect((scroller.firstElementChild as HTMLElement).style[`padding${side}`], side).toBe(
+          `${String(room)}px`,
+        );
+      }
+    }
   });
 
   it('a sure source without a link throws', () => {

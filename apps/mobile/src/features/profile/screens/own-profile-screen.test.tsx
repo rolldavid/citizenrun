@@ -134,6 +134,7 @@ const t = createI18n().getFixedT('en') as unknown as TFunction;
 const NOW = new Date();
 const ctx = { locale: 'en', now: NOW };
 const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
 /** A phone's grid: the screen less its gutters. A cell of three is too narrow for a canvas. */
 const PHONE_GRID = 328;
@@ -369,6 +370,18 @@ describe('OwnProfileScreenView', () => {
     expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/settings' });
     // A tab's root has nothing to go back to.
     expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
+  });
+
+  it('keeps the settings action at every width', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      draw(fixtures.ownProfilePosts, viewport);
+      // The one way into settings: the bar stays on this tab's root in the wider shells.
+      const settings = screen.getByTestId('profile.settings');
+      expect(nameOf(settings), String(viewport[0])).toBe(t('profile:own.settings'));
+      expect(before(settings, screen.getByTestId('profile.header')), String(viewport[0])).toBe(
+        true,
+      );
+    }
   });
 
   it('the header', () => {

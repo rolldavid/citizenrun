@@ -425,7 +425,10 @@ function petitionSigners(office: OfficeRef): Computed<SignatureRule> | null {
   return { value: { kind: 'percent_of_registered', percent: 5 }, citation: PETITION_SIGNERS_OTHER };
 }
 
-function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
+function track(
+  kind: TrackKind,
+  closesOn: Computed<IsoDate>,
+): Omit<TrackOut, 'fee' | 'signatures' | 'whereToFile'> {
   return {
     track: kind,
     opensOn: null,
@@ -433,10 +436,7 @@ function track(kind: TrackKind, closesOn: Computed<IsoDate>): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
     alternatives: [],
-    whereToFile: null,
     withdrawalDeadline: null,
   };
 }
@@ -488,6 +488,7 @@ function writeIn(general: IsoDate): TrackOut {
       citation: WRITE_IN,
     }),
     opensOn: { value: `${String(year)}-01-01`, citation: WRITE_IN },
+    fee: { value: { kind: 'none' }, citation: WRITE_IN },
     signatures: { value: { kind: 'none' }, citation: WRITE_IN },
     whereToFile: { value: 'Secretary of State', citation: WRITE_IN_WITH_SECRETARY },
   };

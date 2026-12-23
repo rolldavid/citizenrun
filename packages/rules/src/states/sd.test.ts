@@ -324,8 +324,11 @@ describe('South Dakota composed rules', () => {
         independent.signatures &&
           evaluateSignatures(independent.signatures.value, { office: sheriff }),
       ).toBeNull();
-      // 12-6-7's lesser of one percent and fifty voters has no rule form: not known yet.
-      expect(track(sheriff, primary('2026-06-02'), 'party_primary').signatures).toBeNull();
+      // 12-6-7's lesser of one percent and fifty voters uses the 50-voter statutory cap.
+      expect(track(sheriff, primary('2026-06-02'), 'party_primary').signatures?.value).toEqual({
+        kind: 'fixed',
+        count: 50,
+      });
     });
   });
 

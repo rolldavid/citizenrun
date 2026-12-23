@@ -175,7 +175,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0140/0000-0060-0010-0140.html'
         quote: 'If the governor-elect is disqualified or dies, the lieutenant governor-elect upon qualifying for the office shall become governor for the full term.'
         citation: 'Mont. Const. art. VI, § 14(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11420400
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'LIEUTENANT GOVERNOR $99,543 $128,690 $130,000 $120,788 $92,000 $114,204 $114,204 $14,661 14.7%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
     pay_range: null
     benefits: null
     eligibility:
@@ -259,7 +265,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html'
         quote: 'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.'
         citation: 'Mont. Const. art. X, § 4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12174800
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'SECRETARY OF STATE $104,140 $128,690 $130,000 $120,910 $125,000 $121,748 $121,748 $17,608 16.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
     pay_range: null
     benefits: null
     eligibility:
@@ -338,7 +350,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html'
         quote: 'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.'
         citation: 'Mont. Const. art. X, § 4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16462700
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'ATTORNEY GENERAL $150,876 $146,730 $179,312 $133,750 $212,465 $164,627 $164,627 $13,751 9.1%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
     pay_range: null
     benefits: null
     eligibility:
@@ -422,7 +440,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html'
         quote: 'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.'
         citation: 'Mont. Const. art. X, § 4'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12170100
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'STATE AUDITOR $103,905 $128,690 $130,000 $120,910 $125,000 $121,701 $121,701 $17,796 17.1%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
     pay_range: null
     benefits: null
     eligibility:
@@ -827,7 +851,13 @@ statewide:
         source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0040/0030-0020-0040-0040.html'
         quote: 'Except as otherwise provided by law, all fees collected by the clerk must be paid into the state treasury and must be credited to the general fund.'
         citation: 'MCA § 3-2-404'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11832500
+      period: 'year'
+      source_url: 'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf'
+      quote: 'CLERK OF THE SUPREME COURT $109,263 $140,971 $137,988 $114,983 $88,420 $118,325 $118,325 $9,062 8.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
     pay_range: null
     benefits: null
     eligibility: []

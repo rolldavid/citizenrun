@@ -492,9 +492,9 @@ describe('Colorado statute pass, school', () => {
     for (const key of SCHOOL_BOARDS) {
       expect(entries.get(key)?.pay, key).toEqual({ local: true });
     }
-    // Junior college trustees' pay stays null; University of Colorado Regents serve without pay
-    // under Regent Policy 2.B.
-    expect(entries.get('board-of-trustees')?.pay).toBeNull();
+    // Junior college trustees' pay is marked local; University of Colorado Regents serve without
+    // pay under Regent Policy 2.B.
+    expect(entries.get('board-of-trustees')?.pay).toEqual({ local: true });
     for (const key of REGENTS) {
       expect(entries.get(key)?.pay, key).toEqual({
         kind: 'none',

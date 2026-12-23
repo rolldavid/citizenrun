@@ -70,7 +70,8 @@ party_committee:
         quote: 'The members of several committees thus chosen shall constitute the state committee of the party.'
         citation: 'RSA 667:22'
       powers: []
-      pay: null
+      pay:
+        local: true
       pay_range: null
       benefits: null
       # RSA 667:22 states no qualification for a county committee member, and no other section of

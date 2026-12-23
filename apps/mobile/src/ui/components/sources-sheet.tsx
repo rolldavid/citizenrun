@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { space } from '@/ui/tokens';
+import { rule, space } from '@/ui/tokens';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { Link } from './link';
@@ -36,8 +36,12 @@ export type SourcesSheetProps = {
 type Source = SourcesSheetProps['sources'][number];
 
 const DETENTS = ['content', 'full'] as const;
+// The room a focus ring takes outside its control. A scroll area cuts what leaves it, so the area
+// reaches that far past its content on every side and the content keeps its place.
+const RING_ROOM = rule.focus + rule.focusGap;
 // A sheet with a height of its own gives its content that room; a long list scrolls inside it.
-const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, margin: -RING_ROOM };
+const SCROLLED: ViewStyle = { padding: RING_ROOM };
 const BLOCK: ViewStyle = { paddingVertical: space.x3 };
 // The mark and the line share a row while both fit, and the line goes under the mark when not.
 const PROOF: ViewStyle = {
@@ -89,7 +93,11 @@ export function SourcesSheet({
   }
   return (
     <Sheet open={open} onClose={onClose} title={title} detents={DETENTS} testID={testID}>
-      <ScrollView style={SCROLLER}>
+      <ScrollView
+        style={SCROLLER}
+        contentContainerStyle={SCROLLED}
+        showsVerticalScrollIndicator={false}
+      >
         {sources.map((source) => (
           <View key={source.id} style={BLOCK}>
             <Text role="label">{source.covers}</Text>

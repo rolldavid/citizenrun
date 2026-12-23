@@ -365,7 +365,7 @@ function signatures(
 function track(
   kind: TrackKind,
   closesOn: Computed<IsoDate>,
-  rest: Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
+  rest: Pick<TrackOut, 'signatures'> & Partial<Omit<TrackOut, 'track' | 'closesOn'>>,
 ): TrackOut {
   return {
     track: kind,
@@ -374,8 +374,8 @@ function track(
     closesTime: computed(FIVE_PM, closesOn.citation),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    // Petition/declaration filing; Maine Title 21-A charges no filing fee.
+    fee: computed({ kind: 'none' }, closesOn.citation),
     alternatives: [],
     whereToFile: computed(SECRETARY_OF_STATE, closesOn.citation),
     withdrawalDeadline: null,

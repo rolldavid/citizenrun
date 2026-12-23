@@ -102,15 +102,25 @@ const SHELL_GROUND_CSS = [
 ].join('\n');
 
 /**
- * The whole text of the web shell's style element: the font faces, the ground, then the one rule
- * that hides the focus ring from a pointer and leaves it for the keyboard.
+ * No scroller on a page shows a scrollbar, one rule per line: the standard property, then the
+ * pseudo-element an older WebKit reads. Scrolling by wheel, touch, trackpad and keyboard stays, and
+ * with no bar there is no gutter for a page to lose when something over it holds its scrolling.
+ */
+export const NO_SCROLLBAR_CSS = '*{scrollbar-width:none}\n*::-webkit-scrollbar{display:none}';
+
+/**
+ * The whole text of the web shell's style element: the font faces, the ground, the one rule that
+ * hides the focus ring from a pointer and leaves it for the keyboard, then the rules that leave no
+ * scroller in the app a scrollbar.
  */
 export const SHELL_CSS =
   FONT_FACE_CSS +
   '\n' +
   SHELL_GROUND_CSS +
   '\n' +
-  ':focus:not(:focus-visible){outline:none!important}';
+  ':focus:not(:focus-visible){outline:none!important}' +
+  '\n' +
+  NO_SCROLLBAR_CSS;
 
 /** The color tokens a server page uses, in the order its custom properties are written. */
 const CSS_COLOR_TOKENS = [
@@ -272,6 +282,7 @@ function documentPageRules(): string[] {
   const marker = px(size.listMarker);
   return [
     '*,*::before,*::after{box-sizing:border-box}',
+    ...NO_SCROLLBAR_CSS.split('\n'),
     'html{-webkit-text-size-adjust:100%}',
     `body{margin:0;background:var(--bg);color:var(--text);font:${body};overflow-wrap:anywhere}`,
     `header,main,footer{max-width:${px(size.longForm + 2 * gutter.regular)};margin:0 auto;padding:0 ${px(gutter.narrow)}}`,

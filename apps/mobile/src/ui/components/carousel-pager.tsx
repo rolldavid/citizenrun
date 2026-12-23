@@ -8,9 +8,13 @@ import type { ViewStyle } from 'react-native';
 import { size, space } from '@/ui/tokens';
 
 import { IconButton } from './icon-button';
+import { useListSideRoom } from './list-side-room';
 
 /** The room a pager button takes beside the box: the button and the gap between it and the box. */
 const PAGER_ROOM = size.buttonSmall + space.x2;
+// What a list keeps beside the box: that room, and how far a button's press target reaches past
+// its drawn edge.
+const LIST_ROOM = PAGER_ROOM + (size.target - size.buttonSmall) / 2;
 // A strip the height of the box, from its edge outward, so a pointer that goes from the box to the
 // button never leaves the carousel on the way.
 const PAGER: ViewStyle = {
@@ -111,6 +115,10 @@ export function CarouselPagerButtons({
   useEffect(() => {
     tell.current = onFocusChange;
   });
+
+  // In a list the buttons stand past the edges of the scroller, which would cut them: the list
+  // keeps their room.
+  useListSideRoom(count > 1 ? LIST_ROOM : 0);
 
   const atStart = index <= 0;
   const atEnd = index >= count - 1;

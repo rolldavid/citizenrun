@@ -674,7 +674,6 @@ const NO_TRACK_FIELDS = {
   opensOn: null,
   petitionOpens: null,
   petitionDue: null,
-  signatures: null,
   alternatives: [],
   withdrawalDeadline: null,
 } as const;

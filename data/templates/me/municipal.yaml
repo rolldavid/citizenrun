@@ -68,7 +68,8 @@ government_types:
             source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html'
             quote: 'As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds'
             citation: '30-A M.R.S. 5706; municipal officers, 30-A M.R.S. 2001(10)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

@@ -18,7 +18,7 @@ import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
 import { playHaptic } from '@/ui/haptic';
 import { useFade, useReducedMotion } from '@/ui/motion';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { canvasWidthWithin, useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 const REVEAL_NAMESPACES = ['onboarding', 'common', 'explore'] as const;
@@ -31,6 +31,8 @@ const TEST_IDS = {
 } as const;
 
 const CONTENT: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x6 };
+/** The map's 4:5 box is at most this share of the screen's height, above its lines and the footer. */
+const MAP_HEIGHT_SHARE = 0.7;
 const ROWS: ViewStyle = { marginTop: space.x4 };
 const AFTER_ROWS: ViewStyle = { marginTop: space.x4 };
 
@@ -95,11 +97,16 @@ export function OnboardingRevealScreenView({ vm }: { vm: DistrictRevealViewModel
     return vm.rows.filter((row) => drawn.has(row.id));
   }, [reveal.done, reveal.order, reveal.shown, vm.rows]);
 
-  // On a tablet and a desktop the whole column is as wide as a canvas, in the middle of the window.
+  // On a tablet and a desktop the whole column is as wide as a canvas, in the middle of the window,
+  // and narrower in a short window, so the map and the lines under it start on the first screen.
   const column: ViewStyle | null =
     layout.breakpoint === 'compact'
       ? null
-      : { width: '100%', maxWidth: layout.canvasWidth, alignSelf: 'center' };
+      : {
+          width: '100%',
+          maxWidth: canvasWidthWithin(layout, MAP_HEIGHT_SHARE * layout.freeHeight),
+          alignSelf: 'center',
+        };
 
   return (
     <Screen

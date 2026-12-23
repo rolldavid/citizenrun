@@ -125,12 +125,13 @@ function only<T>(items: readonly T[]): T {
 const STATUTE_PASS_ELIGIBILITY = ['Cal. Elections Code § 8001'];
 const STATUTE_PASS_POWERS = ['Cal. Elec. Code § 7441'];
 
-/** The party block as moved: the added eligibility and power rows taken out. */
+/** The party block as moved: the added eligibility, power rows and local-pay marker taken out. */
 function withoutStatutePass(block: PartyCommittee): PartyCommittee {
   return {
     ...block,
     offices: block.offices.map((office) => ({
       ...office,
+      pay: null,
       eligibility: office.eligibility.filter(
         (item) => !STATUTE_PASS_ELIGIBILITY.includes(item.citation),
       ),
@@ -174,7 +175,9 @@ describe('California party family', () => {
     const fragmentBlock = parseYaml(await readFile(FRAGMENT, 'utf8'), 'party.yaml') as {
       party_committee: PartyCommittee;
     };
-    // Without the added eligibility and statutory power rows, the block matches the single file.
+    // Without the added eligibility, statutory power rows and local-pay marker, the block matches
+    // the single file.
+    expect(fragmentBlock.party_committee.offices[0]?.pay).toEqual({ local: true });
     expect(fragmentBlock.party_committee.offices[0]?.powers).toEqual([
       {
         power: 'party-nominations',

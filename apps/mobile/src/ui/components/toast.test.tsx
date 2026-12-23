@@ -380,6 +380,26 @@ describe('Toast', () => {
     expect(layer().style.left).toBe(`${String(margin)}px`);
   });
 
+  it('stands above the footer of a screen at medium and expanded', () => {
+    // A footer's height, as a screen reports it at every width.
+    const footer = size.button + space.x4 * 2;
+    mount();
+    show(STATES.success);
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      expect(layer().style.bottom).toBe(`${String(space.x6)}px`);
+      act(() => {
+        reportBottomChrome('probe', footer);
+      });
+      // Clear of the footer's button, never over it.
+      expect(layer().style.bottom).toBe(`${String(footer + space.x6)}px`);
+      act(() => {
+        clearBottomChrome('probe');
+      });
+      expect(layer().style.bottom).toBe(`${String(space.x6)}px`);
+    }
+  });
+
   it('the shell says which rail it draws, and a shell without chrome says none', () => {
     const shell = (mode: 'app' | 'bare'): JSX.Element => (
       <ToastHost>
