@@ -332,7 +332,7 @@ async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
     env: {
       APPLE_TEAM_ID: 'FIXTURETM1',
       APPLE_KEY_ID: 'FIXTUREKY1',
-      APPLE_PRIVATE_KEY: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
+      APPLE_PRIVATE_KEY: privateKey.export({ format: 'pem', type: 'pkcs8' }),
     },
     outbound: down.fetch,
   });

@@ -82,7 +82,7 @@ const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const APPLE_ENV = {
   APPLE_TEAM_ID: 'FIXTURETM1',
   APPLE_KEY_ID: 'FIXTUREKY1',
-  APPLE_PRIVATE_KEY: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
+  APPLE_PRIVATE_KEY: privateKey.export({ format: 'pem', type: 'pkcs8' }),
 };
 
 // The tables the scenario fills and the job deletes or adds to.
