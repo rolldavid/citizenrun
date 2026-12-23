@@ -580,6 +580,91 @@ describe('a session that never gets a key', () => {
     },
   );
 
+  describe('with the clear of the account before it pending', () => {
+    /** Play services is back: the next probe finishes the clear. */
+    function finishClearOnProbe() {
+      return vi.spyOn(restoreKey, 'probe').mockImplementation(() => {
+        restoreKeyFake.setClearPending(false);
+        return Promise.resolve({ kind: 'none' });
+      });
+    }
+
+    beforeEach(() => {
+      restoreKeyFake.setClearPending(true);
+      restoreKeyFake.scriptProbe({ kind: 'unsupported' });
+      restoreKeyFake.scriptCreate({ kind: 'unsupported' });
+    });
+
+    it('is not given up, and makes its key once Play services has finished the clear', async () => {
+      await renewRestoreKey(); // the sign-in
+      expect(restoreKey.isGivenUp()).toBe(false);
+      expect(requests()).toEqual([NONCE_PATH]);
+
+      // A cold start without Play services retries the clear and nothing else.
+      resetRestoreKeyAttempt();
+      await ensureRestoreKey();
+      expect(ops().filter((op) => op === 'probe')).toHaveLength(1);
+      expect(ops().filter((op) => op === 'create')).toHaveLength(1);
+      expect(requests()).toEqual([NONCE_PATH]);
+      expect(restoreKey.isClearPending()).toBe(true);
+
+      const probe = finishClearOnProbe();
+      restoreKeyFake.scriptCreate(CREATED);
+      resetRestoreKeyAttempt();
+      await ensureRestoreKey();
+      expect(probe).toHaveBeenCalledTimes(1);
+      expect(ops()).not.toContain('get');
+      expect(requests()).toEqual([NONCE_PATH, NONCE_PATH, KEY_PATH]);
+      expect(restoreKey.isRegistered()).toBe(true);
+    });
+
+    it('retries the clear at each cold start even when it is given up', async () => {
+      restoreKey.setGivenUp(true);
+      for (let start = 1; start <= 2; start += 1) {
+        resetRestoreKeyAttempt();
+        await ensureRestoreKey();
+        expect(ops().filter((op) => op === 'probe')).toHaveLength(start);
+      }
+      expect(requests()).toEqual([]);
+
+      finishClearOnProbe();
+      restoreKeyFake.scriptCreate(CREATED);
+      await ensureRestoreKey();
+      expect(restoreKey.isClearPending()).toBe(false);
+      expect(restoreKey.isGivenUp()).toBe(false);
+      expect(restoreKey.isRegistered()).toBe(true);
+    });
+
+    it.each([
+      [
+        'a sign-in',
+        async () => {
+          await renewRestoreKey();
+        },
+        [NONCE_PATH, KEY_PATH],
+      ],
+      [
+        'a logout',
+        () => {
+          setSessionPresence('absent');
+          return Promise.resolve();
+        },
+        [],
+      ],
+    ])('%s while the clear runs is left alone', async (_name, change, sent) => {
+      const probe = held<{ kind: 'none' }>();
+      vi.spyOn(restoreKey, 'probe').mockReturnValue(probe.promise);
+      restoreKeyFake.scriptCreate(CREATED);
+      const started = ensureRestoreKey();
+      await settle();
+      await change();
+      restoreKeyFake.setClearPending(false);
+      probe.release({ kind: 'none' });
+      await started;
+      expect(requests()).toEqual(sent);
+    });
+  });
+
   it('another refusal of the request is not final', async () => {
     stub.use([route(NONCE_PATH, NONCE_ANSWER), route(KEY_PATH, apiError(403, 'origin_rejected'))]);
     await ensureRestoreKey();
