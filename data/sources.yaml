@@ -38316,7 +38316,7 @@
         checked_on: 2026-12-23,
       }
   hosts: [seec.ct.gov]
-  notes: "Verified via plain HTTP on 2026-12-23: robots.txt answered 404. The eCRIS current and previous years downloads page (https://seec.ct.gov/Portal/eCRIS/CurPreYears, 200) links yearly bulk CSV and XLSX exports of candidate and exploratory committee receipts (Receipts<yyyy>ElectionYearCandidateExploratoryCommittees.csv/.xlsx), each carrying Committee ID, Candidate First/Last Name, Office Sought, District, Receipt Type, Employer, Occupation, zip, Transaction Date, File To State, Amount, Receipt State and Report ID. Read directly with plain HTTP streaming and no browser."
+  notes: 'Verified via plain HTTP on 2026-12-23: robots.txt answered 404. The eCRIS current and previous years downloads page (https://seec.ct.gov/Portal/eCRIS/CurPreYears, 200) links yearly bulk CSV and XLSX exports of candidate and exploratory committee receipts (Receipts<yyyy>ElectionYearCandidateExploratoryCommittees.csv/.xlsx), each carrying Committee ID, Candidate First/Last Name, Office Sought, District, Receipt Type, Employer, Occupation, zip, Transaction Date, File To State, Amount, Receipt State and Report ID. Read directly with plain HTTP streaming and no browser.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -38378,7 +38378,7 @@
         checked_on: 2026-12-23,
       }
   hosts: [peachfile.ethics.ga.gov, api-peachfile.ethics.ga.gov]
-  notes: "Verified via plain HTTP on 2026-12-23: robots.txt answered HTML on peachfile.ethics.ga.gov and 401 (4xx, no rules) on api-peachfile.ethics.ga.gov. The public REST API serves paginated candidate registrations (POST /api/PublicFilerDetails/GetCandidateDetails with filerEntityId, candidateFirstName, candidateLastName, office and districtName), available filing years (POST /api/PublicFiledReportAndDownload/GetDataDownloadDetails), and yearly CSV exports of contributions, loans and interest (POST /api/ExportPublicData/GetExportPublicDownloadData with Type=CSV and TransactionTypeCode=TCON). Read directly with plain HTTP streaming and no browser."
+  notes: 'Verified via plain HTTP on 2026-12-23: robots.txt answered HTML on peachfile.ethics.ga.gov and 401 (4xx, no rules) on api-peachfile.ethics.ga.gov. The public REST API serves paginated candidate registrations (POST /api/PublicFilerDetails/GetCandidateDetails with filerEntityId, candidateFirstName, candidateLastName, office and districtName), available filing years (POST /api/PublicFiledReportAndDownload/GetDataDownloadDetails), and yearly CSV exports of contributions, loans and interest (POST /api/ExportPublicData/GetExportPublicDownloadData with Type=CSV and TransactionTypeCode=TCON). Read directly with plain HTTP streaming and no browser.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -38610,7 +38610,7 @@
         checked_on: 2026-12-23,
       }
   hosts: [campaignfinance.maryland.gov, api-campaignfinance.maryland.gov]
-  notes: "Verified via plain HTTP on 2026-12-23: robots.txt answered HTML on campaignfinance.maryland.gov and 401 (4xx, no rules) on api-campaignfinance.maryland.gov. The public REST API serves paginated Maryland State candidate committees (POST /api/PublicGrid/GetCommitteeList with jurisdictionId=189 and committeeTypeCode=CC), available filing years 2019 onward (POST /api/PublicHomeScreen/GetAdditionalYears), and yearly CSV exports of contributions and loans (POST /api/ExportPublicData/GetExportPublicDownloadData with Type=CSV and TransactionTypeCode=TCON). Read directly with plain HTTP streaming and no browser."
+  notes: 'Verified via plain HTTP on 2026-12-23: robots.txt answered HTML on campaignfinance.maryland.gov and 401 (4xx, no rules) on api-campaignfinance.maryland.gov. The public REST API serves paginated Maryland State candidate committees (POST /api/PublicGrid/GetCommitteeList with jurisdictionId=189 and committeeTypeCode=CC), available filing years 2019 onward (POST /api/PublicHomeScreen/GetAdditionalYears), and yearly CSV exports of contributions and loans (POST /api/ExportPublicData/GetExportPublicDownloadData with Type=CSV and TransactionTypeCode=TCON). Read directly with plain HTTP streaming and no browser.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -50405,5 +50405,343 @@
       }
   fetch_class: adapter
   notes: 'Verified 2026-12-23: robots.txt on www.maswcd.org explicitly allows / under User-agent *. Single-page directory covering ~88 Minnesota SWCD official websites.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Chairs | Ohio Democratic County Chairs Association'
+  publisher: 'Ohio Democratic County Chairs Association'
+  url: https://www.ohiodcca.org/who-we-are/find-your-county-chair/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Statewide association directory of sitting Ohio Democratic County Party Chairs across all 88 counties (ORC § 3517.03). No terms of use or privacy policy page found on 2026-12-23. Reads only County, First Name, and Last Name columns from the chairs table; drops email, website, and social columns and ignores the HQ address table.'
+  licence_spdx: null
+  attribution: 'Ohio Democratic County Chairs Association'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiodcca.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ohiodcca.org/who-we-are/find-your-county-chair/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.ohiodcca.org/robots.txt disallows only /wp-admin/ under User-agent *. Validates county names against the 88 Ohio counties.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Parties — New Jersey Democratic Party'
+  publisher: 'New Jersey Democratic State Committee'
+  url: https://www.njdems.org/county-parties
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting New Jersey Democratic County Chairs across all 21 counties (N.J.S.A. 19:5-3). No restrictive website terms of use found on 2026-12-23. Reads only county name and sitting chair name; strips all mailto links and email text at parse time.'
+  licence_spdx: null
+  attribution: 'New Jersey Democratic State Committee'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njdems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.njdems.org/county-parties',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.njdems.org/robots.txt sets User-agent: * with empty Disallow. Drops all contact email links before row construction.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-democratic-state-committee
+  kind: crawl_host
+  name: 'State Committee Members — New Jersey Democratic Party'
+  publisher: 'New Jersey Democratic State Committee'
+  url: https://www.njdems.org/state-committee-members
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting New Jersey Democratic State Committee members by county (N.J.S.A. 19:5-4). No restrictive website terms of use found on 2026-12-23. Published roster contains only county headings and member names with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'New Jersey Democratic State Committee'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njdems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.njdems.org/state-committee-members',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.njdems.org/robots.txt sets User-agent: * with empty Disallow. Contains zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-republican-county-chairs
+  kind: crawl_host
+  name: 'County Leadership – New Jersey Republican Party'
+  publisher: 'New Jersey Republican State Committee'
+  url: https://www.njgop.org/leadership/counties/
+  terms_url: https://www.njgop.org/terms/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting New Jersey Republican County Chairmen across all 21 counties (N.J.S.A. 19:5-3). Terms page reviewed 2026-12-23 covers privacy disclosures and SMS opt-in with no automated access, reuse, or indemnification restriction. Reads only county name and sitting chair name; strips Hon. honorifics and omits social links.'
+  licence_spdx: null
+  attribution: 'New Jersey Republican State Committee'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NJ
+  hosts: [www.njgop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.njgop.org/leadership/counties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.njgop.org/robots.txt disallows only /wp-admin/ under User-agent * (Crawl-delay: 10). Contains zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-democratic-county-chairs
+  kind: crawl_host
+  name: 'County Parties | North Carolina Democratic Party'
+  publisher: 'North Carolina Democratic Party'
+  url: https://www.ncdp.org/county-parties/
+  terms_url: https://www.ncdp.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting North Carolina Democratic County Party Chairs across 100 counties (N.C.G.S. § 163-96). No terms of use page published; privacy policy reviewed 2026-12-23 covers donor and web analytics privacy with no reading or reuse restriction. Reads only county name and sitting chair name; skips vacant placeholders and drops all mailto and social links.'
+  licence_spdx: null
+  attribution: 'North Carolina Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NC
+  hosts: [www.ncdp.org]
+  robots_decisions:
+    - {
+        url: 'https://www.ncdp.org/county-parties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.ncdp.org/robots.txt sets User-agent: * with empty Disallow (Crawl-delay: 10). Drops all mailto and social links at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-buncombe-democratic-committee
+  kind: crawl_host
+  name: 'Party Leaders — Buncombe County Democratic Party'
+  publisher: 'Buncombe County Democratic Party'
+  url: https://www.buncombedems.org/party-leaders
+  terms_url: https://www.buncombedems.org/privacy-policy
+  terms_read_on: 2026-12-23
+  basis: 'Official county party directory of sitting Buncombe County Democratic Party executive officers and North Carolina State Executive Committee members. No terms of use page published; privacy policy reviewed 2026-12-23 covers privacy practices with no reading or reuse restriction. Skips vacant slots and omits all email links, pronouns, and biographies.'
+  licence_spdx: null
+  attribution: 'Buncombe County Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: NC
+  hosts: [www.buncombedems.org]
+  robots_decisions:
+    - {
+        url: 'https://www.buncombedems.org/party-leaders',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.buncombedems.org/robots.txt allows /party-leaders under User-agent *. Drops all email buttons and descriptions.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-cook-democratic-committeepersons
+  kind: crawl_host
+  name: 'Committeepersons - Cook County Democratic Party'
+  publisher: 'Cook County Democratic Party'
+  url: https://www.cookcountydems.com/committeepersons/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official county party roster of sitting Democratic Ward Committeepersons (50 Chicago wards) and Township Committeepersons (30 suburban Cook County townships) elected under 10 ILCS 5/7-8(b). No terms of use or privacy policy page found on 2026-12-23. Directory publishes only ward/township title and committeeperson name with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Cook County Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: IL
+  hosts: [www.cookcountydems.com]
+  robots_decisions:
+    - {
+        url: 'https://www.cookcountydems.com/committeepersons/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.cookcountydems.com/robots.txt disallows only /wp-admin/ under User-agent *. Contains zero personal contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-allegheny-republican-local-chairs
+  kind: crawl_host
+  name: 'Local Committees — Republican Committee of Allegheny County'
+  publisher: 'Republican Committee of Allegheny County'
+  url: https://www.allegheny.gop/local-committees
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official county party roster of sitting municipal and ward Republican Committee Chairs across Allegheny County, Pennsylvania (25 P.S. § 2837). No terms of use or privacy policy page found on 2026-12-23. Reads only municipality/ward label and Chair name; drops meeting location and website links.'
+  licence_spdx: null
+  attribution: 'Republican Committee of Allegheny County'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: PA
+  hosts: [www.allegheny.gop]
+  robots_decisions:
+    - {
+        url: 'https://www.allegheny.gop/local-committees',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.allegheny.gop/robots.txt allows User-agent * with explicit Content-Signal allow. Deduplicates responsive accordion copies and contains zero contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-republican-county-officers
+  kind: crawl_host
+  name: 'State Committee & County Parties - Washington State Republican Party'
+  publisher: 'Washington State Republican Party'
+  url: https://wagop.org/state-committee-county-parties/
+  terms_url: https://wagop.org/privacy-policy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting County Chairmen, State Committeewomen, and State Committeemen across all 39 Washington counties (RCW 29A.80.020-.030). No terms of use page published; privacy policy reviewed 2026-12-23 covers privacy and SMS opt-in with no reading or reuse restriction. Reads only county heading, visible officer name, and role label; discards all mailto href attributes.'
+  licence_spdx: null
+  attribution: 'Washington State Republican Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: WA
+  hosts: [wagop.org]
+  robots_decisions:
+    - {
+        url: 'https://wagop.org/state-committee-county-parties/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: wagop.org/robots.txt sets User-agent: * with empty Disallow. Discards all mailto hrefs at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-democratic-county-officers
+  kind: crawl_host
+  name: 'Find Your County Party | Idaho Democratic Party'
+  publisher: 'Idaho Democratic Party'
+  url: https://idahodems.org/find-your-county-party/
+  terms_url: https://idahodems.org/privacypolicy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Idaho Democratic County Chairs, State Committeemen, and State Committeewomen across all 44 counties (Idaho Code § 34-502). No terms of use page published; privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Reads only county heading, role label, and officer name; discards all SEND EMAIL mailto buttons and external links.'
+  licence_spdx: null
+  attribution: 'Idaho Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ID
+  hosts: [idahodems.org]
+  robots_decisions:
+    - {
+        url: 'https://idahodems.org/find-your-county-party/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: idahodems.org/robots.txt sets User-agent: * with empty Disallow. Discards all mailto buttons and links at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-democratic-legislative-district-chairs
+  kind: crawl_host
+  name: 'Find Your District Party | Idaho Democratic Party'
+  publisher: 'Idaho Democratic Party'
+  url: https://idahodems.org/find-your-district-party/
+  terms_url: https://idahodems.org/privacypolicy/
+  terms_read_on: 2026-12-23
+  basis: 'Official state party directory of sitting Idaho Democratic Legislative District Chairs across all 35 Idaho legislative districts (Idaho Code § 34-503). No terms of use page published; privacy policy reviewed 2026-12-23 states no reading or reuse restriction. Reads only legislative district label and Chair name; discards all SEND EMAIL mailto buttons.'
+  licence_spdx: null
+  attribution: 'Idaho Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: ID
+  hosts: [idahodems.org]
+  robots_decisions:
+    - {
+        url: 'https://idahodems.org/find-your-district-party/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: idahodems.org/robots.txt sets User-agent: * with empty Disallow. Discards all mailto buttons at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-lee-democratic-executive-committee
+  kind: crawl_host
+  name: 'DEC Officers | Democratic Party of Lee County'
+  publisher: 'Democratic Party of Lee County'
+  url: https://leecountydems.org/dec-officers-2/
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official county party roster of sitting Lee County Democratic Executive Committee officers and Florida Democratic State Committee members (Fla. Stat. § 103.091, 2024-2028 term). No terms of use or privacy policy page found on 2026-12-23. Reads only officer names, roles, and State Committee member names; discards all email lines at parse time.'
+  licence_spdx: null
+  attribution: 'Democratic Party of Lee County'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: FL
+  hosts: [leecountydems.org]
+  robots_decisions:
+    - {
+        url: 'https://leecountydems.org/dec-officers-2/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: leecountydems.org/robots.txt sets User-agent: * with empty Disallow. Drops all email lines before row construction.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-oakland-democratic-officers
+  kind: crawl_host
+  name: 'Officers & Committees — Oakland County Democratic Party'
+  publisher: 'Oakland County Democratic Party'
+  url: https://www.oaklandcountydemocrats.org/officers-committees
+  terms_url: null
+  terms_read_on: 2026-12-23
+  basis: 'Official county party roster of sitting Oakland County Democratic Party executive officers, Officers-at-Large, and Congressional District Representatives (MCL § 168.599). No terms of use or privacy policy page found on 2026-12-23. Strips honorific titles and drops all E-mail mailto links at parse time.'
+  licence_spdx: null
+  attribution: 'Oakland County Democratic Party'
+  robots_checked_on: 2026-12-23
+  ci_status: unknown
+  state: MI
+  hosts: [www.oaklandcountydemocrats.org]
+  robots_decisions:
+    - {
+        url: 'https://www.oaklandcountydemocrats.org/officers-committees',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-23,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-23: www.oaklandcountydemocrats.org/robots.txt allows /officers-committees under User-agent *. Drops all mailto links at parse time.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

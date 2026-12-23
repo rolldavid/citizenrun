@@ -1918,6 +1918,50 @@ import {
   RI_SOS_MUNICIPAL_OFFICIALS,
   readRiSosMunicipalOfficials,
 } from '../sources/state-local-rosters/ri-sos-municipal-officials.ts';
+import {
+  OH_DEMOCRATIC_COUNTY_CHAIRS,
+  readOhioDemocraticChairs,
+} from '../sources/state-local-rosters/oh-party-batch9.ts';
+import {
+  NJ_DEMOCRATIC_COUNTY_CHAIRS,
+  NJ_DEMOCRATIC_STATE_COMMITTEE,
+  NJ_REPUBLICAN_COUNTY_CHAIRS,
+  readNjDemocraticCountyChairs,
+  readNjDemocraticStateCommittee,
+  readNjRepublicanCountyChairs,
+} from '../sources/state-local-rosters/nj-party-batch4.ts';
+import {
+  NC_BUNCOMBE_DEMOCRATIC_COMMITTEE,
+  NC_DEMOCRATIC_COUNTY_CHAIRS,
+  readBuncombeDemocraticCommittee,
+  readNcDemocraticCountyChairs,
+} from '../sources/state-local-rosters/nc-party-batch1.ts';
+import {
+  IL_COOK_DEMOCRATIC_COMMITTEEPERSONS,
+  readCookDemocraticCommitteepersons,
+} from '../sources/state-local-rosters/il-party-batch4.ts';
+import {
+  PA_ALLEGHENY_REPUBLICAN_LOCAL_CHAIRS,
+  readAlleghenyRepublicanLocalChairs,
+} from '../sources/state-local-rosters/pa-party-batch4.ts';
+import {
+  WA_REPUBLICAN_COUNTY_OFFICERS,
+  readWaRepublicanCountyOfficers,
+} from '../sources/state-local-rosters/wa-party-batch6.ts';
+import {
+  ID_DEMOCRATIC_COUNTY_OFFICERS,
+  ID_DEMOCRATIC_LEGISLATIVE_DISTRICT_CHAIRS,
+  readIdDemocraticCountyOfficers,
+  readIdDemocraticDistrictChairs,
+} from '../sources/state-local-rosters/id-party-batch3.ts';
+import {
+  FL_LEE_DEMOCRATIC_COMMITTEE,
+  readLeeDemocraticCommittee,
+} from '../sources/state-local-rosters/fl-party-batch2.ts';
+import {
+  MI_OAKLAND_DEMOCRATIC_OFFICERS,
+  readOaklandDemocraticOfficers,
+} from '../sources/state-local-rosters/mi-party-batch2.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -6971,6 +7015,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [FL_ORLANDO_COUNCIL.key, readOrlandoCouncil],
     [FL_BROWARD_DEMOCRATIC_COMMITTEE.key, readBrowardDemocraticCommittee],
     [FL_BROWARD_REPUBLICAN_COMMITTEE.key, readBrowardRepublicanCommittee],
+    [FL_LEE_DEMOCRATIC_COMMITTEE.key, readLeeDemocraticCommittee],
     [FL_FSA_SHERIFFS.key, readFlFsaSheriffs],
     [FL_FSE_SUPERVISORS.key, readFlFseSupervisors],
     [FL_DOR_WEBSITES.key, readFlDorWebsites],
@@ -6988,6 +7033,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MADISON_ID_COMMITTEE.key, readMadisonIdCommittee],
     [ID_KOOTENAI_REPUBLICAN_COMMITTEE.key, readKootenaiRepublicanCommitteemen],
     ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
+    [ID_DEMOCRATIC_COUNTY_OFFICERS.key, readIdDemocraticCountyOfficers],
+    [ID_DEMOCRATIC_LEGISLATIVE_DISTRICT_CHAIRS.key, readIdDemocraticDistrictChairs],
     [ID_APPELLATE_JUDGES.key, readIdAppellateJudges],
   ],
   IN: [
@@ -7040,6 +7087,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [MI_CLINTON_DEMOCRATIC_DELEGATES.key, readMiClintonDemocraticDelegates],
     [MI_GRAND_TRAVERSE_DEMOCRATIC_DELEGATES.key, readMiGrandTraverseDemocraticDelegates],
     [MI_PAAM_PROSECUTORS.key, readMiPaamProsecutors],
+    [MI_OAKLAND_DEMOCRATIC_OFFICERS.key, readOaklandDemocraticOfficers],
   ],
   MN: [
     [MN_SOS.key, () => Promise.resolve(readMinnesotaSos())],
@@ -7091,6 +7139,8 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NC_SWCD_SUPERVISORS.key, readNcSwcdSupervisors],
     [NC_CHARLOTTE_COUNCIL.key, readCharlotteCouncil],
     [NC_NCSA_SHERIFFS.key, readNcNcsaSheriffs],
+    [NC_DEMOCRATIC_COUNTY_CHAIRS.key, readNcDemocraticCountyChairs],
+    [NC_BUNCOMBE_DEMOCRATIC_COMMITTEE.key, readBuncombeDemocraticCommittee],
     [NC_NCARD_REGISTERS.key, readNcNcardRegisters],
     [NC_NCCDA_ATTORNEYS.key, readNcNccdaAttorneys],
   ],
@@ -7128,6 +7178,9 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_DCA, readNjMayors],
     [NJ_DOS_COUNTY_CLERKS.key, readNjCountyClerks],
     [SUSSEX_COMMITTEE.key, readSussex],
+    [NJ_DEMOCRATIC_COUNTY_CHAIRS.key, readNjDemocraticCountyChairs],
+    [NJ_DEMOCRATIC_STATE_COMMITTEE.key, readNjDemocraticStateCommittee],
+    [NJ_REPUBLICAN_COUNTY_CHAIRS.key, readNjRepublicanCountyChairs],
     [NJ_UNION_DEMOCRATIC_COMMITTEE.key, readNjUnionDemocraticCommittee],
     [NJ_UNION_REPUBLICAN_COMMITTEE.key, readNjUnionRepublicanCommittee],
     [NJ_MORRIS_DEMOCRATIC_COMMITTEE.key, readMorrisDemocraticCommittee],
@@ -7181,6 +7234,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [HENRY_OH_COMMITTEE.key, readHenryCommittee],
     [OH_LAKE_DEMOCRATIC_COMMITTEE.key, readLakeDemocraticCommittee],
     [OH_LAKE_REPUBLICAN_COMMITTEE.key, readLakeRepublicanCommittee],
+    [OH_DEMOCRATIC_COUNTY_CHAIRS.key, readOhioDemocraticChairs],
     ...ohioBatch4Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch4(ctx, s)]),
     ...ohioBatch8Sources.map((s): DirectoryReader => [s.key, (ctx) => readOhioBatch8(ctx, s)]),
   ],
@@ -7228,6 +7282,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [PA_PACD_CONSERVATION_WEBSITES.key, readPaPacdConservationWebsites],
     [PA_LANCASTER_REPUBLICAN_COMMITTEE.key, readLancasterRepublicanCommittee],
     [PA_CHESTER_DEMOCRATIC_STATE_COMMITTEE.key, readChesterDemocraticStateCommittee],
+    [PA_ALLEGHENY_REPUBLICAN_LOCAL_CHAIRS.key, readAlleghenyRepublicanLocalChairs],
     [PA_PDAA_ATTORNEYS.key, readPaPdaaAttorneys],
     [PA_LANCASTER_DEMOCRATIC_STATE_COMMITTEE.key, readLancasterDemocraticStateCommittee],
   ],
@@ -7251,6 +7306,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [IL_DEKALB_COMMITTEE.key, readDeKalbCommittee],
     [IL_LIVINGSTON_COMMITTEE.key, readLivingstonCommittee],
     [IL_RANDOLPH_COMMITTEE.key, readRandolphCommittee],
+    [IL_COOK_DEMOCRATIC_COMMITTEEPERSONS.key, readCookDemocraticCommitteepersons],
   ],
   RI: [
     [RI_MUNICIPAL_WEBSITES.key, (ctx) => readRhodeIslandMunicipalWebsites(ctx)],
@@ -7367,6 +7423,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [WA_WALLAWALLA_DEM_PCOS.key, readWallaWallaPcos],
     [WA_LD38_DEMOCRATIC_PCOS.key, readWaLd38DemocraticPcos],
     [WA_KITSAP_DEMOCRATIC_PCOS.key, readKitsapDemocraticPcos],
+    [WA_REPUBLICAN_COUNTY_OFFICERS.key, readWaRepublicanCountyOfficers],
     [WA_ISLAND_REPUBLICAN_PCOS.key, readIslandRepublicanPcos],
     ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ],
