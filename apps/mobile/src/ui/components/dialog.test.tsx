@@ -19,6 +19,7 @@ import { Dialog } from './dialog';
 import type { DialogProps } from './dialog';
 import { RadioGroup } from './radio-group';
 import { GROUND, PREVIEW, STATES } from './dialog.fixtures';
+import { MEDIA_RATIO, MEDIA_SHARE } from './media-dialog';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -37,6 +38,7 @@ const STATE_NAMES = [
   'destructive',
   'withChildren',
   'large',
+  'media',
   'notDismissible',
   'longTitle',
   'busy',
@@ -150,7 +152,7 @@ describe('Dialog', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the eight states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -244,6 +246,22 @@ describe('Dialog', () => {
       expect(large.parentElement?.style.paddingTop, name).toBe('');
       expect(large.style.maxHeight, name).toBe('90%');
     }
+  });
+
+  it('the media frame is a 4:5 picture at its full height and a pane beside it', () => {
+    setViewport(...EXPANDED);
+    const frame = draw(STATES.media);
+    const tall = Math.round(EXPANDED[1] * MEDIA_SHARE);
+    expect(frame.style.height).toBe(`${String(tall)}px`);
+    expect(frame.style.width).toBe(
+      `${String(Math.round(tall * MEDIA_RATIO) + size.messagesList)}px`,
+    );
+    // Stacked below that: one width, as tall as what it holds.
+    setViewport(...MEDIUM);
+    const stacked = draw(STATES.media);
+    expect(stacked.style.width).toBe(`${String(size.studioMediumMax)}px`);
+    expect(stacked.style.height).toBe('');
+    expect(stacked.style.maxHeight).toBe(`${String(Math.round(MEDIUM[1] * MEDIA_SHARE))}px`);
   });
 
   it('is an alertdialog with a destructive action', () => {

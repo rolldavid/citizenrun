@@ -17,6 +17,7 @@ import { HeroOverlayHost } from '@/ui/transition';
 
 import { Button } from './button';
 import { useDialogFocus } from './dialog-focus';
+import { mediaDialogSize } from './media-dialog';
 import { useOverlay } from './overlay-registry';
 import { Pressable } from './pressable';
 import { Text } from './text';
@@ -25,7 +26,11 @@ import { ToastOutlet } from './toast';
 export type DialogProps = {
   open: boolean;
   onClose: () => void;
-  size?: 'sm' | 'lg';
+  /**
+   * 'lg': a frame its children lay out. 'media': the same, sized to a 4:5 picture and a pane beside
+   * it (`mediaDialogSize`).
+   */
+  size?: 'sm' | 'lg' | 'media';
   title: string;
   body?: string;
   actions?: readonly {
@@ -80,6 +85,7 @@ const FRAME_LG: ViewStyle = {
   maxHeight: '90%',
   overflow: 'hidden',
 };
+const FRAME_MEDIA: ViewStyle = { ...FRAME, overflow: 'hidden' };
 const BODY: ViewStyle = { marginTop: space.x2 };
 // It gives way in a frame at its full height, so the buttons under it stay in the window.
 const CONTENT: ViewStyle = { marginTop: space.x4, flexShrink: 1, minHeight: 0 };
@@ -180,7 +186,8 @@ export function DialogFrame({
     throw new Error('A dialog has at most three actions');
   }
 
-  const large = sizeName === 'lg';
+  const large = sizeName !== 'sm';
+  const media = sizeName === 'media' ? mediaDialogSize(layout) : null;
   const destructive = actions.some((action) => action.variant === 'destructive');
   // The large frame draws its children alone: its title is its name, and nothing more.
   const heading = large ? null : title;
@@ -223,7 +230,15 @@ export function DialogFrame({
               if (event.target === event.currentTarget) setHoldsFocus(false);
             }}
             style={[
-              large ? FRAME_LG : FRAME_SM,
+              media === null
+                ? large
+                  ? FRAME_LG
+                  : FRAME_SM
+                : [
+                    FRAME_MEDIA,
+                    { width: media.width, maxHeight: media.maxHeight },
+                    media.height === null ? null : { height: media.height },
+                  ],
               elevationStyle(theme.name, 'overlay'),
               { backgroundColor: theme.color.surface },
               holdsFocus ? focusRingStyle(theme, radius.card) : null,

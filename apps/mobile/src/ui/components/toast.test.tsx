@@ -1,5 +1,5 @@
 import { createI18n, typeRoles } from '@citizenrun/shared';
-import { act, cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,7 +19,7 @@ import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Dialog } from './dialog';
 import type { InteractionPreviewState } from './pressable';
 import { Sheet } from './sheet';
-import { showToast, ToastHost, ToastOutlet } from './toast';
+import { hideToast, showToast, ToastHost, ToastOutlet } from './toast';
 import { GROUND, PREVIEW, STATES } from './toast.fixtures';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
@@ -37,7 +37,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 type StateName = keyof typeof STATES;
 type ToastInput = Parameters<typeof showToast>[0];
 
-const STATE_NAMES = ['success', 'warning', 'error', 'longText'] as const;
+const STATE_NAMES = ['success', 'info', 'action', 'warning', 'error', 'longText'] as const;
 
 const COMPACT = [390, 844] as const;
 const MEDIUM = [820, 1180] as const;
@@ -151,7 +151,7 @@ describe('Toast', () => {
         wait(A_FRAME_MS);
         const element = toast();
         const name = `${state} ${theme}`;
-        // Ink, with one icon that carries the kind: never a color and never a button.
+        // Ink, with one icon that carries the kind: never a color, and a button only for its action.
         expect(element.style.backgroundColor, name).toBe(written(color[theme].inverseBg));
         expect(element.style.borderRadius, name).toBe(`${String(radius.control)}px`);
         expect(element.style.paddingTop, name).toBe(`${String(space.x3)}px`);
@@ -164,7 +164,9 @@ describe('Toast', () => {
         expect(element.style.opacity, name).toBe('1');
         const words = within(element).getByText(STATES[state].text);
         expect(words.style.color, name).toBe(written(color[theme].inverseText));
-        expect(within(element).queryAllByRole('button'), name).toHaveLength(0);
+        expect(within(element).queryAllByRole('button'), name).toHaveLength(
+          state === 'action' ? 1 : 0,
+        );
         expect(within(element).queryAllByRole('link'), name).toHaveLength(0);
         const icon = iconOf(element);
         expect(icon, name).toMatch(/^M/);
@@ -173,15 +175,16 @@ describe('Toast', () => {
         );
         icons.set(state, icon);
       }
-      // A check, a warning sign and an error sign; the long sentence is an error.
-      expect(new Set(icons.values()).size, theme).toBe(3);
+      // A check, an information sign, a warning sign and an error sign; the long sentence is an error.
+      expect(new Set(icons.values()).size, theme).toBe(4);
+      expect(icons.get('action'), theme).toBe(icons.get('success'));
       expect(icons.get('longText'), theme).toBe(icons.get('error'));
     }
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the four states', () => {
+  it('the fixtures hold the six states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     const preview: Readonly<Partial<Record<StateName, InteractionPreviewState>>> = PREVIEW;
     expect(preview).toEqual({});
@@ -192,6 +195,64 @@ describe('Toast', () => {
       text: "Couldn't follow this office. Try again.",
     });
     expect(STATES.warning.kind).toBe('warning');
+  });
+
+  it('its action takes back what it tells of, and takes the toast away', () => {
+    const onPress = vi.fn();
+    const onGone = vi.fn();
+    mount();
+    show({
+      kind: 'success',
+      text: 'Text removed.',
+      action: { label: 'Undo', onPress, testID: 'probe.undo' },
+      onGone,
+    });
+    const undo = within(toast()).getByRole('button', { name: 'Undo' });
+    expect(undo.getAttribute('data-testid')).toBe('probe.undo');
+    fireEvent.click(undo);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(onGone).toHaveBeenCalledTimes(1);
+    expect(toasts()).toHaveLength(0);
+    // Its time was stopped with it: nothing goes twice.
+    wait(motion.duration.toastHold * 2);
+    expect(onGone).toHaveBeenCalledTimes(1);
+  });
+
+  it('a toast its action replaces stays', () => {
+    mount();
+    show({
+      kind: 'success',
+      text: 'Text removed.',
+      action: {
+        label: 'Undo',
+        onPress: () => {
+          showToast({ kind: 'info', text: 'Text put back.' });
+        },
+        testID: 'probe.undo',
+      },
+    });
+    fireEvent.click(screen.getByTestId('probe.undo'));
+    expect(toast().textContent).toContain('Text put back.');
+  });
+
+  it('is told once when it goes, by time, by another or by hand', () => {
+    const onGone = vi.fn();
+    mount();
+    show({ kind: 'info', text: 'One', onGone });
+    show({ kind: 'info', text: 'Two', onGone, testID: 'probe.two' });
+    expect(onGone).toHaveBeenCalledTimes(1);
+    act(() => {
+      hideToast('probe.other');
+    });
+    expect(toasts('probe.two')).toHaveLength(1);
+    act(() => {
+      hideToast('probe.two');
+    });
+    expect(toasts('probe.two')).toHaveLength(0);
+    expect(onGone).toHaveBeenCalledTimes(2);
+    show({ kind: 'info', text: 'Three', onGone });
+    wait(motion.duration.toastHold * 2);
+    expect(onGone).toHaveBeenCalledTimes(3);
   });
 
   it('success is a polite status and error an assertive alert', () => {

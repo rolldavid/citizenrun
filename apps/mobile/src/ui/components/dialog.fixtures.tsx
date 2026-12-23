@@ -95,6 +95,24 @@ export const STATES = {
     ),
     testID: 'gallery.dialog-large',
   },
+  // Sized to a 4:5 picture and a pane beside it, whatever the children are.
+  media: {
+    open: true,
+    onClose: () => undefined,
+    size: 'media',
+    title: 'Post by Dana Okafor',
+    children: (
+      <View style={{ minHeight: size.listRowMin * 6, padding: space.x6 }}>
+        <Text role="heading" heading={2}>
+          Post by Dana Okafor
+        </Text>
+        <Text role="body" tone="secondary">
+          The picture and what is said about it stand here.
+        </Text>
+      </View>
+    ),
+    testID: 'gallery.dialog-media',
+  },
   // Neither Esc nor the scrim closes it: one of its buttons must be pressed.
   notDismissible: {
     open: true,
