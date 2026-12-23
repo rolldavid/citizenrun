@@ -1531,6 +1531,56 @@ describe('List', () => {
     }
   });
 
+  it('is no Tab stop while its box shows all it holds, and is one again when it holds more', () => {
+    setViewport(...COMPACT);
+    const measured = { box: 400, held: 400 };
+    // Every view's layout is read through an observer of the same kind, made once and kept: the
+    // stand-in answers all of them, and a change is told with no entry.
+    const watchers: ((entries: readonly unknown[]) => void)[] = [];
+    class Sizes {
+      constructor(changed: (entries: readonly unknown[]) => void) {
+        watchers.push(changed);
+      }
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    vi.stubGlobal('ResizeObserver', Sizes);
+    const box = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get');
+    const held = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get');
+    box.mockImplementation(() => measured.box);
+    held.mockImplementation(() => measured.held);
+    try {
+      const root = drawState('ready');
+      const scrolls = (): HTMLElement[] =>
+        [...root.querySelectorAll<HTMLElement>('*')].filter((element) =>
+          /^(auto|scroll)$/.test(element.style.overflowY || getComputedStyle(element).overflowY),
+        );
+      expect(scrolls()).toHaveLength(1);
+      const scroll = scrolls()[0];
+      if (scroll === undefined) throw new Error('no scroll element');
+      expect(scroll.getAttribute('tabindex')).toBeNull();
+      expect(scroll.getAttribute('role')).toBeNull();
+      expect(scroll.getAttribute('aria-label')).toBeNull();
+      measured.held = 900;
+      act(() => {
+        for (const changed of watchers) changed([]);
+      });
+      expect(scroll.getAttribute('tabindex')).toBe('0');
+      expect(scroll.getAttribute('role')).toBe('group');
+      expect(scroll.getAttribute('aria-label')).toBe('Scrolling list');
+      measured.held = 400;
+      act(() => {
+        for (const changed of watchers) changed([]);
+      });
+      expect(scroll.getAttribute('tabindex')).toBeNull();
+    } finally {
+      box.mockRestore();
+      held.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('has a testID', () => {
     setViewport(...COMPACT);
     flash.standIn = true;

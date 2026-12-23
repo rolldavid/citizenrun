@@ -34,6 +34,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
+import { isElement } from './focus-rest';
 import { ListCellLayer } from './list-cell-layer';
 import { ListEdgeRoom, ListSideRoomProvider, useListEdgeRoom } from './list-side-room';
 import { createListVideoTracker } from './list-video';
@@ -510,10 +511,20 @@ function isFocusHost(host: unknown): host is FocusHost {
 }
 
 /**
+ * True for a scroll element the page has measured and that shows all it holds: there is nothing to
+ * scroll. A list scrolls up and down only. One that is not measured yet has no height, and is
+ * taken to scroll.
+ */
+function holdsAll(host: HTMLElement): boolean {
+  return host.clientHeight > 0 && host.scrollHeight <= host.clientHeight + 1;
+}
+
+/**
  * The keyboard reaches a list on the web as it reaches any scrolling region: its scroll element is a
  * Tab stop, a named group, whose arrow and page keys scroll it, with the focus ring while it has
  * focus. A list whose rows hold no control could not be scrolled from the keyboard otherwise. A
- * phone's scroll view has no attributes and is left as it is. True while the element has focus.
+ * list that holds all its rows in its box has nothing to scroll, and is no stop. A phone's scroll
+ * view has no attributes and is left as it is. True while the element has focus.
  */
 function useKeyboardScroll<T>(
   listRef: RefObject<FlashListRef<T> | null>,
@@ -525,9 +536,25 @@ function useKeyboardScroll<T>(
     if (!drawn) return undefined;
     const host: unknown = listRef.current?.getScrollableNode();
     if (!isFocusHost(host)) return undefined;
-    host.setAttribute('tabindex', '0');
-    host.setAttribute('role', 'group');
-    host.setAttribute('aria-label', label);
+    const mark = (): void => {
+      if (isElement(host) && holdsAll(host)) {
+        host.removeAttribute('tabindex');
+        host.removeAttribute('role');
+        host.removeAttribute('aria-label');
+        return;
+      }
+      host.setAttribute('tabindex', '0');
+      host.setAttribute('role', 'group');
+      host.setAttribute('aria-label', label);
+    };
+    mark();
+    // What it holds arrives and grows after it is drawn, and its box follows its window.
+    const sizes =
+      isElement(host) && typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+    if (sizes !== null && isElement(host)) {
+      sizes.observe(host);
+      if (host.firstElementChild !== null) sizes.observe(host.firstElementChild);
+    }
     const focus = (): void => {
       setFocused(true);
     };
@@ -537,6 +564,7 @@ function useKeyboardScroll<T>(
     host.addEventListener('focus', focus);
     host.addEventListener('blur', blur);
     return () => {
+      sizes?.disconnect();
       host.removeEventListener('focus', focus);
       host.removeEventListener('blur', blur);
       setFocused(false);
