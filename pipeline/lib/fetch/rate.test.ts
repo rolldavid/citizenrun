@@ -12,9 +12,10 @@ afterEach(async () => {
   await removeStateDirs();
 });
 
-/** Yields until `path` is gone, or gives up after many turns of the event loop. */
+/** Yields until `path` is gone, or gives up after four seconds: a turn count runs out on a slow disk. */
 async function gone(path: string): Promise<boolean> {
-  for (let i = 0; i < 2000 && existsSync(path); i += 1) {
+  const deadline = performance.now() + 4000;
+  while (existsSync(path) && performance.now() < deadline) {
     await new Promise<void>((resolve) => {
       setImmediate(resolve);
     });
