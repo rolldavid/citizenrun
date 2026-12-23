@@ -185,6 +185,8 @@ export const fixed = {
   doubleTapHeartFill: WHITE, // the heart stamped on media by a double tap
   doubleTapHeartKeyline: INK,
   cropFrame: WHITE, // the 1 px crop frame in the cropper
+  studioLine: WHITE, // the selection frame, the guides and the handles on a slide being made
+  studioLineKey: INK, // the keyline beside every studio line and round every handle
   notificationTint: '#3F5BFF', // the Android notification icon tint
   emailBg: WHITE, // the ground of an email: ink on white (D-525)
   appIconField: ['#1E44F0', '#6B3DF2', '#2A49F3'], // the stops of gradient.hero, at 0, 0.5 and 1, with no glow
@@ -459,11 +461,16 @@ export const opacity = {
   tabBar: 0.92, // inside tabBarBg
   heroGlass: 0.24, // inside heroGlass
   accentSoft: 0.18, // inside accentSoft
+  studioGrid: 0.7, // the lines at each third of a photo that is being placed
+  studioPlaceholder: 0.6, // the words that stand in an empty text box
+  studioSheer: 0.35, // the ground of the sign for a sheer plate
+  studioDrop: 0.82, // the page under a file that is held over the post studio
 } as const;
 
 export const radius = {
   none: 0, // photos and video inside a card, the canvas inside a phone card, bars, rails, the map panel's inner map
   small: 8, // office tiles at 36 and under, issue tiles in chips, the checkbox, skeleton blocks, the media counter, menu rows, tooltips
+  swatch: 12, // a background swatch of the post studio
   tile: 14, // office tiles at 48, the Post block in the tab bar, issue tiles at 28 and over, swatches, the days-left block
   control: 16, // buttons, inputs, chips, the segmented control, toasts, notices, rail items, the address suggestion list
   row: 20, // floating list rows, row cards in messages, message bubbles, the nudge
@@ -605,6 +612,31 @@ export const size = {
   qrPopover: 240,
   toastMax: 480,
   tooltipMax: 240,
+  // the post studio
+  studioMaxHeight: 880, // the tallest a dialog of the size 'media' is
+  studioMediumMax: 648, // its width in the medium shell
+  studioHeader: 56, // the row of the back button, the title and the action
+  studioDock: 200, // the tools under the canvas at medium
+  studioDockDetails: 384, // the caption and the tags under the preview at medium
+  studioDockCompact: 188, // the least room kept under the canvas at compact
+  studioStartCard: 420, // the least height of the start card in a stacked dialog
+  captionField: 148, // the least height of a caption that takes what its pane has to spare
+  studioHandle: 14, // a drawn corner handle; its target is `target`
+  studioTurnHandle: 24, // the drawn turn handle
+  studioTurnStem: 32, // from the frame to the turn handle
+  studioSideHandle: { width: 8, height: 22 },
+  studioFrameGap: 5, // between a text box and its selection frame
+  studioFrameRadius: 6,
+  studioFrameLine: 1.5,
+  studioBin: 52, // the bin under a dragged text box
+  swatch: 36, // a background swatch
+  colorDot: 30, // a text color; its target is `target` high and `colorTarget` wide at least
+  colorTarget: 39,
+  stripThumb: { pane: 56, dock: 44 }, // a slide's thumbnail; its height follows the post's shape
+  fontTile: 72, // a font's tile in the pane
+  slider: { track: 4, thumb: 20 },
+  pageDot: { rest: 6, current: 8, row: 24 }, // the dots under a carousel
+  gridBadge: 28, // the mark of several slides or a video on a grid cell
   // map marks
   pin: { large: 36, medium: 28, small: 20 },
   pinGlyphShare: 0.6,

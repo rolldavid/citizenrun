@@ -226,7 +226,11 @@
     "mediaControl": 0.8,
     "tabBar": 0.92,
     "heroGlass": 0.24,
-    "accentSoft": 0.18
+    "accentSoft": 0.18,
+    "studioGrid": 0.7,
+    "studioPlaceholder": 0.6,
+    "studioSheer": 0.35,
+    "studioDrop": 0.82
   },
   "gradient": {
     "light": {
@@ -1473,6 +1477,7 @@
   "radius": {
     "none": 0,
     "small": 8,
+    "swatch": 12,
     "tile": 14,
     "control": 16,
     "row": 20,
