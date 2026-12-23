@@ -47857,3 +47857,438 @@
         rule: 'Allow: /',
         checked_on: 2026-12-22,
       }
+
+- id: oh-boe-central-committees-batch8
+  kind: crawl_host
+  name: 'Ohio County Boards of Elections Central Committee Reports (Highland, Muskingum)'
+  publisher: 'Ohio County Boards of Elections'
+  url: https://lookup.boe.ohio.gov/vtrapp/muskingum/cnm.aspx
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Public county board of elections elected-officials screens for sitting county party central committee members (Ohio Rev. Code § 3517.03). No terms of use page or link appears on the screens; public office facts only are read in memory.'
+  licence_spdx: null
+  attribution: 'Ohio County Boards of Elections'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: OH
+  hosts: [lookup.boe.ohio.gov]
+  robots_decisions:
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/highland/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://lookup.boe.ohio.gov/vtrapp/muskingum/cnm.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: covers Highland and Muskingum county boards on lookup.boe.ohio.gov mapped to reviewed 2020 single-precinct voting districts. Requires unexpired term dates and fresh report timestamps; withholds multi-precinct wards and split townships and drops all contact divs at parse.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-morris-democratic-committee
+  kind: crawl_host
+  name: 'Morris County Democratic County Committee'
+  publisher: 'Morris County Clerk'
+  url: https://www.morriscountyclerk.org/Elections/Elected-Officials-County-Committee
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county clerk publication of sitting Democratic County Committee members under N.J.S.A. 19:5-3. No terms of use page or reuse restriction appears on the clerk site; reads only member name, election district, selection type, and report date.'
+  licence_spdx: null
+  attribution: 'Morris County Clerk'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [www.morriscountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://www.morriscountyclerk.org/Elections/Elected-Officials-County-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only four test/copy paths. Streams the dated Democratic County Committee PDF in memory and drops voter ID, gender, and residential/mailing address columns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-morris-republican-committee
+  kind: crawl_host
+  name: 'Morris County Republican County Committee'
+  publisher: 'Morris County Clerk'
+  url: https://www.morriscountyclerk.org/Elections/Elected-Officials-County-Committee
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county clerk publication of sitting Republican County Committee members under N.J.S.A. 19:5-3. No terms of use page or reuse restriction appears on the clerk site; reads only member name, election district, selection type, and report date.'
+  licence_spdx: null
+  attribution: 'Morris County Clerk'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [www.morriscountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://www.morriscountyclerk.org/Elections/Elected-Officials-County-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only four test/copy paths. Streams the dated Republican County Committee PDF in memory and drops voter ID, gender, and residential/mailing address columns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-atlantic-democratic-committee
+  kind: crawl_host
+  name: 'Atlantic County Democratic County Committee (2026)'
+  publisher: 'Atlantic County Clerk'
+  url: https://www.atlanticcountyclerk.org/atlantic-county-committee-list/
+  terms_url: https://www.atlanticcountyclerk.org/privacy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county clerk 2026 Excel roster of sitting Democratic County Committee members under N.J.S.A. 19:5-3. No terms of use published; privacy policy states no reading or reuse restriction.'
+  licence_spdx: null
+  attribution: 'Atlantic County Clerk'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [www.atlanticcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://www.atlanticcountyclerk.org/atlantic-county-committee-list/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 empty (all paths allowed). Reads only municipality and member name columns from the Democrat worksheet; drops street address, city/ZIP, and email columns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-atlantic-republican-committee
+  kind: crawl_host
+  name: 'Atlantic County Republican County Committee (2026)'
+  publisher: 'Atlantic County Clerk'
+  url: https://www.atlanticcountyclerk.org/atlantic-county-committee-list/
+  terms_url: https://www.atlanticcountyclerk.org/privacy/
+  terms_read_on: 2026-12-22
+  basis: 'Official county clerk 2026 Excel roster of sitting Republican County Committee members under N.J.S.A. 19:5-3. No terms of use published; privacy policy states no reading or reuse restriction.'
+  licence_spdx: null
+  attribution: 'Atlantic County Clerk'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [www.atlanticcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://www.atlanticcountyclerk.org/atlantic-county-committee-list/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 empty (all paths allowed). Reads only municipality and member name columns from the Republican worksheet; drops street address, city/ZIP, and email columns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-hunterdon-democratic-municipal-chairs
+  kind: crawl_host
+  name: 'Municipal Chairs & Vice Chairs | Hunterdon County Democrats'
+  publisher: 'Hunterdon County Democratic Committee'
+  url: https://hcdems.org/our-team/municipal-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party table listing sitting Democratic municipal chairs and vice chairs across Hunterdon County. No terms of use page published; page states names only with zero personal contact fields.'
+  licence_spdx: null
+  attribution: 'Hunterdon County Democratic Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: NJ
+  hosts: [hcdems.org]
+  robots_decisions:
+    - {
+        url: 'https://hcdems.org/our-team/municipal-chairs/',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with User-agent * Allow: /. Reads only Municipality, Chair, and Vice Chair columns; skips Vacant rows and multi-person co-chair cells.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-tarrant-democratic-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chair Lookup - Tarrant County Democratic Party'
+  publisher: 'Tarrant County Democratic Party'
+  url: https://tarrantdemocrats.org/precinct-chair-lookup/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Democratic precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only precinct code and sitting chair name from the linked public spreadsheet.'
+  licence_spdx: null
+  attribution: 'Tarrant County Democratic Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [tarrantdemocrats.org, docs.google.com]
+  robots_decisions:
+    - {
+        url: 'https://tarrantdemocrats.org/precinct-chair-lookup/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://docs.google.com/spreadsheets/d/1QsYjIowzU4a6d0TlXYtOEhJZ_EEOcNp3TBDUuOLbEAs/export?format=csv&gid=0',
+        decision: allowed,
+        rule: 'Allow: /spreadsheet',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: tarrantdemocrats.org/robots.txt answered 200 with Disallow empty and docs.google.com/robots.txt grants Allow: /spreadsheet. Skips Open seats and summary rows; drops Email Address and Phone Number columns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-dallas-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Current Precinct Chairs - Dallas County Republican Party'
+  publisher: 'Dallas County Republican Party'
+  url: https://dallasgop.org/current-precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party publication of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; reads only precinct code and sitting chair name from the linked PDF.'
+  licence_spdx: null
+  attribution: 'Dallas County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [dallasgop.org]
+  robots_decisions:
+    - {
+        url: 'https://dallasgop.org/current-precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/ (Crawl-delay 10; fetched weekly). Streams the linked current precinct chairs PDF in memory and drops email and phone columns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-grayson-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Grayson County Precinct Chairs - Grayson County Republican Party'
+  publisher: 'Grayson County Republican Party'
+  url: https://graysongop.org/grayson-county-precinct-chairs/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; table lists precinct numbers and names only.'
+  licence_spdx: null
+  attribution: 'Grayson County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [graysongop.org]
+  robots_decisions:
+    - {
+        url: 'https://graysongop.org/grayson-county-precinct-chairs/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/. Maps numeric precinct rows onto reviewed 2026 primary precincts; skips officer rows and Vacant entries.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-hays-republican-precinct-chairs
+  kind: crawl_host
+  name: 'Precinct Chairs - Hays County GOP'
+  publisher: 'Hays County Republican Party'
+  url: https://hayscountygop.org/about/precinct-chairs
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct chairs (Tex. Elec. Code §§ 171.022-.023). No terms of use page published; cards display precinct numbers and sitting chair names with masked contact fields.'
+  licence_spdx: null
+  attribution: 'Hays County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: TX
+  hosts: [hayscountygop.org]
+  robots_decisions:
+    - {
+        url: 'https://hayscountygop.org/about/precinct-chairs',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with User-agent * Allow: /. Reads only Precinct NNN heading and strong chair name from .precinct-chair-card elements; skips Vacant cards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-montgomery-democratic-central-committee
+  kind: crawl_host
+  name: '2026-2030 MCDCC Members - Montgomery County Democratic Party'
+  publisher: 'Montgomery County Democratic Central Committee'
+  url: https://mcdcc.org/mcdcc
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county central committee roster of elected 2026-2030 members under Md. Code, Election Law §§ 4-202, 4-203. No terms of use page published; reads only district headings and member names.'
+  licence_spdx: null
+  attribution: 'Montgomery County Democratic Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [mcdcc.org]
+  robots_decisions:
+    - { url: 'https://mcdcc.org/mcdcc', decision: allowed, rule: null, checked_on: 2026-12-22 }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Disallow empty. Reads only At-Large and District member headings and strong names; drops all email addresses, phone numbers, and pronouns at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-baltimore-republican-central-committee
+  kind: crawl_host
+  name: 'Committee Members - Baltimore County Republican Central Committee'
+  publisher: 'Baltimore County Republican Central Committee'
+  url: https://baltimorecountygop.org/committee-members/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county central committee roster of sitting members under Md. Code, Election Law §§ 4-202, 4-203. No terms of use page published; reads only district headings and member names.'
+  licence_spdx: null
+  attribution: 'Baltimore County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [baltimorecountygop.org]
+  robots_decisions:
+    - {
+        url: 'https://baltimorecountygop.org/committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 disallowing only /wp-admin/. Reads only District headings and card title names; drops all email links at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: md-worcester-democratic-central-committee
+  kind: crawl_host
+  name: 'Central Committee Members - Worcester County Democratic Party'
+  publisher: 'Worcester County Democratic Central Committee'
+  url: https://worcesterdems.org/committee-members/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county central committee roster of sitting members under Md. Code, Election Law §§ 4-202, 4-203. No terms of use page published; page displays names and district labels only with zero contact fields.'
+  licence_spdx: null
+  attribution: 'Worcester County Democratic Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: MD
+  hosts: [worcesterdems.org]
+  robots_decisions:
+    - {
+        url: 'https://worcesterdems.org/committee-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Disallow empty. Reads only member title names and commissioner district / At-Large labels.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-kootenai-republican-precinct-committeemen
+  kind: crawl_host
+  name: 'Precinct Committeemen - Kootenai County Republican Central Committee'
+  publisher: 'Kootenai County Republican Central Committee'
+  url: https://www.kootenaigop.org/precinct-committeemen
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican precinct committeemen under Idaho Code § 34-502. No terms of use page published; reads only precinct number and member name.'
+  licence_spdx: null
+  attribution: 'Kootenai County Republican Central Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: ID
+  hosts: [www.kootenaigop.org]
+  robots_decisions:
+    - {
+        url: 'https://www.kootenaigop.org/precinct-committeemen',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 permitting /precinct-committeemen for general user-agents (only /config, /search, /account, /api, /static disallowed). Strips all mailto links and email addresses at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-island-republican-pcos
+  kind: crawl_host
+  name: 'Island County Republican Precinct Committee Officers'
+  publisher: 'Island County Republican Party'
+  url: https://www.islandcountygop.net/pco-s
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party directory of sitting Republican Precinct Committee Officers under RCW 29A.80.051. No terms of use page published; robots.txt explicitly allows all paths and permits automated access.'
+  licence_spdx: null
+  attribution: 'Island County Republican Party'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: WA
+  hosts: [www.islandcountygop.net]
+  robots_decisions:
+    - {
+        url: 'https://www.islandcountygop.net/copy-of-pco-s',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.islandcountygop.net/copy-of-pco-for-100-s',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+    - {
+        url: 'https://www.islandcountygop.net/copy-of-pco-for-100-s-1',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Content-Signal: search=yes, ai-input=yes, ai-train=yes and Allow: /. Reads only sitting PCO precinct numbers and names across the 100s, 200s, and 300s pages; skips Vacant seats and Appointed Captains and drops all email addresses at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-lancaster-democratic-state-committee
+  kind: crawl_host
+  name: 'Pennsylvania Democratic State Committee - Lancaster County Democrats'
+  publisher: 'Lancaster County Democratic Committee'
+  url: https://www.lancasterdems.com/about/
+  terms_url: null
+  terms_read_on: 2026-12-22
+  basis: 'Official county party page listing sitting Pennsylvania Democratic State Committee members representing Lancaster County under 25 P.S. § 2831. No terms of use page published; reads only member heading names inside #state.'
+  licence_spdx: null
+  attribution: 'Lancaster County Democratic Committee'
+  robots_checked_on: 2026-12-22
+  ci_status: unknown
+  state: PA
+  hosts: [www.lancasterdems.com]
+  robots_decisions:
+    - {
+        url: 'https://www.lancasterdems.com/about/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-22,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-22: robots.txt answered 200 with Disallow empty. Reads only member h3 names inside the #state section and drops obfuscated email links at parse time.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
