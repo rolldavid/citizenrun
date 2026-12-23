@@ -656,6 +656,8 @@ export function parseWvRow(
 export type WvAdapterDeps = {
   readonly sources?: () => Promise<readonly SourceEntry[]>;
   readonly classifier?: StateClassifier;
+  /** Pause between retries when a nightly S3 rotation temporarily removes a CSV file. */
+  readonly retryDelayMs?: number;
 };
 
 type WvSosAdapter = StateMoneyAdapter & { report(): AdapterReport };
@@ -679,6 +681,7 @@ type Kept = Exclude<WvRowOutcome, { kind: 'drop' }>;
 export function makeWvSosAdapter(deps: WvAdapterDeps = {}): WvSosAdapter {
   const loadRegister = deps.sources ?? (() => loadSources());
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
+  const retryDelayMs = deps.retryDelayMs ?? 8_000;
   const tally = new CategoryCentsTally();
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
@@ -773,29 +776,43 @@ export function makeWvSosAdapter(deps: WvAdapterDeps = {}): WvSosAdapter {
   };
 
   const fileUrl = async (ctx: RunContext, id: number): Promise<string> => {
-    let value: unknown;
-    try {
-      value = JSON.parse(await text(ctx, wvDownloadFileUrl(id), ''));
-    } catch {
-      throw new WvFieldsChanged(WV_DATASET_ID, 'file address');
+    const maxAttempts = 6;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      let value: unknown;
+      try {
+        value = JSON.parse(await text(ctx, wvDownloadFileUrl(id), '{}'));
+      } catch {
+        throw new WvFieldsChanged(WV_DATASET_ID, 'file address');
+      }
+      const address =
+        typeof value === 'object' && value !== null
+          ? (value as { responseData?: { fileUrl?: unknown } }).responseData?.fileUrl
+          : undefined;
+      if (typeof address !== 'string') {
+        const transient =
+          typeof value === 'object' &&
+          value !== null &&
+          (value as { isSuccess?: unknown }).isSuccess === false;
+        if (transient && attempt < maxAttempts) {
+          if (retryDelayMs > 0) {
+            await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+          }
+          continue;
+        }
+        throw new WvFieldsChanged(WV_DATASET_ID, 'file address');
+      }
+      let url: URL;
+      try {
+        url = new URL(address);
+      } catch {
+        throw new WvFieldsChanged(WV_DATASET_ID, 'file address');
+      }
+      if (url.protocol !== 'https:' || url.hostname !== WV_FILE_HOST) {
+        throw new WvFieldsChanged(WV_DATASET_ID, 'file host');
+      }
+      return url.toString();
     }
-    const address =
-      typeof value === 'object' && value !== null
-        ? (value as { responseData?: { fileUrl?: unknown } }).responseData?.fileUrl
-        : undefined;
-    if (typeof address !== 'string') {
-      throw new WvFieldsChanged(WV_DATASET_ID, 'file address');
-    }
-    let url: URL;
-    try {
-      url = new URL(address);
-    } catch {
-      throw new WvFieldsChanged(WV_DATASET_ID, 'file address');
-    }
-    if (url.protocol !== 'https:' || url.hostname !== WV_FILE_HOST) {
-      throw new WvFieldsChanged(WV_DATASET_ID, 'file host');
-    }
-    return url.toString();
+    throw new WvFieldsChanged(WV_DATASET_ID, 'file address');
   };
 
   const indexed = (ctx: RunContext): Promise<Index> => {
@@ -817,48 +834,66 @@ export function makeWvSosAdapter(deps: WvAdapterDeps = {}): WvSosAdapter {
       const named = new Map<number, StateContributionRow[]>();
       const sums = new Map<number, IndividualSums>();
       const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
-      for (const file of wvContributionFiles(listed, ctx.today)) {
+      for (const file of [...wvContributionFiles(listed, ctx.today)].reverse()) {
         const started = performance.now();
-        const address = await fileUrl(ctx, file.id);
         const kept: Kept[] = [];
         let rows = 0;
-        await stream(ctx, { url: address }, WV_MAX_BYTES, async (body) => {
-          let cols: Columns | null = null;
-          let reader: WvReader | null = null;
-          const missing = await readWvCsv(
-            body,
-            counts,
-            (header) => {
-              cols = columnsOf(header, WV_CONTRIBUTION_COLUMNS);
-              const present = new Set(header);
-              reader = {
-                classifier,
-                count:
-                  countColumnReadable(WV_COUNT_COLUMNS.name, present, recorded) &&
-                  countColumnReadable(WV_COUNT_COLUMNS.address, present, recorded),
-                text: textColumnReadable(WV_TEXT_COLUMNS.employer, present, recorded),
-              };
-              return cols.missing;
-            },
-            (record) => {
-              if (cols === null || reader === null) return;
-              rows += 1;
-              if (!filers.has(cell(record, cols.at('RegistrantID')))) {
-                bump(dropped, 'filer_not_covered');
-                return;
+        const maxStreamAttempts = 4;
+        for (let attempt = 1; attempt <= maxStreamAttempts; attempt += 1) {
+          const address = await fileUrl(ctx, file.id);
+          kept.length = 0;
+          rows = 0;
+          try {
+            await stream(ctx, { url: address }, WV_MAX_BYTES, async (body) => {
+              let cols: Columns | null = null;
+              let reader: WvReader | null = null;
+              const missing = await readWvCsv(
+                body,
+                counts,
+                (header) => {
+                  cols = columnsOf(header, WV_CONTRIBUTION_COLUMNS);
+                  const present = new Set(header);
+                  reader = {
+                    classifier,
+                    count:
+                      countColumnReadable(WV_COUNT_COLUMNS.name, present, recorded) &&
+                      countColumnReadable(WV_COUNT_COLUMNS.address, present, recorded),
+                    text: textColumnReadable(WV_TEXT_COLUMNS.employer, present, recorded),
+                  };
+                  return cols.missing;
+                },
+                (record) => {
+                  if (cols === null || reader === null) return;
+                  rows += 1;
+                  if (!filers.has(cell(record, cols.at('RegistrantID')))) {
+                    bump(dropped, 'filer_not_covered');
+                    return;
+                  }
+                  const outcome = parseWvRow(record, cols, reader);
+                  if (outcome.kind === 'drop') {
+                    bump(dropped, outcome.reason);
+                    return;
+                  }
+                  kept.push(outcome);
+                },
+              );
+              if (missing !== null) {
+                throw new WvFieldsChanged(WV_DATASET_ID, missing);
               }
-              const outcome = parseWvRow(record, cols, reader);
-              if (outcome.kind === 'drop') {
-                bump(dropped, outcome.reason);
-                return;
-              }
-              kept.push(outcome);
-            },
-          );
-          if (missing !== null) {
-            throw new WvFieldsChanged(WV_DATASET_ID, missing);
+            });
+            break;
+          } catch (error) {
+            const rotated =
+              error instanceof WvExportFailed &&
+              error.reason === 'http_status' &&
+              rows === 0 &&
+              attempt < maxStreamAttempts;
+            if (!rotated) throw error;
+            if (retryDelayMs > 0) {
+              await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+            }
           }
-        });
+        }
         const once = dropRepeatsAcrossReports(
           kept,
           (row) => row.repeatKey,

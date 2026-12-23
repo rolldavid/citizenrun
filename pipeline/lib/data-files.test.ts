@@ -2408,17 +2408,20 @@ describe('the state, local and lobbying reference files', () => {
       'DC',
       'HI',
       'IA',
+      'ID',
       'KS',
       'KY',
       'LA',
       'MA',
       'MN',
+      'NJ',
       'PA',
       'TX',
       'TX-AUS',
       'UT',
       'WA',
       'WI',
+      'WV',
     ]);
     for (const donors of funding.stateDonors.values()) {
       expect(donors.reviewed_on).not.toBeNull();

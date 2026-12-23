@@ -24741,12 +24741,9 @@
   state: WV
   robots_decisions:
     - { url: 'https://cfrs.wvsos.gov/', decision: absent, rule: null, checked_on: 2026-12-22 }
-  notes: 'Verified 2026-12-22 with the bundled Entrust DV TLS Issuing RSA CA 2 intermediate certificate: robots.txt answered 404 (every path allowed). The application draws its content with scripts, so it stays in browser mode.'
+  notes: 'Verified 2026-12-23: robots.txt answered 404 (every path allowed) and the public JSON API on cfrs.wvsos.gov is read directly over plain HTTP by wv-sos-cf without a browser.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
-  mode: browser
-  mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
 
 - id: wa-results-votewa-gov
   kind: dataset
