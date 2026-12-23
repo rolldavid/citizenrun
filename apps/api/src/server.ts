@@ -89,6 +89,8 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   }
   // The feed models are read once now and every minute after (L-model-cache).
   runtime.modelCache.start();
+  // The search re-rank model likewise (L-search).
+  runtime.searchRerankCache.start();
   // Started means listening (D-807): the line is written once the port is bound, and a failed
   // bind ends in `api.start_failed`.
   const server = serve(
@@ -122,6 +124,7 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     await realtime.stop();
     await drainServer(server, { hardStopMs: API_HARD_STOP_MS, logger });
     runtime.modelCache.stop();
+    runtime.searchRerankCache.stop();
     await runtime.close();
     logger.info('api.stopped');
     process.exit(0);

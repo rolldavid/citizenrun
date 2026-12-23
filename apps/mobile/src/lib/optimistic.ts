@@ -21,6 +21,11 @@ export type OptimisticToggleOptions<V> = {
   invalidate: (vars: V) => readonly QueryFilters[];
   /** False when the caller shows the refusal itself: a failure restores every place with no toast and no haptic. */
   errorToast?: boolean;
+  /**
+   * Runs once the server has answered with success, before the places settle. It is the mutation's own
+   * option, so it still runs when the component that pressed has unmounted.
+   */
+  onSuccess?: (response: unknown, vars: V) => void;
 };
 
 type Change = {
@@ -184,6 +189,9 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
         }
       }
       return snapshot;
+    },
+    onSuccess: (response, vars) => {
+      options.onSuccess?.(response, vars);
     },
     onSettled: (response, error, vars, snapshot) => {
       // Clearing the client also removes pending mutations. Ignore their later

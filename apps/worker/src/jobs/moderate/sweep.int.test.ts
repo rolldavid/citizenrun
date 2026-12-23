@@ -209,12 +209,20 @@ describe('J-moderate.sweep', () => {
       bioHeld: true,
       bioAiScreenStatus: 'ok',
     });
+    // A reported profile of an account being deleted waits for its report, not for the screening.
+    const leaving = await insertUser(getTestDb(), {
+      bio: 'Fixture bio',
+      bioHeld: true,
+      status: 'deleting',
+      deletionRequestedAt: clock.now(),
+    });
 
     await sweep(clock);
 
     expect((await userRow(free.id)).bioHeld).toBe(false);
     expect((await userRow(flagged.id)).bioHeld).toBe(true);
     expect((await userRow(screened.id)).bioHeld).toBe(true);
+    expect((await userRow(leaving.id)).bioHeld).toBe(true);
     expect(sweepCounts()).toEqual([{ comments: 0, posts: 0, failedPosts: 0, bios: 1 }]);
   });
 

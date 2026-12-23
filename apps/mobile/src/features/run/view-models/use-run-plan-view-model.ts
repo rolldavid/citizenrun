@@ -179,7 +179,7 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
         run(detail, { openPlan: false });
       },
       onToggleFollow: () => {
-        if (online) toggles.setFollowing(detail.id, !detail.viewer.following);
+        if (online) toggles.setFollowing(detail, !detail.viewer.following);
       },
       onToggleBookmark: () => {
         if (online) toggles.setBookmarked(detail.id, !detail.viewer.bookmarked);

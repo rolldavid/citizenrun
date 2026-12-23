@@ -86,7 +86,7 @@ export function useFeedToggles(): FeedToggles {
   const personFollow = useOptimisticToggle<PersonFollowVars>(PERSON_FOLLOW);
   return {
     toggleOfficeFollow: (target) => {
-      office.setFollowing(target.id, !target.viewer.following);
+      office.setFollowing(target, !target.viewer.following);
     },
     toggleOfficeBookmark: (target) => {
       office.setBookmarked(target.id, !target.viewer.bookmarked);

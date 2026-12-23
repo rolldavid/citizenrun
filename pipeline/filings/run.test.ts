@@ -16,6 +16,8 @@ import {
   writeStageOutput,
 } from '../testing/filings.ts';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { SnapshotSource } from '../lib/data-files.ts';
 import type { StageId } from '../lib/runner.ts';
@@ -1219,6 +1221,25 @@ describe('publishing', () => {
 
   const bundleKeys = (bucket: ReturnType<typeof memoryBucket>) =>
     bucket.keys().filter((key) => key.startsWith('bundles/') && key !== bucketKeys.loaderInfo());
+
+  it('writes the artifact of a published bundle, and none when nothing is published', async () => {
+    const bucket = await withLoader(3);
+    const root = await mkdtemp(join(tmpdir(), 'filings-run-'));
+    const run = (artifactDir: string) =>
+      runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...R3,
+        adapters: [adapter('zz-alpha', [body(names('Alpha', 2)), body(names('Alpha', 2))])],
+        artifactDir,
+      });
+    try {
+      expect((await run(join(root, 'first'))).publication.status).toBe('published');
+      expect(await readdir(join(root, 'first'))).toEqual(['bundles', 'promote.json']);
+      expect((await run(join(root, 'second'))).publication).toEqual({ status: 'none' });
+      expect(await readdir(root)).toEqual(['first']);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
 
   it('changed sources are published once', async () => {
     const bucket = await withLoader(3);

@@ -30,8 +30,14 @@ import {
   listTestKeys,
   putTestObject,
 } from '@citizenrun/db/testing';
-import { FEED_FEATURE_NAMES, newId, officeItemKey, postItemKey } from '@citizenrun/shared';
-import type { JobPayload } from '@citizenrun/shared';
+import {
+  FEED_FEATURE_NAMES,
+  OFFICE_LEVEL_CODES,
+  newId,
+  officeItemKey,
+  postItemKey,
+} from '@citizenrun/shared';
+import type { JobPayload, OfficeLevel } from '@citizenrun/shared';
 import { exportGroupId, exportGroupKey, loadKeyRing } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -583,8 +589,8 @@ describe('J-ml.export', () => {
 
   it('votes, ease, matcher and search lines', async () => {
     const db = getTestDb();
-    const [type] = await db.execute<{ id: string; electorate: string }>(
-      sql`select id, electorate from office_types where electorate <> 'public' order by id limit 1`,
+    const [type] = await db.execute<{ id: string; electorate: string; level: OfficeLevel }>(
+      sql`select id, electorate, level from office_types where electorate <> 'public' order by id limit 1`,
       'objects',
     );
     if (type === undefined) {
@@ -761,6 +767,19 @@ describe('J-ml.export', () => {
       result_office_ids: [office.id],
       clicked_office_id: office.id,
       day: new Date().toISOString().slice(0, 10),
+      best_power_score: 0,
+      result_count: 1,
+      question: 0,
+      results: [
+        {
+          rules_rank: 0,
+          office_level: OFFICE_LEVEL_CODES[type.level],
+          power_match: 0,
+          power_relevance: 0,
+          log10_population: Math.log10(52_000),
+          clicked: 1,
+        },
+      ],
     });
   });
 

@@ -3,13 +3,18 @@ import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
+import { setViewerPresence } from '@/lib/viewer';
+import { resetNudgeVisitForTests } from '@/test/nudges';
+import { linksFake } from '@/test/platform/links';
+import { storageFake } from '@/test/platform/storage';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { Icon } from '@/ui/components/icon';
+import { space } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/activity.fixtures';
 import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
@@ -964,5 +969,97 @@ describe('ActivityScreenView', () => {
       expect(rows()).toHaveLength(9);
       expect(dayHeads().map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
     }
+  });
+});
+
+describe('the nudge under the empty state', () => {
+  const NUDGE = 'nudge.activity_empty';
+
+  /** Every nudge on the page and every part of one, by the ids they carry. */
+  function nudges(): Element[] {
+    return [...document.querySelectorAll('[data-testid^="nudge."]')];
+  }
+
+  beforeEach(() => {
+    resetNudgeVisitForTests();
+    linksFake.appPromotionSupported = true;
+    setViewerPresence('signedIn');
+    // The announcement bar was closed: nothing holds an inline nudge back.
+    storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
+    setRoute('/activity');
+  });
+
+  afterEach(() => {
+    cleanup();
+    resetNudgeVisitForTests();
+    setViewerPresence('unknown');
+  });
+
+  it('empty: the nudge sits under the empty state', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      resetNudgeVisitForTests();
+      draw(fixtures.activityEmpty, viewport);
+      const where = String(viewport[0]);
+      const nudge = screen.getByTestId(NUDGE);
+      expect(screen.getAllByTestId(NUDGE), where).toHaveLength(1);
+      // Under the whole empty state: its title, its sentence and its one action.
+      expect(before(screen.getByText('Nothing yet.'), nudge), where).toBe(true);
+      expect(before(screen.getByTestId('activity.empty-explore'), nudge), where).toBe(true);
+      expect(screen.getByTestId('activity.list').contains(nudge), where).toBe(true);
+      // One sentence and two buttons, each named.
+      expect(within(nudge).getByText('Turn on alerts in the app.'), where).toBeTruthy();
+      expect(within(nudge).getByRole('button', { name: 'Get the app' }), where).toBeTruthy();
+      expect(
+        within(nudge).getByRole('button', { name: 'Close' }).getAttribute('data-testid'),
+        where,
+      ).toBe('nudge.dismiss');
+    }
+  });
+
+  it('the empty state keeps its place with or without the nudge', () => {
+    draw(fixtures.activityEmpty);
+    const title = screen.getByText('Nothing yet.');
+    // The empty state is the first of the stack's two parts, and the nudge the second.
+    const stack = screen.getByTestId(NUDGE).parentElement?.parentElement;
+    expect(stack?.children).toHaveLength(2);
+    expect(stack?.children[0]?.contains(title)).toBe(true);
+    // The stack spaces what it draws and is laid out from its top, so its first part never moves.
+    expect(stack?.style.rowGap).toBe(`${String(space.x6)}px`);
+    expect(stack?.style.justifyContent).toBe('');
+    // Closed, the nudge leaves nothing in the stack: the empty state alone, the same element.
+    fireEvent.click(screen.getByTestId('nudge.dismiss'));
+    expect(nudges()).toEqual([]);
+    expect(stack?.children).toHaveLength(1);
+    expect(stack?.children[0]?.contains(title)).toBe(true);
+    expect(stack?.isConnected).toBe(true);
+  });
+
+  it('not empty: no slot', () => {
+    draw(fixtures.activityMixed);
+    expect(nudges()).toEqual([]);
+    expect(rows().length).toBeGreaterThan(0);
+  });
+
+  it('pinned only is not empty', () => {
+    const pinned = readyOf(fixtures.activityPinned);
+    expect(pinned.data.pinned.length).toBeGreaterThan(0);
+    draw(withData(pinned, { days: [] }));
+    expect(nudges()).toEqual([]);
+    expect(rows()).toHaveLength(pinned.data.pinned.length);
+    expect(screen.queryByText('Nothing yet.')).toBeNull();
+  });
+
+  it('loading, error and offline draw no slot', () => {
+    for (const vm of [fixtures.activityLoading, fixtures.activityError, fixtures.activityOffline]) {
+      draw(vm);
+      expect(nudges(), vm.status).toEqual([]);
+    }
+  });
+
+  it('the bar holds it', () => {
+    storageFake.reset();
+    draw(fixtures.activityEmpty);
+    expect(nudges()).toEqual([]);
+    expect(screen.getByText('Nothing yet.')).toBeTruthy();
   });
 });

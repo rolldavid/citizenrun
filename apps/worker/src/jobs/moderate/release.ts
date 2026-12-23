@@ -35,6 +35,7 @@ async function stillWaiting(tx: Tx, item: ScreenItem): Promise<boolean> {
 }
 
 async function release(ctx: JobContext, payload: JobPayload<'moderate.release'>): Promise<boolean> {
+  const decide = await decideContextOf(ctx);
   return ctx.db.transaction(async (tx) => {
     const item = await loadScreenItem(tx, payload.kind, payload.targetId, true);
     if (item === null || !(await stillWaiting(tx, item))) {
@@ -44,7 +45,7 @@ async function release(ctx: JobContext, payload: JobPayload<'moderate.release'>)
     await setScreenStatus(tx, item, 'error');
     switch (item.kind) {
       case 'caption':
-        await decidePost(tx, item.postId, decideContextOf(ctx));
+        await decidePost(tx, item.postId, decide);
         break;
       case 'comment':
         await commentToLive(tx, item.commentId, ctx.enqueue);

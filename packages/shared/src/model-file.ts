@@ -5,6 +5,7 @@ import { FEATURE_CODES } from './feed/feature-codes.ts';
 import { FEED_RANKER_INPUTS } from './feed/ranker.ts';
 import { EASE_WEIGHTS } from './scoring/ease-weights.ts';
 import { VOTES_MODEL_CODES, VOTES_MODEL_FEATURES } from './scoring/votes-model.ts';
+import { SEARCH_RERANK_FEATURES, SEARCH_RERANK_MODEL } from './search/rerank.ts';
 
 /** The largest model file J-models.poll registers, in bytes of UTF-8. */
 export const MODEL_MAX_BYTES = 5_000_000; // L-model-validate; decimal megabytes
@@ -464,6 +465,13 @@ const FILING_MATCHER_EXPECTED: ExpectedModel = Object.freeze({
   categories: Object.freeze({}),
 });
 
+/** The search re-rank's eight inputs (L-search-rerank). */
+const SEARCH_RERANK_EXPECTED: ExpectedModel = Object.freeze({
+  format: 'gbdt-v1',
+  featureNames: SEARCH_RERANK_FEATURES,
+  categories: Object.freeze({ office_level: FEATURE_CODES.office_level }),
+});
+
 const EXPECTED_BY_NAME: ReadonlyMap<string, ExpectedModel> = new Map([
   ['feed_engage', FEED_RANKER_EXPECTED],
   ['feed_deep', FEED_RANKER_EXPECTED],
@@ -473,10 +481,11 @@ const EXPECTED_BY_NAME: ReadonlyMap<string, ExpectedModel> = new Map([
   ['votes_share_q90', VOTES_EXPECTED],
   ['ease_calibration', EASE_CALIBRATION_EXPECTED],
   ['filing_matcher', FILING_MATCHER_EXPECTED],
+  [SEARCH_RERANK_MODEL, SEARCH_RERANK_EXPECTED],
 ]);
 
 /**
- * The expected inputs of a model name: the eight names of model-specs.json. Null for any other name
+ * The expected inputs of a model name: the nine names of model-specs.json. Null for any other name
  * (J-models.poll answers feature_mismatch).
  */
 export function expectedModel(name: string): ExpectedModel | null {

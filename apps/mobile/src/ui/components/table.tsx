@@ -1,8 +1,8 @@
-import { isValidElement, useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef, useState } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
+import type { BlurEvent, KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -13,6 +13,7 @@ import { isWorkletFunction } from 'react-native-worklets';
 import type { DisplayValue } from '@/ui/display-value';
 import { elevationStyle } from '@/ui/elevation';
 import { focusRingStyle } from '@/ui/focus';
+import { useShortcut } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
@@ -49,6 +50,18 @@ export type TableProps = {
   caption: string;
   /** Drawn under the header when there are no rows. */
   empty?: ReactElement;
+  /**
+   * With it, J and K move focus through the rows that open something. A screen passes null while
+   * it is not the one in front, and the table then holds no key.
+   */
+  keyboard?: {
+    /** The translated description of J. */
+    nextLabel: string;
+    /** The translated description of K. */
+    previousLabel: string;
+    /** A row took focus, from the keyboard or a pointer, or focus left the table's rows. */
+    onFocusedRowChange: (rowId: string | null) => void;
+  } | null;
   testID: string;
 };
 
@@ -103,6 +116,17 @@ const FOCUS_BAR: ViewStyle = {
   width: rule.active,
 };
 
+/**
+ * What the focus moves to as it leaves a row. The web's blur names it; a phone's does not, and
+ * there a move from one row to the next is heard as leaving the first and then taking the second.
+ */
+function nextFocusOf(event: BlurEvent): unknown {
+  const native: unknown = event.nativeEvent;
+  return typeof native === 'object' && native !== null && 'relatedTarget' in native
+    ? native.relatedTarget
+    : null;
+}
+
 function endAligned(column: Column): boolean {
   return column.numeric === true || column.align === 'end';
 }
@@ -128,12 +152,16 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
  * such rows, and the focused row shows a bar at its left edge. In a table that scrolls sideways
  * and has no such row, the row of column heads is a stop for the keyboard, whose arrow keys then
  * bring every column into view; the focus ring stands round the card.
+ *
+ * With `keyboard`, J and K move the row focus from anywhere on the screen, and the screen is told
+ * which row has it. Enter stays the focused row's own press.
  */
 export function Table({
   columns,
   rows,
   caption,
   empty,
+  keyboard = null,
   testID,
   reflow = false,
   reflowIndicator,
@@ -167,6 +195,67 @@ export function Table({
 
   const about = (value: string): string => t('aboutValue', { value });
   const opens = rows.filter((row) => row.onPress !== undefined || row.href !== undefined);
+  // A row that left the table while it had focus took the focus with it, and no blur tells of it.
+  if (focusedRow !== null && !opens.some((row) => row.id === focusedRow)) {
+    setFocusedRow(null);
+  }
+
+  const onRowFocus = (rowId: string): void => {
+    setFocusedRow(rowId);
+  };
+  const onRowBlur = (rowId: string, event: BlurEvent): void => {
+    // Focus that moves to another row of this table ends on that row, and never leaves the table.
+    const next = nextFocusOf(event);
+    for (const target of targets.current.values()) {
+      if (target === next) {
+        return;
+      }
+    }
+    setFocusedRow((current) => (current === rowId ? null : current));
+  };
+
+  // The screen hears of the row with focus once per change, and of the row that has it now when
+  // it starts to listen.
+  const onFocusedRowChange = keyboard?.onFocusedRowChange;
+  const told = useRef<string | null>(null);
+  useEffect(() => {
+    if (onFocusedRowChange === undefined || told.current === focusedRow) {
+      return;
+    }
+    told.current = focusedRow;
+    onFocusedRowChange(focusedRow);
+  }, [focusedRow, onFocusedRowChange]);
+
+  /** J and K: the first row that opens something when none has focus, else the one after or before. */
+  const focusRow = (step: 1 | -1): void => {
+    const index = opens.findIndex((row) => row.id === focusedRow);
+    const next = index === -1 ? opens[0] : opens[index + step];
+    if (next !== undefined) {
+      targets.current.get(next.id)?.focus();
+    }
+  };
+  // Enter is the focused row's own press, so it is no shortcut: one here would open the row twice.
+  const keys = keyboard !== null && opens.length > 0;
+  useShortcut(
+    {
+      key: 'j',
+      description: keyboard?.nextLabel ?? '',
+      handler: () => {
+        focusRow(1);
+      },
+    },
+    keys,
+  );
+  useShortcut(
+    {
+      key: 'k',
+      description: keyboard?.previousLabel ?? '',
+      handler: () => {
+        focusRow(-1);
+      },
+    },
+    keys,
+  );
   // The columns do not fit and no row takes focus: the row of column heads takes it, so the
   // keyboard has a place inside the scroller to scroll it from. The scroller itself is no stop: a
   // table holds rows, and a focusable box between the two would not be one.
@@ -295,6 +384,12 @@ export function Table({
           return (
             <View
               key={row.id}
+              onFocus={() => {
+                onRowFocus(row.id);
+              }}
+              onBlur={(event) => {
+                onRowBlur(row.id, event);
+              }}
               onKeyDown={(event) => {
                 onRowKeyDown(row.id, event);
               }}
@@ -386,10 +481,10 @@ export function Table({
                   role="row"
                   style={focusedRow === row.id ? RAISED : null}
                   onFocus={() => {
-                    setFocusedRow(row.id);
+                    onRowFocus(row.id);
                   }}
-                  onBlur={() => {
-                    setFocusedRow((current) => (current === row.id ? null : current));
+                  onBlur={(event) => {
+                    onRowBlur(row.id, event);
                   }}
                   onKeyDown={(event) => {
                     onRowKeyDown(row.id, event);

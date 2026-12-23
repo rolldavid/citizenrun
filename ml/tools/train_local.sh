@@ -22,4 +22,5 @@ uv run --locked python -m citizenrun_ml.train_votes --model votes_share_q10 --ex
 uv run --locked python -m citizenrun_ml.train_votes --model votes_share_q90 --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
 uv run --locked python -m citizenrun_ml.train_ease --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
 uv run --locked python -m citizenrun_ml.train_matcher --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+uv run --locked python -m citizenrun_ml.train_search --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
 uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"

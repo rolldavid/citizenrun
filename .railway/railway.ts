@@ -23,8 +23,8 @@ const POSTGIS_IMAGE =
 const PORT = 8080; // D-130
 const GIB = 1073741824;
 const MIGRATE = 'node packages/db/dist/migrate.js'; // D-141: one executable, no shell operators
-// D-140: one api replica in each environment until a change raises it.
-const API_REPLICAS = { staging: 1, production: 1 } as const;
+// D-140, INV-17: production runs two replicas; staging runs one, raised to two only for the multi-replica tests.
+const API_REPLICAS = { staging: 1, production: 2 } as const;
 const APP_WATCH = ['/**', '!/docs/**', '!/pipeline/**', '!/ml/**', '!/data/**', '!/.github/**']; // D-022
 const BACKUP_WATCH = [
   '/apps/worker/src/backup/**',

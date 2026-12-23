@@ -9,9 +9,9 @@ import { emptyBucket, storageSettings } from './settings.ts';
 // The per-file setup of the pipeline's storage-only harness. Every value here is per test file:
 // Vitest gives each file its own module graph.
 
-export type TestBucketName = 'data' | 'target';
+export type TestBucketName = 'data' | 'target' | 'production';
 
-const NAMES: readonly TestBucketName[] = ['data', 'target'];
+const NAMES: readonly TestBucketName[] = ['data', 'target', 'production'];
 
 let client: S3Client | null = null;
 const buckets = new Map<TestBucketName, { bucket: DataBucket; config: BucketConfig }>();

@@ -30,6 +30,8 @@ import { sql } from 'drizzle-orm';
 import { loadOfficeSummaries, loadPersonSummaries } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
+import type { SearchRerankCache } from './rerank-cache.ts';
+import { rerankBranchLists } from './rerank.ts';
 import { insertSearchLog } from './search-log.ts';
 import { issueSearchId } from './search-token.ts';
 import type { SynonymMap } from './synonym-cache.ts';
@@ -43,6 +45,8 @@ export type SearchDeps = {
   keyRing: KeyRing;
   ctx: CivicReadContext;
   synonyms: (now: Date) => Promise<SynonymMap>;
+  /** The active re-rank model of this replica; without one every search keeps the rules order. */
+  rerank: SearchRerankCache;
 };
 
 export type SearchInput = {
@@ -250,12 +254,26 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   const powerIds = await powerOffices(db, { keptPowerIds: keptIds, viewerId: input.viewerId });
   const nameIds = (await nameOffices(db, normalized)).map((row) => row.officeId);
   const personIds = input.type === 'all' ? await searchPersonIds(db, normalized) : [];
+  // L-search step 4: the order inside each office branch, and whether this search is logged.
+  const ranked = await rerankBranchLists(
+    { db, rerank: deps.rerank },
+    {
+      viewerId: input.viewerId,
+      normalized,
+      type: input.type,
+      limit: input.limit,
+      bestPowerScore,
+      kept,
+      lists: { powerOffices: powerIds, nameOffices: nameIds },
+      now: input.now,
+    },
+  );
   const { hits, powerFirst } = mergeSearch({
     type: input.type,
     normalized,
     bestPowerScore,
-    powerOffices: powerIds,
-    nameOffices: nameIds,
+    powerOffices: ranked.powerOffices,
+    nameOffices: ranked.nameOffices,
     people: personIds,
     users: userIds,
   });
@@ -319,8 +337,9 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     return item === undefined ? [] : [item];
   });
 
-  // L-search step 3: the row holds the offices shown, in order, after the limit and the loader.
-  const row = searchLogRow(input.q, normalized, kept, shownIds);
+  // L-search step 3: the row holds the offices shown, in order, after the limit and the loader. A
+  // re-ranked search writes none, so every row is in rules order.
+  const row = ranked.log ? searchLogRow(input.q, normalized, kept, shownIds) : null;
   const searchId =
     row === null ? null : issueSearchId(deps.keyRing, await insertSearchLog(db, row), input.now);
 
