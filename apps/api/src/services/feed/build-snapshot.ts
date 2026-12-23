@@ -35,7 +35,7 @@ export type FeedSnapshotRow = {
 
 export type FeedDeps = {
   modelCache: ModelCache;
-  isFlagOn(key: 'feed_events_on' | 'feed_features_on'): Promise<boolean>;
+  isFlagOn(key: 'feed_features_on'): Promise<boolean>;
 };
 
 export type BuildSnapshotOptions = {

@@ -289,6 +289,17 @@ describe('GET /v1/feed', () => {
   );
 
   it(
+    'more feeds at once than pool connections all answer with the flags not yet read',
+    async () => {
+      // A new test app has read no flag, and its pool holds fewer connections than this.
+      const viewers = await Promise.all(Array.from({ length: 12 }, () => viewer()));
+      const responses = await Promise.all(viewers.map((v) => feed(v.auth)));
+      expect(responses.map((response) => response.status)).toStrictEqual(viewers.map(() => 200));
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it(
     'reuse and refresh',
     async () => {
       const { v } = await smallWorld(20, 3);

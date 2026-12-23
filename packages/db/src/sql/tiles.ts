@@ -200,7 +200,9 @@ export function districtTileSql(p: DistrictTileParams): SQL {
 function placeAndOfficeCtes(p: OfficeTileParams, plCte: SQL, poExtra: SQL | null): SQL {
   const extra = poExtra === null ? sql`` : sql`${poExtra}, `;
   const pay = payBandSql(sql`o.pay_annual_cents`, sql`o.pay_kind`, p.legend.payBandsCents);
-  const officeColumns = sql`o.id as office_id, o.slug, o.title, o.office_type_id, o.rank_base,
+  // Only a place names its one office; without the two texts offices_district holds every column.
+  const names = poExtra === null ? sql`o.slug, o.title, ` : sql``;
+  const officeColumns = sql`o.id as office_id, ${names}o.office_type_id, o.rank_base,
          o.placeholder, o.ease, o.next_filing_deadline, o.scale * o.pivot * o.term_factor as spt,
          ${pay} as pay_band`;
   return sql`b as (

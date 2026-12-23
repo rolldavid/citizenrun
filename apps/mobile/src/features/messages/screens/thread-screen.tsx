@@ -14,6 +14,7 @@ import { MessageBubble } from '@/ui/components/message-bubble';
 import { Screen } from '@/ui/components/screen';
 import { Text } from '@/ui/components/text';
 import { showToast } from '@/ui/components/toast';
+import { playHaptic } from '@/ui/haptic';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
@@ -151,6 +152,26 @@ function ReadyThread({ vm, onBack }: { vm: Ready; onBack: (() => void) | null })
       AccessibilityInfo.announceForAccessibility(announcement);
     }
   }, [messages.items, announcement]);
+
+  // A message that was not sent is felt once, when its send fails (DS-haptics). One that had
+  // already failed when this thread was drawn plays nothing, and a retry that fails is felt again.
+  const threadId = other.user.id;
+  const unsent = useRef<{ threadId: string; ids: ReadonlySet<string> } | null>(null);
+  useEffect(() => {
+    const ids = new Set<string>();
+    for (const entry of messages.items) {
+      if (entry.local === 'failed') ids.add(entry.message.id);
+    }
+    const before = unsent.current;
+    unsent.current = { threadId, ids };
+    if (before === null || before.threadId !== threadId) return;
+    for (const id of ids) {
+      if (!before.ids.has(id)) {
+        playHaptic('warning');
+        return;
+      }
+    }
+  }, [messages.items, threadId]);
 
   const rows = useMemo(
     () =>

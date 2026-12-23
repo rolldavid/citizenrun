@@ -39,8 +39,14 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Candidates seeking nomination for a countywide or less than countywide office shall file their statements of intention of candidacy and party pledge and submit any filing fees with the county board of voter registration and elections in the county of their residence.'
           citation: 'S.C. Code § 7-11-15(A)(3)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://www.scstatehouse.gov/code/t62c001.php'
+            quote: 'To the full extent permitted by the Constitution, and except as otherwise specifically provided, the probate court has exclusive original jurisdiction over all subject matter related to: (1) estates of decedents, including the contest of wills, construction of wills, determination of property in which the estate of a decedent or a protected person has an interest, and determination of heirs and successors of decedents and estates of protected persons,'
+            citation: 'S.C. Code § 62-1-302(a)(1)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

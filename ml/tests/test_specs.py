@@ -10,6 +10,8 @@ from conftest import (
     FULL_EXPORT_FILES,
     MATCHER_FEATURE_KEYS,
     MATCHER_LINE_KEYS,
+    SEARCH_ENTRY_KEYS,
+    SEARCH_LINE_KEYS,
     VOTES_LINE_KEYS,
     FeedExport,
     FullExport,
@@ -85,9 +87,20 @@ MODEL_NAMES = [
     "votes_share_q90",
     "ease_calibration",
     "filing_matcher",
+    "search_rerank",
 ]
 VOTES_FEATURES = ["office_type", "state", "turnout_class", "log10_electorate", "contested_last"]
 MATCHER_FEATURES = ["name_sim", "same_office", "same_place", "alias_hit", "party_match"]
+SEARCH_FEATURES = [
+    "rules_rank",
+    "office_level",
+    "power_match",
+    "power_relevance",
+    "log10_population",
+    "best_power_score",
+    "result_count",
+    "question",
+]
 
 
 def _read_lines(path: Path) -> list[dict]:
@@ -121,15 +134,21 @@ def test_ease_and_matcher_specs() -> None:
     assert models["filing_matcher"]["categories"] == {}
 
 
+def test_search_specs() -> None:
+    model = load_specs()["models"]["search_rerank"]
+    assert model["feature_names"] == SEARCH_FEATURES
+    assert model["categories"] == {"office_level": ["local", "county", "state", "federal", "special"]}
+
+
 def test_every_category_key_is_a_feature() -> None:
     for name, model in load_specs()["models"].items():
         assert all(key in model["feature_names"] for key in model["categories"]), name
 
 
-def test_the_full_export_holds_four_files(full_export: FullExport) -> None:
+def test_the_full_export_holds_five_files(full_export: FullExport) -> None:
     files = full_export.manifest["files"]
     assert [entry["name"] for entry in files] == list(FULL_EXPORT_FILES)
-    assert [entry["rows"] for entry in files] == [600, 200, 200, 200]
+    assert [entry["rows"] for entry in files] == [600, 200, 200, 200, 200]
     written = json.loads((full_export.dir / "manifest.json").read_text(encoding="utf-8"))
     assert written == full_export.manifest
     for entry in files:
@@ -166,6 +185,22 @@ def test_the_full_export_holds_four_files(full_export: FullExport) -> None:
         assert line["office_type_id"] in cats["office_type"]
         assert line["state"] in cats["state"]
         assert line["turnout_class"] in cats["turnout_class"]
+
+    search = _read_lines(full_export.dir / "search.ndjson.gz")
+    assert search == full_export.search_lines
+    for line in search:
+        assert tuple(line) == SEARCH_LINE_KEYS
+        entries = line["results"]
+        for entry in entries:
+            present = tuple(key for key in SEARCH_ENTRY_KEYS if key in entry)
+            assert tuple(entry) == present
+            assert set(SEARCH_ENTRY_KEYS) - set(present) <= {"log10_population"}
+        assert [entry["rules_rank"] for entry in entries] == list(range(len(entries)))
+        assert line["result_count"] == len(entries) == len(line["result_office_ids"])
+        clicked = [line["result_office_ids"][k] for k, entry in enumerate(entries) if entry["clicked"] == 1]
+        assert clicked == ([] if line["clicked_office_id"] is None else [line["clicked_office_id"]])
+    assert sum(line["clicked_office_id"] is not None for line in search) >= 160
+    assert any("log10_population" not in entry for line in search for entry in line["results"])
 
 
 def test_the_full_export_is_the_same_every_time(tmp_path_factory: pytest.TempPathFactory) -> None:

@@ -20,7 +20,12 @@ import type { FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
-import { datasetTempFile, ensureDatasetFile, readEditionRecord } from './dataset.ts';
+import {
+  EDITION_RECORD_FILE,
+  datasetTempFile,
+  ensureDatasetFile,
+  readEditionRecord,
+} from './dataset.ts';
 import type { EnsureDatasetFileOptions } from './dataset.ts';
 import { MEDSL_MIRRORS, loadMirrorFile } from './medsl-mirror.ts';
 
@@ -1076,6 +1081,72 @@ async function loadPicked(
  * is `needs_seed`; a year or state with no file, or an alias file holding another state's rows, is
  * `not_found`.
  */
+/**
+ * Reads an already-stored or seeded MEDSL release from the bucket when Dataverse is unreachable or
+ * blocked and no cached catalog exists yet. Only returns an edition whose stored state file exists
+ * and passes the MEDSL header/format probe.
+ */
+async function loadStoredMedslYear(
+  ctx: RunContext,
+  year: MedslYear,
+  state: string,
+  datasetId: string,
+  codes: ReadonlySet<string>,
+  aliases: MedslFileAliases,
+  reason: string,
+): Promise<MedslYearSource | null> {
+  const prefix = `datasets/${datasetId}/`;
+  const editions = new Set<string>();
+  for await (const obj of ctx.bucket.list(prefix)) {
+    const rest = obj.key.slice(prefix.length);
+    const slash = rest.indexOf('/');
+    if (slash <= 0) continue;
+    if (rest.slice(slash + 1) === EDITION_RECORD_FILE) {
+      editions.add(rest.slice(0, slash));
+    }
+  }
+  const ordered = [...editions].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+  for (const edition of ordered) {
+    const record = await readEditionRecord(ctx, datasetId, edition);
+    if (record === null || record.files.length === 0) continue;
+    const own = record.files.filter(
+      (entry) => !isDocument(entry.name) && stateTokens(entry.name, codes).includes(state),
+    );
+    const whole = own.filter((entry) => !isLocal(entry.name));
+    const files = whole.length > 0 ? whole : own;
+    const shortest = files.length > 0 ? Math.min(...files.map((e) => stem(e.name).length)) : 0;
+    const picked = files.filter((entry) => stem(entry.name).length === shortest);
+    let chosen = picked.length === 1 ? picked[0] : undefined;
+    let isAlias = false;
+    if (chosen === undefined && files.length === 0) {
+      const aliasName = aliases[year]?.[state];
+      if (aliasName !== undefined) {
+        chosen = record.files.find((entry) => entry.name === aliasName);
+        isAlias = chosen !== undefined;
+      }
+    }
+    if (chosen === undefined) continue;
+    const key = bucketKeys.dataset(datasetId, edition, chosen.name);
+    if ((await ctx.bucket.head(key)) === null) continue;
+    if (!looksLikeMedslFile(await headOf(ctx, key))) continue;
+    ctx.log.warn('medsl.stored_edition_fallback', {
+      dataset: datasetId,
+      edition,
+      state,
+      reason,
+    });
+    const source: MedslYearSource = {
+      status: 'ok',
+      datasetId,
+      edition,
+      sourceUrl: record.source_url,
+      lines: yearChecked(storedLines(ctx, key, chosen.name), year),
+    };
+    return checkedAlias(source, state, year, isAlias);
+  }
+  return null;
+}
+
 export async function loadMedslYear(
   ctx: RunContext,
   year: MedslYear,
@@ -1087,6 +1158,19 @@ export async function loadMedslYear(
     return await loadDataverse(ctx, year, state, aliases);
   } catch (error) {
     if (error instanceof MedslRequestError) {
+      const codes = new Set([...STATE_CODES, state]);
+      const stored = await loadStoredMedslYear(
+        ctx,
+        year,
+        state,
+        datasetId,
+        codes,
+        aliases,
+        error.reason,
+      );
+      if (stored !== null) {
+        return stored;
+      }
       return { status: 'failed', datasetId, detail: error.reason };
     }
     throw error;

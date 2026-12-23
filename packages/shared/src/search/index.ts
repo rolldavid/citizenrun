@@ -4,3 +4,4 @@ export * from './powers.ts';
 export * from './offices.ts';
 export * from './merge.ts';
 export * from './log.ts';
+export * from './rerank.ts';

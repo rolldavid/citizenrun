@@ -321,6 +321,7 @@ function writeInTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', due),
     fee: localJudicialFee('write_in', due.value),
+    signatures: { value: { kind: 'none' }, citation: WRITE_IN_DEADLINE },
     closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
     whereToFile: { value: DISTRICT_BOARD, citation: WRITE_IN_FILED_WITH_DISTRICT },
   };

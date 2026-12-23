@@ -1,0 +1,22 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.restorecredentials'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.restorecredentials"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  // The versions the Google sign-in library ships; keep the two in step.
+  implementation "androidx.credentials:credentials:1.6.0"
+  implementation "androidx.credentials:credentials-play-services-auth:1.6.0"
+  testImplementation "junit:junit:4.13.2"
+}

@@ -3,7 +3,7 @@
 import type { Citation, ContestRef, OfficeRef, TrackOut } from '../../types.ts';
 
 const sourceUrl = 'https://olls.info/crs/crs2026-title-01.pdf';
-const validFrom = '2027-01-01'; // first regular cycle served with the 2026 code
+const validFrom = '2022-01-01'; // C.R.S. 1-4-907 (amended 1995) and 1-4-1101(1) (enacted 1993)
 const PETITION: Citation = {
   citation: 'C.R.S. 1-4-907',
   sourceUrl,

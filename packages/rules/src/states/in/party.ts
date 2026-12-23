@@ -9,6 +9,7 @@
 // The Indiana Code's own site draws its text by script, so each rule is cited to the Election
 // Division's publications that state it and name the section.
 import { MONDAY, TUESDAY, daysBefore, firstWeekdayAfter, nthWeekdayOfMonth } from '../../dates.ts';
+import { IN_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -166,7 +167,7 @@ function declarationTrack(primary: IsoDate): TrackOut {
     closesTime: computed(NOON, DECLARATION_WINDOW),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, IN_NO_FEE),
     signatures: computed({ kind: 'none' }, DECLARATION_WINDOW),
     alternatives: [],
     whereToFile: computed('County election board', COUNTY_ELECTION_BOARD),

@@ -27,6 +27,8 @@ const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'census:390001', kind: 'county', name: 'Franklin County', parentKey: null },
   { key: 'census:390002', kind: 'county', name: 'Cuyahoga County', parentKey: null },
   { key: 'census:390003', kind: 'county', name: 'Summit County', parentKey: null },
+  { key: 'census:390004', kind: 'county', name: 'Hamilton County', parentKey: null },
+  { key: 'census:390005', kind: 'county', name: 'Jefferson County', parentKey: null },
   { key: 'census:390100', kind: 'city', name: 'Columbus city', parentKey: null },
   { key: 'census:390101', kind: 'city', name: 'Cleveland city', parentKey: null },
 ];
@@ -213,6 +215,33 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'oh-cuy-cp-juv',
+    title: 'Cuyahoga County Court of Common Pleas, Juvenile Court Division Judge',
+    jurisdictionKey: 'census:390002',
+    districtKey: 'census:390002',
+    officeTypeId: 'trial-judge',
+    seats: 6,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-ham-cp-drug',
+    title: 'Hamilton County Court of Common Pleas Drug Court Judge',
+    jurisdictionKey: 'census:390004',
+    districtKey: 'census:390004',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'oh-jef-cc',
+    title: 'Jefferson County County Court Judge',
+    jurisdictionKey: 'census:390005',
+    districtKey: 'census:390005',
+    officeTypeId: 'trial-judge',
+    seats: 3,
+    placeholder: false,
+  },
+  {
     slug: 'oh-col-mayor',
     title: 'Columbus city Mayor',
     jurisdictionKey: 'census:390100',
@@ -320,9 +349,66 @@ describe('OH results contest map', () => {
     expect(resolveOffice(row('Cleveland City Council Ward 11'), PARSE)).toBe('oh-clev-w11');
   });
 
+  it('resolves Ohio SOS county-suffixed and Court of Appeals District-N spreadsheet headings', () => {
+    expect(
+      resolveOffice(
+        row('Judge of the Court of Appeals - District 10 Term Commencing 02/09/2025'),
+        PARSE,
+      ),
+    ).toBe('oh-coa-10');
+    expect(
+      resolveOffice(
+        row('County Commissioner - Franklin County Term Commencing 01/02/2025', {
+          jurisdiction_text: 'Franklin County',
+        }),
+        PARSE,
+      ),
+    ).toBe('oh-frk-comm');
+    expect(resolveOffice(row('Prosecuting Attorney - Franklin County'), PARSE)).toBe('oh-frk-pa');
+    expect(resolveOffice(row('County Executive - Cuyahoga County'), PARSE)).toBe('oh-cuy-exec');
+    expect(resolveOffice(row('County Council District 7 - Cuyahoga County'), PARSE)).toBe(
+      'oh-cuy-c7',
+    );
+    expect(resolveOffice(row('County Fiscal Officer - Summit County'), PARSE)).toBe('oh-sum-fo');
+    expect(
+      resolveOffice(
+        row(
+          'Judge of the Court of Common Pleas - General Division - Franklin County Term Commencing 01/03/2025',
+        ),
+        PARSE,
+      ),
+    ).toBe('oh-frk-cp-gen');
+    expect(
+      resolveOffice(
+        row(
+          'Judge of the Court of Common Pleas - Juvenile Division - Cuyahoga County Term Commencing 01/02/2025',
+        ),
+        PARSE,
+      ),
+    ).toBe('oh-cuy-cp-juv');
+    expect(
+      resolveOffice(
+        row(
+          'Judge of the Court of Common Pleas - Drug Court - Hamilton County Term Commencing 01/01/2027',
+        ),
+        PARSE,
+      ),
+    ).toBe('oh-ham-cp-drug');
+    expect(
+      resolveOffice(
+        row(
+          'Judge of the County Court - No Division Listed - Jefferson County Term Commencing 01/02/2025',
+        ),
+        PARSE,
+      ),
+    ).toBe('oh-jef-cc');
+  });
+
   it('rejects issues, levies, party central committees, presidential tickets, out-of-range districts, and wrong state', () => {
     for (const label of [
       'President and Vice President',
+      'President (at-large)',
+      'President (district) - District 01',
       'State Issue 1',
       'Member of State Central Committee',
       'Representative to Congress District 16',

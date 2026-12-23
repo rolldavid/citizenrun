@@ -191,7 +191,7 @@ function writeInTrack(primary: IsoDate): TrackOut {
     closesTime: computed(FOUR_PM, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed(

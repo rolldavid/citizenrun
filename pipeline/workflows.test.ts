@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
@@ -18,6 +18,7 @@ import { parseCron } from './lib/cron.ts';
 import { loadSources } from './lib/data-files.ts';
 import { readSources, scheduleBelowTarget } from './lib/freshness.ts';
 import { repoRoot } from './lib/paths.ts';
+import { findCadenceScheduleViolations } from './lib/sources-audit.ts';
 import { DOCUMENT_SCOPES } from './records/documents.ts';
 import { RESULTS_STATES, STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
 import { CANVASS_HOUR, resultsDue } from './stages/s07-results-plan.ts';
@@ -52,7 +53,7 @@ const WorkflowSchema = z.looseObject({
       inputs: z.record(
         z.string(),
         z.looseObject({
-          type: z.string(),
+          type: z.string().optional(),
           default: z.union([z.string(), z.boolean()]),
           options: z.array(z.string()).optional(),
         }),
@@ -106,6 +107,10 @@ const PAY_DAILY = '29 7 * * *';
 /** The daily finance report deadlines and campaign links, before the nightly bundle (D-945). */
 const FINANCE_DAILY = '29 8 * * *';
 const READY = "vars.RAILWAY_STAGING_READY == 'true'";
+/** The pin every workflow of the repository uses for actions/upload-artifact. */
+const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
+/** The job that copies a published bundle to production's bucket (PIPE-promote). */
+const PROMOTE = 'promote';
 
 function job(flow: Workflow, id: string) {
   const found = flow.jobs[id];
@@ -804,6 +809,7 @@ describe('pipeline-bundle.yml', () => {
       'pay-repair',
       'stages',
       'bundle',
+      PROMOTE,
       'freshness',
     ]);
     expect(job(bundle, 'offices')['timeout-minutes']).toBe(120);
@@ -936,6 +942,10 @@ describe('pipeline-bundle.yml', () => {
     const write = steps.findIndex(
       (step) => step.run?.includes('pnpm run pipeline bundle ') === true,
     );
+    expect(steps.slice(write + 1).map((step) => step.id ?? step.uses)).toEqual([
+      'artifact',
+      UPLOAD_ARTIFACT,
+    ]);
     expect(rules).toBeGreaterThan(-1);
     expect(write).toBeGreaterThan(rules);
     expect(steps[write]).toEqual({
@@ -944,9 +954,190 @@ describe('pipeline-bundle.yml', () => {
         STATES: "${{ needs.plan.outputs.states || inputs.states || 'all' }}",
         STAGES_RAN:
           "${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}",
+        PROMOTE_ALL: '${{ inputs.promote_all }}',
       },
-      run: 'pnpm run pipeline bundle --kind "$KIND" --state "$STATES" $STAGES_RAN',
+      run: [
+        'args=(--kind "$KIND" --state "$STATES" --artifact-dir "$RUNNER_TEMP/bundle-artifact")',
+        'if [ "$PROMOTE_ALL" = \'true\' ]; then args+=(--artifact-all); fi',
+        'pnpm run pipeline bundle "${args[@]}" $STAGES_RAN',
+        '',
+      ].join('\n'),
     });
+  });
+});
+
+/** The pin every workflow of the repository uses for actions/download-artifact. */
+const DOWNLOAD_ARTIFACT = 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333';
+
+/** Runs an `artifact` step's script in bash with the folder it reads; returns what it outputs. */
+function runArtifactStep(script: string, folder: string, promoteJson: string | null): string {
+  const dir = mkdtempSync(join(tmpdir(), 'artifact-step-'));
+  const output = join(dir, 'github-output.txt');
+  try {
+    mkdirSync(join(dir, folder));
+    if (promoteJson !== null) writeFileSync(join(dir, folder, 'promote.json'), promoteJson);
+    execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+      env: {
+        PATH: `${dirname(process.execPath)}:/usr/bin:/bin`,
+        RUNNER_TEMP: dir,
+        GITHUB_WORKSPACE: dir,
+        GITHUB_OUTPUT: output,
+      },
+    });
+    return existsSync(output) ? readFileSync(output, 'utf8') : '';
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** The bundle job's write step with `pnpm` replaced by a stub that records its arguments. */
+function runBundleStep(promoteAll: string): string[] {
+  const dir = mkdtempSync(join(tmpdir(), 'bundle-step-'));
+  const calls = join(dir, 'calls.txt');
+  try {
+    writeFileSync(join(dir, 'pnpm'), '#!/usr/bin/env bash\nprintf "%s\\n" "$@" >> "$STUB_CALLS"\n');
+    chmodSync(join(dir, 'pnpm'), 0o755);
+    const script = runs(bundle, 'bundle').find((run) => run.includes('pipeline bundle ')) ?? '';
+    execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+      env: {
+        PATH: `${dir}:/usr/bin:/bin`,
+        RUNNER_TEMP: '/fixture',
+        KIND: 'full',
+        STATES: 'all',
+        STAGES_RAN: '--stages-ran 42',
+        PROMOTE_ALL: promoteAll,
+        STUB_CALLS: calls,
+      },
+    });
+    return readFileSync(calls, 'utf8').split('\n').slice(0, -1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+describe('the promotion of a published bundle (PIPE-promote)', () => {
+  const FULL_VERSION = '20270614T090700Z-full';
+  const filingsFlow = workflow('pipeline-filings.yml');
+  const cases = [
+    {
+      file: 'pipeline-bundle.yml',
+      flow: bundle,
+      publisher: 'bundle',
+      minutes: 120,
+      folder: 'bundle-artifact',
+      path: '${{ runner.temp }}/bundle-artifact',
+    },
+    {
+      file: 'pipeline-filings.yml',
+      flow: filingsFlow,
+      publisher: 'publish',
+      minutes: 30,
+      folder: 'filings-artifact',
+      path: 'filings-artifact',
+    },
+  ] as const;
+
+  for (const { file, flow, publisher, minutes, folder, path } of cases) {
+    it(`${file} has a promote job in production`, () => {
+      const promote = job(flow, PROMOTE);
+      expect(promote.needs).toEqual([publisher]);
+      expect(promote.environment).toBe('production');
+      expect(promote['runs-on']).toBe('ubuntu-24.04');
+      expect(promote['timeout-minutes']).toBe(minutes);
+      // The status function keeps the job from being skipped with a skipped job further up; the
+      // result keeps it from running after a publisher that did not succeed.
+      expect(promote.if).toBe(
+        `\${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && needs.${publisher}.result == 'success' && needs.${publisher}.outputs.version != '' }}`,
+      );
+      const download = promote.steps.find((step) => step.uses === DOWNLOAD_ARTIFACT);
+      expect(download?.['with']).toEqual({
+        name: `bundle-\${{ needs.${publisher}.outputs.version }}`,
+        path: '${{ runner.temp }}/promote',
+      });
+      expect(promote.steps.filter((step) => step.run !== undefined)).toEqual([
+        {
+          run: 'pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"',
+          env: {
+            VERSION: `\${{ needs.${publisher}.outputs.version }}`,
+            DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+            DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+            DATA_REGION: '${{ vars.DATA_REGION }}',
+            DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+            DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+            PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+          },
+        },
+      ]);
+    });
+
+    it(`the ${publisher} job of ${file} uploads the artifact for a day, once production exists`, () => {
+      const entry = job(flow, publisher);
+      expect(entry.environment).toBe('staging');
+      expect(entry.if).toContain(READY);
+      expect(entry.if).not.toContain('RAILWAY_PRODUCTION_READY');
+      expect(entry['outputs']).toEqual({ version: '${{ steps.artifact.outputs.version }}' });
+      expect(entry.steps.at(-1)).toEqual({
+        if: "steps.artifact.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true'",
+        uses: UPLOAD_ARTIFACT,
+        with: {
+          name: 'bundle-${{ steps.artifact.outputs.version }}',
+          path,
+          'retention-days': 1,
+          'if-no-files-found': 'error',
+        },
+      });
+      const script = entry.steps.find((step) => step.id === 'artifact')?.run ?? '';
+      expect(runArtifactStep(script, folder, JSON.stringify({ version: FULL_VERSION }))).toBe(
+        `version=${FULL_VERSION}\n`,
+      );
+      expect(runArtifactStep(script, folder, null)).toBe('');
+    });
+
+    it(`the production condition of ${file} is on the promote job and the upload step only`, () => {
+      expect(text(file).split('RAILWAY_PRODUCTION_READY')).toHaveLength(3);
+    });
+
+    it(`no run step of ${file} interpolates an expression`, () => {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        for (const step of entry.steps) {
+          expect(step.run ?? '', `${file} ${id}`).not.toContain('${{');
+        }
+      }
+    });
+  }
+
+  it('no run step of pipeline-crawl.yml interpolates an expression', () => {
+    for (const [id, entry] of Object.entries(crawl.jobs)) {
+      for (const step of entry.steps) {
+        expect(step.run ?? '', id).not.toContain('${{');
+      }
+    }
+  });
+
+  it('the promote_all input is a boolean, off by default, and asks for the complete artifact', () => {
+    expect(bundle.on.workflow_dispatch.inputs.promote_all).toMatchObject({
+      type: 'boolean',
+      required: false,
+      default: false,
+    });
+    const base = [
+      ...['run', 'pipeline', 'bundle', '--kind', 'full', '--state', 'all'],
+      ...['--artifact-dir', '/fixture/bundle-artifact'],
+    ];
+    // A schedule gives an empty input.
+    for (const off of ['', 'false']) {
+      expect(runBundleStep(off)).toEqual([...base, '--stages-ran', '42']);
+    }
+    expect(runBundleStep('true')).toEqual([...base, '--artifact-all', '--stages-ran', '42']);
+  });
+
+  it('the filings publication alone writes the artifact', () => {
+    expect(runs(filingsFlow, 'publish')[0]).toBe(
+      'pnpm run pipeline filings publish --run "$PIPELINE_RUN_ID" --artifact-dir "$GITHUB_WORKSPACE/filings-artifact"',
+    );
+    for (const id of ['plan', 'filings', 'national']) {
+      expect(runs(filingsFlow, id).join('\n'), id).not.toContain('--artifact-dir');
+    }
   });
 });
 
@@ -972,10 +1163,11 @@ describe('every pipeline workflow', () => {
 });
 
 describe('both pipeline workflows', () => {
-  it('every job runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
+  it('every job runs on ubuntu-24.04, all but promote in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
     for (const [file, flow] of BOTH) {
       for (const [id, entry] of Object.entries(flow.jobs)) {
         expect(entry['runs-on'], `${file} ${id}`).toBe('ubuntu-24.04');
+        if (id === PROMOTE) continue;
         expect(entry.environment, `${file} ${id}`).toBe('staging');
         expect(entry.if, `${file} ${id}`).toContain(READY);
       }
@@ -1005,13 +1197,20 @@ describe('both pipeline workflows', () => {
           .filter((run) => (PG_CLIENT as readonly string[]).includes(run));
         expect(client.length === 0 || entry.services !== undefined, `${file} ${id}`).toBe(true);
         for (const step of steps) {
+          // The promotion artifact's steps have their own cases.
+          if (step.id === 'artifact' || /\/(up|down)load-artifact@/.test(step.uses ?? '')) {
+            expect(['bundle', PROMOTE], `${file} ${id}`).toContain(id);
+            continue;
+          }
           expect(step.uses, `${file} ${id}`).toBeUndefined();
           const run = step.run?.trim() ?? '';
           // Housekeeping's weekday step is the one other command: it keeps housekeeping on Mondays.
           const weekday =
             file === 'pipeline-base.yml' && id === 'housekeeping' && run === WEEKDAY_STEP;
           if (!(PG_CLIENT as readonly string[]).includes(run) && !weekday) {
-            expect(step.run, `${file} ${id}`).toMatch(/^pnpm /);
+            expect(step.run, `${file} ${id}`).toMatch(
+              id === 'bundle' ? /^(pnpm |args=)/ : /^pnpm /,
+            );
           }
         }
       }
@@ -1021,7 +1220,9 @@ describe('both pipeline workflows', () => {
   it('every job has the data bucket and the run id, and secrets only from the Environment', () => {
     for (const [file, flow] of BOTH) {
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        expect(entry.env, `${file} ${id}`).toMatchObject({
+        const env =
+          id === PROMOTE ? { ...entry.env, ...entry.steps.find((s) => s.run)?.env } : entry.env;
+        expect(env, `${file} ${id}`).toMatchObject({
           DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
           DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
           DATA_REGION: '${{ vars.DATA_REGION }}',
@@ -1069,12 +1270,12 @@ describe('both pipeline workflows', () => {
     }
   });
 
-  it('no job uploads an artifact', () => {
+  it('no job uploads an artifact but the bundle job, and promote alone downloads it', () => {
     for (const [file, flow] of BOTH) {
-      expect(text(file), file).not.toContain('upload-artifact');
-      for (const entry of Object.values(flow.jobs)) {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        if (file === 'pipeline-bundle.yml' && (id === 'bundle' || id === PROMOTE)) continue;
         for (const step of entry.steps) {
-          expect(step.uses ?? '', file).not.toMatch(/artifact/);
+          expect(step.uses ?? '', `${file} ${id}`).not.toMatch(/artifact/);
         }
       }
     }
@@ -1157,6 +1358,9 @@ const SUBMIT_HOURLY_CRON = '47 0-12,14-23 * * *';
 const SUBMIT_DAILY_IF = `${READY} && ${trigger(SUBMIT_DAILY_CRON, 'ai-submit')}`;
 /** The crawl matrix job, which also runs the forms change guard after the crawl (PIPE-forms). */
 const CRAWL_JOB = 'pipeline-crawl.yml crawl';
+/** The jobs that hand production's field-report exports to the correction loop (PIPE-promote). */
+const PULL_JOB = 'pipeline-crawl.yml field-reports-pull';
+const LOOP_JOB = 'pipeline-crawl.yml field-reports';
 /** The daily crawl's schedule, or a dispatch of the crawl command. */
 const CRAWL_TRIGGER = trigger('11 6 * * *', 'crawl');
 /** The weekly browser collection's schedule (PIPE-collect). */
@@ -1165,8 +1369,6 @@ const COLLECT_CRON = '37 2 * * 0';
 const BODIES_CRON = '43 1 * * 6';
 /** The browser probe's job: a dispatch with `command: browser-probe` only. */
 const PROBE_IF = `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'browser-probe'`;
-/** The pin every workflow of the repository uses for actions/upload-artifact. */
-const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
 
 type Job = Workflow['jobs'][string];
 
@@ -1282,6 +1484,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(crawl.jobs)).toEqual([
       'plan',
       'crawl',
+      'field-reports-pull',
       'field-reports',
       'forms',
       'browser-probe',
@@ -1301,6 +1504,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
+    expect(job(crawl, 'field-reports-pull')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'field-reports')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'forms')['timeout-minutes']).toBe(120);
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
@@ -1321,7 +1525,6 @@ describe('the stage 6 workflows', () => {
       'pnpm run pipeline crawl --state "$STATE" --budget-minutes "$CRAWL_MINUTES" --crawl-scope "$CRAWL_SCOPE"',
       'pnpm run pipeline forms --state "$STATE" --weekly',
     ]);
-    expect(runs(crawl, 'field-reports')).toEqual(['pnpm run pipeline field-reports']);
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
@@ -1342,9 +1545,10 @@ describe('the stage 6 workflows', () => {
     expect(runs(collect, 'ai-collect')).toEqual(['pnpm run pipeline ai-collect']);
   });
 
-  it('every job runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
+  it('every job but the field-report pull runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
     for (const [label, entry] of stage6Jobs()) {
       expect(entry['runs-on'], label).toBe('ubuntu-24.04');
+      if (label === PULL_JOB || label === LOOP_JOB) continue;
       expect(entry.environment, label).toBe('staging');
       expect(entry.if.startsWith(READY), label).toBe(true);
     }
@@ -1355,9 +1559,12 @@ describe('the stage 6 workflows', () => {
       `${READY} && ${CRAWL_TRIGGER} && needs.plan.outputs.states != '[]'`,
     );
     expect(job(crawl, 'crawl').needs).toBe('plan');
-    // The correction loop runs after the crawl matrix, on the condition alone (D-561).
-    expect(job(crawl, 'field-reports').if).toBe(READY);
-    expect(job(crawl, 'field-reports').needs).toEqual(['crawl']);
+    // The correction loop runs after a crawl matrix that succeeded, whatever the pull's result.
+    expect(job(crawl, 'field-reports').environment).toBe('staging');
+    expect(job(crawl, 'field-reports').if).toBe(
+      `\${{ !cancelled() && ${READY} && needs.crawl.result == 'success' }}`,
+    );
+    expect(job(crawl, 'field-reports').needs).toEqual(['crawl', 'field-reports-pull']);
   });
 
   it('every job sets timeout-minutes of at most 360', () => {
@@ -1373,7 +1580,9 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
       // submits the labels queue, then the minutes passes, the donor queue and the position
-      // summaries after the pages; the crawl job runs the forms change guard.
+      // summaries after the pages; the crawl job runs the forms change guard. The field-report
+      // jobs' artifact steps have their own case.
+      if (label === PULL_JOB || label === LOOP_JOB) continue;
       expect(entry.steps.length, label).toBe(
         label === SUBMIT_JOB ? 8 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
       );
@@ -1581,18 +1790,70 @@ describe('the stage 6 workflows', () => {
     }
   });
 
-  it('no job but phrases-draft uploads an artifact', () => {
-    for (const file of ['pipeline-crawl.yml', 'pipeline-ai-collect.yml']) {
-      expect(text(file), file).not.toMatch(/upload-artifact|actions\/\w*artifact/);
-    }
+  it('no job but phrases-draft and the field-report pull uploads an artifact', () => {
+    expect(text('pipeline-ai-collect.yml')).not.toMatch(/upload-artifact|actions\/\w*artifact/);
     for (const [label, entry] of stage6Jobs()) {
-      if (label === PHRASES_JOB) {
+      if (label === PHRASES_JOB || label === PULL_JOB || label === LOOP_JOB) {
         continue;
       }
       for (const step of entry.steps) {
         expect(step.uses ?? '', label).not.toMatch(/artifact/);
       }
     }
+  });
+
+  it('pipeline-crawl.yml pulls field reports from production', () => {
+    const pull = job(crawl, 'field-reports-pull');
+    expect(pull.environment).toBe('production');
+    expect(pull.if).toBe("vars.RAILWAY_PRODUCTION_READY == 'true'");
+    expect(pull.needs).toBeUndefined();
+    expect(pull.env).toEqual({ PIPELINE_HOST_DAILY_CAP: '0' });
+    // The step's env is the promote job's production block.
+    const data = {
+      DATA_BUCKET: DATA_ENV.DATA_BUCKET,
+      DATA_ENDPOINT: DATA_ENV.DATA_ENDPOINT,
+      DATA_REGION: DATA_ENV.DATA_REGION,
+      DATA_ACCESS_KEY_ID: DATA_ENV.DATA_ACCESS_KEY_ID,
+      DATA_SECRET_ACCESS_KEY: DATA_ENV.DATA_SECRET_ACCESS_KEY,
+      PIPELINE_RUN_ID: DATA_ENV.PIPELINE_RUN_ID,
+    };
+    expect(pull.steps).toEqual([
+      { uses: CHECKOUT },
+      { uses: './.github/actions/setup' },
+      {
+        run: 'pnpm run pipeline field-reports pull --since-days 2 --out "$RUNNER_TEMP/field-reports-production"',
+        env: data,
+      },
+      {
+        uses: UPLOAD_ARTIFACT,
+        with: {
+          name: 'field-reports-${{ github.run_id }}',
+          path: '${{ runner.temp }}/field-reports-production',
+          'retention-days': 1,
+          'if-no-files-found': 'error',
+        },
+      },
+    ]);
+    // The condition is on that job and nowhere else.
+    expect(text('pipeline-crawl.yml').split('RAILWAY_PRODUCTION_READY')).toHaveLength(2);
+
+    // The loop downloads the folder only when the pull succeeded, and reads it only when it exists.
+    const steps = job(crawl, 'field-reports').steps;
+    expect(steps).toHaveLength(4);
+    expect(steps[0]?.uses).toBe(CHECKOUT);
+    expect(steps[1]?.uses).toBe('./.github/actions/setup');
+    expect(steps[2]).toEqual({
+      if: "needs.field-reports-pull.result == 'success'",
+      uses: DOWNLOAD_ARTIFACT,
+      with: {
+        name: 'field-reports-${{ github.run_id }}',
+        path: '${{ runner.temp }}/field-reports-production',
+      },
+    });
+    const home = ['run', 'pipeline', 'field-reports'];
+    expect(runFieldReportsStep(false).args).toEqual(home);
+    const pulled = runFieldReportsStep(true);
+    expect(pulled.args).toEqual([...home, '--from', join(pulled.dir, 'field-reports-production')]);
   });
 
   it('no run script interpolates an input directly', () => {
@@ -1771,6 +2032,31 @@ describe('the stage 6 workflows', () => {
 });
 
 /**
+ * Runs the field-reports step's script in bash with a stub `pnpm` that records its arguments, with
+ * or without the folder of a pull.
+ */
+function runFieldReportsStep(withFolder: boolean) {
+  const dir = mkdtempSync(join(tmpdir(), 'field-reports-step-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  if (withFolder) mkdirSync(join(dir, 'field-reports-production'));
+  const calls = join(dir, 'calls.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    ['#!/usr/bin/env bash', 'printf "%s\\n" "$@" >> "$STUB_CALLS"', ''].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  const run = job(crawl, 'field-reports').steps.at(-1)?.run;
+  if (run === undefined) {
+    throw new Error('no field-reports step');
+  }
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', run], {
+    env: { PATH: `${bin}:/usr/bin:/bin`, RUNNER_TEMP: dir, STUB_CALLS: calls },
+  });
+  return { dir, args: readFileSync(calls, 'utf8').split('\n').slice(0, -1) };
+}
+
+/**
  * Runs the browser-probe step's script in bash as the runner would, with `pnpm` replaced by a stub
  * that records its arguments.
  */
@@ -1831,7 +2117,7 @@ describe('the browser-probe job of pipeline-crawl.yml', () => {
     ]);
     expect(steps[2]?.env).toEqual({ HOSTS: '${{ inputs.hosts }}' });
     expect(steps[2]?.run).not.toContain('${{');
-    expect(text('pipeline-crawl.yml')).not.toMatch(/upload-artifact/);
+    expect(JSON.stringify(steps)).not.toMatch(/artifact/);
   });
 
   it('probes the given hosts, else the register, and an input carrying shell syntax stays one argument', () => {
@@ -3084,6 +3370,20 @@ describe('the schedules of data/sources.yaml', () => {
     expect(below.map((entry) => entry.id)).toEqual([]);
   });
 
+  it('every hourly_in_filing_window, daily, and weekly read source matches its declared workflow cadence', async () => {
+    const sources = await loadSources();
+    expect(findCadenceScheduleViolations(sources)).toEqual([]);
+
+    const hourlyFilingSources = (await readSources()).filter(
+      (entry) => entry.cadence === 'hourly_in_filing_window' && 'cron' in entry.schedule,
+    );
+    expect(hourlyFilingSources.length).toBeGreaterThan(0);
+    for (const entry of hourlyFilingSources) {
+      if (!('cron' in entry.schedule)) continue;
+      // Every hourly filing window source must run every hour (24 firing hours per day).
+      expect(parseCron(entry.schedule.cron).hours.size, entry.id).toBe(24);
+    }
+  });
   it('a job that names other crons does not admit this one', () => {
     expect(admits(job(base, 'coops').if, DAILY)).toBe(false);
     expect(admits(job(base, 'known').if, DAILY)).toBe(true);
@@ -4435,8 +4735,10 @@ describe('the jobs that run the GitHub CLI', () => {
       missing.push(...found.missing);
     }
     expect(missing).toEqual([]);
-    // The money chain's hand-off and the Railway config jobs of both environments, each on the runner.
+    // The job that re-enables schedules, the money chain's hand-off and the Railway config jobs of both
+    // environments, each on the runner.
     expect(calls).toEqual([
+      'keepalive.yml enable',
       'pipeline-money.yml hand-off',
       'railway-config.yml plan-staging',
       'railway-config.yml plan-production',

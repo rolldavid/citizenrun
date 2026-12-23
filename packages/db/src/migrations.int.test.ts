@@ -46,6 +46,7 @@ import {
   insertPushTicket,
   insertPushToken,
   insertRecordBody,
+  insertRestoreCredential,
   insertResult,
   insertModelVersion,
   insertSuggestion,
@@ -488,6 +489,7 @@ const EXPECTED_OBJECTS = {
     'auth_identities',
     'email_codes',
     'sessions',
+    'restore_credentials',
     'auth_challenges',
     'user_consents',
     'reserved_handles',
@@ -594,6 +596,8 @@ const EXPECTED_OBJECTS = {
     'sessions_token_hash_key',
     'sessions_user',
     'sessions_expires',
+    'restore_credentials_pkey',
+    'restore_credentials_session_id_key',
     'auth_challenges_pkey',
     'auth_challenges_secret_hash_key',
     'auth_challenges_expires',
@@ -1031,6 +1035,8 @@ const EXPECTED_OBJECTS = {
     'email_codes_pending_token_hash_key',
     'sessions_pkey',
     'sessions_token_hash_key',
+    'restore_credentials_pkey',
+    'restore_credentials_session_id_key',
     'auth_challenges_pkey',
     'auth_challenges_secret_hash_key',
     'user_consents_pkey',
@@ -1172,6 +1178,7 @@ const EXPECTED_OBJECTS = {
 const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   auth_identities_user_id_fkey: 'c',
   sessions_user_id_fkey: 'c',
+  restore_credentials_session_id_fkey: 'c',
   auth_challenges_user_id_fkey: 'c',
   auth_challenges_session_id_fkey: 'c',
   user_consents_user_id_fkey: 'c',
@@ -2351,6 +2358,20 @@ describe('the run and notification tables', () => {
           where user_id = ${user.id}::uuid and dedupe_key is null`,
     );
     expect(unkeyed?.n).toBe(2);
+  });
+
+  it('a restore key ends with its session, which holds one at most', async () => {
+    const db = getTestDb();
+    const key = await insertRestoreCredential(db);
+    const other = await insertRestoreCredential(db);
+    expect(
+      databaseError(await failureOf(insertRestoreCredential(db, { sessionId: key.sessionId }))),
+    ).toMatchObject({ constraint: 'restore_credentials_session_id_key' });
+    await db.execute(sql`delete from sessions where id = ${key.sessionId}::uuid`);
+    const left = await rows<{ credential_id: string }>(
+      sql`select credential_id from restore_credentials`,
+    );
+    expect(left).toEqual([{ credential_id: other.credentialId }]);
   });
 
   it('push tokens end with their session and take their tickets', async () => {
@@ -5209,4 +5230,139 @@ describe('the record target types migration', () => {
       ).toBeNull();
     }
   });
+});
+
+describe('the covering index migration', () => {
+  const INDEXES: Readonly<Record<string, string>> = {
+    office_issues_pkey:
+      'CREATE UNIQUE INDEX office_issues_pkey ON public.office_issues USING btree (office_id, issue_id) INCLUDE (relevance)',
+    office_powers_power:
+      'CREATE INDEX office_powers_power ON public.office_powers USING btree (power_id, relevance DESC) INCLUDE (office_id)',
+    offices_district:
+      'CREATE INDEX offices_district ON public.offices USING btree (district_id) INCLUDE (id, retired_at, state, office_type_id, rank_base, placeholder, ease, next_filing_deadline, scale, pivot, term_factor, pay_annual_cents, pay_kind)',
+    offices_state_overall:
+      'CREATE INDEX offices_state_overall ON public.offices USING btree (state, overall_base DESC NULLS LAST, id) INCLUDE (ease, scale, pivot, term_factor, pay_factor, confidence_factor) WHERE ((retired_at IS NULL) AND (NOT placeholder))',
+    offices_state_rank:
+      'CREATE INDEX offices_state_rank ON public.offices USING btree (state, rank_base DESC NULLS LAST, id) INCLUDE (ease, scale, pivot, term_factor, placeholder, district_id, office_type_id) WHERE (retired_at IS NULL)',
+    offices_state_spt:
+      'CREATE INDEX offices_state_spt ON public.offices USING btree (state, (((scale * pivot) * term_factor)) DESC NULLS LAST, id) INCLUDE (scale, pivot, term_factor, placeholder) WHERE (retired_at IS NULL)',
+  };
+
+  it('keeps each index under its name with the added columns, and leaves no other behind', async () => {
+    const found = await getTestDb().execute<{ name: string; def: string }>(
+      sql`select indexname as name, indexdef as def from pg_indexes
+          where indexname = any(${sql.param(Object.keys(INDEXES))}::text[])
+             or indexname like '%\\_cover'
+          order by indexname`,
+      'objects',
+    );
+    expect(Object.fromEntries(found.map((row) => [row.name, row.def]))).toEqual(INDEXES);
+  });
+
+  it('office_issues keeps its primary key', async () => {
+    const [key] = await getTestDb().execute<{ def: string }>(
+      sql`select pg_get_constraintdef(oid) as def from pg_constraint
+          where conrelid = 'office_issues'::regclass and contype = 'p'`,
+      'objects',
+    );
+    expect(key?.def).toBe('PRIMARY KEY (office_id, issue_id) INCLUDE (relevance)');
+  });
+});
+
+describe('the under-13 column migration', () => {
+  const MIGRATION = '_add_users_under_13';
+
+  it('applies on a database at the previous head with an account in it', async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    // The previous head: every migration that sorts before this one.
+    for (const name of names.filter((other) => other < (ours[0] ?? ''))) {
+      cpSync(join(source, name), join(folder, name), { recursive: true });
+    }
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const before = newId();
+      const after = newId();
+      const previousInsert = `insert into users (id, status) values ($1::uuid, 'active')`;
+      await client.query(previousInsert, [before]);
+      cpSync(join(source, ours[0] ?? ''), join(folder, ours[0] ?? ''), { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      // The previous code goes on inserting without the column.
+      await client.query(previousInsert, [after]);
+      const stored = await client.query<{ id: string; under_13: boolean }>(
+        'select id, under_13 from users order by id',
+      );
+      expect(stored.rows).toEqual([before, after].sort().map((id) => ({ id, under_13: false })));
+    } finally {
+      await client.end();
+    }
+  }, 60_000);
+});
+
+describe('the restore key migration', () => {
+  it(
+    'applies on a database with sessions in it, which the previous code still writes',
+    { timeout: 60_000 },
+    async () => {
+      const source = harnessSettings().migrationsDir;
+      const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+      const ours = names.filter((name) => name.endsWith('_add_restore_credentials'));
+      expect(ours).toHaveLength(1);
+      const own = ours[0] ?? '';
+      const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+      scratchFolders.push(folder);
+      cpSync(source, folder, { recursive: true });
+      // The previous head: every migration that sorts before this one.
+      for (const name of names.filter((other) => other >= own)) {
+        rmSync(join(folder, name), { recursive: true, force: true });
+      }
+      const url = await createScratchDatabase();
+      await runMigrations(url, { migrationsFolder: folder });
+      const client = await connectHarnessClient(url, 'os-test-migrations');
+      // The previous code's session insert and its two deletes; none of them names a restore key.
+      const insertSession = async (userId: string, tokenHash: string): Promise<string> => {
+        const id = newId();
+        await client.query(
+          `insert into sessions (id, user_id, token_hash, platform, last_seen_at, expires_at)
+           values ($1::uuid, $2::uuid, $3, 'android', now(), now() + interval '90 days')`,
+          [id, userId, tokenHash],
+        );
+        return id;
+      };
+      const keyCount = async (): Promise<number | null> =>
+        (await client.query('select 1 from restore_credentials')).rowCount;
+      try {
+        const userId = newId();
+        await client.query('insert into users (id, email) values ($1::uuid, $2)', [
+          userId,
+          'keys@example.test',
+        ]);
+        const before = await insertSession(userId, 'a'.repeat(64));
+        cpSync(join(source, own), join(folder, own), { recursive: true });
+        await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+          applied: 1,
+        });
+        const after = await insertSession(userId, 'b'.repeat(64));
+        await client.query(
+          `insert into restore_credentials (credential_id, session_id, public_key)
+           values ('a2V5LWE', $1::uuid, decode('01', 'hex')), ('a2V5LWI', $2::uuid, decode('02', 'hex'))`,
+          [before, after],
+        );
+        await client.query('delete from sessions where id = $1::uuid', [before]);
+        expect(await keyCount()).toBe(1);
+        await client.query('delete from sessions where user_id = $1::uuid', [userId]);
+        expect(await keyCount()).toBe(0);
+      } finally {
+        await client.end();
+      }
+    },
+  );
 });

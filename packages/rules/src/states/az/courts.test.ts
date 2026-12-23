@@ -341,11 +341,11 @@ describe('Arizona courts part', () => {
       contest: primary('2026-07-21', 'democratic'),
     });
     expect([
-      paper?.fee,
+      paper?.fee?.value,
       paper?.whereToFile?.value,
       paper?.petitionOpens?.value,
       paper?.petitionDue?.value,
-    ]).toEqual([null, 'the county elections officer', '2026-02-23', '2026-03-23']);
+    ]).toEqual([{ kind: 'none' }, 'the county elections officer', '2026-02-23', '2026-03-23']);
   });
 
   it('certification follows the canvass', () => {

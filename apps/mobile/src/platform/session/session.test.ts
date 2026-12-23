@@ -5,11 +5,13 @@ import type { MockInstance } from 'vitest';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
 import { queryClient } from '@/platform/query-client';
+import { restoreKey } from '@/platform/restore-key';
 import { PlatformNotReadyError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
 import { authFake } from '@/test/platform/auth';
 import { pdfFake } from '@/test/platform/pdf';
 import { queryClientFake } from '@/test/platform/query-client';
+import { restoreKeyFake } from '@/test/platform/restore-key';
 import { storageFake } from '@/test/platform/storage';
 
 import { phoneClientInfo, resolvePhoneApiOrigin, webClientInfo } from './origin';
@@ -655,6 +657,50 @@ describe('session tokens', () => {
     secure.deleteItemAsync.mockClear();
     await phone.session.endLocal('unauthorized');
     expect(secure.deleteItemAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('adopt drops the marks of the key before the token changes', async () => {
+    const phone = await load('native');
+    restoreKey.setRegistered(true);
+    restoreKey.setGivenUp(true);
+    const setRegistered = vi.spyOn(restoreKey, 'setRegistered');
+
+    // no new session, no new key
+    await phone.session.adopt({ token: null, expiresAt: EXPIRES_AT });
+    expect(restoreKey.isRegistered()).toBe(true);
+    expect(restoreKey.isGivenUp()).toBe(true);
+
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    expect(setRegistered.mock.calls).toEqual([[false]]);
+    expect(restoreKey.isGivenUp()).toBe(false);
+    expect(callOrder(setRegistered)).toBeLessThan(callOrder(secure.setItemAsync));
+  });
+
+  it('endLocal forgets the restore key first and does not wait for it', async () => {
+    const phone = await load('native');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    const clear = vi.spyOn(restoreKey, 'clear').mockReturnValue(new Promise(() => undefined));
+
+    await expect(phone.session.endLocal('logout')).resolves.toBeUndefined();
+
+    expect(clear).toHaveBeenCalledTimes(1);
+    expect(callOrder(clear)).toBeLessThan(callOrder(secure.deleteItemAsync));
+    expect(authFake.calls).toEqual([{ op: 'clearProviderState' }]);
+  });
+
+  it('every way a session ends forgets the restore key', async () => {
+    const phone = await load('native');
+    for (const reason of [
+      'logout',
+      'logout_all',
+      'unauthorized',
+      'account_deleted',
+      'account_minor',
+    ] as const) {
+      restoreKeyFake.reset();
+      await phone.session.endLocal(reason);
+      expect(restoreKeyFake.calls, reason).toEqual([{ op: 'clear' }]);
+    }
   });
 
   it('endLocal survives a failing forget', async () => {

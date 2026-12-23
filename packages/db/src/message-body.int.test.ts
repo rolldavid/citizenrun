@@ -22,8 +22,11 @@ import {
   selectMessagesByIds,
   selectPurgeableRemovedMessages,
   selectPushPreview,
+  selectReportedMessages,
   selectThreadPage,
+  trimHeldConversations,
 } from './message-body.ts';
+import { users } from './schema/accounts.ts';
 import { reports } from './schema/moderation.ts';
 import {
   getTestDb,
@@ -947,6 +950,59 @@ describe('L-message-body: export and retention', () => {
       },
     ]);
     expect(JSON.stringify(result)).not.toContain('messages/');
+
+    // A conversation goes for both when either account is being deleted, whatever a report keeps.
+    await db().update(users).set({ status: 'deleting' }).where(eq(users.id, friend.id));
+    expect(await selectExportMessages(db(), owner.id)).toEqual([]);
+  });
+
+  it('selectReportedMessages names the reported message and the captured photos', async () => {
+    const c = await conversation();
+    const at = (minutes: number) => ({ conversationId: c.id, createdAt: ago(minutes * MINUTE_MS) });
+    await insertMessage(db(), { ...at(50), senderId: c.userA });
+    const captured = await insertMessage(db(), { ...at(40), senderId: c.userB, photo: true });
+    const reported = await insertMessage(db(), { ...at(30), senderId: c.userA });
+    const later = await insertMessage(db(), { ...at(5), senderId: c.userA, photo: true });
+    const file = async (reporterId: string, targetType: 'message' | 'conversation') => {
+      const report = await insertReport(db(), { reporterId, targetType, targetId: reported.id });
+      await tx((t) =>
+        attachReportContext(t, {
+          reportId: report.id,
+          reporterId,
+          conversationId: c.id,
+          anchorMessageId: reported.id,
+          kind: targetType,
+        }),
+      );
+      return report.id;
+    };
+    const reportId = await file(c.userB, 'conversation');
+    const found = await selectReportedMessages(db(), c.userA);
+    // A conversation report captures nothing after its message, so the later photo is not kept.
+    expect(found.map((row) => [row.reportId, row.id, row.reported])).toEqual([
+      [reportId, captured.id, false],
+      [reportId, reported.id, true],
+    ]);
+    expect(found[0]?.objectKeys).toHaveLength(2);
+    expect(found[1]?.objectKeys).toEqual([]);
+    expect(JSON.stringify(found)).not.toContain('Fixture');
+    // It is about the member who did not file it.
+    expect(await selectReportedMessages(db(), c.userB)).toEqual([]);
+
+    const messageIds = found.map((row) => row.id);
+    await tx((t) => trimHeldConversations(t, { conversationIds: [c.id], messageIds }));
+    expect(await stored(later.id)).toBeUndefined();
+    expect((await stored(reported.id))?.body).toBe(reported.body);
+    expect(await conversationRow(c.id)).toEqual({
+      last_message_id: null,
+      last_message_at: null,
+      last_sender_id: null,
+      last_preview: null,
+    });
+
+    // Decided, it keeps nothing.
+    await db().update(reports).set({ status: 'actioned' }).where(eq(reports.id, reportId));
+    expect(await selectReportedMessages(db(), c.userA)).toEqual([]);
   });
 
   it('selectPurgeableRemovedMessages applies the 14-day cut and the report window', async () => {

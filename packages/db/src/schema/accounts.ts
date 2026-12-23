@@ -36,6 +36,7 @@ export const users = pgTable(
     status: text('status').notNull().default('active'),
     suspendedAt: timestamp('suspended_at', { withTimezone: true, mode: 'date' }),
     suspendedReason: text('suspended_reason'),
+    under13: boolean('under_13').notNull().default(false),
     deletionRequestedAt: timestamp('deletion_requested_at', { withTimezone: true, mode: 'date' }),
     ageMethod: text('age_method'),
     ageResult: text('age_result'),
@@ -204,6 +205,31 @@ export const sessions = pgTable(
 
 export type SessionRow = typeof sessions.$inferSelect;
 export type NewSessionRow = typeof sessions.$inferInsert;
+
+/**
+ * The public key of an Android restore key, one per session: it signs the same user in again on a new
+ * phone and ends with its session (T-restore_credentials, D-1078). The user comes from the session.
+ */
+export const restoreCredentials = pgTable(
+  'restore_credentials',
+  {
+    credentialId: text('credential_id').primaryKey(),
+    sessionId: uuid('session_id').notNull(),
+    publicKey: bytea('public_key').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('restore_credentials_session_id_key').on(table.sessionId),
+    foreignKey({
+      name: 'restore_credentials_session_id_fkey',
+      columns: [table.sessionId],
+      foreignColumns: [sessions.id],
+    }).onDelete('cascade'),
+  ],
+);
+
+export type RestoreCredentialRow = typeof restoreCredentials.$inferSelect;
+export type NewRestoreCredentialRow = typeof restoreCredentials.$inferInsert;
 
 /** Single-use sign-in secrets every API replica agrees on (T-auth_challenges). */
 export const authChallenges = pgTable(

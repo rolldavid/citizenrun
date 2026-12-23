@@ -167,12 +167,13 @@ describe('North Dakota courts family rules', () => {
       expect(petition?.whereToFile?.value).toBe('Secretary of State');
       // 16.1-11-06(1)(b)(3)(c): "at least three hundred signatures" for a no-party office.
       expect(petition?.signatures?.value).toEqual({ kind: 'fixed', count: 300 });
-      expect(petition?.fee).toBeNull();
+      expect(petition?.fee?.value).toEqual({ kind: 'none' });
       expect([writeIn?.closesOn.value, writeIn?.closesTime?.value]).toEqual([
         '2026-05-19',
         '16:00',
       ]);
       expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
+      expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
     }
     // 2030: the primary on June 11; its sixty-fourth day before is Monday, April 8; January 1 is a
     // Tuesday and New Year's Day, so filing opens on Wednesday, January 2; the write-in

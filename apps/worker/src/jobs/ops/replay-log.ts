@@ -36,7 +36,9 @@ function targetTypeOf(kind: ReplayKind): ModerationReplayEntry['targetType'] {
  * J-replay.log: `at` is the `created_at` of the payload's admin action (a missing row is a
  * permanent failure), or the job's creation time for an automatic change; the entry is written at
  * `replay/moderation/<UTC date of at>/<job id>.json`, so a retry writes the same key and bytes.
- * Logs the kind only; the entry is never logged or presigned.
+ * A suspension for an under-13 finding says so, from the admin action or the payload, so a restore
+ * deletes the account by the same rule (D-492). Logs the kind only; the entry is never logged or
+ * presigned.
  */
 export const replayLogJob: JobDefinition<'replay.log'> = {
   name: 'replay.log',
@@ -44,15 +46,17 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
   work: QUEUE_OPTIONS['replay.log'].work,
   async handle(payload, ctx) {
     let at = ctx.job.createdOn;
+    let under13 = payload.under13 === true;
     if (payload.adminActionId !== null) {
       const [action] = await ctx.db
-        .select({ createdAt: adminActions.createdAt })
+        .select({ createdAt: adminActions.createdAt, target: adminActions.target })
         .from(adminActions)
         .where(eq(adminActions.id, payload.adminActionId));
       if (action === undefined) {
         throw new PermanentJobError('The admin action of the entry does not exist.');
       }
       at = action.createdAt;
+      under13 = action.target?.['under_13'] === true;
     }
     const targetType = targetTypeOf(payload.kind);
     const user = targetType === 'user';
@@ -64,6 +68,7 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       userHash: user ? keyedHash(ctx.keys, { kind: 'user', userId: payload.targetId }) : null,
       reason: payload.kind === 'user_suspended' ? payload.reason : null,
       at: at.toISOString(),
+      ...(payload.kind === 'user_suspended' && under13 ? { under13 } : {}),
     };
     await writeReplayEntry(ctx.storage.backups, 'replay/moderation', ctx.job.id, entry);
     ctx.log.info('replay.logged', { kind: payload.kind });

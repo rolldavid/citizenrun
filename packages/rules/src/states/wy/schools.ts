@@ -280,8 +280,14 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     track: 'party_primary',
     opensOn: computed(firstDay(daysBefore(primary, OPENS_DAYS), ctx.holidays), WINDOW),
     closesOn: computed(lastDay(daysBefore(primary, CLOSES_DAYS), ctx.holidays), WINDOW),
-    // 22-5-209 states no hour; the Secretary of State's calendars print "5:00 PM" (LR-2).
-    closesTime: null,
+    closesTime: computed(
+      '17:00',
+      cite(
+        'Wyoming Secretary of State, 2025-2026 Election Calendar (W.S. 22-5-209)',
+        'Thu May 14, 2026 Candidate Filing - Primary Election (Begins; ends at 5:00 PM, Fri, May 29) Candidate Filing - Applications for nomination for primary election. W.S. 22-5-209',
+        'https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf',
+      ),
+    ),
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: STATEWIDE_FEE_CENTS }, STATEWIDE_FEE),

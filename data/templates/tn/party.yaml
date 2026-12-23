@@ -51,7 +51,17 @@ party_committee:
         source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
         quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
         citation: 'Tenn. Code Ann. 2-13-103'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
+          quote: 'Each political party shall have a state executive committee which shall be the state primary board for the party. The state primary board shall perform the duties and exercise the powers required by this title for its party.'
+          citation: 'Tenn. Code Ann. § 2-13-102(a)'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
+          quote: "If the office is to be filled by the voters of the entire state, the party's state executive committee shall determine the method of nomination."
+          citation: 'Tenn. Code Ann. § 2-13-204(b)(1)'
       pay: null
       pay_range: null
       benefits: null
@@ -101,7 +111,17 @@ party_committee:
         source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
         quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
         citation: 'Tenn. Code Ann. 2-13-103'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
+          quote: 'Each political party shall have a state executive committee which shall be the state primary board for the party. The state primary board shall perform the duties and exercise the powers required by this title for its party.'
+          citation: 'Tenn. Code Ann. § 2-13-102(a)'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
+          quote: "If the office is to be filled by the voters of the entire state, the party's state executive committee shall determine the method of nomination."
+          citation: 'Tenn. Code Ann. § 2-13-204(b)(1)'
       pay: null
       pay_range: null
       benefits: null

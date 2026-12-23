@@ -25,12 +25,28 @@ describe('CMS family detection and root-cause failure counters', () => {
       'CivicPlus',
     ],
     [
+      'CivicPlus DID+EID directory link and fr-view',
+      {
+        url: 'https://www.fixturecity.example.gov/council',
+        html: '<div class="fr-view"><a href="/Directory.aspx?DID=4&amp;EID=12">Member</a></div>',
+      },
+      'CivicPlus',
+    ],
+    [
       'Revize footer credit',
       {
         url: 'https://www.fixturecity.example.gov/council',
         html: '<footer>Website by Revize</footer>',
       },
       'Revize',
+    ],
+    [
+      'Granicus OpenCities HTML marker',
+      {
+        url: 'https://www.fixturecity.example.gov/council',
+        html: '<div class="oc-list"><div class="oc-list-item">Council</div></div>',
+      },
+      'Granicus',
     ],
     [
       'Granicus Legistar host',

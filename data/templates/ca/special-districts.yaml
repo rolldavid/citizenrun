@@ -998,7 +998,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1192'
+            quote: 'Every district may: (a) Cause to be levied and collected in any year a special tax not to exceed three-tenths of one cent ($0.003) on the one dollar ($1) of assessed valuation of all the taxable property in the district'
+            citation: 'Cal. Mil. & Vet. Code § 1192(a)'
         pay:
           kind: none
           amount_cents: 0

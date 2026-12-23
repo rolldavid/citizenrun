@@ -943,6 +943,19 @@ describe('California statutory filing fees and district withdrawals', () => {
       );
       expect(superiorMain.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
       expect(superiorMain.fee?.citation.citation).toBe('Cal. Elections Code § 8104(b)');
+      expect(superiorMain.signatures?.value).toEqual({ kind: 'range', min: 20, max: 40 });
+
+      const sfSuperior = office({
+        ...superior,
+        templateKey: 'superior-court-san-francisco',
+        jurisdictionKind: 'state',
+      });
+      const sfMain = track(
+        caRules.filingTracks({ office: sfSuperior, contest: PRIMARY_2026 }),
+        'nonpartisan',
+      );
+      expect(sfMain.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+      expect(sfMain.signatures?.value).toEqual({ kind: 'range', min: 20, max: 40 });
 
       const committee = office({
         templateKey: 'county-central-committee',
@@ -981,6 +994,8 @@ describe('California statutory filing fees and district withdrawals', () => {
       );
       expect(supremeTrack.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 2 });
       expect(supremeTrack.fee?.citation.citation).toBe('Cal. Elections Code § 8103(a)(1)');
+      expect(supremeTrack.signatures?.value).toEqual({ kind: 'none' });
+      expect(supremeTrack.signatures?.citation.citation).toBe('Cal. Const. art. VI, § 16(d)(1)');
 
       const appeal = office({
         ...supreme,
@@ -992,6 +1007,7 @@ describe('California statutory filing fees and district withdrawals', () => {
       );
       expect(appealTrack.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
       expect(appealTrack.fee?.citation.citation).toBe('Cal. Elections Code § 8103(a)(2)');
+      expect(appealTrack.signatures?.value).toEqual({ kind: 'none' });
     });
   });
 
@@ -1002,6 +1018,8 @@ describe('California statutory filing fees and district withdrawals', () => {
         'write_in',
       );
       expect(stateWriteIn.fee?.value).toEqual({ kind: 'none' });
+      expect(stateWriteIn.signatures?.value).toEqual({ kind: 'range', min: 40, max: 60 });
+      expect(stateWriteIn.signatures?.citation.citation).toBe('Cal. Elections Code § 8062(a)(2)');
       expect(stateWriteIn.fee?.citation).toMatchObject({
         citation: 'Cal. Elections Code § 8604',
         sourceUrl:

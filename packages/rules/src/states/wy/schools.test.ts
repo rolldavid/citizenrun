@@ -212,8 +212,8 @@ describe('Wyoming school and education family rules', () => {
       application?.track,
       application?.opensOn?.value,
       application?.closesOn.value,
-      application?.closesTime,
-    ]).toEqual(['party_primary', '2026-05-14', '2026-05-29', null]);
+      application?.closesTime?.value,
+    ]).toEqual(['party_primary', '2026-05-14', '2026-05-29', '17:00']);
     expect(application?.fee?.value).toEqual({ kind: 'fixed', cents: 30_000 });
     expect(application?.whereToFile?.value).toBe('the Secretary of State');
     const tracks = rules.filingTracks({ office: superintendent, contest: general('2026-11-03') });
@@ -238,7 +238,12 @@ describe('Wyoming school and education family rules', () => {
         office: office(fixtureCase.office, fixtureCase.id),
         contest: fixtureCase.contest,
       })) {
-        expect(track.closesTime, fixtureCase.id).toBeNull();
+        if (track.track === 'party_primary') {
+          expect(track.closesTime?.value, fixtureCase.id).toBe('17:00');
+          expect(track.closesTime?.citation.quote, fixtureCase.id).toContain('5:00 PM');
+        } else {
+          expect(track.closesTime, fixtureCase.id).toBeNull();
+        }
       }
     }
   });

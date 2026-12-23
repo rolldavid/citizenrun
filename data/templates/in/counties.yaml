@@ -66,7 +66,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/'
             quote: 'The county treasurer, along with the board of county commissioners, makes up the county board of finance, which has the inherent duties to determine the local public depositories for all the public funds of the county, as well as review the overall investment policy.'
             citation: 'IC 5-13-7-1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -115,12 +116,18 @@ government_types:
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
         powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'The executive shall establish and maintain a county courthouse, county jail, and public offices for the county clerk, the county auditor, the county recorder, the county treasurer, the county sheriff, and the county surveyor.'
+            citation: 'IC 36-2-2-24(a)'
           - power: 'public-fund-investment'
             relevance: 2
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/'
             quote: 'The county treasurer, along with the board of county commissioners, makes up the county board of finance, which has the inherent duties to determine the local public depositories for all the public funds of the county, as well as review the overall investment policy.'
             citation: 'IC 5-13-7-1'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -195,7 +202,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/files/Rogers_Appropriations_2018.pdf'
             quote: 'The county fiscal body shall appropriate money to be paid out of the county treasury, and money may be paid out of the treasury only under an appropriation made by the fiscal body, except as otherwise provided by law.'
             citation: 'IC 36-2-5-2(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -269,7 +277,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/files/Rogers_Appropriations_2018.pdf'
             quote: 'The county fiscal body shall appropriate money to be paid out of the county treasury, and money may be paid out of the treasury only under an appropriation made by the fiscal body, except as otherwise provided by law.'
             citation: 'IC 36-2-5-2(b)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -318,17 +327,23 @@ government_types:
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
         powers:
-          - power: 'public-employee-bargaining'
+          - power: 'property-tax-levy'
             relevance: 3
-            source_url: 'https://www.in.gov/sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf'
-            quote: 'IC 36-2-5-3 provides that the county fiscal body shall fix the compensation of officers, deputies and employees, fix the number of officers, deputies and employees, describe and classify positions and services, and adopt schedules of compensation'
-            citation: 'IC 36-2-5-3'
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'The county fiscal body shall fix: (1) the rate of taxation for county purposes; and (2) the rate of taxation for other purposes whenever the rate is not fixed by statute and is required to be uniform throughout the county.'
+            citation: 'IC 36-2-5-2(a)'
           - power: 'police-jail-budget'
             relevance: 2
-            source_url: 'https://www.in.gov/sboa/files/Rogers_Appropriations_2018.pdf'
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
             quote: 'The county fiscal body shall appropriate money to be paid out of the county treasury, and money may be paid out of the treasury only under an appropriation made by the fiscal body, except as otherwise provided by law.'
             citation: 'IC 36-2-5-2(b)'
-        pay: null
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://iga.in.gov/laws/2026/ic/titles/36'
+            quote: 'The county fiscal body shall fix the compensation of officers, deputies, and other employees whose compensation is payable from the county general fund, county highway fund, county health fund, county park and recreation fund, aviation fund, or any other fund from which the county auditor issues warrants for compensation.'
+            citation: 'IC 36-2-5-3(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -404,7 +419,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/auditors'
             quote: 'It is through statute that the county auditor is considered the fiscal officer for many of the duties in the county and works closely with all other departments and county offices.'
             citation: 'Indiana State Board of Accounts, County Auditors (IC 36-2-9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -464,7 +480,8 @@ government_types:
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -529,7 +546,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/'
             quote: 'It is through statute that the county treasurer is considered the custodian of all money belonging to the county and the investing officer of these funds.'
             citation: 'IC 5-13-4-16'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -598,7 +616,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/sheriff'
             quote: "The Sheriff's Department provides peace and court security, jail operations, criminal investigations, apprehension of persons charged with criminal activity, and serves warrants and other court documents."
             citation: 'IC 36-2-13-5'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -658,7 +677,8 @@ government_types:
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -719,7 +739,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/drainage-funds'
             quote: 'The County Surveyor is the technical authority on the construction, reconstruction, and maintenance of all the regulated drains in the county.'
             citation: 'Indiana State Board of Accounts, Public Drainage Funds (IC 36-9-27)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -789,7 +810,8 @@ government_types:
             source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
             quote: 'The circuit court clerk is required to appoint whomever the county chairperson nominates.'
             citation: 'IC 3-6-5-5'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -845,7 +867,8 @@ government_types:
             source_url: 'https://www.in.gov/dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf'
             quote: 'The county assessor shall perform the functions assigned by statute to the county assessor, including the following: 1) Countywide equalization.'
             citation: 'IC 36-2-15-5(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1051,7 +1074,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/auditors'
             quote: 'It is through statute that the county auditor is considered the fiscal officer for many of the duties in the county and works closely with all other departments and county offices.'
             citation: 'Indiana State Board of Accounts, County Auditors (IC 36-2-9)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1114,7 +1138,8 @@ government_types:
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1182,7 +1207,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/'
             quote: 'It is through statute that the county treasurer is considered the custodian of all money belonging to the county and the investing officer of these funds.'
             citation: 'IC 5-13-4-16'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1254,7 +1280,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/sheriff'
             quote: "The Sheriff's Department provides peace and court security, jail operations, criminal investigations, apprehension of persons charged with criminal activity, and serves warrants and other court documents."
             citation: 'IC 36-2-13-5'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1317,7 +1344,8 @@ government_types:
           quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
           citation: 'IC 3-8-2-6'
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1381,7 +1409,8 @@ government_types:
             source_url: 'https://www.in.gov/sboa/political-subdivisions/counties/drainage-funds'
             quote: 'The County Surveyor is the technical authority on the construction, reconstruction, and maintenance of all the regulated drains in the county.'
             citation: 'Indiana State Board of Accounts, Public Drainage Funds (IC 36-9-27)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1454,7 +1483,8 @@ government_types:
             source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
             quote: 'The circuit court clerk is required to appoint whomever the county chairperson nominates.'
             citation: 'IC 3-6-5-5'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1513,7 +1543,8 @@ government_types:
             source_url: 'https://www.in.gov/dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf'
             quote: 'The county assessor shall perform the functions assigned by statute to the county assessor, including the following: 1) Countywide equalization.'
             citation: 'IC 36-2-15-5(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

@@ -172,7 +172,7 @@ describe('WY counties part', () => {
       // (22-5-206(b)) with the $100 fee of 22-5-208(a)(i).
       const party = trackOf(SHERIFF, primary('2026-08-18', 'republican'), 'party_primary');
       expect([party.opensOn?.value, party.closesOn.value]).toEqual(['2026-05-14', '2026-05-29']);
-      expect(party.closesTime).toBeNull();
+      expect(party.closesTime?.value).toBe('17:00');
       expect(party.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
       expect(party.fee?.citation.citation).toBe('W.S. 22-5-208(a)(i)');
       expect(party.whereToFile?.value).toBe('the county clerk');
@@ -250,7 +250,12 @@ describe('WY counties part', () => {
   it('no closing hour without a source', () => {
     for (const fixtureCase of WY_COUNTIES_FIXTURES.flatMap((fixture) => fixture.cases)) {
       for (const track of tracksOf(fixtureCase.office, fixtureCase.contest)) {
-        expect(track.closesTime, fixtureCase.id).toBeNull();
+        if (track.track === 'party_primary') {
+          expect(track.closesTime?.value, fixtureCase.id).toBe('17:00');
+          expect(track.closesTime?.citation.quote, fixtureCase.id).toContain('5:00 PM');
+        } else {
+          expect(track.closesTime, fixtureCase.id).toBeNull();
+        }
       }
     }
   });

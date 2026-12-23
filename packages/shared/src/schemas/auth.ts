@@ -175,6 +175,52 @@ export const SignInWithGoogleBodySchema = z
 
 export type SignInWithGoogleBody = z.infer<typeof SignInWithGoogleBodySchema>;
 
+// WebAuthn's binary members, as Android writes them: unpadded base64url with a bound on each.
+const base64Url = (max: number) =>
+  z
+    .string()
+    .min(1)
+    .max(max)
+    .regex(/^[A-Za-z0-9_-]+$/);
+
+// A credential id is at most 1,023 bytes.
+const CREDENTIAL_ID_MAX = 1364;
+
+/** The body of `POST /v1/auth/restore-key` (E-AUTH-12): the nonce the key was made over and the new key. */
+export const CreateRestoreKeyBodySchema = z
+  .object({
+    nonce: z.string().regex(TOKEN_PATTERN),
+    credential: z.object({
+      id: base64Url(CREDENTIAL_ID_MAX),
+      type: z.literal('public-key'),
+      response: z.object({
+        clientDataJSON: base64Url(4096),
+        attestationObject: base64Url(16_384),
+      }),
+    }),
+  })
+  .meta({ id: 'CreateRestoreKeyBody' });
+
+export type CreateRestoreKeyBody = z.infer<typeof CreateRestoreKeyBodySchema>;
+
+/** The body of `POST /v1/auth/restore` (E-AUTH-13): the nonce that was signed and the key's signature. */
+export const RestoreSessionBodySchema = z
+  .object({
+    nonce: z.string().regex(TOKEN_PATTERN),
+    credential: z.object({
+      id: base64Url(CREDENTIAL_ID_MAX),
+      type: z.literal('public-key'),
+      response: z.object({
+        clientDataJSON: base64Url(4096),
+        authenticatorData: base64Url(4096),
+        signature: base64Url(1024),
+      }),
+    }),
+  })
+  .meta({ id: 'RestoreSessionBody' });
+
+export type RestoreSessionBody = z.infer<typeof RestoreSessionBodySchema>;
+
 /** The body of `POST /v1/auth/logout` (E-AUTH-09): this device's Expo push token, when it has one. */
 export const LogoutBodySchema = z
   .object({ pushToken: z.string().min(1).max(256).optional() })

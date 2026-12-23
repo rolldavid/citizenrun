@@ -14,6 +14,11 @@ on:
         description: States to rebuild (comma list, or all). A full publication also includes stale calendars.
         type: string
         default: all
+      promote_all:
+        description: Put the geometry bundle and every listed asset in the artifact (the first promotion)
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -221,6 +226,8 @@ jobs:
       PIPELINE_HOST_DAILY_CAP: '0'
       # The nationwide full bundle needs more heap than Node's default; the hosted runner has 16 GB.
       NODE_OPTIONS: --max-old-space-size=12288
+    outputs:
+      version: ${{ steps.artifact.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -231,7 +238,53 @@ jobs:
           KIND: ${{ inputs.kind || 'full' }}
           STATES: ${{ needs.plan.outputs.states || inputs.states || 'all' }}
           STAGES_RAN: ${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}
-        run: pnpm run pipeline bundle --kind "$KIND" --state "$STATES" $STAGES_RAN
+          PROMOTE_ALL: ${{ inputs.promote_all }}
+        run: |
+          args=(--kind "$KIND" --state "$STATES" --artifact-dir "$RUNNER_TEMP/bundle-artifact")
+          if [ "$PROMOTE_ALL" = 'true' ]; then args+=(--artifact-all); fi
+          pnpm run pipeline bundle "${args[@]}" $STAGES_RAN
+      # Empty when the run published no full bundle: nothing is then uploaded or promoted.
+      - id: artifact
+        run: |
+          f="$RUNNER_TEMP/bundle-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version' "$f")" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.artifact.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bundle-${{ steps.artifact.outputs.version }}
+          path: ${{ runner.temp }}/bundle-artifact
+          retention-days: 1
+          if-no-files-found: error
+
+  # Copies the bundle this run published to production's bucket (PIPE-promote), open data only.
+  promote:
+    needs: [bundle]
+    # A skipped pay repair or stage job must not skip the promotion; a bundle job that did not
+    # succeed must.
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && needs.bundle.result == 'success' && needs.bundle.outputs.version != '' }}
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 120
+    env:
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: bundle-${{ needs.bundle.outputs.version }}
+          path: ${{ runner.temp }}/promote
+      - run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/promote"
+        env:
+          VERSION: ${{ needs.bundle.outputs.version }}
+          DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+          DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+          DATA_REGION: ${{ vars.DATA_REGION }}
+          DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+          DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+          PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
 
   freshness:
     # The day's freshness report to the home (PIPE-freshness); report only, so it never blocks a bundle.

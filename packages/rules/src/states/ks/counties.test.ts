@@ -193,7 +193,7 @@ describe('Kansas counties family rules', () => {
     ]);
     // 4% of the voters, at least 25 and at most 5,000: no SignatureRule expresses it.
     expect(track.signatures).toBeNull();
-    expect(track.fee).toBeNull();
+    expect(track.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('write-in affidavits are due at noon on the fourth Monday before each election', () => {
@@ -206,6 +206,7 @@ describe('Kansas counties family rules', () => {
       ['2024-10-14', '12:00'],
     );
     expect(general('2026-11-03').closesOn.value).toBe('2026-10-12');
+    expect(general('2026-11-03').fee?.value).toEqual({ kind: 'none' });
     expect(trackOf(clerk, PRIMARY_2026, 'write_in').closesOn.value).toBe('2026-07-13');
     expect(general('2026-11-03').closesOn.citation.citation).toBe('K.S.A. 25-305(h)');
   });

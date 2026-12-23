@@ -28,7 +28,7 @@ import type { WorkedExamples } from '../funding/testing/worked-examples.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { resetRecordContextCache } from './context.ts';
+import { resetRecordContextCache, resolveRecordContext } from './context.ts';
 import { createSupportItemRequest, createSupportMoneyRequest } from './support-report.ts';
 import { insertRecordFixture, turnRecordSwitches } from './testing/record-fixture.ts';
 import type { RecordFixture } from './testing/record-fixture.ts';
@@ -208,10 +208,12 @@ describe('TEST-record-disputes', () => {
       committeeFecId: null,
     })}`;
     const now = app.deps.clock.now();
+    const recordCtx = await resolveRecordContext(app.deps, now);
     const result = await app.deps.db.transaction((tx) =>
       createSupportMoneyRequest(
         tx,
         app.deps,
+        recordCtx,
         {
           fullName: 'Fixture Requester',
           contact: 'requester@example.test',
@@ -465,10 +467,12 @@ describe('TEST-record-disputes, the Record', () => {
       issueId: f.issueId,
     })}`;
     const now = app.deps.clock.now();
+    const recordCtx = await resolveRecordContext(app.deps, now);
     const result = await app.deps.db.transaction((tx) =>
       createSupportItemRequest(
         tx,
         app.deps,
+        recordCtx,
         {
           kind: 'record',
           fullName: 'Fixture Requester',

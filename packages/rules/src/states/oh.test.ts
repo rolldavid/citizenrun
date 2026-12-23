@@ -509,7 +509,8 @@ describe('Ohio municipal council party petitions', () => {
             },
           },
         });
-        expect(tracks['write_in']?.signatures).toBeNull();
+        expect(tracks['write_in']?.signatures?.value).toEqual({ kind: 'none' });
+        expect(tracks['write_in']?.signatures?.citation.citation).toBe('R.C. 3513.041');
       }
     }
     expect(primary(ward, 'republican', '2025-05-06')['party_primary']?.signatures).toMatchObject({
@@ -633,7 +634,7 @@ describe('Ohio rules beyond the fixtures', () => {
             quote: 'Filing Fee Same fee as any other candidate for that office (R.C. 3513.10).',
           },
         },
-        signatures: null,
+        signatures: { value: { kind: 'none' }, citation: { citation: 'R.C. 3513.041' } },
         petitionDue: null,
         closesOn: { value: '2027-08-23' },
       });
@@ -1006,7 +1007,10 @@ describe('Ohio rules beyond the fixtures', () => {
         expect(result['write_in']?.fee?.citation.quote).toContain(
           'member of the county central committee',
         );
-        expect(result['write_in']).toMatchObject({ signatures: null, petitionDue: null });
+        expect(result['write_in']).toMatchObject({
+          signatures: { value: { kind: 'none' }, citation: { citation: 'R.C. 3513.041' } },
+          petitionDue: null,
+        });
       }
     }
     const franklin = {

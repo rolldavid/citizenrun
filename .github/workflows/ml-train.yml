@@ -89,6 +89,9 @@ jobs:
       - name: Train filing_matcher
         working-directory: ml
         run: uv run --locked python -m citizenrun_ml.train_matcher --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train search_rerank
+        working-directory: ml
+        run: uv run --locked python -m citizenrun_ml.train_search --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Upload
         working-directory: ml
         run: uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
@@ -134,6 +137,8 @@ jobs:
         run: uv run --locked python -m citizenrun_ml.train_ease --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Train filing_matcher
         run: uv run --locked python -m citizenrun_ml.train_matcher --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
+      - name: Train search_rerank
+        run: uv run --locked python -m citizenrun_ml.train_search --export out/export --out out/models --version "$ML_VERSION" --git-sha "$GITHUB_SHA" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Upload
         run: uv run --locked python -m citizenrun_ml.upload --models out/models --log "$RUNNER_TEMP/train.log" 2>&1 | tee -a "$RUNNER_TEMP/train.log"
       - name: Refuse logs that contain training rows

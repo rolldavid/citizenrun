@@ -141,8 +141,8 @@ function nonpartisanTrack(year: number, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, PETITION),
     petitionOpens: computed(januaryFirst, CIRCULATION),
     petitionDue: due,
-    // No section read sets a filing fee for a county office.
-    fee: null,
+    // Petition-only filing; no filing fee is required under N.D.C.C. § 16.1-11-11.
+    fee: computed({ kind: 'none' }, PETITION),
     // 16.1-11-11(2) asks two percent of the office's last general-election vote but no more than
     // three hundred signers, which no SignatureRule expresses: not known yet (00 section 4.5).
     signatures: null,

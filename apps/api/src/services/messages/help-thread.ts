@@ -1,5 +1,5 @@
 import { emitEvent, insertMessage, users } from '@citizenrun/db';
-import type { FlagReader, Tx } from '@citizenrun/db';
+import type { FlagsAhead, Tx } from '@citizenrun/db';
 import { LIMITS, createI18n, decideStart, isNewAccount, newId } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { canStartConversation } from './lookup.ts';
@@ -110,7 +110,7 @@ async function onExistingPair(
 export async function openHelpThread(
   tx: Tx,
   input: { offererId: string; candidateId: string; now: Date },
-  ctx: { flags: FlagReader },
+  ctx: { flags: FlagsAhead },
 ): Promise<{ conversationId: string | null }> {
   const { offererId, candidateId, now } = input;
   // 1. The kill switch.

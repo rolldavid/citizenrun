@@ -2412,7 +2412,12 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-13.htm'
+        quote: 'The probate court of the city and county of Denver has original and exclusive jurisdiction in said city and county of: (a) The administration, settlement, and distribution of estates of decedents, wards, and absentees;'
+        citation: 'C.R.S. § 13-9-103(1)(a)'
     pay:
       kind: salary
       amount_cents: 20376800
@@ -2590,7 +2595,8 @@ statewide:
         source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
         quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
         citation: 'C.R.S. 13-6-104(2)'
-    pay: null
+    pay:
+      local: true
     pay_range: null
     benefits: null
     eligibility:

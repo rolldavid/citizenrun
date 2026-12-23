@@ -527,6 +527,18 @@ const CONSTITUTIONAL_KEYS = new Map([
   ['county-row-other', 'clerk-of-circuit-court'],
 ]);
 
+const PRIMARY_FEE_TWO_PERCENT = chapterFive(
+  523,
+  '',
+  "Every candidate for nomination for any office at any primary shall, before he files his declaration of candidacy, pay a fee equal to two percent of one year's minimum salary attached to the office for which he is candidate in effect in the year in which he files.",
+);
+const NO_NONPRIMARY_FEE = cite(
+  'Virginia Department of Elections, Local Office Candidate Bulletin (Va. Code §§ 24.2-523, 24.2-524)',
+  LOCAL_2026,
+  '3a, b Submit the primary filing fee and receipt. Non-primary party and independent candidates are not required to file.',
+  '2026-01-01',
+);
+
 // 2026 Special Session I, HB 30 (Chapter 1), Item 1. The minimum in
 // the filing year excludes the Speaker's salary and the January 2028 raise.
 // https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/1/
@@ -656,9 +668,17 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
       'For a candidate for membership on the governing body or elected school board of any county or city, 125 signatures; or if from an election district not at large containing 1,000 or fewer registered voters, 50 signatures',
     );
 
+  const fee: TrackOut['fee'] = !primary
+    ? computed({ kind: 'none' }, NO_NONPRIMARY_FEE)
+    : statewide || congress
+      ? computed({ kind: 'percent_of_annual_pay', percent: 2 }, PRIMARY_FEE_TWO_PERCENT)
+      : assembly && year === 2027
+        ? assemblyPrimaryFee2027(office)
+        : track.fee;
+
   return {
     ...track,
-    fee: primary && assembly && year === 2027 ? assemblyPrimaryFee2027(office) : track.fee,
+    fee,
     whereToFile,
     signatures,
     // These clauses date signatures, never the independent filing opening.

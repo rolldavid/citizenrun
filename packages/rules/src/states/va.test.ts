@@ -826,7 +826,7 @@ describe('VA regular filings from 2027', () => {
         expect(filings({ ...ref, payAnnualCents: amount }, primary).fee).toBeNull();
       expect(filings({ ...ref, partisan: null }, primary).fee).toBeNull();
       expect(filings({ ...ref, templateKey: 'other' }, primary).fee).toBeNull();
-      expect(filings(ref, general).fee).toBeNull();
+      expect(filings(ref, general).fee?.value).toEqual({ kind: 'none' });
       expect(filings(ref, { ...primary, date: '2027-06-16' }).fee).toBeNull();
       expect(filings(ref, { ...primary, date: '2031-06-17' }).fee).toBeNull();
     },
@@ -839,9 +839,13 @@ describe('VA regular filings from 2027', () => {
       'Va. Code § 24.2-505(A)',
     );
     expect(filings(us, next).signatures?.value).toEqual({ kind: 'fixed', count: 1000 });
+    expect(filings(us, next).fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 2 });
+    expect(filings(us, next).fee?.citation.citation).toBe('Va. Code § 24.2-523');
+    expect(filings(us, { ...general, date: '2028-11-07' }).fee?.value).toEqual({ kind: 'none' });
     const senator = filings({ ...us, officeTypeId: 'us-senate' }, next);
     expect(senator.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(C)');
     expect(senator.signatures).toBeNull();
+    expect(senator.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 2 });
     const lg = {
       jurisdictionKind: 'state',
       officeTypeId: 'statewide-executive-other',

@@ -503,8 +503,22 @@ describe('Nebraska statute pass, county', () => {
         '(3) To countersign all warrants issued by the board and signed by its chairperson;',
       ],
     ]);
-    // A county row office of no core type has no defaults and no statute powers.
-    expect(powersOf(DOUGLAS_COUNTY, 'Douglas County Register of Deeds')).toEqual([]);
+    // The register of deeds is a county row office with no national defaults; it carries its cited
+    // deed-tax collection and plat-recording powers.
+    expect(powersOf(DOUGLAS_COUNTY, 'Douglas County Register of Deeds')).toEqual([
+      [
+        'property-tax-levy',
+        1,
+        `${STATUTE}76-903`,
+        'When any deed subject to the tax imposed by section 76-901 is offered for recordation, the register of deeds shall ascertain and compute the amount of the tax due thereon and shall collect such amount as a prerequisite to acceptance of the deed for recordation.',
+      ],
+      [
+        'zoning-land-use',
+        1,
+        `${STATUTE}23-1506`,
+        'Plats and subdivisions are not authorized to be recorded if such plat or subdivision has not been approved by the city council, the village board of trustees, the agent of a city of the first or second class or of a village designated pursuant to section 19-916, or the governing body of the county, whichever is appropriate.',
+      ],
+    ]);
     // The statute list replaces the defaults: the board's tax-abatement and local wage defaults,
     // which no section read grants, are not carried, and every row it gives is quoted.
     const board = powersOf(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1');

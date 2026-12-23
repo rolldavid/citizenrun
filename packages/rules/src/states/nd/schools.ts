@@ -220,8 +220,8 @@ function petitionTrack(year: number, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, NO_PARTY_PETITION),
     petitionOpens: computed(januaryFirst, CIRCULATION),
     petitionDue: due,
-    // No section read sets a filing fee for a state office.
-    fee: null,
+    // Petition-only filing; no filing fee is required under N.D.C.C. § 16.1-11-06.
+    fee: computed({ kind: 'none' }, NO_PARTY_PETITION),
     signatures: computed({ kind: 'fixed', count: NO_PARTY_SIGNATURES }, NO_PARTY_SIGNERS),
     alternatives: [],
     whereToFile: computed('Secretary of State', NO_PARTY_PETITION),
@@ -241,7 +241,7 @@ function writeInTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, STATEWIDE_WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, STATEWIDE_WRITE_IN),
     signatures: computed({ kind: 'none' }, STATEWIDE_WRITE_IN),
     alternatives: [],
     whereToFile: computed('Secretary of State', STATEWIDE_WRITE_IN),
@@ -265,8 +265,8 @@ function boardTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, BOARD_DEADLINE),
     petitionOpens: null,
     petitionDue: null,
-    // No section read sets a filing fee for a school board candidate.
-    fee: null,
+    // Statement-only filing; no filing fee is required under N.D.C.C. § 15.1-09-08.
+    fee: computed({ kind: 'none' }, BOARD_STATEMENT),
     // A signed statement, not a petition.
     signatures: computed({ kind: 'none' }, BOARD_STATEMENT),
     alternatives: [],

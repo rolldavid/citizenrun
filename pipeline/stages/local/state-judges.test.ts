@@ -224,7 +224,7 @@ describe('stateJudgeSeats', () => {
     expect(stale).toEqual([]);
   });
 
-  it('propagates termEnd and termEndProof when a judicial roster prints expiration dates', () => {
+  it('propagates only strict ISO termEnd dates and drops partial, malformed, or expired dates safely', () => {
     const wy = makeOffice(
       'wy-dist-1',
       'Judge of the District Court, First Judicial District',
@@ -255,6 +255,50 @@ describe('stateJudgeSeats', () => {
             quote:
               'First Judicial District Court | Honorable Riley Bennett | Term Expires: January 2029',
           }),
+          holderRow({
+            directory: WY_JUDGES.key,
+            unit_name: 'Wyoming',
+            unit_kind: null,
+            office_title: 'Judge of the District Court, First Judicial District',
+            name: 'Morgan Patel',
+            first: 'Morgan',
+            last: 'Patel',
+            seat: null,
+            term_end: '2029-01-04',
+            source_url:
+              'https://www.wyocourts.gov/court/district-court-1st-judicial-district-laramie-county/',
+            quote:
+              'First Judicial District Court | Honorable Morgan Patel | Term Expires: January 4, 2029',
+          }),
+          holderRow({
+            directory: WY_JUDGES.key,
+            unit_name: 'Wyoming',
+            unit_kind: null,
+            office_title: 'Judge of the District Court, First Judicial District',
+            name: 'Taylor Nguyen',
+            first: 'Taylor',
+            last: 'Nguyen',
+            seat: null,
+            term_end: '2028',
+            source_url:
+              'https://www.wyocourts.gov/court/district-court-1st-judicial-district-laramie-county/',
+            quote: 'First Judicial District Court | Honorable Taylor Nguyen | Term Expires: 2028',
+          }),
+          holderRow({
+            directory: WY_JUDGES.key,
+            unit_name: 'Wyoming',
+            unit_kind: null,
+            office_title: 'Judge of the District Court, First Judicial District',
+            name: 'Jordan Expired',
+            first: 'Jordan',
+            last: 'Expired',
+            seat: null,
+            term_end: '2025-12',
+            source_url:
+              'https://www.wyocourts.gov/court/district-court-1st-judicial-district-laramie-county/',
+            quote:
+              'First Judicial District Court | Honorable Jordan Expired | Term Expires: December 2025',
+          }),
         ],
       },
     };
@@ -266,10 +310,16 @@ describe('stateJudgeSeats', () => {
       records: new Map([[wy.record.slug, wy.record]]),
       blocked: new Set(),
     });
-    expect(placed).toHaveLength(1);
-    expect(placed[0]?.termEnd).toBe('2029-01');
-    expect(placed[0]?.termEndProof?.source_url).toBe(
+    expect(placed).toHaveLength(3);
+    const byName = new Map(placed.map((h) => [h.name, h]));
+    expect(byName.get('Riley Bennett')?.termEnd).toBeNull();
+    expect(byName.get('Riley Bennett')?.termEndProof).toBeNull();
+    expect(byName.get('Taylor Nguyen')?.termEnd).toBeNull();
+    expect(byName.get('Taylor Nguyen')?.termEndProof).toBeNull();
+    expect(byName.get('Morgan Patel')?.termEnd).toBe('2029-01-04');
+    expect(byName.get('Morgan Patel')?.termEndProof?.source_url).toBe(
       'https://www.wyocourts.gov/court/district-court-1st-judicial-district-laramie-county/',
     );
+    expect(byName.has('Jordan Expired')).toBe(false);
   });
 });

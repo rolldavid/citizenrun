@@ -69,7 +69,9 @@ describe('ia-clarity-results', () => {
       severalPerDate: false,
     });
     const { ctx, fetcher } = tableContext({});
-    expect(await CLARITY_SOURCE.listDates(ctx)).toEqual(expect.arrayContaining(['2024-11-05']));
+    expect(await CLARITY_SOURCE.listDates(ctx)).toEqual(
+      expect.arrayContaining(['2024-11-05', '2026-11-03', '2026-12-15']),
+    );
     expect(fetcher.calls).toEqual([]);
     const entry = (await loadSources()).find((s) => s.id === 'ia-clarity-results');
     expect(entry).toMatchObject({ state: 'IA', results_host: true });
@@ -81,7 +83,8 @@ describe('ia-clarity-results', () => {
     if (first === undefined) throw new Error('expected at least one IA Clarity election');
     const override: ClarityElection = { ...first, found_on_read: '2026-12-22' };
     const merged = await iaClarityElections(() => Promise.resolve([override]));
-    expect(merged).toEqual([override]);
+    expect(merged[0]).toEqual(override);
+    expect(merged).toHaveLength(IA_CLARITY_ELECTIONS.length);
   });
 
   it('fetches current_ver.txt and detailxml.zip and parses statewide Clarity detail XML', async () => {
@@ -123,6 +126,61 @@ describe('ia-clarity-results', () => {
       candidates: [
         { name: 'Fixture Candidate A', partyText: 'REP', votes: 40, writeIn: false },
         { name: 'Fixture Candidate B', partyText: 'DEM', votes: 30, writeIn: false },
+      ],
+    });
+  });
+
+  it('falls back to json/en/summary.json when detailxml.zip is 404', async () => {
+    const summaryJson = JSON.stringify([
+      {
+        C: 'United States Senator',
+        VF: 1,
+        CH: ['Fixture Candidate D', 'Fixture Candidate E', 'Write-in'],
+        P: ['DEM', 'REP', ''],
+        V: [520, 480, 12],
+      },
+      {
+        C: 'State Senator District 5',
+        VF: 1,
+        CH: ['Fixture Candidate F (Write-In)', 'Fixture Candidate G'],
+        P: ['', 'REP'],
+        V: [15, 310],
+      },
+    ]);
+    const { ctx, fetcher } = tableContext({
+      'https://results.enr.clarityelections.com/IA/127077/current_ver.txt': new Uint8Array(
+        Buffer.from('387428\r\n', 'utf8'),
+      ),
+      'https://results.enr.clarityelections.com/IA/127077/387428/json/en/summary.json':
+        new Uint8Array(Buffer.from(summaryJson, 'utf8')),
+    });
+    const stored = await CLARITY_SOURCE.fetchDate(ctx, '2026-11-03', null);
+    expect(fetcher.calls.map((c) => c.url)).toEqual([
+      'https://results.enr.clarityelections.com/IA/127077/current_ver.txt',
+      'https://results.enr.clarityelections.com/IA/127077/387428/reports/detailxml.zip',
+      'https://results.enr.clarityelections.com/IA/127077/387428/json/en/summary.json',
+    ]);
+    expect(stored).toMatchObject({
+      date: '2026-11-03',
+      url: 'https://results.enr.clarityelections.com/IA/127077/387428/json/en/summary.json',
+    });
+    const raw = await ctx.bucket.getBytes(stored?.objectKey ?? '');
+    expect(raw).not.toBeNull();
+    const tallies = await CLARITY_SOURCE.parse(raw ?? new Uint8Array(), '2026-11-03');
+    expect(tallies).toHaveLength(2);
+    expect(tallies.find((t) => t.contestName === 'United States Senator')).toMatchObject({
+      jurisdictionText: null,
+      magnitude: 1,
+      writeInTotal: 12,
+      candidates: [
+        { name: 'Fixture Candidate D', partyText: 'DEM', votes: 520, writeIn: false },
+        { name: 'Fixture Candidate E', partyText: 'REP', votes: 480, writeIn: false },
+      ],
+    });
+    expect(tallies.find((t) => t.contestName === 'State Senator District 5')).toMatchObject({
+      candidates: [
+        { name: 'Fixture Candidate F', partyText: null, votes: 15, writeIn: true },
+        { name: 'Fixture Candidate G', partyText: 'REP', votes: 310, writeIn: false },
       ],
     });
   });

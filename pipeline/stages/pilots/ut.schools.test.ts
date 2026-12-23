@@ -348,8 +348,17 @@ describe('Utah statute pass, school', () => {
         title,
       ).toEqual([null, null, null, null, null]);
     }
-    // The State Board's salary follows the Legislature's (53E-3-202(1), 36-2-3(4)): no amount in
-    // statute, so its pay stays null.
-    expect(entries.get('state-board-of-education-district-7')?.pay).toBeNull();
+    // The State Board's salary follows the Legislature's (53E-3-202(1), 36-2-3(4)): $301 per
+    // authorized day per the 2026 Legislative Compensation Commission report.
+    expect(entries.get('state-board-of-education-district-7')?.pay).toEqual({
+      kind: 'per_meeting',
+      amount_cents: 30100,
+      period: 'meeting',
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf',
+      quote:
+        'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days',
+      citation:
+        'Utah Code §§ 53E-3-202(1), 36-2-3(4) (State Board of Education members receive the same daily meeting salary as legislators); Utah Legislative Compensation Commission, 2026 report, pp. 7, 62',
+    });
   });
 });

@@ -35,6 +35,7 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
+import { LANDING_RETRY_MS } from './public-pages/landing.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
@@ -869,6 +870,52 @@ describe('the landing page and the public pages', () => {
     const rebuilt = landingOffices(await (await send(testApp, 'GET', '/')).text());
     expect(rebuilt[0]?.id).toBe(thirteenth.id);
     expect(rebuilt).toHaveLength(12);
+  });
+
+  it('a failed read serves the last sample and is tried again after a minute', async () => {
+    const testApp = await createTestApp();
+    const office = await scoredOffice(testApp, 'CA', '30');
+    const read = async () => {
+      const response = await send(testApp, 'GET', '/');
+      expect(response.status).toBe(200);
+      return landingOffices(await response.text()).map((entry) => entry.id);
+    };
+    expect(await read()).toEqual([office.id]);
+
+    const added = await scoredOffice(testApp, 'TX', '40');
+    testApp.fakes.clock.advance(HOUR_MS);
+    const execute = vi
+      .spyOn(testApp.deps.db, 'execute')
+      .mockRejectedValue(new Error('canceling statement due to statement timeout'));
+    expect(await read()).toEqual([office.id]);
+    const calls = execute.mock.calls.length;
+    expect(calls).toBeGreaterThan(0);
+    testApp.fakes.clock.advance(LANDING_RETRY_MS - 1);
+    expect(await read()).toEqual([office.id]);
+    expect(execute).toHaveBeenCalledTimes(calls);
+
+    execute.mockRestore();
+    expect(await read()).toEqual([office.id]);
+    testApp.fakes.clock.advance(1);
+    expect(await read()).toEqual([added.id, office.id]);
+  });
+
+  it('a failed first read opens the page with no office', async () => {
+    const testApp = await createTestApp();
+    const office = await scoredOffice(testApp, 'CA', '30');
+    const execute = vi
+      .spyOn(testApp.deps.db, 'execute')
+      .mockRejectedValue(new Error('canceling statement due to statement timeout'));
+    const response = await send(testApp, 'GET', '/');
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(landingOffices(html)).toEqual([]);
+    expect(html).toContain('<link rel="canonical" href="https://app.example.test/">');
+
+    execute.mockRestore();
+    testApp.fakes.clock.advance(LANDING_RETRY_MS);
+    const again = landingOffices(await (await send(testApp, 'GET', '/')).text());
+    expect(again.map((entry) => entry.id)).toEqual([office.id]);
   });
 
   it('fewer states give a shorter sample', async () => {

@@ -410,8 +410,8 @@ function petitionTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, PETITION),
     petitionOpens: computed(januaryFirst, CIRCULATION),
     petitionDue: due,
-    // No section read sets a filing fee for a judicial office.
-    fee: null,
+    // Petition-only filing; no filing fee is required under N.D.C.C. § 16.1-11-06.
+    fee: computed({ kind: 'none' }, PETITION),
     signatures: computed({ kind: 'fixed', count: PETITION_SIGNERS }, SIGNERS),
     alternatives: [],
     whereToFile: computed('Secretary of State', PETITION),
@@ -432,7 +432,7 @@ function writeInTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: computed({ kind: 'none' }, WRITE_IN),
     signatures: computed({ kind: 'none' }, WRITE_IN),
     alternatives: [],
     whereToFile: computed('Secretary of State', WRITE_IN),

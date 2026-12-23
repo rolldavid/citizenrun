@@ -292,6 +292,12 @@ const FILING: readonly Versioned<FilingRule>[] = [
   },
 ];
 
+const INDIGENT_PETITION = hrs(
+  '0012',
+  '0006',
+  '12-6(f)',
+  'The chief election officer or clerk shall waive the filing fee in the case of a person who declares, by affidavit, that the person is indigent and who has filed a petition signed by currently registered voters who constitute at least one-half of one per cent of the total voters registered at the last preceding general election in the respective district or districts which correspond to the specific office for which the indigent person is a candidate.',
+);
 const SIGNERS = hrs(
   '0012',
   '0005',
@@ -341,7 +347,15 @@ function nonpartisanTrack(
       mayor ? filing.mayorFee : filing.otherFee,
     ),
     signatures: computed({ kind: 'fixed', count: 15 } as const, SIGNERS),
-    alternatives: [],
+    alternatives: [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed(
+          { kind: 'percent_of_registered', percent: 0.5 } as const,
+          INDIGENT_PETITION,
+        ),
+      },
+    ],
     whereToFile: computed('the county clerk', filing.whereToFile),
     withdrawalDeadline: computed(addDays(deadline, 1), WITHDRAWAL),
   };

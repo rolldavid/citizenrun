@@ -8,6 +8,7 @@
 // fragment's other kinds are unelected by the public or sized by each district, and name no
 // schedule.
 import { novemberElectionDay } from '../../dates.ts';
+import { SD_NO_FEE } from './statewide.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -103,7 +104,7 @@ function conservationTracks(contestRef: ContestRef): readonly TrackOut[] {
     closesTime: null,
     petitionOpens: null,
     petitionDue: closes,
-    fee: null,
+    fee: computed({ kind: 'none' }, SD_NO_FEE),
     signatures: computed<SignatureRule>({ kind: 'fixed', count: 15 }, FIFTEEN_SIGNERS),
     alternatives: [],
     whereToFile: computed(

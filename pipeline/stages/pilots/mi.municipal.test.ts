@@ -256,11 +256,11 @@ describe('Michigan municipal family', () => {
       ).map((t) => [t.track, t.closes_on, t.closes_time, t.fee_cents]);
     expect(shape('primary', 'democratic')).toEqual([
       ['party_primary', '2028-04-25', '16:00', 10_000],
-      ['write_in', '2028-07-28', '16:00', null],
+      ['write_in', '2028-07-28', '16:00', 0],
     ]);
     expect(shape('general', null)).toEqual([
-      ['independent', '2028-07-20', '16:00', null],
-      ['write_in', '2028-10-27', '16:00', null],
+      ['independent', '2028-07-20', '16:00', 0],
+      ['write_in', '2028-10-27', '16:00', 0],
     ]);
   });
 

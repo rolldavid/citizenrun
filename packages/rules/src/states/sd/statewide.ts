@@ -349,6 +349,17 @@ const ONE_PERCENT_OF_GOVERNOR_VOTE: SignatureRule = {
   base: 'last_governor',
 };
 
+/** South Dakota does not charge candidate filing fees. */
+export const SD_NO_FEE: Citation = {
+  citation:
+    'South Carolina State Election Commission, Candidate Filing Fees By State (Survey Responses from States) (May 24, 2017)',
+  sourceUrl:
+    'https://www.scstatehouse.gov/CommitteeInfo/HouseLegislativeOversightCommittee/AgencyWebpages/ElectionCommission/Candidate%20Filing%20Fees%20by%20State%20(Survey%20Responses%20from%20States).pdf',
+  quote: 'South Dakota None None',
+  validFrom: '2017-05-24',
+  validTo: null,
+};
+
 /** A party candidate's nominating petition for the primary (12-6-4). */
 function partyPrimary(ctx: FilingContext): TrackOut {
   const year = yearOf(ctx.contest.date);
@@ -362,7 +373,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     closesTime: computed('17:00', rule.closes),
     petitionOpens: computed(dayIn(year, '01-01'), CIRCULATE_PRIMARY),
     petitionDue: computed(closes, rule.closes),
-    fee: null,
+    fee: computed({ kind: 'none' }, SD_NO_FEE),
     // A legislative or county petition needs one percent or fifty signers, whichever is less
     // (12-6-7), which no signature rule states.
     signatures: STATE_OR_FEDERAL.has(ctx.office.officeTypeId)
@@ -388,7 +399,7 @@ function independent(ctx: FilingContext): TrackOut {
     closesTime: computed('17:00', INDEPENDENT_CLOSES),
     petitionOpens: computed(dayIn(year, '01-01'), CIRCULATE_INDEPENDENT),
     petitionDue: computed(closes, INDEPENDENT_CLOSES),
-    fee: null,
+    fee: computed({ kind: 'none' }, SD_NO_FEE),
     signatures: computed(ONE_PERCENT_OF_GOVERNOR_VOTE, INDEPENDENT_SIGNATURES),
     alternatives: [],
     whereToFile: computed(

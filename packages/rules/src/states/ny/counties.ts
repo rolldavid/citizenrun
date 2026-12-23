@@ -31,6 +31,7 @@ import {
   electionLaw,
   OPPORTUNITY_DUE,
   OPPORTUNITY_SIGNING,
+  petitionClosingHour,
   REGULAR_FROM,
   petitionBoard,
   PRIMARY_PARTIES,
@@ -486,6 +487,7 @@ function designatingDue(year: number, primary: IsoDate): Computed<IsoDate> {
  * fourth day after the last day to file. The petition is the filing, so it is due when filing closes.
  */
 function designatingTrack(
+  office: OfficeRef,
   year: number,
   primary: IsoDate,
   signatures: Computed<SignatureRule> | null,
@@ -496,7 +498,7 @@ function designatingTrack(
     track: 'party_primary',
     opensOn: computed(addDays(primary, -85), due.citation),
     closesOn: due,
-    closesTime: null,
+    closesTime: petitionClosingHour(office, 'party_primary', primary),
     petitionOpens: computed(
       addDays(primary, -119),
       primary >= REGULAR_FROM ? REGULAR.signing : DESIGNATING_SIGNING,
@@ -522,6 +524,7 @@ function designatingTrack(
  * primary.
  */
 function opportunityTrack(
+  office: OfficeRef,
   year: number,
   primary: IsoDate,
   whereToFile: TrackOut['whereToFile'],
@@ -534,7 +537,7 @@ function opportunityTrack(
     track: 'write_in',
     opensOn: null,
     closesOn: due,
-    closesTime: null,
+    closesTime: petitionClosingHour(office, 'write_in', primary),
     petitionOpens: computed(
       addDays(designatingDue(year, primary).value, -16),
       primary >= REGULAR_FROM ? OPPORTUNITY_SIGNING : OTB_SIGNING,
@@ -553,6 +556,7 @@ function opportunityTrack(
  * from the fifth to the fourth Tuesday before it, declined by the third day after.
  */
 function independentTrack(
+  office: OfficeRef,
   primary: IsoDate,
   signatures: Computed<SignatureRule> | null,
   whereToFile: TrackOut['whereToFile'],
@@ -565,7 +569,7 @@ function independentTrack(
     track: 'independent',
     opensOn: computed(addDays(primary, -35), due.citation),
     closesOn: due,
-    closesTime: null,
+    closesTime: petitionClosingHour(office, 'independent', primary),
     petitionOpens: computed(
       addDays(primary, -70),
       primary >= REGULAR_FROM ? REGULAR.independentSigning : INDEPENDENT_SIGNING,
@@ -593,12 +597,12 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
   const board = countyBoard(office, contest);
   if (contest.kind === 'primary') {
     return [
-      designatingTrack(year, primary, designatingSignersOf(office), board),
-      opportunityTrack(year, primary, board),
+      designatingTrack(office, year, primary, designatingSignersOf(office), board),
+      opportunityTrack(office, year, primary, board),
     ];
   }
   if (contest.kind === 'general') {
-    return [independentTrack(primary, independentSignersOf(office), board)];
+    return [independentTrack(office, primary, independentSignersOf(office), board)];
   }
   return [];
 }

@@ -149,8 +149,8 @@ function primaryPetition(primary: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FOUR_PM, PETITION_DAY),
     petitionOpens: null,
     petitionDue: closes,
-    // No section read sets a fee for a town committee candidacy.
-    fee: null,
+    // Petition-only filing; no fee is charged for a town committee candidacy.
+    fee: computed({ kind: 'none' }, PETITION_DAY),
     signatures: computed(
       { kind: 'percent_of_registered', percent: SIGNATURE_PERCENT },
       PETITION_SIGNATURES,

@@ -124,7 +124,17 @@ party_committee:
         source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
         quote: 'At the primary in 1972 and at the general primary election every 4 years thereafter, each primary elector in cities having a population of 200,000 or over may vote for one candidate of his party in his ward for ward committeeperson.'
         citation: '10 ILCS 5/7-8(b)'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'The county central committee of each political party in each county shall consist of the various township committeepersons, precinct committeepersons, and ward committeepersons, if any, of such party in the county.'
+          citation: '10 ILCS 5/7-8(d)'
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-61.htm'
+          quote: 'Whenever a special election is necessary, the provisions of this Article are applicable to the nomination of candidates to be voted for at such special election.'
+          citation: '10 ILCS 5/7-61'
       pay: null
       pay_range: null
       benefits: null

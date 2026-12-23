@@ -65,7 +65,7 @@ const SUITE: StateSuiteInput = {
   rules,
   fixtures: NJ_PARTY_FIXTURES,
   declaredRules: [petitionDeclaration],
-  officialHosts: ['nj.gov', 'pub.njleg.gov'],
+  officialHosts: ['nj.gov', 'pub.njleg.gov', 'dspace.njstatelib.org'],
   // A county committee member is elected at the party's primary only, nominated by the party's own
   // members by petition (N.J.S.A. 19:23-5): no independent filer exists (PIPE-rules-fixtures rule 2).
   partisanOfficeTypes: [],
@@ -267,7 +267,7 @@ describe('New Jersey party part', () => {
     expect(track?.withdrawalDeadline).toEqual({ value: '2030-03-28', citation: DECLINATION });
     expect(track?.whereToFile).toEqual({ value: 'the municipal clerk', citation: PLACE_OF_FILING });
     // No section read sets a fee.
-    expect(track?.fee).toBeNull();
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
   });
 
   it('petition signatures are cited counts', () => {

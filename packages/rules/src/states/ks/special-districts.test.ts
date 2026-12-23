@@ -174,7 +174,7 @@ describe('KS special-district rules', () => {
       /No candidate shall be permitted to withdraw/,
     );
     expect(track2027?.whereToFile?.value).toBe('the county election officer');
-    expect(track2027?.fee).toBeNull();
+    expect(track2027?.fee?.value).toEqual({ kind: 'fixed', cents: 2000 });
     expect(track2027?.signatures?.value).toEqual({ kind: 'none' });
     expect(track2027?.alternatives).toEqual([]);
     expect(weekdayOf('2031-06-01')).toBe(SUNDAY);

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CHALLENGE_MARKERS,
   classifyChallenge,
+  detectDisguisedBlockPage,
   isChallenge,
   isRateLimitAnswer,
   isStrikeMarker,
@@ -182,5 +183,107 @@ describe('strikes and rate limits (D-1005)', () => {
     expect(isRateLimitAnswer(403, headers({ 'x-ratelimit-remaining': '12' }))).toBe(false);
     expect(isRateLimitAnswer(403, headers({}))).toBe(false);
     expect(isRateLimitAnswer(503, headers({ 'retry-after': '60' }))).toBe(false);
+  });
+});
+
+describe('detectDisguisedBlockPage', () => {
+  const bytes = (text: string): Uint8Array => Buffer.from(text, 'utf8');
+
+  it('accepts valid PDF, ZIP, XLSX, JSON, and CSV payloads', () => {
+    expect(detectDisguisedBlockPage(bytes('%PDF-1.7\n1 0 obj\n<<>>\nendobj'), 'pdf')).toBeNull();
+    expect(
+      detectDisguisedBlockPage(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]), 'zip'),
+    ).toBeNull();
+    expect(
+      detectDisguisedBlockPage(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]), 'xlsx'),
+    ).toBeNull();
+    expect(
+      detectDisguisedBlockPage(bytes('{"status":"ok","message":"Just a moment..."}'), 'json'),
+    ).toBeNull();
+    expect(
+      detectDisguisedBlockPage(bytes('name,office,county\nJane Doe,Mayor,Travis\n'), 'csv'),
+    ).toBeNull();
+  });
+
+  it('detects Cloudflare, Akamai, Imperva/Incapsula, DataDome, and PerimeterX soft-blocks disguised as HTTP 200', () => {
+    const cloudflare = bytes(
+      '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>Enable JavaScript and cookies to continue</body></html>',
+    );
+    expect(detectDisguisedBlockPage(cloudflare, 'pdf')).toEqual({
+      vendor: 'cloudflare',
+      reason: 'cloudflare_challenge',
+    });
+    expect(detectDisguisedBlockPage(cloudflare, 'html')).toEqual({
+      vendor: 'cloudflare',
+      reason: 'cloudflare_challenge',
+    });
+
+    const akamai = bytes(
+      '<html><head><title>Access Denied</title></head><body><h1>Access Denied</h1><p>Reference #18.deadbeef.1700000000</p></body></html>',
+    );
+    expect(detectDisguisedBlockPage(akamai, 'xlsx')).toEqual({
+      vendor: 'akamai',
+      reason: 'akamai_access_denied',
+    });
+
+    const incapsula = bytes(
+      '<html><body><iframe src="/_Incapsula_Resource?SWKMTFSR=1"></iframe></body></html>',
+    );
+    expect(detectDisguisedBlockPage(incapsula, 'csv')).toEqual({
+      vendor: 'incapsula',
+      reason: 'incapsula_interstitial',
+    });
+
+    const datadome = bytes(
+      '<!DOCTYPE html><html><head><script src="https://geo.captcha-delivery.com/captcha/?initialCid=abc"></script></head><body>DataDome captcha</body></html>',
+    );
+    expect(detectDisguisedBlockPage(datadome, 'json')).toEqual({
+      vendor: 'datadome',
+      reason: 'datadome_captcha',
+    });
+
+    const perimeterx = bytes(
+      '<!DOCTYPE html><html><body><div id="px-captcha">Access to this page has been denied</div></body></html>',
+    );
+    expect(detectDisguisedBlockPage(perimeterx, 'zip')).toEqual({
+      vendor: 'perimeterx',
+      reason: 'perimeterx_block',
+    });
+  });
+
+  it('flags generic HTML pages or missing magic bytes returned when binary, JSON, or CSV was expected', () => {
+    const htmlError = bytes('<!DOCTYPE html><html><body><h1>Maintenance</h1></body></html>');
+    expect(detectDisguisedBlockPage(htmlError, 'pdf')).toEqual({
+      vendor: 'html_mismatch',
+      reason: 'html_returned_for_pdf',
+    });
+    expect(detectDisguisedBlockPage(htmlError, 'zip')).toEqual({
+      vendor: 'html_mismatch',
+      reason: 'html_returned_for_zip',
+    });
+    expect(detectDisguisedBlockPage(htmlError, 'xlsx')).toEqual({
+      vendor: 'html_mismatch',
+      reason: 'html_returned_for_xlsx',
+    });
+    expect(detectDisguisedBlockPage(htmlError, 'json')).toEqual({
+      vendor: 'html_mismatch',
+      reason: 'html_returned_for_json',
+    });
+    expect(detectDisguisedBlockPage(htmlError, 'csv')).toEqual({
+      vendor: 'html_mismatch',
+      reason: 'html_returned_for_csv',
+    });
+    // Plain normal HTML is accepted when HTML is expected.
+    expect(detectDisguisedBlockPage(htmlError, 'html')).toBeNull();
+
+    // Non-HTML bytes missing PDF or ZIP magic bytes are caught as magic_mismatch.
+    expect(detectDisguisedBlockPage(bytes('plain text error'), 'pdf')).toEqual({
+      vendor: 'magic_mismatch',
+      reason: 'missing_pdf_magic',
+    });
+    expect(detectDisguisedBlockPage(bytes('plain text error'), 'xlsx')).toEqual({
+      vendor: 'magic_mismatch',
+      reason: 'missing_zip_magic',
+    });
   });
 });

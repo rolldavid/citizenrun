@@ -1,9 +1,12 @@
 // The field-report correction loop (PIPE-field-report-loop, P8-60): the worker's exports of
-// open reports are read, a report's link is fetched only on an official host and only through the
-// one fetch layer, its text gets one pass A queue entry at the head of the queue asking the reported
-// field alone, and grounded, plausible findings become evidence the bundle writer merges. The state
-// file holds report ids, office slugs, fields, hosts, official URLs, quotes from government pages
-// and states, never a user id or a report's message. Logs carry counts and object keys only.
+// open reports are read (the home bucket's, and a deployed environment's from a pulled folder), a
+// report's link is fetched only on an official host and only through the one fetch layer, its text
+// gets one pass A queue entry at the head of the queue asking the reported field alone, and
+// grounded, plausible findings become evidence the bundle writer merges. The state file holds
+// report ids, office slugs, fields, hosts, official URLs, quotes from government pages and states,
+// never a user id or a report's message. Logs carry counts and object keys only.
+import { readFile, readdir } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { EXTRACTION_FIELDS, PROMPT_TOKEN_LIMIT, estimateExtractionTokens } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
@@ -559,6 +562,8 @@ export function afterFetch(result: FetchResult, attempts: number): FetchStep {
       switch (result.reason) {
         case 'too_large':
           return { next: 'failed', reason: 'too_large', attempts };
+        case 'unexpected_payload':
+          return { next: 'failed', reason: 'http_status', attempts };
         case 'redirect_refused':
           return { next: 'redirect_host' };
         case 'http_status':
@@ -1105,8 +1110,78 @@ function cutoffDate(today: string): string {
     .slice(0, 10);
 }
 
-function exportDate(key: string): string | null {
+/** The date of an export's key, null for a key that is not an export's. */
+export function exportDate(key: string): string | null {
   return EXPORT_KEY.exec(key)?.[1] ?? null;
+}
+
+/**
+ * The rows of an export file that parse, in their order, and the numbers of the lines that do not;
+ * null when the file is not gzip.
+ */
+export function parseExport(
+  bytes: Uint8Array,
+): { readonly rows: FieldReportExportRow[]; readonly invalidLines: number[] } | null {
+  let body: string;
+  try {
+    body = gunzipSync(bytes).toString('utf8');
+  } catch {
+    return null;
+  }
+  const rows: FieldReportExportRow[] = [];
+  const invalidLines: number[] = [];
+  body.split('\n').forEach((line, index) => {
+    if (line.trim() === '') return;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      invalidLines.push(index + 1);
+      return;
+    }
+    const row = FieldReportExportRowSchema.safeParse(parsed);
+    if (row.success) rows.push(row.data);
+    else invalidLines.push(index + 1);
+  });
+  return { rows, invalidLines };
+}
+
+/** The file a pull writes last at the root of its folder, and the format it names. */
+export const PULL_FILE = 'pull.json';
+export const PULL_FORMAT = 'citizenrun-field-reports-pull';
+const PullFormatSchema = z.object({ format: z.literal(PULL_FORMAT) });
+
+/** The folder given to read pulled exports from was not written by `field-reports pull`. */
+export class FieldReportsFromError extends Error {
+  override readonly name = 'FieldReportsFromError';
+
+  constructor() {
+    super(`the folder holds no ${PULL_FILE} of a field-report pull`);
+  }
+}
+
+async function checkPullFolder(dir: string): Promise<void> {
+  let value: unknown;
+  try {
+    value = JSON.parse(await readFile(join(dir, PULL_FILE), 'utf8'));
+  } catch {
+    throw new FieldReportsFromError();
+  }
+  if (!PullFormatSchema.safeParse(value).success) throw new FieldReportsFromError();
+}
+
+/** The keys of the pulled exports, from their paths under the folder; none for an empty pull. */
+async function pulledExportKeys(dir: string): Promise<string[]> {
+  try {
+    const root = join(dir, bucketKeys.fieldReportsPrefix());
+    const entries = await readdir(root, { recursive: true, withFileTypes: true });
+    return entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'));
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
+    throw error;
+  }
 }
 
 type ExportRead = {
@@ -1115,53 +1190,47 @@ type ExportRead = {
   readonly invalidRows: number;
 };
 
-async function readExports(ctx: RunContext, state: FieldReportState): Promise<ExportRead> {
+/** The new exports of the home bucket, then those of the pulled folder, each in key order. */
+async function readExports(
+  ctx: RunContext,
+  state: FieldReportState,
+  fromDir: string | null,
+): Promise<ExportRead> {
   const cutoff = cutoffDate(ctx.today);
   const done = new Set(state.exports_read);
-  const listed: string[] = [];
+  const isCurrent = (key: string): boolean => (exportDate(key) ?? '') >= cutoff;
+  const home: string[] = [];
   for await (const info of ctx.bucket.list(bucketKeys.fieldReportsPrefix())) {
-    const date = exportDate(info.key);
-    if (date === null || date < cutoff || done.has(info.key)) continue;
-    listed.push(info.key);
+    if (isCurrent(info.key)) home.push(info.key);
   }
-  listed.sort(byteOrder);
+  const pulled = fromDir === null ? [] : (await pulledExportKeys(fromDir)).filter(isCurrent);
+  const sources: { readonly key: string; readonly read: () => Promise<Uint8Array | null> }[] = [
+    ...home.sort(byteOrder).map((key) => ({ key, read: () => ctx.bucket.getBytes(key) })),
+    ...pulled
+      .sort(byteOrder)
+      .map((key) => ({ key, read: () => readFile(join(fromDir ?? '', key)) })),
+  ];
   const rows: { row: FieldReportExportRow; key: string }[] = [];
   const seen = new Set<string>();
   let files = 0;
   let invalidRows = 0;
-  for (const key of listed) {
-    const bytes = await ctx.bucket.getBytes(key);
+  for (const { key, read } of sources) {
+    if (done.has(key)) continue;
+    const bytes = await read();
     if (bytes === null) continue;
     files += 1;
-    let body: string;
-    try {
-      body = gunzipSync(bytes).toString('utf8');
-    } catch {
+    const parsed = parseExport(bytes);
+    if (parsed === null) {
       ctx.log.warn('field_reports.export_unreadable', { objectKey: loggedKey(key) });
       done.add(key);
       continue;
     }
-    const invalidLines: number[] = [];
-    body.split('\n').forEach((line, index) => {
-      if (line.trim() === '') return;
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(line);
-      } catch {
-        invalidLines.push(index + 1);
-        return;
-      }
-      const row = FieldReportExportRowSchema.safeParse(parsed);
-      if (!row.success) {
-        invalidLines.push(index + 1);
-        return;
-      }
-      if (Object.hasOwn(state.reports, row.data.report_id) || seen.has(row.data.report_id)) {
-        return;
-      }
-      seen.add(row.data.report_id);
-      rows.push({ row: row.data, key });
-    });
+    const { invalidLines } = parsed;
+    for (const row of parsed.rows) {
+      if (Object.hasOwn(state.reports, row.report_id) || seen.has(row.report_id)) continue;
+      seen.add(row.report_id);
+      rows.push({ row, key });
+    }
     if (invalidLines.length > 0) {
       invalidRows += invalidLines.length;
       ctx.log.warn('field_reports.export_invalid_rows', {
@@ -1172,7 +1241,7 @@ async function readExports(ctx: RunContext, state: FieldReportState): Promise<Ex
     }
     done.add(key);
   }
-  state.exports_read = [...done].filter((key) => (exportDate(key) ?? '') >= cutoff).sort(byteOrder);
+  state.exports_read = [...done].filter(isCurrent).sort(byteOrder);
   return { rows, files, invalidRows };
 }
 
@@ -1279,13 +1348,16 @@ function usable(
 /**
  * The run (PIPE-field-report-loop steps 2 to 6): exports, triage, fetch and extract, queue entries,
  * evaluation and the outcome after the newest full bundle. The queue is written before the state
- * file, so a run that stops early repeats its work.
+ * file, so a run that stops early repeats its work. With `fromDir`, the folder a pull wrote is read
+ * after the home's own exports and handled the same way; a folder without its `pull.json` throws
+ * FieldReportsFromError before anything is read.
  */
 export async function runFieldReports(
   ctx: RunContext,
-  opts: { readonly dryRun: boolean },
+  opts: { readonly dryRun: boolean; readonly fromDir: string | null },
 ): Promise<FieldReportRunResult> {
   const { bucket, log } = ctx;
+  if (opts.fromDir !== null) await checkPullFolder(opts.fromDir);
   let stored: FieldReportState | null;
   try {
     stored = await readFieldReportState(bucket);
@@ -1304,7 +1376,7 @@ export async function runFieldReports(
   const nowIso = ctx.now.toISOString();
 
   // Step 6: the new exports.
-  const exportsRead = await readExports(ctx, state);
+  const exportsRead = await readExports(ctx, state, opts.fromDir);
 
   // Step 5: the bundle rows of the offices the new and waiting reports name.
   const slugs = new Set(exportsRead.rows.map(({ row }) => row.office_slug));
