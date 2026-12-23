@@ -470,17 +470,24 @@ describe('PostScreenView', () => {
   });
 
   it('the loading card stands where the post does', () => {
+    /** The view that places the loading card: the one round the card that holds the 4:5 box. */
+    const placed = (): HTMLElement => {
+      const place = screen.getByTestId('post.media-hero').parentElement?.parentElement;
+      if (!(place instanceof HTMLElement)) throw new Error('the loading card stands in no view');
+      return place;
+    };
     draw(fixtures.postLoading, COMPACT);
-    const phone = screen
-      .getByTestId('post.screen')
-      .querySelector<HTMLElement>('[style*="margin-left"]');
     // The feed gap inside each edge of a phone: the gutter is 24 and the gap is 12.
-    expect(phone?.style.marginLeft).toBe(`${String(space.feedGap - 24)}px`);
+    expect(placed().style.marginLeft).toBe(`${String(space.feedGap - 24)}px`);
+    // What cuts the blocks off under the screen reaches over the gutters: the card is drawn whole.
+    const cut = placed().parentElement;
+    expect(cut?.style.overflow).toBe('hidden');
+    expect(cut?.style.marginLeft).toBe('-24px');
+    expect(cut?.style.paddingLeft).toBe('24px');
+    expect(cut?.style.marginRight).toBe('-24px');
+    expect(cut?.style.paddingRight).toBe('24px');
     draw(fixtures.postLoading, MEDIUM);
-    const wide = screen
-      .getByTestId('post.screen')
-      .querySelector<HTMLElement>('[style*="margin-left"]');
-    expect(wide?.style.marginLeft).toBe('-24px');
+    expect(placed().style.marginLeft).toBe('-24px');
   });
 
   it('a post with no comments says so in one line', () => {

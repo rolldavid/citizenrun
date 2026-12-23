@@ -20,8 +20,8 @@ const HEADER_BARS = ['40%', '25%'] as const;
 /** The lines under the box: the row of actions and the caption. */
 const UNDER_LINES = 2;
 
-// The blocks stand where they are from the first frame, and what does not fit is cut off: a page
-// that loads has nothing to scroll to.
+// The blocks stand where they are from the first frame, and what does not fit under them is cut
+// off: a page that loads has nothing to scroll to.
 const STILL: ViewStyle = { flex: 1, overflow: 'hidden' };
 const ROWS: ViewStyle = { paddingTop: space.x4 };
 // The card the blocks stand in: the post's own, with its corners and its room under the last line.
@@ -106,7 +106,9 @@ export function PostLoading({ heroKey, onBack }: PostLoadingProps): JSX.Element 
       appBar={{ variant: 'screen', title: t('post:title'), onBack }}
       testID="post.screen"
     >
-      <View style={STILL}>
+      {/* The view that cuts the blocks off reaches over the screen's gutters, so the card that
+          stands in them is drawn whole. */}
+      <View style={[STILL, { marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter }]}>
         {/* The card stands where the post's own does: the feed gap inside each edge of a phone,
             and the width of the column from medium up. */}
         <View
