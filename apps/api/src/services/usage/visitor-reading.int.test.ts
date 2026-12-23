@@ -2,7 +2,7 @@ import { dayPeriod, usageCounters } from '@citizenrun/db';
 import { insertUsageCounter, insertUser } from '@citizenrun/db/testing';
 import { and, eq, like } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { spendDailyReads } from '../../middleware/daily-reads.ts';
+import { dailyReadsSettled, spendDailyReads } from '../../middleware/daily-reads.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
@@ -14,6 +14,7 @@ import {
   createVisitorTotals,
   visitorAlertLevel,
 } from './visitor-reading.ts';
+import type { VisitorReading, VisitorTotals } from './visitor-reading.ts';
 
 // How much all visitors read in a day, and the owner's alert (D-1093).
 
@@ -51,6 +52,16 @@ function replica(enqueue = testApp.deps.queue.enqueue) {
   return createVisitorTotals(testApp.deps, enqueue);
 }
 
+async function add(
+  totals: VisitorTotals,
+  reading: VisitorReading,
+  units: number,
+  now: Date,
+): Promise<void> {
+  totals.add(reading, units, now);
+  await totals.settled();
+}
+
 const alerts = () => queuedJobs(testApp.deps.db, 'ops.alert');
 
 describe('visitorAlertLevel', () => {
@@ -77,9 +88,9 @@ describe('the totals of a day', () => {
     const totals = replica();
     const now = testApp.deps.clock.now();
     const yesterday = new Date(now.getTime() - DAY_MS);
-    await totals.add('list', FLUSH - 1, yesterday);
+    await add(totals, 'list', FLUSH - 1, yesterday);
     expect(await totalOf('visitor.list.day', 1)).toBeNull();
-    await totals.add('list', FLUSH, now);
+    await add(totals, 'list', FLUSH, now);
     expect(await totalOf('visitor.list.day', 1)).toBe(FLUSH - 1);
     expect(await totalOf('visitor.list.day')).toBe(FLUSH);
     expect(await alerts()).toHaveLength(0);
@@ -89,11 +100,18 @@ describe('the totals of a day', () => {
     const { deps } = testApp;
     const user = await insertUser(deps.db);
     const now = deps.clock.now();
+    const read = async (...args: Parameters<typeof spendDailyReads>): Promise<void> => {
+      const result = await spendDailyReads(...args);
+      if (result.ok) {
+        result.finish(0);
+      }
+      await dailyReadsSettled(deps);
+    };
     const visitor = { userId: null, addrHash: 'fixture-hash', networkHash: null };
-    await spendDailyReads(deps, visitor, 'list', FLUSH, now);
-    await spendDailyReads(deps, visitor, 'page', FLUSH, now);
-    await spendDailyReads(deps, visitor, 'zip', FLUSH, now);
-    await spendDailyReads(deps, { ...visitor, userId: user.id }, 'list', FLUSH, now);
+    await read(deps, visitor, 'list', FLUSH, now);
+    await read(deps, visitor, 'page', FLUSH, now);
+    await read(deps, visitor, 'zip', FLUSH, now);
+    await read(deps, { ...visitor, userId: user.id }, 'list', FLUSH, now);
     const rows = await deps.db
       .select({ name: usageCounters.name, count: usageCounters.count })
       .from(usageCounters)
@@ -110,12 +128,12 @@ describe('the alert', () => {
   it('is raised past the floor on a new site, once a day over every replica, with counts only', async () => {
     const now = testApp.deps.clock.now();
     await setTotal(FLOOR - FLUSH);
-    await replica().add('list', FLUSH, now);
+    await add(replica(), 'list', FLUSH, now);
     expect(await alerts()).toHaveLength(0);
     const first = replica();
-    await first.add('list', FLUSH, now);
-    await first.add('list', FLUSH, now);
-    await replica().add('list', FLUSH, now);
+    await add(first, 'list', FLUSH, now);
+    await add(first, 'list', FLUSH, now);
+    await add(replica(), 'list', FLUSH, now);
     const raised = await alerts();
     expect(raised).toHaveLength(1);
     expect(raised[0]?.data).toEqual({
@@ -130,7 +148,7 @@ describe('the alert', () => {
     await setTotal(FLOOR);
     const totals = replica();
     expect(await totals.isHighDay(now)).toBe(false);
-    await totals.add('list', FLUSH, now);
+    await add(totals, 'list', FLUSH, now);
     expect(await totals.isHighDay(now)).toBe(true);
     expect(await totals.isHighDay(new Date(now.getTime() + DAY_MS))).toBe(false);
   });
@@ -144,7 +162,7 @@ describe('the alert', () => {
     await setTotal(usual * VISITOR_ALERT_MULTIPLE);
     const totals = replica();
     expect(await totals.isHighDay(now)).toBe(false);
-    await totals.add('list', FLUSH, now);
+    await add(totals, 'list', FLUSH, now);
     expect(await totals.isHighDay(now)).toBe(true);
     // Another replica finds it by looking.
     expect(await replica().isHighDay(now)).toBe(true);
@@ -160,9 +178,9 @@ describe('the alert', () => {
     await setTotal(1, VISITOR_ALERT_DAYS + 1);
     await setTotal(usual * VISITOR_ALERT_MULTIPLE - FLUSH);
     const totals = replica();
-    await totals.add('list', FLUSH, now);
+    await add(totals, 'list', FLUSH, now);
     expect(await alerts()).toHaveLength(0);
-    await totals.add('list', FLUSH, now);
+    await add(totals, 'list', FLUSH, now);
     expect((await alerts()).map((job) => job.data)).toEqual([
       {
         kind: 'visitor_reading_high',
@@ -184,9 +202,9 @@ describe('the alert', () => {
       asked += 1;
       return Promise.reject(new Error('queue down'));
     });
-    await totals.add('list', FLUSH, now);
+    await add(totals, 'list', FLUSH, now);
     expect(await totalOf('visitor.list.day')).toBe(FLOOR + FLUSH);
-    await totals.add('list', FLUSH, now);
+    await add(totals, 'list', FLUSH, now);
     expect(asked).toBe(2);
     expect(await totalOf('visitor.list.day')).toBe(FLOOR + 2 * FLUSH);
   });

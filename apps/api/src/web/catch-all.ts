@@ -182,6 +182,7 @@ async function dailyLimitShell(
     deps.clock.now(),
   );
   if (result.ok) {
+    result.finish(0);
     return null;
   }
   c.set('errorCode', 'daily_limit_reached');

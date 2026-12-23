@@ -22,6 +22,7 @@ import type { Hub } from '../realtime/hub.ts';
 import type { Lifecycle } from '../lib/lifecycle.ts';
 import { isCaptureMailer } from '../lib/mailer.ts';
 import { devMailboxEnabled } from '../routes/dev/index.ts';
+import { dailyReadsSettled } from '../middleware/daily-reads.ts';
 import { createModelCache } from '../services/feed/model-cache.ts';
 import { createSearchRerankCache } from '../services/search/rerank-cache.ts';
 import { loadLegalDocuments } from '../web/documents/load.ts';
@@ -200,10 +201,20 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
   const resetStatementCount = (): void => {
     statements = 0;
   };
+  // The day's reading is stored after the answer, once in a hundred units. It is waited for here, so
+  // every test finds it stored, and is not among the statements the answer cost.
+  const settleDailyReads = async (): Promise<void> => {
+    const atAnswer = statements;
+    await dailyReadsSettled(deps);
+    statements = atAnswer;
+  };
   return {
     app,
     deps,
-    request: createTestClient(app, env, { beforeRequest: resetStatementCount }),
+    request: createTestClient(app, env, {
+      beforeRequest: resetStatementCount,
+      afterResponse: settleDailyReads,
+    }),
     fakes: { clock, mailer, outbound, identity },
     logs: capture.lines,
     statementCount: () => statements,
