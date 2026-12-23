@@ -6,8 +6,11 @@ import type { ViewStyle } from 'react-native';
 
 import type { MapPadding } from '@/platform/map';
 import { useGestureParts } from '@/ui/components/gesture-parts-loader';
+import { elevationStyle } from '@/ui/elevation';
+import { useTheme } from '@/ui/theme';
+import { mapStyle, radius, size } from '@/ui/tokens';
 
-import type { OfficeMapHandle } from '../map/office-map.types';
+import type { OfficeMapHandle, OfficeMapProps } from '../map/office-map.types';
 import type { ExploreMap, ExploreMapSheet } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
@@ -25,8 +28,13 @@ export type ExploreMapPaneProps = {
   /** The device is offline and what the screen shows may be out of date. */
   stale: boolean;
   ctx: CardContext;
-  /** 'over': the sheet of a selected place lies over the map. 'beside': the results column draws it. */
-  sheet: 'over' | 'beside';
+  /**
+   * 'over': the sheet of a selected place lies over the map. 'beside': the results column draws it.
+   * 'side': the wide map, with the place's panel over its left side.
+   */
+  sheet: 'over' | 'beside' | 'side';
+  /** The wide-map button's state; null where the map has no list beside it to hide. */
+  wide: OfficeMapProps['wide'];
 };
 
 export type ExploreSheetProps = {
@@ -34,15 +42,29 @@ export type ExploreSheetProps = {
   /** The issue the map is colored by; null is "My issues". */
   issueId: string | null;
   ctx: CardContext;
+  /** True moves focus to the place's name when the panel opens. */
+  focusHeading?: boolean;
   onCoveredHeightChange?: (height: number) => void;
 };
 
 const PANE: ViewStyle = { flex: 1, overflow: 'hidden' };
 const NO_INSETS: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+// The wide map's place panel: over the map's left side, under the level control.
+const SIDE_PANEL: ViewStyle = {
+  position: 'absolute',
+  top: mapStyle.panelTop,
+  bottom: mapStyle.controlInset,
+  left: mapStyle.controlInset,
+  width: size.mapPanel,
+  maxWidth: '100%',
+  borderRadius: radius.card,
+};
+// What the panel covers of the map: the camera and the key keep to the right of it.
+const SIDE_INSETS: MapPadding = { ...NO_INSETS, left: mapStyle.controlInset + size.mapPanel };
 
-/** The issue the map is colored by: the map's own while it is drawn, else the chip's. */
+/** The issue the map is narrowed to: the map's own while it is drawn, else the chip's. */
 export function mapIssueOf(map: ExploreMap, selectedIssueId: string | null): string | null {
-  return map.props === null ? selectedIssueId : map.props.colorBy.issueId;
+  return map.props === null ? selectedIssueId : map.props.filter.issueId;
 }
 
 /**
@@ -53,6 +75,7 @@ export function ExploreSheet({
   sheet,
   issueId,
   ctx,
+  focusHeading = false,
   onCoveredHeightChange,
 }: ExploreSheetProps): JSX.Element | null {
   const { t } = useExploreT();
@@ -62,7 +85,7 @@ export function ExploreSheet({
   }
   return (
     <parts.MapSheet
-      {...presentSheet(sheet, { issueId }, t, ctx)}
+      {...presentSheet(sheet, { issueId }, t, ctx, focusHeading)}
       testID={EXPLORE_TEST_IDS.mapSheet}
       {...(onCoveredHeightChange === undefined ? {} : { onCoveredHeightChange })}
     />
@@ -81,13 +104,16 @@ export function ExploreMapPane({
   stale,
   ctx,
   sheet,
+  wide,
 }: ExploreMapPaneProps): JSX.Element {
+  const theme = useTheme();
   const over = sheet === 'over';
+  const side = sheet === 'side' && map.sheet !== null;
   /** What the sheet last said it covers; 0 while there is none. */
   const [coveredHeight, setCoveredHeight] = useState(0);
   const insets = useMemo<MapPadding>(
-    () => (over ? { ...NO_INSETS, bottom: coveredHeight } : NO_INSETS),
-    [over, coveredHeight],
+    () => (over ? { ...NO_INSETS, bottom: coveredHeight } : side ? SIDE_INSETS : NO_INSETS),
+    [over, side, coveredHeight],
   );
   // The sheet's code is asked for as soon as the map is shown, so a first selection finds it.
   useGestureParts(true);
@@ -100,7 +126,13 @@ export function ExploreMapPane({
   return (
     <View style={PANE}>
       {props !== null && mounts && parts !== null ? (
-        <parts.OfficeMap {...props} ref={mapRef} testID={EXPLORE_TEST_IDS.map} insets={insets} />
+        <parts.OfficeMap
+          {...props}
+          ref={mapRef}
+          testID={EXPLORE_TEST_IDS.map}
+          insets={insets}
+          wide={wide}
+        />
       ) : mounts ? (
         <ExploreMapStandIn state="loading" onRetry={map.onRetry} />
       ) : (
@@ -116,6 +148,19 @@ export function ExploreMapPane({
           ctx={ctx}
           onCoveredHeightChange={setCoveredHeight}
         />
+      ) : null}
+      {side && map.sheet !== null ? (
+        <View
+          style={[SIDE_PANEL, elevationStyle(theme.name, 'overlay')]}
+          testID={EXPLORE_TEST_IDS.mapSidePanel}
+        >
+          <ExploreSheet
+            sheet={map.sheet}
+            issueId={mapIssueOf(map, selectedIssueId)}
+            ctx={ctx}
+            focusHeading={true}
+          />
+        </View>
       ) : null}
     </View>
   );

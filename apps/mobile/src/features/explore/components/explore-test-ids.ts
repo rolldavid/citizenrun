@@ -35,6 +35,7 @@ export const EXPLORE_TEST_IDS = {
   mapStatus: 'explore.map-status',
   level: 'explore.level',
   mapSheet: 'explore.map-sheet',
+  mapSidePanel: 'explore.map-side-panel',
   mapNearMe: 'explore.map-near-me',
   mapJump: 'explore.map-jump',
   mapLegend: 'explore.map-legend',
